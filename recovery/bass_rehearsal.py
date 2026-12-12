@@ -14,14 +14,15 @@ from bass import build, codec
 
 ARCHIVE = Path(__file__).parent / "private/bass/current/volcabass_updater_0102.zip"
 LAB_HASH = "3f28f2b115b195488c15a1f8238aa106933e57a9939e78bd4eb5908af3b133c0"
+GROOVE_HASH = "819339faa574e6249d764ea3f40b809419a3543bbd9b5adaea9b83f0dfa9305c"
 
 
-def pair():
+def pair(profile="classic"):
     with ZipFile(ARCHIVE) as z:
         stock = z.read("volcabass_sys_0102.wav")
-    lab = build.build(stock)  # Verifies exact 1.02 WAV and image hashes.
-    if sha256(lab).hexdigest() != LAB_HASH:
-        raise ValueError("Rehearsal is specific to the reviewed 0.1 build")
+    lab = build.build(stock, profile)  # Verifies exact 1.02 WAV and image hashes.
+    if sha256(lab).hexdigest() != {"classic": LAB_HASH, "groove": GROOVE_HASH}[profile]:
+        raise ValueError("Rehearsal requires the exact reviewed build")
     return stock, lab
 
 
@@ -40,7 +41,7 @@ def rehearse(installed, incoming, keys, damage=False):
 
     Both known builds use the same stock updater. Stop before committing data.
     """
-    if sha256(installed).hexdigest() not in (build.STOCK_WAV_HASH, LAB_HASH):
+    if sha256(installed).hexdigest() not in (build.STOCK_WAV_HASH, LAB_HASH, GROOVE_HASH):
         raise ValueError("Unknown installed image")
     header, image, trailer = packets(incoming)
     cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
@@ -99,7 +100,12 @@ def rehearse(installed, incoming, keys, damage=False):
 
 
 if __name__ == "__main__":
-    stock, lab = pair()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=build.PROFILES, default="classic")
+    profile = parser.parse_args().profile
+    stock, lab = pair(profile)
+    print("Bass profile", profile)
     for name, installed, incoming, keys, damage in (
         ("Stock to lab, standard", stock, lab, 0x84, False),
         ("Lab to stock, standard", lab, stock, 0x84, False),

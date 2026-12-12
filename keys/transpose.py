@@ -12,6 +12,18 @@ class Event:
     token: int
 
 
+def _interval(semitones):
+    if type(semitones) is not int or not -12 <= semitones <= 12:
+        raise ValueError("Select a whole number of semitones from -12 to 12")
+    return semitones
+
+
+def _shift_chord(notes, shift):
+    if not notes or min(notes) + shift < 0 or max(notes) + shift > 127:
+        return notes
+    return tuple(n + shift for n in notes)
+
+
 class MomentaryTranspose:
     """Three logical voices. Feed events in playback order, including across loops."""
 
@@ -22,9 +34,7 @@ class MomentaryTranspose:
         self._tick = 0
 
     def hold(self, semitones):
-        if type(semitones) is not int or not -12 <= semitones <= 12:
-            raise ValueError("Select a whole number of semitones from -12 to 12")
-        self._shift = semitones
+        self._shift = _interval(semitones)
 
     def lift(self):
         self._shift = 0
@@ -42,9 +52,7 @@ class MomentaryTranspose:
             raise ValueError("Supply one to three integer pitches from 0 to 127")
         self._advance(tick)
         # If a pitch would leave the model range, keep the entire chord intact.
-        shift = self._shift
-        if min(notes) + shift < 0 or max(notes) + shift > 127:
-            shift = 0
+        notes = _shift_chord(notes, self._shift)
         result = []
         while len(self._voices) + len(notes) > 3:
             oldest = next(iter(self._voices))
@@ -52,7 +60,7 @@ class MomentaryTranspose:
         used = {event.voice for event in self._voices.values()}
         free = (v for v in (1, 2, 3) if v not in used)
         for pitch in notes:
-            event = Event(tick, "on", next(free), pitch + shift, self._next)
+            event = Event(tick, "on", next(free), pitch, self._next)
             self._voices[event.token] = event
             self._next += 1
             result.append(event)

@@ -1,16 +1,17 @@
 # Reproducing this checkpoint
 
-This is an offline research project. Use a local checkout. Neither demo needs credentials, hardware, audio playback, a programmer or a vendor file. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
+This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
 ## Checkpoint results · 12 December 2026
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 19 Python tests passed, one stock-dependent test skipped. Both demos ran. |
-| Local suite with the reference packages | 56 Python tests passed, no skips. All 27 private package hashes matched. |
+| Public first run without private archives | 51 Python tests passed, one stock-dependent test skipped. |
+| Local suite with the reference packages | 100 Python tests passed, no skips. All 27 private package hashes matched. |
 | Standalone recovery guide | 91 model and symptom combinations passed. Regeneration produced identical HTML. |
-| Bass | 212 changed bytes within the reviewed ranges. The candidate WAV hash matches the 0.1 build record. Normal rollback was rejected in simulation. |
-| Keys | 3,025 triad and shift combinations tested. This remains a Python model. |
+| Bass | Classic changes 212 bytes and Groove changes 264. Both match their build records. Normal rollback was rejected in simulation. |
+| Keys | 3,025 triad and shift combinations tested. The standalone Thumb selector matched 1,650 voicing cases and a two-pass phrase. |
+| Beats and Kick | Offline conditions, shortened loops, live Roll priority and recording bypass. No device images. |
 | Hardware | No physical reads, writes, restores or verified independent recovery routes. |
 
 ## First run
@@ -18,13 +19,18 @@ This is an offline research project. Use a local checkout. Neither demo needs cr
 Run from the root with Python 3.10 or newer. The scenario test uses Node.js. The prebuilt [recovery guide](recovery/index.html) also opens locally without Node.
 
 ```console
-python -m keys.transpose
+python -m bass.groove
+python -m keys.phrase
+python -m beats.conditions
+python -m kick.rolls
 python -m recovery.snapshots demo
-python -m unittest -v keys.test_transpose recovery.test_snapshots recovery.test_verify
+python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify
 node recovery/test_scenarios.cjs
 ```
 
-Expect a C–G–C sequence, two matching synthetic comparisons and four deliberately rejected bit errors. The optional stock-image test skips without private packages. All 91 combinations of model and symptom should pass. The [backup plan](recovery/independent.md) explains which conclusions are supported.
+Expect two Bass rhythms, a C–F–Am chord loop, 23 Beats hits and 20 Kick events. The backup demo includes two matching synthetic comparisons and four deliberately rejected bit errors. The optional stock-image test skips without private packages. All 91 combinations of model and symptom should pass. The [backup plan](recovery/independent.md) explains which conclusions are supported.
+
+For an audible comparison, open [the four-pass demo](ensemble/README.md). To regenerate that synthesized example, use `python -m ensemble.preview`. To test the Keys ARM selector alone, install `bass/requirements.txt` and run `python -m unittest -v keys.core.test_core`. This isolated test also works without any vendor file.
 
 ## Full local reproduction
 
@@ -43,13 +49,15 @@ $env:VOLCA_BASS_WAV = (Resolve-Path .\recovery\records\volcabass_sys_0102.wav).P
 & $python -m recovery.verify
 & $python -m unittest discover -v
 & $python -m bass.build $env:VOLCA_BASS_WAV
+& $python -m bass.build $env:VOLCA_BASS_WAV --profile groove
 & $python -m recovery.bass_rehearsal
+& $python -m recovery.bass_rehearsal --profile groove
 & $python -m recovery.check_signals --compare-aac
 ```
 
 The full suite assumes the complete archive. For Bass alone use [the Bass build instructions](bass/docs/engineering.md). For other groups see [the archive and test notes](recovery/README.md). Missing tests and skipped fixtures are gaps in coverage. An exact stock or lab hash only establishes file identity. Never play update files as audio.
 
-The Bass builder operates in memory by default. The reviewed changes are confined to four ranges. Keep the existing lab tag and compare the candidate hash against the [build record](bass/docs/engineering.md). Any divergence needs review before relying on the earlier emulator results. An updated assembly routine must also pass the gesture, MIDI, release and original behavior tests.
+The Bass builder operates in memory by default. The Classic profile allows four ranges. Groove adds two small ranges in recall mode and cannot be saved by the builder. Both profiles use the same internal lab tag. Compare the candidate hash against the [build record](bass/docs/engineering.md). Any divergence needs review before relying on the earlier emulator results. An updated assembly routine must also pass the gesture, MIDI, release and original behavior tests.
 
 ## Regenerate the standalone guide
 
@@ -63,11 +71,11 @@ git diff --check
 git status --short
 ```
 
-Review the generated HTML alongside source changes. Confirm that `recovery/private/`, `recovery/records/`, `.local/` and `build/` stay ignored. The only tracked WAV is a synthesized musical example generated by the [preview renderer](bass/preview.py). Never commit an updater, a readback or a populated inventory.
+Review the generated HTML alongside source changes. Confirm that `recovery/private/`, `recovery/records/`, `.local/` and `build/` stay ignored. The only tracked WAVs are synthesized musical examples generated by the [Classic](bass/preview.py) and [ensemble](ensemble/preview.py) renderers. Never commit an updater, a readback or a populated inventory.
 
 ## Where to resume
 
 1. **Bass and Keys recovery.** Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
-2. **Bass.** Keep the emulator as the reference. Extend timing, gate expiry and interaction tests before considering another change to the image. The emulated rollback reaches only staging.
-3. **Keys.** Compare the proposed [chord behavior](keys/README.md) against additional recorded phrase examples. Next model tied voices over a loop and simultaneous motion. Leave physical gestures undecided until their stock behavior is known.
-4. **Other models.** Keep [the existing plan](README.md) and model-specific recovery assumptions separate. Results for a Toshiba board do not establish the architecture of other instruments.
+2. **Bass.** Extend the explicit release tests to autonomous gate expiry and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
+3. **Keys.** The [chord selector](keys/core/nearest.s) handles voicing only. Next compare dense chords, ties, movement and release timing with documented stock behavior. Leave physical gestures undecided.
+4. **Beats and Kick.** Next model live Active Step changes and actual Roll or Stutter scheduling. Keep the [other models](README.md) and their recovery assumptions separate.

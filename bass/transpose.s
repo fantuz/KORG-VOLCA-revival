@@ -34,17 +34,41 @@ clz r1, r1
 rsb r1, r1, #23
 cmp r1, #6
 blo interval
+.if GROOVE
+@ Pad 15 raises the first note in each group of 3+3+2 by a fifth.
+bne answer
+movw r2, #0x4949
+lsrs r2, r7
+lsrs r2, #1
+bcc done
+movs r1, #4
+b interval
+answer:
+@ Pad 16 raises just the last four written positions.
+cmp r7, #12
+blo done
+.else
 @ Pads 15/16 select bit 0/1 of the physical zero-based step.
 subs r1, #6
 lsr.w r2, r7, r1
 tst r2, #1
 beq done
+.endif
 movs r1, #5
 interval:
 adr r0, offsets
 ldrsb r1, [r0, r1]
 adds r3, r3, r1
+.if GROOVE
+@ Keep the pitch class if the shifted note falls outside MIDI range.
+cmp r3, #127
+bls done
+ite mi
+addmi r3, #12
+subpl r3, #12
+.else
 usat r3, #7, r3
+.endif
 done:
 pop {r0, r1, r2, pc}
 unchanged:

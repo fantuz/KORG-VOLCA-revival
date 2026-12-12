@@ -77,6 +77,8 @@ The stock arithmetic tests concern six mono releases. The stereo packet verifier
 
 The alternate button interpretation is inferred from the Bass key table. It is **undocumented for the Bass and unverified on hardware**. The two display words differ by a single indicator bit. No panel scan, analog transfer, erase, physical flash write, reboot, pattern retention or timing was validated. This finding does not apply to any other model. The alternate path still depends on working firmware.
 
+Groove 0.2 uses the same internal lab tag as Classic 0.1. Identify them by their different SHA-256 hashes. The new in-memory rehearsal uses `python -m recovery.bass_rehearsal --profile groove`. Normal staging passed and normal rollback was rejected. No transition between the two experimental profiles is claimed.
+
 To reproduce the simulation from the project root, install the dependencies in `bass/requirements.txt` into a local Python environment and run `python -m recovery.bass_rehearsal`. The test builds both images in memory. It never opens a device.
 
 ## Monotribe package comparison

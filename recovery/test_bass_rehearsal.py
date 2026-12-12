@@ -24,3 +24,9 @@ class RecoveryTests(unittest.TestCase):
     def test_corruption(self):
         self.assertEqual(lab.rehearse(self.revival, self.stock, 0x05, damage=True),
                          (0xf85e733e, "CRC mismatch"))
+
+    def test_groove_staging_and_ordinary_rollback(self):
+        stock, groove = lab.pair("groove")
+        self.assertEqual(lab.rehearse(stock, groove, 0x84)[1], "staging checks passed")
+        self.assertEqual(lab.rehearse(groove, stock, 0x84)[1], "version rejected")
+        self.assertEqual(lab.rehearse(stock, groove, 0x84, damage=True)[1], "CRC mismatch")

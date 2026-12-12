@@ -16,6 +16,7 @@ PROFILES = {
 SYSTEM_HASHES = {
     "c60221ac1f5bf20aa083e3ce7f9ef6dc6605416426c19dbb3c93924d80b8e628": "Bass 1.02",
     "33442d687f130fb937d606df2ba45fe0eba2b5288d9a1d918ca016d7c021b625": "Bass Revival 0.1 lab",
+    "72380bb2bf3635a8a98b5f81ca59537a1d34465ec84a2a8beea556c309bf8d0a": "Bass Groove 0.2 lab",
     "c00b9400e73b2eb6f56c44213b647212d02f73dfe07bf714b19c976481fab302": "Keys 1.03",
 }
 FIELDS = {"model", "unit", "revision", "main_chip", "panel_chip", "capture"}

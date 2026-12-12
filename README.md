@@ -2,22 +2,32 @@
 
 [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
-**Offline research only. No release is ready to install.** There is one experimental Bass firmware build, one Keys behavior model and no verified hardware restores. The first musical test is to play a sliding Bass line, double it on the FM and bring in a Beats fill every fourth pass.
+**Offline research only. No release is ready to install.** Bass has two emulated firmware profiles. Keys has an emulated chord selector and a playback model. Beats and Kick have their first working rhythm models. No hardware restore has been demonstrated.
+
+**[Listen to the 16-second comparison](ensemble/four-passes.wav)** · [What changes at eight seconds](ensemble/README.md) · [Bass Groove control card](bass/docs/groove.svg)
+
+The same four bars play twice. On the second pass the Bass adds rhythmic fifths and an octave ending, Keys holds shared chord tones, Beats saves its snare fill for bar four and Kick adds a final Roll. The audio is synthesized from the proposed behavior.
 
 | Project | Status | Try it |
 | --- | --- | --- |
-| [Bass Revival 0.1](bass/README.md) | Assembled and emulated against stock 1.02. Physical timing and rollback are unverified. | [Control layout](bass/docs/panel.png) · [Synthesized demo](bass/docs/musical-preview.wav) |
-| [Keys transpose](keys/README.md) | Three-voice sequence model. No panel assignment or firmware image. | `python -m keys.transpose` |
+| [Bass Groove 0.2](bass/README.md) | Fifth rhythm, octave ending and MIDI accents. Same MEMORY gesture. [Classic 0.1](bass/docs/panel.png) remains available. | `python -m bass.groove` |
+| [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |
+| [Beats](beats/README.md) | Per-part, per-step conditions with a fourth-pass fill | `python -m beats.conditions` |
+| [Kick](kick/README.md) | Conditional Roll with live Touch FX priority | `python -m kick.rolls` |
 | [Independent recovery](recovery/independent.md) | Compare two private main and optional panel exports, then a later readback. No programming or device access. | `python -m recovery.snapshots demo` |
 | [Other models](recovery/theory.md) | Musical proposals and offline checks of update packages | Open [the guide](recovery/index.html) locally after cloning |
 
-Both demos run from the repository root with standard Python 3.10+. No instrument, credentials or manufacturer files are needed. The repository excludes KORG firmware, lab images, manuals and instrument backups. Keep those private. For future testing, identify the FM generation and verify what each MIDI OUT modification actually transmits.
+The commands above run from the repository root with standard Python 3.10+. No instrument, credentials or manufacturer files are needed. The repository excludes KORG firmware, lab images, manuals and instrument backups. Keep those private. For future testing, identify the FM generation and verify what each MIDI OUT modification actually transmits.
 
-## First release
+## Keeping the panel simple
+
+The only proposed Bass gesture is to hold MEMORY and one pad from 9 through 16 during normal playback. The profiles are chosen on the computer. There are no extra shortcuts for Keys, Beats or Kick. Their presets are configured in the models. The experiments leave saved pattern formats alone. See the [panel notes and limitations](bass/README.md) before interpreting any simulation as hardware behavior.
+
+## Musical goals and checks
 
 ### 1. Bass · Make the sequencer useful as a MIDI controller
 
-The offline prototype adds momentary transposition, two octave rhythms, stored step velocity and slide-aware MIDI OUT. The following checks still need a physical instrument.
+The two profiles share momentary transposition, stored step velocity and slide-aware MIDI OUT. Classic offers two octave rhythms. Groove applies a 3 + 3 + 2 pulse to full-level output and replaces the rhythms on pads 15 and 16. The following checks still need a physical instrument.
 
 Record a short phrase with two distinct incoming velocities, a slide, a detached note and a rest. Compare live input, recorded playback and MIDI OUT. Check whether velocity survives recording. If it does, preserve it on output. If it does not, document that limitation before designing an accent control.
 
@@ -50,8 +60,8 @@ Inspired by [Pajen's Sample bar filtering](https://synthanatomy.com/2020/03/korg
 
 | Instrument | First candidate | Musical test |
 | --- | --- | --- |
-| Kick | Apply the Beats conditions to existing Roll events | Keep the downbeat on every pass and roll the last hit on pass four. Release Touch FX without disturbing the pattern. |
-| Keys | [Momentary sequence transpose](keys/README.md) | Hold +7 for one pass, then release. Check chord intervals, Flux timing and recorded motion. Leave the stored phrase untouched. |
+| Kick and Beats | Extend [shared timing](rhythm/README.md) to live edits | Change Active Step in the middle of a pass and verify that a fill is neither lost nor doubled. |
+| Keys | Compare new voicings with stock event timing | Test Flux, motion and voice ownership under dense playing, including loop boundaries. |
 | Monotribe A + B | Independent drum loop lengths | Keep A stock as a reference. On B, cycle a seven-step hat against an eight-step kick. Check that both realign after 56 steps and that the synth stays in time. |
 
 ## What to measure first
