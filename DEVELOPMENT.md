@@ -2,6 +2,17 @@
 
 This is an offline research project. Use a local checkout. Neither demo needs credentials, hardware, audio playback, a programmer or a vendor file. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Checkpoint results · 12 December 2026
+
+| Check | Result |
+| --- | --- |
+| Public first run without private archives | 19 Python tests passed, one stock-dependent test skipped. Both demos ran. |
+| Local suite with the reference packages | 56 Python tests passed, no skips. All 27 private package hashes matched. |
+| Standalone recovery guide | 91 model and symptom combinations passed. Regeneration produced identical HTML. |
+| Bass | 212 changed bytes within the reviewed ranges. The candidate WAV hash matches the 0.1 build record. Normal rollback was rejected in simulation. |
+| Keys | 3,025 triad and shift combinations tested. This remains a Python model. |
+| Hardware | No physical reads, writes, restores or verified independent recovery routes. |
+
 ## First run
 
 Run from the root with Python 3.10 or newer. The scenario test uses Node.js. The prebuilt [recovery guide](recovery/index.html) also opens locally without Node.
