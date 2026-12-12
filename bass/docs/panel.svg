@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1000" viewBox="0 0 1680 1000" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Volca Bass Revival performance layer</title>
+  <desc id="desc">Experimental offline prototype. During normal playback hold MEMORY and then hold a single pad. Pads M1 through M8 still recall patterns. Pads 9 to 14 shift pitch by minus 12, minus 7, minus 5, plus 5, plus 7 or plus 12 semitones. Pad 15 raises even positions by one octave. Pad 16 raises positions three and four in each group of four. Release the pad before MEMORY.</desc>
+  <defs>
+    <linearGradient id="aluminium" x2="0" y2="1">
+      <stop stop-color="#efefed"/><stop offset=".8" stop-color="#ced1d1"/><stop offset="1" stop-color="#c7caca"/>
+    </linearGradient>
+    <linearGradient id="switch" x2="0" y2="1">
+      <stop stop-color="#54595b"/><stop offset=".28" stop-color="#343839"/><stop offset="1" stop-color="#212425"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2=".25">
+      <stop stop-color="#be9c5e"/><stop offset=".45" stop-color="#dcc08a"/><stop offset="1" stop-color="#c3a466"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1680" height="1000" rx="0" fill="#f6f4ee" />
+  <g id="heading">
+    <rect x="62" y="45" width="7" height="25" rx="1" fill="#b83810" />
+    <text x="84" y="66" font-size="24" font-weight="700" fill="#1c2021" text-anchor="start" letter-spacing="3">VOLCA BASS   /   REVIVAL</text>
+    <text x="1618" y="66" font-size="21" font-weight="700" fill="#b83810" text-anchor="end" letter-spacing="2">EXPERIMENTAL   /   OFFLINE ONLY</text>
+    <path d="M62 94 L1618 94" fill="none" stroke="#bbbdb8" stroke-width="2"/>
+    <text x="59" y="166" font-size="61" font-weight="700" fill="#1c2021" text-anchor="start" letter-spacing="-1.5">Live transpose &amp; octave bounce</text>
+    <text x="62" y="218" font-size="30" font-weight="400" fill="#1c2021" text-anchor="start" >During normal playback, hold <tspan font-weight="700" fill="#b83810">MEMORY</tspan> and then hold <tspan font-weight="700">one pad from 9 to 16</tspan>. Keep FUNC released.</text>
+  </g>
+  <g id="instrument">
+    <rect x="48" y="261" width="1584" height="408" rx="26" fill="#dddcd5" />
+    <rect x="48" y="253" width="1584" height="410" rx="26" fill="#141617" />
+    <rect x="59" y="263" width="1562" height="387" rx="19" fill="url(#aluminium)" />
+    <rect x="60" y="447" width="1560" height="204" rx="16" fill="#1c1f20" />
+    <rect x="60" y="447" width="1560" height="26" rx="0" fill="#1c1f20" />
+    <path d="M59 447 L1621 447" fill="none" stroke="#131517" stroke-width="4"/>
+    <circle cx="87" cy="294" r="10" fill="#7a7d7e"/><circle cx="87" cy="294" r="8" fill="#afb0b1"/><path d="M82 298 L92 290" fill="none" stroke="#63686a" stroke-width="3"/><circle cx="87" cy="625" r="10" fill="#7a7d7e"/><circle cx="87" cy="625" r="8" fill="#afb0b1"/><path d="M82 629 L92 621" fill="none" stroke="#63686a" stroke-width="3"/>
+    <circle cx="1593" cy="294" r="10" fill="#7a7d7e"/><circle cx="1593" cy="294" r="8" fill="#afb0b1"/><path d="M1588 298 L1598 290" fill="none" stroke="#63686a" stroke-width="3"/><circle cx="1593" cy="625" r="10" fill="#7a7d7e"/><circle cx="1593" cy="625" r="8" fill="#afb0b1"/><path d="M1588 629 L1598 621" fill="none" stroke="#63686a" stroke-width="3"/>
+    <g id="display">
+      <rect x="124" y="307" width="260" height="90" rx="10" fill="#222627" />
+      <rect x="132" y="315" width="244" height="74" rx="5" fill="#311e1d" />
+      <g transform="translate(160,326) skewX(-6)" fill="none" stroke="#512320" stroke-width="6"><path d="M4 0H30 M0 4V22 M34 4V22 M4 26H30 M0 30V48 M34 30V48 M4 52H30"/><path d="M0 4V22 M0 30V48 M4 52H30" stroke="#ff633b"/></g>
+      <g transform="translate(211,326) skewX(-6)" fill="none" stroke="#512320" stroke-width="6"><path d="M4 0H30 M0 4V22 M34 4V22 M4 26H30 M0 30V48 M34 30V48 M4 52H30"/><path d="M4 26H30 M0 30V48 M34 30V48 M4 52H30" stroke="#ff633b"/></g>
+      <g transform="translate(262,326) skewX(-6)" fill="none" stroke="#512320" stroke-width="6"><path d="M4 0H30 M0 4V22 M34 4V22 M4 26H30 M0 30V48 M34 30V48 M4 52H30"/><path d="M4 0H30 M0 4V22 M34 4V22 M4 26H30 M0 30V48 M34 30V48" stroke="#ff633b"/></g>
+      <g transform="translate(313,326) skewX(-6)" fill="none" stroke="#512320" stroke-width="6"><path d="M4 0H30 M0 4V22 M34 4V22 M4 26H30 M0 30V48 M34 30V48 M4 52H30"/><path d="M34 4V22 M4 26H30 M0 30V48 M34 30V48 M4 52H30" stroke="#ff633b"/></g>
+    </g>
+  <g id="button-0">
+      <rect x="431" y="274" width="134" height="161" rx="15" fill="#ffede1" stroke="#b83810" stroke-width="4"/>
+      <text x="498" y="307" font-size="22" font-weight="700" fill="#b83810" text-anchor="middle" >MEMORY</text>
+      <rect x="449" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="450" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="454" y="321" width="88" height="55" rx="8" fill="#fb6334" />
+      <text x="498" y="356" font-size="20" font-weight="700" fill="#281109" text-anchor="middle" >HOLD</text>
+      <text x="498" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >WRITE</text>
+    </g>
+    <g id="button-1">
+      
+      <text x="641" y="307" font-size="19" font-weight="700" fill="#1c2021" text-anchor="middle" >STEP MODE</text>
+      <rect x="592" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="593" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="597" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <rect x="628" y="344" width="26" height="8" rx="4" fill="#151718" />
+      <text x="641" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >SLIDE EDIT</text>
+    </g>
+    <g id="button-2">
+      
+      <text x="784" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >PLAY</text>
+      <rect x="735" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="736" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="740" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <path d="M776 335 l22 13 -22 13 Z" fill="#fff"/>
+      <text x="784" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >ACTIVE STEP</text>
+    </g>
+    <g id="button-3">
+      
+      <text x="927" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >REC</text>
+      <rect x="878" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="879" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="883" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <circle cx="927" cy="349" r="12" fill="#ff684e"/>
+      <text x="927" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >STEP REC</text>
+    </g>
+    <g id="button-4">
+      
+      <text x="1070" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >VCO 1</text>
+      <rect x="1021" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="1022" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="1026" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <rect x="1057" y="344" width="26" height="8" rx="4" fill="#151718" />
+      <text x="1070" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >MUTE</text>
+    </g>
+    <g id="button-5">
+      
+      <text x="1213" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >VCO 2</text>
+      <rect x="1164" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="1165" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="1169" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <rect x="1200" y="344" width="26" height="8" rx="4" fill="#151718" />
+      <text x="1213" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >MUTE</text>
+    </g>
+    <g id="button-6">
+      
+      <text x="1356" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >VCO 3</text>
+      <rect x="1307" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="1308" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="1312" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <rect x="1343" y="344" width="26" height="8" rx="4" fill="#151718" />
+      <text x="1356" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" >MUTE</text>
+    </g>
+    <g id="button-7">
+      
+      <text x="1499" y="307" font-size="22" font-weight="700" fill="#1c2021" text-anchor="middle" >FUNC</text>
+      <rect x="1450" y="321" width="98" height="66" rx="10" fill="#929696" />
+      <rect x="1451" y="318" width="96" height="65" rx="10" fill="#161819" />
+      <rect x="1455" y="321" width="88" height="55" rx="8" fill="url(#switch)" />
+      <rect x="1486" y="344" width="26" height="8" rx="4" fill="#151718" />
+      <text x="1499" y="416" font-size="17" font-weight="700" fill="#555b5c" text-anchor="middle" ></text>
+    </g>
+  <g id="pad-1">
+      <text x="165" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M1</text>
+      <rect x="126" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="165" cy="518" r="6" fill="#62352a"/>
+      <rect x="126" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-2">
+      <text x="255" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M2</text>
+      <rect x="216" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="255" cy="518" r="6" fill="#735437"/>
+      <rect x="216" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-3">
+      <text x="345" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M3</text>
+      <rect x="306" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="345" cy="518" r="6" fill="#62352a"/>
+      <rect x="306" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-4">
+      <text x="435" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M4</text>
+      <rect x="396" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="435" cy="518" r="6" fill="#62352a"/>
+      <rect x="396" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-5">
+      <text x="525" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M5</text>
+      <rect x="486" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="525" cy="518" r="6" fill="#735437"/>
+      <rect x="486" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-6">
+      <text x="615" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M6</text>
+      <rect x="576" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="615" cy="518" r="6" fill="#62352a"/>
+      <rect x="576" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-7">
+      <text x="705" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M7</text>
+      <rect x="666" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="705" cy="518" r="6" fill="#735437"/>
+      <rect x="666" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-8">
+      <text x="795" y="486" font-size="25" font-weight="700" fill="#cbc7bb" text-anchor="middle" >M8</text>
+      <rect x="756" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="795" cy="518" r="6" fill="#62352a"/>
+      <rect x="756" y="628" width="78" height="9" rx="3" fill="#656461" />
+    </g>
+    <g id="pad-9">
+      <text x="885" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >9</text>
+      <rect x="846" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="885" cy="518" r="6" fill="#62352a"/>
+      <rect x="846" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-10">
+      <text x="975" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >10</text>
+      <rect x="936" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="975" cy="518" r="6" fill="#735437"/>
+      <rect x="936" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-11">
+      <text x="1065" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >11</text>
+      <rect x="1026" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1065" cy="518" r="6" fill="#62352a"/>
+      <rect x="1026" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-12">
+      <text x="1155" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >12</text>
+      <rect x="1116" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1155" cy="518" r="6" fill="#735437"/>
+      <rect x="1116" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-13">
+      <text x="1245" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >13</text>
+      <rect x="1206" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1245" cy="518" r="6" fill="#62352a"/>
+      <rect x="1206" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-14">
+      <text x="1335" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >14</text>
+      <rect x="1296" y="500" width="78" height="112" rx="6" fill="url(#brass)" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1335" cy="518" r="6" fill="#735437"/>
+      <rect x="1296" y="628" width="78" height="9" rx="3" fill="#ff805a" />
+    </g>
+    <g id="pad-15">
+      <text x="1425" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >15</text>
+      <rect x="1386" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1425" cy="518" r="6" fill="#62352a"/>
+      <rect x="1386" y="628" width="78" height="9" rx="3" fill="#63e4cf" />
+    </g>
+    <g id="pad-16">
+      <text x="1515" y="486" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle" >16</text>
+      <rect x="1476" y="500" width="78" height="112" rx="6" fill="#1c1f20" stroke="#d9b66d" stroke-width="2"/>
+      <circle cx="1515" cy="518" r="6" fill="#62352a"/>
+      <rect x="1476" y="628" width="78" height="9" rx="3" fill="#63e4cf" />
+    </g>
+    </g>
+    <g id="legend">
+  <g id="legend-0">
+    <path d="M126 685 L834 685" fill="none" stroke="#555b5c" stroke-width="3"/>
+    <text x="480" y="722" font-size="23" font-weight="700" fill="#555b5c" text-anchor="middle" letter-spacing="2">PATTERN RECALL</text>
+    </g>
+    <g id="legend-1">
+    <path d="M846 685 L1374 685" fill="none" stroke="#b83810" stroke-width="3"/>
+    <text x="1110" y="722" font-size="23" font-weight="700" fill="#b83810" text-anchor="middle" letter-spacing="2">TRANSPOSE</text>
+    </g>
+    <g id="legend-2">
+    <path d="M1386 685 L1554 685" fill="none" stroke="#03665f" stroke-width="3"/>
+    <text x="1470" y="722" font-size="23" font-weight="700" fill="#03665f" text-anchor="middle" letter-spacing="2">BOUNCE</text>
+    </g>
+  <text x="480" y="772" font-size="28" font-weight="400" fill="#555b5c" text-anchor="middle" >M1–M8 keep their usual function.</text>
+  <text x="885" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >−12</text>
+    <text x="975" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >−7</text>
+    <text x="1065" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >−5</text>
+    <text x="1155" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >+5</text>
+    <text x="1245" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >+7</text>
+    <text x="1335" y="778" font-size="38" font-weight="700" fill="#b83810" text-anchor="middle" >+12</text>
+  <rect x="1393" y="770" width="14" height="11" rx="2" fill="#03665f" /><rect x="1410" y="752" width="14" height="11" rx="2" fill="#03665f" /><rect x="1427" y="770" width="14" height="11" rx="2" fill="#03665f" /><rect x="1444" y="752" width="14" height="11" rx="2" fill="#03665f" />
+    <rect x="1483" y="770" width="14" height="11" rx="2" fill="#03665f" /><rect x="1500" y="770" width="14" height="11" rx="2" fill="#03665f" /><rect x="1517" y="752" width="14" height="11" rx="2" fill="#03665f" /><rect x="1534" y="752" width="14" height="11" rx="2" fill="#03665f" />
+  <text x="1110" y="814" font-size="23" font-weight="400" fill="#555b5c" text-anchor="middle" >Semitones</text>
+  <text x="1470" y="814" font-size="23" font-weight="400" fill="#555b5c" text-anchor="middle" >High = +12</text>
+    </g>
+  <path d="M62 844 L1618 844" fill="none" stroke="#bbbdb8" stroke-width="2"/>
+  <text x="62" y="891" font-size="30" font-weight="700" fill="#03665f" text-anchor="start" >15</text>
+  <text x="112" y="891" font-size="27" font-weight="400" fill="#1c2021" text-anchor="start" >Raise every even step by an octave.</text>
+  <text x="846" y="891" font-size="30" font-weight="700" fill="#03665f" text-anchor="start" >16</text>
+  <text x="896" y="891" font-size="27" font-weight="400" fill="#1c2021" text-anchor="start" >Raise steps 3 and 4 in each group of four by an octave.</text>
+  <text x="62" y="957" font-size="29" font-weight="700" fill="#1c2021" text-anchor="start" >Release the pad first, then MEMORY. <tspan font-weight="400">The next sequenced note returns to its original pitch.</tspan></text>
+  </svg>

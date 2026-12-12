@@ -1,0 +1,803 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Volca &amp; Monotribe | Recovery</title>
+<style>
+*{box-sizing:border-box} body{margin:0 auto;max-width:1080px;background:#f7f5f0;color:#202624;font:17px/1.55 system-ui,sans-serif;padding:24px}
+header,nav,.inputs{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+header{justify-content:space-between;border-bottom:2px solid #232524;padding-bottom:15px;letter-spacing:.1em;font-size:14px}
+header span{color:#9e370e;font-weight:700}
+nav{padding:15px 0;font-size:15px}a{color:#006859;text-underline-offset:3px}
+aside{background:#1c2423;color:white;padding:24px;border-radius:10px}aside b{font-size:22px}aside p{margin:.5em 0 1em;color:#cdd6d1}
+select,input{padding:10px;border:1px solid #aaa;background:white;color:#222;border-radius:5px;font-size:16px;max-width:100%}
+output{display:block;color:#ffbe95;font-weight:600;margin-top:14px;overflow-wrap:anywhere}
+article{padding:18px 0 32px}article+article{border-top:4px solid #242625}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}h1{font-size:clamp(29px,4vw,44px)}h2{margin-top:1.6em;font-size:26px}
+table{border-collapse:collapse;font-size:15px;width:100%;background:#fff}td,th{padding:12px;border-bottom:1px solid #ccd0cb;text-align:left;vertical-align:top}
+th{background:#dce7e2}td:first-child{font-weight:600;min-width:120px}
+.wide,pre{overflow:auto}pre{background:#ebeae5;padding:12px}code{font-size:.9em}li{margin-bottom:8px}
+.plan{background:#fff;border:1px solid #d7dbd6;padding:clamp(16px,4vw,32px);border-radius:12px;margin:10px 0 16px}
+.plan h1{margin:0 0 16px}.plan label{font-size:14px;font-weight:650;display:grid;gap:5px;min-width:0;flex:1 1 270px}
+.plan select{width:100%;background:#f7f5f0}.plan h2{margin:12px 0 0}
+.plan p{margin:8px 0 16px}.plan small{font-weight:650;color:#006859}.plan .result{border-left:4px solid #c55724;padding-left:18px;margin-top:22px}
+details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
+@media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
+</style>
+<header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 12 DEC 2026</span></header>
+<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<section class="plan"><h1>What can be recovered?</h1>
+<div class="inputs"><label>Instrument<select id="model">
+<option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
+<label>Scenario<select id="symptom"><option value="healthy">Recent firmware · unit works</option><option value="error">Explicit transfer error</option><option value="pending">Write or verification unclear</option><option value="older">Return to earlier firmware</option><option value="updater">Normal boot fails · updater responds</option><option value="dark">No startup and no updater</option><option value="data">Starts but saved work is missing</option></select></label></div>
+<div class="result" aria-live="polite"><small id="name"></small><h2 id="decision"></h2><p id="reason"></p></div>
+<p id="detail"></p><p id="preserve"></p><p><b>Offline evidence</b> · <span id="evidence"></span><br>Physical recovery remains unverified.</p>
+<a href="#analog" id="specific">Read this model’s recovery notes</a></section>
+<aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
+<input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
+<article id="independent"><h1>Bass and Keys when SYNC fails</h1>
+<p><strong>Status on 12 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
+<p>If an update might still be writing, preserve power and seek service. If a confirmed transfer failure leaves the updater responsive, use <a href="#analog">the model&#39;s stock guidance</a>. The plan below concerns a failed receiver or a damaged application. It does not rely on the normal key combination, sound input, or an alternate entry into the same updater.</p>
+<h2 id="two-processors-on-each-instrument">Two processors on each instrument</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Published 2013 example</th>
+<th>Volca Bass</th>
+<th>Volca Keys</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main assembly and part</td>
+<td>KLM-3201, IC4, Toshiba TMPM330FWFG(C)</td>
+<td>KLM-3203, IC20, Toshiba TMPM330FYFG</td>
+</tr>
+<tr>
+<td>Main service labels on the drawing</td>
+<td>CN1 DEBUG (NU), TP16 SERIAL</td>
+<td>CN5 DEBUG (NU), TP3 SERIAL</td>
+</tr>
+<tr>
+<td>Panel assembly and part</td>
+<td>KLM-3200, IC301, CY8C20436A-24LQXIT</td>
+<td>KLM-3202, IC301, CY8C20636A-24LQXIT</td>
+</tr>
+<tr>
+<td>Normal main flash, inclusive</td>
+<td>0x00000000–0x0001FFFF, 131,072 bytes</td>
+<td>0x00000000–0x0003FFFF, 262,144 bytes</td>
+</tr>
+<tr>
+<td>Main block sizes in ascending address order</td>
+<td>16 + 16 + 32 + 64 KiB</td>
+<td>32 + 32 + 64 + 128 KiB</td>
+</tr>
+<tr>
+<td>Separate panel flash</td>
+<td>8,192 bytes</td>
+<td>8,192 bytes</td>
+</tr>
+<tr>
+<td>Total ordinary flash across these two parts</td>
+<td>136 KiB in two files</td>
+<td>264 KiB in two files</td>
+</tr>
+<tr>
+<td>Stock system file after decoding</td>
+<td><a href="https://www.korg.com/us/support/download/software/0/140/4365/">1.02</a>, 64 KiB</td>
+<td><a href="https://www.korg.com/us/support/download/software/0/138/4366/">1.03</a>, 128 KiB</td>
+</tr>
+</tbody></table></div>
+<p>The figures refer to the example chips. The two files must stay separate. The total omits configuration and protection state, special manufacturer areas and any additional memory on a particular revision or MIDI add-on. Volatile RAM is outside the cold-start backup. The Keys chip has a separate manufacturer information area beyond ordinary flash. Exclude it and the reserved gap from user exports. Record any dependency on factory provisioning as a service requirement.</p>
+<p>The decoded update length matches the size of the first three main blocks combined <strong>and</strong> the final block alone. That coincidence cannot tell us where KORG stages or installs data. Never pad, duplicate or concatenate an updater into a supposed full backup. The Keys update body even has the same length as a whole Bass main export.</p>
+<p>The 2013 schematics show no obvious separate pattern memory IC on sheets 4–7. This does not locate patterns, globals or calibration. The service manuals distinguish main and panel versions. Neither a working display nor a stock version number proves that all saved state survived.</p>
+<h2 id="which-recovery-path-could-survive-a-broken-updater">Which recovery path could survive a broken updater?</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Role in this plan</th>
+<th>Evidence required before relying on it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Main processor debug interface</td>
+<td>First candidate for a non-destructive read of ordinary flash. The chip supports Serial Wire Debug (SWD) and JTAG. The drawings identify SWD signals.</td>
+<td>Exact board routing, populated access, compatible probe and voltage reference, software support for the exact part, permitted read access, no automatic erase or unlock.</td>
+</tr>
+<tr>
+<td>Toshiba Single Boot</td>
+<td>The on-chip mask ROM can start independently of KORG application flash. It uses a serial host and an authorized service routine. This could allow a factory repair even after application loss.</td>
+<td>Confirm the service connector and startup circuit for the revision, vendor authorization, compatible programming tool, correct image and verification method. ROM support alone offers no demonstrated full readback.</td>
+</tr>
+<tr>
+<td>Panel service</td>
+<td>The Cypress PSoC family has its own in-system serial programming interface (ISSP). Keep a healthy panel unchanged if only the main controller needs repair.</td>
+<td>Independent panel support, access policy and a compatible backup or factory replacement. The main SWD path does not establish panel access.</td>
+</tr>
+<tr>
+<td>Board service</td>
+<td>A repair provider may be able to preserve the original board or replace a failed assembly.</td>
+<td>Establish which board, data and calibration would be retained before consenting to replacement. Functional repair and personal-data recovery are different outcomes.</td>
+</tr>
+</tbody></table></div>
+<p>The drawings mark both DEBUG references <strong>NU</strong>. A reference designator cannot establish that a connector is fitted, usable or electrically safe. The SERIAL label requires confirmation against the actual board and Toshiba interface. Never assume the modified MIDI OUT or SYNC jack carries that protocol. A logic analyzer may later document timing at a confirmed compatible point. It cannot program either chip. A probe labelled JTAG still needs explicit support for the routed interface. <a href="https://www.keil.arm.com/packs/tmpm3_dfp-keil/devices/">Arm Keil lists both main parts in a deprecated pack</a>. That listing gives no assurance about a particular probe, installed software or a KORG board.</p>
+<p><strong>Stop if a tool proposes unlock, unprotect, erase, blank initialization or automatic firmware download.</strong> Toshiba documents that erasing protection bits also erases flash data. A security setting can prevent debug communication. The service ROM can also reject access. Preserve the existing state and refer the unit to a qualified provider if access is restricted. Never test recoverability by causing a failure.</p>
+<h2 id="how-to-establish-a-backup-while-the-instrument-works">How to establish a backup while the instrument works</h2>
+<p>These are requirements for a future service session. No connection, pin assignment or programming procedure has been validated.</p>
+<ol>
+<li><strong>Make a private unit record.</strong> Use an alias for the exact instrument. Record serial, board and chip markings, revision, both displayed versions, MIDI modifications, photos and the original operating state. Keep the serial and photos out of Git. A different revision requires a new assessment.</li>
+<li><strong>Document what must survive.</strong> For Bass, preserve all eight pattern slots, three VCO parts, grouping, slides, active steps and globals. For Keys, preserve all eight slots, chord voicings, Flux timing, motion, delay and globals. Include pitch and tuning references, panel response, clock and MIDI OUT traces where available. Audio and MIDI references help reconstruct a performance but may omit internal state.</li>
+<li><strong>Confirm a read-only service method.</strong> Ask for the provider&#39;s part support, exact scope and evidence that opening a session leaves nonvolatile contents and protection unchanged. If that cannot be confirmed, stop here. Treat user settings, calibration, special configuration and the MIDI modification as unresolved until a service report accounts for each.</li>
+<li><strong>Collect two independent exports from the same stable state if supported.</strong> Ask for raw contiguous main flash in normal address order, and separately the complete ordinary panel flash if readable. Retain the original vendor containers, log, covered ranges, tool version, date and any errors. Reject skipped or synthesized ranges. Require a fresh read for the second export. Never use a duplicate file as independent evidence.</li>
+<li><strong>Compare and preserve.</strong> Check byte equality, lengths, hashes and unexpected uniform blocks. Where a panel cannot be read, record main-only coverage. Keep three private copies on two media with one offline elsewhere, plus a separately protected copy of the original hash report. Recheck a retrieved copy. Repeating a bad acquisition can produce two identical files.</li>
+</ol>
+<p>Call the result <strong>repeatable main export</strong> or <strong>repeatable main and panel exports</strong> as appropriate. A complete backup also requires evidence for all persistent state and a supported way to restore it. A unit with an intact but inaccessible panel may still be repairable for a main-only fault.</p>
+<h2 id="how-a-later-restore-would-be-judged">How a later restore would be judged</h2>
+<ol>
+<li><strong>Identify the fault.</strong> Have service exclude power, reset, failed components, the SYNC input, panel link and MIDI modification. Preserve a separate as-found record if that can be done without writing. Never overwrite the last healthy evidence with a failed-state export.</li>
+<li><strong>Select a compatible source.</strong> Match the exact unit, board, chips, original versions and trusted hashes. Compare the provider&#39;s list of affected and preserved regions to the backup. If the source is only the public WAV, a different instrument, or an unverified dump, stop. Without a prior backup, ask KORG about a revision-specific factory repair and separately assess loss of personal data.</li>
+<li><strong>Limit the scope.</strong> A qualified provider would restore only the failed subsystem through a confirmed independent route. Preserve working panel firmware, factory configuration, calibration and current user data wherever possible. Unknown erase scope, missing calibration or a requirement to remove protection stops the proposed restoration. Settle any choice between an older backup and newer surviving work before service.</li>
+<li><strong>Verify the result independently.</strong> Request a fresh readback before startup where possible. Byte-compare against the approved target and confirm unaffected ranges. Toshiba&#39;s completion status alone is insufficient. If a selective repair or first boot legitimately changes data, preserve the discrepancy and require a documented explanation for each changed range. The checker below deliberately rejects all differences.</li>
+<li><strong>Prove return to service.</strong> After service confirms completion, require two starts from power off. Check both versions, saved work, touch response, pitch, transport, SYNC and modified MIDI OUT. On Bass compare each VCO, a slide, rest and Stop. On Keys compare a three-note chord, timing between steps, motion and delay. Check persistence on the second start. Record separately whether independent startup, original user state and normal updater availability were demonstrated.</li>
+</ol>
+<p>An independent restore requires evidence that the repair path worked without the installed receiver. Successful simulation, identical files and a working stock update do not establish this. Keep Revival offline until that evidence exists for the exact revision.</p>
+<h2 id="try-the-file-comparison-without-hardware">Try the file comparison without hardware</h2>
+<p>From the repository root, Python 3.10+ needs no additional packages for this demo.</p>
+<pre><code class="language-console">python -m recovery.snapshots demo
+python -m unittest -v recovery.test_snapshots
+</code></pre>
+<p>The demo compares synthetic data for both models, then changes one bit in each part in turn. The tests also cover each block boundary, repeated files, wrong unit, wrong lengths, repeated halves and missing panel data. The optional stock test uses private archives when available.</p>
+<p>For an actual future comparison, use private directories such as <code>recovery/records/bass-A/first</code>, <code>second</code> and <code>after</code>. Each holds <code>main.bin</code>, optional <code>panel.bin</code> and an <code>identity.json</code> file with six fields. The values below are placeholders for the documented Bass profile. Use the same alias and revision throughout, with a different capture ID for each independent export.</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;bass&quot;,
+  &quot;unit&quot;: &quot;bass-A&quot;,
+  &quot;revision&quot;: &quot;KLM-3201 + KLM-3200 / replace with actual revision&quot;,
+  &quot;main_chip&quot;: &quot;TMPM330FWFG&quot;,
+  &quot;panel_chip&quot;: &quot;CY8C20436A-24LQXIT&quot;,
+  &quot;capture&quot;: &quot;first&quot;
+}
+</code></pre>
+<p>For Keys use <code>keys</code>, <code>TMPM330FYFG</code>, <code>CY8C20636A-24LQXIT</code> and a distinct unit alias and revision. The chip fields use the canonical profile names. Keep photographs and exact suffixes in the private service record.</p>
+<pre><code class="language-console">python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second
+python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second --after recovery/records/bass-A/after
+</code></pre>
+<p>The tool only reads existing files and prints JSON. Keep reports private. A zero exit code means the supplied files matched for the reported coverage. Inspect <code>panel</code>, <code>after</code>, <code>uniform</code> and individual hashes. Compare hashes with the original protected log. A mismatch returns a nonzero exit code. Offsets are file-relative. The tool cannot detect falsified metadata, copied files with new names, all possible filler patterns, inaccessible areas or an incomplete service procedure. It never reports a verified instrument restore.</p>
+<h2 id="primary-evidence">Primary evidence</h2>
+<ul>
+<li>KORG service manuals, 2013, hosted by third parties. <a href="https://cdn.hackaday.io/files/1698407266434560/korg_volca_bass_sm.pdf#page=4">Bass</a> and <a href="https://www.synthxl.com/wp-content/uploads/2023/01/Korg-Volca-Keys-Service-Manual.pdf#page=4">Keys</a>, pp. 3–7 for board diagrams, p. 11 for version indicators and final page for assemblies. <a href="https://www.synthxl.com/korg-volca-keys/">Keys manual landing page</a>.</li>
+<li>Toshiba TMPM330 family manual, printed pp. 23–30 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=43">debug and memory maps</a>, p. 436 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=456">Single Boot</a>, p. 465 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">flash blocks</a>, pp. 467–469 and 479 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=487">erase effects and verification</a> and <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=499">security restrictions</a>.</li>
+<li>Infineon <a href="https://www.infineon.com/assets/row/public/documents/30/49/infineon-cy8c20xx6a-s-1.8-v-programmable-capsense-controller-with-smartsense-auto-tuning-1-33-buttons-0-6-sliders-datasheet-en.pdf#page=40">CY8C20XX6A/S datasheet</a>, pp. 40–42 for ISSP tooling and both panel parts&#39; memory sizes.</li>
+</ul>
+</article><article id="theory"><h1>Recovery design for the whole collection</h1>
+<p><strong>Decision for current, functioning instruments: keep the installed firmware.</strong> The design has three possible outcomes after a fault. The instrument can resume normal operation, a working updater can complete a supported repair, or recovery depends on an independent service route. There is no evidence yet of a guaranteed independent restore for any of the target instruments.</p>
+<h2 id="where-a-fault-happens-matters">Where a fault happens matters</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Last known state</th>
+<th>What can be concluded</th>
+<th>Correct recovery classification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File selected, nothing transmitted</td>
+<td>No device state has changed.</td>
+<td>Reject a mismatch or incomplete file set locally.</td>
+</tr>
+<tr>
+<td>Transfer displays the documented failure indication</td>
+<td>Enough of the receiver is running to report a fault. Its ability to retry depends on the release.</td>
+<td>Use the model&#39;s documented retry procedure only for an eligible stock package.</td>
+</tr>
+<tr>
+<td>Transfer finished but program or verification phase is unclear</td>
+<td>An apparent pause is inconclusive. Some units can still be writing.</td>
+<td>Preserve power and seek guidance. Never use power loss as a test.</td>
+</tr>
+<tr>
+<td>Update reports success but sound, panel or patterns differ</td>
+<td>The update status does not establish a complete return to service.</td>
+<td>Compare the affected subsystem with the original baseline. Do not presume an OS fault.</td>
+</tr>
+<tr>
+<td>New firmware runs but rejects the old package</td>
+<td>A working updater may still enforce a version restriction.</td>
+<td>Record rollback as unproven. A second copy of the older file will not solve version rejection.</td>
+</tr>
+<tr>
+<td>Application fails but the model-specific updater responds</td>
+<td>Some recovery code remains reachable.</td>
+<td>Check version eligibility and the exact phase. A prompt alone does not guarantee a successful write.</td>
+</tr>
+<tr>
+<td>Neither application nor updater responds</td>
+<td>No working software transfer path has been demonstrated.</td>
+<td>Independent processor recovery or qualified board service is required. No speculative reset or alternate image.</td>
+</tr>
+</tbody></table></div>
+<h2 id="design-requirements-for-future-revival-builds">Design requirements for future Revival builds</h2>
+<ol>
+<li><strong>Preserve the stock recovery path.</strong> Identify the code, startup selection, communications, data formats and persistent settings needed by that model&#39;s updater. Keep a byte-level change list and account for any shared dependencies. An unchanged checksum function is insufficient if startup can no longer reach it.</li>
+<li><strong>Define the return path before assigning a release number.</strong> For each proposed build, assess current stock to candidate, candidate to exact stock, and a failed retry. Version ordering can make these different decisions. Treat the existing Bass 1.03 tag as a lab identifier only.</li>
+<li><strong>Preserve the owner&#39;s state.</strong> Track the OS, panel controller, calibration and factory values, global settings, patterns, motion, patches and sample data separately. Each category needs its own evidence of coverage or a documented reason it does not apply. Keep temporary performance features in volatile state where feasible.</li>
+<li><strong>Plan for loss of power without inducing it.</strong> In a design with a documented inactive image bank, the previous verified image should remain selectable until the replacement is validated and starts successfully. On hardware without proven isolation, assume no automatic fallback. Spare-looking space or a successful receive checksum does not prove dual-bank recovery.</li>
+<li><strong>Keep the independent route separate.</strong> It must be able to restore the exact board when normal startup and the updater are unavailable. A second key combination in the same application is still dependent on that code. No JTAG or SWD route is assumed to exist on an unverified board.</li>
+</ol>
+<h2 id="what-the-offline-tests-establish">What the offline tests establish</h2>
+<p>These results apply to the exact current packages in this snapshot. The archive check covers older packages separately. The figures below describe update data, not installed flash capacity.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Stock release</th>
+<th>Data checked</th>
+<th>Evidence obtained</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass 1.02</td>
+<td>64 KiB</td>
+<td>Stock checksum arithmetic plus separate Bass version and staging rehearsal</td>
+</tr>
+<tr>
+<td>Beats 1.04</td>
+<td>32 KiB</td>
+<td>Stock checksum arithmetic and offline corruption checks</td>
+</tr>
+<tr>
+<td>Keys 1.03</td>
+<td>128 KiB</td>
+<td>Stock checksum arithmetic and offline corruption checks</td>
+</tr>
+<tr>
+<td>Monotribe 2.11</td>
+<td>32 KiB</td>
+<td>Japanese WAV checksums and a separate comparison to the US AAC signal</td>
+</tr>
+<tr>
+<td>Modular 1.08 and NuBass 1.07</td>
+<td>96 and 112 KiB</td>
+<td>Stock checksum arithmetic, including errors on both sides of the two calculation ranges</td>
+</tr>
+<tr>
+<td>Kick 1.05</td>
+<td>512 stereo pages</td>
+<td>Release identity, packet CRC, error-correction bytes, fill pages and image sum</td>
+</tr>
+<tr>
+<td>Original FM 1.07</td>
+<td>Two files of 512 pages each</td>
+<td>File order and combined image checksum. Missing, duplicate and swapped stages rejected locally.</td>
+</tr>
+<tr>
+<td>Original Sample and OK GO 1.42</td>
+<td>512 shared stereo pages</td>
+<td>Same system image. Factory sample banks remain edition-specific.</td>
+</tr>
+<tr>
+<td>Drum 1.14</td>
+<td>1,728 stereo pages</td>
+<td>Packet checks and whole-image integrity. Reception and programming remain distinct.</td>
+</tr>
+<tr>
+<td>FM2 1.12</td>
+<td>384 pages</td>
+<td>Header, 301 data CRCs, 83 fill complements and combined image sum</td>
+</tr>
+<tr>
+<td>Sample2 1.01</td>
+<td>96 KiB system body</td>
+<td>Windows and Mac packages contain the identical system file. Disk image CRCs verified without mounting.</td>
+</tr>
+<tr>
+<td>Mix</td>
+<td>No published system package</td>
+<td>Separate power, synchronization and audio diagnosis</td>
+</tr>
+</tbody></table></div>
+<p>For six mono releases the emulator executed only the stock checksum calculations on synthetic buffers. All 464 results matched the supplied CRC tables. Sixteen one-bit errors in separate copies changed exactly the expected table entry. Packet inspection for other models is implemented independently on the computer. None of these experiments tests actual write interruption, first boot or user-data survival.</p>
+<h2 id="conditions-for-calling-a-restore-proven">Conditions for calling a restore proven</h2>
+<p>The evidence would have to identify the precise board and original versions, the path used, the data preserved, a completed write, and two successful starts from power off with normal controls, voice response, MIDI, sync and saved work. Record operating-system recovery and user-data recovery as separate outcomes. A board replacement can restore sound while losing personal state. No such trial is requested at this stage.</p>
+</article><article id="hardware"><h1>Independent recovery after a failed startup</h1>
+<p>The key question is whether a path back to the stock operating system would still work if the code processing the normal update were unavailable. No physical restore has been demonstrated for these instruments.</p>
+<p>For Bass and Keys see <a href="#independent">the two-controller backup and restore plan</a> for board references, storage areas, independent service options and offline comparison tests.</p>
+<h2 id="what-the-available-tools-could-establish">What the available tools could establish</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Equipment</th>
+<th>Useful evidence</th>
+<th>What remains unknown</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Logic analyzer</td>
+<td>A time record of digital activity at a documented, electrically compatible observation point. A healthy reference could establish the order and timing of MIDI and sync events.</td>
+<td>Audio amplitude, analog distortion, flash contents and successful programming cannot be inferred from pulse timing alone.</td>
+</tr>
+<tr>
+<td>Possible JTAG probe, model unknown</td>
+<td>A candidate for a future independent service route if the exact processor, protocol and programming support match.</td>
+<td>JTAG and Serial Wire Debug (SWD) are distinct protocols. Confirm explicit SWD support, device support, target voltage compatibility and board documentation. No connection or programmer purchase is assumed.</td>
+</tr>
+<tr>
+<td>Second Monotribe</td>
+<td>Independent reference for visible indicators, sync timing, MIDI behavior and audio under the same documented settings.</td>
+<td>Matching behavior cannot establish matching calibration or hardware revision. Keep the two units&#39; data separate.</td>
+</tr>
+</tbody></table></div>
+<p><a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Low_Pin-Count_Debug_Interfaces_for_Multi-device_Systems.pdf#page=3">Arm&#39;s description of the two debug interfaces</a> explains why a probe described simply as JTAG is an open question. The <a href="https://toshiba.semicon-storage.com/info/datasheet_en_20230731.pdf?did=586#page=158">Toshiba processor family manual</a> also describes an internal boot program distinct from normal application startup. This makes processor-level recovery worth investigating for the documented Bass and Keys examples. A processor feature alone does not establish board access or availability of a suitable restoration image.</p>
+<h2 id="three-different-recovery-claims">Three different recovery claims</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence that would support it</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Retry a failed transfer</td>
+<td>The correct updater still runs, reports an explicit error and accepts a complete valid transfer</td>
+<td>Depends on the updater and its input path</td>
+</tr>
+<tr>
+<td>Roll back from a newer build</td>
+<td>The installed updater accepts the older package, finishes programming it and cold-starts the original system</td>
+<td>Acceptance in emulation covers only the steps simulated</td>
+</tr>
+<tr>
+<td>Restore without the installed updater</td>
+<td>The exact hardware revision has a documented independent service route, a compatible and complete recovery source, and evidence of successful restoration through that route</td>
+<td>A functioning alternate key combination, a schematic or a programmer listing alone cannot demonstrate this</td>
+</tr>
+</tbody></table></div>
+<p>For a current, functioning instrument the least disruptive decision is to leave it unchanged. A successful power-on version check cannot distinguish a recoverable board from one whose recovery depends on the very firmware about to be replaced.</p>
+<h2 id="evidence-for-the-six-target-models">Evidence for the six target models</h2>
+<p>The boards below come from published examples. Hardware revisions and processor markings on individual instruments remain unknown. <strong>Serial Wire Debug (SWD)</strong> is a processor service interface. A drawing showing those signals says nothing about the accessibility of stored data or whether an independent restore would succeed on a particular production unit.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Published evidence</th>
+<th>What remains unresolved</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass</td>
+<td>The 2013 KORG service manual identifies assembly <a href="https://www.manualslib.com/manual/2551771/Korg-Volca-Bass.html?page=23">KLM-3200/1</a>. Its <a href="https://www.manualslib.com/manual/2551771/Korg-Volca-Bass.html?page=6">main schematic</a> identifies the Toshiba TMPM330FWFG and SWD signals.</td>
+<td>Which regions a service image would replace or preserve. The alternate updater observed in the simulation still uses installed code.</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td>The <a href="https://www.synthxl.com/wp-content/uploads/2023/01/Korg-Volca-Keys-Service-Manual.pdf#page=6">2013 KORG service manual</a> identifies TMPM330FYFG, SWD signals and a separate touch controller. The parts list names KLM-3202/3.</td>
+<td>Whether a given fault concerns the main controller, panel or analog circuitry. The Bass memory layout cannot be assumed.</td>
+</tr>
+<tr>
+<td>Beats</td>
+<td><a href="https://www.amazingmachines.com.br/manuals/Volcano%20QIG%20Volca%20Beats%2020140305.pdf#page=7">A MIDI modification supplier&#39;s board photographs</a> show a KLM-3199 example. <a href="https://www.korg.com/us/products/dj/volca_beats/page_2.php">KORG</a> distinguishes the analog percussion from PCM sounds.</td>
+<td>No independent service procedure established. A single failed analog voice with working PCM and transport would point to a different diagnostic question from a failed startup.</td>
+</tr>
+<tr>
+<td>Kick</td>
+<td><a href="https://www.korg.com/us/support/download/software/0/726/3497/">KORG&#39;s 1.05 release</a> describes a system updater. Its <a href="https://www.korg.com/us/products/dj/volca_kick/specifications.php">performance functions</a> include motion and Touch FX.</td>
+<td>No verified board-specific restoration route beyond the responsive updater. Processor identity and separation of user data from code require evidence for this model.</td>
+</tr>
+<tr>
+<td>Original FM</td>
+<td><a href="https://uglyduck.vajn.icu/ep/archive/2018/01/MIDI_Note_Velocity_for_Korg_Volca_FM.html">Emil&#39;s first-hand board study</a> identifies an MB9BF164L, a separate panel controller and an external service interface on his example. This is community evidence.</td>
+<td>That report does not establish recovery on another revision or on FM2. <a href="https://www.korg.com/us/support/download/software/0/558/3012/">KORG&#39;s two-file release</a> needs both phases. A complete restoration must also account for program and sequence data.</td>
+</tr>
+<tr>
+<td>Monotribe A and B</td>
+<td><a href="https://www.korg.com/us/support/download/others/0/310/1907/">KORG&#39;s public schematic</a> covers the rhythm circuitry. It does not document a main-processor recovery interface. <a href="https://www.korg.com/us/support/download/software/0/310/1473/">KORG&#39;s 2.11 package</a> supplies the audio update.</td>
+<td>Both boards need their own revision and data records. A working second unit provides a behavioral reference. It cannot supply the first unit&#39;s original state.</td>
+</tr>
+</tbody></table></div>
+<h2 id="why-the-stock-package-alone-is-insufficient">Why the stock package alone is insufficient</h2>
+<p>For the two documented Toshiba boards, compare <a href="https://toshiba.semicon-storage.com/info/TMPM330FWFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FWFG#page=21">Toshiba&#39;s flash capacities, page 21</a> with the decoded image sizes from this archive.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Example board</th>
+<th align="right">Main flash capacity</th>
+<th align="right">Decoded system payload</th>
+<th align="right">Fraction by size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass, TMPM330FWFG</td>
+<td align="right">128 KiB</td>
+<td align="right">64 KiB</td>
+<td align="right">50%</td>
+</tr>
+<tr>
+<td>Keys, TMPM330FYFG</td>
+<td align="right">256 KiB</td>
+<td align="right">128 KiB</td>
+<td align="right">50%</td>
+</tr>
+</tbody></table></div>
+<p>The system payload could contain all the code required for a supported update. Its size alone cannot tell us which other regions are blank, temporary, duplicated or device-specific. Neither WAV contains a byte-for-byte snapshot of the whole main flash, and neither records the instrument&#39;s saved work. No assumptions about calibration addresses or the purpose of the remaining capacity are warranted.</p>
+<h2 id="other-models">Other models</h2>
+<p>The same distinction applies to FM2, Drum, Sample, Sample OK GO, Modular and NuBass. Each has a model-specific package with a documented updater. No independent board restoration was verified for them. The <a href="https://www.korg.com/us/support/download/software/0/867/4647/">Sample2 Windows utility</a> depends on an instrument that can still enter the required USB mode. A USB connector alone does not prove permanent recovery capability. <a href="https://www.korg.com/us/support/download/product/0/772/">Mix</a> has no published system updater in this archive. Its recovery question concerns power, audio, synchronization and service.</p>
+<h2 id="what-would-count-as-evidence-of-restoration">What would count as evidence of restoration</h2>
+<p>These criteria describe a future service report. They do not call for a deliberate failure or an experiment on a working instrument.</p>
+<ol>
+<li><strong>Identity.</strong> The report matches the exact model, board revision, main and panel controller versions and MIDI modification. A similar model or a matching outer case is insufficient.</li>
+<li><strong>Independent path.</strong> The provider identifies which component would receive and validate a service image if the normal operating system and audio updater were both unavailable. A replacement board may restore function while losing original data. Record that outcome separately.</li>
+<li><strong>Data coverage.</strong> The report distinguishes operating code, panel firmware, calibration or factory data, patterns, patches and samples. Where backup is supported, two consistent readbacks with lengths and hashes establish repeatability. Matching hashes cannot prove that the backup covered everything. Unknown or inaccessible regions stay marked unknown.</li>
+<li><strong>Return to service.</strong> Evidence includes startup from power off with stock versions, persistence after another restart, recognizable saved material, functional voices, pitch response, panel, transport, sync and the modified MIDI path. A reported update success alone is partial evidence.</li>
+</ol>
+<p>For a future service inquiry, <a href="https://www.korg.com/us/corporate/distributors/">KORG&#39;s distributor directory</a> is the starting point. A useful question is “For this model and board revision, can you restore the factory operating system when the normal updater cannot start, and which of my settings, calibration and saved work would survive?” No provider has confirmed this capability for these instruments.</p>
+</article><article id="README"><h1>Volca and Monotribe recovery</h1>
+<p><strong>Keep the original operating system on working instruments.</strong> The reference archive used for these results stays private. A fresh checkout contains a catalog and instructions. No physical recovery, rollback or flash programming has been tested.</p>
+<h2 id="start-with-the-symptom">Start with the symptom</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An update is progressing or the last stage is unclear</td>
+<td>Leave playback and power alone. Some units program after reception. If no documented result appears, record the display and seek service before interrupting a possible write.</td>
+</tr>
+<tr>
+<td>An explicit transfer error</td>
+<td>Record the exact lights or code. Verify the file and model. Follow the matching retry instructions below. Never resume partway through a file.</td>
+</tr>
+<tr>
+<td>Normal startup but no sequence or sound</td>
+<td>Stop any player. With the unit off, remove external sync, MIDI and mod connections. Check the correct supply and test local playback. Check mute, clock and output settings before considering firmware.</td>
+</tr>
+<tr>
+<td>Already current, newer, or running custom code</td>
+<td>Do not attempt a forced install. An older package in this archive does not establish rollback eligibility. See the Bass results below.</td>
+</tr>
+<tr>
+<td>Neither normal startup nor the documented updater responds</td>
+<td>Stop audio attempts. The SYNC input needs a working receiver. Escalate to model-specific service. A logic analyzer records signals but cannot restore erased code.</td>
+</tr>
+<tr>
+<td>Only a sequence or sample is missing</td>
+<td>Restore from your own data backup. A factory reset can erase work. It does not reinstall the operating system.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
+<h2 id="model-guides">Model guides</h2>
+<ul>
+<li><a href="#theory">Recovery design and evidence by failure stage</a></li>
+<li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
+<li><a href="#hardware">Independent service options and board evidence</a></li>
+<li><a href="#analog">Bass, Beats, Keys, Kick and Monotribe</a></li>
+<li><a href="#digital">Original FM, FM2, original Sample, USB Sample2 and Drum</a></li>
+<li><a href="#other">Modular, NuBass, Mix and Sample OK GO</a></li>
+</ul>
+<h2 id="protect-the-original-instruments">Protect the original instruments</h2>
+<ol>
+<li>Copy <a href="inventory.csv">the blank bench log</a> to the ignored <code>recovery/records/</code> folder before filling it in. Keep one record per instrument. Keep Monotribe A and B separate. Leave one unchanged as a reference.</li>
+<li>Photograph the model label, version screen or LEDs, power supply and MIDI modifications. Back up original patches, samples, sequences, global settings, motion, slides, mutes and sync configuration as applicable. Capture audio or MIDI as a reference where no data export exists. These captures cannot restore all state.</li>
+<li>Prepare a stock baseline on each healthy unit <strong>without an update</strong>. Check version only, then normal startup, sound, transport, sync, saved patterns and modified MIDI output. A version display proves only that the version screen works. Do not deliberately interrupt an update as a test.</li>
+<li>Before experimental firmware, establish a verified independent return path for that exact board revision. Request confirmation from a repair provider about restoring the stock system, preserving device-specific calibration and handling the MIDI add-on. If the only recovery path depends on the code being replaced, keep the experiment offline.</li>
+<li>After a supported recovery, check the reported version, normal power cycle, preset contents, each voice, pitch, tempo, panel, sync and MIDI against the baseline. Record missing data before making any further writes.</li>
+</ol>
+<h2 id="private-archive-and-validation">Private archive and validation</h2>
+<p>The snapshot contains all 26 current and previous packages listed on the 13 US system updater pages checked, plus the Japanese Monotribe 2.11 release. The <a href="catalog.json">catalog</a> records source URLs and SHA-256 hashes. The hashes were calculated locally at download time. The original Sample and OK GO share an updater. The Mix has no published system updater. Sample2 uses separate USB utilities.</p>
+<p>Use each entry&#39;s <code>source</code> link to obtain an authorized copy from KORG under its terms. Place the unmodified file at the catalog&#39;s <code>path</code> relative to <code>recovery/</code>. Keep <code>private/</code> local. The model folders separate <code>current</code> from <code>older</code>. Preserve another copy on separate storage. Never extract multiple models to one player queue. The browser checker hashes files locally. It cannot identify a connected unit or check its installed firmware.</p>
+<p>From the project root on Windows, run the following read-only checks. The PowerShell command checks package lengths and SHA-256. Python 3.10+ also checks ZIP CRCs, individual payload hashes and the Mac disk-image trailer. These commands do not play files, run installers or contact hardware.</p>
+<pre><code class="language-powershell">.\recovery\Verify.ps1
+.\recovery\Verify.ps1 -Model bass
+python -m recovery.verify
+python -m recovery.check_signals
+</code></pre>
+<p>All 27 packages matched, including 26 ZIPs and one unmounted DMG. All five pre-existing WAVs for Bass, Keys, Beats and original FM matched their current downloads byte for byte. The current system releases also passed the additional checks described in the recovery design. No device was needed.</p>
+<h2 id="reproducing-the-extended-checks">Reproducing the extended checks</h2>
+<p>For the full offline suite, use Python 3.12 with the packages in <code>recovery/requirements.txt</code> from the project root. The guide itself is standalone. The emulator reads only the known stock versions. All simulated changes stay in memory.</p>
+<pre><code class="language-powershell">python -m recovery.check_signals --compare-aac
+python -m recovery.stock_crc
+python -m recovery.stereo
+python -m recovery.remaining
+python -m recovery.bass_rehearsal
+python -m unittest discover -s recovery -t . -v
+</code></pre>
+<p>The stock arithmetic tests concern six mono releases. The stereo packet verifier uses NumPy, with <a href="https://github.com/korginc/volcasample/blob/master/syro/korg_syro_func.c">KORG&#39;s SYRO implementation</a> as a reference for the error-correction convention. The separate FM2 and Sample2 checks include the full Windows firmware payload inside the unmounted Mac disk image. None of these checks authorizes or performs a transfer.</p>
+<h2 id="bass-rollback-rehearsal">Bass rollback rehearsal</h2>
+<p><strong>For engineering review only. Leave the Bass prototype offline.</strong> The rehearsal uses KORG 1.02 and the exact Revival 0.1 lab image tagged 1.03. The updater code is unchanged. The emulator supplies synthetic panel reports and decoded data. It runs the original key lookup, startup selection, header checks and block CRC calculations. It stops before installation.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Simulation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.02 to Revival 1.03, normal FUNC + PLAY</td>
+<td>Passed staging</td>
+</tr>
+<tr>
+<td>Revival 1.03 to 1.02, normal FUNC + PLAY</td>
+<td>Rejected at the version check</td>
+</tr>
+<tr>
+<td>Revival 1.03 to 1.02, alternate panel report consistent with MEMORY + PLAY</td>
+<td>Passed staging with all 64 CRCs matching</td>
+</tr>
+<tr>
+<td>Same alternate case with one simulated staging byte changed</td>
+<td>CRC mismatch detected</td>
+</tr>
+</tbody></table></div>
+<p>The alternate button interpretation is inferred from the Bass key table. It is <strong>undocumented for the Bass and unverified on hardware</strong>. The two display words differ by a single indicator bit. No panel scan, analog transfer, erase, physical flash write, reboot, pattern retention or timing was validated. This finding does not apply to any other model. The alternate path still depends on working firmware.</p>
+<p>To reproduce the simulation from the project root, install the dependencies in <code>bass/requirements.txt</code> into a local Python environment and run <code>python -m recovery.bass_rehearsal</code>. The test builds both images in memory. It never opens a device.</p>
+<h2 id="monotribe-package-comparison">Monotribe package comparison</h2>
+<p>The <a href="https://www.korg.com/us/support/download/software/0/310/1473/">US 2.11 updater</a> contains AAC in an M4A container. Its guide names a WAV. The <a href="https://www.korg.com/jp/support/download/software/0/310/652/">Japanese 2.11 updater</a> supplies the actual WAV. After aligning the decoded AAC by 1,600 samples, all <strong>982,836</strong> five-sample polarity decisions matched the WAV. The WAV passed all 32 block CRC checks. The waveforms differ, and this comparison cannot establish physical reception or hardware compatibility. Keep both original packages unchanged.</p>
+<p>Optional reproduction with PyAV 16.0.1 and NumPy installed uses <code>python -m recovery.check_signals --compare-aac</code>. Audio is decoded only in memory.</p>
+<h2 id="when-service-is-needed">When service is needed</h2>
+<p>For a unit that cannot enter its documented updater, document its exact model, serial, last working version, hardware changes, package name and hash, last indication and power history privately. Ask the repair provider whether they can restore the correct stock firmware for this revision and preserve calibration and user memory before authorizing an erase. Do not transplant another instrument&#39;s memory image. Use <a href="https://www.korg.com/us/corporate/distributors/">KORG&#39;s distributor directory</a> to confirm support for discontinued or modified units.</p>
+</article><article id="analog"><h1>Volca Bass, Beats, Keys, Kick and Monotribe recovery</h1>
+<p>These instructions cover <strong>a responsive KORG updater and a failed audio transfer</strong>. The files and instructions were checked offline. No hardware recovery has been demonstrated. An updater WAV is not a backup of your patterns, settings or calibration. Factory reset does not reinstall firmware.</p>
+<p><strong>Stop if the updater cannot start on known-good power, the installed firmware is unofficial or newer, the displayed version is unfamiliar, or a write appears stuck without an explicit error.</strong> Avoid interrupting a possible write. Record the panel indication, exact model, hardware modifications and last file used for <a href="https://www.korg.com/us/support/">KORG support</a>. No downgrade or same-version reinstall is established here.</p>
+<h2 id="volca-quick-reference">Volca quick reference</h2>
+<p>Start from power off for each check or update. <strong>Hold REC while switching on to check the version</strong> on these four models. On Bass, Beats and Kick read the number without a letter prefix. The alternating <code>P</code> and <code>E</code> values are separate indications.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>KORG stock package</th>
+<th>Exact file inside the ZIP</th>
+<th>Hold at power-on for update</th>
+<th>Ready</th>
+<th>Failure</th>
+<th>Complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/140/4365/">Bass 1.02</a></td>
+<td><code>volcabass_sys_0102.wav</code></td>
+<td>FUNC + PLAY</td>
+<td><code>UPdt</code></td>
+<td>Knobs blink</td>
+<td><code>End</code></td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/141/1474/">Beats 1.04</a></td>
+<td><code>volcabeats_sys_0104.wav</code></td>
+<td>FUNC + PLAY</td>
+<td><code>UPdt</code></td>
+<td>Knobs blink</td>
+<td><code>End</code></td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/138/4366/">Keys 1.03</a></td>
+<td><code>volcakeys_sys_0103.wav</code></td>
+<td><strong>MEMORY + PLAY</strong></td>
+<td>DETUNE, CUTOFF and ATTACK lit</td>
+<td>PEAK and DECAY/RELEASE blink</td>
+<td>All knobs lit</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/726/3497/">Kick 1.05</a></td>
+<td><code>volca_kick_sys_0105.wav</code></td>
+<td>FUNC + PLAY</td>
+<td><code>UPdt</code></td>
+<td>Knobs blink</td>
+<td><code>End</code></td>
+</tr>
+</tbody></table></div>
+<h3>Check eligibility before retrying</h3>
+<p>Use the version illustrations on page 2 of the corresponding update guide. If current, stop. Bass, Beats and Kick guides explicitly warn that the update cannot be applied again once installed.</p>
+<ul>
+<li><strong>Bass.</strong> The guide shows 1.01 as eligible and 1.02 as current. Stock 1.02 is not a verified way back from the experimental Revival image. Do not install that image. Bass and NuBass use different packages.</li>
+<li><strong>Beats.</strong> Versions 1.00–1.03 are shown as eligible. Use the 1.04 file. The <code>E1.00</code> shown in the version cycle is not an update failure.</li>
+<li><strong>Keys.</strong> Watch the alternating LED display. The lit step under M2 indicates 1.02 and M3 indicates 1.03 in the illustrated version phase. Wait for both phases before deciding. Use the Keys-specific update buttons above.</li>
+<li><strong>Kick.</strong> The guide covers earlier stock versions and shows 1.05 as current. The archive is <code>volca_kick_firmware_updater_105.zip</code>. Use the actual WAV spelling in the table even though the manual varies its spacing.</li>
+</ul>
+<h2 id="monotribe">Monotribe</h2>
+<p>Keep a separate record for each unit. Check each independently. <strong>Hold PLAY + GATE TIME while switching on</strong>. The English guide abbreviates GATE TIME to GATE. FLUX blinks during this check and step LEDs 5–8 may also light.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Steady lights during the version check</th>
+<th>Version family</th>
+<th>KORG guide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYNTH, HH and PLAY</td>
+<td>1.x</td>
+<td>Eligible</td>
+</tr>
+<tr>
+<td>SYNTH, HH and REC with step 4 dark</td>
+<td>2.0x</td>
+<td>Eligible</td>
+</tr>
+<tr>
+<td>SYNTH, HH, REC and step 4</td>
+<td>2.1x</td>
+<td>Already current, stop</td>
+</tr>
+</tbody></table></div>
+<p><strong>Check the archive before connecting audio.</strong> The two 2.11 packages inspected differ.</p>
+<ul>
+<li><a href="https://www.korg.com/us/support/download/software/0/310/1473/">KORG US</a> supplies <code>monotribe_updater_0211e.zip</code>. Its English PDF calls for a WAV, but the file in the inspected ZIP is <code>MONOTRIBE_V211/MONOTRIBE_SYS_0211.m4a</code>. Treat this as a mismatch. Do not play, rename or convert it for recovery.</li>
+<li><a href="https://www.korg.com/jp/support/download/software/0/310/652/">KORG Japan</a> supplies <code>monotribe_updater_0211j.zip</code> with <code>MONOTRIBE_SYS_0211.WAV</code> and <code>monotribe update guide JP.pdf</code>. Its version chart and transfer indicators agree with pages 2–3 of the English guide. The Japanese guide specifies 2.11 on page 4. The English page 4 references 2.0 inconsistently. The LED chart identifies the 2.1x family, not an exact patch number.</li>
+</ul>
+<p>The offline signal comparison found matching polarity in all 982,836 five-sample intervals after alignment. This supports a shared data stream. It does not establish reception on a particular board. If the package or hardware revision is uncertain, confirm applicability with KORG before transferring anything.</p>
+<p><strong>With an eligible unit and confirmed matching package</strong>, hold <strong>FLUX + HH + STEP 1</strong> at power-on. SYNTH, BD and SN lit together indicate readiness. Follow the transfer procedure below using <strong>SYNC IN</strong>, never AUDIO IN. Step LEDs 1–8 show progress. FLUX, REC and PLAY blinking together indicate failure. Wait until <strong>PLAY alone</strong> stays lit for completion.</p>
+<h2 id="transfer-and-retry">Transfer and retry</h2>
+<ol>
+<li>Preserve important patterns and settings if the unit still boots. Check eligibility and use the exact model&#39;s unmodified file. Use a KA-350 supply or six new alkaline or fully charged NiMH AA cells. Weak batteries can prevent updater entry.</li>
+<li>With playback stopped, connect a dedicated audio output directly to <strong>SYNC IN</strong> with a stereo mini-jack cable. <strong>Never play update files through speakers or headphones.</strong> Disable EQ, crossfade, looping, automatic next-track playback, notifications and other audio.</li>
+<li>Enter the matching update mode above and wait for the ready indication. Play the file once from its beginning. Leave power and playback uninterrupted. Step LEDs show progress. The panel result determines completion, even if the file has finished.</li>
+<li>After the specified success indication, switch off and repeat the model&#39;s version check. Record the result. Test pattern playback separately.</li>
+<li>After the specified failure signal, check the cable, audio processing and output level. Increase a weak signal or reduce an excessive level. Try a different player if necessary. Re-enter update mode and restart the file from the beginning. If it repeatedly fails, stop and request service.</li>
+</ol>
+<p>The linked packages contain the model-specific instructions. For the four Volcas, consult <code>volca_bass_firmware_update_EN_0102.pdf</code>, <code>volca_beats_firmware_update_EN_0104.pdf</code>, <code>volca_keys_firmware_update_EN_0103.pdf</code> or <code>volca_kick_firmware update_EN_0105.pdf</code>. For Monotribe, compare the Japanese guide with <code>MONOTRIBE_V211/monotribe update guide EN.pdf</code> as described above.</p>
+</article><article id="digital"><h1>Volca FM, Sample and Drum recovery</h1>
+<p>These procedures cover <strong>a working stock updater or a confirmed transfer error</strong>. None establishes recovery after a lost bootloader or guarantees a downgrade. If the required updater display never appears on stable power, a write stalls without a documented failure signal, or the device already runs a newer or unofficial version, stop and consult <a href="https://www.korg.com/us/support/">KORG support</a> with the model, version, last display and file used. Avoid interrupting an active write. A factory reset can erase user work and does not reinstall firmware.</p>
+<h2 id="choose-the-correct-procedure">Choose the correct procedure</h2>
+<p>Hold each indicated combination while switching on from off. Check the model marking and original panel layout. An added MIDI OUT on an original FM does <strong>not</strong> make it an FM2.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Version check</th>
+<th>Update entry</th>
+<th>Transfer</th>
+<th>Success</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#original-fm">FM, original</a></td>
+<td>REC</td>
+<td>FUNC + PLAY, <code>uPdatE</code></td>
+<td>Two WAVs, in order</td>
+<td>Auto power-off after 1, <code>End</code> after 2</td>
+</tr>
+<tr>
+<td><a href="#fm2">FM2</a></td>
+<td>REC</td>
+<td>FUNC + PLAY, <code>uPdatE</code></td>
+<td>One WAV</td>
+<td><code>End</code></td>
+</tr>
+<tr>
+<td><a href="#original-sample">Sample, original</a></td>
+<td>REC</td>
+<td>FUNC + PLAY, <code>UPdt</code></td>
+<td>One WAV</td>
+<td><code>End</code></td>
+</tr>
+<tr>
+<td><a href="#sample2">Sample2</a></td>
+<td>Computer updater checks the version</td>
+<td>FUNC + PLAY with USB connected</td>
+<td>USB utility</td>
+<td>Computer confirmation</td>
+</tr>
+<tr>
+<td><a href="#drum">Drum</a></td>
+<td><strong>PLAY</strong></td>
+<td><strong>FUNC + REC</strong>, <code>SYS uPdt</code></td>
+<td>One WAV</td>
+<td><code>UPD End</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="before-an-audio-retry">Before an audio retry</h2>
+<ol>
+<li>Preserve user work if the unit still starts. Obtain the matching <strong>System Updater</strong> from the links below. Read the included English update PDF for the exact release. Never substitute a factory sound pack or use a different model&#39;s audio.</li>
+<li>Use the correct power adapter or six fresh alkaline or fully charged NiMH AA cells. Check the version first. The original FM, FM2 and original Sample guides say an already updated system cannot take the same update again.</li>
+<li>With playback stopped, route a dedicated audio output straight to <strong>SYNC IN</strong> using a stereo mini-jack cable. <strong>Never listen to update audio on speakers or headphones.</strong> Disable EQ, crossfade, notifications, looping and automatic next-track playback. Close other audio applications.</li>
+<li>Enter the listed updater and confirm the expected display before starting the WAV from the beginning. Never stop playback or power down during a transfer, programming or verification. Wait for the exact completion signal. Then switch off and repeat the version check.</li>
+<li>After a <strong>documented failure</strong> only, check cable seating, audio processing and output level. Increase a weak level or reduce an excessively hot one. Try a different player if necessary. Re-enter the model&#39;s update mode and restart the documented procedure from its first step. Never seek into a file. Record repeated errors for service.</li>
+</ol>
+<h2 id="original-fm">Original FM</h2>
+<p><a href="https://www.korg.com/us/support/download/software/0/558/3012/">KORG FM 1.07</a> includes <code>volca_fm_firmware_update_EN_0107.pdf</code>, pages 2–4. Keep both files from the same archive.</p>
+<ol>
+<li>In update mode play <code>volca_fm_sys_1_0107.wav</code>. Step LEDs show progress. Let the unit switch <strong>itself</strong> off. This is the expected midpoint.</li>
+<li>Turn it back on normally. Manually start <code>volca_fm_sys_2_0107.wav</code>. Wait for <code>End</code>, switch off and check with REC.</li>
+<li>Blinking knobs indicate a failed transfer. KORG directs restarting from step 1 after correcting the signal. If it is unclear whether part 1 completed, do not guess the phase. Report the observed sequence to service.</li>
+</ol>
+<h2 id="fm2">FM2</h2>
+<p><a href="https://www.korg.com/us/support/download/software/0/892/4964/">KORG FM2 1.12</a> includes <code>volca_fm2_firmware_update_EN_0112.pdf</code>, pages 1–5. Confirm second-generation hardware with factory MIDI OUT. The ZIP contains <strong>one</strong> file named <code>volca_fm2_sys_112.wav</code>. The PDF spells the number <code>0112</code>. Use the supplied WAV unchanged.</p>
+<p>Progress appears as <code>SYS_000</code> through <code>SYS_100</code>. Dark step LEDs are expected. Allow approximately 8½ minutes and wait for <code>End</code>. Record the full <code>Err_xxxx</code> code on failure before following the retry procedure.</p>
+<h3>Preserve FM programs and sequences</h3>
+<p>Both the <a href="https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf">original FM manual</a> and <a href="https://cdn.korg.com/us/support/download/files/fd37180c39c87b20df510643347ee119.pdf">FM2 manual</a> describe transmitting programs and sequences from SYNC OUT to a second FM&#39;s SYNC IN. Use a compatible same-generation receiver whose contents can be replaced. In EDIT, use SAVE/EXPORT and the PROGRAM knob to select the program collection and the sequence collection in separate passes. Confirm each export with SAVE/EXPORT. Verify both on the receiving unit. Without a suitable receiver, preserve original patch files and manually document irreplaceable sequences. A MIDI performance capture alone cannot recreate all settings.</p>
+<h2 id="original-sample">Original Sample</h2>
+<p><a href="https://www.korg.com/us/support/download/software/0/370/1475/">KORG Sample 1.42</a> includes <code>volca_sample_firmware_update_EN_0142.pdf</code>, pages 1–4. Use <code>volcasample_sys_0142.wav</code> only on the original non-USB model. Step LEDs show progress. Blinking knobs indicate failure. Retry from update entry after correcting the signal.</p>
+<p>Keep the source audio, slot assignments, sequences and song arrangements. The separate <a href="https://www.korg.com/us/support/download/product/0/370/">factory sample library</a> supplies sound data. It cannot restore your personal library or repair the operating system.</p>
+<h2 id="sample2">Sample2</h2>
+<p><strong>Use USB for this second-generation micro-USB model.</strong> The <a href="https://www.korg.com/us/support/download/software/0/867/4647/">Windows 1.01 archive</a> contains <code>volca_sample_usb_win_en.pdf</code>, <code>kmupdate.exe</code> and <code>volca_sample_ver101.vsb</code>. For a Mac, use <a href="https://www.korg.com/us/support/download/software/0/867/4648/">KORG&#39;s Mac package</a> and its own instructions. Preserve samples, patterns and original audio using the <a href="https://www.korg.com/us/support/download/product/0/867/">Sample2 Librarian and supporting files</a> where possible. Verify saved files independently.</p>
+<p><strong>Windows compatibility matters.</strong> The 2020 updater PDF calls for a KORG USB-MIDI driver. Follow KORG&#39;s <a href="https://www.korg.com/us/news/2026/0312/">2026 notice for Windows 11 24H2 and later</a> instead on those systems. The old driver conflicts with Windows MIDI Services. KORG&#39;s <a href="https://www.korg.com/download/global/support/os/pdf/win_compatibilitychart_KORG_en.pdf">compatibility chart</a> lists the Sample2 updater as supported on 64-bit Windows 11 24H2 and 25H2. The Librarian is still under examination there. If utility compatibility is uncertain, use a supported setup or contact KORG.</p>
+<p>On a compatible Windows setup, extract the whole archive together, close other applications, connect a USB data cable and enter update mode. Run the matching KORG utility. Exit if it reports the unit is current. For an applicable update, follow its Update prompt and wait for explicit completion before quitting and turning the unit off. For a connection error, check USB and platform compatibility. Do not downgrade. The Windows guide explicitly warns against it.</p>
+<h2 id="drum">Drum</h2>
+<p><a href="https://www.korg.com/us/support/download/software/0/809/4244/">KORG Drum 1.14</a> includes <code>volca_drum_firmware_update_EN_0114.pdf</code>, pages 1–3. Preserve both kit settings and programs, including motion and kit assignments, following the <a href="https://cdn.korg.com/us/support/download/files/c65c033ee08932b5bd69303ebf7f31b0.pdf">Drum manual</a>.</p>
+<p>Record both <code>MAI</code> and <code>PNL</code> readings using PLAY at startup. The version numbers printed in the guide&#39;s display example are illustrative. In <strong>FUNC + REC</strong> update mode play <code>volca_drum_sys_0114.wav</code>. LEDs 1–8 track reception and 9–16 track programming and verification. Keep power connected through both stages. All step LEDs blinking indicate a failure. A successful update shows <code>UPD End</code>. Recheck both versions and compare the main system with 1.14. Do not assume the panel version should match the main version.</p>
+</article><article id="other"><h1>Volca Modular, NuBass, Mix and Sample OK GO</h1>
+<p>Use the exact model name on the faceplate. <strong>NuBass and Bass need different firmware.</strong> The <a href="https://www.korg.com/us/products/dj/index.php">KORG Volca lineup</a> also distinguishes Sample OK GO from Sample2.</p>
+<p>No hardware tests have been performed. A published updater establishes a supported update path for an eligible, responsive instrument. Recovery from erased firmware or an older-version rollback remains unverified. <strong>Never play update audio through speakers or headphones.</strong> Keep the Mix out of the signal path.</p>
+<h2 id="before-retrying-modular-or-nubass">Before retrying Modular or NuBass</h2>
+<p>Use a KA-350 supply or six new alkaline or fully charged NiMH AA cells. Low batteries can prevent update mode. Connect a stereo mini-jack cable directly from the player&#39;s audio out to the instrument&#39;s SYNC IN. Disable other sounds, EQ and crossfade. Wait for the model&#39;s ready signal before starting its unmodified WAV from the beginning. Leave power and playback uninterrupted. The step LEDs track progress. Wait for the panel result, even after the file ends.</p>
+<p>After an explicit failure, check the cable and output level. A weak or excessive signal can cause errors. Try another player if needed. Restart the model-specific update procedure from the beginning. If the unit cannot show the ready signal on known-good power or repeatedly fails, stop and request service.</p>
+<h2 id="volca-modular">Volca Modular</h2>
+<ol>
+<li>Photograph the patch connections and knob positions. Document important patterns, scale and microtuning settings. If the sequencer appears frozen, first remove any external sync cable while the instrument is off, then test the internal clock. A connected SYNC IN overrides the internal step clock. <a href="https://cdn.korg.com/us/support/download/files/1980a153b12ce04c50510eb2b430c91b.pdf#page=3">Owner&#39;s manual</a></li>
+<li><strong>Check the version.</strong> Hold REC at power-on. Read the step LED during the MEMORY-lit phase. The illustrations on page 2 of <code>volca_modular_firmware update_EN_0108.pdf</code> in <a href="https://www.korg.com/us/support/download/software/0/808/4198/">KORG&#39;s 1.08 package</a> show step 4 for 1.04, step 5 for 1.05 and step 8 for 1.08. The alternate display with the AMOUNT knob lit is a different phase. If already at 1.08, stop. For an unrecognized indication, confirm eligibility with KORG first.</li>
+<li><strong>Update or retry.</strong> Power on holding <strong>MEMORY + PLAY</strong>. The ready lights are <strong>MEMORY + FUNC</strong>. Start <code>volcamodular_sys_0108.wav</code>. Allow about four minutes.</li>
+<li><strong>Check the result.</strong> REC and FUNC blinking together signal failure. Follow the retry checks above. Steady PLAY, REC, MEMORY and FUNC together signal success. Switch off, then repeat the REC version check for 1.08.</li>
+</ol>
+<p>If only externally controlled pitch is wrong, 1.08 adds a dedicated CV calibration procedure. Review the <a href="https://cdn.korg.com/us/support/download/files/d85ec50411f93e953c4eb13ff101fbc9.pdf">calibration sheet</a> before changing any settings. PLAY exits calibration without saving.</p>
+<h2 id="volca-nubass">Volca NuBass</h2>
+<ol>
+<li>If pitch drifts, stop sounding notes for about ten seconds to allow auto-tuning. A plugged-in SYNC IN can also explain a stalled sequencer. <a href="https://cdn.korg.com/us/support/download/files/cbf3490d918940101e3298eddad56c20.pdf#page=3">Owner&#39;s manual</a></li>
+<li><strong>Check the version.</strong> Hold <strong>REC</strong> at power-on per <code>volca_nubass_firmware_update_EN.pdf</code> in <a href="https://www.korg.com/us/support/download/software/0/820/4364/">KORG&#39;s 1.07 package</a>. Record the main version and the separate <code>P</code>-prefixed panel version. PLAY continues normal startup. The <a href="https://uglyduck.vajn.icu/Korg_Volca_FM/fw/docs/volca_nubass_firmware_update_EN_0104.pdf">earlier 1.04 guide</a> specifies PLAY for the version check. Use the instructions accompanying the intended package. No same-version reinstallation or downgrade has been established.</li>
+<li><strong>Update or retry.</strong> Power on holding <strong>FUNC + PLAY</strong>. Wait for <code>UPdt</code> before starting <code>volca_nubass_sys_0107.wav</code>. Allow about six and a half minutes.</li>
+<li><strong>Check the result.</strong> All knob LEDs blinking indicates failure. Follow the retry checks above. After <code>End.</code>, switch off, repeat the REC version check and verify that the main version is 1.07.</li>
+</ol>
+<h2 id="volca-mix">Volca Mix</h2>
+<p>The <a href="https://www.korg.com/us/support/download/product/0/772/">Mix downloads page</a> lists no system updater. Its synchronization jack is <strong>SYNC OUT only</strong>. Do not send firmware to that jack, the channel inputs or AUX IN.</p>
+<p>For a missing clock, isolate one receiving unit and one sync cable. Start its sequencer and press PLAY on the Mix to send pulses. If timing is doubled, halved or inconsistent, power up the Mix holding PLAY. Turn TEMPO to inspect polarity and the pulse interval. The factory choices are <code>SoH</code> (rising edge) and <code>St2</code> (one pulse per two steps). Match the receiver. PLAY changes the selected value. Choose <code>CAn</code> then PLAY to exit unchanged, or <code>SAV</code> then PLAY to save. If the mixer cannot start on its specified supply, request service. <a href="https://cdn.korg.com/us/support/download/files/c4492e010ae7e5ba36c6e77793faf1a8.pdf#page=3">Mix manual, synchronization and global parameters</a></p>
+<h2 id="volca-sample-ok-go-edition">Volca Sample OK GO edition</h2>
+<p>KORG explicitly lists the original Sample and OK GO on the <a href="https://www.korg.com/us/support/download/software/0/525/1475/">same 1.42 updater page</a>. Follow the <a href="#digital">original Sample instructions</a>. The <strong>OK GO factory sample bank</strong> is edition-specific. Recovering those sounds replaces sample content. Use only the edition-specific download linked in the <a href="https://www.korg.com/uk/products/dj/volca_sample_okgo_edition/faq.php">OK GO FAQ</a>. Restoring sequences is a separate operation.</p>
+<h2 id="factory-data-reset-only">Factory data reset only</h2>
+<p><strong>This erases saved data.</strong> Use only if the unit boots, you intend to replace its data, and your work has been preserved. On Modular, NuBass and Sample OK GO, powering on with FUNC + MEMORY held opens the reset prompt. REC and PLAY blink. NuBass also displays <code>Ld.Pr</code>. <strong>PLAY cancels. REC confirms.</strong> Modular and OK GO reset sequences. NuBass describes this as a reset of all data. None of these actions reinstalls firmware. See the linked model manuals and FAQ above.</p>
+</article>
+<script>const list=[{"model":"bass","version":"1.02","status":"current","name":"volcabass_updater_0102.zip","path":"private/bass/current/volcabass_updater_0102.zip","size":2259846,"sha256":"854a37975a5a720c73c5da5e36d40f59042b418de093d7437421a1d124abaddd","source":"https://www.korg.com/us/support/download/software/0/140/4365/","payloads":[{"name":"volcabass_sys_0102.wav","size":16001884,"sha256":"a2bea4d82ec7d65d585e9fcc8d9f3df4445f9a3b68cad91a718b8462ef35610f"}]},{"model":"beats","version":"1.04","status":"current","name":"volcabeats_updater_0104.zip","path":"private/beats/current/volcabeats_updater_0104.zip","size":1438304,"sha256":"f24245bb056a1d4236956eb87359d62b905783b55a82ccdf392fdc9e767b7b65","source":"https://www.korg.com/us/support/download/software/0/141/1474/","payloads":[{"name":"volcabeats_sys_0104.wav","size":9782264,"sha256":"20b965026f95ca8781254489bd5e9de1c41385862c8ffd58bed3bedb9b716e44"}]},{"model":"beats","version":"1.03","status":"older","name":"volcabeats_updater_0103.zip","path":"private/beats/older/volcabeats_updater_0103.zip","size":1355319,"sha256":"5ef29f5d95c894e0d3aa2062d13846b5a431c2591640d13591f19f86b729fd19","source":"https://www.korg.com/us/support/download/software/0/141/1474/","payloads":[{"name":"volcabeats_sys_0103.wav","size":9780224,"sha256":"6596d66e43205039cd6262ed5dcc08cd6b457b6797b881a0acea5d85825de72b"}]},{"model":"beats","version":"1.0.2","status":"older","name":"volcabeats_updater_0102e.zip","path":"private/beats/older/volcabeats_updater_0102e.zip","size":384445,"sha256":"57d390374443f54470d3cc7317d2c981398836ca972194d747a398c9f32535a9","source":"https://www.korg.com/us/support/download/software/0/141/1474/","payloads":[{"name":"volcabeats_sys_0102.wav","size":9825464,"sha256":"95f0d3a20a3d153931e9ffd4d0b655335f96fb15d363f43d1a61ec6b76ea1348"}]},{"model":"drum","version":"1.14","status":"current","name":"volca_drum_updater_1_14.zip","path":"private/drum/current/volca_drum_updater_1_14.zip","size":4261104,"sha256":"277527f867bb302a65f25c41a5788e360f0af92d26e89e82c62532b2ad98906b","source":"https://www.korg.com/us/support/download/software/0/809/4244/","payloads":[{"name":"volca_drum_sys_0114.wav","size":13591116,"sha256":"25120a6b06895214f4424d1c5b07e72fffadf045cfa8bc1ee4f0ef116306cc45"}]},{"model":"drum","version":"1.11","status":"older","name":"volca_drum_updater_1_11.zip","path":"private/drum/older/volca_drum_updater_1_11.zip","size":4173617,"sha256":"208889094fe470c8b428336346fbc330a15a2797f9306c912ff7f9d1a5314f4d","source":"https://www.korg.com/us/support/download/software/0/809/4244/","payloads":[{"name":"volca_drum_sys_0111.WAV","size":13524684,"sha256":"7dc3321de423fe507e52ee3bd03d3f4dd55d65ad333df48f53f89d47cf5f7196"}]},{"model":"fm","version":"1.07","status":"current","name":"volca_fm_updater_0107.zip","path":"private/fm/current/volca_fm_updater_0107.zip","size":3013104,"sha256":"6084b74b621682557748420e8c7fb42f649932d7d180e18ccd359ab26dfc53d2","source":"https://www.korg.com/us/support/download/software/0/558/3012/","payloads":[{"name":"volca_fm_sys_1_0107.wav","size":6237964,"sha256":"3fd0b76a5725cee2358b1d0cb27fd039326eb52b2b12e6f641403850df05b5ac"},{"name":"volca_fm_sys_2_0107.wav","size":5429708,"sha256":"0f9cc1c1b9c9c1ddf63c43ce73b6d6bf1a7679fc0a8b5f9a708f2a13a18f3c34"}]},{"model":"fm","version":"1.03","status":"older","name":"volca_fm_updater_1_03.zip","path":"private/fm/older/volca_fm_updater_1_03.zip","size":3043045,"sha256":"171652eb75e666507f5fcf84dc533a56e5e236d2f6e218b4b78f02ccf295df8c","source":"https://www.korg.com/us/support/download/software/0/558/3012/","payloads":[{"name":"volcafm_sys_1_0103..WAV","size":6226892,"sha256":"37f7dd62e37ee83fcca4d4ddbe04e0b52be3983b66a29b2d46ec6bcabc4efb3a"},{"name":"volcafm_sys_2_0103.WAV","size":5429708,"sha256":"d2d2a120e3026802214ec3d25ac359879d2857d30ca4ded150661b8135af4b5e"}]},{"model":"fm","version":"1.02","status":"older","name":"volcafm_updater_0102.zip","path":"private/fm/older/volcafm_updater_0102.zip","size":3039217,"sha256":"e30c69d496c6367dea79a95c3c630b9535eb2307f464588acd522fa445cc32e2","source":"https://www.korg.com/us/support/download/software/0/558/3012/","payloads":[{"name":"volcafm_updater_0102/volcafm_sys_1_0102.WAV","size":6226892,"sha256":"f63ca56f10bbff032eed4a0d09924c72d79cfc1289cfe046498622ec7ddcfbd8"},{"name":"volcafm_updater_0102/volcafm_sys_2_0102.WAV","size":5429708,"sha256":"d58b4b38ad92b2e3a95cd604a0f063067a4ae8f0e985222e148b5e3cea4c65aa"}]},{"model":"fm2","version":"1.12","status":"current","name":"volca_fm2_updater_0112.zip","path":"private/fm2/current/volca_fm2_updater_0112.zip","size":3677303,"sha256":"9c8af9bec9eff309ef309642f3dfe80a67eed7ddf193389eb8e7999eda15cd2d","source":"https://www.korg.com/us/support/download/software/0/892/4964/","payloads":[{"name":"volca_fm2_sys_112.wav","size":44980204,"sha256":"8e80e7bc2e2c24f8fef9962492b381a95e394204bfc3ba02e05114a9e403fc9d"}]},{"model":"fm2","version":"1.10","status":"older","name":"volca_fm2_updater_0110.zip","path":"private/fm2/older/volca_fm2_updater_0110.zip","size":3604738,"sha256":"56282bde32841c6b9cc60d316d3aa25df35e99a3c28b6b7ac5ed4e988fea6fc8","source":"https://www.korg.com/us/support/download/software/0/892/4964/","payloads":[{"name":"volca_fm2_sys_110.wav","size":44986004,"sha256":"55e68ce41beafe44df075861a9684e01870028a0d112348d05e543e329a56cb0"}]},{"model":"keys","version":"1.03","status":"current","name":"volcakeys_updater_0103.zip","path":"private/keys/current/volcakeys_updater_0103.zip","size":3312640,"sha256":"e9e4d3055a7b293cc34f1f9980b2206bde5143223e8d574135ff1e03a0a8a441","source":"https://www.korg.com/us/support/download/software/0/138/4366/","payloads":[{"name":"volcakeys_sys_0103.wav","size":25166024,"sha256":"68f9037b24f43759348c029efaaf26b4d27eaecd6adb84947b9167eb00214988"}]},{"model":"kick","version":"1.05","status":"current","name":"volca_kick_firmware_updater_105.zip","path":"private/kick/current/volca_kick_firmware_updater_105.zip","size":1940876,"sha256":"1469224a76fa0ab50bd32cf3e6330258ddca5fbe2d0394696dae35b3289c1075","source":"https://www.korg.com/us/support/download/software/0/726/3497/","payloads":[{"name":"volca_kick_sys_0105.wav","size":5059916,"sha256":"8808860abb83fde20890653b8a5f1aa38338500edad9e9d0844a6bb738e51256"}]},{"model":"kick","version":"1.02","status":"older","name":"volca_kick_updater_1_02.zip","path":"private/kick/older/volca_kick_updater_1_02.zip","size":2124626,"sha256":"9148a332325fc336a10e6c395ea74fce7cd1cad428943deff796f5aabf127201","source":"https://www.korg.com/us/support/download/software/0/726/3497/","payloads":[{"name":"volcakick_sys_0102.WAV","size":5070988,"sha256":"6b0a4e93d23170fccec0af55adb2fa518e01d1accd204e532a7f6b0cfa49e90f"}]},{"model":"kick","version":"1.01","status":"older","name":"volca_kick_updater_1_01.zip","path":"private/kick/older/volca_kick_updater_1_01.zip","size":2117380,"sha256":"471c804f2c8085b1915e83db8d67a408012b82cdaf713874063629a9d759ae71","source":"https://www.korg.com/us/support/download/software/0/726/3497/","payloads":[{"name":"volcakick_sys_0101.WAV","size":5048844,"sha256":"e97545df8bd19c53c627ed369e5425a721fb1c078801dcec0253cb3be82895d4"}]},{"model":"modular","version":"1.08","status":"current","name":"volcamodular_updater_0108.zip","path":"private/modular/current/volcamodular_updater_0108.zip","size":4658807,"sha256":"f57a6f31c2b3ace68f2e5fd8b571c9b79e3b9eb12ade75dab4c565895cd31661","source":"https://www.korg.com/us/support/download/software/0/808/4198/","payloads":[{"name":"volcamodular_sys_0108.wav","size":19878824,"sha256":"aaea18080692db2e52cdadb6a5d624642c16031ef23ec21e8d0dfc3e4638a276"}]},{"model":"modular","version":"1.0.5","status":"older","name":"volcamodular_updater_0105.zip","path":"private/modular/older/volcamodular_updater_0105.zip","size":5179974,"sha256":"72928828a0ba208e565616e403017d14a8761c784692670ad325be8b90de4602","source":"https://www.korg.com/us/support/download/software/0/808/4198/","payloads":[{"name":"volcamodular_sys_0105.wav","size":19646044,"sha256":"86e9ebf62112827e3ee4ebde928d15a1fde9a218280e42724b437e6f271402b5"}]},{"model":"monotribe","version":"2.11","status":"current","name":"monotribe_updater_0211e.zip","path":"private/monotribe/current/monotribe_updater_0211e.zip","size":3654358,"sha256":"09f3fbd13e9643cc6d1e300cceabdd4ffe9e8ea8a1abcc475d2acf86f8937d80","source":"https://www.korg.com/us/support/download/software/0/310/1473/","payloads":[{"name":"MONOTRIBE_V211/MONOTRIBE_SYS_0211.m4a","size":1803648,"sha256":"bcf1ddd772b500e69c97cb0b5f6fc07a794ccf92e5c6d137adbd0242c514e4c4"}]},{"model":"monotribe","version":"2.00","status":"older","name":"monotribe_V200.zip","path":"private/monotribe/older/monotribe_V200.zip","size":11276568,"sha256":"a65b99b17109601b0476d8fc7ca21a2ff700d07d77c3bdeee457a229fdd7fbf2","source":"https://www.korg.com/us/support/download/software/0/310/1473/","payloads":[{"name":"Monotribe_V2_Update/MONOTRIBE_SYS_0201.m4a","size":1822768,"sha256":"0e597bbae4b74ce1dd33514bfa14e369e9b2cb79ceeb82389612c5d8e8fab067"}]},{"model":"monotribe-jp","version":"2.11","status":"current","name":"monotribe_updater_0211j.zip","path":"private/monotribe-jp/current/monotribe_updater_0211j.zip","size":9758823,"sha256":"a856365c4f0f81ee7f82c70ca732e7ae78998467632ce8607c75844228849c0f","source":"https://www.korg.com/jp/support/download/software/0/310/652/","payloads":[{"name":"MONOTRIBE_SYS_0211.WAV","size":9828404,"sha256":"9b6a4af43512351262cd6862709e2699351537794bcb39409e5bb8f305507d96"}]},{"model":"nubass","version":"1.07","status":"current","name":"volca_nubass_updater_0107.zip","path":"private/nubass/current/volca_nubass_updater_0107.zip","size":1373730,"sha256":"6d8a8103814ffbd2a3b1d35172d4adf5c2f2c17797c705271855fc11c93c2704","source":"https://www.korg.com/us/support/download/software/0/820/4364/","payloads":[{"name":"volca_nubass_updater_0107/volca_nubass_sys_0107.wav","size":32421244,"sha256":"9608d44a8a65e418f48902019144012c74add3f93fe86e3b0bce979de28598be"}]},{"model":"nubass","version":"1.06","status":"older","name":"volca_nubass_updater_0106.zip","path":"private/nubass/older/volca_nubass_updater_0106.zip","size":1373401,"sha256":"7c4b2d02aac9c80d8a7fc426b8ae32d4b0dde9a870e544893090fa0259149896","source":"https://www.korg.com/us/support/download/software/0/820/4364/","payloads":[{"name":"volca_nubass_updater_0106/volca_nubass_sys_0106.wav","size":32584724,"sha256":"bd38b4bc05e269274a9dc839ee5935e72bef85729772602268de263a4e055f11"}]},{"model":"nubass","version":"1.04","status":"older","name":"volca_nubass_updater_0104.zip","path":"private/nubass/older/volca_nubass_updater_0104.zip","size":1373593,"sha256":"7297074316fbc760ed43ad2239bef341a6e20aeaf0d507af52efccbfeeceab7c","source":"https://www.korg.com/us/support/download/software/0/820/4364/","payloads":[{"name":"volca_nubass_updater_0104/volca_nubass_sys_0104.wav","size":32757984,"sha256":"5906f3ea41675e6e26fd6a34978b26ecd1979b134d98949d923ae8b476f4105b"}]},{"model":"sample","version":"1.42","status":"current","name":"volcasample_updater_1_42.zip","path":"private/sample/current/volcasample_updater_1_42.zip","size":3285235,"sha256":"f0df310b8bd43b6367dbd0c54ba75e3db53942087e1a4b1ae049f8f08e1731f3","source":"https://www.korg.com/us/support/download/software/0/370/1475/","payloads":[{"name":"volcasample_sys_0142.wav","size":6798220,"sha256":"8fe4f43c333a753d589a4d7eff7859e8fce7155cf54b889f4848d595721a55a9"}]},{"model":"sample","version":"1.3.0","status":"older","name":"volcasample_updater_0130.zip","path":"private/sample/older/volcasample_updater_0130.zip","size":2101786,"sha256":"7b990cc7f77a081a267b54b090245e86da67f1a5f63ce6f4a18a20372839a766","source":"https://www.korg.com/us/support/download/software/0/370/1475/","payloads":[{"name":"volcasample_sys_0130.wav","size":5635660,"sha256":"42fb727906dd4cf52b8e62bb13b33c07bcb3b8e5f1275acfb27e64db870e579d"}]},{"model":"sample2-mac","version":"1.01","status":"current","name":"volca_sample_usb_updater_0101_mac.dmg","path":"private/sample2-mac/current/volca_sample_usb_updater_0101_mac.dmg","size":2253759,"sha256":"2283c1816148720065f37b5f2a37f06ebe7a1b0de99f20cdf6e05980846d6b62","source":"https://www.korg.com/us/support/download/software/0/867/4648/","payloads":[]},{"model":"sample2-win","version":"1.01","status":"current","name":"volca_sample_usb_updater_0101_win.zip","path":"private/sample2-win/current/volca_sample_usb_updater_0101_win.zip","size":1304113,"sha256":"09844a0b2293e7b53580bd8e32735c593bb8f2dd30982d6f05d1fa4d081a2fdc","source":"https://www.korg.com/us/support/download/software/0/867/4647/","payloads":[{"name":"volca_sample_ver101.vsb","size":98560,"sha256":"1c49db019dc8af3e1283676b24f0c22744b5f9f812ace1978d1da78c7bdde899"}]}], profiles={"bass":["Bass","1.02","analog","64 stock CRCs","The ordinary path rejected the return from Revival 1.03 to 1.02 in emulation. A second simulated path passed staging only.","Preserve the three VCO sequences, slides, active steps and globals. Compare outgoing note releases against the MIDI OUT baseline."],"keys":["Keys","1.03","analog","128 stock CRCs","Use the Keys LED indications. Its updater and board differ from Bass.","Preserve Flux timing, motion, chord voicings and delay settings. Compare all three voices."],"beats":["Beats","1.04","analog","32 stock CRCs","Stock documentation rules out repeating an already installed update. An isolated analog voice fault needs separate diagnosis.","Record patterns, part levels and Stutter motion. Check analog and PCM voices separately."],"kick":["Kick","1.05","analog","512 stereo pages","Use the Kick release. Older ZIPs are historical evidence without proof of downgrade support.","Preserve motion, accents, roll and slide settings. Compare pitch, decay, pattern playback and Touch FX."],"fm":["FM · original","1.07","original-fm","Two files · 1,024 pages","Automatic shutdown after a successful first file is the expected midpoint. If the current phase is unknown, do not guess which file comes next.","Programs and sequences are separate. Account for both, the panel and the MIDI OUT modification."],"monotribe":["Monotribe","2.11","monotribe","32 stock CRCs · two regional packages","Use the LED version family. The US M4A and Japanese WAV matched at the measured signal level. Each unit still needs its own identity and data.","Leave A as the comparison unit. Keep separate records for B. Preserve synth and rhythm parts, ribbon response, sync and calibration."],"drum":["Drum","1.14","drum","1,728 stereo pages","Reception is only the first phase. The second set of LEDs represents programming and verification.","Track main and panel versions, programs, kit assignments, motion and each percussion part."],"fm2":["FM2","1.12","fm2","384 mono pages","This generation uses one update file. A fitted MIDI OUT on an original FM does not make it an FM2.","Preserve both program and sequence banks. Check voice allocation, transport and factory MIDI ports."],"sample":["Sample · original / OK GO","1.42","original-sample","512 stereo pages","Original Sample and OK GO use the same OS. USB Sample2 uses a different update mechanism.","Keep personal audio, slot order, sequences, songs and the correct edition’s factory sound library separate."],"sample2":["Sample2 · USB","1.01","sample2","Matching Mac and Windows payload","USB utility only. KORG warns against downgrading. Computer detection alone does not demonstrate recovery.","Preserve source audio, slot mapping and patterns. Distinguish USB or driver problems from application loss."],"modular":["Modular","1.08","volca-modular","96 stock CRCs","Identify the LED phase correctly. External clock and CV calibration problems can mimic an OS fault.","Preserve patch diagrams, sequences, scale settings, microtuning and CV calibration evidence."],"nubass":["NuBass","1.07","volca-nubass","112 stock CRCs","The 1.07 and 1.04 version-check instructions differ. Preserve the main and panel readings separately.","Record sequences, accent, slide and motion. Compare pitch after tuning stabilizes."],"mix":["Mix","","volca-mix","No public system updater","The sync connection sends clock out. There is no documented transfer route in the archive.","Keep mixer settings and sync polarity and interval. Isolate power, individual channels, outputs and clock separately."]}, cases={"healthy":["Recent firmware · unit works","Preserve the baseline","Leave the installed system unchanged. A working instrument does not need a recovery transfer."],"error":["Explicit transfer error","Check eligibility for a retry","Record the error and last completed phase. Only the model’s documented stock procedure applies, and only if the installed version is eligible."],"pending":["Write or verification unclear","Preserve power","A pause does not establish a failure. Do not restart, interrupt playback or begin another update. Seek guidance if the final state is uncertain."],"older":["Return to earlier firmware","Rollback unproven","An archived file or matching checksum does not establish that the installed updater will accept it, program it and start successfully."],"updater":["Normal boot fails · updater responds","Recovery depends on the receiver","The updater responds, but the accepted versions and affected storage still matter. Confirm the exact release and phase before considering a supported repair."],"dark":["No startup and no updater","Independent service needed","Without a functioning receiver, sending another package cannot be relied on. No independent restoration path is proven for this board."],"data":["Starts but saved work is missing","Treat as data loss","Protect any remaining data. Check the owner’s backups. Neither a stock OS package nor a factory reset reconstructs personal work."]};
+function assess(model, symptom) {
+  const [name, version, link, evidence, detail, preserve] = profiles[model]
+  const [, decision, reason] = cases[symptom]
+  const mix = model === 'mix' && !['healthy','data'].includes(symptom)
+  return {
+    name: version ? name + ' · stock reference ' + version : name,
+    decision: mix ? 'No documented firmware route' : decision,
+    reason: mix ? 'If another device is updating, protect its power and select that receiving model instead. For the Mix itself, use the service assessment.' : reason,
+    link: symptom === 'dark' && ['bass', 'keys'].includes(model) ? 'independent' : link,
+    evidence, detail, preserve
+  }
+}
+function showCase() {
+  const get = id => document.getElementById(id)
+  const view = assess(get('model').value, get('symptom').value)
+  for (const id of ['name','decision','reason','evidence','detail','preserve']) get(id).textContent = view[id]
+  get('specific').href = '#' + view.link
+}
+function check(model, hash, list) {
+  const match = list.find(p => p.sha256 === hash || p.payloads.some(f => f.sha256 === hash))
+  if (!match) return 'Stop. Unknown file. Use an original package listed in the catalog.'
+  const who = match.model.split('-')[0]
+  const detail = match.model.toUpperCase()+' '+match.version+' / '+match.name
+  if (who !== model) return 'Stop. Different model. This file matches '+detail
+  if (match.status !== 'current') return 'Stop. Archived release. No downgrade established. '+detail
+  const file = match.payloads.find(f => f.sha256 === hash)
+  const kind = file ? file.name : 'complete package'
+  const note = who === 'monotribe' ? ' Check the regional package notes.' :
+    who === 'fm' ? ' Two files are required, in order.' : ''
+  return 'Hash matches '+detail+' / '+kind+'.'+note+' Check installed version and eligibility separately.'
+}
+async function inspect() {
+  const select = document.querySelector('#model')
+  const input = document.querySelector('input')
+  const status = document.querySelector('output')
+  const file = input.files[0]
+  const model = select.value
+  const result = text => {
+    if (input.files[0] === file && select.value === model) status.textContent = text
+  }
+  if (!model || !file) return result('Optional. Select an original file to check it against the chosen model.')
+  if (model === 'mix') return result('Stop. No KORG system updater listed for Mix.')
+  if (file.size > 64000000) return result('Stop. File exceeds all catalog sizes.')
+  result('Checking locally…')
+  try {
+    const bytes = await crypto.subtle.digest('SHA-256', await file.arrayBuffer())
+    const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,'0')).join('')
+    result(check(model, hash, list))
+  } catch {
+    result('Unable to check. Use Verify.ps1 for archive validation.')
+  }
+}
+document.querySelectorAll('select').forEach(e=>e.addEventListener('change',showCase))
+document.querySelectorAll('#model,input').forEach(e=>e.addEventListener('change',inspect))
+showCase()
+inspect()
+</script></html>

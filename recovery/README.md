@@ -1,0 +1,90 @@
+# Volca and Monotribe recovery
+
+**Keep the original operating system on working instruments.** The reference archive used for these results stays private. A fresh checkout contains a catalog and instructions. No physical recovery, rollback or flash programming has been tested.
+
+## Start with the symptom
+
+| What you see | What to do |
+| --- | --- |
+| An update is progressing or the last stage is unclear | Leave playback and power alone. Some units program after reception. If no documented result appears, record the display and seek service before interrupting a possible write. |
+| An explicit transfer error | Record the exact lights or code. Verify the file and model. Follow the matching retry instructions below. Never resume partway through a file. |
+| Normal startup but no sequence or sound | Stop any player. With the unit off, remove external sync, MIDI and mod connections. Check the correct supply and test local playback. Check mute, clock and output settings before considering firmware. |
+| Already current, newer, or running custom code | Do not attempt a forced install. An older package in this archive does not establish rollback eligibility. See the Bass results below. |
+| Neither normal startup nor the documented updater responds | Stop audio attempts. The SYNC input needs a working receiver. Escalate to model-specific service. A logic analyzer records signals but cannot restore erased code. |
+| Only a sequence or sample is missing | Restore from your own data backup. A factory reset can erase work. It does not reinstall the operating system. |
+
+**Never route firmware audio to speakers or headphones.** [KORG safety notice](https://www.korg.com/us/support/download/software/0/140/4365/)
+
+## Model guides
+
+- [Recovery design and evidence by failure stage](theory.md)
+- [Bass and Keys independent backup and restore plan](independent.md)
+- [Independent service options and board evidence](hardware.md)
+- [Bass, Beats, Keys, Kick and Monotribe](analog.md)
+- [Original FM, FM2, original Sample, USB Sample2 and Drum](digital.md)
+- [Modular, NuBass, Mix and Sample OK GO](other.md)
+
+## Protect the original instruments
+
+1. Copy [the blank bench log](inventory.csv) to the ignored `recovery/records/` folder before filling it in. Keep one record per instrument. Keep Monotribe A and B separate. Leave one unchanged as a reference.
+2. Photograph the model label, version screen or LEDs, power supply and MIDI modifications. Back up original patches, samples, sequences, global settings, motion, slides, mutes and sync configuration as applicable. Capture audio or MIDI as a reference where no data export exists. These captures cannot restore all state.
+3. Prepare a stock baseline on each healthy unit **without an update**. Check version only, then normal startup, sound, transport, sync, saved patterns and modified MIDI output. A version display proves only that the version screen works. Do not deliberately interrupt an update as a test.
+4. Before experimental firmware, establish a verified independent return path for that exact board revision. Request confirmation from a repair provider about restoring the stock system, preserving device-specific calibration and handling the MIDI add-on. If the only recovery path depends on the code being replaced, keep the experiment offline.
+5. After a supported recovery, check the reported version, normal power cycle, preset contents, each voice, pitch, tempo, panel, sync and MIDI against the baseline. Record missing data before making any further writes.
+
+## Private archive and validation
+
+The snapshot contains all 26 current and previous packages listed on the 13 US system updater pages checked, plus the Japanese Monotribe 2.11 release. The [catalog](catalog.json) records source URLs and SHA-256 hashes. The hashes were calculated locally at download time. The original Sample and OK GO share an updater. The Mix has no published system updater. Sample2 uses separate USB utilities.
+
+Use each entry's `source` link to obtain an authorized copy from KORG under its terms. Place the unmodified file at the catalog's `path` relative to `recovery/`. Keep `private/` local. The model folders separate `current` from `older`. Preserve another copy on separate storage. Never extract multiple models to one player queue. The browser checker hashes files locally. It cannot identify a connected unit or check its installed firmware.
+
+From the project root on Windows, run the following read-only checks. The PowerShell command checks package lengths and SHA-256. Python 3.10+ also checks ZIP CRCs, individual payload hashes and the Mac disk-image trailer. These commands do not play files, run installers or contact hardware.
+
+```powershell
+.\recovery\Verify.ps1
+.\recovery\Verify.ps1 -Model bass
+python -m recovery.verify
+python -m recovery.check_signals
+```
+
+All 27 packages matched, including 26 ZIPs and one unmounted DMG. All five pre-existing WAVs for Bass, Keys, Beats and original FM matched their current downloads byte for byte. The current system releases also passed the additional checks described in the recovery design. No device was needed.
+
+## Reproducing the extended checks
+
+For the full offline suite, use Python 3.12 with the packages in `recovery/requirements.txt` from the project root. The guide itself is standalone. The emulator reads only the known stock versions. All simulated changes stay in memory.
+
+```powershell
+python -m recovery.check_signals --compare-aac
+python -m recovery.stock_crc
+python -m recovery.stereo
+python -m recovery.remaining
+python -m recovery.bass_rehearsal
+python -m unittest discover -s recovery -t . -v
+```
+
+The stock arithmetic tests concern six mono releases. The stereo packet verifier uses NumPy, with [KORG's SYRO implementation](https://github.com/korginc/volcasample/blob/master/syro/korg_syro_func.c) as a reference for the error-correction convention. The separate FM2 and Sample2 checks include the full Windows firmware payload inside the unmounted Mac disk image. None of these checks authorizes or performs a transfer.
+
+## Bass rollback rehearsal
+
+**For engineering review only. Leave the Bass prototype offline.** The rehearsal uses KORG 1.02 and the exact Revival 0.1 lab image tagged 1.03. The updater code is unchanged. The emulator supplies synthetic panel reports and decoded data. It runs the original key lookup, startup selection, header checks and block CRC calculations. It stops before installation.
+
+| Simulation | Result |
+| --- | --- |
+| 1.02 to Revival 1.03, normal FUNC + PLAY | Passed staging |
+| Revival 1.03 to 1.02, normal FUNC + PLAY | Rejected at the version check |
+| Revival 1.03 to 1.02, alternate panel report consistent with MEMORY + PLAY | Passed staging with all 64 CRCs matching |
+| Same alternate case with one simulated staging byte changed | CRC mismatch detected |
+
+The alternate button interpretation is inferred from the Bass key table. It is **undocumented for the Bass and unverified on hardware**. The two display words differ by a single indicator bit. No panel scan, analog transfer, erase, physical flash write, reboot, pattern retention or timing was validated. This finding does not apply to any other model. The alternate path still depends on working firmware.
+
+To reproduce the simulation from the project root, install the dependencies in `bass/requirements.txt` into a local Python environment and run `python -m recovery.bass_rehearsal`. The test builds both images in memory. It never opens a device.
+
+## Monotribe package comparison
+
+The [US 2.11 updater](https://www.korg.com/us/support/download/software/0/310/1473/) contains AAC in an M4A container. Its guide names a WAV. The [Japanese 2.11 updater](https://www.korg.com/jp/support/download/software/0/310/652/) supplies the actual WAV. After aligning the decoded AAC by 1,600 samples, all **982,836** five-sample polarity decisions matched the WAV. The WAV passed all 32 block CRC checks. The waveforms differ, and this comparison cannot establish physical reception or hardware compatibility. Keep both original packages unchanged.
+
+Optional reproduction with PyAV 16.0.1 and NumPy installed uses `python -m recovery.check_signals --compare-aac`. Audio is decoded only in memory.
+
+## When service is needed
+
+For a unit that cannot enter its documented updater, document its exact model, serial, last working version, hardware changes, package name and hash, last indication and power history privately. Ask the repair provider whether they can restore the correct stock firmware for this revision and preserve calibration and user memory before authorizing an erase. Do not transplant another instrument's memory image. Use [KORG's distributor directory](https://www.korg.com/us/corporate/distributors/) to confirm support for discontinued or modified units.

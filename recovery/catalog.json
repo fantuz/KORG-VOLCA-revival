@@ -1,0 +1,472 @@
+{
+  "packages": [
+    {
+      "model": "bass",
+      "version": "1.02",
+      "status": "current",
+      "name": "volcabass_updater_0102.zip",
+      "path": "private/bass/current/volcabass_updater_0102.zip",
+      "size": 2259846,
+      "sha256": "854a37975a5a720c73c5da5e36d40f59042b418de093d7437421a1d124abaddd",
+      "source": "https://www.korg.com/us/support/download/software/0/140/4365/",
+      "payloads": [
+        {
+          "name": "volcabass_sys_0102.wav",
+          "size": 16001884,
+          "sha256": "a2bea4d82ec7d65d585e9fcc8d9f3df4445f9a3b68cad91a718b8462ef35610f"
+        }
+      ]
+    },
+    {
+      "model": "beats",
+      "version": "1.04",
+      "status": "current",
+      "name": "volcabeats_updater_0104.zip",
+      "path": "private/beats/current/volcabeats_updater_0104.zip",
+      "size": 1438304,
+      "sha256": "f24245bb056a1d4236956eb87359d62b905783b55a82ccdf392fdc9e767b7b65",
+      "source": "https://www.korg.com/us/support/download/software/0/141/1474/",
+      "payloads": [
+        {
+          "name": "volcabeats_sys_0104.wav",
+          "size": 9782264,
+          "sha256": "20b965026f95ca8781254489bd5e9de1c41385862c8ffd58bed3bedb9b716e44"
+        }
+      ]
+    },
+    {
+      "model": "beats",
+      "version": "1.03",
+      "status": "older",
+      "name": "volcabeats_updater_0103.zip",
+      "path": "private/beats/older/volcabeats_updater_0103.zip",
+      "size": 1355319,
+      "sha256": "5ef29f5d95c894e0d3aa2062d13846b5a431c2591640d13591f19f86b729fd19",
+      "source": "https://www.korg.com/us/support/download/software/0/141/1474/",
+      "payloads": [
+        {
+          "name": "volcabeats_sys_0103.wav",
+          "size": 9780224,
+          "sha256": "6596d66e43205039cd6262ed5dcc08cd6b457b6797b881a0acea5d85825de72b"
+        }
+      ]
+    },
+    {
+      "model": "beats",
+      "version": "1.0.2",
+      "status": "older",
+      "name": "volcabeats_updater_0102e.zip",
+      "path": "private/beats/older/volcabeats_updater_0102e.zip",
+      "size": 384445,
+      "sha256": "57d390374443f54470d3cc7317d2c981398836ca972194d747a398c9f32535a9",
+      "source": "https://www.korg.com/us/support/download/software/0/141/1474/",
+      "payloads": [
+        {
+          "name": "volcabeats_sys_0102.wav",
+          "size": 9825464,
+          "sha256": "95f0d3a20a3d153931e9ffd4d0b655335f96fb15d363f43d1a61ec6b76ea1348"
+        }
+      ]
+    },
+    {
+      "model": "drum",
+      "version": "1.14",
+      "status": "current",
+      "name": "volca_drum_updater_1_14.zip",
+      "path": "private/drum/current/volca_drum_updater_1_14.zip",
+      "size": 4261104,
+      "sha256": "277527f867bb302a65f25c41a5788e360f0af92d26e89e82c62532b2ad98906b",
+      "source": "https://www.korg.com/us/support/download/software/0/809/4244/",
+      "payloads": [
+        {
+          "name": "volca_drum_sys_0114.wav",
+          "size": 13591116,
+          "sha256": "25120a6b06895214f4424d1c5b07e72fffadf045cfa8bc1ee4f0ef116306cc45"
+        }
+      ]
+    },
+    {
+      "model": "drum",
+      "version": "1.11",
+      "status": "older",
+      "name": "volca_drum_updater_1_11.zip",
+      "path": "private/drum/older/volca_drum_updater_1_11.zip",
+      "size": 4173617,
+      "sha256": "208889094fe470c8b428336346fbc330a15a2797f9306c912ff7f9d1a5314f4d",
+      "source": "https://www.korg.com/us/support/download/software/0/809/4244/",
+      "payloads": [
+        {
+          "name": "volca_drum_sys_0111.WAV",
+          "size": 13524684,
+          "sha256": "7dc3321de423fe507e52ee3bd03d3f4dd55d65ad333df48f53f89d47cf5f7196"
+        }
+      ]
+    },
+    {
+      "model": "fm",
+      "version": "1.07",
+      "status": "current",
+      "name": "volca_fm_updater_0107.zip",
+      "path": "private/fm/current/volca_fm_updater_0107.zip",
+      "size": 3013104,
+      "sha256": "6084b74b621682557748420e8c7fb42f649932d7d180e18ccd359ab26dfc53d2",
+      "source": "https://www.korg.com/us/support/download/software/0/558/3012/",
+      "payloads": [
+        {
+          "name": "volca_fm_sys_1_0107.wav",
+          "size": 6237964,
+          "sha256": "3fd0b76a5725cee2358b1d0cb27fd039326eb52b2b12e6f641403850df05b5ac"
+        },
+        {
+          "name": "volca_fm_sys_2_0107.wav",
+          "size": 5429708,
+          "sha256": "0f9cc1c1b9c9c1ddf63c43ce73b6d6bf1a7679fc0a8b5f9a708f2a13a18f3c34"
+        }
+      ]
+    },
+    {
+      "model": "fm",
+      "version": "1.03",
+      "status": "older",
+      "name": "volca_fm_updater_1_03.zip",
+      "path": "private/fm/older/volca_fm_updater_1_03.zip",
+      "size": 3043045,
+      "sha256": "171652eb75e666507f5fcf84dc533a56e5e236d2f6e218b4b78f02ccf295df8c",
+      "source": "https://www.korg.com/us/support/download/software/0/558/3012/",
+      "payloads": [
+        {
+          "name": "volcafm_sys_1_0103..WAV",
+          "size": 6226892,
+          "sha256": "37f7dd62e37ee83fcca4d4ddbe04e0b52be3983b66a29b2d46ec6bcabc4efb3a"
+        },
+        {
+          "name": "volcafm_sys_2_0103.WAV",
+          "size": 5429708,
+          "sha256": "d2d2a120e3026802214ec3d25ac359879d2857d30ca4ded150661b8135af4b5e"
+        }
+      ]
+    },
+    {
+      "model": "fm",
+      "version": "1.02",
+      "status": "older",
+      "name": "volcafm_updater_0102.zip",
+      "path": "private/fm/older/volcafm_updater_0102.zip",
+      "size": 3039217,
+      "sha256": "e30c69d496c6367dea79a95c3c630b9535eb2307f464588acd522fa445cc32e2",
+      "source": "https://www.korg.com/us/support/download/software/0/558/3012/",
+      "payloads": [
+        {
+          "name": "volcafm_updater_0102/volcafm_sys_1_0102.WAV",
+          "size": 6226892,
+          "sha256": "f63ca56f10bbff032eed4a0d09924c72d79cfc1289cfe046498622ec7ddcfbd8"
+        },
+        {
+          "name": "volcafm_updater_0102/volcafm_sys_2_0102.WAV",
+          "size": 5429708,
+          "sha256": "d58b4b38ad92b2e3a95cd604a0f063067a4ae8f0e985222e148b5e3cea4c65aa"
+        }
+      ]
+    },
+    {
+      "model": "fm2",
+      "version": "1.12",
+      "status": "current",
+      "name": "volca_fm2_updater_0112.zip",
+      "path": "private/fm2/current/volca_fm2_updater_0112.zip",
+      "size": 3677303,
+      "sha256": "9c8af9bec9eff309ef309642f3dfe80a67eed7ddf193389eb8e7999eda15cd2d",
+      "source": "https://www.korg.com/us/support/download/software/0/892/4964/",
+      "payloads": [
+        {
+          "name": "volca_fm2_sys_112.wav",
+          "size": 44980204,
+          "sha256": "8e80e7bc2e2c24f8fef9962492b381a95e394204bfc3ba02e05114a9e403fc9d"
+        }
+      ]
+    },
+    {
+      "model": "fm2",
+      "version": "1.10",
+      "status": "older",
+      "name": "volca_fm2_updater_0110.zip",
+      "path": "private/fm2/older/volca_fm2_updater_0110.zip",
+      "size": 3604738,
+      "sha256": "56282bde32841c6b9cc60d316d3aa25df35e99a3c28b6b7ac5ed4e988fea6fc8",
+      "source": "https://www.korg.com/us/support/download/software/0/892/4964/",
+      "payloads": [
+        {
+          "name": "volca_fm2_sys_110.wav",
+          "size": 44986004,
+          "sha256": "55e68ce41beafe44df075861a9684e01870028a0d112348d05e543e329a56cb0"
+        }
+      ]
+    },
+    {
+      "model": "keys",
+      "version": "1.03",
+      "status": "current",
+      "name": "volcakeys_updater_0103.zip",
+      "path": "private/keys/current/volcakeys_updater_0103.zip",
+      "size": 3312640,
+      "sha256": "e9e4d3055a7b293cc34f1f9980b2206bde5143223e8d574135ff1e03a0a8a441",
+      "source": "https://www.korg.com/us/support/download/software/0/138/4366/",
+      "payloads": [
+        {
+          "name": "volcakeys_sys_0103.wav",
+          "size": 25166024,
+          "sha256": "68f9037b24f43759348c029efaaf26b4d27eaecd6adb84947b9167eb00214988"
+        }
+      ]
+    },
+    {
+      "model": "kick",
+      "version": "1.05",
+      "status": "current",
+      "name": "volca_kick_firmware_updater_105.zip",
+      "path": "private/kick/current/volca_kick_firmware_updater_105.zip",
+      "size": 1940876,
+      "sha256": "1469224a76fa0ab50bd32cf3e6330258ddca5fbe2d0394696dae35b3289c1075",
+      "source": "https://www.korg.com/us/support/download/software/0/726/3497/",
+      "payloads": [
+        {
+          "name": "volca_kick_sys_0105.wav",
+          "size": 5059916,
+          "sha256": "8808860abb83fde20890653b8a5f1aa38338500edad9e9d0844a6bb738e51256"
+        }
+      ]
+    },
+    {
+      "model": "kick",
+      "version": "1.02",
+      "status": "older",
+      "name": "volca_kick_updater_1_02.zip",
+      "path": "private/kick/older/volca_kick_updater_1_02.zip",
+      "size": 2124626,
+      "sha256": "9148a332325fc336a10e6c395ea74fce7cd1cad428943deff796f5aabf127201",
+      "source": "https://www.korg.com/us/support/download/software/0/726/3497/",
+      "payloads": [
+        {
+          "name": "volcakick_sys_0102.WAV",
+          "size": 5070988,
+          "sha256": "6b0a4e93d23170fccec0af55adb2fa518e01d1accd204e532a7f6b0cfa49e90f"
+        }
+      ]
+    },
+    {
+      "model": "kick",
+      "version": "1.01",
+      "status": "older",
+      "name": "volca_kick_updater_1_01.zip",
+      "path": "private/kick/older/volca_kick_updater_1_01.zip",
+      "size": 2117380,
+      "sha256": "471c804f2c8085b1915e83db8d67a408012b82cdaf713874063629a9d759ae71",
+      "source": "https://www.korg.com/us/support/download/software/0/726/3497/",
+      "payloads": [
+        {
+          "name": "volcakick_sys_0101.WAV",
+          "size": 5048844,
+          "sha256": "e97545df8bd19c53c627ed369e5425a721fb1c078801dcec0253cb3be82895d4"
+        }
+      ]
+    },
+    {
+      "model": "modular",
+      "version": "1.08",
+      "status": "current",
+      "name": "volcamodular_updater_0108.zip",
+      "path": "private/modular/current/volcamodular_updater_0108.zip",
+      "size": 4658807,
+      "sha256": "f57a6f31c2b3ace68f2e5fd8b571c9b79e3b9eb12ade75dab4c565895cd31661",
+      "source": "https://www.korg.com/us/support/download/software/0/808/4198/",
+      "payloads": [
+        {
+          "name": "volcamodular_sys_0108.wav",
+          "size": 19878824,
+          "sha256": "aaea18080692db2e52cdadb6a5d624642c16031ef23ec21e8d0dfc3e4638a276"
+        }
+      ]
+    },
+    {
+      "model": "modular",
+      "version": "1.0.5",
+      "status": "older",
+      "name": "volcamodular_updater_0105.zip",
+      "path": "private/modular/older/volcamodular_updater_0105.zip",
+      "size": 5179974,
+      "sha256": "72928828a0ba208e565616e403017d14a8761c784692670ad325be8b90de4602",
+      "source": "https://www.korg.com/us/support/download/software/0/808/4198/",
+      "payloads": [
+        {
+          "name": "volcamodular_sys_0105.wav",
+          "size": 19646044,
+          "sha256": "86e9ebf62112827e3ee4ebde928d15a1fde9a218280e42724b437e6f271402b5"
+        }
+      ]
+    },
+    {
+      "model": "monotribe",
+      "version": "2.11",
+      "status": "current",
+      "name": "monotribe_updater_0211e.zip",
+      "path": "private/monotribe/current/monotribe_updater_0211e.zip",
+      "size": 3654358,
+      "sha256": "09f3fbd13e9643cc6d1e300cceabdd4ffe9e8ea8a1abcc475d2acf86f8937d80",
+      "source": "https://www.korg.com/us/support/download/software/0/310/1473/",
+      "payloads": [
+        {
+          "name": "MONOTRIBE_V211/MONOTRIBE_SYS_0211.m4a",
+          "size": 1803648,
+          "sha256": "bcf1ddd772b500e69c97cb0b5f6fc07a794ccf92e5c6d137adbd0242c514e4c4"
+        }
+      ]
+    },
+    {
+      "model": "monotribe",
+      "version": "2.00",
+      "status": "older",
+      "name": "monotribe_V200.zip",
+      "path": "private/monotribe/older/monotribe_V200.zip",
+      "size": 11276568,
+      "sha256": "a65b99b17109601b0476d8fc7ca21a2ff700d07d77c3bdeee457a229fdd7fbf2",
+      "source": "https://www.korg.com/us/support/download/software/0/310/1473/",
+      "payloads": [
+        {
+          "name": "Monotribe_V2_Update/MONOTRIBE_SYS_0201.m4a",
+          "size": 1822768,
+          "sha256": "0e597bbae4b74ce1dd33514bfa14e369e9b2cb79ceeb82389612c5d8e8fab067"
+        }
+      ]
+    },
+    {
+      "model": "monotribe-jp",
+      "version": "2.11",
+      "status": "current",
+      "name": "monotribe_updater_0211j.zip",
+      "path": "private/monotribe-jp/current/monotribe_updater_0211j.zip",
+      "size": 9758823,
+      "sha256": "a856365c4f0f81ee7f82c70ca732e7ae78998467632ce8607c75844228849c0f",
+      "source": "https://www.korg.com/jp/support/download/software/0/310/652/",
+      "payloads": [
+        {
+          "name": "MONOTRIBE_SYS_0211.WAV",
+          "size": 9828404,
+          "sha256": "9b6a4af43512351262cd6862709e2699351537794bcb39409e5bb8f305507d96"
+        }
+      ]
+    },
+    {
+      "model": "nubass",
+      "version": "1.07",
+      "status": "current",
+      "name": "volca_nubass_updater_0107.zip",
+      "path": "private/nubass/current/volca_nubass_updater_0107.zip",
+      "size": 1373730,
+      "sha256": "6d8a8103814ffbd2a3b1d35172d4adf5c2f2c17797c705271855fc11c93c2704",
+      "source": "https://www.korg.com/us/support/download/software/0/820/4364/",
+      "payloads": [
+        {
+          "name": "volca_nubass_updater_0107/volca_nubass_sys_0107.wav",
+          "size": 32421244,
+          "sha256": "9608d44a8a65e418f48902019144012c74add3f93fe86e3b0bce979de28598be"
+        }
+      ]
+    },
+    {
+      "model": "nubass",
+      "version": "1.06",
+      "status": "older",
+      "name": "volca_nubass_updater_0106.zip",
+      "path": "private/nubass/older/volca_nubass_updater_0106.zip",
+      "size": 1373401,
+      "sha256": "7c4b2d02aac9c80d8a7fc426b8ae32d4b0dde9a870e544893090fa0259149896",
+      "source": "https://www.korg.com/us/support/download/software/0/820/4364/",
+      "payloads": [
+        {
+          "name": "volca_nubass_updater_0106/volca_nubass_sys_0106.wav",
+          "size": 32584724,
+          "sha256": "bd38b4bc05e269274a9dc839ee5935e72bef85729772602268de263a4e055f11"
+        }
+      ]
+    },
+    {
+      "model": "nubass",
+      "version": "1.04",
+      "status": "older",
+      "name": "volca_nubass_updater_0104.zip",
+      "path": "private/nubass/older/volca_nubass_updater_0104.zip",
+      "size": 1373593,
+      "sha256": "7297074316fbc760ed43ad2239bef341a6e20aeaf0d507af52efccbfeeceab7c",
+      "source": "https://www.korg.com/us/support/download/software/0/820/4364/",
+      "payloads": [
+        {
+          "name": "volca_nubass_updater_0104/volca_nubass_sys_0104.wav",
+          "size": 32757984,
+          "sha256": "5906f3ea41675e6e26fd6a34978b26ecd1979b134d98949d923ae8b476f4105b"
+        }
+      ]
+    },
+    {
+      "model": "sample",
+      "version": "1.42",
+      "status": "current",
+      "name": "volcasample_updater_1_42.zip",
+      "path": "private/sample/current/volcasample_updater_1_42.zip",
+      "size": 3285235,
+      "sha256": "f0df310b8bd43b6367dbd0c54ba75e3db53942087e1a4b1ae049f8f08e1731f3",
+      "source": "https://www.korg.com/us/support/download/software/0/370/1475/",
+      "payloads": [
+        {
+          "name": "volcasample_sys_0142.wav",
+          "size": 6798220,
+          "sha256": "8fe4f43c333a753d589a4d7eff7859e8fce7155cf54b889f4848d595721a55a9"
+        }
+      ]
+    },
+    {
+      "model": "sample",
+      "version": "1.3.0",
+      "status": "older",
+      "name": "volcasample_updater_0130.zip",
+      "path": "private/sample/older/volcasample_updater_0130.zip",
+      "size": 2101786,
+      "sha256": "7b990cc7f77a081a267b54b090245e86da67f1a5f63ce6f4a18a20372839a766",
+      "source": "https://www.korg.com/us/support/download/software/0/370/1475/",
+      "payloads": [
+        {
+          "name": "volcasample_sys_0130.wav",
+          "size": 5635660,
+          "sha256": "42fb727906dd4cf52b8e62bb13b33c07bcb3b8e5f1275acfb27e64db870e579d"
+        }
+      ]
+    },
+    {
+      "model": "sample2-mac",
+      "version": "1.01",
+      "status": "current",
+      "name": "volca_sample_usb_updater_0101_mac.dmg",
+      "path": "private/sample2-mac/current/volca_sample_usb_updater_0101_mac.dmg",
+      "size": 2253759,
+      "sha256": "2283c1816148720065f37b5f2a37f06ebe7a1b0de99f20cdf6e05980846d6b62",
+      "source": "https://www.korg.com/us/support/download/software/0/867/4648/",
+      "payloads": []
+    },
+    {
+      "model": "sample2-win",
+      "version": "1.01",
+      "status": "current",
+      "name": "volca_sample_usb_updater_0101_win.zip",
+      "path": "private/sample2-win/current/volca_sample_usb_updater_0101_win.zip",
+      "size": 1304113,
+      "sha256": "09844a0b2293e7b53580bd8e32735c593bb8f2dd30982d6f05d1fa4d081a2fdc",
+      "source": "https://www.korg.com/us/support/download/software/0/867/4647/",
+      "payloads": [
+        {
+          "name": "volca_sample_ver101.vsb",
+          "size": 98560,
+          "sha256": "1c49db019dc8af3e1283676b24f0c22744b5f9f812ace1978d1da78c7bdde899"
+        }
+      ]
+    }
+  ]
+}

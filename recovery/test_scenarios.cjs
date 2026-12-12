@@ -1,0 +1,30 @@
+// Unit tests for the offline decision table. Node only, no browser required.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const {profiles, cases, assess} = require('./scenarios.cjs')
+const {packages} = require('./catalog.json')
+const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
+const catalog = new Set(packages.filter(p => p.status==='current').map(p => p.model.split('-')[0]))
+assert.deepEqual(new Set(Object.keys(profiles)),new Set([...catalog,'mix']))
+let count = 0
+for(const [id, [,version]] of Object.entries(profiles)) {
+  if(id !== 'mix') {
+    const current = packages.filter(p => p.model.split('-')[0]===id && p.status==='current')
+    assert.ok(current.every(p => p.version===version))
+  }
+  for(const symptom of Object.keys(cases)) {
+    const view = assess(id,symptom)
+    assert.ok(Object.values(view).every(s => typeof s==='string' && s.trim()))
+    assert.ok(html.includes('id="'+view.link+'"'))
+    assert.ok(html.includes(view.decision))
+    if(id==='mix' && symptom==='error') assert.match(view.decision,/No documented/)
+    if(id!=='mix' && symptom==='dark') assert.match(view.decision,/Independent/)
+    if(symptom==='dark' && ['bass','keys'].includes(id)) assert.equal(view.link,'independent')
+    if(id!=='mix' && symptom==='pending') assert.match(view.decision,/Preserve power/)
+    if(id!=='mix' && symptom==='older') assert.match(view.decision,/unproven/)
+    if(symptom==='healthy') assert.match(view.reason,/unchanged/)
+    count++
+  }
+}
+assert.equal(count,91)
+console.log(count,'model and symptom cases passed')
