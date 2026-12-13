@@ -66,6 +66,7 @@
   <label>Color<input id="color" min="0" max="127" type="range"></label>
   <label>Pan<input id="pan" min="-100" max="100" type="range"></label>
   <label>Send<input id="send" min="0" max="100" type="range"></label>
+  <button id="rhythm" hidden aria-haspopup="dialog">Rhythm…</button>
   <button id="clear">Clear part</button>
  </div>
  <div class="stepEdit">
@@ -95,6 +96,20 @@
 </section>
 <footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.8</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
+<dialog id="pattern" aria-labelledby="patternTitle">
+ <button data-close class="close">Cancel</button>
+ <h2 id="patternTitle">Euclidean rhythm</h2>
+ <small id="patternPart"></small>
+ <p>Spread hits evenly across the loop. Rotate right to shift the first hit later.</p>
+ <div id="pulseStrip" aria-hidden="true"></div>
+ <div id="pulseSummary" role="status"></div>
+ <label>Hits<input id="pulses" type="range" min="1"><output for="pulses"></output></label>
+ <label>Rotate<input id="rotation" type="range" min="0"><output for="rotation"></output></label>
+ <label>New velocity<input id="strength" type="range" min="1" max="127"><output for="strength"></output></label>
+ <label><input id="layer" type="checkbox">Keep existing hits between pulses</label>
+ <p id="patternNote"></p>
+ <div class="actions"><button id="listenPattern">Preview</button><button class="light" id="usePattern">Apply rhythm</button></div>
+</dialog>
 <dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
  <label>Artist<input id="artist" maxlength="96"></label>
  <label>Notes<textarea rows="5" id="notes" maxlength="4096" placeholder="Session notes, tuning, patch choices…"></textarea></label>

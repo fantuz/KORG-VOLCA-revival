@@ -293,6 +293,7 @@ function editor(){
   document.querySelector('.editor').style.setProperty('--tone',colors[t.group])
   $('instrument').textContent=S.groups[t.group]
   $('part').textContent=t.label
+  $('rhythm').hidden=!t.drum
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
   $('length').value=lane().length
@@ -329,6 +330,83 @@ function editor(){
 }
 $('length').onchange=e=>change(()=>lane().length=+e.target.value)
 $('clear').onclick=()=>change(()=>{const next=S.empty(part);lane().steps=next.steps;lane().locks=next.locks})
+// Pin the destination while a running chain moves through other scenes.
+$('rhythm').onclick=()=>{
+  const i=part,s=scene,t=S.tracks[i],row=lane(),dialog=$('pattern')
+  if(!t.drum)return
+  const pulses=$('pulses'),rotation=$('rotation'),strength=$('strength'),layer=$('layer')
+  const strip=$('pulseStrip'),listen=$('listenPattern'),apply=$('usePattern')
+  dialog.style.setProperty('--tone',colors[t.group])
+  $('patternPart').textContent='Scene '+S.letters[s]+' · '+nameOf(i)+' · '+row.length+' steps'
+  pulses.max=row.length;pulses.value=Math.ceil(row.length*3/8)
+  rotation.max=row.length-1;rotation.value=0
+  pulses.disabled=rotation.disabled=row.length===1
+  strength.value=105;layer.checked=false
+  const velocities=()=>S.rhythm(row,+pulses.value,+rotation.value,+strength.value,layer.checked)
+  let audition=null
+  function silence(){
+    audition?.voices?.stop()
+    audition=null
+    listen.textContent='Preview'
+    for(const cell of strip.children)cell.classList.remove('now')
+  }
+  function refresh(){
+    silence()
+    for(const field of [pulses,rotation,strength])field.nextElementSibling.value=field.value
+    const next=velocities(),hits=[]
+    strip.replaceChildren()
+    next.forEach((v,n)=>{
+      add(strip,'i',v?'hit':'')
+      if(v)hits.push(n+1)
+    })
+    $('pulseSummary').textContent='Hit steps · '+hits.join(' ')
+    apply.disabled=next.every((v,n)=>row.steps[n].velocity===v)
+    $('patternNote').textContent=apply.disabled?'This rhythm matches the current loop.':
+      (layer.checked?'Adds hits to empty steps. ':'Removes hits outside the pattern. ')+
+      'Kept hits retain their velocity. Tone locks and hidden steps stay in place.'
+  }
+  for(const field of [pulses,rotation,strength,layer])field.oninput=refresh
+  listen.onclick=async()=>{
+    if(audition){silence();return}
+    const run=audition={}
+    listen.textContent='Stop preview'
+    try{
+      await audio()
+      if(audition!==run||!dialog.open)return
+      // A dry, single pass bypasses the project mixer, recording bus and MIDI.
+      const test=S.clone(row),out=ctx.createGain()
+      out.gain.value=p.master/160
+      out.connect(ctx.destination)
+      run.voices=new Voices(ctx,null,voices.noise)
+      const first=ctx.currentTime+.03,delta=S.duration(tempoScore())
+      velocities().forEach((v,n)=>{
+        test.steps[n].velocity=v
+        for(const hit of S.events(test,i,n,row.length,{recording:true})){
+          run.voices.hit(out,first+(n+hit.offset/24)*delta,hit.gate*delta/24,
+            hit.note,hit.velocity,t.type,S.params(p,s,i,n))
+        }
+      })
+      function tick(){
+        if(audition!==run)return
+        const step=Math.floor((ctx.currentTime-first)/delta)
+        if(step>=row.length){silence();return}
+        for(const [n,cell] of [...strip.children].entries())cell.classList.toggle('now',n===step)
+        requestAnimationFrame(tick)
+      }
+      tick()
+    }catch(err){silence();$('patternNote').textContent='Preview unavailable. '+err.message}
+  }
+  apply.onclick=()=>{
+    const next=velocities()
+    dialog.close()
+    if(row!==p.scenes[s][i]){message('The project changed. Reopen Rhythm to try again.');return}
+    change(()=>next.forEach((v,n)=>row.steps[n].velocity=v))
+    message('Rhythm applied to '+nameOf(i)+' in scene '+S.letters[s]+'. Undo restores the previous hits.')
+  }
+  dialog.onclose=silence
+  refresh()
+  dialog.showModal()
+}
 $('accent').onclick=()=>change(()=>step().accent=!step().accent)
 $('condition').onchange=e=>change(()=>step().condition=e.target.value)
 $('stutter').onchange=e=>change(()=>step().stutter=+e.target.value)

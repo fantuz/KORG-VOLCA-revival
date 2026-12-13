@@ -5,6 +5,36 @@ const assert = require('node:assert/strict')
 require('./project.js')
 const S = globalThis.Score
 
+test('Euclidean drum pulses stay balanced under rotation at every loop length', () => {
+  const row=S.empty(12)
+  for(let n=1;n<=16;n++){
+    row.length=n
+    for(let count=1;count<=n;count++){
+      const plain=S.rhythm(row,count,0,90,false)
+      const steps=plain.flatMap((v,j)=>v?[j]:[])
+      assert.equal(steps.length,count)
+      assert.equal(steps[0],0)
+      const gaps=steps.map((x,j)=>(steps[j+1]??n)-x)
+      assert.ok(Math.max(...gaps)-Math.min(...gaps)<=1)
+      for(let r=0;r<n;r++)
+        assert.deepEqual(S.rhythm(row,count,r,90,false),plain.slice(n-r).concat(plain.slice(0,n-r)))
+    }
+  }
+})
+
+test('rhythm preview keeps existing velocity, supports layers and ignores hidden steps', () => {
+  const row=S.empty(12)
+  row.length=8
+  row.steps[0].velocity=52
+  row.steps[4].velocity=77
+  row.steps[8].velocity=100
+  const original=S.clone(row)
+  assert.deepEqual(S.rhythm(row,3,0,105,false),[52,0,0,105,0,0,105,0])
+  assert.deepEqual(S.rhythm(row,3,0,105,true),[52,0,0,105,77,0,105,0])
+  assert.deepEqual(row,original)
+  assert.throws(()=>S.rhythm(row,9,0,105,false),RangeError)
+})
+
 function render(part, track, count) {
   const out = []
   for (let i=0; i<count; i++) {
