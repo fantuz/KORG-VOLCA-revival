@@ -9,6 +9,8 @@ Try **A/B loop → Pin reference** in *Night Transit*. Close the window, mute a 
 
 Existing project and MIDI files still work. Use **Sequence only** with external MIDI editors. Keep the exported WAVs if exact sample identity matters across performances.
 
+**Practice material** · Save the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json) and choose **Set lists → Open set**. Use the metronome with the changing time signatures in *Cloud Atlas*. Stop and load *Velvet Drive* to hear the two linked Monotribes.
+
 ### Choose a download
 
 | System | Download |

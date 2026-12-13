@@ -4,6 +4,8 @@
 
 **Rehearse a set.** Open [A/B loop](workstation/rehearsal.md), pin a reference, change a pattern and listen to alternating passes. Switch on the metronome to hear the beat without recording it. Collect up to 32 projects in a [set list](workstation/setlist.md) and print the running order with bar cues. Use the [XY pad](workstation/pad.md) to play Bass, Keys or a Monotribe synth over the arrangement.
 
+**Try the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json)** · Save the linked JSON file, then choose **Set lists → Open set**. These three variations on the built-in example run for 42.5 seconds in total at one pass each. Try the click over *Cloud Atlas* as the meter changes from 3/4 through 7/8 to 4/4. *Velvet Drive* links both Monotribes. Each song loops until you stop and load the next.
+
 ![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
 
 **Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across ten previous deployments.
