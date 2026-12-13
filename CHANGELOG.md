@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 0.8.0 · Desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0) · 13 December 2026
+
+Windows x64, both macOS architectures, Linux amd64 and the offline browser ZIP share [one Studio page](studio.html). See [release notes and signing limits](desktop/RELEASE.md) and [verification instructions](workstation/distribution.md).
+
+- [MIDI files](workstation/midi.md) gain range selection, scene reuse, source tempo and meter notes, controller recall and an import report. Existing project files and Project MIDI remain readable.
+- [Live routing](workstation/README.md#optional-ports) adds editable channels, tone automation, program changes, clock diagnostics and Panic. Simulated ports cover software behavior.
+- The [librarian](librarian/README.md) exchanges complete Studio snapshots, including both Monotribe synths, Beats and Kick. Legacy scene sketches remain available.
+- The [service export audit](recovery/hexcheck.md) checks for missing and conflicting addresses with synthetic data. No physical restoration or device update was attempted.
+
 ## Listening Preview 01 · 13 December 2026
 
 **First public pre-release · offline listening and research.** This package is for a computer. There is no firmware to install. Keep the instruments disconnected.

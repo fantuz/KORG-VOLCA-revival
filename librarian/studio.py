@@ -6,7 +6,7 @@ from pathlib import Path
 
 from monotribe.sequence import Pattern
 from rhythm.midi import CLOCK, START, STOP
-from . import catalog, volca
+from . import catalog, exchange, volca
 
 
 PAGE = Path(__file__).with_name("studio.html")
@@ -60,6 +60,8 @@ def session(library):
 
 
 def render(library):
+    if type(library) is dict and library.get("format") == exchange.FORMAT:
+        return exchange.render(library)
     head, tail = PAGE.read_text(encoding="utf-8").split(MARKER)
     data = json.dumps(session(library), separators=(",", ":"), sort_keys=True)
     return head + MARKER + data.replace("<", "\\u003c") + tail[tail.index("</script>"):]

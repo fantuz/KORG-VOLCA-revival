@@ -1,6 +1,31 @@
-# Pattern library · Milestone 0.5
+# Pattern library and Studio snapshots
 
-**[Volca Revival Studio](../studio.html)** adds live editing and recording in milestone 0.6. Choose **Export scene to library** there to make a draft for this tool. Keep the [full project](../workstation/README.md) for the Monotribe synth and the complete arrangement. Use a different alias for physical instrument observations.
+Choose an exchange format for [Volca Revival Studio](../studio.html). Both drafts use the extension `.revival.json`. Choose **Open** in Studio to load a draft. Use the Python librarian to unpack a `.vlib` index first.
+
+| Draft | When to choose it | What reopens |
+| --- | --- | --- |
+| `revival-library/2` · Studio snapshot | Move an entire arrangement to another computer or archive an editable set | All eight scenes, 23 parts, hidden steps, mixer, effects, tone locks, chain, both Monotribe synths, linked playback, Beats conditions and Stutter, Kick accents and rolls |
+| `revival-library/1` · Original library | Keep personal evidence or exchange a single scene with the 0.5 models | Studio exports four sketches covering Bass, Keys and both Monotribe drum patterns. Studio reports any unsupported material when importing personal records. |
+
+## Milestone 0.8 · Reopen a full set
+
+Save a Studio snapshot as `backups/set.revival.json`. If you already have a current `.volca.json` project, the first command creates the same snapshot. Skip that command if you have the snapshot. The CLI uses Python 3.10+ and Node.js for version 2. It runs the same local [project validator](../workstation/project.js) and [importer](../workstation/import.js) as Studio. The browser requires neither installation.
+
+```console
+python -m librarian snapshot backups/set.volca.json backups/set.revival.json
+python -m librarian pack backups/set.revival.json backups/set.vlib
+python -m librarian verify backups/set.vlib
+python -m librarian show backups/set.vlib
+python -m librarian unpack backups/set.vlib backups/reopened.revival.json
+python -m librarian project backups/set.vlib backups/reopened.volca.json
+python -m librarian listen backups/set.vlib backups/set.private.html
+```
+
+**Show** counts written positions and locks for each instrument across all scenes. A written position can stay silent because of a mute or condition. **Compare** identifies changed project fields and scenes. **Listen** builds a private, self-contained Studio page. Opening it starts from the embedded snapshot and leaves the browser's regular draft alone. Save edits to a file before closing. The page and snapshot include the artist, notes and hidden edits. Keep them private.
+
+The version 2 envelope has `format`, an empty `records` list and `studio`. The latter holds the stable ID `web-studio` and one authoritative `project` in the [Studio format](../workstation/README.md). Reopening preserves project data, including values that a four-sketch conversion cannot represent. Audio takes, device assignments, live port permissions and hardware evidence stay separate. **Coverage** reports no physical slots for a snapshot. Keep personal observations, media fingerprints and service records in their own files.
+
+## Milestone 0.5 · Listen to the original examples
 
 [Download the listening page](studio.html) and open the saved HTML locally. Press **Play**. The example runs four bars at 120 BPM. The sounds come from the browser, using events from the [Bass and Keys virtual processors](../firmware/performance.md) and [Monotribe drum model](../monotribe/README.md). No network, MIDI ports or instrument files are needed.
 
@@ -78,6 +103,6 @@ python -m librarian verify backups/session/take.vlib --media backups/session/med
 
 **Keep the original files separately.** A `.vlib` contains the catalog and byte lengths and SHA-256 values of named files. Verification checks those bytes without interpreting the formats. The internal checksum covers the index in sorted, compact UTF-8 JSON. Keep a protected copy for comparison. A new checksum can be generated after an edit, so it cannot establish authorship or physical recall.
 
-The format is `revival-library/1`. Drafts and packed files are limited to 4 MiB each. Unknown fields, duplicate JSON keys and unsupported format versions fail validation. Compare uses IDs, ignores record order and compares stored fingerprints without rereading media. Exit statuses are 0 for success or equal records, 1 for changes and 2 for an error.
+Drafts and packed files are limited to 4 MiB each. The Python reader rejects unknown fields, duplicate JSON keys and unsupported format versions. For version 1 records, compare uses IDs, ignores record order and compares stored fingerprints without rereading media. Exit statuses are 0 for success or equal records, 1 for changes and 2 for an error.
 
 This is an offline preservation aid. It cannot read or write native memories, a firmware image or a device backup. See [recovery research](../recovery/independent.md) for the separate hardware problem.

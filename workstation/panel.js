@@ -83,10 +83,68 @@ function saveMidi(embed){
     $('midiResult').textContent=(embed?'Project and sequence':'Sequence')+' · '+StudioMix.bars(p)+' bar(s) · '+bytes.length+' bytes'
   }catch(err){$('midiResult').textContent=err.message}
 }
-$('midi').onclick=()=>$('io').showModal()
+$('midi').onclick=()=>{
+  activity();clearInterval(activityTimer);activityTimer=setInterval(activity,500)
+  $('io').showModal()
+}
 $('saveMidi').onclick=()=>saveMidi(true)
 $('plainMidi').onclick=()=>saveMidi(false)
 $('loadMidi').onclick=()=>{$('io').close();$('file').click()}
+
+// Keep the source available only while the preview is open. Do not change
+// the running project until the user accepts the selected range.
+function openMidi(bytes,readNotes){
+  $('importNotes').checked=false
+  const info=MidiFile.inspect(bytes)
+  if(info.embedded&&!readNotes){
+    const result=MidiFile.decode(bytes)
+    project(result.project,result.warnings)
+    return
+  }
+  $('sourceInfo').textContent=[info.name.slice(0,64)||'MIDI sequence',info.bars+' bars',
+    info.tracks+' tracks',info.notes+' notes',info.controls+' CCs'].join(' · ')
+  const from=$('fromBar'),count=$('barCount'),accept=$('useMidi'),more=$('nextRange')
+  from.max=info.bars;from.value=1;count.value=Math.min(256,info.bars)
+  let preview
+  function clear(){
+    preview=null;accept.disabled=true;more.hidden=true
+    $('fit').textContent='Preview the new range before importing.'
+    $('mapInfo').textContent='';$('losses').replaceChildren()
+  }
+  function review(){
+    clear()
+    if(!from.reportValidity()||!count.reportValidity())return
+    try{
+      const startBar=+from.value,barCount=+count.value
+      preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
+      const r=preview.report
+      $('mapInfo').textContent=preview.project.bpm+' BPM at import · '+info.tempos.length+
+        ' tempo entries · '+info.meters.length+' meter entries'
+      $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+r.scenes+' scenes · '+r.reused+
+        ' repeats · '+r.importedNotes+' of '+r.sourceNotes+' notes retained'
+      for(const note of preview.warnings)add($('losses'),'li',null,note)
+      more.hidden=r.endBar>=info.bars
+      accept.disabled=false
+    }catch(e){$('fit').textContent=e.message}
+  }
+  from.oninput=count.oninput=clear
+  $('previewMidi').onclick=review
+  more.onclick=()=>{
+    from.value=preview.report.endBar+1
+    count.value=Math.min(256,info.bars-from.value+1)
+    review()
+  }
+  accept.onclick=()=>{
+    if(!preview)return
+    $('range').close()
+    project(preview.project)
+  }
+  $('range').onclose=()=>{
+    from.oninput=count.oninput=more.onclick=accept.onclick=$('previewMidi').onclick=null
+  }
+  $('range').showModal()
+  review()
+}
 
 // MIDI input stays on a separate path from outgoing step and pad messages.
 const inputVoices=new Map()
@@ -186,8 +244,52 @@ function refreshPorts(){
     if(list.has(value))select.value=value
   }
 }
+let recordTone=false,selectProgram=false,lastTone=null
+function inputControl(channel,number,value,time,i,key){
+  if(!recordTone||!write||dialogOpen())return
+  const l=p.scenes[scene][i]
+  const pos=playing&&shown&&shown.scene===scene?localPos(i,shown.position):null
+  const n=pos===null?Math.min(selected,l.length-1):pos%l.length
+  const before=l.locks[n],{cutoff,color,decay}=p.mix[i]
+  if(before?.[key]===value)return
+  // Group a continuous knob sweep into one undo entry.
+  if(lastTone?.lane!==l||lastTone.n!==n||lastTone.key!==key||
+      lastTone.lock!==before||lastTone.undo!==undo.at(-1)||redo.length||time-lastTone.time>400)remember()
+  l.locks[n]??={cutoff:l.steps[n].cutoff??cutoff,color,decay}
+  l.locks[n][key]=value
+  lastTone={lane:l,n,key,time,lock:l.locks[n],undo:undo.at(-1)}
+  persist();drawLane(i)
+  if(i===part&&n===selected)editor()
+  $('undo').disabled=false;$('redo').disabled=true
+}
 const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
-  lost(text){portsOff();message(text);$('portInfo').textContent=text}})
+  control:inputControl,
+  program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
+  lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
+const channels=LiveMidi.defaultChannels().map(ch=>{
+  const i=MidiFile.inverse(ch-1,36)
+  const title=ch===10?'Beats · 10 drums':nameOf(i).replace('Volca ','')
+  const select=add(add($('channelMap'),'label',null,title),'select')
+  select.id='route'+ch
+  for(let n=1;n<=16;n++)option(select.id,n,n)
+  select.value=ch
+  return select
+})
+$('defaults').onclick=()=>channels.forEach((select,i)=>select.value=i+1)
+function activity(){
+  const s=ports.stats
+  $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' tone CCs',
+    s.programChanges+' programs',s.clocks+' clocks',s.jitterMs===null?'Waiting for clock':
+    s.jitterMs.toFixed(2)+' ms clock variation',s.ignored+' ignored',s.errors+' errors',
+    s.disconnects+' lost ports',s.panics+' panics'].join(' · ')
+}
+let activityTimer
+$('io').onclose=()=>clearInterval(activityTimer)
+$('resetStats').onclick=()=>{ports.resetStats();activity()}
+$('panic').onclick=()=>{
+  halt(true);ports.panic();stopInput();activity()
+  $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
+}
 $('grant').onclick=async()=>{
   try{
     await ports.enable()
@@ -198,9 +300,13 @@ $('grant').onclick=async()=>{
 $('connect').onclick=async()=>{
   if(playing||recorder?.active){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
   try{
+    const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
+    if(($('receiveCC').checked||$('programs').checked)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
     await audio()
-    portsOff()
-    ports.connect($('midiIn').value,$('midiOut').value,$('sync').value,$('sendNotes').checked,$('sendCC').checked)
+    ports.connect($('midiIn').value,$('midiOut').value,$('sync').value,$('sendNotes').checked,$('sendCC').checked,remap)
+    stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
+    $('bpm').value=p.bpm
+    recordTone=$('receiveCC').checked;selectProgram=$('programs').checked
     mapped=$('map').value==='channels'
     $('bpm').disabled=ports.mode==='follow'
     const active=!!ports.input||ports.notes||ports.mode==='send'
@@ -211,11 +317,13 @@ $('connect').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
+  $('desktop').hidden=false
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-0.7.html'
+    a.download='Volca-Revival-Studio-0.8.html'
     a.click()
   }
 }

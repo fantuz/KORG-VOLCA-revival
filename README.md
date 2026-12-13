@@ -1,12 +1,16 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 0.7](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Offline HTML](studio.html) · [Studio handbook](workstation/README.md) · [Platform packages](workstation/distribution.md) · [0.7 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/1)
+**[Launch Volca Revival Studio 0.8](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0)** · [Studio handbook](workstation/README.md) · [0.8 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/2)
+
+Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 
 Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum parts and pitched kick, or switch to **Monotribes** to alternate the two units. Create up to eight scenes across 23 parts. **Arrange** builds songs up to 256 bars. Record a live set or render separate WAV files under **Mix & WAV**.
 
-Under **MIDI**, choose **Project MIDI** to keep all scenes, project notes, automation and mixer settings inside a playable MIDI file. **Sequence only** omits that private snapshot. Use **Open** for saved projects, library drafts or MIDI. An ordinary or edited MIDI file imports as a sketch of up to eight bars. Keep the original project for reliable recall. Live Web MIDI is optional and off by default. Only simulated ports have been tested.
+Under **MIDI**, choose **Project MIDI** to keep all scenes, private notes, automation and mixer settings inside a playable MIDI file. **Sequence only** omits that snapshot. [Preview a section](workstation/midi.md) of up to 256 bars, check timing and note losses, then import up to eight distinct scenes. Repeated bars reuse scenes. **Full library** exchanges whole projects with the [librarian](librarian/README.md).
 
-**Recovery research** · [Bass and Keys review](recovery/assessment.md) · [Compare independent service offers](recovery/offers.md) · [Private assessment form](recovery/intake.html). A documented file read does not establish that a board can be restored. No hardware installation is offered.
+Live MIDI is off by default. Assign channels, capture tone controls, cue scenes with Program Change or inspect clock variation in **MIDI**. Only simulated ports have been tested.
+
+**Recovery research** · [Bass and Keys review](recovery/assessment.md) · [Check for missing bytes in a service export](recovery/hexcheck.md) · [Compare independent service offers](recovery/offers.md) · [Private assessment form](recovery/intake.html). A complete file alone cannot establish that a board can be restored.
 
 **Milestone 0.6 is a software and recovery research checkpoint.** The [per-unit review](recovery/assessment.md) checks evidence for each controller, eight memories, unsaved music and independent startup. Both physical instruments remain unverified. No firmware installation is offered.
 

@@ -11,18 +11,20 @@ The milestones below describe an order of work. Their numbers refer to project m
 | [0.6 · desk assessment](recovery/assessment.md) | Independent recovery for Bass and Keys | A per-unit review of both controllers, configuration, music, service scope, unavailable SYNC and two cold starts. Physical evidence for the owner's units is still missing. |
 | [0.6 · browser prototype](workstation/README.md) | Live studio and Monotribe synth | [Twelve parts](studio.html), project round trips, scene launches, recording and [five-step synth sequencing](monotribe/README.md#five-step-synth) over independent drum lengths. |
 | [0.7 · web studio](https://fantuz.github.io/KORG-VOLCA-revival/) | Beats, Kick, MIDI and arrangements | [Studio](workstation/README.md) with eight scenes, MIDI snapshots and note interchange, optional live ports, linked playback, effects, six stems and library import. [Compare recovery offers](recovery/offers.md) without connecting hardware. |
-| 0.8 · proposed | Interoperability and distribution | Test real interfaces with consent, broaden ordinary MIDI import, complete library exchange and validate [desktop distribution](workstation/distribution.md). |
+| [0.8 · Studio preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0) | MIDI and distribution | [Select up to 256 source bars](workstation/midi.md), remap MIDI and record CCs, exchange complete projects, build on [four native runners](workstation/distribution.md) and [detect gaps in service exports](recovery/hexcheck.md). |
+| 0.9 · proposed | Performance and compatibility | Compare hardware-free DAW and virtual-port sessions, extend stem rendering and verify installer lifecycles. Publisher signing and physical testing need separate evidence. |
 | 1.0 candidate | Hardware validation, one revision at a time | Consider an installable release only for a documented target with demonstrated recovery, preserved settings, physical musical tests and confirmed distribution rights. |
 
 ## Design priorities
 
-**0.7 tracking · 13 December 2026.** See [the milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/1) for acceptance notes and [all issues](https://github.com/fantuz/KORG-VOLCA-revival/issues) for open work. The browser release is independent of the instrument firmware roadmap.
+**0.8 tracking · 13 December 2026.** [Milestone 0.8](https://github.com/fantuz/KORG-VOLCA-revival/milestone/2) covers the preview. The [0.7 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/1) records the earlier browser release. Studio releases are independent of instrument firmware.
 
-| Remaining work | Tracking |
+| Area | Tracking |
 | --- | --- |
 | Physical MIDI timing and longer DAW files | [#11](https://github.com/fantuz/KORG-VOLCA-revival/issues/11) · [#12](https://github.com/fantuz/KORG-VOLCA-revival/issues/12) |
 | Native desktop packages and more complete librarian exchange | [#13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) · [#14](https://github.com/fantuz/KORG-VOLCA-revival/issues/14) |
 | Independent recovery, physical model checks and longer renders | [#9](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) · [#15](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · [#16](https://github.com/fantuz/KORG-VOLCA-revival/issues/16) |
+| Desktop preview, configurable live MIDI and service HEX audit | [#17](https://github.com/fantuz/KORG-VOLCA-revival/issues/17) · [#18](https://github.com/fantuz/KORG-VOLCA-revival/issues/18) · [#19](https://github.com/fantuz/KORG-VOLCA-revival/issues/19) |
 
 **0.6 checkpoint · 13 December 2026.** The [intake form](recovery/intake.html) and [assessment](recovery/assessment.md) keep missing information explicit. No service route has been demonstrated on either instrument. The studio can evolve independently of installation. It records only its own audio. An exported scene is a musical sketch and supplies no hardware evidence.
 

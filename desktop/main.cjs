@@ -1,0 +1,61 @@
+'use strict'
+const { app, BrowserWindow, session } = require('electron')
+const { join } = require('node:path')
+const { pathToFileURL } = require('node:url')
+const { mkdtempSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+
+const page = pathToFileURL(join(__dirname, 'studio.html')).href
+const smoke = process.argv.includes('--studio-smoke')
+if (smoke) {
+  app.setPath('userData', mkdtempSync(join(tmpdir(), 'studio-smoke-')))
+  app.commandLine.appendSwitch('mute-audio')
+}
+app.setName('Volca Revival Studio')
+app.enableSandbox()
+let window
+function openStudio() {
+  window = new BrowserWindow({
+    show: !smoke, width: 1320, height: 940, minWidth: 760, minHeight: 590,
+    backgroundColor: '#191c22', autoHideMenuBar: true,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false,
+      webSecurity: true, webviewTag: false, devTools: false, navigateOnDragDrop: false }
+  })
+  const web = window.webContents
+  web.setWindowOpenHandler(() => ({ action: 'deny' }))
+  web.on('will-navigate', event => event.preventDefault())
+  web.on('will-attach-webview', event => event.preventDefault())
+  window.on('closed', () => { window = null })
+  return window.loadURL(page)
+}
+app.whenReady().then(async () => {
+  const local = session.defaultSession
+  // The page only requests MIDI from its explicit Enable button. No SysEx or device discovery in CI.
+  const allow = (web, permission) => !smoke && permission === 'midi' &&
+    web === window?.webContents && web.getURL() === page
+  local.setPermissionCheckHandler(allow)
+  local.setPermissionRequestHandler((web, permission, callback) => callback(allow(web, permission)))
+  local.webRequest.onBeforeRequest((details, callback) => {
+    const url = details.url
+    callback({cancel: url !== page && !url.startsWith('blob:') && !url.startsWith('data:')})
+  })
+  await openStudio()
+  if (!smoke) return
+  const result = await window.webContents.executeJavaScript(`(async () => {
+    if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
+        !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
+    const project = Score.make(true)
+    const file = MidiFile.encode(project, {embed:true})
+    const copy = MidiFile.decode(file)
+    if (!copy.embedded || JSON.stringify(copy.project) !== JSON.stringify(project))
+      throw Error('Project MIDI round trip failed')
+    const wav = await StudioMix.render(copy.project, -1, 1, 1)
+    const bytes = new Uint8Array(await wav.arrayBuffer())
+    if (String.fromCharCode(...bytes.slice(0,4)) !== 'RIFF' || !bytes.slice(44).some(Boolean))
+      throw Error('Silent or invalid WAV')
+    return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess}
+  })()`)
+  console.log('Studio checks passed', process.platform, process.arch, process.versions.electron, result)
+  app.exit(0)
+}).catch(error => { console.error(error); app.exit(1) })
+app.on('window-all-closed', () => app.quit())

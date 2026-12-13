@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from monotribe.sequence import Pattern
-from . import volca
+from . import exchange, volca
 
 
 FORMAT = "revival-library/1"
@@ -103,6 +103,9 @@ def _performance(data, row, records):
 
 def validate(library):
     """Validate the entire graph before following references. Return listed media names."""
+    if type(library) is dict and library.get("format") == exchange.FORMAT:
+        exchange.summary(library)
+        return set()
     _fields(library, "format records")
     rows = library["records"]
     if library["format"] != FORMAT or type(rows) is not list or not rows:
@@ -229,10 +232,12 @@ def verify(bundle, folder=None):
 
 def compare(before, after):
     """Compare saved entries by stable ID, including same-name media changes."""
-    def index(bundle):
-        return {row["id"]: row for row in reopen(bundle)["records"]}
+    def index(library):
+        return {row["id"]: row for row in library["records"]}
 
-    left, right = index(before), index(after)
+    old, new = reopen(before), reopen(after)
+    yield from exchange.compare(old, new)
+    left, right = index(old), index(new)
     for key in sorted(left.keys() | right.keys()):
         if key not in left or key not in right:
             yield key, "added" if key in right else "removed"

@@ -1,11 +1,18 @@
-// Four editable web sketches for the 0.5 librarian. Keep the native project for
-// the arrangement, mixer, synth parts, sound settings and hidden Keys/drum steps.
+// Studio snapshots and the four editable sketches for the original 0.5 librarian.
 'use strict'
+globalThis.exportLibrary = function(project) {
+  // A single authoritative project avoids conflicting copies of the same music.
+  // Hardware records stay in their own libraries and never travel with this file.
+  const S = globalThis.Score
+  return {format:'revival-library/2', records:[],
+    studio:{id:'web-studio',project:S.clone(S.validate(project))}}
+}
+
 globalThis.exportScene = function(project, sceneIndex) {
   const S = globalThis.Score
   S.validate(project)
   if (!Number.isInteger(sceneIndex) || sceneIndex < 0 || sceneIndex >= project.scenes.length)
-    throw new RangeError('Select a scene from A to D')
+    throw new RangeError('Select a scene from A to H')
 
   const parts = project.scenes[sceneIndex]
   const letter = S.letters[sceneIndex]

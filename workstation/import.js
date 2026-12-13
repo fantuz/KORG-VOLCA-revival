@@ -2,7 +2,7 @@
 'use strict'
 globalThis.importLibrary = function(draft) {
   const S = globalThis.Score
-  const project = S.make(false), warnings = new Set()
+  const warnings = new Set()
   const warn = text => warnings.add(text)
   const object = v => v && typeof v==='object' && !Array.isArray(v)
   const id = v => typeof v==='string' && /^[a-z0-9][a-z0-9_-]{0,47}$/.test(v)
@@ -136,6 +136,15 @@ globalThis.importLibrary = function(draft) {
     return {parts}
   }
 
+  if(draft?.format==='revival-library/2'){
+    fields(draft,'format records studio')
+    list(draft.records,0,0)
+    fields(draft.studio,'id project')
+    check(draft.studio.id==='web-studio')
+    return {project:S.clone(S.validate(draft.studio.project)),warnings:[]}
+  }
+
+  const project=S.make(false)
   fields(draft,'format records')
   check(draft.format==='revival-library/1')
   list(draft.records,1,4096)

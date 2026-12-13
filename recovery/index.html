@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -140,6 +140,52 @@ python -m recovery.offers compare recovery/records/bass-1/bass-1.case.json recov
 <li><strong>Ranges.</strong> List <code>export</code> and <code>readback</code> as decimal <code>[file offset, byte count]</code> pairs relative to each ordinary file. For example <code>[[0, 4096], [4224, 3968]]</code> leaves one 128-byte hole in an 8,192-byte panel file. The report lists that hole as <code>[[4096, 128]]</code>. Empty lists leave the entire file unaccounted for. Overlapping, invalid and out-of-bounds ranges are rejected. Never infer omitted contents.</li>
 </ul>
 <p>Exit 1 indicates gaps or conflicts in at least one proposal. Exit 2 indicates invalid or unreadable inputs. Exit 0 for <code>compare</code> means all offers require manual review with no recorded blockers. The tool cannot authenticate a quote, establish permission, verify actual file contents or approve an operation. Keep this assessment separate from the <a href="#evidence">actual readback comparison</a> and the <a href="#assessment">two cold starts</a>.</p>
+</article><article id="hexcheck"><h1>Does a service HEX file cover every ordinary byte?</h1>
+<p><strong>Bass and Keys · 13 December 2026 · synthetic tests only.</strong> A provider may list every flash region in a <a href="#offers">proposal</a> yet deliver an export with gaps. <a href="https://www.segger.com/downloads/jlink/UM08003_JFlash.pdf#page=12">SEGGER&#39;s J-Flash guide, page 12</a> describes a smart readback option that saves only nonblank portions. If a later conversion fills the gaps, a binary can have the expected length without recording what was actually read.</p>
+<p>Keep the original file, service log and exact unit identity together and private. Ask for confirmation that the export uses <strong>ordinary byte offsets starting at zero</strong>, one controller per file. An address map, a coverage claim, and evidence that the tool actually read the unit are separate questions. Use only files you may retain. No service export from an actual Volca has been tested.</p>
+<h2 id="try-a-sparse-example">Try a sparse example</h2>
+<p>Run from the repository root with Python 3.10 or later.</p>
+<pre><code class="language-console">python -m recovery.hexcheck demo
+python -m unittest recovery.test_hexcheck
+</code></pre>
+<p>The synthetic example supplies bytes at offsets 0, 1 and 3. The first gap is <code>[2, 1]</code> in <strong>offset, byte count</strong> order. The remaining gap begins at offset 4. The omitted total is 131,069 bytes for Bass main, 262,141 for Keys main or 8,189 for either panel. Even if the baseline contains a zero at offset 2, the comparison leaves that block incomplete.</p>
+<h2 id="review-a-future-service-export">Review a future service export</h2>
+<p>The following commands read existing private files. The first checks coverage alone. The second also checks the <a href="#evidence">protected baseline</a> for this model and compares fully represented blocks. Replace <code>DIGEST</code> with the previously protected manifest digest. For a panel export choose <code>panel</code>, and for Keys choose <code>keys</code> with that unit&#39;s own records.</p>
+<pre><code class="language-console">python -m recovery.hexcheck audit bass main recovery/records/bass-1/service/main.hex
+python -m recovery.hexcheck audit bass main recovery/records/bass-1/service/main.hex --baseline recovery/records/bass-1 --sha256 DIGEST
+</code></pre>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>How to follow up</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>missing_bytes</code>, <code>gap_count</code>, <code>first_gaps</code></td>
+<td>The count covers every omission. The report shows up to eight examples. Ask how the provider distinguished a confirmed blank region from one skipped or inaccessible.</td>
+</tr>
+<tr>
+<td><code>incomplete_blocks</code></td>
+<td>These <a href="#bench">controller block IDs</a> contain gaps. No comparison digest was calculated for them.</td>
+</tr>
+<tr>
+<td><code>changed_blocks</code></td>
+<td>When a baseline is supplied, these complete blocks differ. A file can have both changes and omissions.</td>
+</tr>
+<tr>
+<td><code>uniform_blocks</code> or <code>repeated_halves</code></td>
+<td>Review possible filler or repeated content. A legitimate blank block can also trigger this warning.</td>
+</tr>
+<tr>
+<td><code>baseline_comparison</code></td>
+<td><code>not_requested</code> checks coverage only. <code>matched</code> requires every ordinary block to be present and agree with the protected reference. <code>incomplete</code> and <code>different</code> leave unresolved evidence.</td>
+</tr>
+</tbody></table></div>
+<p>Exit 1 flags gaps, differences or suspicious repetition. Exit 2 stops on malformed or unsupported input or baseline errors. Exit 0 for <code>audit</code> means the requested file checks passed. The tool never writes a binary, interprets execution addresses, verifies a source device or establishes successful recovery.</p>
+<h2 id="supported-format-and-limits">Supported format and limits</h2>
+<p>The read-only checker follows Microchip&#39;s <a href="https://onlinedocs.microchip.com/oxy/GUID-BB433107-FD4E-4D28-BB58-9D4A58955B1A-en-US-9/GUID-DF9E479D-6BA8-49E3-A2A5-997BBA49D34D.html">record specification</a> and <a href="https://onlinedocs.microchip.com/oxy/GUID-4DC87671-9D8E-428A-ADFE-98D694F9F089-en-US-7/GUID-CDB3592D-9D0C-4B9E-A218-A585E83E6DF2.html">extended linear address description</a> for a strict subset of Intel HEX. It accepts data, final EOF, extended linear address and at most one start linear address record. All record checksums and lengths must agree. The optional start record is reported only as metadata.</p>
+<p>The 4 MiB limit, rejection of comments, overlaps, segmented records and data lines spanning a 64 KiB boundary are review choices. Other formats can be legitimate. If the file includes extra regions or vendor metadata, preserve it unchanged and ask for an address description. Do not strip records or guess a base address. The <a href="#bench">Keys product-information area and factory data</a> remain outside the ordinary files. Keep the <a href="#assessment">independent service and cold-start review</a> open even when both files match.</p>
 </article><article id="independent"><h1>Bass and Keys when SYNC fails</h1>
 <p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
 <p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
@@ -895,6 +941,7 @@ python -m unittest -v recovery.test_timing
 <ul>
 <li><a href="#assessment">Assess one Bass or Keys service case</a> · <a href="intake.html">Start a private draft offline</a></li>
 <li><a href="#offers">Compare service proposals for the same board revision</a></li>
+<li><a href="#hexcheck">Audit ordinary byte coverage in a provider&#39;s Intel HEX export</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
 <li><a href="#bench">Equipment, service questions and private acceptance record</a></li>

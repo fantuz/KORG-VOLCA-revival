@@ -135,6 +135,8 @@ test('step locks return to the base mix and note releases precede retriggers',()
   const {project}=M.decode(bytes)
   assert.equal(project.mix[0].pan,0)
   assert.deepEqual(project.scenes[0][13].locks[1],snare.locks[1])
+  assert.equal(project.scenes[0][13].steps[7].stutter,48)
+  assert.equal(project.scenes[0][22].steps[0].roll,'2/1')
   assert.deepEqual(project.scenes[0][0].locks[1],part.locks[1])
   assert.equal(project.scenes[0][0].locks[2],null)
 })
@@ -167,15 +169,16 @@ test('type 0 handles running status, velocity-zero releases, GM drums and a non-
   assert.equal(a[16].steps[1].velocity,74)
 })
 
-test('type 1 imports a delayed chord and warns about a ninth bar and tempo changes',()=>{
+test('type 1 keeps the ninth bar after seven identical silent bars',()=>{
   const bytes=smf([[0,255,81,3,7,161,32, 24,255,81,3,9,39,192],
     [3,144,67,87, 0,60,95, 0,63,77, 45,128,60,64, 0,63,64, 0,67,64,
       0x97,0x50,144,72,80, 24,72,0]])
-  const {project,warnings}=M.decode(bytes)
-  assert.equal(project.chain,'ABCDEFGH')
+  const {project,warnings,report}=M.decode(bytes)
+  assert.equal(project.chain,'ABBBBBBBC')
+  assert.equal(report.reused,6)
+  assert.equal(project.scenes[2][3].steps[0].note,72)
   assert.deepEqual(project.scenes[0][3].steps[0],
     {note:60,chord:'Minor',offset:3,velocity:95,gate:45,cutoff:null})
-  assert.match(warnings.join(' '),/eight bars/)
   assert.match(warnings.join(' '),/tempo/)
 })
 
@@ -188,9 +191,138 @@ test('malformed headers, running status, delta times, events and oversized files
   ]) assert.throws(()=>M.decode(bytes),/MIDI/)
 })
 
-test('a 256-bar chain round-trips even though plain import covers eight bars',()=>{
+test('a 256-bar chain round-trips exactly or opens as a selected MIDI sketch',()=>{
   const p=S.make(true)
   p.chaining=true
   p.chain=S.letters.repeat(32)
-  assert.deepEqual(M.decode(M.encode(p)),{project:p,embedded:true,warnings:[]})
+  const bytes=M.encode(p)
+  assert.deepEqual(M.decode(bytes),{project:p,embedded:true,warnings:[]})
+  assert.equal(M.inspect(bytes).embedded,true)
+  const section=M.decode(bytes,{startBar:256,barCount:8})
+  assert.equal(section.embedded,false)
+  assert.equal(section.report.endBar,256)
+  assert.equal(section.project.scenes[0][0].steps[0].note,p.scenes[7][0].steps[0].note)
+})
+
+// Hand-built tracks independent of the Studio writer. 360 ticks of silence
+// follow each 24-tick note. Running status stays in effect until the track ends.
+function line(pitches) {
+  const track=[]
+  for (const [n,note] of pitches.entries()) {
+    track.push(...(n ? [0x82,0x68] : [0,0x90]),note,99,24,note,0)
+  }
+  return smf([track])
+}
+
+test('select repeated material beyond bar 256 and count all retained bars',()=>{
+  const bytes=line(Array.from({length:300},(_,i)=>36+i%3))
+  const info=M.inspect(bytes)
+  assert.deepEqual([info.format,info.tracks,info.ppq,info.bars,info.notes],[0,1,96,300,300])
+  assert.equal(M.decode(bytes).project.chain.length,256)
+  const {project,report}=M.decode(bytes,{startBar:263,barCount:11})
+  assert.equal(project.chain,'ABCABCABCAB')
+  assert.equal(project.scenes[0][0].steps[0].note,37)
+  assert.deepEqual([report.endBar,report.scenes,report.reused,report.droppedNotes],[273,3,8,0])
+  for (const bad of [{startBar:301},{startBar:0},{startBar:true},{barCount:0},{barCount:257},
+    {barCount:1.2},{startBar:Infinity}]) assert.throws(()=>M.decode(bytes,bad),/bar/)
+})
+
+test('stop before the ninth unique scene, then recover the remainder by bar number',()=>{
+  const bytes=line([36,37,38,39,40,41,42,43,36,44,45])
+  const {project,report,warnings}=M.decode(bytes)
+  assert.equal(project.chain,'ABCDEFGHA')
+  assert.equal(report.endBar,9)
+  assert.equal(report.requestedEndBar,11)
+  assert.equal(report.droppedNotes,2)
+  assert.match(warnings.join(' '),/source bar 10/)
+  const tail=M.decode(bytes,{startBar:10})
+  assert.equal(tail.project.chain,'AB')
+  assert.equal(tail.project.scenes[1][0].steps[0].note,45)
+})
+
+test('source meter and tempo maps drive selection with one scaled Studio bar per source bar',()=>{
+  const bytes=smf([[
+    0x83,0,255,88,4,3,2,24,8,             // tick 384, bar 2, 3/4
+    0x81,16,255,81,3,10,44,43,            // tick 528, 90 BPM
+    0x81,16,255,88,4,5,3,24,8              // tick 672, bar 3, 5/8
+  ],[
+    0x84,16,147,60,74,18,60,0,             // attack halfway through bar 2
+    0x81,118,147,61,80,15,61,0             // and halfway through bar 3
+  ]])
+  const info=M.inspect(bytes)
+  assert.equal(info.bars,3)
+  assert.deepEqual(info.meters,[
+    {bar:1,tick:0,meter:'4/4'},{bar:2,tick:384,meter:'3/4'},{bar:3,tick:672,meter:'5/8'}])
+  assert.deepEqual(info.tempos,[{bar:1,tick:0,bpm:120},{bar:2,tick:528,bpm:90}])
+  const {project,warnings}=M.decode(bytes,{startBar:2})
+  assert.equal(project.bpm,120)
+  assert.match(project.meta.notes,/tick 528 · 90 BPM/)
+  assert.match(warnings.join(' '),/scaled/)
+  assert.equal(project.scenes[0][3].steps[8].gate,24)
+  const last=M.decode(bytes,{startBar:3})
+  assert.equal(last.project.bpm,90)
+  assert.equal(last.project.scenes[0][3].steps[8].note,61)
+})
+
+test('a mid-bar meter change ends the short source measure at that exact tick',()=>{
+  const bytes=smf([[0,144,48,88,12,48,0,84,255,88,4,3,2,24,8,0,144,57,100,12,57,0]])
+  assert.equal(M.inspect(bytes).bars,2)
+  const {project}=M.decode(bytes,{startBar:2})
+  assert.equal(project.scenes[0][0].steps[0].note,57)
+})
+
+test('carry prior CC state across a seek, then sample at the delayed Keys attack',()=>{
+  const bytes=smf([[
+    0,179,74,80, 5,74,22, 5,10,127, 0,147,60,99,
+    0x82,120,60,0, // release at tick 386, omit attack from the preceding bar
+    1,179,74,44,1,74,0,0,71,125,1,147,63,92,24,63,0,0,179,1,110
+  ]])
+  const {project,report,warnings}=M.decode(bytes,{startBar:2})
+  assert.equal(project.mix[3].pan,100)
+  assert.equal(project.mix[3].cutoff,22)
+  assert.equal(project.scenes[0][3].locks[0].cutoff,0)
+  assert.equal(project.scenes[0][3].locks[0].color,125)
+  assert.equal(project.scenes[0][3].steps[0].offset,5)
+  assert.equal(report.ignoredControls,2)
+  assert.equal(report.sourceNotes,1)
+  assert.match(warnings.join(' '),/held/)
+})
+
+test('dense chords keep a playable triad, protect existing Bass rows and count overflow',()=>{
+  const bytes=smf([[0,144,36,87,24,36,0],
+    [0,147,60,92,0,64,88,0,67,88,0,71,88,0,74,88,0,78,88,
+     24,60,0,0,64,0,0,67,0,0,71,0,0,74,0,0,78,0]])
+  const {project,report}=M.decode(bytes)
+  const a=project.scenes[0]
+  assert.deepEqual(a.slice(0,3).map(row=>row.steps[0].note),[36,71,74])
+  assert.deepEqual(S.pitches(a[3].steps[0]),[60,64,67])
+  assert.deepEqual([report.sourceNotes,report.importedNotes,report.droppedNotes],[7,6,1])
+})
+
+test('equivalent running status and zero velocity releases keep the snapshot, edited velocity does not',()=>{
+  const p=S.make()
+  p.scenes[0][3].steps[0].note=60
+  p.meta.notes='Archived note'
+  const bytes=Buffer.from(M.encode(p))
+  const track=inspect(bytes)[4]
+  const first=notes(track)[0].offset, remove=notes(track)[1].offset-1
+  const lenAt=bytes.lastIndexOf('MTrk',first)+4
+  for (const event of track.filter(e=>e.status===131)) bytes[event.offset-1]=147
+  const rewritten=Buffer.concat([bytes.subarray(0,remove),bytes.subarray(remove+1)])
+  rewritten.writeUInt32BE(bytes.readUInt32BE(lenAt)-1,lenAt)
+  assert.deepEqual(M.decode(rewritten),{project:p,embedded:true,warnings:[]})
+  rewritten[first+1]++
+  assert.equal(M.inspect(rewritten).embedded,false)
+  assert.equal(M.decode(rewritten).project.scenes[0][3].steps[0].velocity,84)
+})
+
+test('large sparse files use bounded selection and reject impossible meters and orphan statuses',()=>{
+  const sparse=smf([[0xff,0xff,0xff,127,144,64,113,1,64,0]],1)
+  assert.equal(M.inspect(sparse).bars,67108864)
+  assert.equal(M.decode(sparse,{startBar:67108864}).report.importedNotes,1)
+  for (const data of [
+    [0,255,88,4,0,2,24,8], [0,255,88,3,4,2,24], [0,255,88,4,1,127,24,8],
+    [0,255,88,4,4,2,24,0], [0,144,60,96,0,255,1,0,12,60,0],
+    [0,144,60,96,0,240,1,247,12,60,0]
+  ]) assert.throws(()=>M.inspect(smf([data])),/MIDI/)
 })

@@ -5,7 +5,7 @@ const {marked} = require('marked')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const data = JSON.parse(read('catalog.json')).packages
 const {profiles, cases, assess} = require('./scenarios.cjs')
-const groups = {assessment:'Review a case', offers:'Compare offers',
+const groups = {assessment:'Review a case', offers:'Compare offers', hexcheck:'HEX file coverage',
   independent:'Bass &amp; Keys backup', bench:'Equipment', feasibility:'Service tools',
   evidence:'Readback verification',
   performance:'Personal music', recall:'Missing patterns', timing:'MIDI timing',

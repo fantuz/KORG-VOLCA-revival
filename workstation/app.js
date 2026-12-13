@@ -32,7 +32,9 @@ function download(filename,object){
 function safeName(){
   return p.name.replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,60)||'session'
 }
+const embedded=document.getElementById('studio-snapshot')
 function initial(){
+  if(embedded)return importLibrary(JSON.parse(embedded.textContent)).project
   try{
     const text=localStorage.getItem(storageKey)
     if(text)return S.upgrade(JSON.parse(text))
@@ -48,6 +50,7 @@ const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
 function persist(){
+  if(embedded){$('saved').textContent='Save to file';return}
   try{localStorage.setItem(storageKey,JSON.stringify(p));$('saved').textContent='Local draft'}
   catch{$('saved').textContent='Save to file'}
 }
@@ -85,12 +88,11 @@ $('file').onchange=async e=>{
   try{
     if(file.size>16*1024*1024)throw Error('File exceeds 16 MiB.')
     if(/\.midi?$/i.test(file.name)){
-      const restored=MidiFile.decode(new Uint8Array(await file.arrayBuffer()))
-      project(restored.project,restored.warnings)
+      openMidi(new Uint8Array(await file.arrayBuffer()),$('importNotes').checked)
     }else{
       if(file.size>4194304)throw Error('JSON exceeds 4 MiB.')
       const data=JSON.parse(await file.text())
-      if(data.format==='revival-library/1'){
+      if(['revival-library/1','revival-library/2'].includes(data.format)){
         const restored=importLibrary(data)
         project(restored.project,restored.warnings)
       }else project(S.upgrade(data))
@@ -98,6 +100,10 @@ $('file').onchange=async e=>{
   }catch(error){message('Cannot open this file. '+error.message.slice(0,150))}
 }
 $('save').onclick=()=>{download(safeName()+'.volca.json',p);message('Project exported. Save recordings separately as WAV files.')}
+$('fullDraft').onclick=()=>{
+  download(safeName()+'.revival.json',exportLibrary(p))
+  message('Full library saved with all scenes, settings and project details. Save WAVs separately.')
+}
 $('draft').onclick=()=>{
   download(safeName()+'-'+S.letters[scene]+'.revival.json',exportScene(p,scene))
   message('Library sketch exported. Keep the project for synth, mix and arrangement.')

@@ -229,7 +229,17 @@ dialog label select,dialog label input:not([type=checkbox]),dialog label textare
 dialog textarea{resize:vertical;max-width:100%;width:100%;padding:10px;background:var(--bg);color:inherit;font:14px/1.5 var(--mono);border-radius:6px}
 dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #files a{color:var(--mint)}
-#portInfo,#midiResult,#progress{font-size:13px;color:var(--mint)}
+#portInfo,#midiResult,#progress,#fit{font-size:13px;color:var(--mint)}
+#io details{margin:14px 0;padding:10px 12px;border:1px solid #555d67;border-radius:8px}
+#io summary{font-weight:600;cursor:pointer;color:var(--mint)}
+#channelMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 18px;margin-bottom:10px}
+#channelMap label{font-size:13px;justify-content:space-between;margin:4px 0}
+#channelMap select{max-width:64px}
+#activity,#mapInfo,#losses,#sourceInfo,#io p{font-size:14px;overflow-wrap:anywhere}
+#losses{max-height:13em;overflow:auto;padding-left:20px}
+#range input{width:80px}
+#panic{color:#ffac87}
+.strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
 #songText{font-size:18px;letter-spacing:.08em;margin-bottom:10px}
 .stepEdit{row-gap:9px}

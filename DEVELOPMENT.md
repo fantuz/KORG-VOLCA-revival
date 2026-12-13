@@ -7,8 +7,9 @@ This is an offline research project. Use a local checkout. The musical models ne
 | Check | Result |
 | --- | --- |
 | Public first run without private archives | 135 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 226 Python tests passed, no skips. |
-| [Studio 0.7](workstation/README.md) | 17 sequencer tests, 9 MIDI file tests, 7 library import tests, 15 timbres, 6 stereo stems and simulated live ports. |
+| Local suite with the reference packages | 237 Python tests passed, no skips. |
+| [Studio 0.8](workstation/README.md) | 17 sequencer, 17 MIDI file, 9 MIDI port and 9 library import tests, plus the audio suite covering 15 timbres. The browser test renders six stereo stems. |
+| [Service HEX audit](recovery/hexcheck.md) | Seven synthetic checks including gaps, overlapping records, out-of-range addresses and baseline comparison. |
 | [Service offers](recovery/offers.md) | Separate comparisons per provider with independent main and panel evidence. No physical recovery verified. |
 | [Independent assessment](recovery/assessment.md) | Eight review tests including separate controller results, pinned evidence, musical gaps and distinct cold starts. Hardware remains unverified. |
 | [Live studio](workstation/README.md) | Twelve sequencing tests, six Web Audio voices, project round trips, mobile editor, overdub, scene changes and two stereo WAV takes. |
@@ -52,6 +53,9 @@ python -m monotribe.linked
 node workstation/test_project.cjs
 node workstation/test_sound.cjs
 node workstation/test_midi.cjs
+node workstation/test_ports.cjs
+python -m recovery.hexcheck demo
+python -m unittest recovery.test_hexcheck
 node workstation/test_import.cjs
 node recovery/test_scenarios.cjs
 ```

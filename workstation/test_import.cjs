@@ -11,6 +11,55 @@ const S=globalThis.Score
 const single=(...records)=>({format:'revival-library/1',records})
 const draft=()=>exportScene(S.make(true),0)
 
+test('a Studio library restores the complete editable project and returns detached copies',()=>{
+  const p=S.make(true)
+  p.name='After midnight'
+  p.scene=7
+  p.chain='HHEABC'
+  p.chaining=p.linked=true
+  p.meta={artist:'Session A',notes:'Compare the drum fill.\nCheck the hat.'}
+  p.fx={drive:41,delay:84,feedback:55}
+  Object.assign(p.mix[22],{pan:-33,send:67,mute:true})
+  const parts=p.scenes[7]
+  parts[2].steps[15].note=64
+  parts[2].locks[15]={cutoff:90,color:51,decay:15}
+  parts[4].steps[2].half=70
+  Object.assign(parts[8].steps[2],{note:48,gate:24,tie:true})
+  Object.assign(parts[13].steps[15],{velocity:119,stutter:48,condition:'odd',depth:92})
+  Object.assign(parts[22].steps[15],{roll:'3/1',accent:true,condition:'even'})
+  const saved=S.clone(p)
+  const library=exportLibrary(p)
+  assert.equal(library.format,'revival-library/2')
+  assert.deepEqual(library.records,[])
+  parts[2].locks[15].color=0
+  const {project,warnings}=importLibrary(library)
+  assert.deepEqual(warnings,[])
+  assert.deepEqual(project,saved)
+  assert.deepEqual(exportLibrary(project),library)
+  project.scenes[7][22].steps[15].roll=null
+  assert.equal(library.studio.project.scenes[7][22].steps[15].roll,'3/1')
+  assert.equal(exportScene(p,7).format,'revival-library/1')
+})
+
+test('snapshots reject corrupt hidden cells and unrelated evidence instead of partial import',()=>{
+  for(const change of [
+    d=>d.format='revival-library/3', d=>d.records=draft().records,
+    d=>d.studio.id='other', d=>d.studio.media={audio:'take.wav'},
+    d=>d.studio.project.scenes.pop(), d=>d.studio.project.mix[22].send=101,
+    d=>d.studio.project.scenes[7][2].locks[15]={decay:13},
+    d=>d.studio.project.scenes[0][4].steps[7].half=128,
+    d=>d.studio.project.scenes[0][13].steps[15].condition='never',
+    d=>d.studio.project.scenes[0][22].steps[15].roll='5/1'
+  ]){
+    const library=exportLibrary(S.make(true))
+    change(library)
+    assert.throws(()=>importLibrary(library),/Invalid/)
+  }
+  const p=S.make()
+  p.scenes[0][0].length=0
+  assert.throws(()=>exportLibrary(p),/Invalid/)
+})
+
 test('original Python 0.5 library keeps hidden notes, off-grid attacks and separate units',()=>{
   const python=process.env.PYTHON||(process.platform==='win32'?'python':'python3')
   const input=JSON.parse(execFileSync(python,['-c',

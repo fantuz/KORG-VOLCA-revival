@@ -12,8 +12,8 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-0.7"
-NAME = "Volca-Revival-Studio-0.7-portable"
+DEST = ROOT / "build/releases/studio-0.8"
+NAME = "Volca-Revival-Studio-0.8-portable"
 SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
 DOCS = {
     "workstation/README.md": "README.md",
@@ -21,7 +21,7 @@ DOCS = {
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 0.7
+START = """Volca Revival Studio 0.8
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
@@ -71,7 +71,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "0.7",
+        "version": "0.8",
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",

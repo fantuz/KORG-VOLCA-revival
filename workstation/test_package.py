@@ -34,7 +34,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(lines, [f"{sha256(payload[name]).hexdigest()}  {name}"
                                  for name in sorted(payload)])
         manifest = json.loads(payload.pop("manifest.json"))
-        self.assertEqual(manifest["version"], "0.7")
+        self.assertEqual(manifest["version"], "0.8")
         self.assertEqual(manifest["entrypoint"], "studio.html")
         self.assertEqual(manifest["files"], {
             name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}

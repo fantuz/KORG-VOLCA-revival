@@ -1,0 +1,77 @@
+name: Studio desktop preview
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Stage a new draft prerelease after all four native checks pass
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15-intel, macos-15, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the page and portable package
+        run: python -m unittest workstation.test_package
+      - name: Exercise MIDI, audio and library exchange
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs
+        env:
+          PYTHON: python
+      - name: Build and launch the native app
+        if: runner.os != 'Linux'
+        run: python desktop/pack.py
+      - name: Build and launch on a virtual Linux display
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python desktop/pack.py
+      - name: Build portable ZIP and record digest
+        run: python -m workstation.package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: studio-${{ matrix.os }}
+          path: |
+            build/desktop/dist/*
+            build/releases/studio-0.8/*/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  stage:
+    if: inputs.draft && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: studio-*
+          path: build/checks
+      - name: Compare all four digests and check the asset list
+        run: python -m desktop.stage
+      - name: Create a draft for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create studio-v0.8.0 --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Volca Revival Studio 0.8.0 · Desktop preview" \
+            --notes-file desktop/RELEASE.md build/review/*

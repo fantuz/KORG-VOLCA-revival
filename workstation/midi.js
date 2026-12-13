@@ -138,7 +138,12 @@ globalThis.MidiFile = (() => {
     return bytes
   }
 
-  function parse(bytes) {
+  // Scan the entire file once. Compact channel events keep memory bounded
+  // independently of song duration. Objects are built for the chosen range only.
+  function parse(input) {
+    const bytes=input instanceof ArrayBuffer ? new Uint8Array(input) : input
+    if (!(bytes instanceof Uint8Array) || bytes.length>MAX_BYTES)
+      throw new Error('Select a MIDI file up to 16 MiB')
     const invalid = () => { throw new Error('Invalid or truncated Standard MIDI File') }
     let pos=0, end=bytes.length, count=0
     function take(length) {
@@ -163,20 +168,31 @@ globalThis.MidiFile = (() => {
     if (size<6 || !tracks || tracks>256 || !ppq || (!format && tracks!==1)) invalid()
     if (format>1 || ppq&0x8000) throw new Error('Choose format 0 or 1 MIDI with quarter-note timing')
     take(size-6)
-    const file={notes:[],ccs:[],tempos:[],duration:0, warnings:new Set(), ppq}
-    const maxTime=ppq*4*S.letters.length
+    const capacity=Math.min(MAX_EVENTS,Math.floor(bytes.length/2))
+    const file={format,tracks,ppq,tempos:[],meters:[],notes:0,controls:0,duration:0,
+      warnings:new Set(), times:new Float64Array(capacity), messages:new Uint32Array(capacity), total:0}
+
+    // Some DAWs compress status bytes or substitute zero-velocity note-ons
+    // for note-offs. Rebuild only those encodings for a second CRC comparison.
+    let fixed, tail=0, write=0
+    function copyThrough(to) {
+      fixed.set(bytes.subarray(tail,to),write)
+      write+=to-tail
+      tail=to
+    }
     for (let track=0; track<tracks; track++) {
       if (u32()!==0x4d54726b) invalid()
       const length=u32()
       if (pos+length>bytes.length) invalid()
       end=pos+length
-      let time=0, running=0, ended=false
-      const held=new Map()
+      let time=0, running=0, ended=false, expanded=0
       while (pos<end) {
         if (++count>MAX_EVENTS) throw new Error('MIDI event limit exceeded')
         time+=variable()
+        const offset=pos
         let status=byte()
-        if (status<128) {
+        const implicit=status<128
+        if (implicit) {
           if (!running) invalid()
           status=running
           pos--
@@ -191,10 +207,13 @@ globalThis.MidiFile = (() => {
             ended=true
           } else if (type===81) {
             if (value.length!==3 || !value.some(Boolean)) invalid()
-            if (file.tempos.length<4096)
-              file.tempos.push([time,value[0]*65536+value[1]*256+value[2]])
-          } else if (type===88 && (value[0]!==4 || value[1]!==2)) {
-            file.warnings.add('Time signatures were interpreted as 4/4.')
+            file.tempos.push({tick:time,us:value[0]*65536+value[1]*256+value[2]})
+          } else if (type===88) {
+            if (value.length!==4 || !value[0] || value[1]>7 || !value[3]) invalid()
+            const denominator=2**value[1]
+            const span=ppq*32*value[0]/(denominator*value[3])
+            if (span<1) throw new Error('MIDI meter is shorter than one source tick')
+            file.meters.push({tick:time,meter:value[0]+'/'+denominator,span})
           } else if (type===3) {
             const name=text.decode(value.subarray(0,256))
             if (!track && !file.name) file.name=name
@@ -204,177 +223,51 @@ globalThis.MidiFile = (() => {
             file.payload=value.subarray(prefix.length)
             file.offset=pos-file.payload.length
           }
+          if (file.tempos.length+file.meters.length>65536) throw new Error('MIDI timing map too large')
           continue
         }
-        if (status===240 || status===247) { take(variable()); continue }
+        if (status===240 || status===247) {
+          take(variable())
+          file.warnings.add('System-exclusive events were skipped.')
+          continue
+        }
         if (status>=240) invalid()
-        const type=status>>4, ch=status&15, a=byte(), b=type===12||type===13 ? 0 : byte()
+        const type=status>>4, a=byte(), b=type===12||type===13 ? 0 : byte()
         if (a>127 || b>127) invalid()
-        if (time>=maxTime && type!==8 && !(type===9 && b===0)) {
-          if (type===9) file.warnings.add('Only the first eight bars were imported.')
-          continue
+        const zero=type===9 && !b
+        if (file.payload && (implicit || zero)) {
+          fixed ??= new Uint8Array(bytes.length+MAX_EVENTS)
+          copyThrough(offset)
+          fixed[write++]=zero ? status-16 : status
+          if (implicit) expanded++
+          else tail++
         }
-        const key=ch*128+a
         if (type===9 && b) {
-          const event={time,ch,pitch:a,velocity:b}
-          file.notes.push(event)
-          if (!held.has(key)) held.set(key,{notes:[],index:0})
-          held.get(key).notes.push(event)
-        } else if (type===8 || type===9) {
-          const queue=held.get(key)
-          if (queue) {
-            queue.notes[queue.index++].end=time
-            if (queue.index===queue.notes.length) held.delete(key)
-          }
-        } else if (type===11) {
-          file.ccs.push({time,ch,cc:a,value:b})
+          file.notes++
+          file.duration=Math.max(file.duration,time+1)
         }
-        if (file.notes.length+file.ccs.length>65536) throw new Error('Too many events in eight bars')
+        if (type===11) file.controls++
+        file.times[file.total]=time
+        file.messages[file.total++]=(track<<24)|(status<<16)|(a<<8)|b
       }
       if (!ended) invalid()
+      if (fixed) {
+        copyThrough(end)
+        new DataView(fixed.buffer).setUint32(write-length-expanded-4,length+expanded)
+      }
       file.duration=Math.max(file.duration,time)
       end=bytes.length
     }
     if (pos!==end) invalid()
-    return file
-  }
-
-  // Conventional MIDI has no scene masks or per-lane lengths. Quantize in
-  // absolute time before choosing a bar, preserving delayed Keys attacks.
-  function fallback(file) {
-    const {notes,ccs,warnings,ppq} = file
-    const p=S.make()
-    p.name=(file.name||'').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,64) || 'MIDI import'
-    warnings.add('MIDI sketch in 4/4. Notes and gates are quantized. Keep the source MIDI for unsupported controls and performance details.')
-    if (!notes.length) warnings.add('No playable note events in the first eight bars.')
-    const tempos=file.tempos.sort((a,b) => a[0]-b[0])
-    const bpm=tempos.length ? 60000000/tempos[0][1] : 120
-    p.bpm=clamp(bpm,40,240)
-    if (tempos.length>1 || Math.abs(bpm-p.bpm)>.01) warnings.add('One rounded tempo in the range 40–240 BPM was used.')
-    const ticks = time => Math.round(time*PPQ/ppq)
-    const bars=clamp(Math.ceil(file.duration/(ppq*4)),1,S.letters.length)
-    p.chain=S.letters.slice(0,bars)
-    p.chaining=bars>1
-    const grouped=new Map(), poly=new Set()
-    for (const note of notes) {
-      const key=note.time+':'+note.ch
-      if (!grouped.has(key)) grouped.set(key,[])
-      const group=grouped.get(key)
-      if (group.length) poly.add(note.ch)
-      group.push(note)
-    }
-    function melodic(ch) {
-      if (file.studio) return inverse(ch,0) ?? 3
-      return ch<3 && !poly.has(ch) ? ch : 3
-    }
-    const gm={35:12,37:13,40:13,41:14,45:14,47:15,48:15,44:16,51:21,52:21,55:21,57:21}
-    const occupied=new Set()
-    function insert(hit, i, pitches) {
-      const track=S.tracks[i]
-      const tick=ticks(hit.time)
-      const grid=i===3 ? 1 : track.type==='synth' ? 12 : 24
-      const start=Math.round(tick/grid)*grid
-      const bar=Math.floor(start/BAR)
-      if (bar>=bars) {
-        warnings.add('Notes beyond the imported bars were dropped.')
-        return
-      }
-      const half=grid===12 && start%24===12
-      const index=Math.floor(start/STEP)%track.size
-      const key=[bar,i,index,half].join(':')
-      if (occupied.has(key)) {
-        warnings.add('Overlapping hits were reduced to the first per cell.')
-        return
-      }
-      occupied.add(key)
-      if (track.size===8) warnings.add('Monotribe rows fold into eight positions per bar.')
-      const s=p.scenes[bar][i].steps[index]
-      if ('velocity' in s) s.velocity=hit.velocity
-      if (track.drum) return
-      const gate=hit.end===undefined ? STEP : ticks(hit.end-hit.time)
-      if (hit.end===undefined) warnings.add('Unreleased notes were given a one-step gate.')
-      if (half) s.half=hit.pitch
-      else s.note=hit.pitch
-      s.gate=i<3 ? clamp(gate/4,1,6) : clamp(gate,1,i===3?96:24)
-      if (i===3) {
-        s.offset=start%STEP
-        const intervals=pitches.map(n=>n-hit.pitch).join(',')
-        const chord=Object.keys(S.chords).find(name=>S.chords[name].join(',')===intervals)
-        s.chord=chord||'Single'
-        if (!chord) warnings.add('Unrecognized chords were reduced to their lowest note.')
-      }
-    }
-    const groups=Array.from(grouped.values()).sort((a,b)=>a[0].time-b[0].time)
-    for (const group of groups) {
-      const ch=group[0].ch
-      if (ch===9) {
-        for (const hit of group) {
-          const i=inverse(ch,hit.pitch) ?? gm[hit.pitch]
-          if (i===undefined) warnings.add('Unknown percussion pitches were skipped.')
-          else insert(hit,i)
-        }
-      } else {
-        group.sort((a,b)=>a.pitch-b.pitch)
-        const i=melodic(ch)
-        if (group.length>1 && i!==3) warnings.add('Monophonic parts retained their lowest note.')
-        insert(group[0],i,group.map(n=>n.pitch))
-      }
-    }
-
-    // Import the three timbre controls as persistent values sampled at each
-    // step. The first mixer settings apply to the whole project.
-    const changes=S.tracks.map(()=>[])
-    for (const event of ccs) {
-      const {ch,cc,value}=event
-      let i=melodic(ch)
-      if (ch===9) {
-        if (!file.studio) continue
-        i=S.tracks.findIndex((_,j)=>channels[j]===9 &&
-          controls(j,p.mix[j]).some(([id])=>id===cc))
-        if (i<0) continue
-      }
-      const mix=p.mix[i]
-      const ids=controls(i,mix).slice(-3)
-      const name=['cutoff','color','decay'][ids.findIndex(([id])=>id===cc)]
-      if (name) changes[i].push({step:Math.round(ticks(event.time)/STEP),name,value})
-      else if (event.time===0) {
-        if (cc===7) mix.level=clamp(value*100/127,0,100)
-        if (cc===10) mix.pan=clamp((value-64)*100/(value<64?64:63),-100,100)
-        if (cc===94) mix.send=clamp(value*100/127,0,100)
-      }
-    }
-    changes.forEach((list,i)=>{
-      if (!list.length) return
-      list.sort((a,b)=>a.step-b.step)
-      const {cutoff,color,decay}=p.mix[i]
-      const state={cutoff,color,decay}
-      let j=0
-      for (let step=0; step<bars*16; step++) {
-        while (j<list.length && list[j].step<=step) {
-          const {name,value}=list[j++]
-          state[name]=value
-        }
-        if (step===0) Object.assign(p.mix[i],state)
-        const part=p.scenes[Math.floor(step/16)][i]
-        if (step%16<part.length && Object.keys(state).some(k=>state[k]!==p.mix[i][k]))
-          part.locks[step%16]={...state}
-      }
-    })
-    return {project:S.upgrade(p),embedded:false,warnings:[...warnings]}
-  }
-
-  function decode(input) {
-    const bytes=input instanceof ArrayBuffer ? new Uint8Array(input) : input
-    if (!(bytes instanceof Uint8Array) || bytes.length>MAX_BYTES)
-      throw new Error('Select a MIDI file up to 16 MiB')
-    const file=parse(bytes)
     const data=file.payload
     if (data) {
+      file.studio=true
+      const expected=text.decode(data.subarray(0,8))
       if (!file.ambiguous && data.length>=8 && data.length<=MAX_TEXT+8 &&
-          text.decode(data.subarray(0,8))===checksum(bytes,file.offset)) {
+          (checksum(bytes,file.offset)===expected ||
+           (fixed && checksum(fixed.subarray(0,write),file.offset)===expected))) {
         try {
-          const project=S.upgrade(JSON.parse(text.decode(data.subarray(8))))
-          return {project,embedded:true,warnings:[]}
+          file.snapshot=S.upgrade(JSON.parse(text.decode(data.subarray(8))))
         } catch {
           file.warnings.add('The embedded project is invalid or unsupported. MIDI events were used.')
         }
@@ -382,7 +275,364 @@ globalThis.MidiFile = (() => {
         file.warnings.add('The MIDI file changed or the embedded checksum failed. MIDI events were used.')
       }
     }
-    return fallback(file)
+    indexBars(file)
+    return file
   }
-  return {encode,decode,route,inverse,controls}
+
+  // Sparse maps avoid enumerating empty bars in long or adversarial files.
+  function current(map, key, position) {
+    let lo=0, hi=map.length
+    while (hi-lo>1) {
+      const mid=(lo+hi)>>1
+      if (map[mid][key]<=position) lo=mid
+      else hi=mid
+    }
+    return map[lo]
+  }
+  function indexBars(file) {
+    function normalize(rows, initial, equal) {
+      const map=[]
+      rows.unshift({tick:0,...initial})
+      rows.sort((a,b)=>a.tick-b.tick)
+      for (const row of rows) {
+        if (map.at(-1)?.tick===row.tick) map.pop()
+        if (!map.length || !equal(map.at(-1),row)) map.push(row)
+      }
+      return map
+    }
+    file.meters=normalize(file.meters,{meter:'4/4',span:file.ppq*4},
+      (a,b)=>a.meter===b.meter && a.span===b.span)
+    file.tempos=normalize(file.tempos,{us:500000},(a,b)=>a.us===b.us)
+    let previous
+    for (const row of file.meters) {
+      row.bar=previous ? previous.bar+Math.ceil((row.tick-previous.tick)/previous.span) : 1
+      previous=row
+    }
+    file.bars=Math.max(1,previous.bar-1+Math.ceil((file.duration-previous.tick)/previous.span))
+    for (const row of file.tempos) {
+      const m=current(file.meters,'tick',row.tick)
+      row.bar=m.bar+Math.floor((row.tick-m.tick)/m.span)
+      row.bpm=Number((60000000/row.us).toFixed(4))
+    }
+  }
+
+  function inspect(input) {
+    const f=parse(input)
+    return {format:f.format,tracks:f.tracks,ppq:f.ppq,name:f.name||'',bars:f.bars,
+      bpm:f.tempos[0].bpm,notes:f.notes,controls:f.controls,embedded:!!f.snapshot,
+      tempos:f.tempos.map(({tick,bar,bpm})=>({tick,bar,bpm})),
+      meters:f.meters.map(({tick,bar,meter})=>({tick,bar,meter}))}
+  }
+
+  function region(f,startBar,barCount) {
+    if (!Number.isSafeInteger(startBar) || startBar<1 || startBar>f.bars ||
+        !Number.isInteger(barCount) || barCount<1 || barCount>256)
+      throw new Error('Choose a starting bar within the MIDI file and 1–256 bars')
+    const last=Math.min(f.bars,startBar+barCount-1)
+    const rows=[]
+    for (let bar=startBar; bar<=last+1; bar++) {
+      const m=current(f.meters,'bar',bar)
+      rows.push({bar,tick:m.tick+(bar-m.bar)*m.span,meter:m.meter})
+    }
+    for (let i=0; i<rows.length-1; i++) rows[i].span=rows[i+1].tick-rows[i].tick
+    return rows
+  }
+
+  // Match releases FIFO within each track, channel and pitch. Notes already
+  // sounding at the left edge do not become new attacks there.
+  function collect(file, bars) {
+    const first=bars[0].tick, stop=bars.at(-1).tick
+    const previous=new Map(), ccs=[], held=new Map(), poly=new Set()
+    let notes=0, outside=0, other=0
+    for (const row of bars) row.notes=[]
+    for (let j=0; j<file.total; j++) {
+      const time=file.times[j], message=file.messages[j]
+      const type=(message>>>20)&15, ch=(message>>>16)&15, a=(message>>>8)&127, b=message&127
+      const key=((message>>>24)*16+ch)*128+a
+      if (type===11) {
+        const cc={time,ch,cc:a,value:b}
+        if (time<first) {
+          const id=ch*128+a
+          if (!previous.has(id) || previous.get(id).time<=time) previous.set(id,cc)
+        } else if (time<stop) ccs.push(cc)
+      } else if (type===9 && b) {
+        if (time>=stop) continue
+        if (!held.has(key)) held.set(key,{before:0,notes:[],head:0})
+        const queue=held.get(key)
+        if (time<first) queue.before++
+        else {
+          const row=current(bars,'tick',time)
+          const hit={time,ch,pitch:a,velocity:b,at:(time-row.tick)*BAR/row.span}
+          queue.notes.push(hit)
+          row.notes.push(hit)
+          notes++
+        }
+      } else if (type===8 || type===9) {
+        const queue=held.get(key)
+        if (!queue) continue
+        if (queue.before) {
+          queue.before--
+          if (time>first) outside++
+        } else queue.notes[queue.head++].end=time
+        if (!queue.before && queue.head===queue.notes.length) held.delete(key)
+      } else if (time>=first && time<stop) other++
+      if (notes+ccs.length>524288) throw new Error('Dense MIDI section. Choose fewer bars.')
+    }
+    for (const row of bars) {
+      row.notes.sort((a,b)=>a.time-b.time || a.ch-b.ch || a.pitch-b.pitch)
+      for (let i=1; i<row.notes.length; i++) {
+        const a=row.notes[i-1], b=row.notes[i]
+        if (b.time===a.time && b.ch===a.ch) poly.add(b.ch)
+      }
+    }
+    if (outside) file.warnings.add('Notes held across the start were not retriggered.')
+    if (other) file.warnings.add('Program changes, pitch bend or aftertouch were omitted.')
+    const melodic=ch=>file.studio ? inverse(ch,0) ?? 3 : ch<3 && !poly.has(ch) ? ch : 3
+    const spare=new Set([0,1,2])
+    for (const bar of bars) for (const hit of bar.notes) spare.delete(melodic(hit.ch))
+    const all=[...previous.values(),...ccs].sort((a,b)=>a.time-b.time)
+    for (const cc of all) spare.delete(melodic(cc.ch))
+    return {notes,ccs,all,melodic,spare}
+  }
+
+  // Timbral CC state persists over scene changes. Sample at the played step
+  // (at the offset for a delayed chord). Earlier controls prime the first bar.
+  function automation(file, p, source, first) {
+    const names=['cutoff','color','decay']
+    const ids=new Map()
+    p.mix.forEach((mix,i)=>{
+      controls(i,mix).slice(-3).forEach(([cc],n)=>ids.set(channels[i]*128+cc,[i,names[n]]))
+    })
+    const lanes=p.mix.map(()=>({list:[],next:0}))
+    for (const event of source.all) {
+      const {ch,cc,value,time}=event
+      if (ch===9 && !file.studio) continue
+      const dest=ch===9 ? 9 : channels[source.melodic(ch)]
+      const target=ids.get(dest*128+cc)
+      if (target) {
+        const [i,name]=target
+        if (time<=first) {
+          p.mix[i][name]=value
+          event.used=true
+        } else lanes[i].list.push({name,event})
+      } else if (time<=first && ch!==9) {
+        const mix=p.mix[source.melodic(ch)]
+        if (cc===7) mix.level=clamp(value*100/127,0,100)
+        else if (cc===10) mix.pan=clamp((value-64)*100/(value<64?64:63),-100,100)
+        else if (cc===94) mix.send=clamp(value*100/127,0,100)
+        else continue
+        event.used=true
+      }
+    }
+    for (const [i,lane] of lanes.entries()) {
+      const {cutoff,color,decay}=p.mix[i]
+      lane.state={cutoff,color,decay}
+    }
+    return (row,scene)=>{
+      for (const [i,lane] of lanes.entries()) {
+        if (!lane.list.length) continue
+        const part=scene[i]
+        for (let pos=0; pos<part.length; pos++) {
+          const offset=i===3 ? part.steps[pos].offset : 0
+          const time=row.tick+(pos*STEP+offset)*row.span/BAR
+          const last={}
+          while (lane.next<lane.list.length && lane.list[lane.next].event.time<=time) {
+            const {name,event}=lane.list[lane.next++]
+            lane.state[name]=event.value
+            last[name]=event
+          }
+          for (const event of Object.values(last)) event.used=true
+          if (names.some(name=>lane.state[name]!==p.mix[i][name])) part.locks[pos]={...lane.state}
+        }
+      }
+    }
+  }
+
+  const gm={35:12,37:13,40:13,41:14,45:14,47:15,48:15,44:16,51:21,52:21,55:21,57:21}
+  const shapes=Object.entries(S.chords)
+
+  function scoreBar(row,source,warnings) {
+    const scene=S.tracks.map((_,i)=>S.empty(i))
+    const stats={importedNotes:0,quantizedNotes:0}
+    const duration=hit=>hit.end===undefined ? STEP : (hit.end-hit.time)*BAR/row.span
+    function credit(hit,at,gate,velocity) {
+      stats.importedNotes++
+      if (Math.abs(at-hit.at)>.00001 || (gate!==undefined &&
+          (hit.end===undefined || Math.abs(gate-duration(hit))>.00001))) stats.quantizedNotes++
+      if (velocity!==hit.velocity) warnings.add('Some note velocities were approximated.')
+    }
+
+    function place(hit,i) {
+      const track=S.tracks[i]
+      const grid=track.type==='synth' ? 12 : 24
+      const start=clamp(hit.at/grid,0,BAR/grid-1)*grid
+      const half=start%STEP!==0
+      const index=Math.floor(start/STEP)%track.size
+      const cell=scene[i].steps[index]
+      if (track.size===8) warnings.add('Monotribe rows fold into eight positions per bar.')
+      if (track.drum) {
+        if (cell.velocity && !(track.size===8 && start>=BAR/2 && hit.velocity===cell.velocity))
+          return false
+        cell.velocity=hit.velocity
+        credit(hit,start,undefined,hit.velocity)
+        return true
+      }
+      const key=half?'half':'note'
+      if (cell[key]!==null) return false
+      cell[key]=hit.pitch
+      if ('velocity' in cell) cell.velocity=hit.velocity
+      const length=duration(hit)
+      if (hit.end===undefined) warnings.add('Unreleased notes use a one-step gate.')
+      if (!half || cell.note===null) cell.gate=i<3 ? clamp(length/4,1,6) : clamp(length,1,24)
+      credit(hit,start,i<3 ? cell.gate*4 : cell.gate,cell.velocity??(half?86:96))
+      return true
+    }
+
+    // Keep the largest supported subset, then put remaining pitches on
+    // unused VCO lanes. No existing Bass track is displaced.
+    function chord(group) {
+      const at=clamp(group[0].at,0,BAR-1)
+      const cell=scene[3].steps[Math.floor(at/STEP)]
+      if (cell.note!==null) return
+      const byPitch=new Map(group.map(n=>[n.pitch,n]))
+      let root, name, intervals=[]
+      for (const base of byPitch.values()) {
+        for (const [chord,shape] of shapes) {
+          if (shape.length>intervals.length && shape.every(d=>byPitch.has(base.pitch+d))) {
+            root=base
+            name=chord
+            intervals=shape
+          }
+        }
+      }
+      const gate=clamp(duration(root),1,Math.min(96,BAR-at))
+      Object.assign(cell,{note:root.pitch,chord:name,velocity:root.velocity,gate,offset:at%STEP})
+      for (const d of intervals) {
+        const n=byPitch.get(root.pitch+d)
+        credit(n,at,gate,root.velocity)
+        byPitch.delete(n.pitch)
+      }
+      if (byPitch.size) {
+        warnings.add('Extra chord tones use free Bass rows where possible. Their timbre and gates change.')
+        for (const n of byPitch.values()) {
+          for (const i of source.spare) if (place(n,i)) break
+        }
+      }
+    }
+
+    // Recognize evenly spaced Beats stutters and melodic Kick rolls before
+    // nearest-step quantization would move a late pulse to the next cell.
+    const notes=row.notes, clusters=new Map()
+    for (const n of notes) {
+      const i=n.ch===9 ? inverse(9,n.pitch) ?? gm[n.pitch] : source.melodic(n.ch)
+      if (!(i>=12)) continue
+      const index=Math.floor(n.at/STEP), key=i*16+index
+      if (!clusters.has(key)) clusters.set(key,{i,index,hits:[]})
+      clusters.get(key).hits.push(n)
+    }
+    for (const {i,index,hits} of clusters.values()) {
+      if (![2,3].includes(hits.length)) continue
+      const first=hits[0], interval=STEP/hits.length
+      if (!hits.every((n,k)=>n.pitch===first.pitch &&
+        Math.abs(n.at-index*STEP-k*interval)<.51)) continue
+      const cell=scene[i].steps[index]
+      cell.velocity=first.velocity
+      if (i===22) {
+        cell.note=first.pitch
+        cell.roll=hits.length+'/1'
+        cell.gate=clamp(duration(first),1,interval)
+      } else {
+        cell.stutter=hits.length===3 ? 48 : 96
+        cell.depth=clamp(127*hits[1].velocity/first.velocity,1,127)
+      }
+      hits.forEach((n,k)=>{
+        n.repeat=true
+        const v=i===22 ? cell.velocity : Math.max(1,Math.round(cell.velocity*(cell.depth/127)**k))
+        credit(n,index*STEP+k*interval,cell.gate,v)
+      })
+    }
+    for (let j=0; j<notes.length;) {
+      const hit=notes[j++]
+      if (hit.repeat) continue
+      if (hit.ch===9) {
+        const i=inverse(9,hit.pitch) ?? gm[hit.pitch]
+        if (i===undefined) warnings.add('Unknown percussion pitches were skipped.')
+        else place(hit,i)
+      } else {
+        const i=source.melodic(hit.ch)
+        if (i!==3) place(hit,i)
+        else {
+          const from=j-1
+          while (j<notes.length && notes[j].ch===hit.ch && notes[j].time===hit.time) j++
+          chord(notes.slice(from,j))
+        }
+      }
+    }
+    return {scene,stats}
+  }
+
+  function fallback(file,startBar,barCount) {
+    const rows=region(file,startBar,barCount)
+    const source=collect(file,rows)
+    const p=S.make(), warnings=file.warnings
+    p.name=(file.name||'').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,64) || 'MIDI import'
+    const first=rows[0].tick, tempo=current(file.tempos,'tick',first)
+    p.bpm=clamp(tempo.bpm,40,240)
+    p.chain=''
+    const apply=automation(file,p,source,first)
+    const seen=new Map()
+    let importedNotes=0, quantizedNotes=0
+    for (const row of rows.slice(0,-1)) {
+      const {scene,stats}=scoreBar(row,source,warnings)
+      apply(row,scene)
+      const key=JSON.stringify(scene)
+      if (!seen.has(key)) {
+        if (seen.size>=S.letters.length) {
+          warnings.add('Eight distinct scenes filled the project. Continue with source bar '+row.bar+'.')
+          break
+        }
+        p.scenes[seen.size]=scene
+        seen.set(key,S.letters[seen.size])
+      }
+      p.chain+=seen.get(key)
+      importedNotes+=stats.importedNotes
+      quantizedNotes+=stats.quantizedNotes
+    }
+    p.chaining=p.chain.length>1
+    const endBar=startBar+p.chain.length-1, stop=rows[p.chain.length].tick
+    const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,scenes:seen.size,
+      reused:p.chain.length-seen.size,sourceNotes:source.notes,importedNotes,
+      droppedNotes:source.notes-importedNotes,quantizedNotes,
+      ignoredControls:source.ccs.filter(cc=>!cc.used || cc.time>=stop).length}
+    if (!importedNotes) warnings.add('No playable note events in this selection.')
+    if (quantizedNotes) warnings.add(quantizedNotes+' attacks or gates were quantized.')
+    if (report.droppedNotes) warnings.add(report.droppedNotes+' source notes did not fit the chosen parts or scenes.')
+    if (report.ignoredControls) warnings.add(report.ignoredControls+' controller events were omitted or combined.')
+    if (startBar>1 || endBar<file.bars) warnings.add('Imported source bars '+startBar+'–'+endBar+' of '+file.bars+'.')
+    const maps=[]
+    for (const [list,describe] of [[file.tempos,t=>t.bpm+' BPM'],[file.meters,m=>m.meter]]) {
+      maps.push('Start · '+describe(current(list,'tick',first)))
+      for (const row of list) {
+        if (row.tick>first && row.tick<stop)
+          maps.push('Bar '+row.bar+' · tick '+row.tick+' · '+describe(row))
+      }
+    }
+    if (file.tempos.some(t=>t.tick>first && t.tick<stop) || Math.abs(tempo.bpm-p.bpm)>.01)
+      warnings.add('Studio uses one rounded tempo from the selection start. Check the source map in project notes.')
+    if (rows.slice(0,p.chain.length).some(r=>r.meter!=='4/4' || r.span!==4*file.ppq))
+      warnings.add('Each source bar was scaled to one Studio bar in 4/4. Playback duration can change.')
+    const details=['MIDI source bars '+startBar+'–'+endBar+' · '+file.ppq+' PPQ',...maps].join('\n')
+    p.meta.notes=details.length<=4096 ? details : details.slice(0,4050)+'\nMap shortened. Keep the original MIDI.'
+    if (details.length>4096) warnings.add('The source map exceeds the project notes limit.')
+    return {project:S.upgrade(p),embedded:false,warnings:[...warnings],report}
+  }
+
+  function decode(input,options={}) {
+    const {startBar=1,barCount=256,
+      preferEmbedded=options.startBar===undefined && options.barCount===undefined}=options
+    const file=parse(input)
+    if (preferEmbedded && file.snapshot) return {project:file.snapshot,embedded:true,warnings:[]}
+    return fallback(file,startBar,barCount)
+  }
+  return {encode,inspect,decode,route,inverse,controls}
 })()
