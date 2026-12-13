@@ -1,1 +1,1 @@
-"""Offline Monotribe drum models."""
+"""Offline Monotribe drum and synth models."""

@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#assessment">Review a case</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -34,7 +34,76 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
-<article id="independent"><h1>Bass and Keys when SYNC fails</h1>
+<article id="assessment"><h1>Independent recovery review for one Bass or Keys</h1>
+<p><strong>13 December 2026 · No hardware verified.</strong> For each of the owner&#39;s instruments, the exact board revisions, non-destructive access to both controllers and independent return to service remain open. A working instrument can stay that way. Never cause a failure, perform a write or restart a unit with unsaved music to fill out this review.</p>
+<h2 id="current-decision-for-each-model">Current decision for each model</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Published ordinary flash profile</th>
+<th>What prevents a complete recovery claim</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass</td>
+<td>TMPM330FWFG main, 128 KiB · CY8C20436A panel, 8 KiB</td>
+<td>No confirmed board match, independent main and panel read status, calibration record, or evidence of a same-board return to service. VCO grouping and slide behavior need their own reference.</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td>TMPM330FYFG main, 256 KiB · CY8C20636A panel, 8 KiB</td>
+<td>The same gaps, plus separate evidence for the 512-byte product-information page. The music comparison must also account for Flux, motion smoothing and delay.</td>
+</tr>
+</tbody></table></div>
+<p>These <a href="#independent">published examples</a> still need to be checked against the owner&#39;s board revisions. The decoded stock Bass and Keys updater payloads are each half the size of the corresponding main flash in these examples. An updater cannot stand in for either full export. Existing logic analysis equipment can help compare timing. A possible JTAG probe still needs identification. Neither supplies evidence of a second controller backup. Keep purchases and instrument connections on hold pending a revision-specific <a href="#bench">service assessment</a>.</p>
+<h2 id="start-with-existing-evidence">Start with existing evidence</h2>
+<p>Open <a href="intake.html">the private draft form</a> from a local checkout. Select Bass or Keys and download a JSON record for each unit. The page keeps no history. Move personal records to an ignored folder such as <code>recovery/records/bass-1/</code>. Keep any original notes and protected digests separately. The form records report labels only. Fill in later evidence in a private copy of the JSON.</p>
+<p>Alternatively, print an empty case to the terminal with the second command below. All commands run from the project root with standard Python 3.10 or later. The tool only reads files you supply.</p>
+<pre><code class="language-console">python -m recovery.assessment demo
+python -m recovery.assessment template bass bass-1
+python -m recovery.assessment check recovery/records/bass-1/bass-1.case.json
+</code></pre>
+<p>The demo uses the synthetic music library. Bass slot 1 has a score without linked audio and slot 2 is incomplete. Keys has a working score and no saved slots recorded. Both cases have gaps. An unrecorded slot might contain music.</p>
+<h2 id="what-counts-for-each-check">What counts for each check</h2>
+<p>Use <code>null</code> for unknowns, <code>false</code> for a failed check, and a reference such as <code>&quot;ref:bench-03&quot;</code> for a documented result. In the form these correspond to a blank, <code>!</code> and <code>bench-03</code>. Keep the dated source, outcome, exact unit and limits in the referenced report. References are labels only. The tool cannot authenticate them.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Evidence to review</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity</td>
+<td>Use the exact same lowercase unit alias in the library, case and service exports. Copy the actual combined board revision into <code>revision</code>. Check full part markings against the <a href="#independent">published profiles</a>, both firmware versions and the MIDI modification. Never relabel another unit&#39;s files.</td>
+</tr>
+<tr>
+<td>Acquisition</td>
+<td>Ask for written <a href="#feasibility">service scope</a>, a stop on restricted access without erase, fresh uncached exports of both controllers and results from a matching spare. A spare trial alone establishes nothing about this unit.</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Account for globals, tuning, panel trim, protection and every storage device. For Keys include the separate product-information area. Identify what must remain intact and what a provider can restore. See <a href="#bench">bench notes</a>.</td>
+</tr>
+<tr>
+<td>Independence</td>
+<td>Require evidence of an actual unavailable SYNC updater, repair of the same boards without that updater and a new uncached comparison before application startup. Leave <code>failed_sync</code> unknown for a healthy instrument. A replacement board or a SYNC retry answers a different question.</td>
+</tr>
+<tr>
+<td>Two cold starts</td>
+<td>Give each start a distinct <code>report</code> reference. Enter eight <code>slots</code> outcomes in order, each <code>&quot;match&quot;</code>, <code>&quot;changed&quot;</code> or <code>null</code>. Reference version, panel, settings, tuning, clock, transport, modified MIDI OUT and model-specific comparisons in <code>checks</code>. Compare <a href="#performance">musical behavior</a> on both starts.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ask exactly which bytes were compared.</strong> <a href="https://www.segger.com/downloads/jlink/UM08003_JFlash.pdf#page=12">SEGGER&#39;s J-Flash guide, page 12</a> describes smart readback that saves only nonblank portions. <a href="https://kb.segger.com/J-Link_flash_programming#L2-verify">J-Link verification</a> can compare a CRC over programmed data. Neither result alone accounts for omitted addresses. Request the covered ranges and actual read status, including untouched regions. Never fill gaps with guessed blank bytes. These are examples of tool behavior. Provider support for either board remains unconfirmed.</p>
+<h2 id="check-the-underlying-files">Check the underlying files</h2>
+<p>With evidence available, add either or both of the following option pairs to <code>check</code>. Paths come from the command line. The JSON cannot direct the reader to other files.</p>
+<ul>
+<li><code>--library backups/session/take.vlib --media backups/session/media</code> rechecks the librarian&#39;s index and original files. Set <code>library_sha256</code> to the previously protected <strong>internal</strong> digest from the bundle. For this strict comparison, look for a single score plus a linked audio performance and program without listed gaps for the working state and each of eight memories. A file fingerprint cannot establish that a recording is audible or correct. Multiple scores, unknown slots and missing evidence require review.</li>
+<li><code>--exports recovery/records/bass-1 --sha256 DIGEST</code> uses the separately protected <a href="#evidence">baseline digest</a>. Replace <code>DIGEST</code> with its actual value. Two original exports alone yield <code>baseline_only</code>. If an <code>after</code> directory exists the tool compares each controller separately. Incomplete inputs such as a missing panel cannot satisfy this check. Use the <a href="#independent">partial comparison</a> separately for main-only evidence.</li>
+</ul>
+<p><strong>Interpret results conservatively.</strong> Exit 1 lists gaps or conflicts. Exit 2 means the supplied evidence could not be checked, for example because a file changed or the unit alias differs. Resolve the discrepancy against the original records. Exit 0 for <code>check</code> means the evidence is ready for manual review. Even then, the report leaves physical restoration and whole-instrument recovery unverified. The review cannot approve a write or prove provenance.</p>
+</article><article id="independent"><h1>Bass and Keys when SYNC fails</h1>
 <p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
 <p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
 <p>If an update might still be writing, preserve power and seek service. If a confirmed transfer failure leaves the updater responsive, use <a href="#analog">the model&#39;s stock guidance</a>. The plan below concerns a failed receiver or a damaged application. It does not rely on the normal key combination, sound input, or an alternate entry into the same updater.</p>
@@ -787,6 +856,7 @@ python -m unittest -v recovery.test_timing
 <p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
 <h2 id="model-guides">Model guides</h2>
 <ul>
+<li><a href="#assessment">Assess one Bass or Keys service case</a> · <a href="intake.html">Start a private draft offline</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
 <li><a href="#bench">Equipment, service questions and private acceptance record</a></li>

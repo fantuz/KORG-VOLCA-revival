@@ -1,5 +1,11 @@
 # KORG VOLCA Revival
 
+**[Open Volca Revival Studio](studio.html)** · [Live performance guide](workstation/README.md) · [Bass and Keys recovery assessment](recovery/assessment.md) · [Private assessment form](recovery/intake.html)
+
+Download `studio.html` and open it locally. Play the twelve parts of *Night Transit*, build four scenes, perform from the keyboard or touch pads and record a stereo WAV. The first browser workstation combines three Bass oscillators, Keys chords and two Monotribes with independent synth and drum loops. Save the project to reopen it later. The example and audio engine are built in.
+
+**Milestone 0.6 is a software and recovery research checkpoint.** The [per-unit review](recovery/assessment.md) checks evidence for each controller, eight memories, unsaved music and independent startup. Both physical instruments remain unverified. No firmware installation is offered.
+
 **[Listening Preview 01](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/listening-preview-01)** · [Download the player and music](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Listening-Preview-01.zip) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [MIT license](LICENSE) · [Credits](NOTICE.md)
 
 Extract the listening ZIP and open `index.html` to compare the same four bars with and without variations. No programming tools or instruments are needed. The [offline field notes](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Field-Notes-01.html) collect the model guides, engineering commentary and preservation research.
@@ -24,6 +30,8 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 
 | Project | Status | Try it |
 | --- | --- | --- |
+| [Browser workstation](workstation/README.md) | Sequence, overdub, chain scenes, save projects and record live sets | Open [studio.html](studio.html) locally |
+| [Independent recovery assessment](recovery/assessment.md) | Check Bass and Keys evidence for one unit at a time | `python -m recovery.assessment demo` |
 | [Bass Groove 0.2](bass/README.md) | Fifth rhythm, octave ending and MIDI accents. Same MEMORY gesture. [Classic 0.1](bass/docs/panel.png) remains available. | `python -m bass.groove` |
 | [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |
 | [Beats](beats/README.md) | Per-part, per-step conditions with a fourth-pass fill | `python -m beats.conditions` |
@@ -31,6 +39,7 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Drum timing](rhythm/README.md) | Trial Stutter and Roll pulses with live Active Step edits | `python -m rhythm.pulses` |
 | [Personal music library](librarian/README.md) | Separate patterns, panel settings, captures, missing evidence and unsaved work | `python -m librarian demo` |
 | [Monotribe A + B](monotribe/README.md) | Compare independent drum lengths through a full 56-step cycle | `python -m monotribe.sequence` |
+| [Monotribe synth](monotribe/README.md#five-step-synth) | Variable gates, tied notes and midpoint strikes over polymetric drums | `python -m monotribe.synth` |
 | [Independent recovery](recovery/independent.md) | Compare two private main and optional panel exports, then a later readback. No programming or device access. | `python -m recovery.snapshots demo` |
 | [Backup verification drill](recovery/evidence.md) | Test a protected manifest and detect changes in all 68 ordinary flash blocks per model using disposable mock files. | `python -m recovery.evidence demo` |
 | [MIDI performance check](recovery/timing.md) | Separate incoming clock drift from changes in the timing of outgoing notes using two synthetic recordings. | `python -m recovery.timing demo` |
@@ -82,7 +91,7 @@ Inspired by [Pajen's Sample bar filtering](https://synthanatomy.com/2020/03/korg
 | Bass | Compare unison behavior across three parts | Check how a shared gate and modified MIDI OUT would treat two VCOs holding the same pitch when one is muted. |
 | Keys | Compare [Flux and motion](firmware/performance.md) against recordings | Measure the actual smoothing curve and whether a seek restores motion before the next attack. |
 | Kick and Beats | Refine [repeat timing](rhythm/README.md) | Compare the assumed sub-step intervals and decay with observed settings. |
-| Monotribe A + B | Add a synth reference to the [drum model](monotribe/README.md) | Check that the synth stays in time over the 56-step cycle. Compare independent playback and a linked handoff separately. |
+| Monotribe A + B | Compare independent playback with a linked handoff | Check the [five-step synth](monotribe/README.md#five-step-synth) over 280 positions before investigating which unit would play each eight-step segment. |
 
 ## What to measure first
 

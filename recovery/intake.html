@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Independent recovery · Private case notes</title>
+<style>
+* {box-sizing:border-box}
+body {background:#f6f3eb;color:#202924;font:16px/1.5 system-ui,sans-serif;margin:0 auto;padding:24px;max-width:900px}
+header,.pair,footer {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
+header {font:700 13px ui-monospace,monospace;letter-spacing:.08em;border-bottom:2px solid;padding:8px 0 16px}
+header span {color:#a03414}
+h1 {font-size:clamp(32px,6vw,50px);line-height:1.05;letter-spacing:-.04em;margin:30px 0 10px}
+p {max-width:70ch;margin:12px 0 18px}
+label {display:grid;gap:5px;font-weight:650;flex:1 1 230px;min-width:0;font-size:15px}
+input,button {border:1px solid #78847a;border-radius:5px;color:inherit;background:white;font:inherit;font-size:16px;padding:10px 14px;min-width:0}
+input {font-weight:400;width:100%} input:invalid {outline:2px solid #a03414}
+button {cursor:pointer;font-weight:700}
+button[aria-pressed=true],#save {color:white;background:#0b564c;border-color:#0b564c}
+nav {display:flex;gap:6px;margin-bottom:18px}
+section {padding:clamp(14px,3vw,26px);background:white;border:1px solid #d8d6cd;border-radius:9px}
+details {border-top:1px solid #d8d6cd;padding:14px 0}
+summary {cursor:pointer;font-weight:700}
+details .pair {padding-top:12px}
+footer {background:#1c2924;color:white;padding:18px;border-radius:7px;margin:18px 0}
+#save {background:#ffca8f;color:#1c2924;border:none}
+output {font-weight:650}
+small {display:block;color:#505c56}
+a {color:#07564d}
+</style>
+<header>VOLCA REVIVAL / 0.6 <span>OFFLINE · PRIVATE</span></header>
+<h1>Start a recovery record</h1>
+<p>Keep one draft per instrument. Use an alias and references to your private notes. This page cannot connect to hardware, validate a service procedure or certify a restore.</p>
+<nav aria-label="Instrument"><button id="bass" aria-pressed="true">Volca Bass</button><button id="keys" aria-pressed="false">Volca Keys</button></nav>
+<section>
+<div class="pair">
+<label>Unit alias<input id="alias" pattern="[a-z0-9][a-z0-9_\-]{0,47}" required maxlength="48" autocomplete="off" spellcheck="false"></label>
+<label>Board revisions, if known<input id="revision" maxlength="180" placeholder="Unknown" autocomplete="off"></label>
+</div>
+<small>Match the exact lowercase alias in the music library and the two board revisions in the service exports.</small>
+<p>For each check, leave a blank for unknown, enter a short report label such as <b>bench-03</b> for supporting evidence, or <b>!</b> for a failed check. Use lowercase letters, numbers and hyphens. Keep the reports themselves separate.</p>
+<div id="groups"></div>
+</section>
+<footer><output id="progress" aria-live="polite"></output><button id="save">Download case JSON</button></footer>
+<p><b>Still to check separately</b> · The original main and panel exports, private library and media, and two cold starts with all eight memories remain unchecked in this draft. Keep an unverified result even if every field above has a reference.</p>
+<p>Download each draft before closing or refreshing. The page keeps edits in memory only. Continue with the <a href="index.html#assessment">offline review instructions</a>.</p>
+<script type="application/json" id="templates">{"bass":{"format":"revival-review/1","model":"bass","unit":"bass-1","revision":null,"library_sha256":null,"identity":{"main_board":null,"panel_board":null,"both_versions":null,"midi_mod":null},"acquisition":{"provider_scope":null,"no_auto_erase":null,"uncached_reads":null,"main_access":null,"panel_access":null,"spare_trial":null},"configuration":{"globals":null,"tuning":null,"panel_trim":null,"protection":null,"storage_map":null},"independence":{"failed_sync":null,"original_boards":null,"repair_without_updater":null,"readback_before_start":null},"cold_starts":[{"report":null,"slots":[null,null,null,null,null,null,null,null],"checks":{"both_versions":null,"panel":null,"settings":null,"pitch":null,"transport":null,"sync":null,"midi_out":null,"vcos_grouping_slides":null}},{"report":null,"slots":[null,null,null,null,null,null,null,null],"checks":{"both_versions":null,"panel":null,"settings":null,"pitch":null,"transport":null,"sync":null,"midi_out":null,"vcos_grouping_slides":null}}]},"keys":{"format":"revival-review/1","model":"keys","unit":"keys-1","revision":null,"library_sha256":null,"identity":{"main_board":null,"panel_board":null,"both_versions":null,"midi_mod":null},"acquisition":{"provider_scope":null,"no_auto_erase":null,"uncached_reads":null,"main_access":null,"panel_access":null,"spare_trial":null},"configuration":{"globals":null,"tuning":null,"panel_trim":null,"protection":null,"storage_map":null,"product_information":null},"independence":{"failed_sync":null,"original_boards":null,"repair_without_updater":null,"readback_before_start":null},"cold_starts":[{"report":null,"slots":[null,null,null,null,null,null,null,null],"checks":{"both_versions":null,"panel":null,"settings":null,"pitch":null,"transport":null,"sync":null,"midi_out":null,"chords_flux_motion_delay":null}},{"report":null,"slots":[null,null,null,null,null,null,null,null],"checks":{"both_versions":null,"panel":null,"settings":null,"pitch":null,"transport":null,"sync":null,"midi_out":null,"chords_flux_motion_delay":null}}]}}</script>
+<script>
+const byId = id => document.getElementById(id)
+const forms = JSON.parse(byId('templates').textContent)
+const groups = {identity:'Instrument identity',acquisition:'Non-destructive acquisition',
+  configuration:'Configuration and factory data',independence:'Repair without the SYNC updater'}
+const names = {main_board:'Main board and chip', panel_board:'Panel board and chip',
+  both_versions:'Both firmware versions',midi_mod:'Modified MIDI OUT',
+  provider_scope:'Written service scope', no_auto_erase:'No automatic erase',
+  uncached_reads:'Independent uncached reads', main_access:'Complete main access',
+  panel_access:'Complete panel access', spare_trial:'Matching spare trial',
+  globals:'Global settings',tuning:'Tuning',panel_trim:'Panel trim',
+  protection:'Protection preserved',storage_map:'All storage accounted for',
+  product_information:'Keys product information',failed_sync:'Actual SYNC failure',
+  original_boards:'Same original boards',repair_without_updater:'Independent repair',
+  readback_before_start:'Readback before first startup'}
+let current
+function progress(){
+  const values=Object.keys(groups).flatMap(k=>Object.values(current[k]))
+  const count=v=>values.filter(x=>x===v).length
+  byId('progress').textContent=count(null)+' unknown · '+count(false)+' failed · Physical restore unverified'
+}
+function select(model){
+  current=forms[model]
+  for(const id of Object.keys(forms)) byId(id).setAttribute('aria-pressed', id===model)
+  byId('alias').value=current.unit
+  byId('revision').value=current.revision || ''
+  const container=byId('groups')
+  container.replaceChildren()
+  for(const group of Object.keys(groups)){
+    const section=document.createElement('details'), summary=document.createElement('summary')
+    section.open=group==='identity'
+    summary.textContent=groups[group]
+    const grid=document.createElement('div')
+    grid.className='pair'
+    for(const key of Object.keys(current[group])){
+      const label=document.createElement('label'), field=document.createElement('input')
+      field.id=key
+      label.textContent=names[key]
+      field.placeholder='Unknown'
+      field.autocomplete='off'
+      field.maxLength=64
+      field.pattern='!|[a-z0-9][a-z0-9_.\\-]{0,63}'
+      const value=current[group][key]
+      field.value=value===false ? '!' : value ? value.slice(4) : ''
+      field.oninput=()=>{
+        current[group][key]=field.value==='!' ? false : field.value ? 'ref:'+field.value : null
+        progress()
+      }
+      label.append(field)
+      grid.append(label)
+    }
+    section.append(summary,grid)
+    container.append(section)
+  }
+  progress()
+}
+byId('alias').oninput=e=>current.unit=e.target.value
+byId('revision').oninput=e=>current.revision=e.target.value.trim() || null
+for(const id of Object.keys(forms)) byId(id).onclick=()=>select(id)
+byId('save').onclick=()=>{
+  const invalid=document.querySelector('input:invalid')
+  if(invalid){
+    const parent=invalid.closest('details')
+    if(parent) parent.open=true
+    invalid.reportValidity()
+    return
+  }
+  const data=new Blob([JSON.stringify(current,null,2)+'\n'],{type:'application/json'})
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(data)
+  link.download=current.unit+'.case.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+select('bass')
+</script></html>

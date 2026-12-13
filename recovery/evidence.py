@@ -61,7 +61,7 @@ def pin(root):
     return snapshots.digest(data)
 
 
-def verify(root, trusted):
+def pinned(root, trusted):
     """Rebuild the expected manifest from the original pair, never from 'after'."""
     saved = (root / "baseline.json").read_bytes()
     if snapshots.digest(saved) != trusted.lower():
@@ -69,7 +69,11 @@ def verify(root, trusted):
     report = baseline(root)
     if encode(report) != saved:
         raise ValueError("Original captures no longer match the pinned manifest")
+    return report
 
+
+def verify(root, trusted):
+    report = pinned(root, trusted)
     after = root / "after"
     info, parts = snapshots.read_folder(after)
     capture = info.pop("capture")

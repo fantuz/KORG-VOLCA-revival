@@ -1,5 +1,7 @@
 # Pattern library · Milestone 0.5
 
+**[Volca Revival Studio](../studio.html)** adds live editing and recording in milestone 0.6. Choose **Export scene to library** there to make a draft for this tool. Keep the [full project](../workstation/README.md) for the Monotribe synth and the complete arrangement. Use a different alias for physical instrument observations.
+
 [Download the listening page](studio.html) and open the saved HTML locally. Press **Play**. The example runs four bars at 120 BPM. The sounds come from the browser, using events from the [Bass and Keys virtual processors](../firmware/performance.md) and [Monotribe drum model](../monotribe/README.md). No network, MIDI ports or instrument files are needed.
 
 - **Bass** links C to E-flat. Click VCO 2 and VCO 3 to isolate it. In *Record details*, open *Night line*. VCO 3 has a note on pad 12 outside its eight active steps. It survives in the score even though you cannot hear it.

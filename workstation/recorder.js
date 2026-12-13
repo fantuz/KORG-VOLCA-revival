@@ -1,0 +1,87 @@
+// Capture the post-master bus. No microphone, network or MIDI permission.
+'use strict'
+globalThis.TakeRecorder = (() => {
+  // Loaded as a separate worklet from this local source. Flush in 16 KiB chunks.
+  function install() {
+    class Writer extends AudioWorkletProcessor {
+      constructor() {
+        super()
+        this.remaining=0
+        this.port.onmessage=({data})=>{
+          if(data==='record'){
+            this.remaining=sampleRate*600
+            this.index=0
+            this.chunk=new Int16Array(8192)
+          }else if(this.remaining)this.finish()
+        }
+      }
+      flush(){
+        const bytes=this.chunk.buffer
+        this.port.postMessage({bytes,size:this.index},[bytes])
+        this.chunk=new Int16Array(8192)
+        this.index=0
+      }
+      finish(){
+        if(this.index)this.flush()
+        this.remaining=0
+        this.port.postMessage({finished:true})
+      }
+      process([input]){
+        if(this.remaining && input.length){
+          const l=input[0],r=input[1]||l
+          for(let i=0;i<l.length;i++){
+            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,l[i]))*32767)
+            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,r[i]))*32767)
+            if(this.index===this.chunk.length)this.flush()
+            if(!--this.remaining){this.finish();break}
+          }
+        }
+        return true
+      }
+    }
+    registerProcessor('set-writer',Writer)
+  }
+  function wav(rate,chunks) {
+    const n=chunks.reduce((a,c)=>a+c.byteLength,0)
+    const header=new DataView(new ArrayBuffer(44))
+    function text(at,value){for(let i=0;i<value.length;i++)header.setUint8(at+i,value.charCodeAt(i))}
+    function u32(at,x){header.setUint32(at,x,true)}
+    function u16(at,x){header.setUint16(at,x,true)}
+    text(0,'RIFF');u32(4,n+36);text(8,'WAVEfmt ');u32(16,16)
+    u16(20,1);u16(22,2);u32(24,rate);u32(28,rate*4);u16(32,4);u16(34,16)
+    text(36,'data');u32(40,n)
+    return new Blob([header,...chunks],{type:'audio/wav'})
+  }
+  return class TakeRecorder {
+    constructor(ctx,bus,finish) {
+      this.ctx=ctx
+      this.bus=bus
+      this.finish=finish
+    }
+    async start(){
+      if(!this.ctx.audioWorklet)throw Error('Recording requires Web Audio worklets. Open in a current browser on localhost or HTTPS.')
+      if(!this.node){
+        const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+install.toString()+')()')
+        await this.ctx.audioWorklet.addModule(url)
+        const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{channelCount:2,channelCountMode:'explicit'})
+        node.port.onmessage=({data})=>{
+          if(data.finished){
+            const take=wav(this.ctx.sampleRate,this.chunks)
+            this.chunks=[]
+            this.active=false
+            this.finish(take)
+          }else this.chunks.push(new Int16Array(data.bytes,0,data.size))
+        }
+        this.bus.connect(node)
+        node.connect(this.ctx.destination) // silent output keeps the parallel tap running
+      }
+      this.chunks=[]
+      this.active=true
+      this.began=this.ctx.currentTime
+      this.node.port.postMessage('record')
+    }
+    stop(){
+      if(this.active)this.node.port.postMessage('stop')
+    }
+  }
+})()

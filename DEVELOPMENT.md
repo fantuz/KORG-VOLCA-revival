@@ -6,8 +6,11 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 102 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 193 Python tests passed, no skips. |
+| Public first run without private archives | 121 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Local suite with the reference packages | 212 Python tests passed, no skips. |
+| [Independent assessment](recovery/assessment.md) | Eight review tests including separate controller results, pinned evidence, musical gaps and distinct cold starts. Hardware remains unverified. |
+| [Live studio](workstation/README.md) | Twelve sequencing tests, six Web Audio voices, project round trips, mobile editor, overdub, scene changes and two stereo WAV takes. |
+| [Monotribe synth](monotribe/README.md#five-step-synth) | Seven synth tests including ties and midpoint strikes. A 5/7/8 example returns after 280 positions. |
 | [Pattern library](librarian/README.md) | Bass and Keys recall matched all three groupings and all Keys tempo and smoothing combinations. The [offline studio](librarian/studio.html) replays scores after reopening the index. |
 | [Monotribe](monotribe/README.md) | All 512 combinations of drum lengths 1–8. The two examples produce 35 and 40 hat strikes in 56 steps. |
 | [Test firmware 03](firmware/performance.md) | Independent VCO gates, Flux, motion, dense chord tests and optional timeout. [Listening lab](firmware/session.html) uses 64 positions from all four models. |
@@ -33,11 +36,16 @@ python -m kick.rolls
 python -m rhythm.pulses
 python -m librarian demo
 python -m monotribe.sequence
+python -m monotribe.synth
+python -m recovery.assessment demo
 python -m recovery.snapshots demo
 python -m recovery.evidence demo
 python -m recovery.timing demo
 python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi rhythm.test_pulses beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
 python -m unittest -v librarian.test_catalog librarian.test_volca.PatternTests monotribe.test_sequence
+python -m unittest -v monotribe.test_synth recovery.test_assessment workstation.test_library
+node workstation/test_project.cjs
+node workstation/test_sound.cjs
 node recovery/test_scenarios.cjs
 ```
 
@@ -61,6 +69,24 @@ python -m unittest -v librarian.test_volca.ReplayTests librarian.test_studio
 Open [the offline transport viewer](firmware/transport.html) and the [listening lab](firmware/session.html) locally. After intentional changes to the programs, review the new musical traces. Run `python -m firmware.viewer` to regenerate the byte examples and `python -m firmware.session` to regenerate the listening score. The tests check both pages and all three generations of build fingerprints.
 
 Run `python -m librarian.studio` to rebuild the public listening page using only the [synthetic records](librarian/example.py). The generator packs, reopens and renders them. Keep personal work under `backups/`. Private listening pages contain the user's draft, including titles, filenames and incomplete notes. Use the [librarian commands](librarian/README.md) to create those separately.
+
+## Rebuild the browser workstation
+
+Use Python 3.10+ and Node.js 24 for development. The portable [studio](studio.html) runs without either. Edit the files in [workstation](workstation/README.md). Regenerate the single HTML file before committing. The builder includes only the named scripts and stylesheet. The library integration tests run Node.js from Python.
+
+```console
+python -m workstation.bundle
+python -m unittest -v workstation.test_library
+```
+
+The optional end-to-end test uses Playwright with Edge installed locally. Set `STUDIO_BROWSER` to change the Playwright Chromium channel. Both tests below open local files in an isolated browser, mute playback and check the downloaded WAV data. The second test exercises the portable build.
+
+```console
+node workstation/test_browser.cjs
+node workstation/test_browser.cjs studio.html
+```
+
+Keep projects, case records and takes private. The repository ignores `*.volca.json`, `*.case.json` and new WAVs. Store any additional drafts under `backups/` or `recovery/records/`.
 
 ## Full local reproduction
 
@@ -118,8 +144,8 @@ The simulated player test checks selection, playback boundaries and track switch
 
 ## Where to resume
 
-1. **Bass and Keys recovery.** Combine [slot coverage](librarian/README.md) with the [recall checklist](recovery/recall.md). Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
+1. **Bass and Keys recovery.** Review each instrument's [case](recovery/assessment.md) independently. Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
 2. **Bass.** Compare the virtual gate deadlines against the actual stock sequencer's release logic and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
 3. **Keys.** Compare the virtual Flux resolution, gate timing and motion interpolation with observable stock behavior when available. Keep the panel unchanged.
 4. **Beats and Kick.** Check the trial Roll and Stutter intervals, decay and live overrides against future reference recordings. Keep the [other models](README.md) and their recovery assumptions separate.
-5. **Monotribe.** Add a synth reference and model the distinction between a skipped position and an intermediate strike. Keep linked playback separate from the current A/B test.
+5. **Monotribe.** Compare the new [synth reference](monotribe/synth.py) against future recordings. Keep linked playback separate from the current A/B test.

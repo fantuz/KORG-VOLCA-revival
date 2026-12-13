@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Volca Revival · Live studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><i aria-hidden="true"></i>Volca Revival <span>Studio</span></div>
+ <label class="project"><input id="title" aria-label="Project name" maxlength="64" spellcheck="false"><span id="saved">Local draft</span></label>
+ <div class="actions">
+  <button id="new">New</button><button id="open">Open</button><input type="file" hidden id="file" accept=".json">
+  <button class="light" id="save"><svg viewBox="0 0 18 18"><path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4"/></svg>Save project</button>
+  <button id="help" aria-label="Studio guide">?</button>
+ </div>
+</header>
+<div class="transport box">
+ <button id="play" aria-label="Play"><i></i>Play</button>
+ <button id="stop" aria-label="Stop and rewind"><i></i></button>
+ <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
+ <div class="display"><span id="position">01.01</span><small>BAR · STEP</small></div>
+ <label class="tempo"><input id="bpm" aria-label="Tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
+ <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
+  <label>Master <input type="range" min="0" max="100" id="master"></label>
+ </div>
+</div>
+<div class="take" hidden id="take"><strong>Recorded set</strong><audio controls id="listen" preload="metadata"></audio><a id="wav">Save WAV</a></div>
+<div class="sequence box">
+ <div class="scene">
+  <div class="actions"><strong>Scene</strong><div class="actions" id="bank"></div>
+   <button title="Copy current scene" id="copy">Copy to…</button></div>
+  <div class="actions chain"><button id="chain" aria-pressed="false">Chain</button><input id="order" maxlength="32" aria-label="Scene order" title="One letter per bar, e.g. AABC" autocomplete="off" spellcheck="false"></div>
+  <div class="actions right"><button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)">↷</button><button id="reset" title="Clear all mutes and solos">Clear M/S</button></div>
+ </div>
+ <div class="pages actions" aria-label="Sequencer view">
+  <button data-view="early" aria-pressed="true">Steps 1–8</button>
+  <button data-view="late" aria-pressed="false">Steps 9–16</button>
+  <button data-view="mix" aria-pressed="false">Mixer</button>
+ </div>
+ <div class="scroll">
+  <div id="grid" data-view="early">
+   <div class="gridline headings"><div>Instrument</div><div class="partHead">Part</div><div>Mix</div><div>Level</div><div id="ruler" class="cells"></div></div>
+  </div>
+ </div>
+ <div class="strip"><span id="status" role="status">Tap a step to toggle it. Shift-click or right-click to inspect.</span><button id="draft">Export scene to library</button></div>
+</div>
+<section class="editor box">
+ <div class="controls">
+  <div class="selected"><small id="instrument"></small><h2 id="part"></h2></div>
+  <label>Length<select id="length"></select></label>
+  <label>Cutoff<input id="cutoff" min="0" max="127" type="range"></label>
+  <label>Decay<input id="decay" min="0" max="127" type="range"></label>
+  <label>Color<input id="color" min="0" max="127" type="range"></label>
+  <button id="clear">Clear part</button>
+ </div>
+ <div class="stepEdit">
+  <strong id="stepLabel">Step 1</strong>
+  <button id="on" aria-pressed="false">Note</button>
+  <label>Pitch<select id="pitch"></select></label>
+  <label>Chord<select id="chord"></select></label>
+  <label>Gate<input id="gate" type="number" min="1"></label>
+  <label>Velocity<input id="velocity" type="number" min="1" max="127"></label>
+  <label>Flux tick<input id="offset" type="number" min="0" max="23"></label>
+  <label>Cutoff lock<input id="lock" type="number" min="0" max="127" placeholder="Off"></label>
+  <label>Midpoint<select id="half"></select></label>
+  <button id="link" aria-pressed="false">Tie</button>
+ </div>
+ <div class="live">
+  <div class="liveHead"><strong>Live pads</strong><div class="actions"><button id="octDown" aria-label="Octave down">−</button><span id="octave"></span><button id="octUp" aria-label="Octave up">+</button></div>
+   <button id="write" aria-pressed="false">Overdub</button>
+  </div>
+  <div id="pads"></div>
+ </div>
+</section>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.6</span><span>Local software instruments · No hardware connected</span><button id="demo">Load example</button></footer>
+</main>
+<dialog id="guide">
+ <button class="close" id="close">Close</button>
+ <h2>Play a live set</h2>
+ <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
+ <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
+ <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
+ <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
+ <p><b>Save project</b> keeps all patterns, instrument settings and arrangement. A WAV is separate. The local draft is a convenience and may disappear when you clear browser data. Export scene makes a partial 0.5 sketch for the librarian.</p>
+</dialog>
+<dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
+<script src="project.js"></script>
+<script src="library.js"></script>
+<script src="sound.js"></script>
+<script src="recorder.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

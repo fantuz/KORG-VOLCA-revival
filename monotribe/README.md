@@ -1,6 +1,42 @@
-# Monotribe · One missing rest
+# Monotribe · Drum loops and a five-step synth
+
+**[Play the browser workstation](../studio.html)** to edit two synth phrases, their drums and independent lengths. In *Night Transit*, Monotribe A plays the five-position example below. Each unit has separate synth, kick, snare and hat rows. The example plays both at once. See the [performance guide](../workstation/README.md).
 
 [Open the offline studio](../librarian/studio.html) locally and switch between **tribe-a** and **tribe-b**. The other instruments keep playing. The [librarian](../librarian/README.md) records each unit separately. See the [startup observations](../recovery/recall.md) for why it matters which sequence loads.
+
+## Five-step synth
+
+The [synth model](synth.py) plays a C minor phrase against either drum pattern. The first C sustains across two positions. A late G answers it, followed by B-flat and E-flat, then one position of silence.
+
+| Position | Main | Gate in ticks | Tie | Midpoint |
+| --- | --- | ---: | --- | --- |
+| 1 | C5 | 24 | Off | — |
+| 2 | C5 | 8 | On | — |
+| 3 | — | 9 | Off | G4 |
+| 4 | B♭4 | 8 | Off | E♭5 |
+| 5 | — | 12 | Off | — |
+
+At 120 BPM, counting sixteenths, the five-position synth and unit A's drums realign after 40 positions (5 seconds). With unit B, the drums restart together after 56 positions but the synth is then on position 2. The full return takes **280 positions** (35 seconds).
+
+```python
+from monotribe.sequence import example
+from monotribe.synth import Phrase, example_phrase
+
+synth = Phrase.from_list(example_phrase().to_list())
+take = synth.with_drums(example("B"), 281)
+assert take.cycle == 280
+assert take.synth_steps[56] == 2
+assert take.drums[280].steps == (1, 1, 1) and take.synth_steps[280] == 1
+assert synth.notes(5)[0] == (0, 32, 72)  # Tick, duration and pitch
+```
+
+Keep the synth phrase separate from the original three drum lists. Each of its 1–8 positions includes all four fields, for example `{"note":70,"gate":8,"tie":false,"half":75}`. Both pitches use 0–127 or `null` for silence. A missing main attack still permits a midpoint attack. The gate lasts 1–24 model ticks. A midpoint attack at tick 12 limits both notes to 12 ticks and always retriggers. An incoming main tie joins an identical pitch only when its gate reaches the boundary. A positioned start begins with no held note.
+
+KORG documents [per-step gate recording](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=15) and [synth events between steps](https://www.korg.com/us/products/dj/monotribe/page_1.php). The 24-tick grid, pitches, gate clipping and ties are listening conventions. This model leaves Flux, volume automation and hardware timing open.
+
+Run `python -m monotribe.synth` for the example and `python -m unittest -v monotribe.test_synth` for the [timing and editing tests](test_synth.py).
+
+## One missing rest
 
 **Milestone 0.5 · Offline drum experiment.** Two virtual Monotribes play the same kick and snare for 56 positions. Unit A waits through a rest on the eighth hi-hat step. Unit B skips that rest and immediately returns to its first hi-hat step. Listen for B’s extra hit just before the kick comes back.
 
@@ -65,6 +101,6 @@ Keep the alias with the [private instrument record](../PRESERVATION.md) even if 
 
 ## Scope of the experiment
 
-KORG describes [eight step buttons](https://www.korg.com/us/products/dj/monotribe/page_3.php) and [independent Active Step settings for each part](https://www.korg.com/us/products/dj/monotribe/page_1.php). Its version 2.1 page also describes intermediate timing and Linked Sequences, which can hand playback to another unit after step 8. The A/B comparison here plays each example independently and omits that handoff, intermediate strikes, rolls and the synth.
+KORG describes [eight step buttons](https://www.korg.com/us/products/dj/monotribe/page_3.php) and [independent Active Step settings for each part](https://www.korg.com/us/products/dj/monotribe/page_1.php). Its version 2.1 page also describes intermediate timing and Linked Sequences, which can hand playback to another unit after step 8. The original drum comparison plays each example independently and omits that handoff, intermediate drum strikes, rolls and the optional synth.
 
 The levels, direct positioning, mute policy and resume behavior are project choices. No claim is made about MIDI velocity support, physical clock timing or the modified MIDI ports. No new panel gestures, device reads, writes or installable firmware are involved.
