@@ -2,7 +2,7 @@
 const { app, BrowserWindow, session } = require('electron')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { mkdtempSync } = require('node:fs')
+const { mkdtempSync, writeFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 
 const page = pathToFileURL(join(__dirname, 'studio.html')).href
@@ -55,7 +55,11 @@ app.whenReady().then(async () => {
       throw Error('Silent or invalid WAV')
     return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess}
   })()`)
-  console.log('Studio checks passed', process.platform, process.arch, process.versions.electron, result)
+  const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }
+  if (process.env.STUDIO_SMOKE_RECEIPT) {
+    writeFileSync(process.env.STUDIO_SMOKE_RECEIPT, JSON.stringify(receipt), {flag:'wx'})
+  }
+  console.log('Studio checks passed', receipt)
   app.exit(0)
 }).catch(error => { console.error(error); app.exit(1) })
 app.on('window-all-closed', () => app.quit())

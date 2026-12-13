@@ -63,7 +63,19 @@ def install_app(resources, runtime):
 
 
 def smoke(executable):
-    run(executable, "--studio-smoke", timeout=60)
+    # GUI executables can exit without printing anything on Windows. Require
+    # a fresh receipt written only after the renderer has completed every test.
+    with tempfile.TemporaryDirectory(dir=BUILD) as folder:
+        path = Path(folder) / "receipt.json"
+        print("Testing", executable, flush=True)
+        subprocess.run([executable, "--studio-smoke"], timeout=60, check=True,
+                       env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
+        result = json.loads(path.read_text(encoding="utf-8"))
+        if (result["parts"] != 23 or result["midi"] <= 0 or result["wav"] <= 44
+                or result["runtime"] != ELECTRON or result["platform"] != sys.platform
+                or result["arch"] != ("arm64" if platform.machine().lower() == "arm64" else "x64")):
+            raise ValueError(f"Unexpected Studio receipt {result}")
+        print("Verified launch", result, flush=True)
 
 
 def windows(work, archive):
@@ -105,7 +117,17 @@ Name: "{{autoprograms}}\{TITLE}"; Filename: "{{app}}\{exe}"
     if not compiler:
         compiler = Path(os.environ["ProgramFiles(x86)"]) / "Inno Setup 6/ISCC.exe"
     run(compiler, "/Qp", installer)
-    return portable, work / (base + "-setup.exe")
+    setup = work / (base + "-setup.exe")
+    if os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted":
+        # Exercise a per-user install on this disposable runner only.
+        target = work / "installed"
+        flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
+        run(setup, *flags, "/NOICONS", f"/DIR={target}")
+        smoke(target / exe)
+        run(target / "unins000.exe", *flags)
+        if (target / exe).exists():
+            raise ValueError("Setup did not remove the installed program")
+    return portable, setup
 
 
 def macos(work, archive, arch):
@@ -124,9 +146,12 @@ def macos(work, archive, arch):
     for item in sorted(frameworks.rglob("*"), key=lambda p: -len(p.parts)):
         if item.is_symlink():
             continue
-        if item.is_file() and (item.suffix in {".dylib", ".so"} or
-                               item.name in {"chrome_crashpad_handler", "ShipIt"}):
-            sign(item)
+        if item.is_file() and (item.parent.name in {"Helpers", "Libraries"} or item.name == "ShipIt"):
+            # Include app_shim_loader and other Mach-O helpers without a suffix.
+            with item.open("rb") as stream:
+                magic = stream.read(4).hex()
+            if magic in {"cffaedfe", "feedfacf", "cafebabe", "cafebabf"}:
+                sign(item)
         elif item.suffix == ".framework":
             sign(item)
     # Keep Electron's helper executable paths and framework symlinks intact.

@@ -6,7 +6,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 135 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Public first run without private archives | 146 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 237 Python tests passed, no skips. |
 | [Studio 0.8](workstation/README.md) | 17 sequencer, 17 MIDI file, 9 MIDI port and 9 library import tests, plus the audio suite covering 15 timbres. The browser test renders six stereo stems. |
 | [Service HEX audit](recovery/hexcheck.md) | Seven synthetic checks including gaps, overlapping records, out-of-range addresses and baseline comparison. |
