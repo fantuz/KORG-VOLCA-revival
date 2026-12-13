@@ -140,3 +140,50 @@ class HexChecks(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(hexcheck.main(["demo"]), 0)
         self.assertEqual(out.getvalue().count("first gap [2, 1]"), 4)
+        self.assertIn("1 agreed, 2 conflicts, 8189 binary only", out.getvalue())
+
+    def test_binary_includes_unknowns_and_conflicts_in_the_same_incomplete_block(self):
+        data = bytearray(fixture("keys")[0][1]["main"])
+        start = 0x30000
+        # Identical byte sum despite a transposition and an omitted zero.
+        data[start:start+4] = b"AB\x00C"
+        raw = synthetic(data, skip=start)[:-len(END)]
+        raw += line(0, 0, b"BA")+line(0, 3, data[start+3:start+128])+END
+        out = hexcheck.audit("keys", "main", raw, binary=data)
+        pair = out["binary_comparison"]
+        self.assertEqual(pair["agreed_bytes"], 262144-3)
+        self.assertEqual(pair["first_conflict_offsets"], [start, start+1])
+        self.assertEqual(pair["conflict_bytes"], 2)
+        self.assertEqual(pair["binary_only_bytes"], 1)
+        self.assertEqual(pair["zeros_without_hex"], 1)
+        self.assertEqual(out["first_gaps"], [[start+2, 1]])
+
+    def test_binary_gaps_remain_unknown_for_every_fill_value(self):
+        raw = line(0, 0, b"x")+END
+        binary = b"x"+bytes([0, 255, 7])+bytes(8192-4)
+        pair = hexcheck.audit("keys", "panel", raw, binary=binary)["binary_comparison"]
+        self.assertEqual(pair["first_conflict_offsets"], [])
+        self.assertEqual(pair["binary_only_bytes"], 8191)
+        self.assertEqual(pair["ff_without_hex"], 1)
+        self.assertEqual(pair["zeros_without_hex"], 8189)
+        for bad in [binary[:-1], binary+b"x"]:
+            with self.assertRaisesRegex(ValueError, "exactly"):
+                hexcheck.audit("keys", "panel", raw, binary=bad)
+
+    def test_binary_cli_exit_codes_and_bounded_conflicts(self):
+        source = self.root / "main.hex"
+        binary = self.root / "main.bin"
+        data = fixture("bass")[0][1]["main"]
+        source.write_bytes(synthetic(data))
+        args = ["audit", "bass", "main", str(source), "--binary", str(binary)]
+        for candidate, expected in ((data, 0), (data.translate(bytes(reversed(range(256)))), 1),
+                                    (data[:-1], 2)):
+            binary.write_bytes(candidate)
+            with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()):
+                self.assertEqual(hexcheck.main(args), expected)
+            if expected == 1:
+                pair = json.loads(out.getvalue())["binary_comparison"]
+                self.assertEqual(pair["conflict_bytes"], len(data))
+                self.assertEqual(pair["first_conflict_offsets"], list(range(8)))
+            self.assertEqual(binary.read_bytes(), candidate)
+        self.assertEqual(source.read_bytes(), synthetic(data))

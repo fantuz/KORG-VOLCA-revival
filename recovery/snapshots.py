@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 import sys
 
+from librarian import catalog
+from . import hexfile
+
 
 # Normal flash only. Sizes in KiB, in ascending address order.
 # References and limits are in independent.md.
@@ -39,7 +42,7 @@ def checked_profile(info):
 
 
 def read_folder(path):
-    info = json.loads((path / "identity.json").read_text(encoding="utf-8-sig"))
+    info = catalog.read(path / "identity.json")
     blocks = checked_profile(info)
     parts = {}
     for name, length in (("main", sum(blocks) * 1024), ("panel", 8192)):
@@ -51,6 +54,30 @@ def read_folder(path):
         with source.open("rb") as f:
             parts[name] = f.read(length + 1)
     return info, parts
+
+
+def check_hex(folder, parts, previous):
+    """Check each supplied companion against its own binary before trusting the pass."""
+    hashes = {}
+    for name, binary in parts.items():
+        path = folder / (name + ".hex")
+        if not path.exists() and not path.is_symlink():
+            continue
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Expected a regular {path.name} file")
+        if any((other / path.name).exists() and path.samefile(other / path.name)
+               for other in previous):
+            raise ValueError(f"Reused {path.name} across captures")
+        with path.open("rb") as stream:
+            raw = stream.read(hexfile.LIMIT+1)
+        present, data, _ = hexfile.parse(raw, len(binary))
+        pair = hexfile.compare_binary(present, data, binary)
+        gaps, conflicts = pair["binary_only_bytes"], pair["conflict_bytes"]
+        if gaps or conflicts:
+            raise ValueError(f"{folder.name}/{path.name} versus {name}.bin · "
+                             f"missing bytes {gaps}, conflicts {conflicts}")
+        hashes[name] = digest(raw)
+    return hashes
 
 
 def inspect_part(name, data, blocks):
@@ -89,7 +116,7 @@ def compare(first, second, after=None):
         checked_profile(meta)
         if any(meta[k] != identity[k] for k in identity):
             raise ValueError(f"{stage} unit, revision or model mismatch")
-        if meta["capture"] in ids:
+        if meta["capture"].strip().casefold() in {s.strip().casefold() for s in ids}:
             raise ValueError("Capture identifiers must be distinct")
         ids.append(meta["capture"])
         if set(candidate) != set(original):
@@ -115,7 +142,16 @@ def audit(paths):
             if any(name in reads[j][1] and (path / filename).samefile(other / filename)
                    for j, other in enumerate(paths[:i])):
                 raise ValueError(f"Same {filename} supplied more than once")
-    return compare(*reads)
+    report = compare(*reads)
+    # Older binary-only manifests must reproduce byte for byte.
+    companions = {}
+    for i, path in enumerate(paths):
+        hashes = check_hex(path, reads[i][1], paths[:i])
+        if hashes:
+            companions[report["captures"][i]] = hashes
+    if companions:
+        report["hex_sha256"] = companions
+    return report
 
 
 def demo():

@@ -7,6 +7,7 @@ from random import Random
 import sys
 from tempfile import TemporaryDirectory
 
+from librarian import catalog
 from . import snapshots
 
 
@@ -18,9 +19,10 @@ MAIN_IDS = {"bass": (2, 3, 1, 0), "keys": (4, 5, 3, 2)}
 
 
 def coverage(path):
-    raw = (path / "coverage.json").read_bytes()
+    with (path / "coverage.json").open("rb") as stream:
+        raw = stream.read(catalog.LIMIT+1)
     expected = {"main": ["read"] * 4, "panel": ["read"] * PANEL_BLOCKS}
-    if json.loads(raw) != expected:
+    if catalog.loads(raw) != expected:
         raise ValueError(f"{path.name} needs confirmed reads of 4 main and 64 panel blocks")
     return snapshots.digest(raw)
 
@@ -79,11 +81,12 @@ def verify(root, trusted):
     capture = info.pop("capture")
     if info != report["identity"]:
         raise ValueError("Readback identity differs from the original unit")
-    if capture in report["captures"]:
+    if capture.strip().casefold() in {s.strip().casefold() for s in report["captures"]}:
         raise ValueError("Readback needs a distinct capture identifier")
     if set(parts) != set(report["files"]):
         raise ValueError("Readback requires both main and panel exports")
     coverage_hash = coverage(after)
+    companions = snapshots.check_hex(after, parts, [root / "first", root / "second"])
 
     # Check every region, even if a previous part was corrupt or truncated.
     changed = {}
@@ -101,7 +104,8 @@ def verify(root, trusted):
                     ranges.append(dict(block_id=block["block_id"], offset=start, bytes=size))
             changed[name] = dict(changed_ranges=ranges,
                                  length_mismatch=len(data) != expected["bytes"])
-    return dict(identity=info, capture=capture, coverage_sha256=coverage_hash, differences=changed,
+    return dict(identity=info, capture=capture, coverage_sha256=coverage_hash,
+                hex_sha256=companions, differences=changed,
                 ordinary_flash="different" if changed else "matched",
                 whole_instrument="unverified", physical_restore="unverified")
 

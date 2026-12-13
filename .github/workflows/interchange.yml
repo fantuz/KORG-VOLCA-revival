@@ -61,6 +61,9 @@ jobs:
         if: success() || failure()
         with:
           name: synthetic-comparisons
-          path: build/daw/*.json
+          path: |
+            build/daw/*.json
+            build/hosts/session.zip
+            build/hosts/rendered.wav
           if-no-files-found: warn
           retention-days: 7

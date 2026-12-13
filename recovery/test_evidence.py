@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from . import evidence
+from .test_hexcheck import END, line, synthetic
 from .test_snapshots import fixture
 
 
@@ -66,6 +67,94 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Original captures"):
             evidence.verify(root, digest)
 
+    def test_pinned_hex_sources_and_separate_readback_for_each_model(self):
+        for model in ("bass", "keys"):
+            root = self.prepare(model)
+            for stage in ("first", "second", "after"):
+                folder = root / stage
+                for part in ("main", "panel"):
+                    raw = synthetic((folder / (part+".bin")).read_bytes())
+                    (folder / (part+".hex")).write_bytes(raw.upper() if stage == "second" else raw)
+            digest = evidence.pin(root)
+            hashes = evidence.pinned(root, digest)["hex_sha256"]
+            self.assertEqual(set(hashes), {"a", "b"})
+            self.assertNotEqual(hashes["a"]["main"], hashes["b"]["main"])
+            result = evidence.verify(root, digest)
+            self.assertEqual(result["hex_sha256"], hashes["a"])
+            self.assertEqual(result["physical_restore"], "unverified")
+            path = root / "second/main.hex"
+            # Reformatting an original leaves the data intact but changes the record.
+            path.write_bytes(path.read_bytes().lower())
+            with self.assertRaisesRegex(ValueError, "pinned manifest"):
+                evidence.verify(root, digest)
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "pinned manifest"):
+                evidence.verify(root, digest)
+
+    def test_one_omitted_zero_stops_pin_despite_two_matching_binaries(self):
+        root = self.prepare()
+        folder = root / "second"
+        data = (folder / "panel.bin").read_bytes()
+        zero = data.index(0)
+        start = zero // 128 * 128
+        raw = synthetic(data, skip=start)[:-len(END)]
+        raw += b"".join(line(0, i, data[i:i+1]) for i in range(start, start+128) if i != zero)
+        (folder / "panel.hex").write_bytes(raw+END)
+        with self.assertRaisesRegex(ValueError, "second/panel.hex .*missing bytes 1"):
+            evidence.pin(root)
+        self.assertFalse((root / "baseline.json").exists())
+
+    def test_after_companion_must_match_the_readback_even_if_binaries_agree(self):
+        root = self.prepare("keys")
+        digest = evidence.pin(root)
+        data = bytearray((root / "after/main.bin").read_bytes())
+        data[-1] ^= 1
+        path = root / "after/main.hex"
+        path.write_bytes(synthetic(data, skip=0))
+        with self.assertRaisesRegex(ValueError, "missing bytes 128, conflicts 1"):
+            evidence.verify(root, digest)
+        path.write_bytes(synthetic(data))
+        with self.assertRaisesRegex(ValueError, "missing bytes 0, conflicts 1"):
+            evidence.verify(root, digest)
+        # If the after pair agrees but differs from the baseline, still report the damage.
+        (root / "after/main.bin").write_bytes(data)
+        result = evidence.verify(root, digest)
+        self.assertEqual(result["ordinary_flash"], "different")
+        self.assertEqual(result["differences"]["main"]["changed_ranges"][0]["block_id"], 2)
+
+    def test_hard_linked_companions_are_one_file(self):
+        root = self.prepare()
+        path = root / "first/panel.hex"
+        path.write_bytes(synthetic((root / "first/panel.bin").read_bytes()))
+        try:
+            (root / "second/panel.hex").hardlink_to(path)
+        except OSError as error:
+            self.skipTest(str(error))
+        with self.assertRaisesRegex(ValueError, "Reused panel.hex"):
+            evidence.pin(root)
+        (root / "second/panel.hex").unlink()
+        digest = evidence.pin(root)
+        (root / "after/panel.hex").hardlink_to(path)
+        with self.assertRaisesRegex(ValueError, "Reused panel.hex"):
+            evidence.verify(root, digest)
+
+    def test_no_ambiguous_capture_ids_or_duplicate_json_keys(self):
+        root = self.prepare()
+        path = root / "first/identity.json"
+        original = path.read_bytes()
+        path.write_bytes(b'{"model":"keys",'+original[1:])
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            evidence.pin(root)
+        path.write_bytes(evidence.encode(dict(json.loads(original), capture=" B ")))
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            evidence.pin(root)
+        path.write_bytes(original)
+        digest = evidence.pin(root)
+        path = root / "after/coverage.json"
+        path.write_bytes(b'{"main":["unknown"],'+path.read_bytes()[1:])
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            evidence.verify(root, digest)
+
     def test_partial_coverage_and_uniform_block(self):
         with self.assertRaisesRegex(ValueError, "panel"):
             evidence.pin(self.prepare(panel=False))
@@ -105,7 +194,7 @@ class EvidenceTests(unittest.TestCase):
         digest = evidence.pin(root)
         path = root / "after/identity.json"
         info = json.loads(path.read_text(encoding="utf-8"))
-        for field, value in (("capture", "a"), ("capture", "b"), ("unit", "another"),
+        for field, value in (("capture", " A "), ("capture", "b"), ("unit", "another"),
                              ("revision", "different"), ("panel_chip", "unknown")):
             path.write_text(json.dumps(dict(info, **{field: value})), encoding="utf-8")
             with self.subTest(field=field), self.assertRaises(ValueError):

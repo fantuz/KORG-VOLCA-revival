@@ -34,6 +34,18 @@ python -m recovery.hexcheck audit bass main recovery/records/bass-1/service/main
 
 Exit 1 flags gaps, differences or suspicious repetition. Exit 2 stops on malformed or unsupported input or baseline errors. Exit 0 for `audit` means the requested file checks passed. The tool never writes a binary, interprets execution addresses, verifies a source device or establishes successful recovery.
 
+## Compare a binary with its HEX source
+
+For an existing pair from the **same capture**, check the instrument identity, controller and source offset in the provider's report. Both files must use ordinary byte offset zero as their origin. Compare the pair privately before counting it as one of the [baseline passes](evidence.md#when-service-supplies-both-hex-and-binary).
+
+```console
+python -m recovery.hexcheck audit bass panel recovery/records/bass-1/first/panel.hex --binary recovery/records/bass-1/first/panel.bin
+```
+
+`binary_comparison` counts each binary byte once. Add `agreed_bytes`, `conflict_bytes` and `binary_only_bytes` to get the controller's full ordinary length. The first eight conflicts are listed by offset, even inside incomplete blocks. `zeros_without_hex` and `ff_without_hex` are subsets of binary-only bytes. Any value at an omitted address remains unconfirmed. A wrong binary length stops the check. The separate `baseline_comparison` describes only complete HEX blocks.
+
+The demo's invented HEX contains three bytes. Swapping the first two in an otherwise zero-padded binary preserves the byte sum. The check reports one agreement, two conflicts and 8,189 binary-only positions. This illustrates a limit of [Toshiba's additive sum, §17.2.10.8](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=482) on the **main** controller. The demo uses a panel-sized file for convenience. It simulates neither controller's protocol. [Infineon §§2.9 and 2.11](https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=16) distinguish a panel device checksum from individual HEX record checksums and warn that a restricted block may return invalid bytes.
+
 ## Supported format and limits
 
 The read-only checker follows Microchip's [record specification](https://onlinedocs.microchip.com/oxy/GUID-BB433107-FD4E-4D28-BB58-9D4A58955B1A-en-US-9/GUID-DF9E479D-6BA8-49E3-A2A5-997BBA49D34D.html) and [extended linear address description](https://onlinedocs.microchip.com/oxy/GUID-4DC87671-9D8E-428A-ADFE-98D694F9F089-en-US-7/GUID-CDB3592D-9D0C-4B9E-A218-A585E83E6DF2.html) for a strict subset of Intel HEX. It accepts data, final EOF, extended linear address and at most one start linear address record. All record checksums and lengths must agree. The optional start record is reported only as metadata.

@@ -38,6 +38,20 @@ The command requires matching exports of both controllers. It rejects known upda
 
 This creates `baseline.json` once, including identity, both capture IDs, file sizes and SHA-256 hashes for both coverage declarations, each binary and all 68 regions. **Keep the printed 64-character digest separately**, for example on paper with the unit's private service record. Keep the manifest and both original folders unchanged. Recomputing the digest from the files under review would defeat this check.
 
+## When service supplies both HEX and binary
+
+**13 December 2026 · Synthetic Bass and Keys tests.** Two full 8,192-byte panel binaries matched exactly. One accompanying HEX file omitted a single address whose binary value was zero. The new check stopped before creating the baseline. A zero in a binary can represent either an observed value or a gap in the source.
+
+Ask which file came directly from the tool, which conversions ran and what address corresponds to byte zero. [SRecord's binary file manual](https://manpages.debian.org/trixie/srecord/srec_binary.5.en.html) explains how holes can read back as zeros. [GNU objcopy](https://sourceware.org/binutils/docs/binutils/objcopy.html) can start a binary at the lowest copied load address, fill gaps and pad its end. These are examples of possible transformations. No specific service setup has been confirmed.
+
+1. Keep each authorized original pair in **one** capture folder, such as `first/main.hex` beside `first/main.bin`. Use `panel.hex` with `panel.bin`. Do the same for `second` and `after` wherever the provider supplied both. Two formats from one acquisition count as one pass.
+2. Confirm zero-based ordinary byte offsets for that controller. The [paired file audit](hexcheck.md#compare-a-binary-with-its-hex-source) shows the locations of gaps and disagreements. Keep unfamiliar records intact and ask the provider for their meaning.
+3. Run the usual `pin` or `verify` command. It checks every original companion present under those exact names. One missing address, conflicting byte or reused file stops the check. A matching pair still needs the service log and a separate independent capture.
+
+The protected manifest includes `hex_sha256` by capture ID and controller when companions are present. Even changing record order or line endings after pinning will invalidate the saved evidence. Keep earlier folders unchanged. Existing binary-only manifests still work. Missing companion files at the time of pinning cannot be detected. The later report lists only the SHA-256 values of companions supplied in `after`. An empty map means no such comparison was made for that readback.
+
+Capture IDs must remain distinct when ignoring surrounding whitespace and case. Duplicate JSON keys are rejected to avoid conflicting identity or coverage claims. Preserve ambiguous originals privately and request clarification.
+
 ## Check a fresh readback
 
 Put the service readback in `after` with its own capture ID. When possible, request it before first startup. Replace `PROTECTED_DIGEST` with the previously saved digest.

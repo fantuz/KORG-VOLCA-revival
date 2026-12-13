@@ -86,6 +86,8 @@ For an actual future comparison, use private directories such as `recovery/recor
 
 For Keys use `keys`, `TMPM330FYFG`, `CY8C20636A-24LQXIT` and a distinct unit alias and revision. The chip fields use the canonical profile names. Keep photographs and exact suffixes in the private service record.
 
+If the provider supplied both formats for a capture, keep [the original HEX companions](evidence.md#when-service-supplies-both-hex-and-binary) alongside their binaries. The snapshot check also compares these pairs and reports the original HEX hashes in `hex_sha256`. Paired formats count as one acquisition.
+
 ```console
 python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second
 python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second --after recovery/records/bass-A/after

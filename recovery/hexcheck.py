@@ -7,49 +7,7 @@ import re
 import sys
 
 from . import evidence, snapshots
-
-
-LIMIT = 4 * 1024 * 1024
-
-
-def _parse(raw, size):
-    if len(raw) > LIMIT:
-        raise ValueError("HEX file exceeds 4 MiB")
-    present = bytearray(size)
-    data = bytearray(size)
-    base = 0
-    eof = entry = False
-    for line, text in enumerate(raw.splitlines(), 1):
-        if eof:
-            raise ValueError(f"Line {line} follows EOF")
-        if not re.fullmatch(rb":(?:[0-9a-fA-F]{2}){5,260}", text):
-            raise ValueError(f"Invalid record syntax on line {line}")
-        record = bytes.fromhex(text[1:].decode("ascii"))
-        count, kind = record[0], record[3]
-        offset = int.from_bytes(record[1:3], "big")
-        payload = record[4:-1]
-        if count != len(payload) or sum(record) % 256:
-            raise ValueError(f"Check record length or checksum on line {line}")
-        if kind == 0 and count:
-            start = base + offset
-            end = start + count
-            if offset + count > 65536 or end > size:
-                raise ValueError(f"Line {line} exceeds a segment or ordinary flash")
-            if any(present[start:end]):
-                raise ValueError(f"Overlapping data on line {line}")
-            present[start:end] = b"\x01" * count
-            data[start:end] = payload
-        elif kind == 1 and not count and not offset:
-            eof = True
-        elif kind == 4 and count == 2 and not offset:
-            base = int.from_bytes(payload, "big") << 16
-        elif kind == 5 and count == 4 and not offset and not entry:
-            entry = True  # Execution metadata never counts as ordinary bytes.
-        else:
-            raise ValueError(f"Unsupported or malformed record on line {line}")
-    if not eof or not any(present):
-        raise ValueError("Require data and one final EOF record")
-    return present, data, entry
+from .hexfile import LIMIT, compare_binary, parse as _parse
 
 
 def layout(model, controller):
@@ -61,12 +19,17 @@ def layout(model, controller):
     return range(evidence.PANEL_BLOCKS), [evidence.PANEL_BYTES] * evidence.PANEL_BLOCKS
 
 
-def audit(model, controller, raw, *, baseline=None, trusted=None):
+def audit(model, controller, raw, *, baseline=None, trusted=None, binary=None):
     ids, sizes = layout(model, controller)
     if (baseline is None) != (trusted is None):
         raise ValueError("Supply --baseline and --sha256 together")
     size = sum(sizes)
     present, data, entry = _parse(raw, size)
+    paired = None
+    if binary is not None:
+        paired = compare_binary(present, data, binary)
+        if paired["sha256"] in snapshots.SYSTEM_HASHES:
+            raise ValueError("Recognized updater contents. No service export established")
     reference = None
     if baseline is not None:
         manifest = evidence.pinned(baseline, trusted)
@@ -104,7 +67,8 @@ def audit(model, controller, raw, *, baseline=None, trusted=None):
                 expected_bytes=size, missing_bytes=present.count(0), gap_count=count,
                 first_gaps=gaps, incomplete_blocks=partial, changed_blocks=changed,
                 uniform_blocks=uniform, repeated_halves=repeated, baseline_comparison=comparison,
-                entry_metadata=entry, source_identity="unverified", physical_restore="unverified")
+                entry_metadata=entry, binary_comparison=paired,
+                source_identity="unverified", physical_restore="unverified")
 
 
 def demo():
@@ -115,6 +79,11 @@ def demo():
             report = audit(model, part, sample)
             print(model, part, "3 bytes present,", report["missing_bytes"], "missing,",
                   "first gap", report["first_gaps"][0])
+    # Transpose the first two bytes. A byte sum cannot tell the difference.
+    binary = bytes([0x34, 0x12, 0, 0x56]) + bytes(8192-4)
+    result = audit("bass", "panel", sample, binary=binary)["binary_comparison"]
+    print("Panel with equal byte sums,", result["agreed_bytes"], "agreed,",
+          result["conflict_bytes"], "conflicts,", result["binary_only_bytes"], "binary only")
     print("Synthetic example. Physical restoration unverified.")
 
 
@@ -128,6 +97,7 @@ def main(argv=None):
     cmd.add_argument("file", type=Path)
     cmd.add_argument("--baseline", type=Path)
     cmd.add_argument("--sha256")
+    cmd.add_argument("--binary", type=Path, help="Ordinary binary from this same capture")
     args = parser.parse_args(argv)
     if args.action == "demo":
         demo()
@@ -137,12 +107,20 @@ def main(argv=None):
             raise ValueError("Supply an existing service HEX file")
         with args.file.open("rb") as stream:
             raw = stream.read(LIMIT+1)
+        binary = None
+        if args.binary is not None:
+            if not args.binary.is_file() or args.file.samefile(args.binary):
+                raise ValueError("Supply a separate binary file")
+            with args.binary.open("rb") as stream:
+                binary = stream.read(sum(layout(args.model, args.controller)[1])+1)
         report = audit(args.model, args.controller, raw,
-                       baseline=args.baseline, trusted=args.sha256)
+                       baseline=args.baseline, trusted=args.sha256, binary=binary)
     except (OSError, ValueError) as error:
         print(f"Stop. {error}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2))
+    if binary is not None and report["binary_comparison"]["conflict_bytes"]:
+        return 1
     return int(any(report[name] for name in ("missing_bytes", "changed_blocks",
                                               "uniform_blocks", "repeated_halves")))
 
