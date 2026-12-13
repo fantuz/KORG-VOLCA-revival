@@ -1,4 +1,5 @@
 // Optional software timing probe. Run with Playwright and a local Studio page.
+// node workstation/test_timing.cjs [studio.html] [--cold]
 // The browser is muted. Only the internal post-master recorder receives audio.
 'use strict'
 const {chromium}=require('playwright')
@@ -7,10 +8,12 @@ const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 require('./project.js')
 
-// Six separated Bass notes, followed by a silent bar to allow a clean stop.
+// Lead-in for Web Audio startup, six separated Bass notes, clean silent stop.
 const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
+const args=process.argv.slice(2)
+const leadBars=args.includes('--cold')?0:1
 const song=Score.make()
-Object.assign(song,{name:'Timing probe',bpm:117,chaining:true,chain:'AB'})
+Object.assign(song,{name:'Timing probe',bpm:117,chaining:true,chain:leadBars?'BAB':'AB'})
 song.mix[0].decay=0
 for(const [step,note,velocity] of phrase)
   Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
@@ -26,7 +29,7 @@ async function main(){
     page.on('pageerror',err=>errors.push(err.message))
     page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
     page.on('dialog',dialog=>dialog.accept())
-    const file=process.argv[2]||path.join(__dirname,'index.html')
+    const file=args.find(arg=>arg!=='--cold')||path.join(__dirname,'index.html')
     await page.goto(pathToFileURL(path.resolve(file)).href)
     await page.setInputFiles('#file',{name:'probe.volca.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(song))})
@@ -42,11 +45,11 @@ async function main(){
       }
     })
     await page.click('#rec')
-    await page.waitForFunction(()=>recorder?.active&&shown?.bar===1&&shown.step>=1)
+    await page.waitForFunction(bar=>recorder?.active&&shown?.bar===bar&&shown.step>=1,leadBars+1)
     await page.click('#stop')
     await page.waitForFunction(()=>takeURL&&!recorder.active)
 
-    const {take,render}=await page.evaluate(async()=>{
+    const {take,render}=await page.evaluate(async bars=>{
       async function measure(blob){
         const view=new DataView(await blob.arrayBuffer())
         const rate=view.getUint32(24,true), frames=(view.byteLength-44)/4
@@ -72,18 +75,25 @@ async function main(){
       }
       return {
         take:await measure(timingBlobs.get(takeURL)),
-        render:await measure(await StudioMix.render(p,-1,1,1))
+        render:await measure(await StudioMix.render(p,-1,1,bars))
       }
-    })
+    },leadBars+1)
     assert.deepEqual(errors,[])
     const round=n=>Math.round(n*1000)/1000
-    // The first live hit includes the transport's start lead and recording
-    // latency. Match to the known score before estimating the common offset,
-    // so a missing first hit cannot shift the labels of the remaining notes.
-    const match=({attacks},ms)=>attacks.find(a=>Math.abs(a.ms-ms)<110)
-    const rows=phrase.map(([step,note])=>{
-      const ms=(step-1)*Score.duration(song)*1000
-      const a=match(take,ms),b=match(render,ms)
+    // With all hits present, compare in order even after a transport re-time.
+    // For dropouts, vote on the alignment with most score matches.
+    const expected=phrase.map(([step])=>(16*leadBars+step-1)*Score.duration(song)*1000)
+    function align({attacks}){
+      if(attacks.length===expected.length)return attacks
+      const offsets=attacks.flatMap(a=>expected.map(ms=>a.ms-ms))
+      const matches=offset=>expected.map(ms=>attacks.find(a=>Math.abs(a.ms-ms-offset)<110))
+      const hits=offset=>matches(offset).filter(Boolean).length
+      offsets.sort((a,b)=>hits(b)-hits(a)||Math.abs(a)-Math.abs(b))
+      return matches(offsets[0]||0)
+    }
+    const live=align(take),offline=align(render)
+    const rows=phrase.map(([step,note],i)=>{
+      const a=live[i],b=offline[i]
       return {step,note,takeMs:a?round(a.ms):null,renderMs:b?round(b.ms):null,
         offsetMs:a&&b?round(a.ms-b.ms):null,
         takeDb:a?round(a.rmsDb):null,renderDb:b?round(b.rmsDb):null,
@@ -99,7 +109,7 @@ async function main(){
         attackMs:record.attacks.map(a=>round(a.ms)),
         unmatched:record.attacks.length-rows.length+missing.length}
     }
-    const report={browser:browser.version(),expected:rows.length,take:counts(take,'takeMs'),render:counts(render,'renderMs'),
+    const report={browser:browser.version(),leadBars,expected:rows.length,take:counts(take,'takeMs'),render:counts(render,'renderMs'),
       medianOffsetMs:median,maxResidualMs:median===null?null:round(Math.max(...offsets.map(x=>Math.abs(x-median)))),
       maxLevelDifferenceDb:median===null?null:Math.max(...rows.map(r=>Math.abs(r.deltaDb))),rows}
     console.log(JSON.stringify(report,null,2))

@@ -584,6 +584,25 @@ function playState(){
   b.lastChild.nodeValue=playing?'Pause':'Play'
   b.setAttribute('aria-label',playing?'Pause':'Play')
 }
+// The audio clock can begin before the UI thread finishes opening the audio
+// device. Wait once for the new context to advance before scheduling beat one.
+let transportGeneration=0
+async function readyToPlay(generation){
+  await audio()
+  const warmup=.4
+  if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
+    const deadline=performance.now()+3000
+    const notice='Preparing audio…',previous=$('status').textContent
+    message(notice)
+    try{
+      while(ctx.currentTime<warmup&&generation===transportGeneration){
+        if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
+        await new Promise(resolve=>setTimeout(resolve,20))
+      }
+    }finally{if($('status').textContent===notice)message(previous)}
+  }
+  return generation===transportGeneration
+}
 function start(){
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
@@ -598,6 +617,7 @@ function start(){
   playState()
 }
 function halt(reset){
+  transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
   stopInput()
@@ -616,7 +636,7 @@ function halt(reset){
 $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
-  try{await audio();if(!playing)start()}catch(err){message(err.message)}
+  try{if(await readyToPlay(transportGeneration)&&!playing)start()}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
@@ -641,7 +661,10 @@ $('rec').onclick=async()=>{
   try{
     if(takeURL&&!confirm('Replace the previous recording? Save its WAV first to keep it.'))return
     $('listen').pause()
-    await audio();await recorder.start()
+    const generation=transportGeneration
+    if(!await readyToPlay(generation))return
+    await recorder.start()
+    if(generation!==transportGeneration){recorder.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')

@@ -105,6 +105,7 @@ node workstation/test_browser.cjs studio.html
 node workstation/test_performance.cjs
 node workstation/test_exchange.cjs
 node workstation/test_timing.cjs
+node workstation/test_timing.cjs studio.html --cold
 ```
 
 For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.

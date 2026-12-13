@@ -2636,14 +2636,17 @@ globalThis.StudioMix = class StudioMix {
     const duration=seconds*16*(to-from+1)
     if(duration>120)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')
-    const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate),rate)
+    // Settle the dynamics compressor before the first attack. Trim the silent
+    // lead from the returned PCM so time zero and the requested length stay put.
+    const lead=128*128
+    const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate)+lead,rate)
     const graph=new StudioMix(ctx,p,true)
     graph.output.connect(ctx.destination)
     const c=Score.cursor(p)
     let barScene,attacks=0
     for(let j=0;j<to*16;j++){
       if(j>=(from-1)*16){
-        const when=(j-(from-1)*16)*seconds
+        const when=lead/rate+(j-(from-1)*16)*seconds
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
         for(const [i,l] of p.scenes[c.scene].entries()){
@@ -2659,11 +2662,11 @@ globalThis.StudioMix = class StudioMix {
       }
       Score.advance(c,p)
     }
-    graph.voices.stop(duration)
+    graph.voices.stop(lead/rate+duration)
     const buffer=await ctx.startRendering()
-    const pcm=new Int16Array(ctx.length*2)
+    const pcm=new Int16Array((ctx.length-lead)*2)
     for(let ch=0;ch<2;ch++){
-      const samples=buffer.getChannelData(ch)
+      const samples=buffer.getChannelData(ch).subarray(lead)
       for(let i=0;i<samples.length;i++)pcm[i*2+ch]=Math.round(32767*Math.max(-1,Math.min(1,samples[i])))
     }
     return TakeRecorder.wav(rate,[pcm])
@@ -3590,6 +3593,25 @@ function playState(){
   b.lastChild.nodeValue=playing?'Pause':'Play'
   b.setAttribute('aria-label',playing?'Pause':'Play')
 }
+// The audio clock can begin before the UI thread finishes opening the audio
+// device. Wait once for the new context to advance before scheduling beat one.
+let transportGeneration=0
+async function readyToPlay(generation){
+  await audio()
+  const warmup=.4
+  if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
+    const deadline=performance.now()+3000
+    const notice='Preparing audio…',previous=$('status').textContent
+    message(notice)
+    try{
+      while(ctx.currentTime<warmup&&generation===transportGeneration){
+        if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
+        await new Promise(resolve=>setTimeout(resolve,20))
+      }
+    }finally{if($('status').textContent===notice)message(previous)}
+  }
+  return generation===transportGeneration
+}
 function start(){
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
@@ -3604,6 +3626,7 @@ function start(){
   playState()
 }
 function halt(reset){
+  transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
   stopInput()
@@ -3622,7 +3645,7 @@ function halt(reset){
 $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
-  try{await audio();if(!playing)start()}catch(err){message(err.message)}
+  try{if(await readyToPlay(transportGeneration)&&!playing)start()}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
@@ -3647,7 +3670,10 @@ $('rec').onclick=async()=>{
   try{
     if(takeURL&&!confirm('Replace the previous recording? Save its WAV first to keep it.'))return
     $('listen').pause()
-    await audio();await recorder.start()
+    const generation=transportGeneration
+    if(!await readyToPlay(generation))return
+    await recorder.start()
+    if(generation!==transportGeneration){recorder.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')

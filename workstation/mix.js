@@ -134,14 +134,17 @@ globalThis.StudioMix = class StudioMix {
     const duration=seconds*16*(to-from+1)
     if(duration>120)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')
-    const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate),rate)
+    // Settle the dynamics compressor before the first attack. Trim the silent
+    // lead from the returned PCM so time zero and the requested length stay put.
+    const lead=128*128
+    const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate)+lead,rate)
     const graph=new StudioMix(ctx,p,true)
     graph.output.connect(ctx.destination)
     const c=Score.cursor(p)
     let barScene,attacks=0
     for(let j=0;j<to*16;j++){
       if(j>=(from-1)*16){
-        const when=(j-(from-1)*16)*seconds
+        const when=lead/rate+(j-(from-1)*16)*seconds
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
         for(const [i,l] of p.scenes[c.scene].entries()){
@@ -157,11 +160,11 @@ globalThis.StudioMix = class StudioMix {
       }
       Score.advance(c,p)
     }
-    graph.voices.stop(duration)
+    graph.voices.stop(lead/rate+duration)
     const buffer=await ctx.startRendering()
-    const pcm=new Int16Array(ctx.length*2)
+    const pcm=new Int16Array((ctx.length-lead)*2)
     for(let ch=0;ch<2;ch++){
-      const samples=buffer.getChannelData(ch)
+      const samples=buffer.getChannelData(ch).subarray(lead)
       for(let i=0;i<samples.length;i++)pcm[i*2+ch]=Math.round(32767*Math.max(-1,Math.min(1,samples[i])))
     }
     return TakeRecorder.wav(rate,[pcm])

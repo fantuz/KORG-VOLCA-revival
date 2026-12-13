@@ -20,6 +20,12 @@ The ZIP includes `sequence.mid`, a separate 4/4 performance sequence, and `cues.
 
 The REAPER file uses [relative WAVE sources](https://fileformats.org/audio/music-project/rpp/items/) at position zero. The browser test checks that the REAPER and LMMS sessions name precisely the files inside the ZIP. REAPER itself has not been tested. For LMMS 1.2.2, [start it from the extracted directory](lmms.md). The [external render check](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522) verified left and right bursts and a third burst in the final release tail.
 
+## Compare a live take with the quick mix
+
+On the first internal Play or Record, Studio lets the audio clock run for 400 ms before scheduling the first beat. This happens once per new audio context and stays out of the take. An active transport and external MIDI clock are exempt. The quick mix also runs its compressor briefly in silence and discards those samples before writing the WAV. The selected audio duration stays unchanged.
+
+The [timing probe](test_timing.cjs) records a six-note Bass phrase at 117 BPM, then measures its offline mix. Run `node workstation/test_timing.cjs studio.html --cold` to start directly on the first note or omit `--cold` for a silent lead-in bar. Compare the median startup offset separately from individual onset deviations. Check that both files have six attacks and no unmatched notes. A muted Edge test on Windows observed a median live offset around 35 ms and maximum residual under 0.3 ms after the startup change. These numbers describe that run only. A busy or suspended tab can still interrupt live playback.
+
 ## Length and memory
 
 Quick renders retain the 120-second and 16,000-attack limits. The [multitrack renderer](stems.js) takes up to 256 bars. At 120 BPM, 64 bars plus the release tail take about 130 MiB for six instruments or 499 MiB for 23 parts. Each second adds 176,400 bytes per file.
