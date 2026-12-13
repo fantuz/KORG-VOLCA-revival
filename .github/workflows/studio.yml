@@ -53,7 +53,7 @@ jobs:
           name: studio-${{ runner.os }}-${{ runner.arch }}
           path: |
             build/desktop/dist/*
-            build/releases/studio-0.9/*/SHA256SUMS.txt
+            build/releases/studio-1.0-rc.1/*/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -79,6 +79,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create studio-v0.9.0 --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Volca Revival Studio 0.9.0 · Desktop preview" \
+          gh release create studio-v1.0.0-rc.1 --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Volca Revival Studio 1.0.0-rc.1 · Release candidate 1" \
             --notes-file desktop/RELEASE.md build/review/*

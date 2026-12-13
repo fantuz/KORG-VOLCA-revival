@@ -64,7 +64,8 @@ function updateStemInfo(){
     const s=StudioStems.estimate(p,$('source').value,+$('firstBar').value,+$('lastBar').value)
     $('estimate').textContent=s.count+' tracks · '+s.seconds.toFixed(1)+' s each · '+
       (s.bytes/1048576).toFixed(1)+' MiB of audio'+(s.requiresStream?
-        (directAvailable?' · direct saving required':' · choose fewer bars or use a browser with direct saving'):'')
+        (directAvailable?' · direct saving required':' · choose fewer bars or use a browser with direct saving'):'')+
+        (44+4*s.frames>300*1048576?' · LMMS session omitted above 300 MiB per WAV':'')
     if(s.requiresStream)$('directSave').checked=true
     $('directSave').disabled=s.requiresStream
   }catch(error){$('estimate').textContent=error.message}

@@ -1,14 +1,16 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 0.9](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.9.0)** · [Studio handbook](workstation/README.md) · [0.9 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/3)
+**[Launch Volca Revival Studio 1.0 RC1](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1)** · [Studio handbook](workstation/README.md) · [1.0 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/4)
+
+[Bass and Keys recovery](recovery/evidence.md#when-service-supplies-both-hex-and-binary) now checks whether a binary conversion conceals holes in a source export. Physical recovery is unverified.
 
 Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 
-Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum parts and pitched kick, or switch to **Monotribes** to alternate the two units. Create up to eight scenes across 23 parts. **Arrange** builds songs up to 256 bars. Record a live set or render separate WAV files under **Mix & WAV**.
+Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum parts and pitched kick, or switch to **Monotribes** to alternate the two units. Create up to eight scenes across 23 parts. **Arrange** builds songs up to 256 bars. [Change tempo and meter](workstation/timing.md) on a bar or change tempo within a step. Choose a bar to start there. Record a live set or render separate WAV files under **Mix & WAV**.
 
 Under **MIDI**, choose **Project MIDI** to keep all scenes, private notes, automation and mixer settings inside a playable MIDI file. **Sequence only** omits that snapshot. [Preview a section](workstation/midi.md) of up to 256 bars, check timing and note losses, then import up to eight distinct scenes. Repeated bars reuse scenes. **Full library** exchanges whole projects with the [librarian](librarian/README.md).
 
-**Move a set into a DAW.** In **Mix & WAV**, choose a [DAW ZIP](workstation/rendering.md) for six instruments or 23 individual parts. Extract the aligned dry stereo WAVs, matching Type 1 MIDI, scene cues and LMMS and REAPER sessions together. For MIDI alone, use **Sequence only** and choose separate or merged tracks, a bar range and 96, 480 or 960 PPQ. [External editor results](workstation/midi.md#measured-interchange-results) show which data changed.
+**Move a set into a DAW.** In **Mix & WAV**, choose a [DAW ZIP](workstation/rendering.md) for six instruments or 23 individual parts. Extract the aligned dry stereo WAVs, matching Type 1 MIDI, scene cues and LMMS and REAPER sessions together. For MIDI alone, use **Sequence only** and choose separate or merged tracks, a bar range and 96, 480 or 960 PPQ. [Compare all 23 parts](workstation/hosts.md) in a session that changes from 3/4 through 7/8 to 4/4. [External editor results](workstation/midi.md#measured-interchange-results) show which data changed.
 
 Live MIDI is off by default. Assign channels, capture tone controls, cue scenes with Program Change or inspect clock variation in **MIDI**. [Test loopback](workstation/loopback.md) locally without port access. An isolated JACK test returned 141 messages in order. Physical interfaces and modified MIDI outputs remain unverified.
 

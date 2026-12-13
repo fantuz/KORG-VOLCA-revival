@@ -77,16 +77,19 @@ def compare_render(reference, audio):
         return sum(abs(audio[j + 2*i] - reference[j]) for j in probes)
 
     offset = min(range(min(RATE * 8 // 100, (len(audio)-len(reference))//2)+1), key=deviation)
+    largest = 0
     for start, end in zip(SAMPLES + [FRAMES-RATE], SAMPLES[1:] + [FRAMES-RATE, FRAMES]):
         for ch in range(2):
             source = reference[2*start+ch:2*end:2]
             actual = audio[2*(start+offset)+ch:2*(end+offset):2]
             peak = max(map(abs, source))
             worst = max(abs(x-y) for x, y in zip(source, actual))
+            largest = max(largest, worst)
             require(peak > 20 and worst <= max(4, peak * .01),
                     f"Sample mismatch at section {start}, channel {ch}, peak {peak}, "
                     f"max error {worst}, shift {offset} frames")
-    print(f"Unity-gain sum matched every section and the release tail, lead {offset} frames")
+    print(f"Unity-gain sum matched every section and the release tail, lead {offset} frames, "
+          f"maximum error {largest} PCM units")
 
 
 def ardour_check(root, paths, expected):
@@ -119,6 +122,17 @@ def main():
             for i, n in enumerate(names, 1)), "Expected 23 numbered WAVs")
     rpp = (root / "session.rpp").read_text(encoding="utf-8")
     require(re.findall(r'FILE "([^"]+)"', rpp) == names, "REAPER references differ")
+    lines = [line.split() for line in rpp.splitlines()]
+    points = [(float(x[1]), float(x[2]), int(x[3]), int(x[4]) if len(x) > 4 else None)
+              for x in lines if x and x[0] == "PT"]
+    require(points == [(0, 100, 1, 4*65536+3), (.3, 150, 1, None),
+                       (1.3, 150, 1, 8*65536+7), (2.7, 120, 1, 4*65536+4)],
+            "REAPER tempo or meter points differ")
+    require([(float(x[2]), x[4]) for x in lines if x and x[0] == "MARKER"] ==
+            [(0, 'A"'), (1.3, 'B"'), (2.7, 'C"')], "REAPER markers differ")
+    for field, value in (("LENGTH", 5.7), ("POSITION", 0), ("SOFFS", 0), ("PLAYRATE", 1)):
+        require([float(x[1]) for x in lines if x and x[0] == field] == [value] * 23,
+                f"REAPER item {field} differs")
     paths = [root / name for name in names]
     total = array("i", [0]) * (2*FRAMES)
     expected = []

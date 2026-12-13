@@ -1,4 +1,4 @@
-# Volca Revival Studio 0.9
+# Volca Revival Studio 1.0 RC1
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Desktop preview downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -15,6 +15,10 @@ Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download 
 ## Write and arrange
 
 Choose **New** for eight blank scenes. Edit the title in place and the artist and notes in **Details**. Each step is a sixteenth note with 24 ticks. Tap a cell to toggle it. Shift-click or right-click to inspect it, or select a part and numbered column. Small screens have two eight-step pages. Shortening **Length** preserves hidden steps. **Clear part** erases the entire row in that scene. Undo retains 64 edits.
+
+### Change tempo and time signature
+
+In **Arrange**, choose a bar, enter a meter such as 7/8 or a tempo, and press **Set change**. For a tempo change within a beat, enter the tick first. Use 48 for half a quarter note. Select **Apply and enable chain** or **Apply & play from bar**. The latter starts at the selected bar with the internal clock. The transport BPM sets the starting tempo before overrides. See the [illustrated example](timing.md) for 3/4, 7/8 and 5/4 in one song.
 
 ### Spread drum hits across a loop
 
@@ -43,7 +47,7 @@ Save your project. Enable **Chain** for an arrangement or leave it off for one s
 
 Check the size estimate. Choose **Save ZIP directly to disk** where available or **Save DAW ZIP** when ready. If the ZIP requires direct saving and your browser lacks it, shorten the range.
 
-Extract everything together. Open `session.rpp` in REAPER or launch [LMMS](lmms.md) **from the extracted folder** with `session.mmp`. Elsewhere, place WAVs on separate tracks at time zero with stretching off. Check `manifest.json` for tempo and clipping and `cues.csv` for scenes. Playing `sequence.mid` alongside the audio doubles the notes. The ZIP omits the title, artist, notes and editable patterns. See [multitrack export](rendering.md).
+Extract everything together. Open `session.rpp` in REAPER or launch [LMMS](lmms.md) **from the extracted folder** with `session.mmp`. Elsewhere, place WAVs on separate tracks at time zero with stretching off. Check `manifest.json` for tempo and clipping and `cues.csv` for scenes. Playing `sequence.mid` alongside the audio doubles the notes. The ZIP omits the title, artist, notes and editable patterns. See [multitrack export](rendering.md) and the [23-part DAW comparison](hosts.md). LMMS uses a fixed grid for audio. The session ZIP omits its LMMS file if a WAV exceeds 300 MiB.
 
 ## MIDI files and live MIDI
 
@@ -53,7 +57,7 @@ For **Sequence only**, open **DAW export settings**. Choose separate tracks (Typ
 
 **Open** restores a valid embedded project by default. To extract its sequence, choose **MIDI**, check **Read notes even if the file contains a Studio project**, then choose **Import MIDI**.
 
-For ordinary or edited files, set **First bar** and **Bars**, then **Preview**. Check retained notes and warnings. Identical bars share a scene. Import stops at 256 bars or before a ninth distinct scene. **Next section** previews the following range. **Import selection** replaces the draft after confirmation. Save sections separately. Studio uses one tempo, scales measures to 4/4 and summarizes source timing in **Details**. See [MIDI conversion limits](midi.md).
+For ordinary or edited files, set **First bar** and **Bars**, then **Preview**. Check retained notes and warnings. Identical bars share a scene. Import stops at 256 bars or before a ninth distinct scene. **Next section** previews the following range. **Import selection** replaces the draft after confirmation. Save sections separately. Check the imported changes in **Arrange**. **Details** keeps a summary of the original timing. See [MIDI conversion limits](midi.md).
 
 ### Optional ports
 

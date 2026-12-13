@@ -106,11 +106,15 @@ node workstation/test_performance.cjs
 node workstation/test_exchange.cjs
 node workstation/test_timing.cjs
 node workstation/test_timing.cjs studio.html --cold
+node workstation/test_timing.cjs studio.html --map
+node workstation/test_arrange.cjs studio.html
 ```
 
 For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.
 
 The import tests use `PYTHON` if set to a Python executable. The performance test injects virtual ports, checks note capture, clock, disconnect, project MIDI and six WAVs, and never requests the machine's real devices. The [packager](workstation/distribution.md) writes a deterministic browser ZIP and checksums under ignored `build/`.
+
+The [mixed-meter host comparison](workstation/hosts.md) generates 23 aligned tracks from a public demo. Use the [timing guide](workstation/timing.md) for the internal performance check. The [paired export example](recovery/hexcheck.md#compare-a-binary-with-its-hex-source) shows how to test a synthetic gap in a conversion.
 
 GitHub Pages publishes only `main /docs`. Run the bundler to refresh both `studio.html` and `docs/index.html` from the same explicit source list. Keep only the generated page and `.nojekyll` there. After deployment, compare the public response bytes with the tracked page and check playback. Keep projects, case records, MIDI files and takes private. Store drafts under `backups/` or `recovery/records/`.
 

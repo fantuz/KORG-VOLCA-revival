@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 1.0 RC1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) · 13 December 2026
+
+- [Arrange](workstation/timing.md) supports bar-level meter changes, instantaneous tempo changes at any 96 PPQ tick and playback from a selected bar. Existing projects open at their previous tempo in 4/4.
+- [MIDI exchange](workstation/midi.md) retains compatible tempo and meter events over selected ranges. Keep Project MIDI for recall and choose Sequence only for DAWs.
+- [Multitrack sessions](workstation/hosts.md) share their timing across WAVs, MIDI, REAPER points, scene cues and a machine-readable manifest. LMMS uses a fixed ruler with timed audio. The 23-part render and Ardour audio reader passed. REAPER in-app verification is pending.
+- [Recovery evidence](recovery/evidence.md#when-service-supplies-both-hex-and-binary) compares same-pass HEX and binary files and rejects concealed holes. Hardware restoration and physical MIDI still require separate evidence.
+
+The [download guide](workstation/distribution.md) covers unsigned preview packages and checksums. This release contains no instrument firmware.
+
 ## [Studio 0.9.0 · DAW preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.9.0) · 13 December 2026
 
 - [DAW ZIP](workstation/rendering.md) exports six dry instruments or 23 dry parts, matching MIDI and scene cues, LMMS and REAPER session files and a manifest. Large ranges use direct saving where supported.

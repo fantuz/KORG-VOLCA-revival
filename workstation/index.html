@@ -24,7 +24,7 @@
  <button id="stop" aria-label="Stop and rewind"><i></i></button>
  <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
  <div class="display"><span id="position">01.01</span><small>BAR · STEP</small></div>
- <label class="tempo"><input id="bpm" aria-label="Tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
+ <label class="tempo" title="Base tempo before any changes in Arrange"><input id="bpm" aria-label="Base tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
  <button id="midi">MIDI</button><button id="bounce">Mix &amp; WAV</button>
  <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
   <label>Master <input type="range" min="0" max="100" id="master"></label>
@@ -43,6 +43,7 @@
   <button data-rack="drums">Beats + Kick</button>
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
+  <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
  </nav>
  <div class="pages actions" aria-label="Sequencer view">
@@ -94,7 +95,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.9</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
@@ -115,18 +116,32 @@
  <label>Notes<textarea rows="5" id="notes" maxlength="4096" placeholder="Session notes, tuning, patch choices…"></textarea></label>
  <p>These details travel with saved projects and Project MIDI files. Leave private information out of shared files.</p>
 </dialog>
-<dialog id="song"><button data-close class="close">Close</button><h2>Arrangement</h2>
- <p>One letter per bar. Add repeats or switch scenes. A new scene resets the loops.</p>
- <textarea rows="4" id="songText" aria-label="Arrangement" spellcheck="false"></textarea>
- <div class="actions" id="songButtons"></div><p id="bars"></p>
- <button class="light" id="setChain">Apply and enable chain</button>
+<dialog id="song" aria-labelledby="arrangeTitle"><button data-close class="close">Cancel</button><h2 id="arrangeTitle">Arrangement</h2>
+ <p>One scene per bar. Repeated scenes keep their loop positions.</p>
+ <textarea rows="1" id="songText" aria-label="Arrangement" spellcheck="false"></textarea>
+ <div class="actions" id="songButtons"></div>
+ <div class="mapHead"><strong>Tempo &amp; meter</strong><small id="bars"></small></div>
+ <div id="mapStrip" aria-label="Choose a bar"></div>
+ <div class="mapFields">
+  <label>Bar<input id="editBar" type="number" min="1" max="256" required></label>
+  <label>Tick<input id="editTick" type="number" min="0" max="767" required></label>
+  <label>BPM<input id="editBpm" type="number" placeholder="Keep" min="40" max="240" step="any"></label>
+  <label>Meter<input id="editMeter" placeholder="Keep" list="signatures" maxlength="5" spellcheck="false"></label>
+  <datalist id="signatures"><option>4/4</option><option>3/4</option><option>6/8</option><option>7/8</option><option>5/4</option><option>12/8</option></datalist>
+ </div>
+ <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><small id="pointHelp"></small></div>
+ <div id="points" class="actions" aria-label="Edit changes"></div>
+ <p id="mapStatus" role="status"></p>
+ <details><summary>Timing guide</summary><p>Choose a bar. Enter a tempo, meter or both and press Set change. Meter changes start at tick 0. Each quarter has 96 ticks and each step has 24. Leave either field blank to inherit its previous value. Select a change to replace or remove it.</p>
+ <p>Changes follow bar numbers. Shortening a chain keeps later edits. Chain off repeats bar 1 timing. Following MIDI clock overrides the tempo.</p></details>
+ <div class="actions commit"><button class="light" id="setChain">Apply and enable chain</button><button id="cuePlay">Apply &amp; play from bar</button></div>
 </dialog>
 <dialog id="range"><button data-close class="close">Cancel</button><h2>Import sequence</h2>
  <p id="sourceInfo"></p>
  <div class="actions"><label>First bar<input type="number" id="fromBar" min="1" required></label>
  <label>Bars<input type="number" id="barCount" min="1" max="256" required></label>
  <button id="previewMidi">Preview</button></div>
- <p>Studio fits up to 256 bars into eight distinct scenes. Playback uses one tempo and a 16-step grid.</p>
+ <p>Studio fits up to 256 bars into eight distinct scenes. Tempo and meter changes appear in Arrange. Review any approximations below.</p>
  <p id="mapInfo"></p><p id="fit" role="status"></p><ul id="losses"></ul>
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
@@ -200,6 +215,7 @@
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
+ <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> and <b>Full library</b> keep all patterns, settings, project details and the arrangement. A WAV is separate. The local draft may disappear when you clear browser data. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
@@ -220,6 +236,7 @@
 <script src="stems.js"></script>
 <script src="app.js"></script>
 <script src="panel.js"></script>
+<script src="arrange.js"></script>
 <script src="exchange.js"></script>
 </body>
 </html>

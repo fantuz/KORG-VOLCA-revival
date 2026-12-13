@@ -1,20 +1,18 @@
-**[Play Studio online](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v0.9.0/workstation/README.md) · [Download and checksum guide](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v0.9.0/workstation/distribution.md)**
+**[Play Studio online](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.0.0-rc.1/workstation/README.md) · [Download and checksum guide](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.0.0-rc.1/workstation/distribution.md)**
 
-Start with **Play** for *Night Transit*, or open a project, library or MIDI file. All six instrument groups work offline. Instruments can stay disconnected.
+Open **Arrange** in *Night Transit*, select bar 2, enter 7/8 and press **Set change**. At tick 48 enter 100 BPM, press **Set change** again, then **Apply & play from bar 2**. This [illustrated guide](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.0.0-rc.1/workstation/timing.md) covers the timing controls, loop phases and backward compatibility.
 
-- **Mix & WAV → DAW ZIP** exports six instruments or 23 parts as dry stereo WAVs with matching MIDI, scene cues and LMMS and REAPER sessions. Extract everything together. For LMMS launch from the extracted folder. REAPER session references were checked, but REAPER itself was not run.
-- **MIDI → DAW export settings** offers separate or merged MIDI tracks, 96, 480 or 960 PPQ and inclusive bar ranges. Keep Project MIDI for Studio. Use Sequence only for other editors. [Measured results](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v0.9.0/workstation/midi.md#measured-interchange-results) include missing markers, a discarded snapshot and a MuseScore 3.2.3 timeout.
-- **Test MIDI loopback** reports missing notes, timing and gate errors. Try the local software path first. The optional virtual cable test sends real notes. Keep instruments disconnected.
-- **Rhythm** spreads and rotates drum hits with a preview and single-step undo.
-- **Recovery research** compares independent partial exports without creating a combined image. No device firmware or updater is included.
-
-The [hardware-free test run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522) used JACK, LMMS, Midish and MuseScore. Studio plays one tempo in 4/4. Keep private project files and recordings separate from the session ZIP.
+- **Tempo and meter** follow the arrangement through live playback, MIDI clock output, overdub, WAV and multitrack rendering. Follow MIDI clock lets the incoming clock set the pace.
+- **MIDI** imports and exports changes inside a bar at 96 PPQ. Export Type 0 or 1 at 96, 480 or 960 PPQ. Choose **Sequence only** for DAWs. Keep the editable project or Project MIDI separately. MuseScore 3.2.3 timed out opening a full Project MIDI example.
+- **Mix & WAV → DAW ZIP** includes six groups or 23 aligned dry stereo tracks, a matching MIDI sequence, REAPER session, scene cues and a manifest. LMMS uses a fixed 4/4 ruler with the timing in the rendered audio. Its session is omitted over 300 MiB per WAV.
+- **[DAW tests](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.0.0-rc.1/workstation/hosts.md)** compared 251 attacks, three time signatures and four timing points. [LMMS and Ardour checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162888552) passed with 1× LMMS oversampling. REAPER has file checks and a test script. In-app verification is pending.
+- **[Bass and Keys research](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.0.0-rc.1/recovery/evidence.md#when-service-supplies-both-hex-and-binary)** checks missing data in matching HEX and binary exports. The tests used synthetic data only. Physical recovery is unverified. No firmware or updater is included.
 
 ### Choose a download
 
 | System | Download |
 | --- | --- |
-| Any supported desktop browser | `0.9-portable.zip` · extract and open studio.html |
+| Any supported desktop browser | `1.0-rc.1-portable.zip` · extract and open studio.html |
 | Windows x64 | `windows-x64.zip` or per-user `windows-x64-setup.exe` |
 | macOS | `macos-arm64.dmg` for Apple Silicon, `macos-x64.dmg` for Intel |
 | Linux amd64 | `linux-amd64.tar.gz` or `_amd64.deb` |

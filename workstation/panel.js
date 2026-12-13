@@ -21,35 +21,13 @@ $('info').onclose=()=>{
   const notes=$('notes').value.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'')
   if(artist!==p.meta.artist||notes!==p.meta.notes)change(()=>p.meta={artist,notes})
 }
-function arrangement(){
-  const value=$('songText').value.toUpperCase().replace(/\s/g,'')
-  const valid=/^[A-H]{1,256}$/.test(value)
-  $('bars').textContent=valid?value.length+' bars · '+(value.length*240/p.bpm).toFixed(1)+' seconds':'Enter up to 256 letters A–H.'
-  $('setChain').disabled=!valid
-  return valid?value:null
-}
-$('arrange').onclick=()=>{
-  $('songText').value=p.chain
-  arrangement();$('song').showModal()
-}
-$('songText').oninput=arrangement
-for(const letter of S.letters)button($('songButtons'),'',letter,'Append '+letter,()=>{
-  $('songText').value+=letter
-  arrangement()
-})
-$('setChain').onclick=()=>{
-  const chain=arrangement()
-  if(!chain)return
-  change(()=>{p.chain=chain;p.chaining=true})
-  if(clock){clock.index=-1;clock.queued=null}
-  $('song').close()
-}
-
 const renders=[]
 for(const [i,title] of S.groups.entries())option('source',i,title)
 $('bounce').onclick=()=>{
   const bars=StudioMix.bars(p)
-  $('firstBar').value=1;$('lastBar').value=Math.min(bars,Math.floor(p.bpm/2))
+  const map=S.timeline(p)
+  const over=map.bars.findIndex(b=>map.secondsAt(b.tick+b.steps*24)>120+1e-9)
+  $('firstBar').value=1;$('lastBar').value=over<0?bars:Math.max(1,over)
   $('firstBar').max=$('lastBar').max=bars
   $('scope').textContent=p.chaining?'Chain · '+bars+' bars':'Scene '+S.letters[p.scene]+' · one bar. Enable Chain for a longer render.'
   updateStemInfo()
@@ -125,12 +103,15 @@ function openMidi(bytes,readNotes){
       const startBar=+from.value,barCount=+count.value
       preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
       const r=preview.report
-      const meter=info.meters.findLast(m=>m.bar<=startBar)?.meter||'4/4'
-      const changes=[...info.meters,...info.tempos].filter(m=>m.bar>startBar&&m.bar<=r.requestedEndBar)
-        .sort((a,b)=>a.tick-b.tick)
-      const summary=changes.slice(0,4).map(m=>'Bar '+m.bar+' · '+(m.meter||m.bpm+' BPM'))
+      const map=S.timeline(preview.project),first=map.events[0]
+      const changes=map.events.slice(1)
+      const summary=changes.slice(0,4).map(m=>{
+        const b=map.bars.findLast(b=>b.tick<=m.tick)
+        return ['Bar '+(startBar+b.bar-1)+' tick '+(m.tick-b.tick),m.meter,
+          m.us?Number((60000000/m.us).toFixed(3))+' BPM':''].filter(Boolean).join(' · ')
+      })
       if(changes.length>4)summary.push('+'+(changes.length-4)+' more')
-      $('mapInfo').textContent=[preview.project.bpm+' BPM at import · source meter '+meter,...summary].join(' / ')
+      $('mapInfo').textContent=[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' at start',...summary].join(' / ')
       $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+quantity(r.scenes,'scene')+' · '+
         quantity(r.reused,'repeat')+' · '+r.importedNotes+' of '+quantity(r.sourceNotes,'note')+' retained'
       for(const note of preview.warnings)add($('losses'),'li',null,note)
@@ -167,7 +148,10 @@ function releaseInput(channel,note,time){
   inputVoices.delete(key)
   if(held.written && held.written.note===note && write){
     const max=held.i<3?6:held.i===3?96:24
-    const duration=(time-held.start)/(S.duration(tempoScore())*1000)*(held.i<3?6:24)
+    const seconds=(time-held.start)/1000
+    const ticks=held.map?held.map.tickAt(held.phase+seconds)-held.map.tickAt(held.phase):
+      seconds*24/S.duration(tempoScore())
+    const duration=ticks/(held.i<3?4:1)
     held.written.gate=Math.max(1,Math.min(max,Math.round(duration)))
     persist();editor()
   }
@@ -188,6 +172,10 @@ function inputNote(channel,note,velocity,time){
   voice.hit(graph.parts[i].input,ctx.currentTime,t.drum ? .12 : 30,
     t.drum?t.pitch:note,velocity,t.type,S.params(p,scene,i,n))
   const held={voice,start:time,i}
+  if(playing&&shown&&ports.mode!=='follow'&&p.timing?.length){
+    held.map=shown.measureMap.map
+    held.phase=held.map.secondsAt(shown.tick)+ctx.currentTime-shown.when
+  }
   inputVoices.set(128*channel+note,held)
   if(write&&(!playing||pos!==null)){
     change(()=>{
@@ -212,13 +200,15 @@ function realtime(cmd,time,position){
   if(cmd===0xf2){
     if(playing)return
     clock=S.cursor(p)
-    for(let n=0;n<position;n++)S.advance(clock,p)
+    const map=arrangementMap()
+    for(let n=0;n<position;n++)S.advance(clock,p,map.bars[clock.index].steps)
+    activeBar=map.bars[clock.index];measureMap=activeMap
     clockPulse=0
     return
   }
   if(cmd===0xfa||cmd===0xfb){
     if(playing)halt(false)
-    if(cmd===0xfa){clock=null;clockPulse=0}
+    if(cmd===0xfa){clock=activeBar=null;clockPulse=0}
     lastPulses=[];start();return
   }
   if(cmd!==0xf8||!playing)return
@@ -335,7 +325,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-0.9.html'
+    a.download='Volca-Revival-Studio-1.0-rc.1.html'
     a.click()
   }
 }

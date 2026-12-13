@@ -46,6 +46,8 @@ app.whenReady().then(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
     const project = Score.make(true)
+    project.chaining = true
+    project.timing = [{bar:1,tick:0,meter:'3/4'},{bar:1,tick:12,us:600000},{bar:2,tick:0,meter:'7/8'}]
     const file = MidiFile.encode(project, {embed:true})
     const copy = MidiFile.decode(file)
     if (!copy.embedded || JSON.stringify(copy.project) !== JSON.stringify(project))
@@ -55,16 +57,18 @@ app.whenReady().then(async () => {
     if (String.fromCharCode(...bytes.slice(0,4)) !== 'RIFF' || !bytes.slice(44).some(Boolean))
       throw Error('Silent or invalid WAV')
     const sequence = MidiFile.inspect(MidiFile.encode(project, {embed:false,format:0,ppq:960}))
-    if (sequence.format !== 0 || sequence.ppq !== 960 || !sequence.notes || sequence.embedded)
+    if (sequence.format !== 0 || sequence.ppq !== 960 || !sequence.notes || sequence.embedded ||
+        sequence.tempos[1]?.tick !== 120 || sequence.meters[1]?.meter !== '7/8' ||
+        sequence.meters[1].tick !== 2880 || sequence.bars !== 4)
       throw Error('Merged DAW sequence failed')
-    const archive = await StudioStems.render(project, 'groups', 1, 1)
+    const archive = await StudioStems.render(project, 'groups', 2, 2)
     const header = new Uint8Array(await archive.slice(0,4).arrayBuffer())
     if (header.join() !== '80,75,3,4' || archive.size < 3000000)
       throw Error('Stem session archive failed')
     const loop = await MidiLoop.run()
     if (!loop.complete || loop.matched !== 32 || ports.access) throw Error('Local loopback failed')
     return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
-      loop:loop.matched, stems:archive.size, sequence:sequence.notes}
+      loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
   })()`)
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }
   if (process.env.STUDIO_SMOKE_RECEIPT) {

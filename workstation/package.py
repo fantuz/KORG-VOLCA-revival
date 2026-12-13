@@ -12,8 +12,8 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-0.9"
-NAME = "Volca-Revival-Studio-0.9-portable"
+DEST = ROOT / "build/releases/studio-1.0-rc.1"
+NAME = "Volca-Revival-Studio-1.0-rc.1-portable"
 SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
 DOCS = {
     "workstation/README.md": "README.md",
@@ -22,13 +22,17 @@ DOCS = {
     "workstation/loopback.md": "loopback.md",
     "workstation/rendering.md": "rendering.md",
     "workstation/lmms.md": "lmms.md",
+    "workstation/hosts.md": "hosts.md",
+    "workstation/timing.md": "timing.md",
+    "workstation/timing-editor.png": "timing-editor.png",
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 0.9
+START = """Volca Revival Studio 1.0-rc.1
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
+Open Arrange to choose a bar and change tempo or meter. See timing.md.
 Read README.md for the controls and distribution.md for checksums and limits.
 For a DAW choose Sequence only or a DAW ZIP. See midi.md and rendering.md.
 Read lmms.md before opening a session. Try the local check in loopback.md.
@@ -52,6 +56,8 @@ def checksums(files):
 
 def document(source):
     """Keep packaged links local. Point other source links at the public checkout."""
+    if source.endswith(".png"):
+        return (ROOT / source).read_bytes()
     text = (ROOT / source).read_text(encoding="utf-8")
     if not source.endswith(".md"):
         return text.encode()
@@ -77,7 +83,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "0.9",
+        "version": "1.0-rc.1",
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",

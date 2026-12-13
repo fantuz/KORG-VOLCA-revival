@@ -274,7 +274,25 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #outputs select{max-width:100%}
 .strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
-#songText{font-size:18px;letter-spacing:.08em;margin-bottom:10px}
+#songText{font-size:18px;letter-spacing:.08em;margin-bottom:6px}
+#song{width:645px;max-width:94vw}
+#song p{margin:6px 0 12px}
+#song .mapHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:14px}
+#mapStrip,#points.actions{display:flex;flex-wrap:nowrap;overflow:auto;gap:6px;padding:5px 1px}
+#mapStrip button{display:grid;gap:3px;text-align:left;flex:none;min-width:102px;padding:8px 11px;color:#c4cad5}
+#mapStrip button[aria-pressed=true]{border-color:#76dec3;background:#1f3936;color:#dcfff4}
+#mapStrip button span{font:12px var(--mono)}
+#mapStrip button b{color:#76dec3}
+#timeBadge,#bars,#pointHelp{color:#76dec3}
+#song .mapFields{display:grid;gap:10px;grid-template-columns:1fr 1fr 1.6fr 1.5fr}
+#song .mapFields label{display:grid;gap:4px;min-width:0;font:12px var(--mono);color:#c4cad5}
+#song .mapFields input{width:100%;padding:7px}
+#points.actions{flex-wrap:wrap;max-height:125px}
+#points button{flex:none;font:12px var(--mono);max-width:100%;margin:0}
+#points button[aria-pressed=true]{color:#ffdaca;border-color:#ff986b}
+#song #mapStatus{font-size:13px;color:#ffc5a7;margin:3px 0}
+#song .commit{margin-top:14px}
+@media(max-width:520px){#song{padding:16px}#song .mapFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stepEdit{row-gap:9px}
 .header button{white-space:nowrap}
 @media(max-width:1130px){
@@ -342,7 +360,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <button id="stop" aria-label="Stop and rewind"><i></i></button>
  <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
  <div class="display"><span id="position">01.01</span><small>BAR · STEP</small></div>
- <label class="tempo"><input id="bpm" aria-label="Tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
+ <label class="tempo" title="Base tempo before any changes in Arrange"><input id="bpm" aria-label="Base tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
  <button id="midi">MIDI</button><button id="bounce">Mix &amp; WAV</button>
  <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
   <label>Master <input type="range" min="0" max="100" id="master"></label>
@@ -361,6 +379,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <button data-rack="drums">Beats + Kick</button>
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
+  <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
  </nav>
  <div class="pages actions" aria-label="Sequencer view">
@@ -412,7 +431,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.9</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
@@ -433,18 +452,32 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <label>Notes<textarea rows="5" id="notes" maxlength="4096" placeholder="Session notes, tuning, patch choices…"></textarea></label>
  <p>These details travel with saved projects and Project MIDI files. Leave private information out of shared files.</p>
 </dialog>
-<dialog id="song"><button data-close class="close">Close</button><h2>Arrangement</h2>
- <p>One letter per bar. Add repeats or switch scenes. A new scene resets the loops.</p>
- <textarea rows="4" id="songText" aria-label="Arrangement" spellcheck="false"></textarea>
- <div class="actions" id="songButtons"></div><p id="bars"></p>
- <button class="light" id="setChain">Apply and enable chain</button>
+<dialog id="song" aria-labelledby="arrangeTitle"><button data-close class="close">Cancel</button><h2 id="arrangeTitle">Arrangement</h2>
+ <p>One scene per bar. Repeated scenes keep their loop positions.</p>
+ <textarea rows="1" id="songText" aria-label="Arrangement" spellcheck="false"></textarea>
+ <div class="actions" id="songButtons"></div>
+ <div class="mapHead"><strong>Tempo &amp; meter</strong><small id="bars"></small></div>
+ <div id="mapStrip" aria-label="Choose a bar"></div>
+ <div class="mapFields">
+  <label>Bar<input id="editBar" type="number" min="1" max="256" required></label>
+  <label>Tick<input id="editTick" type="number" min="0" max="767" required></label>
+  <label>BPM<input id="editBpm" type="number" placeholder="Keep" min="40" max="240" step="any"></label>
+  <label>Meter<input id="editMeter" placeholder="Keep" list="signatures" maxlength="5" spellcheck="false"></label>
+  <datalist id="signatures"><option>4/4</option><option>3/4</option><option>6/8</option><option>7/8</option><option>5/4</option><option>12/8</option></datalist>
+ </div>
+ <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><small id="pointHelp"></small></div>
+ <div id="points" class="actions" aria-label="Edit changes"></div>
+ <p id="mapStatus" role="status"></p>
+ <details><summary>Timing guide</summary><p>Choose a bar. Enter a tempo, meter or both and press Set change. Meter changes start at tick 0. Each quarter has 96 ticks and each step has 24. Leave either field blank to inherit its previous value. Select a change to replace or remove it.</p>
+ <p>Changes follow bar numbers. Shortening a chain keeps later edits. Chain off repeats bar 1 timing. Following MIDI clock overrides the tempo.</p></details>
+ <div class="actions commit"><button class="light" id="setChain">Apply and enable chain</button><button id="cuePlay">Apply &amp; play from bar</button></div>
 </dialog>
 <dialog id="range"><button data-close class="close">Cancel</button><h2>Import sequence</h2>
  <p id="sourceInfo"></p>
  <div class="actions"><label>First bar<input type="number" id="fromBar" min="1" required></label>
  <label>Bars<input type="number" id="barCount" min="1" max="256" required></label>
  <button id="previewMidi">Preview</button></div>
- <p>Studio fits up to 256 bars into eight distinct scenes. Playback uses one tempo and a 16-step grid.</p>
+ <p>Studio fits up to 256 bars into eight distinct scenes. Tempo and meter changes appear in Arrange. Review any approximations below.</p>
  <p id="mapInfo"></p><p id="fit" role="status"></p><ul id="losses"></ul>
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
@@ -518,6 +551,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
+ <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> and <b>Full library</b> keep all patterns, settings, project details and the arrangement. A WAV is separate. The local draft may disappear when you clear browser data. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
@@ -664,7 +698,9 @@ globalThis.Score = (() => {
     const {meta,linked,fx,...oldProject}=ref
     const {pan,send,...oldMix}=ref.mix[0]
     const {locks,...oldPart}=ref.scenes[0][0]
-    shape(p,legacy?oldProject:ref)
+    const timed=!legacy && p && Object.hasOwn(p,'timing')
+    shape(p,legacy?oldProject:timed?{...ref,timing:[]}:ref)
+    if(timed)checkTiming(p.timing,check)
     check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
       !/[\x00-\x1f\x7f]/.test(p.name))
     const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
@@ -822,9 +858,38 @@ globalThis.Score = (() => {
   function cursor(p) {
     return {scene:p.chaining?letters.indexOf(p.chain[0]):p.scene,bar:0,step:0,position:0,index:0,queued:null}
   }
-  function advance(c,p) {
+  function meterSteps(meter){
+    if(typeof meter!=='string'||!/^(?:[1-9]|[12]\d|3[0-2])\/(?:2|4|8|16)$/.test(meter))return 0
+    const [n,d]=meter.split('/').map(Number)
+    return n*16/d<=32?n*16/d:0
+  }
+  // Changes belong to arrangement bars, never to the pattern occupying a bar.
+  // Keep unused changes through chain edits so shortening a song is reversible.
+  function checkTiming(rows,check){
+    check(Array.isArray(rows)&&rows.length<=4096)
+    let bar=0,tick=-1,span=384
+    for(const row of rows){
+      check(row&&typeof row==='object'&&!Array.isArray(row)&&
+        Object.keys(row).every(k=>['bar','tick','meter','us'].includes(k)))
+      check(Number.isInteger(row.bar)&&row.bar>=1&&row.bar<=256&&
+        (row.bar>bar||row.bar===bar&&row.tick>tick))
+      const tempo=Object.hasOwn(row,'us'),meter=Object.hasOwn(row,'meter')
+      check(tempo||meter)
+      if(tempo)check(Number.isInteger(row.us)&&row.us>=250000&&row.us<=1500000)
+      if(meter){
+        span=meterSteps(row.meter)*24
+        check(row.tick===0&&span>0)
+      }
+      check(Number.isInteger(row.tick)&&row.tick>=0&&row.tick<span)
+      bar=row.bar;tick=row.tick
+    }
+  }
+  function barSteps(p,index){
+    return meterSteps(p.timing?.findLast(r=>r.meter&&r.bar<=index+1)?.meter??'4/4')
+  }
+  function advance(c,p,length=barSteps(p,c.index)) {
     c.position++
-    if(++c.step<16)return
+    if(++c.step<length)return
     c.step=0;c.bar++
     let target=c.queued
     if(target===null && p.chaining){
@@ -834,8 +899,71 @@ globalThis.Score = (() => {
     if(target!==null && target!==c.scene){c.position=0;c.scene=target}
     c.queued=null
   }
+  // All times are measured from the selected downbeat. Integrate each tempo
+  // segment once, without rounding to milliseconds, samples or MIDI clocks.
+  function timeline(p,from=1,to=p.chaining?p.chain.length:1){
+    validate(p)
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||
+       to>(p.chaining?p.chain.length:1))throw Error('Choose a valid range within the arrangement.')
+    const c=cursor(p),steps=[],bars=[],events=[],rows=p.timing??[]
+    let meter='4/4',us=60000000/p.bpm,at=0,ticks=0
+    for(let bar=1;bar<=to;bar++){
+      const row=rows[at]?.bar===bar&&rows[at].tick===0?rows[at++]:null
+      meter=row?.meter??meter
+      us=row?.us??us
+      const length=meterSteps(meter)
+      if(bar>=from){
+        bars.push({bar,tick:ticks,scene:c.scene,steps:length,meter,us})
+        if(bar===from)events.push({tick:0,us,meter})
+        else if(row){
+          const change={tick:ticks}
+          if(row.us)change.us=us
+          if(row.meter)change.meter=meter
+          events.push(change)
+        }
+      }
+      while(rows[at]?.bar===bar){
+        const r=rows[at++]
+        us=r.us
+        if(bar>=from)events.push({tick:ticks+r.tick,us})
+      }
+      for(let j=0;j<length;j++){
+        if(bar>=from)steps.push({scene:c.scene,position:c.position})
+        advance(c,p,length)
+      }
+      if(bar>=from)ticks+=length*24
+    }
+    const segments=[]
+    for(const e of events){
+      if(!e.us)continue
+      const last=segments.at(-1)
+      const elapsed=last?last.elapsed+(e.tick-last.tick)*last.us:0
+      segments.push({tick:e.tick,us:e.us,elapsed})
+    }
+    function segment(value,key='tick'){
+      let l=0,r=segments.length
+      while(r-l>1){
+        const mid=(l+r)>>1
+        if(segments[mid][key]<=value)l=mid
+        else r=mid
+      }
+      return segments[l]
+    }
+    function secondsAt(tick){
+      const s=segment(tick)
+      return (s.elapsed+(tick-s.tick)*s.us)/96000000
+    }
+    const seconds=secondsAt(ticks)
+    const loopTime=t=>Math.floor(t/ticks)*seconds+secondsAt(t%ticks)
+    function tickAt(time){
+      const pass=Math.floor(time/seconds),unit=(time-pass*seconds)*96000000
+      const s=segment(unit,'elapsed')
+      return pass*ticks+s.tick+(unit-s.elapsed)/s.us
+    }
+    return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
+  }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance}
+    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,meterSteps,barSteps,timeline}
 })()
 </script>
 <script>
@@ -1151,8 +1279,9 @@ globalThis.importLibrary = function(draft) {
 'use strict'
 globalThis.MidiFile = (() => {
   const S = globalThis.Score
-  const PPQ = 96, STEP = 24, BAR = 384
-  const MAX_BYTES = 16 * 1024 * 1024, MAX_TEXT = 1024 * 1024, MAX_EVENTS = 1000000
+  const PPQ = 96, STEP = 24
+  // 256 bars of 32 sixteenths can exceed a million messages with rolls and locks.
+  const MAX_BYTES = 16 * 1024 * 1024, MAX_TEXT = 1024 * 1024, MAX_EVENTS = 1500000
   const prefix = 'Volca Revival Studio/1:'
   const utf = new TextEncoder()
   const text = new TextDecoder()
@@ -1248,24 +1377,39 @@ globalThis.MidiFile = (() => {
     }
   }
 
-  function track(p,song,scale,parts,conductor) {
+  function timing(out,event,delta=0) {
+    if (event.us!==undefined) {
+      const us=Math.round(event.us)
+      meta(out,81,[us>>>16,(us>>>8)&255,us&255],delta)
+      delta=0
+    }
+    if (event.meter) {
+      const [beats,denominator]=event.meter.split('/').map(Number)
+      meta(out,88,[beats,Math.log2(denominator),24,8],delta)
+    }
+  }
+  function track(p,map,scale,parts,conductor) {
     const data=conductor??[]
     if (!conductor) {
       const i=parts[0], t=S.tracks[i]
       const name='VR '+String(i+1).padStart(2,'0')+' '+S.groups[t.group]+' '+t.label
       meta(data,3,utf.encode(name))
     }
-    const length=song.length*STEP, buckets=[]
-    for (const i of parts) channelEvents(p,i,song,buckets)
-    let previous=0
+    const length=map.ticks, buckets=[]
+    for (const i of parts) channelEvents(p,i,map.steps,buckets)
+    // The conductor already contains the tempo and meter at the selection start.
+    let previous=0, bar=0, change=1
     function delta(tick) {
       const d=(tick-previous)*scale
       previous=tick
       return d
     }
     for (let tick=0; tick<=length; tick++) {
-      if (conductor && tick<length && tick%BAR===0)
-        meta(data,6,utf.encode('Scene '+S.letters[song[tick/STEP].scene]),delta(tick))
+      if (conductor) {
+        if (map.events[change]?.tick===tick) timing(data,map.events[change++],delta(tick))
+        if (map.bars[bar]?.tick===tick)
+          meta(data,6,utf.encode('Scene '+S.letters[map.bars[bar++].scene]),delta(tick))
+      }
       const events=buckets[tick]
       if (!events) continue
       events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
@@ -1286,11 +1430,9 @@ globalThis.MidiFile = (() => {
       throw new Error('Choose an inclusive MIDI bar range inside the arrangement')
     if (embed && (format!==1 || ppq!==PPQ || from!==1 || to!==count))
       throw new Error('Choose Sequence only to change MIDI format, resolution or range')
-    const conductor=[], song=[], c=S.cursor(p)
-    const tempo=Math.round(60000000/p.bpm)
+    const conductor=[], map=S.timeline(p,from,to), song=map.steps
     meta(conductor,3,utf.encode(p.name))
-    meta(conductor,81,[tempo>>>16,(tempo>>>8)&255,tempo&255])
-    meta(conductor,88,[4,2,24,8])
+    timing(conductor,map.events[0])
     let offset
     if (embed) {
       const json = JSON.stringify(p).replace(/[^\x20-\x7e]/g, s =>
@@ -1299,10 +1441,6 @@ globalThis.MidiFile = (() => {
       meta(conductor,1,utf.encode(prefix+'00000000'+json))
       offset = 14 + 8 + conductor.length - json.length - 8
     }
-    for (let k=0; k<to*16; k++) {
-      if (k>=(from-1)*16) song.push({scene:c.scene,position:c.position})
-      S.advance(c,p)
-    }
     for (let j=song.length-1; j>=0; j--) {
       song[j].end = song[j].scene === song[j+1]?.scene ? song[j+1].end : (j+1)*STEP
     }
@@ -1310,8 +1448,8 @@ globalThis.MidiFile = (() => {
     // without carrying a Studio project or personal notes in the sequence.
     if (!format) meta(conductor,4,utf.encode(routeName))
     const ids=S.tracks.map((_,i)=>i), scale=ppq/PPQ
-    const tracks=[track(p,song,scale,format ? [] : ids,conductor)]
-    if (format) for (const i of ids) tracks.push(track(p,song,scale,[i]))
+    const tracks=[track(p,map,scale,format ? [] : ids,conductor)]
+    if (format) for (const i of ids) tracks.push(track(p,map,scale,[i]))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
     bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
@@ -1518,8 +1656,55 @@ globalThis.MidiFile = (() => {
       const m=current(f.meters,'bar',bar)
       rows.push({bar,tick:m.tick+(bar-m.bar)*m.span,meter:m.meter})
     }
-    for (let i=0; i<rows.length-1; i++) rows[i].span=rows[i+1].tick-rows[i].tick
+    for (let i=0; i<rows.length-1; i++) {
+      const row=rows[i]
+      // A meter event can interrupt a measure. Keep its actual span wherever
+      // possible, including for pickups and unusual notation conventions.
+      const span=rows[i+1].tick-row.tick
+      const units=span*4/f.ppq
+      row.steps=clamp(units,1,32)
+      row.scale=row.steps*STEP/span
+      row.scaled=Math.abs(units-row.steps)>1e-6
+      const divisor=row.steps%4===0 ? 4 : row.steps%2===0 ? 2 : 1
+      row.signature=S.meterSteps(row.meter)===row.steps ? row.meter :
+        row.steps/divisor+'/'+16/divisor
+    }
     return rows
+  }
+
+  // Rebase the map only after applying the eight-scene limit. A tempo before
+  // the selection also applies to a pickup or the first bar after a seek.
+  function importTiming(file,p,rows) {
+    const changes=[], warnings=file.warnings
+    let meter='4/4', us=Math.round(60000000/p.bpm), index=0
+    while (file.tempos[index+1]?.tick<=rows[0].tick) index++
+    for (let i=0; i<p.chain.length; i++) {
+      const row=rows[i], bar=i+1
+      if (row.scaled)
+        warnings.add('Some measures were scaled to fit 1–32 whole sixteenths. Their duration changed.')
+      if (meter!==row.signature) {
+        meter=row.signature
+        changes.push({bar,tick:0,meter})
+      }
+      if (row.signature!==row.meter)
+        warnings.add('Shortened or unsupported measures use the closest playable time signature.')
+      while (index<file.tempos.length && file.tempos[index].tick<rows[i+1].tick) {
+        const tempo=file.tempos[index++]
+        const time=Math.max(0,tempo.tick-row.tick)*row.scale
+        const tick=clamp(time,0,row.steps*STEP-1)
+        if (Math.abs(time-tick)>1e-6)
+          warnings.add('Tempo changes between Studio ticks were rounded to the 96 PPQ grid.')
+        const next=clamp(tempo.us,250000,1500000)
+        if (next!==tempo.us) warnings.add('Tempo values outside 40–240 BPM were limited to that range.')
+        if (us===next) continue
+        us=next
+        const last=changes.at(-1)
+        if (last?.bar===bar && last.tick===tick) last.us=us
+        else changes.push({bar,tick,us})
+      }
+      if (changes.length>4096) throw Error('More than 4096 timing changes. Choose fewer MIDI bars.')
+    }
+    if (changes.length) p.timing=changes
   }
 
   // Match releases FIFO within each track, channel and pitch. Notes already
@@ -1546,7 +1731,7 @@ globalThis.MidiFile = (() => {
         if (time<first) queue.before++
         else {
           const row=current(bars,'tick',time)
-          const hit={time,ch,pitch:a,velocity:b,at:(time-row.tick)*BAR/row.span}
+          const hit={time,ch,pitch:a,velocity:b,at:(time-row.tick)*row.scale}
           queue.notes.push(hit)
           row.notes.push(hit)
           notes++
@@ -1618,7 +1803,7 @@ globalThis.MidiFile = (() => {
         const part=scene[i]
         for (let pos=0; pos<part.length; pos++) {
           const offset=i===3 ? part.steps[pos].offset : 0
-          const time=row.tick+(pos*STEP+offset)*row.span/BAR
+          const time=row.tick+(pos*STEP+offset)/row.scale
           const last={}
           while (lane.next<lane.list.length && lane.list[lane.next].event.time<=time) {
             const {name,event}=lane.list[lane.next++]
@@ -1637,8 +1822,13 @@ globalThis.MidiFile = (() => {
 
   function scoreBar(row,source,warnings) {
     const scene=S.tracks.map((_,i)=>S.empty(i))
+    // Let an imported short bar repeat from its first step even if the scene
+    // letter stays the same. Keep the unused pads available for later editing.
+    for (const part of scene) part.length=Math.min(part.length,row.steps)
+    const width=row.steps*STEP
+    if (row.steps>16) warnings.add('Long bars fold into 16 positions. Loops can repeat or drift within the bar.')
     const stats={importedNotes:0,quantizedNotes:0}
-    const duration=hit=>hit.end===undefined ? STEP : (hit.end-hit.time)*BAR/row.span
+    const duration=hit=>hit.end===undefined ? STEP : (hit.end-hit.time)*row.scale
     function credit(hit,at,gate,velocity) {
       stats.importedNotes++
       if (Math.abs(at-hit.at)>.00001 || (gate!==undefined &&
@@ -1649,13 +1839,13 @@ globalThis.MidiFile = (() => {
     function place(hit,i) {
       const track=S.tracks[i]
       const grid=track.type==='synth' ? 12 : 24
-      const start=clamp(hit.at/grid,0,BAR/grid-1)*grid
+      const start=clamp(hit.at/grid,0,width/grid-1)*grid
       const half=start%STEP!==0
       const index=Math.floor(start/STEP)%track.size
       const cell=scene[i].steps[index]
-      if (track.size===8) warnings.add('Monotribe rows fold into eight positions per bar.')
+      if (track.size===8 && row.steps>8) warnings.add('Monotribe rows fold into eight positions per bar.')
       if (track.drum) {
-        if (cell.velocity && !(track.size===8 && start>=BAR/2 && hit.velocity===cell.velocity))
+        if (cell.velocity && !(start>=track.size*STEP && hit.velocity===cell.velocity))
           return false
         cell.velocity=hit.velocity
         credit(hit,start,undefined,hit.velocity)
@@ -1675,8 +1865,8 @@ globalThis.MidiFile = (() => {
     // Keep the largest supported subset, then put remaining pitches on
     // unused VCO lanes. No existing Bass track is displaced.
     function chord(group) {
-      const at=clamp(group[0].at,0,BAR-1)
-      const cell=scene[3].steps[Math.floor(at/STEP)]
+      const at=clamp(group[0].at,0,width-1)
+      const cell=scene[3].steps[Math.floor(at/STEP)%scene[3].length]
       if (cell.note!==null) return
       const byPitch=new Map(group.map(n=>[n.pitch,n]))
       let root, name, intervals=[]
@@ -1689,7 +1879,7 @@ globalThis.MidiFile = (() => {
           }
         }
       }
-      const gate=clamp(duration(root),1,Math.min(96,BAR-at))
+      const gate=clamp(duration(root),1,Math.min(96,width-at))
       Object.assign(cell,{note:root.pitch,chord:name,velocity:root.velocity,gate,offset:at%STEP})
       for (const d of intervals) {
         const n=byPitch.get(root.pitch+d)
@@ -1710,7 +1900,7 @@ globalThis.MidiFile = (() => {
     for (const n of notes) {
       const i=n.ch===9 ? inverse(9,n.pitch) ?? gm[n.pitch] : source.melodic(n.ch)
       if (!(i>=12)) continue
-      const index=Math.floor(n.at/STEP), key=i*16+index
+      const index=Math.floor(n.at/STEP), key=i*row.steps+index
       if (!clusters.has(key)) clusters.set(key,{i,index,hits:[]})
       clusters.get(key).hits.push(n)
     }
@@ -1719,7 +1909,9 @@ globalThis.MidiFile = (() => {
       const first=hits[0], interval=STEP/hits.length
       if (!hits.every((n,k)=>n.pitch===first.pitch &&
         Math.abs(n.at-index*STEP-k*interval)<.51)) continue
-      const cell=scene[i].steps[index]
+      const pos=index%scene[i].length
+      if (pos!==index && clusters.has(i*row.steps+pos)) continue
+      const cell=scene[i].steps[pos]
       cell.velocity=first.velocity
       if (i===22) {
         cell.note=first.pitch
@@ -1783,6 +1975,7 @@ globalThis.MidiFile = (() => {
       quantizedNotes+=stats.quantizedNotes
     }
     p.chaining=p.chain.length>1
+    importTiming(file,p,rows)
     const endBar=startBar+p.chain.length-1, stop=rows[p.chain.length].tick
     const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,scenes:seen.size,
       reused:p.chain.length-seen.size,sourceNotes:source.notes,importedNotes,
@@ -1801,10 +1994,6 @@ globalThis.MidiFile = (() => {
           maps.push('Bar '+row.bar+' · tick '+row.tick+' · '+describe(row))
       }
     }
-    if (file.tempos.some(t=>t.tick>first && t.tick<stop) || Math.abs(tempo.bpm-p.bpm)>.01)
-      warnings.add('Studio uses one rounded tempo from the selection start. Check the source map in project notes.')
-    if (rows.slice(0,p.chain.length).some(r=>r.meter!=='4/4' || r.span!==4*file.ppq))
-      warnings.add('Each source bar was scaled to one Studio bar in 4/4. Playback duration can change.')
     const details=['MIDI source bars '+startBar+'–'+endBar+' · '+file.ppq+' PPQ',...maps].join('\n')
     p.meta.notes=details.length<=4096 ? details : details.slice(0,4050)+'\nMap shortened. Keep the original MIDI.'
     if (details.length>4096) warnings.add('The source map exceeds the project notes limit.')
@@ -1996,13 +2185,17 @@ globalThis.LiveMidi=class LiveMidi {
   }
   tick(at,stepMs){
     if(this.mode==='send'&&this.started)
-      for(let j=0;j<6;j++)if(!this.send([0xf8],at+stepMs*j/6))break
+      for(let j=0;j<6;j++){
+        const delta=typeof stepMs==='function'?stepMs(j*4):stepMs*j/6
+        if(!this.send([0xf8],at+delta))break
+      }
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
     const [logical,note]=MidiFile.route(i,event.note)
     const ch=this.channels[logical]-1
-    const t=at+tickMs*event.offset
+    const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
+    const t=at+elapsed(event.offset)
     if(this.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
         const id=ch*128+number
@@ -2012,7 +2205,7 @@ globalThis.LiveMidi=class LiveMidi {
         }
       }
     }
-    const end=t+tickMs*event.gate
+    const end=at+elapsed(event.offset+event.gate)
     if(!this.send([0x90|ch,note,event.velocity],t))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note
@@ -2550,23 +2743,16 @@ globalThis.StudioMix = class StudioMix {
       set(send.gain,p.mix[i].send/100)
     })
   }
-  hit(p,i,event,start,mix){
-    const tick=Score.duration(p)/24
-    this.voices.hit(this.parts[i].input,start+event.offset*tick,event.gate*tick,event.note,
+  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
+    const offset=elapsed(event.offset)
+    this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
   // conditional hits, and A/B handoffs when a range begins mid-arrangement.
-  static timeline(p,from,to){
-    Score.validate(p)
-    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
-      throw Error('Choose a valid range within the arrangement.')
-    const c=Score.cursor(p), steps=[]
-    for(let n=0;n<to*16;n++){
-      if(n>=(from-1)*16)steps.push({scene:c.scene,position:c.position})
-      Score.advance(c,p)
-    }
+  static timeline(p,from,to,map=Score.timeline(p,from,to)){
+    const {steps}=map
     // Only a change of scene cuts previous voices. A repeated bar keeps ringing.
     let cut=null
     for(let i=steps.length-1;i>=0;i--){
@@ -2578,8 +2764,8 @@ globalThis.StudioMix = class StudioMix {
 
   // Render the attacks in just one block. Effects, compressor and master are
   // deliberately absent, so stereo tails from different blocks can be added.
-  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal){
-    const pending=[],tick=Score.duration(p)/24
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt){
+    const pending=[]
     // Align the offline render quantum to the full song. A fresh context
     // otherwise samples filter automation at a different phase after a cut.
     const pad=frame(begin)%128
@@ -2598,16 +2784,18 @@ globalThis.StudioMix = class StudioMix {
           const stop=cut===null?null:frame(cut)-origin
           // One second beyond the gate covers all existing voice envelopes,
           // including the pitched Kick. A long tie can span several blocks.
-          const last=start+Math.ceil((e.gate*tick+1)*rate)
+          const t=j*24+e.offset
+          const gate=secondsAt(t+e.gate)-secondsAt(t)
+          const last=start+Math.ceil((gate+1)*rate)
           length=Math.max(length,Math.min(last,stop??Infinity))
-          pending.push({i,e,start,stop,mix:Score.params(p,scene,i,n)})
+          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n)})
         }
       }
     }
     if(!pending.length)return null
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
-    for(const [k,{i,e,start,stop,mix}] of pending.entries()){
+    for(const [k,{i,e,start,stop,gate,mix}] of pending.entries()){
       if(k && k%64===0){
         // Let transport timers and the Cancel control run during dense fills.
         await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
@@ -2621,7 +2809,7 @@ globalThis.StudioMix = class StudioMix {
         inputs.set(i,input)
       }
       // Keep floating division from rounding an exact attack up by one sample.
-      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,e.gate*tick,e.note,e.velocity,Score.tracks[i].type,
+      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
         {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
     }
@@ -2629,12 +2817,8 @@ globalThis.StudioMix = class StudioMix {
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
   static async render(p,group,from,to){
-    Score.validate(p)
-    const seconds=Score.duration(p),rate=44100
-    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
-      throw Error('Choose a valid range within the arrangement.')
-    const duration=seconds*16*(to-from+1)
-    if(duration>120)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
+    const {seconds:duration,steps,secondsAt,events}=Score.timeline(p,from,to),rate=44100
+    if(duration>120+1e-9)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')
     // Settle the dynamics compressor before the first attack. Trim the silent
     // lead from the returned PCM so time zero and the requested length stay put.
@@ -2642,11 +2826,12 @@ globalThis.StudioMix = class StudioMix {
     const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate)+lead,rate)
     const graph=new StudioMix(ctx,p,true)
     graph.output.connect(ctx.destination)
-    const c=Score.cursor(p)
+    for(const e of events)if(e.us)
+      graph.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+secondsAt(e.tick))
     let barScene,attacks=0
-    for(let j=0;j<to*16;j++){
-      if(j>=(from-1)*16){
-        const when=lead/rate+(j-(from-1)*16)*seconds
+    for(const [j,c] of steps.entries()){
+        const base=secondsAt(j*24),when=lead/rate+base
+        const elapsed=t=>secondsAt(j*24+t)-base
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
         for(const [i,l] of p.scenes[c.scene].entries()){
@@ -2656,11 +2841,9 @@ globalThis.StudioMix = class StudioMix {
           const m=Score.params(p,c.scene,i,pos)
           for(const hit of Score.events(l,i,pos,Infinity,{linked:p.linked})){
             if(++attacks>16000)throw Error('Too many voices in one render. Use a shorter range.')
-            graph.hit(p,i,hit,when,m)
+            graph.hit(p,i,hit,when,m,elapsed)
           }
         }
-      }
-      Score.advance(c,p)
     }
     graph.voices.stop(lead/rate+duration)
     const buffer=await ctx.startRendering()
@@ -2721,35 +2904,54 @@ globalThis.LmmsSession=(()=>{
 globalThis.DawSession=(()=>{
   function files(p,from,to,m){
     const bars=p.chaining?p.chain.slice(from-1,to):Score.letters[p.scene]
-    const lines=['<REAPER_PROJECT 0.1 "7.0" 0','  TEMPO '+p.bpm+' 4 4','  SAMPLERATE 44100 0 0']
+    const map=Score.timeline(p,from,to)
+    const first=map.events[0],bpm=us=>Number((60000000/us).toFixed(10))
+    const lines=['<REAPER_PROJECT 0.1 "7.0" 0','  TEMPO '+bpm(first.us)+' '+first.meter.replace('/',' '),
+      '  SAMPLERATE 44100 1 0','  TIMELOCKMODE 0']
+    if(map.events.length>1){
+      lines.push('  <TEMPOENVEX','    ACT 1 -1','    DEFSHAPE 1 -1 -1')
+      for(const e of map.events){
+        const point='    PT '+map.secondsAt(e.tick).toFixed(12)+' '+bpm(map.tempoAt(e.tick))+' 1'
+        if(!e.meter)lines.push(point)
+        else{
+          const [n,d]=e.meter.split('/').map(Number)
+          lines.push(point+' '+(65536*d+n)+' 0 1 0')
+        }
+      }
+      lines.push('  >')
+    }
     const cues=['source_bar,scene,seconds,sample']
     for(let i=0;i<bars.length;i++){
-      const seconds=(i*240/p.bpm).toFixed(9)
+      const start=map.secondsAt(map.bars[i].tick),seconds=start.toFixed(9)
       lines.push('  MARKER '+(i+1)+' '+seconds+' "Scene '+bars[i]+'" 0 0 1 B')
-      cues.push([i+from,bars[i],seconds,Math.round(i*240*m.rate/p.bpm)].join(','))
+      cues.push([i+from,bars[i],seconds,Math.round(start*m.rate)].join(','))
     }
     for(const stem of m.stems){
       if(!/^\d\d-[A-Za-z0-9-]+\.wav$/.test(stem.file))throw Error('Invalid session path.')
       const label=stem.file.slice(3,-4).replaceAll('-',' ')
       lines.push('  <TRACK','    NAME "'+label+'"','    VOLPAN 1 0 -1 -1 1',
         '    <ITEM','      POSITION 0','      LENGTH '+m.seconds.toFixed(9),
-        '      LOOP 0','      NAME "'+label+'"','      <SOURCE WAVE',
+        '      LOOP 0','      SOFFS 0','      PLAYRATE 1 1 0 -1 0 0.0025',
+        '      NAME "'+label+'"','      <SOURCE WAVE',
         '        FILE "'+stem.file+'"','      >','    >','  >')
     }
     const anon={...p,name:'Studio sequence',meta:{artist:'',notes:''}}
+    const lmms=44+4*m.frames<=300*1024*1024
     return [
       {name:'sequence.mid',bytes:MidiFile.encode(anon,{embed:false,format:1,ppq:960,from,to})},
       {name:'session.rpp',bytes:lines.concat('>','').join('\n')},
-      {name:'session.mmp',bytes:LmmsSession.project(m)},
+      ...(lmms?[{name:'session.mmp',bytes:LmmsSession.project(m)}]:[]),
       {name:'cues.csv',bytes:cues.join('\n')+'\n'},
       {name:'START-HERE.txt',bytes:[
-        'Volca Revival Studio 0.9  /  '+p.bpm+' BPM  /  source bars '+from+' to '+to,
+        'Volca Revival Studio 1.0  /  starts at '+bpm(first.us)+' BPM in '+first.meter+'  /  source bars '+from+' to '+to,
         'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
-        'Open session.rpp in REAPER. For LMMS 1.2.2 run lmms session.mmp from this folder.',
-        'Check the LMMS sample libraries for files with the same names before mixing.',
+        'Open session.rpp in REAPER.',
+        lmms?'For LMMS 1.2.2 run lmms session.mmp from this folder. Check for library filename collisions.':
+          'WAVs exceed the 300 MiB LMMS limit. Export fewer bars to include session.mmp.',
         'In another DAW import all WAVs on separate tracks at time zero, without stretching.',
         'Use sequence.mid on muted or separate instruments to avoid doubling the audio.',
-        'The sequence has one tempo, 4/4 meter and no embedded Studio project.',
+        'sequence.mid and session.rpp include tempo and meter. manifest.json lists changes at 96 PPQ.',
+        ...(lmms?['LMMS plays the aligned audio on a fixed 4/4 grid at '+m.bpm+' BPM. Keep stretching off.']:[]),
         'WAVs include a one-second release tail and omit master effects. See manifest.json for clipping.',
         'cues.csv numbers bars from the original arrangement. Sample positions start at zero.',
         'Keep your Studio project separately for the original settings and editable patterns.',''
@@ -2929,14 +3131,14 @@ globalThis.StudioStems = (() => {
 
   function plan(p,mode,from,to){
     if(mode!=='groups'&&mode!=='parts')throw Error('Choose groups or parts.')
-    const steps=StudioMix.timeline(p,from,to)
+    const map=Score.timeline(p,from,to)
+    const steps=StudioMix.timeline(p,from,to,map)
     // Round once from the selected range's zero point for every onset and cue.
-    const bpm=p.bpm
-    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*bpm))
+    const frame=(j,offset=0)=>Math.round(map.secondsAt(j*24+offset)*rate)
     const frames=frame(steps.length)+rate
     const count=mode==='groups'?Score.groups.length:Score.tracks.length
     const size=count*(44+4*frames)
-    return {steps,frame,stats:{count,seconds:frames/rate,frames,bytes:size,requiresStream:size>=496*MiB}}
+    return {steps,frame,map,stats:{count,seconds:frames/rate,frames,bytes:size,requiresStream:size>=496*MiB}}
   }
 
   function estimate(p,mode,from,to){return plan(p,mode,from,to).stats}
@@ -2953,13 +3155,15 @@ globalThis.StudioStems = (() => {
   async function render(project,mode,from,to,{signal,onProgress,writable}={}){
     try{
       check(signal)
-      const {steps,frame,stats}=plan(project,mode,from,to)
+      const {steps,frame,stats,map}=plan(project,mode,from,to)
       const {count,frames,seconds}=stats
       if(!writable&&stats.requiresStream)
         throw Error('Use direct saving, fewer bars or groups for this ZIP.')
       const p=Score.clone(project)
       const zip=new Archive(writable,signal)
-      const manifest={format:'volca-revival/stems-1',mode,bpm:p.bpm,from,to,rate,channels:2,bits:16,
+      const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:frame(0,e.tick)}))
+      const bpm=Math.round(60000000/timing[0].us)
+      const manifest={format:'volca-revival/stems-1',mode,bpm,from,to,rate,channels:2,bits:16,ppq:96,timing,
         frames,tailFrames:rate,seconds,stems:[],extras:[]}
       const total=count*Math.ceil(steps.length/block)
       let done=0
@@ -2972,7 +3176,7 @@ globalThis.StudioStems = (() => {
             check(signal)
             const end=Math.min(first+block,steps.length)
             const length=(end===steps.length?frames:frame(end))-frame(first)
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,map.secondsAt)
             check(signal)
             const joined=join(audio,carry,length,item)
             carry=joined.tail
@@ -3054,7 +3258,17 @@ let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
 let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false
 let rack='melody',externalTempo=0
-const tempoScore=()=>externalTempo?{...p,bpm:externalTempo}:p
+let activeMap,activeBar,measureMap
+function tempoScore(){
+  if(ports.mode==='follow')return {...p,bpm:externalTempo||p.bpm}
+  return playing&&shown?.us&&p.timing?.length?{...p,bpm:60000000/shown.us}:p
+}
+function arrangementMap(){
+  if(!activeMap||activeMap.rows!==p.timing||activeMap.chain!==p.chain||
+     activeMap.chaining!==p.chaining||activeMap.bpm!==p.bpm)
+    activeMap={rows:p.timing,chain:p.chain,chaining:p.chaining,bpm:p.bpm,map:S.timeline(p)}
+  return activeMap.map
+}
 const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
@@ -3073,6 +3287,10 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
+  if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
+    if(recorder?.active){message('Finish recording before changing the timing map.');return}
+    halt(true)
+  }
   dest.push(p);p=src.pop()
   if(!clock)scene=p.scene
   persist();render()
@@ -3281,7 +3499,8 @@ function drawPhase(i){
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
 function render(){
-  $('title').value=p.name;$('order').value=p.chain;$('bpm').value=p.bpm
+  $('title').value=p.name;$('order').value=p.chain;$('bpm').value=externalTempo||p.bpm
+  showTiming(playing?shown:null)
   $('master').value=p.master
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
   machines.forEach((b,g)=>pressed(b,p.mix.every((m,i)=>S.tracks[i].group!==g||m.mute)))
@@ -3538,11 +3757,12 @@ async function audio(){
   }
   if(ctx.state!=='running')await ctx.resume()
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true){
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix)
+  graph.hit(current,i,event,start,mix,elapsed)
   if(transmit&&S.audible(p,i)&&ports.notes)
-    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,S.duration(current)*1000/24)
+    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,
+      elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
 }
 async function preview(i,n){
   const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
@@ -3557,8 +3777,7 @@ function schedule(){
     message('Playback re-timed after a browser delay. Keep this tab active while recording.')
   }
   while(when<now+.075){
-    scheduleOne(when)
-    when+=S.duration(p)
+    when+=scheduleOne(when)
   }
 }
 function scheduleOne(when){
@@ -3569,23 +3788,54 @@ function scheduleOne(when){
     }
     if(c.scene!==lastScene){voices.stop(when);lastScene=c.scene}
     const parts=p.scenes[c.scene]
-    const delta=S.duration(tempoScore())
+    // A queued scene or a change to Chain takes effect on the next downbeat.
+    // Finish the current measure at its original length even after a live edit.
+    if(!c.step||!activeBar||!measureMap||measureMap.bpm!==p.bpm&&measureMap.chaining===p.chaining&&measureMap.chain===p.chain){
+      arrangementMap()
+      measureMap=activeMap
+      activeBar=measureMap.map.bars[c.index]??measureMap.map.bars[0]
+    }
+    const {map}=measureMap
+    const tick=activeBar.tick+c.step*24
+    const following=ports.mode==='follow',base=map.loopTime(tick)
+    const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
+    const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
-    ports.tick(stamp,delta*1000)
+    ports.tick(stamp,t=>elapsed(t)*1000)
+    if(!following){
+      graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
+      for(const e of map.events){
+        if(e.tick>=tick+24)break
+        if(e.tick>tick&&e.us)graph.delay.delayTime.setValueAtTime(e.us*3/4000000,when+elapsed(e.tick-tick))
+      }
+    }
+    // A long Keys gate or Monotribe tie can reach past several short measures.
+    let remaining=activeBar.steps-c.step
+    if(c.queued===null&&p.chaining){
+      for(let j=1;remaining<64&&j<=p.chain.length;j++){
+        const index=(c.index+j)%p.chain.length
+        if(S.letters.indexOf(p.chain[index])!==c.scene)break
+        remaining+=arrangementMap().bars[index].steps
+        if(j===p.chain.length)remaining=Infinity
+      }
+    }else if(c.queued===null||c.queued===c.scene)remaining=Infinity
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
-      let limit=Infinity
-      if(c.queued!==null&&c.queued!==c.scene ||
-         p.chaining&&S.letters.indexOf(p.chain[(c.index+1)%p.chain.length])!==c.scene)
-        limit=n+16-c.step
-      for(const event of S.events(l,i,n,limit,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix)
+      for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
+        trigger(i,event,when,mix,true,elapsed)
       }
     })
-    frames.push({...c,when})
-    S.advance(c,p)
+    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
+    S.advance(c,p,activeBar.steps)
+    return elapsed(24)
+}
+function showTiming(frame){
+  const first=p.timing?.length?arrangementMap().bars[0]:null
+  const bpm=externalTempo||60000000/(frame?.us??first?.us??60000000/p.bpm)
+  $('timeBadge').textContent=(frame?.meter??first?.meter??'4/4')+' · '+Number(bpm.toFixed(2))+' BPM'
+  $('timeBadge').hidden=!first
 }
 function playState(){
   const b=$('play')
@@ -3630,11 +3880,19 @@ function halt(reset){
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
   stopInput()
-  if(!reset&&frames.length)clock={...frames[0],queued:clock.queued}
+  if(!reset&&frames.length){
+    clock={...frames[0],queued:clock.queued}
+    activeBar=clock.activeBar
+    measureMap=clock.measureMap
+  }
   frames=[];playing=false
-  if(ctx)voices.stop(ctx.currentTime)
+  if(ctx){
+    voices.stop(ctx.currentTime)
+    graph.delay.delayTime.cancelScheduledValues(ctx.currentTime)
+  }
   if(reset){
-    clock=shown=null;lastScene=null;clockPulse=0
+    clock=shown=activeBar=measureMap=null;lastScene=null;clockPulse=0
+    showTiming(null)
     $('position').textContent='01.01'
     document.querySelectorAll('.beat,.current,.now').forEach(n=>n.classList.remove('beat','current','now'))
     if(recorder?.active)recorder.stop()
@@ -3685,6 +3943,7 @@ function update(){
   const now=ctx.currentTime
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
+    showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
     lines.forEach(({pads},i)=>{
@@ -3693,7 +3952,7 @@ function update(){
       pads.forEach((pad,n)=>pad.classList.toggle('beat',n===active))
       if(i>=4&&i<12)drawPhase(i)
     })
-    ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step))
+    ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step%16))
     sceneState()
   }
   if(now-lastMeter>.04){
@@ -3747,35 +4006,13 @@ $('info').onclose=()=>{
   const notes=$('notes').value.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'')
   if(artist!==p.meta.artist||notes!==p.meta.notes)change(()=>p.meta={artist,notes})
 }
-function arrangement(){
-  const value=$('songText').value.toUpperCase().replace(/\s/g,'')
-  const valid=/^[A-H]{1,256}$/.test(value)
-  $('bars').textContent=valid?value.length+' bars · '+(value.length*240/p.bpm).toFixed(1)+' seconds':'Enter up to 256 letters A–H.'
-  $('setChain').disabled=!valid
-  return valid?value:null
-}
-$('arrange').onclick=()=>{
-  $('songText').value=p.chain
-  arrangement();$('song').showModal()
-}
-$('songText').oninput=arrangement
-for(const letter of S.letters)button($('songButtons'),'',letter,'Append '+letter,()=>{
-  $('songText').value+=letter
-  arrangement()
-})
-$('setChain').onclick=()=>{
-  const chain=arrangement()
-  if(!chain)return
-  change(()=>{p.chain=chain;p.chaining=true})
-  if(clock){clock.index=-1;clock.queued=null}
-  $('song').close()
-}
-
 const renders=[]
 for(const [i,title] of S.groups.entries())option('source',i,title)
 $('bounce').onclick=()=>{
   const bars=StudioMix.bars(p)
-  $('firstBar').value=1;$('lastBar').value=Math.min(bars,Math.floor(p.bpm/2))
+  const map=S.timeline(p)
+  const over=map.bars.findIndex(b=>map.secondsAt(b.tick+b.steps*24)>120+1e-9)
+  $('firstBar').value=1;$('lastBar').value=over<0?bars:Math.max(1,over)
   $('firstBar').max=$('lastBar').max=bars
   $('scope').textContent=p.chaining?'Chain · '+bars+' bars':'Scene '+S.letters[p.scene]+' · one bar. Enable Chain for a longer render.'
   updateStemInfo()
@@ -3851,12 +4088,15 @@ function openMidi(bytes,readNotes){
       const startBar=+from.value,barCount=+count.value
       preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
       const r=preview.report
-      const meter=info.meters.findLast(m=>m.bar<=startBar)?.meter||'4/4'
-      const changes=[...info.meters,...info.tempos].filter(m=>m.bar>startBar&&m.bar<=r.requestedEndBar)
-        .sort((a,b)=>a.tick-b.tick)
-      const summary=changes.slice(0,4).map(m=>'Bar '+m.bar+' · '+(m.meter||m.bpm+' BPM'))
+      const map=S.timeline(preview.project),first=map.events[0]
+      const changes=map.events.slice(1)
+      const summary=changes.slice(0,4).map(m=>{
+        const b=map.bars.findLast(b=>b.tick<=m.tick)
+        return ['Bar '+(startBar+b.bar-1)+' tick '+(m.tick-b.tick),m.meter,
+          m.us?Number((60000000/m.us).toFixed(3))+' BPM':''].filter(Boolean).join(' · ')
+      })
       if(changes.length>4)summary.push('+'+(changes.length-4)+' more')
-      $('mapInfo').textContent=[preview.project.bpm+' BPM at import · source meter '+meter,...summary].join(' / ')
+      $('mapInfo').textContent=[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' at start',...summary].join(' / ')
       $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+quantity(r.scenes,'scene')+' · '+
         quantity(r.reused,'repeat')+' · '+r.importedNotes+' of '+quantity(r.sourceNotes,'note')+' retained'
       for(const note of preview.warnings)add($('losses'),'li',null,note)
@@ -3893,7 +4133,10 @@ function releaseInput(channel,note,time){
   inputVoices.delete(key)
   if(held.written && held.written.note===note && write){
     const max=held.i<3?6:held.i===3?96:24
-    const duration=(time-held.start)/(S.duration(tempoScore())*1000)*(held.i<3?6:24)
+    const seconds=(time-held.start)/1000
+    const ticks=held.map?held.map.tickAt(held.phase+seconds)-held.map.tickAt(held.phase):
+      seconds*24/S.duration(tempoScore())
+    const duration=ticks/(held.i<3?4:1)
     held.written.gate=Math.max(1,Math.min(max,Math.round(duration)))
     persist();editor()
   }
@@ -3914,6 +4157,10 @@ function inputNote(channel,note,velocity,time){
   voice.hit(graph.parts[i].input,ctx.currentTime,t.drum ? .12 : 30,
     t.drum?t.pitch:note,velocity,t.type,S.params(p,scene,i,n))
   const held={voice,start:time,i}
+  if(playing&&shown&&ports.mode!=='follow'&&p.timing?.length){
+    held.map=shown.measureMap.map
+    held.phase=held.map.secondsAt(shown.tick)+ctx.currentTime-shown.when
+  }
   inputVoices.set(128*channel+note,held)
   if(write&&(!playing||pos!==null)){
     change(()=>{
@@ -3938,13 +4185,15 @@ function realtime(cmd,time,position){
   if(cmd===0xf2){
     if(playing)return
     clock=S.cursor(p)
-    for(let n=0;n<position;n++)S.advance(clock,p)
+    const map=arrangementMap()
+    for(let n=0;n<position;n++)S.advance(clock,p,map.bars[clock.index].steps)
+    activeBar=map.bars[clock.index];measureMap=activeMap
     clockPulse=0
     return
   }
   if(cmd===0xfa||cmd===0xfb){
     if(playing)halt(false)
-    if(cmd===0xfa){clock=null;clockPulse=0}
+    if(cmd===0xfa){clock=activeBar=null;clockPulse=0}
     lastPulses=[];start();return
   }
   if(cmd!==0xf8||!playing)return
@@ -4061,12 +4310,145 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-0.9.html'
+    a.download='Volca-Revival-Studio-1.0-rc.1.html'
     a.click()
   }
 }
 window.addEventListener('pagehide',()=>{halt(true);portsOff()})
 render();paintMeter(0)
+</script>
+<script>
+// Stage edits locally. Only Apply changes the project, in one undo entry.
+'use strict'
+;(()=>{
+  const dialog=$('song'),strip=$('mapStrip'),points=$('points')
+  const [bar,tick,bpm,meter]=['editBar','editTick','editBpm','editMeter'].map($)
+  const info=text=>$('mapStatus').textContent=text
+  const rate=us=>Number((60000000/us).toFixed(5))
+  const seconds=value=>(Math.round(value*100)/100).toFixed(2)+' s'
+  const chain=()=>$('songText').value.toUpperCase().replace(/\s/g,'')
+  let rows,map,dirty
+  const match=r=>r.bar===+bar.value&&r.tick===+tick.value
+  function select(n,at=0){
+    bar.value=n;tick.value=at
+    const r=rows.find(match)
+    bpm.value=r?.us?rate(r.us):''
+    meter.value=r?.meter??''
+    dirty=false
+    info('')
+    highlight()
+    for(const list of [strip,points]){
+      const current=list.querySelector('[aria-pressed=true]')
+      if(current)current.scrollIntoView({block:'nearest',inline:'nearest'})
+    }
+  }
+  function highlight(){
+    const n=+bar.value,t=+tick.value
+    const active=map?.bars[n-1]
+    const steps=active?.steps??S.barSteps({timing:rows},n-1)
+    meter.disabled=t!==0
+    $('pointHelp').textContent=steps+' steps · ticks 0–'+(steps*24-1)
+    $('dropPoint').disabled=!rows.some(match)
+    $('cuePlay').disabled=!active||playing||ports.mode!=='internal'
+    $('cuePlay').textContent='Apply & play from bar '+(active?n:'…')
+    for(const [i,b] of [...strip.children].entries())pressed(b,i===n-1)
+    for(const [i,b] of [...points.children].entries())pressed(b,match(rows[i]))
+  }
+  function draw(){
+    const value=chain()
+    map=/^[A-H]{1,256}$/.test(value)?S.timeline({...p,chain:value,chaining:true,timing:rows}):null
+    $('setChain').disabled=!map
+    $('bars').textContent=map?value.length+(value.length===1?' bar · ':' bars · ')+seconds(map.seconds):'Use 1–256 letters A–H.'
+    const scroll=strip.scrollLeft
+    strip.replaceChildren()
+    for(const b of map?.bars??[]){
+      const key=fmt(b.bar)+' · '+value[b.bar-1]
+      const caption=b.meter+' · '+Number(rate(b.us).toFixed(2))
+      const item=button(strip,'','','Bar '+key+' · '+caption+' BPM',()=>select(b.bar))
+      add(item,'b','',key)
+      add(item,'span','',caption)
+      add(item,'small','',seconds(map.secondsAt(b.tick)))
+    }
+    strip.scrollLeft=scroll
+    points.replaceChildren()
+    for(const r of rows){
+      const label=['Bar '+r.bar+(r.tick?' +'+r.tick:''),r.us?rate(r.us)+' BPM':'',r.meter,
+        r.bar>value.length?'saved outside chain':''].filter(Boolean).join(' · ')
+      button(points,'',label,'Edit '+label,()=>select(r.bar,r.tick))
+    }
+    highlight()
+  }
+  function edit(remove){
+    if(!bar.reportValidity()||!tick.reportValidity()||(!remove&&!bpm.reportValidity()))return
+    const next=rows.filter(r=>!match(r))
+    const r={bar:+bar.value,tick:+tick.value}
+    if(!remove){
+      if(meter.value&&!meter.disabled){
+        r.meter=meter.value.trim()
+        if(!S.meterSteps(r.meter))return info('Use 1–32 sixteenth steps per bar with a denominator of 2, 4, 8 or 16.')
+      }
+      if(bpm.value)r.us=Math.round(60000000/+bpm.value)
+      if(!r.meter&&!r.us)return info('Enter a tempo or meter, or use Remove.')
+      next.push(r)
+    }
+    if(next.length>4096)return info('Remove a change before adding another. The limit is 4,096.')
+    next.sort((a,b)=>a.bar-b.bar||a.tick-b.tick)
+    let length=384
+    for(const point of next){
+      if(point.meter)length=S.meterSteps(point.meter)*24
+      if(point.tick>=length)return info('Bar '+point.bar+' ends before tick '+point.tick+'. Move that tempo change first.')
+    }
+    rows=next
+    draw();select(r.bar,r.tick)
+  }
+  function apply(play){
+    if(!map||!dialog.open)return
+    if(dirty)return info('Press Set change to keep the edited fields or select a bar to discard them.')
+    if(recorder?.active||recordPending||playing&&play)return info('Stop the transport before applying changes.')
+    if(play&&(!map.bars[+bar.value-1]||ports.mode!=='internal'))return info('Select a bar with internal clock enabled.')
+    const newMap=JSON.stringify(p.timing??[])!==JSON.stringify(rows)
+    if(clock&&(play||newMap))halt(true)
+    change(()=>{
+      p.chain=chain();p.chaining=true
+      if(newMap){
+        if(rows.length)p.timing=rows
+        else delete p.timing
+      }
+    })
+    if(clock){clock.index=-1;clock.queued=null}
+    dialog.close()
+    if(play){
+      clock=S.cursor(p)
+      while(clock.index<+bar.value-1)S.advance(clock,p,map.bars[clock.index].steps)
+      lastScene=clock.scene
+      $('play').click()
+    }
+  }
+  $('arrange').onclick=$('timeBadge').onclick=()=>{
+    rows=S.clone(p.timing??[])
+    $('songText').value=p.chain
+    draw();dialog.showModal();select(Math.max(1,(shown?.index??0)+1))
+  }
+  for(const letter of S.letters)button($('songButtons'),'',letter,'Append '+letter,()=>{
+    $('songText').value+=letter
+    draw()
+  })
+  $('songText').oninput=draw
+  for(const input of [bar,tick])input.oninput=()=>{
+    if(bar.validity.valid&&tick.validity.valid){
+      const r=rows.find(match)
+      bpm.value=r?.us?rate(r.us):''
+      meter.value=r?.meter??''
+      dirty=false
+    }
+    highlight()
+  }
+  meter.oninput=bpm.oninput=()=>{dirty=true;info('Press Set change to update the map.')}
+  $('putPoint').onclick=()=>edit(false)
+  $('dropPoint').onclick=()=>edit(true)
+  $('setChain').onclick=()=>apply(false)
+  $('cuePlay').onclick=()=>apply(true)
+})()
 </script>
 <script>
 'use strict'
@@ -4135,7 +4517,8 @@ function updateStemInfo(){
     const s=StudioStems.estimate(p,$('source').value,+$('firstBar').value,+$('lastBar').value)
     $('estimate').textContent=s.count+' tracks · '+s.seconds.toFixed(1)+' s each · '+
       (s.bytes/1048576).toFixed(1)+' MiB of audio'+(s.requiresStream?
-        (directAvailable?' · direct saving required':' · choose fewer bars or use a browser with direct saving'):'')
+        (directAvailable?' · direct saving required':' · choose fewer bars or use a browser with direct saving'):'')+
+        (44+4*s.frames>300*1048576?' · LMMS session omitted above 300 MiB per WAV':'')
     if(s.requiresStream)$('directSave').checked=true
     $('directSave').disabled=s.requiresStream
   }catch(error){$('estimate').textContent=error.message}

@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "0.9.0"
+VERSION = "1.0.0-rc.1"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -72,7 +72,7 @@ def smoke(executable):
         subprocess.run([executable, "--studio-smoke"], timeout=60, check=True,
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
         result = json.loads(path.read_text(encoding="utf-8"))
-        if (result["parts"] != 23 or result["midi"] <= 0 or result["wav"] <= 44
+        if (result["parts"] != 23 or result["bars"] != 4 or result["midi"] <= 0 or result["wav"] <= 44
                 or result["loop"] != 32 or result["stems"] < 3000000 or result["sequence"] <= 0
                 or result["runtime"] != ELECTRON or result["platform"] != sys.platform
                 or result["arch"] != ("arm64" if platform.machine().lower() == "arm64" else "x64")):
@@ -164,7 +164,7 @@ def macos(work, archive, arch):
         info["CFBundleName"] = info["CFBundleDisplayName"] = TITLE + suffix
         info["CFBundleIdentifier"] = "org.fantuz." + SLUG + suffix.lower().replace(
             " ", ".").replace("(", "").replace(")", "")
-        info["CFBundleVersion"] = info["CFBundleShortVersionString"] = VERSION
+        info["CFBundleVersion"] = info["CFBundleShortVersionString"] = VERSION.split("-")[0]
         path.write_bytes(plistlib.dumps(info))
         sign(bundle)
     # Ad hoc signatures provide local integrity only. No Apple signing identity.
@@ -214,7 +214,7 @@ def linux(work, archive):
     app.rename(tree / "opt" / SLUG)
     entries = {
         "DEBIAN/control": f"""Package: {SLUG}
-Version: {VERSION}
+Version: {VERSION.replace("-rc.", "~rc.")}
 Architecture: amd64
 Section: sound
 Priority: optional

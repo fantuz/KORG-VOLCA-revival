@@ -266,7 +266,25 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #outputs select{max-width:100%}
 .strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
-#songText{font-size:18px;letter-spacing:.08em;margin-bottom:10px}
+#songText{font-size:18px;letter-spacing:.08em;margin-bottom:6px}
+#song{width:645px;max-width:94vw}
+#song p{margin:6px 0 12px}
+#song .mapHead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:14px}
+#mapStrip,#points.actions{display:flex;flex-wrap:nowrap;overflow:auto;gap:6px;padding:5px 1px}
+#mapStrip button{display:grid;gap:3px;text-align:left;flex:none;min-width:102px;padding:8px 11px;color:#c4cad5}
+#mapStrip button[aria-pressed=true]{border-color:#76dec3;background:#1f3936;color:#dcfff4}
+#mapStrip button span{font:12px var(--mono)}
+#mapStrip button b{color:#76dec3}
+#timeBadge,#bars,#pointHelp{color:#76dec3}
+#song .mapFields{display:grid;gap:10px;grid-template-columns:1fr 1fr 1.6fr 1.5fr}
+#song .mapFields label{display:grid;gap:4px;min-width:0;font:12px var(--mono);color:#c4cad5}
+#song .mapFields input{width:100%;padding:7px}
+#points.actions{flex-wrap:wrap;max-height:125px}
+#points button{flex:none;font:12px var(--mono);max-width:100%;margin:0}
+#points button[aria-pressed=true]{color:#ffdaca;border-color:#ff986b}
+#song #mapStatus{font-size:13px;color:#ffc5a7;margin:3px 0}
+#song .commit{margin-top:14px}
+@media(max-width:520px){#song{padding:16px}#song .mapFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stepEdit{row-gap:9px}
 .header button{white-space:nowrap}
 @media(max-width:1130px){

@@ -127,6 +127,18 @@ if(action===undefined){
     assert.match(xml,/<head bpm="121"/)
     assert.match(xml,/len="289"/)
   })
+  test('long mixed-meter renders over the LMMS limit keep MIDI, REAPER and cue files',()=>{
+    require('./project.js')
+    require('./midi.js')
+    require('./session.js')
+    const p=Score.make()
+    Object.assign(p,{chain:'A'.repeat(256),chaining:true,timing:[{bar:1,tick:0,meter:'8/4'}],bpm:40})
+    const seconds=3073
+    const files=DawSession.files(p,1,256,{...manifest,seconds,frames:seconds*rate,bpm:40})
+    assert.deepEqual(files.map(f=>f.name),['sequence.mid','session.rpp','cues.csv','START-HERE.txt'])
+    assert.match(files[3].bytes,/300 MiB/)
+    assert.equal(MidiFile.inspect(files[0].bytes).bars,256)
+  })
   test('rejects invalid timing and unsafe, ambiguous or missing WAV references',()=>{
     for(const file of ['C:\\x.wav','/x.wav','01-../x.wav','01-a".wav','01-&.wav','01-a\n.wav',null])
       assert.throws(()=>LmmsSession.project({...manifest,stems:[{file}]}))

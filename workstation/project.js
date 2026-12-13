@@ -355,8 +355,10 @@ globalThis.Score = (() => {
         bars.push({bar,tick:ticks,scene:c.scene,steps:length,meter,us})
         if(bar===from)events.push({tick:0,us,meter})
         else if(row){
-          const {bar:source,...change}=row
-          events.push({...change,tick:ticks})
+          const change={tick:ticks}
+          if(row.us)change.us=us
+          if(row.meter)change.meter=meter
+          events.push(change)
         }
       }
       while(rows[at]?.bar===bar){

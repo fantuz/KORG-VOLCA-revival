@@ -12,7 +12,9 @@ Each part or group gets one dry, stereo sample track starting at zero, including
 
 The [generator](lmms.js) writes uncompressed XML using the [LMMS 1.2.2 song structure](https://github.com/LMMS/lmms/blob/v1.2.2/src/core/DataFile.cpp#L70-L88). The version field targets that reader. Track titles come from Studio's fixed WAV filenames. The project omits absolute paths, artist, notes, project title and embedded audio. Saving a new copy in LMMS may change its paths.
 
-The generator applies LMMS 1.2.2's [300 MiB limit per sample](https://github.com/LMMS/lmms/blob/v1.2.2/src/core/SampleBuffer.cpp#L175-L219). Even 256 bars at 40 BPM stay under that limit per WAV, but loading every part together can still exhaust memory.
+The generator applies LMMS 1.2.2's [300 MiB limit per sample](https://github.com/LMMS/lmms/blob/v1.2.2/src/core/SampleBuffer.cpp#L175-L219). At 40 BPM, 256 bars of 4/4 fit, but wider bars can cross the limit. Studio warns before export and omits `session.mmp` in that case. Shorten the range to keep LMMS support. Loading every part together can still exhaust memory.
+
+LMMS receives the rendered timing in the audio. The project uses a fixed 4/4 ruler with the rounded initial BPM. Use the [comparison session](hosts.md) to check the actual audio and choose `sequence.mid` for a separate MIDI tempo map.
 
 LMMS uses [192 ticks per 4/4 bar](https://github.com/LMMS/lmms/blob/v1.2.2/include/MidiTime.h#L36). Each [sample clip](https://github.com/LMMS/lmms/blob/v1.2.2/src/tracks/SampleTrack.cpp#L245-L287) spans `ceil(frames × bpm × 48 / (60 × rate))` ticks. Rounding up preserves the tail because [playback ends at the shorter of clip and file](https://github.com/LMMS/lmms/blob/v1.2.2/src/tracks/SampleTrack.cpp#L630-L649). A normal LMMS export can include [an extra bar of silence](https://github.com/LMMS/lmms/blob/v1.2.2/src/core/Song.cpp#L487-L504).
 

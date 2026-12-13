@@ -45,7 +45,17 @@ let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
 let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false
 let rack='melody',externalTempo=0
-const tempoScore=()=>externalTempo?{...p,bpm:externalTempo}:p
+let activeMap,activeBar,measureMap
+function tempoScore(){
+  if(ports.mode==='follow')return {...p,bpm:externalTempo||p.bpm}
+  return playing&&shown?.us&&p.timing?.length?{...p,bpm:60000000/shown.us}:p
+}
+function arrangementMap(){
+  if(!activeMap||activeMap.rows!==p.timing||activeMap.chain!==p.chain||
+     activeMap.chaining!==p.chaining||activeMap.bpm!==p.bpm)
+    activeMap={rows:p.timing,chain:p.chain,chaining:p.chaining,bpm:p.bpm,map:S.timeline(p)}
+  return activeMap.map
+}
 const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
@@ -64,6 +74,10 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
+  if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
+    if(recorder?.active){message('Finish recording before changing the timing map.');return}
+    halt(true)
+  }
   dest.push(p);p=src.pop()
   if(!clock)scene=p.scene
   persist();render()
@@ -272,7 +286,8 @@ function drawPhase(i){
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
 function render(){
-  $('title').value=p.name;$('order').value=p.chain;$('bpm').value=p.bpm
+  $('title').value=p.name;$('order').value=p.chain;$('bpm').value=externalTempo||p.bpm
+  showTiming(playing?shown:null)
   $('master').value=p.master
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
   machines.forEach((b,g)=>pressed(b,p.mix.every((m,i)=>S.tracks[i].group!==g||m.mute)))
@@ -529,11 +544,12 @@ async function audio(){
   }
   if(ctx.state!=='running')await ctx.resume()
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true){
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix)
+  graph.hit(current,i,event,start,mix,elapsed)
   if(transmit&&S.audible(p,i)&&ports.notes)
-    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,S.duration(current)*1000/24)
+    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,
+      elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
 }
 async function preview(i,n){
   const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
@@ -548,8 +564,7 @@ function schedule(){
     message('Playback re-timed after a browser delay. Keep this tab active while recording.')
   }
   while(when<now+.075){
-    scheduleOne(when)
-    when+=S.duration(p)
+    when+=scheduleOne(when)
   }
 }
 function scheduleOne(when){
@@ -560,23 +575,54 @@ function scheduleOne(when){
     }
     if(c.scene!==lastScene){voices.stop(when);lastScene=c.scene}
     const parts=p.scenes[c.scene]
-    const delta=S.duration(tempoScore())
+    // A queued scene or a change to Chain takes effect on the next downbeat.
+    // Finish the current measure at its original length even after a live edit.
+    if(!c.step||!activeBar||!measureMap||measureMap.bpm!==p.bpm&&measureMap.chaining===p.chaining&&measureMap.chain===p.chain){
+      arrangementMap()
+      measureMap=activeMap
+      activeBar=measureMap.map.bars[c.index]??measureMap.map.bars[0]
+    }
+    const {map}=measureMap
+    const tick=activeBar.tick+c.step*24
+    const following=ports.mode==='follow',base=map.loopTime(tick)
+    const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
+    const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
-    ports.tick(stamp,delta*1000)
+    ports.tick(stamp,t=>elapsed(t)*1000)
+    if(!following){
+      graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
+      for(const e of map.events){
+        if(e.tick>=tick+24)break
+        if(e.tick>tick&&e.us)graph.delay.delayTime.setValueAtTime(e.us*3/4000000,when+elapsed(e.tick-tick))
+      }
+    }
+    // A long Keys gate or Monotribe tie can reach past several short measures.
+    let remaining=activeBar.steps-c.step
+    if(c.queued===null&&p.chaining){
+      for(let j=1;remaining<64&&j<=p.chain.length;j++){
+        const index=(c.index+j)%p.chain.length
+        if(S.letters.indexOf(p.chain[index])!==c.scene)break
+        remaining+=arrangementMap().bars[index].steps
+        if(j===p.chain.length)remaining=Infinity
+      }
+    }else if(c.queued===null||c.queued===c.scene)remaining=Infinity
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
-      let limit=Infinity
-      if(c.queued!==null&&c.queued!==c.scene ||
-         p.chaining&&S.letters.indexOf(p.chain[(c.index+1)%p.chain.length])!==c.scene)
-        limit=n+16-c.step
-      for(const event of S.events(l,i,n,limit,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix)
+      for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
+        trigger(i,event,when,mix,true,elapsed)
       }
     })
-    frames.push({...c,when})
-    S.advance(c,p)
+    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
+    S.advance(c,p,activeBar.steps)
+    return elapsed(24)
+}
+function showTiming(frame){
+  const first=p.timing?.length?arrangementMap().bars[0]:null
+  const bpm=externalTempo||60000000/(frame?.us??first?.us??60000000/p.bpm)
+  $('timeBadge').textContent=(frame?.meter??first?.meter??'4/4')+' · '+Number(bpm.toFixed(2))+' BPM'
+  $('timeBadge').hidden=!first
 }
 function playState(){
   const b=$('play')
@@ -621,11 +667,19 @@ function halt(reset){
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
   stopInput()
-  if(!reset&&frames.length)clock={...frames[0],queued:clock.queued}
+  if(!reset&&frames.length){
+    clock={...frames[0],queued:clock.queued}
+    activeBar=clock.activeBar
+    measureMap=clock.measureMap
+  }
   frames=[];playing=false
-  if(ctx)voices.stop(ctx.currentTime)
+  if(ctx){
+    voices.stop(ctx.currentTime)
+    graph.delay.delayTime.cancelScheduledValues(ctx.currentTime)
+  }
   if(reset){
-    clock=shown=null;lastScene=null;clockPulse=0
+    clock=shown=activeBar=measureMap=null;lastScene=null;clockPulse=0
+    showTiming(null)
     $('position').textContent='01.01'
     document.querySelectorAll('.beat,.current,.now').forEach(n=>n.classList.remove('beat','current','now'))
     if(recorder?.active)recorder.stop()
@@ -676,6 +730,7 @@ function update(){
   const now=ctx.currentTime
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
+    showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
     lines.forEach(({pads},i)=>{
@@ -684,7 +739,7 @@ function update(){
       pads.forEach((pad,n)=>pad.classList.toggle('beat',n===active))
       if(i>=4&&i<12)drawPhase(i)
     })
-    ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step))
+    ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step%16))
     sceneState()
   }
   if(now-lastMeter>.04){
