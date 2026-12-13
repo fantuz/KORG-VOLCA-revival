@@ -26,10 +26,10 @@ class Play:
     pad: int | None = None
 
 
-def assemble(model):
+def assemble(model, *, midi=False):
     if model not in ("bass", "keys"):
         raise ValueError("Expected bass or keys")
-    paths = [HERE / "engine.s", HERE / (model + ".s")]
+    paths = [HERE / ("midi.s" if midi else "engine.s"), HERE / "release.s", HERE / (model + ".s")]
     if model == "keys":
         paths.append(HERE.parent / "keys/core/nearest.s")
     lines = (line.partition("@")[0] for path in paths
@@ -67,32 +67,40 @@ def packet(model, frame):
     return bytes((len(notes), frame.gate, frame.link, *args, frame.velocity, 0))
 
 
-def run(model, frames):
-    """One CPU run per score. Return (tick, pitch, velocity), zero for release."""
-    code = assemble(model)
-    if len(frames) > MAX_TICKS:
-        raise ValueError("Score exceeds virtual trace budget")
-    score = b"".join(packet(model, frame) for frame in frames) + bytes([5]) + bytes(7)
+def virtual_cpu(code):
+    """Only synthetic code, read-only inputs, private memory and an event buffer."""
     cpu = Uc(UC_ARCH_ARM, UC_MODE_MCLASS | UC_MODE_THUMB)
     cpu.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M3)
     for page, flags in ((CODE, UC_PROT_EXEC), (SCORE, 0), (RAM, UC_PROT_WRITE),
                         (TRACE, UC_PROT_WRITE)):
         cpu.mem_map(page, 4096, UC_PROT_READ | flags)
     cpu.mem_write(CODE, code)
-    cpu.mem_write(SCORE, score)
-    poison = b"\xa5" * 4096
-    cpu.mem_write(RAM, poison)
-    cpu.mem_write(TRACE, poison)
+    cpu.mem_write(RAM, POISON)
+    cpu.mem_write(TRACE, POISON)
     cpu.reg_write(UC_ARM_REG_SP, STACK)
+    return cpu
+
+
+POISON = b"\xa5" * 4096
+
+
+def run(model, frames):
+    """One CPU run per score. Return (tick, pitch, velocity), zero for release."""
+    code = assemble(model)
+    if len(frames) > MAX_TICKS:
+        raise ValueError("Score exceeds virtual trace budget")
+    score = b"".join(packet(model, frame) for frame in frames) + bytes([5]) + bytes(7)
+    cpu = virtual_cpu(code)
+    cpu.mem_write(SCORE, score)
     cpu.emu_start(CODE | 1, END, count=1600 * (len(frames) + 1))
     size = cpu.reg_read(UC_ARM_REG_R6) - TRACE
     if (cpu.reg_read(UC_ARM_REG_PC) != END or cpu.reg_read(UC_ARM_REG_SP) != STACK
             or cpu.reg_read(UC_ARM_REG_R4) != SCORE + len(score) - 8
             or cpu.reg_read(UC_ARM_REG_R7) != len(frames)
             or cpu.mem_read(RAM, 2) != bytes(2)
-            or cpu.mem_read(RAM + 16, 4096 - 16 - 56) != poison[16:-56]
+            or cpu.mem_read(RAM + 16, 4096 - 16 - 56) != POISON[16:-56]
             or not 0 <= size <= 24 * len(frames) + 12 or size % 4
-            or cpu.mem_read(TRACE + size, 4096 - size) != poison[size:]):
+            or cpu.mem_read(TRACE + size, 4096 - size) != POISON[size:]):
         raise RuntimeError("Program failed its Stop, tick, stack or trace checks")
     return list(iter_unpack("<HBB", cpu.mem_read(TRACE, size))) if size else []
 

@@ -1,5 +1,7 @@
 # Volca Keys · Chord variations
 
+**[MIDI transport experiment](../firmware/midi.md)** drives the ARM selector, tied voices and gate releases together from a raw MIDI stream. Follow a seek into a divided step at 1/2 or 1/4 tempo in the [offline viewer](../firmware/transport.html). The separate Python phrase experiments below also cover transpose and motion.
+
 ## Momentary transpose
 
 Hold a pitch offset for the middle pass of a repeating phrase. A C major triad becomes G major for one pass. Lift the offset during the sustain and the chord finishes naturally. The next attack returns to C major.

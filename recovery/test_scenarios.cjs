@@ -7,6 +7,9 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
 const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1])
 assert.equal(new Set(ids).size, ids.length, 'Section and live result IDs must be unique')
 assert.ok(html.includes('<article id="evidence">') && html.includes('<span id="case-evidence">'))
+for (const chapter of ['performance', 'timing']) {
+  assert.ok(html.includes('<article id="'+chapter+'">') && html.includes('href="#'+chapter+'"'))
+}
 const catalog = new Set(packages.filter(p => p.status==='current').map(p => p.model.split('-')[0]))
 assert.deepEqual(new Set(Object.keys(profiles)),new Set([...catalog,'mix']))
 let count = 0

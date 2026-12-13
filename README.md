@@ -8,7 +8,9 @@ Extract the listening ZIP and open `index.html` to compare the same four bars wi
 
 **Offline research only. No release is ready to install.** Bass has two emulated firmware profiles. Keys has an emulated chord selector and a playback model. Beats and Kick have their first working rhythm models. No hardware restore has been demonstrated.
 
-**[Test firmware 01](firmware/README.md)** now runs both Bass and Keys through a virtual Cortex-M3 clock, including slide and tie handling, automatic gate expiry and Stop. For a failed SYNC receiver, see the [equipment and service checklist](recovery/bench.md) and [readback verification](recovery/evidence.md). The listening release above remains unchanged.
+**[Test firmware 02 · MIDI transport](firmware/midi.md)** runs Bass and Keys from raw MIDI clock, Start, Stop, Continue and Song Position Pointer on a virtual Cortex-M3. Open the [interactive trace viewer](firmware/transport.html) locally to see both instruments cross a loop, resume partway through a step or follow different tempo divisions. No new panel controls. [Test firmware 01](firmware/README.md) and the listening release remain reproducible.
+
+For a failed SYNC receiver, see the [equipment and service checklist](recovery/bench.md) and [readback verification](recovery/evidence.md). For saved and unsaved music, see the [performance checklist](recovery/performance.md) and [MIDI timing comparison](recovery/timing.md).
 
 **[Listen to the 16-second comparison](ensemble/four-passes.wav)** · [What changes at eight seconds](ensemble/README.md) · [Bass Groove control card](bass/docs/groove.svg)
 
@@ -22,6 +24,7 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Kick](kick/README.md) | Conditional Roll with live Touch FX priority | `python -m kick.rolls` |
 | [Independent recovery](recovery/independent.md) | Compare two private main and optional panel exports, then a later readback. No programming or device access. | `python -m recovery.snapshots demo` |
 | [Backup verification drill](recovery/evidence.md) | Test a protected manifest and detect changes in all 68 ordinary flash blocks per model using disposable mock files. | `python -m recovery.evidence demo` |
+| [MIDI performance check](recovery/timing.md) | Separate incoming clock drift from changes in the timing of outgoing notes using two synthetic recordings. | `python -m recovery.timing demo` |
 | [Other models](recovery/theory.md) | Musical proposals and offline checks of update packages | Open [the guide](recovery/index.html) locally after cloning |
 
 The commands above run from the repository root with standard Python 3.10+. No instrument, credentials or manufacturer files are needed. The repository excludes KORG firmware, lab images, manuals and instrument backups. Keep those private. For future testing, identify the FM generation and verify what each MIDI OUT modification actually transmits.

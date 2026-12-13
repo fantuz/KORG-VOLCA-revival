@@ -12,6 +12,15 @@ def check_step(step):
         raise ValueError("Select an integer step from 1 to 16")
 
 
+def ordered_steps(active_steps):
+    steps = tuple(active_steps)
+    for step in steps:
+        check_step(step)
+    if not steps or len(set(steps)) != len(steps):
+        raise ValueError("Select one or more distinct active steps")
+    return tuple(sorted(steps))
+
+
 class Condition(Enum):
     ALWAYS = "always"
     ODD = "odd"
@@ -44,12 +53,7 @@ class Transport:
 
     def load(self, active_steps=STEPS):
         """Select a new pattern at its first position, retaining run/stop state."""
-        steps = tuple(active_steps)
-        for step in steps:
-            check_step(step)
-        if not steps or len(set(steps)) != len(steps):
-            raise ValueError("Select one or more distinct active steps")
-        self._steps = tuple(sorted(steps))
+        self._steps = ordered_steps(active_steps)
         self._index = 0
 
     def start(self):
@@ -61,6 +65,12 @@ class Transport:
 
     def resume(self):
         self._running = True
+
+    def seek(self, index):
+        """Set the next active position without changing run/stop state."""
+        if type(index) is not int or index < 0:
+            raise ValueError("Expected a nonnegative active position")
+        self._index = index
 
     def advance(self):
         if not self._running:

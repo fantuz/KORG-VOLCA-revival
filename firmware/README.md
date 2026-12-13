@@ -1,5 +1,7 @@
 # Test firmware 01 · Bass and Keys
 
+**[Test firmware 02](midi.md)** adds incoming MIDI timing, transport, position and a local [step-by-step viewer](transport.html). This page preserves the original tick-based test and its build fingerprints.
+
 Two original Thumb-2 programs run from start to Stop on a **virtual Cortex-M3**. They test a timing decision that matters on stage. When a held note meets the next step on the very tick its gate would expire, does it keep sounding, retrigger or stick?
 
 The test uses no KORG software, instrument, MIDI link or programmer. Both programs use the same virtual clock and existing musical gestures. There are no new panel controls. These programs are separate from the [Bass 1.02 experiments](../bass/docs/engineering.md). They have no hardware startup vectors, peripheral drivers, flash writer or SYNC packaging.

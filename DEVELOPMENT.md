@@ -6,10 +6,12 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 59 Python tests passed, one stock-dependent test skipped. |
-| Local suite with the reference packages | 118 Python tests passed, no skips. |
+| Public first run without private archives | 72 Python tests passed, one stock-dependent test skipped. |
+| Local suite with the reference packages | 141 Python tests passed, no skips. |
+| [Test firmware 02](firmware/midi.md) | MIDI transport on both emulated processors. All 16,384 positions checked for each model at normal speed on three active pads. |
 | [Test firmware 01](firmware/README.md) | Original Thumb code for a virtual Cortex-M3. Bass and Keys programs build in memory and run through Stop. |
 | [Backup verification](recovery/evidence.md) | Synthetic faults detected in all 68 ordinary blocks on each model. Whole-unit recovery remains unverified. |
+| [Performance comparison](recovery/timing.md) | Synthetic clock drift and delayed releases measured independently. No physical recordings. |
 | Standalone recovery guide | 91 model and symptom combinations passed. Regeneration produced identical HTML. |
 | Bass | Classic changes 212 bytes and Groove changes 264. Both match their build records. Normal rollback was rejected in simulation. |
 | Keys | 3,025 triad and shift combinations tested. The standalone Thumb selector matched 1,650 voicing cases and a two-pass phrase. |
@@ -27,7 +29,8 @@ python -m beats.conditions
 python -m kick.rolls
 python -m recovery.snapshots demo
 python -m recovery.evidence demo
-python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence
+python -m recovery.timing demo
+python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
 node recovery/test_scenarios.cjs
 ```
 
@@ -35,7 +38,18 @@ Expect two Bass rhythms, a C–F–Am chord loop, 23 Beats hits and 20 Kick even
 
 For an audible comparison, open [the four-pass demo](ensemble/README.md). To regenerate that synthesized example, use `python -m ensemble.preview`. To test the Keys ARM selector alone, install `bass/requirements.txt` and run `python -m unittest -v keys.core.test_core`. This isolated test also works without any vendor file.
 
-For both new programs, use the same two packages and run `python -m firmware.lab`, then `python -m unittest -v firmware.test_lab`. These tests require no private files. The public first-run count above excludes the optional assembly tests.
+## Run both firmware experiments
+
+Use the same two pinned packages for the original gate tests and the newer MIDI transport programs. These tests require no private files. The public first-run count above excludes the optional assembly tests.
+
+```console
+python -m pip install -r bass/requirements.txt
+python -m firmware.lab
+python -m firmware.midi
+python -m unittest -v keys.core.test_core firmware.test_lab firmware.test_midi
+```
+
+Open [the offline transport viewer](firmware/transport.html) locally. After intentional changes to the programs, review the new musical traces, then use `python -m firmware.viewer` to regenerate the embedded examples. The test suite checks the stored traces and both generations of build fingerprints.
 
 ## Full local reproduction
 

@@ -2,6 +2,8 @@
 
 **Offline firmware prototype. Do not install it.** The musical functions have run in CPU emulation. Physical key scanning, timing, analog output, MIDI OUT wiring and recovery are unverified. No instrument has been flashed.
 
+**[MIDI transport experiment](../firmware/midi.md)** follows an incoming DAW clock on one virtual Bass sequence. The [viewer](../firmware/transport.html) shows the step 16 to 1 slide and the effect of Stop on held notes. Active Step retains printed pad accents. Classic and Groove builds below are unchanged.
+
 ## Groove 0.2
 
 [Hear it with Keys, Beats and Kick](../ensemble/README.md) · [View the Groove control card](docs/groove.svg) · [Technical notes](docs/engineering.md)

@@ -37,6 +37,8 @@ For either touch controller, [Infineon table 2-3](https://www.infineon.com/asset
 
 ## Private acceptance record
 
+Before recalling a slot or changing the playing state, [preserve the current performance](performance.md). If the MIDI OUT add-on sends notes, use [paired timing logs](timing.md) to assess any change in releases, attack order or clock alignment. Keep this comparison separate from the flash readback.
+
 Keep one copy of this checklist per unit in the ignored records folder. Mark each line **confirmed**, **partial** or **unknown**, with the evidence and date. The following checks apply only if a future service operation is justified.
 
 - [ ] **Identity and music.** Record unit alias, both board revisions, chip markings, firmware versions, MIDI modifications and the original sound and behavior of all eight slots. Note any saved settings or calibration whose location is unknown.

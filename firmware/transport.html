@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Volca Revival · MIDI transport</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ea;color:#182c2b;font:16px/1.4 system-ui,sans-serif}
+main{margin:auto;max-width:1020px;padding:clamp(16px,4vw,44px)}
+header{border-top:4px solid #1d3936;padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header,small,label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:750}
+header span{color:#aa431e}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.1;margin:18px 0 9px}
+p{margin:8px 0 18px;max-width:78ch}
+nav,.tools,.line,.metrics{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin:21px 0 15px}
+button{border:1px solid #708481;border-radius:7px;padding:9px 13px;cursor:pointer;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:14px}
+button:hover{background:#e4ede7}
+button:focus-visible,input:focus-visible{outline:3px solid #2873d3;outline-offset:2px}
+button[aria-pressed=true]{color:white;background:#164a44;border-color:#164a44}
+button:disabled{opacity:.4;cursor:default}
+article{background:#173332;color:#fff;padding:clamp(16px,3vw,26px);border-radius:13px}
+article b{color:#ffc795}
+article button{color:#fff;border-color:#7b9b91}
+article button:hover{background:#36504d}
+.line{justify-content:space-between}
+output,code,.pad,#wire button{font:600 15px ui-monospace,Consolas,monospace}
+output{font-size:19px}
+#wire{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0}
+#wire button{width:31px;height:34px;padding:0;border:1px solid transparent;background:#284341;color:#b8d0c8}
+#wire button.past{color:#fff;background:#3b5755}
+#wire button:hover{border-color:#fff}
+#wire button[aria-current=true]{color:#152f2e;background:#ffc795}
+input{flex:1;min-width:65px;accent-color:#ffc795}
+#hint{margin:15px 0 0;color:#deebe8;min-height:2.8em;font-size:15px}
+section{background:#fffdf8;border:1px solid #c9cec4;border-radius:13px;padding:clamp(14px,2.5vw,22px);margin-top:13px;--tone:#ac411d}
+section:last-of-type{--tone:#08685b}
+h2{margin:0;font-size:22px;color:var(--tone)}
+.grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin:15px 0}
+.pad{padding:10px 0;text-align:center;border-radius:5px;background:#e7ebe4;color:#334843}
+.pad.muted{background:#f6f5f0;color:#8a8d82;text-decoration:line-through}
+.pad.lit{color:white;background:var(--tone)}
+.metrics{display:grid;grid-template-columns:1fr 1.2fr;gap:10px}
+.metrics span{display:block;font-weight:650}
+small{color:#546c67;font-size:11px}
+footer{font-size:14px;color:#465c58;margin:20px 0}
+@media(max-width:640px){.grid{grid-template-columns:repeat(8,1fr)}.metrics{grid-template-columns:1fr}nav button{padding:7px 9px}#wire button{width:27px;height:30px;font-size:14px}.tools button{padding:8px 10px}}
+</style>
+<main>
+<header>Volca Revival <span>Test firmware 02 · Offline</span></header>
+<h1>Follow the MIDI clock</h1>
+<p>Choose a passage and step through the incoming bytes. Each row shows what the emulated instrument played at that point.</p>
+<nav aria-label="Passage"></nav>
+<article>
+<div class="line"><label for="scrub">Input stream</label><output id="cursor" for="scrub"></output></div>
+<div id="wire" aria-label="MIDI bytes in hexadecimal"></div>
+<div class="tools"><button id="prev">← Back</button><input id="scrub" min="0" type="range"><button id="next">Next byte →</button></div>
+<p id="hint"></p>
+</article>
+<div id="lanes" aria-live="polite"></div>
+<footer>Highlighted pads show the last step reached, including rests. Crossed-out pads are skipped. Pitch names use C4 = 60. Byte numbers start at zero. These are stored Cortex-M3 traces. No MIDI ports, sound or hardware are used.</footer>
+</main>
+<script type="application/json" id="traces">[{"title":"Loop boundary","hint":"Watch byte 10. Bass overlaps two pitches for a slide. Keys keeps C3 sounding through the change.","data":[242,63,0,251,248,248,248,248,248,248,248,252],"active":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"divisor":1,"focus":10,"lanes":[[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[4,16],[36],[[36,88]]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[5,1],[43],[[43,127],[36,0]]],[[5,1],[],[[43,0]]]],[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[4,16],[48,52,55],[[48,100],[52,100],[55,100]]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[5,1],[48,53,57],[[52,0],[55,0],[53,100],[57,100]]],[[5,1],[],[[48,0],[53,0],[57,0]]]]]},{"title":"Stop and Continue","hint":"Stop releases both parts. Two clocks pass while stopped. Continue preserves the three remaining clocks before the next step.","data":[250,248,248,248,252,248,248,251,248,248,248,248,252],"active":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"divisor":1,"focus":7,"lanes":[[[null,[],[]],[[1,1],[43],[[43,127]]],[[1,1],[43],[]],[[1,1],[43],[]],[[1,1],[],[[43,0]]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,2],[36],[[36,88]]],[[1,2],[],[[36,0]]]],[[null,[],[]],[[1,1],[48,52,55],[[48,100],[52,100],[55,100]]],[[1,1],[48,52,55],[]],[[1,1],[48,52,55],[]],[[1,1],[],[[48,0],[52,0],[55,0]]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,1],[],[]],[[1,2],[53,57,60],[[53,100],[57,100],[60,100]]],[[1,2],[],[[53,0],[57,0],[60,0]]]]]},{"title":"Three active steps","hint":"Position 11 reaches step 16 of pass four. Step 2 begins pass five. Step 5 is a rest and still takes six clocks.","data":[242,11,0,251,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,252],"active":[2,5,16],"divisor":1,"focus":16,"lanes":[[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[4,16],[36],[[36,88]]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[4,16],[36],[]],[[5,2],[36],[]],[[5,2],[36],[]],[[5,2],[36],[]],[[5,2],[36],[]],[[5,2],[36],[]],[[5,2],[36],[]],[[5,5],[],[[36,0]]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,16],[36],[[36,88]]],[[5,16],[],[[36,0]]]],[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[4,16],[48,52,55],[[48,100],[52,100],[55,100]]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[4,16],[48,52,55],[]],[[5,2],[48,53,57],[[52,0],[55,0],[53,100],[57,100]]],[[5,2],[48,53,57],[]],[[5,2],[48,53,57],[]],[[5,2],[48,53,57],[]],[[5,2],[48,53,57],[]],[[5,2],[48,53,57],[]],[[5,5],[],[[48,0],[53,0],[57,0]]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,5],[],[]],[[5,16],[48,52,55],[[48,100],[52,100],[55,100]]],[[5,16],[],[[48,0],[52,0],[55,0]]]]]},{"title":"Keys at half tempo","hint":"The seek lands halfway through a Keys step. Bass plays immediately. Keys waits six clocks, then joins on step 2.","data":[242,1,0,251,248,248,248,248,248,248,248,248,248,248,248,248,248,252],"active":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"divisor":2,"focus":10,"lanes":[[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[1,2],[36],[[36,88]]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,4],[43],[[43,127],[36,0]]],[[1,4],[],[[43,0]]]],[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[1,2],[53,57,60],[[53,100],[57,100],[60,100]]],[[1,2],[53,57,60],[]],[[1,2],[53,57,60],[]],[[1,2],[53,57,60],[]],[[1,2],[53,57,60],[]],[[1,2],[53,57,60],[]],[[1,2],[53,57,60],[]],[[1,2],[],[[53,0],[57,0],[60,0]]]]]},{"title":"Keys at quarter tempo","hint":"The seek lands six clocks into a 24-clock Keys step. The next Keys attack arrives 18 clocks after Bass starts.","data":[242,1,0,251,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,248,252],"active":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"divisor":4,"focus":22,"lanes":[[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[1,2],[36],[[36,88]]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,2],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,3],[36],[]],[[1,4],[43],[[43,127],[36,0]]],[[1,4],[43],[]],[[1,4],[43],[]],[[1,4],[43],[]],[[1,4],[43],[]],[[1,4],[43],[]],[[1,5],[],[[43,0]]],[[1,5],[],[]]],[[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[null,[],[]],[[1,2],[53,57,60],[[53,100],[57,100],[60,100]]],[[1,2],[],[[53,0],[57,0],[60,0]]]]]}]</script>
+<script>
+const scenes=JSON.parse(document.getElementById('traces').textContent)
+const el=id=>document.getElementById(id)
+const scrub=el('scrub'), nav=document.querySelector('nav')
+const hex=n=>n.toString(16).toUpperCase().padStart(2,'0')
+const pitch=n=>['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+const names={242:'Song position',248:'Clock',250:'Start',251:'Continue',252:'Stop'}
+let scene
+function draw(index) {
+  scrub.value=index
+  el('prev').disabled=index===0
+  el('next').disabled=index===scene.data.length-1
+  const byte=scene.data[index]
+  const name=names[byte] || (index===1?'Position low':'Position high')
+  el('cursor').textContent='Byte '+index+' · '+hex(byte)+' · '+name
+  Array.from(el('wire').children).forEach((b,i)=>{
+    b.className=i<index?'past':''
+    b.setAttribute('aria-current',String(i===index))
+  })
+  el('lanes').replaceChildren()
+  scene.lanes.forEach((rows,id)=>{
+    const [position,held,events]=rows[index]
+    const section=document.createElement('section')
+    const title=id?'Keys · 1/'+scene.divisor:'Bass'
+    const step=position?'Pass '+position[0]+' · Step '+position[1]:'Awaiting a step'
+    const pads=Array.from({length:16},(_,i)=>{
+      const state=!scene.active.includes(i+1)?'muted':position && position[1]===i+1?'lit':''
+      return '<div class="pad '+state+'">'+(i+1)+'</div>'
+    }).join('')
+    const notes=held.map(pitch).join(' · ')||'Silent'
+    const changes=events.map(([p,v])=>pitch(p)+(v?' on '+v:' off')).join(' → ')||'No change'
+    section.innerHTML='<div class="line"><h2>'+title+'</h2><b>'+step+'</b></div><div class="grid">'+pads+
+      '</div><div class="metrics"><div><small>Held after this byte</small><span>'+notes+
+      '</span></div><div><small>Note events in order</small><span>'+changes+'</span></div></div>'
+    el('lanes').append(section)
+  })
+}
+function select(i) {
+  scene=scenes[i]
+  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  scrub.max=scene.data.length-1
+  el('hint').textContent=scene.hint
+  el('wire').replaceChildren()
+  scene.data.forEach((byte,j)=>{
+    const btn=document.createElement('button')
+    btn.textContent=hex(byte)
+    btn.setAttribute('aria-label','Byte '+j+' · '+hex(byte))
+    btn.onclick=()=>draw(j)
+    el('wire').append(btn)
+  })
+  draw(scene.focus)
+}
+scenes.forEach((item,i)=>{
+  const b=document.createElement('button')
+  b.textContent=item.title
+  b.onclick=()=>select(i)
+  nav.append(b)
+})
+scrub.oninput=()=>draw(Number(scrub.value))
+el('prev').onclick=()=>draw(Number(scrub.value)-1)
+el('next').onclick=()=>draw(Number(scrub.value)+1)
+select(0)
+</script></html>

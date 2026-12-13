@@ -27,11 +27,11 @@ Start with a private copy of the [instrument log](recovery/inventory.csv). Recor
 
 These projects are references. No third-party firmware was installed or tested for compatibility here.
 
-## A useful next test without another button
+## MIDI positioning without another button
 
 [KORG's September 2019 release history](https://www.korg.com/us/news/2019/0910/) mentions MIDI Song Position Pointer for Bass 1.02, Keys 1.03, Beats 1.03 and [Kick 1.05](https://www.korg.com/us/support/download/software/0/726/3497/). The [Beats 1.04 notes](https://www.korg.com/us/support/download/software/0/141/1474/) also flag a motion-recording speed problem in 1.03. Include both issues in future regression tests.
 
-Start with a four-pass phrase and locate a DAW partway through it. [MIDI Song Position Pointer](https://midi.org/summary-of-midi-1-0-messages) measures groups of six MIDI clocks. For this proposed test only, use one sixteenth per position, all 16 steps active, no swing and a straight clock. Existing [transport tests](rhythm/test_transport.py) cover Start, Stop and Continue. They do not yet interpret incoming position messages.
+Start with a four-pass phrase and locate a DAW partway through it. [MIDI Song Position Pointer](https://midi.org/summary-of-midi-1-0-messages) measures groups of six MIDI clocks. This test uses one sixteenth per position, all 16 steps active, no swing and a straight clock. The [drum tests](rhythm/test_midi.py) now exercise the following positions. [Test firmware 02](firmware/midi.md) handles incoming MIDI bytes on both Bass and Keys.
 
 | Starting position followed by Continue | Expected next event in the model |
 | ---: | --- |
@@ -42,7 +42,9 @@ Start with a four-pass phrase and locate a DAW partway through it. [MIDI Song Po
 | 63 | Pass 4, step 16. The final snare and Kick Roll coincide. |
 | 64 | Pass 5, step 1. The next four-pass cycle starts. |
 
-A fresh Start should instead reset the example to pass 1. Check Bass releases and Keys held notes at the same boundaries. Test shortened Active Step loops separately. Neither their mapping nor actual device behavior follows from these release notes. Analog SYNC and MIDI positioning are separate questions.
+A fresh Start from stopped resets the example to pass 1. On the shortened loop with pads 2, 5 and 16 active, position 11 reaches the fourth-pass snare and Roll on 16. Position 12 returns to pad 2 of pass five. The [ARM tests](firmware/test_midi.py) also check slides, ties and Stop. The active-step mapping is a project assumption. Analog SYNC and MIDI positioning are separate questions.
+
+For eventual service comparisons, preserve [unsaved changes and pattern details](recovery/performance.md) and compare [clock and note timing](recovery/timing.md) alongside the hardware readback.
 
 ## What the listening preview preserves
 
