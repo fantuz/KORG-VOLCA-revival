@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 
 
@@ -169,7 +170,19 @@ def macos(work, archive, arch):
     run("codesign", "--verify", "--deep", "--strict", app)
     (image / "Applications").symlink_to("/Applications", target_is_directory=True)
     dmg = work / f"{STEM}-macos-{arch}.dmg"
-    run("hdiutil", "create", "-volname", TITLE, "-srcfolder", image, "-format", "UDZO", dmg)
+    # Spotlight may briefly hold the temporary volume during hdiutil create.
+    # Leave any partial attempt in its private build directory.
+    for attempt in range(4):
+        candidate = work / f"candidate-{attempt}.dmg"
+        try:
+            run("hdiutil", "create", "-volname", TITLE, "-srcfolder", image, "-format", "UDZO", candidate)
+        except subprocess.CalledProcessError:
+            if attempt == 3:
+                raise
+            time.sleep(4 * (attempt + 1))
+        else:
+            candidate.rename(dmg)
+            break
     mount = work / "mounted"
     mount.mkdir()
     run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, dmg)

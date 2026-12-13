@@ -101,8 +101,9 @@ function openMidi(bytes,readNotes){
     project(result.project,result.warnings)
     return
   }
-  $('sourceInfo').textContent=[info.name.slice(0,64)||'MIDI sequence',info.bars+' bars',
-    info.tracks+' tracks',info.notes+' notes',info.controls+' CCs'].join(' · ')
+  const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
+  $('sourceInfo').textContent=[info.name.slice(0,64)||'MIDI sequence',quantity(info.bars,'bar'),
+    quantity(info.tracks,'track'),quantity(info.notes,'note'),quantity(info.controls,'CC')].join(' · ')
   const from=$('fromBar'),count=$('barCount'),accept=$('useMidi'),more=$('nextRange')
   from.max=info.bars;from.value=1;count.value=Math.min(256,info.bars)
   let preview
@@ -118,10 +119,14 @@ function openMidi(bytes,readNotes){
       const startBar=+from.value,barCount=+count.value
       preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
       const r=preview.report
-      $('mapInfo').textContent=preview.project.bpm+' BPM at import · '+info.tempos.length+
-        ' tempo entries · '+info.meters.length+' meter entries'
-      $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+r.scenes+' scenes · '+r.reused+
-        ' repeats · '+r.importedNotes+' of '+r.sourceNotes+' notes retained'
+      const meter=info.meters.findLast(m=>m.bar<=startBar)?.meter||'4/4'
+      const changes=[...info.meters,...info.tempos].filter(m=>m.bar>startBar&&m.bar<=r.requestedEndBar)
+        .sort((a,b)=>a.tick-b.tick)
+      const summary=changes.slice(0,4).map(m=>'Bar '+m.bar+' · '+(m.meter||m.bpm+' BPM'))
+      if(changes.length>4)summary.push('+'+(changes.length-4)+' more')
+      $('mapInfo').textContent=[preview.project.bpm+' BPM at import · source meter '+meter,...summary].join(' / ')
+      $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+quantity(r.scenes,'scene')+' · '+
+        quantity(r.reused,'repeat')+' · '+r.importedNotes+' of '+quantity(r.sourceNotes,'note')+' retained'
       for(const note of preview.warnings)add($('losses'),'li',null,note)
       more.hidden=r.endBar>=info.bars
       accept.disabled=false
