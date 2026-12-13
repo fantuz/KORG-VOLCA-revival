@@ -25,7 +25,8 @@ globalThis.StudioSetlist=(()=>{
     }
     const path=meters.slice(0,4).join(' → ')+(meters.length>4?' → …':'')
     const summary=tempo+' BPM · '+path+' · '+cues.length+(cues.length===1?' bar':' bars')
-    return {score,tempos,cues,summary,seconds:map.seconds}
+    const scenes=map.bars.map(b=>Score.letters[b.scene]).join('')
+    return {score,tempos,cues,summary,seconds:map.seconds,low,high,meters,scenes}
   }
   function matches(item,title,tempo){
     return item.score.name.toLowerCase().includes(title.trim().toLowerCase())&&
@@ -69,6 +70,24 @@ globalThis.StudioSetlist=(()=>{
     }
     return {format,title:'Evening set',projects:[intro,cloud,drive]}
   }
+  function csv(items){
+    if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
+    const field=value=>typeof value==='number'?String(value):'"'+value.replaceAll('"','""')+'"'
+    const rows=[['Position','Title','Start (s)','Duration (s)','Min BPM','Max BPM','Meters','Scenes','Bars']]
+    let start=0
+    for(const [i,{score,seconds,low,high,meters,scenes}] of items.entries()){
+      // Keep the only free-text column on one line. A visible label stays in
+      // the cell even if a spreadsheet discards quotes on its next export.
+      let name=score.name.replace(/[\r\n\u0085\u2028\u2029]/g,' ')
+      if(/^[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]*[=+@−-]/u.test(name.normalize('NFKC')))
+        name='Title · '+name
+      // A bare "4/4" can be read as a date. Keep the full path for changes.
+      const path=meters.length===1?meters[0]+' time':meters.join(' → ')
+      rows.push([i+1,name,start,seconds,low,high,path,scenes,scenes.length])
+      start+=seconds
+    }
+    return '\uFEFF'+rows.map(row=>row.map(field).join(',')).join('\r\n')+'\r\n'
+  }
   function encode(title,items,privateDetails=false){
     if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
     const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
@@ -76,7 +95,7 @@ globalThis.StudioSetlist=(()=>{
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
   }
-  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening}
+  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening,csv}
 })()
 
 if(typeof document!=='undefined'){
@@ -87,7 +106,7 @@ if(typeof document!=='undefined'){
     '<button class="close">Close</button><h2 id="setHeading">Set list</h2>',
     '<div class="setTools"><input id="setTitle" aria-label="Set name" maxlength="64" value="Live set">',
     '<button id="setNew">New set</button><button id="setOpen">Open set</button><button id="setSave" class="light">Save set</button>',
-    '<button id="setPrint">Print sheet</button></div>',
+    '<button id="setPrint">Print sheet</button><button id="setCsv" title="Download every song in order without artist or notes">Export CSV</button></div>',
     '<input hidden id="setFile" type="file" accept=".json">',
     '<input hidden multiple id="setFiles" type="file" accept=".json">',
     '<div class="setTools setEdit"><button id="setAdd">+ Add current</button>',
@@ -97,7 +116,7 @@ if(typeof document!=='undefined'){
     '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
     '<div id="setNotice" role="status"></div>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
-    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets omit artist and notes.</p>'
+    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
   const rows=$('setRows'),title=$('setTitle'),query=$('setQuery'),tempo=$('setBpm')
   const print=add(document.body,'article')
@@ -167,7 +186,7 @@ if(typeof document!=='undefined'){
     $('setNext').onclick=()=>load(next)
     if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
       'Add the current project or choose several .volca.json files.')
-    $('setSave').disabled=$('setPrint').disabled=!items.length
+    $('setSave').disabled=$('setPrint').disabled=$('setCsv').disabled=!items.length
     $('setAdd').disabled=$('setImport').disabled=items.length===list.limit
   }
   function append(entries){
@@ -254,17 +273,25 @@ if(typeof document!=='undefined'){
   $('setOpen').onclick=()=>{if(!busy)$('setFile').click()}
   $('setFiles').onchange=e=>read(e.target,false)
   $('setFile').onchange=e=>read(e.target,true)
+  const filename=()=>'Studio-'+(title.value.trim().replace(/[^A-Za-z0-9_-]+/g,'-')||'Set')
+  $('setCsv').onclick=()=>{
+    if(busy)return
+    try{
+      download(filename()+'.csv',new Blob([list.csv(items)],{type:'text/csv;charset=utf-8'}))
+      status('Exported '+items.length+(items.length===1?' song':' songs')+' in show order. Artist and project notes omitted.')
+    }catch(e){status(e.message)}
+  }
   $('setSave').onclick=()=>{
     if(busy)return
     try{
       const text=list.encode(title.value,items,$('setPrivate').checked)
-      download('Studio-'+title.value.replace(/[^A-Za-z0-9_-]+/g,'-')+'.set.json',new Blob([text],{type:'application/json'}))
+      download(filename()+'.set.json',new Blob([text],{type:'application/json'}))
       status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
     }catch(e){status(e.message)}
   }
   query.oninput=tempo.oninput=()=>{
     draw()
-    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save and print include every song.':'')
+    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save, print and CSV include every song.':'')
   }
   dialog.querySelector('.close').onclick=()=>dialog.close()
   $('openSets').onclick=()=>show('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')

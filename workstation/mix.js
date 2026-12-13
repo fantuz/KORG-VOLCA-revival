@@ -1,12 +1,12 @@
 // Shared real-time / offline stereo graph. No microphone or hardware access.
 'use strict'
 globalThis.StudioMix = class StudioMix {
-  constructor(ctx,p,offline=false){
+  constructor(ctx,p,offline=false,maxDelay=2){
     this.ctx=ctx
     this.offline=offline
     this.voices=new Voices(ctx)
     this.master=ctx.createGain()
-    this.delay=ctx.createDelay(2)
+    this.delay=ctx.createDelay(maxDelay)
     this.feedback=ctx.createGain()
     this.wet=ctx.createGain()
     this.saturate=ctx.createWaveShaper()

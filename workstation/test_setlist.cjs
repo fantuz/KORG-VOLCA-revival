@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {test}=require('node:test')
 require('./project.js')
 require('./setlist.js')
-const {entry,encode,decode,time,matches}=StudioSetlist
+const {entry,encode,decode,time,matches,csv}=StudioSetlist
 
 test('built-in Evening set matches the published file and all three arrangements',()=>{
   const saved=require('../docs/Evening.set.json')
@@ -13,6 +13,50 @@ test('built-in Evening set matches the published file and all three arrangements
   assert.deepEqual(items.map(x=>x.score.name),['Night Transit','Cloud Atlas','Velvet Drive'])
   assert.equal(time(items.reduce((sum,x)=>sum+x.seconds,0)),'0:42.5')
   assert.deepEqual(JSON.parse(encode(saved.title,items)),saved)
+})
+
+test('Evening CSV uses all three arrangements, unrounded seconds and a tempo change between beats',()=>{
+  const {items}=decode(require('../docs/Evening.set.json'))
+  assert.equal(csv(items),[
+    '\uFEFF"Position","Title","Start (s)","Duration (s)","Min BPM","Max BPM","Meters","Scenes","Bars"',
+    '1,"Night Transit",0,16,120,120,"4/4 time","AABCEFGH",8',
+    '2,"Cloud Atlas",16,4.7,100,150,"3/4 → 7/8 → 4/4","ABB",3',
+    '3,"Velvet Drive",20.7,'+(48*60/132)+',132,132,"4/4 time","EEFFGGHHABCH",12',''
+  ].join('\r\n'))
+})
+
+test('CSV handles quotes, separators, Unicode and formula prefixes without modifying private projects',()=>{
+  const song=entry(project())
+  const title='雨, "Zürich"; 東京 🎹'
+  song.score.name=title
+  const saved=encode('Set',[song],true)
+  const text=csv([song])
+  assert.ok(text.includes('1,"雨, ""Zürich""; 東京 🎹",0,4.7,'))
+  assert.doesNotMatch(text,/Private|artist|notes|meta|port|path/i)
+  assert.equal(encode('Set',[song],true),saved)
+  for(const start of ['=',' +','-','@','＠','＋','＝','－','−','\u00A0\u200B=','\uFEFF@']){
+    song.score.name=start+'1+2",=3'
+    assert.ok(csv([song]).includes('1,"Title · '+start+'1+2"",=3",0,4.7,'))
+    assert.equal(song.score.name,start+'1+2",=3')
+  }
+  song.score.name='line\u0085two\u2028three\u2029four'
+  assert.ok(csv([song]).includes('"line two three four"'))
+})
+
+test('CSV follows chain state, retains all meter changes, repeated songs and limits',()=>{
+  const p=project()
+  p.timing.push({bar:4,tick:0,meter:'7/8'},{bar:5,tick:0,meter:'3/4'})
+  p.chain='ABBCA'
+  const long=entry(p)
+  assert.match(long.summary,/…/)
+  assert.ok(csv([long]).includes('"3/4 → 7/8 → 4/4 → 7/8 → 3/4","ABBCA",5'))
+  p.chaining=false;p.scene=5
+  const single=entry(p)
+  const rows=csv(Array(32).fill(single)).trimEnd().split('\r\n')
+  assert.equal(rows.length,33)
+  assert.equal(rows[2],'2,"City lights",1.3,1.3,100,150,"3/4 time","F",1')
+  assert.throws(()=>csv([]),/32 projects/)
+  assert.throws(()=>csv(Array(33).fill(single)),/32 projects/)
 })
 
 test('classify by format and identify the broken song before replacing anything',()=>{

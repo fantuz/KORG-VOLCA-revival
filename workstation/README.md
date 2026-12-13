@@ -1,4 +1,4 @@
-# Volca Revival Studio 1.1 Beta 2
+# Volca Revival Studio 1.2 Beta 1
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Desktop preview downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -10,9 +10,9 @@ Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download 
 
 | Control | Try it |
 |---|---|
-| [A/B loop](rehearsal.md) | Pause, choose a start step and **Pin reference**. Close the window, change a drum pattern and return to **Alternate** to hear the two versions at the same tempo. |
+| [A/B loop](rehearsal.md) | Choose **Speed** from 50–100%. Use **Prev beat** and **Next beat** to move the loop. **Pin reference**, edit a pattern, then use **Alternate** to compare versions at the same tempo. |
 | [Metronome](rehearsal.md#monitor-the-beat) | Toggle the downbeat accent and beat clicks together. Set the monitor level independently. The click stays out of takes and exports. |
-| [Set lists](setlist.md) | Add up to 32 projects, reorder songs, filter by title or BPM and print a cue sheet. **Save set** stores the playing order and editable snapshots in a separate file. |
+| [Set lists](setlist.md) | Reorder up to 32 songs, filter by title or BPM, print a cue sheet or [export CSV](setlist.md#export-a-running-order). **Save set** stores editable snapshots and the playing order. |
 | [XY pad](pad.md) | Drag across pitch and level, or hold Space and use the arrow keys. Start a recording first and enable **Include in mix & live take** to capture the pad. |
 
 ## Play a first set

@@ -19,6 +19,10 @@
 .loopFields input[type=number]{width:100%;font-size:14px;line-height:24px;color:var(--text)}
 #loopPresets{margin:13px 0;color:var(--sub);font-size:13px}
 #loopPresets button{min-width:38px;color:var(--text);font:600 13px var(--mono)}
+.loopPractice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+#rehearsal .loopPractice label{margin:0 0 0 auto;gap:8px;color:var(--sub)}
+#rehearsal #loopSpeed{font:600 14px var(--mono);color:var(--mint);min-width:78px}
+.loopPractice button{padding:4px 10px;white-space:nowrap}
 #loopReadout{justify-content:space-between;font:600 14px var(--mono);margin:18px 0 9px;color:var(--mint)}
 #loopDuration{color:#f6ce72}
 #loopChart{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
@@ -44,6 +48,7 @@
   .loopFields{grid-template-columns:repeat(3,minmax(0,1fr))}
   #loopHere{grid-column:1/-1}
   #loopPresets button{padding:4px;min-width:30px}
+  .loopPractice button{font-size:12px;padding-inline:6px}
   #loopModes button,.stageTools button{font-size:12px;padding:4px 7px;gap:4px}
   .loopBottom .clickGroup{flex:1;min-width:200px}
   #loopReadout{font-size:12px}
@@ -54,4 +59,9 @@
   #loopChart{grid-template-columns:repeat(8,minmax(0,1fr))}
   #loopChart button{grid-template-rows:16px repeat(6,4px)}
   #loopModes button{padding-inline:5px}
+  #rehearsal p{font-size:12px;line-height:1.4;margin:5px 0}
+  #loopPresets,.loopCompare{margin:9px 0}
+  .loopCompare{padding:9px 0}
+  #loopReadout{margin:10px 0 6px}
+  #loopStatus{margin-top:5px}
 }

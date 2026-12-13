@@ -23,6 +23,7 @@
 - [Check a binary for missing source bytes before pinning a baseline](evidence.md#when-service-supplies-both-hex-and-binary)
 - [Review cached ranges and repeated controller sessions](evidence.md#check-where-the-bytes-came-from)
 - [Check for blocks put in the wrong order in both exports](evidence.md#check-blocks-before-file-assembly)
+- [Find repeated regions even when both exports and block hashes agree](evidence.md#review-repeated-regions)
 - [Check overlapping partial exports for contradictions and later changes](hexcompare.md)
 - [Recovery design and evidence by failure stage](theory.md)
 - [Bass and Keys independent backup and restore plan](independent.md)

@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import evidence, snapshots, sources
+from . import blocks, evidence, snapshots, sources
 from .test_hexcheck import END, line, synthetic
 from .test_snapshots import fixture
 
@@ -19,6 +19,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(out.getvalue().count("detected all 68"), 2)
         self.assertEqual(out.getvalue().count("256 bytes, first cache"), 2)
         self.assertEqual(out.getvalue().count("digest mismatch for block IDs"), 4)
+        self.assertEqual(out.getvalue().count("review repeated"), 4)
 
     def setUp(self):
         temp = TemporaryDirectory()
@@ -49,7 +50,7 @@ class EvidenceTests(unittest.TestCase):
             (folder / sources.FILENAME).write_bytes(evidence.encode(rec))
         return root
 
-    def mapped(self, model="bass"):
+    def mapped(self, model="bass", *, repeated=False):
         root = self.sourced(model)
         # Independent transcription from the two device references. Present
         # the rows backwards to catch reliance on the order of the report.
@@ -65,12 +66,86 @@ class EvidenceTests(unittest.TestCase):
             doc["format"] = sources.BLOCK_FORMAT
             for part, view, rows in [("main", "user-boot-bytes", main), ("panel", "program-bytes", panel)]:
                 data = (folder / (part + ".bin")).read_bytes()
+                if repeated:
+                    # Simulate a repeat at acquisition, before all provider hashes.
+                    width = rows[0][2]
+                    data = data[:-width] + data[:width]
+                    (folder / (part + ".bin")).write_bytes(data)
+                    doc[part]["binary_sha256"] = snapshots.digest(data)
                 doc[part]["address_view"] = view
                 doc[part]["blocks"] = [
                     dict(block_id=n, offset=i, bytes=size, sha256=snapshots.digest(data[i:i+size]))
                     for n, i, size in reversed(rows)]
             path.write_bytes(evidence.encode(doc))
         return root
+
+    def test_repeated_data_even_when_preassembly_records_match(self):
+        for model, width, first, last in (("bass", 16384, 2, 0), ("keys", 32768, 4, 2)):
+            root = self.mapped(model, repeated=True)
+            digest = evidence.pin(root, require_blocks=True)
+            saved = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(evidence.main(["repeats", str(root), "--sha256", digest]), 1)
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["status"], "review_repeats")
+            self.assertEqual(report["physical_restore"], "unverified")
+            repeats = report["baseline_repeats"]
+            self.assertEqual(repeats["main"], dict(window_bytes=width, windows=8,
+                             groups=[[dict(block_id=first, offset=0), dict(block_id=last, offset=7*width)]]))
+            self.assertEqual(repeats["panel"], dict(window_bytes=128, windows=64,
+                             groups=[[dict(block_id=0, offset=0), dict(block_id=63, offset=8064)]]))
+            after = evidence.verify(root, digest, require_blocks=True)
+            self.assertEqual(after["ordinary_flash"], "matched")
+            self.assertEqual(after["readback_repeats"], repeats)
+            self.assertEqual(saved, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+
+    def test_every_single_aligned_repeat_pair(self):
+        count = 0
+        for model, width, ids in (("bass", 16384, [2, 3, 1, 1, 0, 0, 0, 0]),
+                                  ("keys", 32768, [4, 5, 3, 3, 2, 2, 2, 2])):
+            parts = fixture(model)[0][1]
+            for part, size, numbers in (("main", width, ids), ("panel", 128, range(64))):
+                data = parts[part]
+                for i, a in enumerate(numbers):
+                    for j in range(i+1, len(numbers)):
+                        clone = data[:j*size] + data[i*size:(i+1)*size] + data[(j+1)*size:]
+                        found = blocks.repeats(model, part, clone)
+                        self.assertEqual(found["groups"], [[dict(block_id=a, offset=i*size),
+                                                            dict(block_id=numbers[j], offset=j*size)]])
+                        count += 1
+        self.assertEqual(count, 4088)
+
+    def test_exact_repeats_grouped_once_within_and_between_blocks(self):
+        data = bytearray(fixture()[0][1]["main"])
+        size = 16384
+        for i, j in ((0, 1), (4, 5), (4, 7), (4, 6)):
+            data[j*size:(j+1)*size] = data[i*size:(i+1)*size]
+        data[7*size-1] ^= 1  # Window 6 differs from the others by one bit.
+        groups = blocks.repeats("bass", "main", data)["groups"]
+        self.assertEqual([[item["offset"]//size for item in group] for group in groups],
+                         [[0, 1], [4, 5, 7]])
+        for bad in (data[:-1], data + b"x"):
+            with self.assertRaisesRegex(ValueError, "exactly"):
+                blocks.repeats("bass", "main", bad)
+
+    def test_repeat_review_uses_protected_baseline_only(self):
+        root = self.prepare()
+        digest = evidence.pin(root)
+        panel = root / "after/panel.bin"
+        data = panel.read_bytes()
+        panel.write_bytes(data[:-128] + data[:128])
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(evidence.main(["repeats", str(root), "--sha256", digest]), 0)
+        self.assertEqual(json.loads(out.getvalue())["status"], "no_aligned_repeats")
+        result = evidence.verify(root, digest)
+        self.assertEqual(result["ordinary_flash"], "different")
+        self.assertEqual(len(result["readback_repeats"]["panel"]["groups"]), 1)
+        with self.assertRaisesRegex(ValueError, "protected"):
+            evidence.repeats(root, "0"*64)
+        for stage in ("first", "second"):
+            (root / stage / "panel.bin").write_bytes(panel.read_bytes())
+        with self.assertRaisesRegex(ValueError, "pinned manifest"):
+            evidence.repeats(root, digest)
 
     def test_addressed_reads_and_cli_pin(self):
         for model in ("bass", "keys"):
@@ -493,7 +568,10 @@ class EvidenceTests(unittest.TestCase):
         panel.write_bytes(data)
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(evidence.main(["verify", str(root), "--sha256", digest]), 1)
-        changes = json.loads(out.getvalue())["differences"]
+        report = json.loads(out.getvalue())
+        self.assertIsNone(report["readback_repeats"]["panel"])
+        self.assertEqual(report["readback_repeats"]["main"]["groups"], [])
+        changes = report["differences"]
         self.assertEqual([r["offset"] for r in changes["main"]["changed_ranges"]],
                          [0, 16384, 65536])
         self.assertFalse(changes["main"]["length_mismatch"])

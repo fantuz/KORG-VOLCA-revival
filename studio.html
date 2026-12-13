@@ -383,6 +383,10 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 .loopFields input[type=number]{width:100%;font-size:14px;line-height:24px;color:var(--text)}
 #loopPresets{margin:13px 0;color:var(--sub);font-size:13px}
 #loopPresets button{min-width:38px;color:var(--text);font:600 13px var(--mono)}
+.loopPractice{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+#rehearsal .loopPractice label{margin:0 0 0 auto;gap:8px;color:var(--sub)}
+#rehearsal #loopSpeed{font:600 14px var(--mono);color:var(--mint);min-width:78px}
+.loopPractice button{padding:4px 10px;white-space:nowrap}
 #loopReadout{justify-content:space-between;font:600 14px var(--mono);margin:18px 0 9px;color:var(--mint)}
 #loopDuration{color:#f6ce72}
 #loopChart{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
@@ -408,6 +412,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   .loopFields{grid-template-columns:repeat(3,minmax(0,1fr))}
   #loopHere{grid-column:1/-1}
   #loopPresets button{padding:4px;min-width:30px}
+  .loopPractice button{font-size:12px;padding-inline:6px}
   #loopModes button,.stageTools button{font-size:12px;padding:4px 7px;gap:4px}
   .loopBottom .clickGroup{flex:1;min-width:200px}
   #loopReadout{font-size:12px}
@@ -418,6 +423,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   #loopChart{grid-template-columns:repeat(8,minmax(0,1fr))}
   #loopChart button{grid-template-rows:16px repeat(6,4px)}
   #loopModes button{padding-inline:5px}
+  #rehearsal p{font-size:12px;line-height:1.4;margin:5px 0}
+  #loopPresets,.loopCompare{margin:9px 0}
+  .loopCompare{padding:9px 0}
+  #loopReadout{margin:10px 0 6px}
+  #loopStatus{margin-top:5px}
 }
 </style>
 <style>
@@ -606,7 +616,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.2 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -620,13 +630,20 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <button id="loopHere" title="Use the last audible step">Use playhead</button>
  </div>
  <div class="actions" id="loopPresets"><span>Quarter notes</span></div>
+ <div class="loopPractice">
+  <div class="actions" role="group" aria-label="Move loop start">
+   <button id="loopPrev" aria-label="Previous beat" aria-keyshortcuts="ArrowLeft" title="Previous beat (left arrow)">← Prev beat</button>
+   <button id="loopNext" aria-label="Next beat" aria-keyshortcuts="ArrowRight" title="Next beat (right arrow)">Next beat →</button>
+  </div>
+  <label>Speed<select id="loopSpeed" aria-label="Rehearsal speed"></select></label>
+ </div>
  <div id="loopReadout"><span id="loopRange"></span><span id="loopDuration"></span></div>
  <div id="loopChart" aria-label="Select the last step of the loop"></div>
  <p id="loopMap"></p>
- <p>Tap a column to set the last step. The loop follows the current arrangement and timing.</p>
+ <p>Tap a column to set the end. Move by beat with ← and →. Speed keeps pitch and affects only the preview.</p>
  <div class="loopCompare">
   <div class="actions"><button id="loopKeep">Pin reference</button><button id="loopForget" hidden>Clear</button><span id="loopPin"></span></div>
-  <p>Pin a version, close this window and edit the pattern. Come back to compare both versions at the same beat.</p>
+  <p>Pin a version, close and edit. Return to compare both versions on the same beat.</p>
   <div class="actions" id="loopModes" role="group" aria-label="Listen to">
    <button data-hear="current" aria-pressed="true">Current</button>
    <button data-hear="reference" aria-pressed="false" disabled>Reference</button>
@@ -776,8 +793,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 <dialog id="guide">
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
- <p><b>A/B loop</b> repeats a passage with the transport stopped. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
- <p>Choose <b>Set lists → Try Evening set</b> for three songs and a printable cue sheet. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Save your set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
+ <p><b>A/B loop</b> repeats a passage with the transport stopped. Choose 50–100% speed and use the beat arrows to move the start. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
+ <p>Choose <b>Set lists → Try Evening set</b> for three songs, a printable cue sheet and a CSV running order. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Use <b>Save set</b> to keep your music. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
@@ -2956,12 +2973,12 @@ globalThis.TakeRecorder = (() => {
 // Shared real-time / offline stereo graph. No microphone or hardware access.
 'use strict'
 globalThis.StudioMix = class StudioMix {
-  constructor(ctx,p,offline=false){
+  constructor(ctx,p,offline=false,maxDelay=2){
     this.ctx=ctx
     this.offline=offline
     this.voices=new Voices(ctx)
     this.master=ctx.createGain()
-    this.delay=ctx.createDelay(2)
+    this.delay=ctx.createDelay(maxDelay)
     this.feedback=ctx.createGain()
     this.wet=ctx.createGain()
     this.saturate=ctx.createWaveShaper()
@@ -4629,7 +4646,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.1-beta.2.html'
+    a.download='Volca-Revival-Studio-1.2-beta.1.html'
     a.click()
   }
 }
@@ -4987,36 +5004,61 @@ globalThis.StudioRehearsal=(()=>{
   function pulse(step,meter){
     return step===0?2:step%(16/Number(meter.split('/')[1]))===0?1:0
   }
-  function range(song,bar,step,count){
-    if(!Number.isInteger(count)||count<1||count>64)throw Error('Choose 1–64 steps.')
-    const map=Score.timeline(song)
+  function checkStart(map,bar,step){
     if(!Number.isInteger(bar)||bar<1||bar>map.bars.length)throw Error('Choose a bar in this arrangement.')
     if(!Number.isInteger(step)||step<1||step>map.bars[bar-1].steps)
       throw Error('Choose a starting step in bar '+bar+'.')
+  }
+  // Move to the strictly adjacent click, using the meter on each side of a bar line.
+  function beat(song,bar,step,direction){
+    if(direction!==1&&direction!==-1)throw Error('Choose the previous or next beat.')
+    const map=Score.timeline(song)
+    checkStart(map,bar,step)
+    const bars=map.bars
+    do{
+      step+=direction
+      if(step<1){
+        bar=bar===1?bars.length:bar-1
+        step=bars[bar-1].steps
+      }else if(step>bars[bar-1].steps){
+        bar=bar===bars.length?1:bar+1
+        step=1
+      }
+    }while(!pulse(step-1,bars[bar-1].meter))
+    return {bar,step}
+  }
+  function range(song,bar,step,count,speed=100){
+    if(!Number.isInteger(count)||count<1||count>64)throw Error('Choose 1–64 steps.')
+    if(!Number.isInteger(speed)||speed<50||speed>100)throw Error('Choose 50–100% speed.')
+    const map=Score.timeline(song)
+    checkStart(map,bar,step)
     const cursor=Score.cue(map,bar-1,step-1),begin=map.bars[bar-1].tick+24*(step-1)
-    const time=t=>map.loopTime(begin+t)-map.loopTime(begin)
+    // Stretch musical time before synthesis. Oscillators and samples keep their pitch.
+    const scale=100/speed,start=map.loopTime(begin)
+    const time=t=>(map.loopTime(begin+t)-start)*scale
     const steps=[],changes=[]
     for(let j=0;j<count;j++){
       const source=map.bars[cursor.index],tick=source.tick+cursor.step*24
-      const us=map.tempoAt(tick)
+      const us=map.tempoAt(tick)*scale
       if(!j||us!==changes.at(-1).us||source.meter!==steps.at(-1).meter)
         changes.push({t:j*24,us,meter:source.meter})
       for(const e of map.events){
         if(e.tick>=tick+24)break
-        if(e.tick>tick&&e.us)changes.push({t:j*24+e.tick-tick,us:e.us,meter:source.meter})
+        if(e.tick>tick&&e.us)changes.push({t:j*24+e.tick-tick,us:e.us*scale,meter:source.meter})
       }
       steps.push({bar:source.bar,step:cursor.step+1,scene:cursor.scene,position:cursor.position,
         meter:source.meter,us,at:time(j*24),pulse:pulse(cursor.step,source.meter)})
       Score.advance(cursor,song,source.steps)
     }
-    return {steps,time,changes,seconds:time(count*24)}
+    return {steps,time,changes,speed,seconds:time(count*24)}
   }
   // Render up to 16 quarters once, even for a long rehearsal. The same plan
   // drives both snapshots, with the current routing of bars to scene letters.
   async function renderLoop(song,plan,rate=44100){
     const frames=Math.round(plan.seconds*rate),lead=16384
     const context=new OfflineAudioContext(2,lead+frames,rate)
-    const mix=new StudioMix(context,song,true)
+    // At 40 BPM and half speed, a dotted eighth takes 2.25 seconds.
+    const mix=new StudioMix(context,song,true,2.25)
     mix.output.connect(context.destination)
     for(const e of plan.changes)
       mix.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+plan.time(e.t))
@@ -5052,15 +5094,17 @@ globalThis.StudioRehearsal=(()=>{
         Math.exp(-150*t)*Math.min(1,i/12,(length-i-1)/32)
     }
   }
-  const helpers={pulse,range,clickSound,renderLoop}
+  const helpers={pulse,beat,range,clickSound,renderLoop}
   if(typeof document==='undefined')return helpers
 
   const dialog=$('rehearsal'),bar=$('loopBar'),step=$('loopStep'),length=$('loopLength')
+  const speed=$('loopSpeed'),previous=$('loopPrev'),next=$('loopNext')
+  for(let n=100;n>=50;n-=5)speed.add(new Option(n+'%',n))
   const buttons=[...$('loopModes').children],lamps=[...document.querySelectorAll('.clickPulse')]
   const notice=text=>$('loopStatus').textContent=text
   const clickToggles=[$('clickOn'),$('loopClick')],levels=[$('clickLevel'),$('loopLevel')]
   let enabled=false,volume=.36,clickBus,sounds,beats=[],light=0
-  let current,reference,plan,run,mode='current',cells=[],columns=[]
+  let current,reference,plan,run,rendering,mode='current',cells=[],columns=[]
   const pending=new Set()
   function lamp(value){
     if(light===value)return
@@ -5127,7 +5171,7 @@ globalThis.StudioRehearsal=(()=>{
     stop()
     reference=current=plan=null
     mode='current'
-    bar.value=step.value=1;length.value=16
+    bar.value=step.value=1;length.value=16;speed.value=100
   }
   function showModes(){
     for(const b of buttons){
@@ -5157,18 +5201,17 @@ globalThis.StudioRehearsal=(()=>{
     plan=null;cells=[]
     $('loopChart').replaceChildren()
     $('loopMap').textContent=$('loopDuration').textContent=$('loopRange').textContent=''
-    $('loopPlay').disabled=true
     for(const b of $('loopPresets').querySelectorAll('button'))pressed(b,+length.value===Number(b.textContent)*4)
     try{
       step.max=S.barSteps(current,+bar.value-1)
-      plan=range(current,+bar.value,+step.value,+length.value)
+      plan=range(current,+bar.value,+step.value,+length.value,+speed.value)
       $('loopRange').textContent='A  '+address(plan.steps[0])+'  →  B  '+address(plan.steps.at(-1))
       $('loopDuration').textContent=plan.seconds.toFixed(3)+' s'
       const changes=plan.changes.map(c=>c.meter+' · '+Number((6e7/c.us).toFixed(2))+' BPM')
       $('loopMap').textContent=changes.slice(0,4).join('  →  ')+(changes.length>4?'  +'+(changes.length-4):'')
       // Show complete rows of 16 so the end can be extended by tapping as well.
       const count=Math.ceil(plan.steps.length/16)*16
-      const strip=count===plan.steps.length?plan:range(current,+bar.value,+step.value,count)
+      const strip=count===plan.steps.length?plan:range(current,+bar.value,+step.value,count,+speed.value)
       columns=strip.steps
       columns.forEach((s,j)=>{
         const end='End on bar '+s.bar+', step '+s.step+' · scene '+S.letters[s.scene]
@@ -5182,8 +5225,11 @@ globalThis.StudioRehearsal=(()=>{
       })
       paint(mode==='current'?current:reference)
       notice('Local preview · no recording or MIDI output.')
-      $('loopPlay').disabled=false
-    }catch(error){notice(error.message)}
+      previous.disabled=next.disabled=$('loopPlay').disabled=false
+    }catch(error){
+      previous.disabled=next.disabled=$('loopPlay').disabled=true
+      notice(error.message)
+    }
   }
   function here(){
     const item=shown
@@ -5192,6 +5238,29 @@ globalThis.StudioRehearsal=(()=>{
     draw()
   }
   $('loopHere').onclick=here
+  function restartPreview(){
+    const resume=!!run
+    draw()
+    if(resume&&plan)playLoop()
+  }
+  function move(direction){
+    if(!plan)return
+    const target=beat(current,+bar.value,+step.value,direction)
+    bar.value=target.bar;step.value=target.step
+    restartPreview()
+  }
+  speed.onchange=restartPreview
+  previous.onclick=()=>move(-1)
+  next.onclick=()=>move(1)
+  dialog.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input,select'))return
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+    e.preventDefault()
+    if(e.repeat||!plan)return
+    const left=e.key==='ArrowLeft'
+    if(e.target.closest('#loopChart'))(left?previous:next).focus()
+    move(left?-1:1)
+  })
   for(const n of [1,2,4,8,16])button($('loopPresets'),'',n,n+' quarter notes',()=>{length.value=n*4;draw()})
   for(const field of [bar,step,length])field.oninput=draw
   $('loopKeep').onclick=()=>{
@@ -5262,7 +5331,8 @@ globalThis.StudioRehearsal=(()=>{
     }
     requestAnimationFrame(()=>animate(r))
   }
-  $('loopPlay').onclick=async()=>{
+  $('loopPlay').onclick=playLoop
+  async function playLoop(){
     if(run){stop();return}
     if(!plan||!dialog.open)return
     const r=run={nodes:new Set()}
@@ -5270,10 +5340,18 @@ globalThis.StudioRehearsal=(()=>{
     notice('Preparing loop…')
     try{
       await audio()
+      // A rapid sequence of beat or speed changes needs only the last render.
+      if(rendering)await rendering.catch(()=>{})
       if(run!==r)return
-      r.current=await renderLoop(current,plan)
-      if(run!==r)return
-      if(reference)r.reference=reference===current?r.current:await renderLoop(reference,plan)
+      try{
+        rendering=renderLoop(current,plan)
+        r.current=await rendering
+        if(run!==r)return
+        if(reference){
+          if(reference!==current)rendering=renderLoop(reference,plan)
+          r.reference=await rendering
+        }
+      }finally{rendering=null}
       if(run!==r||!dialog.open)return
       const beat=ctx.createBuffer(1,r.current.length,r.current.sampleRate)
       for(const s of plan.steps)if(s.pulse)
@@ -5315,7 +5393,8 @@ globalThis.StudioSetlist=(()=>{
     }
     const path=meters.slice(0,4).join(' → ')+(meters.length>4?' → …':'')
     const summary=tempo+' BPM · '+path+' · '+cues.length+(cues.length===1?' bar':' bars')
-    return {score,tempos,cues,summary,seconds:map.seconds}
+    const scenes=map.bars.map(b=>Score.letters[b.scene]).join('')
+    return {score,tempos,cues,summary,seconds:map.seconds,low,high,meters,scenes}
   }
   function matches(item,title,tempo){
     return item.score.name.toLowerCase().includes(title.trim().toLowerCase())&&
@@ -5359,6 +5438,24 @@ globalThis.StudioSetlist=(()=>{
     }
     return {format,title:'Evening set',projects:[intro,cloud,drive]}
   }
+  function csv(items){
+    if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
+    const field=value=>typeof value==='number'?String(value):'"'+value.replaceAll('"','""')+'"'
+    const rows=[['Position','Title','Start (s)','Duration (s)','Min BPM','Max BPM','Meters','Scenes','Bars']]
+    let start=0
+    for(const [i,{score,seconds,low,high,meters,scenes}] of items.entries()){
+      // Keep the only free-text column on one line. A visible label stays in
+      // the cell even if a spreadsheet discards quotes on its next export.
+      let name=score.name.replace(/[\r\n\u0085\u2028\u2029]/g,' ')
+      if(/^[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]*[=+@−-]/u.test(name.normalize('NFKC')))
+        name='Title · '+name
+      // A bare "4/4" can be read as a date. Keep the full path for changes.
+      const path=meters.length===1?meters[0]+' time':meters.join(' → ')
+      rows.push([i+1,name,start,seconds,low,high,path,scenes,scenes.length])
+      start+=seconds
+    }
+    return '\uFEFF'+rows.map(row=>row.map(field).join(',')).join('\r\n')+'\r\n'
+  }
   function encode(title,items,privateDetails=false){
     if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
     const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
@@ -5366,7 +5463,7 @@ globalThis.StudioSetlist=(()=>{
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
   }
-  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening}
+  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening,csv}
 })()
 
 if(typeof document!=='undefined'){
@@ -5377,7 +5474,7 @@ if(typeof document!=='undefined'){
     '<button class="close">Close</button><h2 id="setHeading">Set list</h2>',
     '<div class="setTools"><input id="setTitle" aria-label="Set name" maxlength="64" value="Live set">',
     '<button id="setNew">New set</button><button id="setOpen">Open set</button><button id="setSave" class="light">Save set</button>',
-    '<button id="setPrint">Print sheet</button></div>',
+    '<button id="setPrint">Print sheet</button><button id="setCsv" title="Download every song in order without artist or notes">Export CSV</button></div>',
     '<input hidden id="setFile" type="file" accept=".json">',
     '<input hidden multiple id="setFiles" type="file" accept=".json">',
     '<div class="setTools setEdit"><button id="setAdd">+ Add current</button>',
@@ -5387,7 +5484,7 @@ if(typeof document!=='undefined'){
     '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
     '<div id="setNotice" role="status"></div>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
-    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets omit artist and notes.</p>'
+    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
   const rows=$('setRows'),title=$('setTitle'),query=$('setQuery'),tempo=$('setBpm')
   const print=add(document.body,'article')
@@ -5457,7 +5554,7 @@ if(typeof document!=='undefined'){
     $('setNext').onclick=()=>load(next)
     if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
       'Add the current project or choose several .volca.json files.')
-    $('setSave').disabled=$('setPrint').disabled=!items.length
+    $('setSave').disabled=$('setPrint').disabled=$('setCsv').disabled=!items.length
     $('setAdd').disabled=$('setImport').disabled=items.length===list.limit
   }
   function append(entries){
@@ -5544,17 +5641,25 @@ if(typeof document!=='undefined'){
   $('setOpen').onclick=()=>{if(!busy)$('setFile').click()}
   $('setFiles').onchange=e=>read(e.target,false)
   $('setFile').onchange=e=>read(e.target,true)
+  const filename=()=>'Studio-'+(title.value.trim().replace(/[^A-Za-z0-9_-]+/g,'-')||'Set')
+  $('setCsv').onclick=()=>{
+    if(busy)return
+    try{
+      download(filename()+'.csv',new Blob([list.csv(items)],{type:'text/csv;charset=utf-8'}))
+      status('Exported '+items.length+(items.length===1?' song':' songs')+' in show order. Artist and project notes omitted.')
+    }catch(e){status(e.message)}
+  }
   $('setSave').onclick=()=>{
     if(busy)return
     try{
       const text=list.encode(title.value,items,$('setPrivate').checked)
-      download('Studio-'+title.value.replace(/[^A-Za-z0-9_-]+/g,'-')+'.set.json',new Blob([text],{type:'application/json'}))
+      download(filename()+'.set.json',new Blob([text],{type:'application/json'}))
       status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
     }catch(e){status(e.message)}
   }
   query.oninput=tempo.oninput=()=>{
     draw()
-    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save and print include every song.':'')
+    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save, print and CSV include every song.':'')
   }
   dialog.querySelector('.close').onclick=()=>dialog.close()
   $('openSets').onclick=()=>show('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')

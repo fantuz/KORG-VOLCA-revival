@@ -23,6 +23,25 @@ def layout(model, controller):
     return range(PANEL_BLOCKS), [PANEL_BYTES] * PANEL_BLOCKS
 
 
+def repeats(model, controller, data):
+    """List identical aligned regions by location without reporting their contents."""
+    ids, sizes = layout(model, controller)
+    if len(data) != sum(sizes):
+        raise ValueError(f"Expected exactly {sum(sizes)} bytes for {controller}")
+    # Eight equal main windows also catch repeats inside the larger main blocks.
+    # Each panel window covers one ordinary program block. Compare bytes exactly.
+    width = min(sizes)
+    locations = {}
+    start = 0
+    for number, size in zip(ids, sizes, strict=True):
+        for offset in range(start, start + size, width):
+            chunk = bytes(data[offset:offset + width])
+            locations.setdefault(chunk, []).append(dict(block_id=number, offset=offset))
+        start += size
+    return dict(window_bytes=width, windows=len(data) // width,
+                groups=[group for group in locations.values() if len(group) > 1])
+
+
 def check(model, controller, data, view, rows, label):
     """Compare pre-assembly observations with their exact locations in an export."""
     ids, sizes = layout(model, controller)

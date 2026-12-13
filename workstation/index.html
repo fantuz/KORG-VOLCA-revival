@@ -110,7 +110,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.2 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -124,13 +124,20 @@
   <button id="loopHere" title="Use the last audible step">Use playhead</button>
  </div>
  <div class="actions" id="loopPresets"><span>Quarter notes</span></div>
+ <div class="loopPractice">
+  <div class="actions" role="group" aria-label="Move loop start">
+   <button id="loopPrev" aria-label="Previous beat" aria-keyshortcuts="ArrowLeft" title="Previous beat (left arrow)">← Prev beat</button>
+   <button id="loopNext" aria-label="Next beat" aria-keyshortcuts="ArrowRight" title="Next beat (right arrow)">Next beat →</button>
+  </div>
+  <label>Speed<select id="loopSpeed" aria-label="Rehearsal speed"></select></label>
+ </div>
  <div id="loopReadout"><span id="loopRange"></span><span id="loopDuration"></span></div>
  <div id="loopChart" aria-label="Select the last step of the loop"></div>
  <p id="loopMap"></p>
- <p>Tap a column to set the last step. The loop follows the current arrangement and timing.</p>
+ <p>Tap a column to set the end. Move by beat with ← and →. Speed keeps pitch and affects only the preview.</p>
  <div class="loopCompare">
   <div class="actions"><button id="loopKeep">Pin reference</button><button id="loopForget" hidden>Clear</button><span id="loopPin"></span></div>
-  <p>Pin a version, close this window and edit the pattern. Come back to compare both versions at the same beat.</p>
+  <p>Pin a version, close and edit. Return to compare both versions on the same beat.</p>
   <div class="actions" id="loopModes" role="group" aria-label="Listen to">
    <button data-hear="current" aria-pressed="true">Current</button>
    <button data-hear="reference" aria-pressed="false" disabled>Reference</button>
@@ -280,8 +287,8 @@
 <dialog id="guide">
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
- <p><b>A/B loop</b> repeats a passage with the transport stopped. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
- <p>Choose <b>Set lists → Try Evening set</b> for three songs and a printable cue sheet. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Save your set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
+ <p><b>A/B loop</b> repeats a passage with the transport stopped. Choose 50–100% speed and use the beat arrows to move the start. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
+ <p>Choose <b>Set lists → Try Evening set</b> for three songs, a printable cue sheet and a CSV running order. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Use <b>Save set</b> to keep your music. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>

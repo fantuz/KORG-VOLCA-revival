@@ -5,36 +5,61 @@ globalThis.StudioRehearsal=(()=>{
   function pulse(step,meter){
     return step===0?2:step%(16/Number(meter.split('/')[1]))===0?1:0
   }
-  function range(song,bar,step,count){
-    if(!Number.isInteger(count)||count<1||count>64)throw Error('Choose 1–64 steps.')
-    const map=Score.timeline(song)
+  function checkStart(map,bar,step){
     if(!Number.isInteger(bar)||bar<1||bar>map.bars.length)throw Error('Choose a bar in this arrangement.')
     if(!Number.isInteger(step)||step<1||step>map.bars[bar-1].steps)
       throw Error('Choose a starting step in bar '+bar+'.')
+  }
+  // Move to the strictly adjacent click, using the meter on each side of a bar line.
+  function beat(song,bar,step,direction){
+    if(direction!==1&&direction!==-1)throw Error('Choose the previous or next beat.')
+    const map=Score.timeline(song)
+    checkStart(map,bar,step)
+    const bars=map.bars
+    do{
+      step+=direction
+      if(step<1){
+        bar=bar===1?bars.length:bar-1
+        step=bars[bar-1].steps
+      }else if(step>bars[bar-1].steps){
+        bar=bar===bars.length?1:bar+1
+        step=1
+      }
+    }while(!pulse(step-1,bars[bar-1].meter))
+    return {bar,step}
+  }
+  function range(song,bar,step,count,speed=100){
+    if(!Number.isInteger(count)||count<1||count>64)throw Error('Choose 1–64 steps.')
+    if(!Number.isInteger(speed)||speed<50||speed>100)throw Error('Choose 50–100% speed.')
+    const map=Score.timeline(song)
+    checkStart(map,bar,step)
     const cursor=Score.cue(map,bar-1,step-1),begin=map.bars[bar-1].tick+24*(step-1)
-    const time=t=>map.loopTime(begin+t)-map.loopTime(begin)
+    // Stretch musical time before synthesis. Oscillators and samples keep their pitch.
+    const scale=100/speed,start=map.loopTime(begin)
+    const time=t=>(map.loopTime(begin+t)-start)*scale
     const steps=[],changes=[]
     for(let j=0;j<count;j++){
       const source=map.bars[cursor.index],tick=source.tick+cursor.step*24
-      const us=map.tempoAt(tick)
+      const us=map.tempoAt(tick)*scale
       if(!j||us!==changes.at(-1).us||source.meter!==steps.at(-1).meter)
         changes.push({t:j*24,us,meter:source.meter})
       for(const e of map.events){
         if(e.tick>=tick+24)break
-        if(e.tick>tick&&e.us)changes.push({t:j*24+e.tick-tick,us:e.us,meter:source.meter})
+        if(e.tick>tick&&e.us)changes.push({t:j*24+e.tick-tick,us:e.us*scale,meter:source.meter})
       }
       steps.push({bar:source.bar,step:cursor.step+1,scene:cursor.scene,position:cursor.position,
         meter:source.meter,us,at:time(j*24),pulse:pulse(cursor.step,source.meter)})
       Score.advance(cursor,song,source.steps)
     }
-    return {steps,time,changes,seconds:time(count*24)}
+    return {steps,time,changes,speed,seconds:time(count*24)}
   }
   // Render up to 16 quarters once, even for a long rehearsal. The same plan
   // drives both snapshots, with the current routing of bars to scene letters.
   async function renderLoop(song,plan,rate=44100){
     const frames=Math.round(plan.seconds*rate),lead=16384
     const context=new OfflineAudioContext(2,lead+frames,rate)
-    const mix=new StudioMix(context,song,true)
+    // At 40 BPM and half speed, a dotted eighth takes 2.25 seconds.
+    const mix=new StudioMix(context,song,true,2.25)
     mix.output.connect(context.destination)
     for(const e of plan.changes)
       mix.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+plan.time(e.t))
@@ -70,15 +95,17 @@ globalThis.StudioRehearsal=(()=>{
         Math.exp(-150*t)*Math.min(1,i/12,(length-i-1)/32)
     }
   }
-  const helpers={pulse,range,clickSound,renderLoop}
+  const helpers={pulse,beat,range,clickSound,renderLoop}
   if(typeof document==='undefined')return helpers
 
   const dialog=$('rehearsal'),bar=$('loopBar'),step=$('loopStep'),length=$('loopLength')
+  const speed=$('loopSpeed'),previous=$('loopPrev'),next=$('loopNext')
+  for(let n=100;n>=50;n-=5)speed.add(new Option(n+'%',n))
   const buttons=[...$('loopModes').children],lamps=[...document.querySelectorAll('.clickPulse')]
   const notice=text=>$('loopStatus').textContent=text
   const clickToggles=[$('clickOn'),$('loopClick')],levels=[$('clickLevel'),$('loopLevel')]
   let enabled=false,volume=.36,clickBus,sounds,beats=[],light=0
-  let current,reference,plan,run,mode='current',cells=[],columns=[]
+  let current,reference,plan,run,rendering,mode='current',cells=[],columns=[]
   const pending=new Set()
   function lamp(value){
     if(light===value)return
@@ -145,7 +172,7 @@ globalThis.StudioRehearsal=(()=>{
     stop()
     reference=current=plan=null
     mode='current'
-    bar.value=step.value=1;length.value=16
+    bar.value=step.value=1;length.value=16;speed.value=100
   }
   function showModes(){
     for(const b of buttons){
@@ -175,18 +202,17 @@ globalThis.StudioRehearsal=(()=>{
     plan=null;cells=[]
     $('loopChart').replaceChildren()
     $('loopMap').textContent=$('loopDuration').textContent=$('loopRange').textContent=''
-    $('loopPlay').disabled=true
     for(const b of $('loopPresets').querySelectorAll('button'))pressed(b,+length.value===Number(b.textContent)*4)
     try{
       step.max=S.barSteps(current,+bar.value-1)
-      plan=range(current,+bar.value,+step.value,+length.value)
+      plan=range(current,+bar.value,+step.value,+length.value,+speed.value)
       $('loopRange').textContent='A  '+address(plan.steps[0])+'  →  B  '+address(plan.steps.at(-1))
       $('loopDuration').textContent=plan.seconds.toFixed(3)+' s'
       const changes=plan.changes.map(c=>c.meter+' · '+Number((6e7/c.us).toFixed(2))+' BPM')
       $('loopMap').textContent=changes.slice(0,4).join('  →  ')+(changes.length>4?'  +'+(changes.length-4):'')
       // Show complete rows of 16 so the end can be extended by tapping as well.
       const count=Math.ceil(plan.steps.length/16)*16
-      const strip=count===plan.steps.length?plan:range(current,+bar.value,+step.value,count)
+      const strip=count===plan.steps.length?plan:range(current,+bar.value,+step.value,count,+speed.value)
       columns=strip.steps
       columns.forEach((s,j)=>{
         const end='End on bar '+s.bar+', step '+s.step+' · scene '+S.letters[s.scene]
@@ -200,8 +226,11 @@ globalThis.StudioRehearsal=(()=>{
       })
       paint(mode==='current'?current:reference)
       notice('Local preview · no recording or MIDI output.')
-      $('loopPlay').disabled=false
-    }catch(error){notice(error.message)}
+      previous.disabled=next.disabled=$('loopPlay').disabled=false
+    }catch(error){
+      previous.disabled=next.disabled=$('loopPlay').disabled=true
+      notice(error.message)
+    }
   }
   function here(){
     const item=shown
@@ -210,6 +239,29 @@ globalThis.StudioRehearsal=(()=>{
     draw()
   }
   $('loopHere').onclick=here
+  function restartPreview(){
+    const resume=!!run
+    draw()
+    if(resume&&plan)playLoop()
+  }
+  function move(direction){
+    if(!plan)return
+    const target=beat(current,+bar.value,+step.value,direction)
+    bar.value=target.bar;step.value=target.step
+    restartPreview()
+  }
+  speed.onchange=restartPreview
+  previous.onclick=()=>move(-1)
+  next.onclick=()=>move(1)
+  dialog.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input,select'))return
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+    e.preventDefault()
+    if(e.repeat||!plan)return
+    const left=e.key==='ArrowLeft'
+    if(e.target.closest('#loopChart'))(left?previous:next).focus()
+    move(left?-1:1)
+  })
   for(const n of [1,2,4,8,16])button($('loopPresets'),'',n,n+' quarter notes',()=>{length.value=n*4;draw()})
   for(const field of [bar,step,length])field.oninput=draw
   $('loopKeep').onclick=()=>{
@@ -280,7 +332,8 @@ globalThis.StudioRehearsal=(()=>{
     }
     requestAnimationFrame(()=>animate(r))
   }
-  $('loopPlay').onclick=async()=>{
+  $('loopPlay').onclick=playLoop
+  async function playLoop(){
     if(run){stop();return}
     if(!plan||!dialog.open)return
     const r=run={nodes:new Set()}
@@ -288,10 +341,18 @@ globalThis.StudioRehearsal=(()=>{
     notice('Preparing loop…')
     try{
       await audio()
+      // A rapid sequence of beat or speed changes needs only the last render.
+      if(rendering)await rendering.catch(()=>{})
       if(run!==r)return
-      r.current=await renderLoop(current,plan)
-      if(run!==r)return
-      if(reference)r.reference=reference===current?r.current:await renderLoop(reference,plan)
+      try{
+        rendering=renderLoop(current,plan)
+        r.current=await rendering
+        if(run!==r)return
+        if(reference){
+          if(reference!==current)rendering=renderLoop(reference,plan)
+          r.reference=await rendering
+        }
+      }finally{rendering=null}
       if(run!==r||!dialog.open)return
       const beat=ctx.createBuffer(1,r.current.length,r.current.sampleRate)
       for(const s of plan.steps)if(s.pulse)

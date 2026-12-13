@@ -69,6 +69,13 @@ app.whenReady().then(async () => {
     if (!loop.complete || loop.matched !== 32 || ports.access) throw Error('Local loopback failed')
     const plan = StudioRehearsal.range(project, 1, 12, 4)
     const clip = await StudioRehearsal.renderLoop(project, plan)
+    const half = await StudioRehearsal.renderLoop(project, StudioRehearsal.range(project, 1, 12, 4, 50))
+    const nextBeat = StudioRehearsal.beat(project, 1, 12, 1)
+    const csv = StudioSetlist.csv(StudioSetlist.decode(StudioSetlist.evening()).items)
+    if (half.length !== 2 * clip.length || !half.getChannelData(0).some(sample => Math.abs(sample) > .001) ||
+        nextBeat.bar !== 2 || nextBeat.step !== 1 ||
+        !csv.includes('2,"Cloud Atlas",16,4.7,100,150,"3/4 → 7/8 → 4/4","ABB",3'))
+      throw Error('Practice speed, beat navigation or CSV failed')
     const set = StudioSetlist.decode(JSON.parse(StudioSetlist.encode('Soundcheck', [StudioSetlist.entry(project)])))
     const draft = p
     const input = document.getElementById('file')
@@ -90,7 +97,8 @@ app.whenReady().then(async () => {
         !clip.getChannelData(0).some(sample => Math.abs(sample) > .001) ||
         set.items[0].cues.length !== 4 || pitch !== 'C3' || ports.access) throw Error('Performance tools failed')
     return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
-      rehearsal:clip.length, cues:set.items[0].cues.length, pitch, songs,
+      rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
+      cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
   })()`)
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }

@@ -1,23 +1,17 @@
-**[Play Studio online](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/README.md) · [Download and checksum guide](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/distribution.md)**
+**[Play Studio online](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/README.md) · [Download and checksum guide](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/distribution.md)**
 
-**[Open Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening)** or choose **Try Evening set** in an empty **Set lists** panel, even offline. Choose **Load** beside a song, confirm and press **Play**.
+**[Open Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening)** or use **Try Evening set** in an empty list offline. Load *Cloud Atlas*, open **A/B loop** and try **50%** speed. Turn on the metronome and move from bar 1 step 9 into 7/8 with **Next beat**.
 
-Beta 2 fixes [#39](https://github.com/fantuz/KORG-VOLCA-revival/issues/39). The main **Open** button accepts saved sets, including the original example. Your draft stays intact until you confirm loading a song. Project MIDI exports show the bar count again. See the [Pages compatibility checks](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/history.md).
-
-- [A/B loop and metronome](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/rehearsal.md) · Repeat 1–64 steps across tempo and meter changes. The optional accented click has a separate monitor level and stays out of recordings and exports.
-- [Set lists](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/setlist.md) · Arrange up to 32 songs, filter by title or BPM, print bar cues and load the next song when ready. Save a separate set file before closing Studio. Artist and notes are excluded by default.
-- [XY pad](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/workstation/pad.md) · Play Bass, Keys and Monotribe with four scales or continuous glide. Start **Record set** first and enable **Include in mix & live take** to record the pad as audio.
-- [Bass and Keys recovery](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.1.0-beta.2/recovery/evidence.md#check-blocks-before-file-assembly) · Synthetic tests detected reordered blocks even in matching backups. Physical recovery is unverified. No firmware or updater is included.
-
-Existing project and MIDI files still work. Use **Sequence only** with external MIDI editors. Keep the exported WAVs if exact sample identity matters across performances.
-
-**Practice material** · The [original set file](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json) also works through **Set lists → Open set** in Beta 1. Use the metronome with the changing time signatures in *Cloud Atlas*. Stop and load *Velvet Drive* to hear the two linked Monotribes.
+- [Practice at your pace](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/rehearsal.md) · Choose 50–100% in five-point increments. The preview keeps its pitch and follows tempo changes. Both sides of an A/B comparison use the same timing. A beat or speed change restarts the loop while listening.
+- [Export CSV](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/setlist.md#export-a-running-order) · Share the complete running order, one-pass start times, durations, tempos, meters and scenes. Private notes and artist fields stay out. Use **Save set** for an editable copy.
+- [Compatibility](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/history.md) · Rechecked 19 earlier Pages builds and ten revisions of the Studio file writers. Rehearsal speed leaves the project, transport, MIDI and audio exports unchanged.
+- [Bass and Keys assessment](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/recovery/evidence.md#review-repeated-regions) · The separate offline checker reports repeated regions in matching synthetic exports. Physical backup and restoration remain unverified. No firmware or updater is included.
 
 ### Choose a download
 
 | System | Download |
 | --- | --- |
-| Any supported desktop browser | `1.1-beta.2-portable.zip` · extract and open studio.html |
+| Any supported desktop browser | `1.2-beta.1-portable.zip` · extract and open studio.html |
 | Windows x64 | `windows-x64.zip` or per-user `windows-x64-setup.exe` |
 | macOS | `macos-arm64.dmg` for Apple Silicon, `macos-x64.dmg` for Intel |
 | Linux amd64 | `linux-amd64.tar.gz` or `_amd64.deb` |

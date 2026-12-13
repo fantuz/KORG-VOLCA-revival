@@ -3,7 +3,7 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 require('./project.js')
 require('./rehearsal.js')
-const {range,pulse,clickSound}=StudioRehearsal
+const {range,beat,pulse,clickSound}=StudioRehearsal
 
 function song(){
   const p=Score.make(true)
@@ -57,4 +57,65 @@ test('meter pulses, downbeat waveform, soft release and silence between clicks',
 test('invalid bar, start step, and duration are rejected',()=>{
   for(const pos of [[0,1,4],[4,1,4],[2,15,4],[3,0,4],[2,1,0],[1,1,65],[1,1,1.1]])
     assert.throws(()=>range(song(),...pos),/Choose/)
+})
+
+test('previous and next follow metronome boundaries through the entire mixed-meter chain',()=>{
+  const p=song(),before=Score.clone(p)
+  const marks=[[1,1],[1,5],[1,9],[2,1],[2,3],[2,5],[2,7],[2,9],[2,11],[2,13],[3,1],[3,5],[3,9],[3,13]]
+  for(const [i,[bar,step]] of marks.entries()){
+    const [b,s]=marks[(i+1)%marks.length]
+    assert.deepEqual(beat(p,bar,step,1),{bar:b,step:s})
+    assert.deepEqual(beat(p,b,s,-1),{bar,step})
+  }
+  assert.deepEqual(beat(p,1,12,-1),{bar:1,step:9})
+  assert.deepEqual(beat(p,1,12,1),{bar:2,step:1})
+  assert.deepEqual(beat(p,2,14,1),{bar:3,step:1})
+  assert.deepEqual(p,before)
+})
+
+test('beat movement respects half notes, sixteenths and a single looping scene',()=>{
+  const p=song()
+  p.timing=[{bar:1,tick:0,meter:'3/2'},{bar:2,tick:0,meter:'1/16'}]
+  assert.deepEqual(beat(p,2,1,-1),{bar:1,step:17})
+  assert.deepEqual(beat(p,2,1,1),{bar:3,step:1})
+  p.chaining=false
+  assert.deepEqual(beat(p,1,1,-1),{bar:1,step:17})
+  assert.deepEqual(beat(p,1,17,1),{bar:1,step:1})
+  p.timing.shift()
+  p.timing[0].bar=1
+  for(const d of [-1,1])assert.deepEqual(beat(p,1,1,d),{bar:1,step:1})
+  for(const args of [[1,1,0],[1,1,2],[1,1.5,1],[2,1,-1],[1,2,1]])
+    assert.throws(()=>beat(p,...args),/Choose/)
+})
+
+test('rehearsal speed stretches each tempo segment, gates and clicks without editing a song',()=>{
+  const p=song(),initial=Score.clone(p)
+  const original=range(p,1,12,64)
+  for(let speed=50;speed<=100;speed+=5){
+    const plan=range(p,1,12,64,speed),ratio=100/speed
+    const scaled=(a,b)=>assert.ok(Math.abs(a-b*ratio)<1e-8)
+    scaled(plan.seconds,original.seconds)
+    for(const tick of [0,1,11,12,13,24,25,93,1131,1536,1584])scaled(plan.time(tick),original.time(tick))
+    for(const [i,s] of plan.steps.entries()){
+      const {at,us,...rest}=original.steps[i]
+      scaled(s.at,at);scaled(s.us,us)
+      assert.deepEqual(s,{...rest,at:s.at,us:s.us})
+    }
+    assert.deepEqual(plan.changes,original.changes.map(e=>({...e,us:e.us*ratio})))
+  }
+  const half=range(p,1,12,16,50)
+  assert.ok(Math.abs(half.seconds-3.3)<1e-9)
+  assert.ok(Math.abs(half.steps[1].at-.25)<1e-9)
+  assert.deepEqual(p,initial)
+})
+
+test('minimum project tempo stays valid at half speed and invalid preview speeds are rejected',()=>{
+  const p=Score.make()
+  p.bpm=40
+  const half=range(p,1,1,64,50)
+  assert.equal(half.seconds,48)
+  assert.equal(half.changes[0].us*3/4000000,2.25)
+  assert.equal(p.bpm,40)
+  for(const speed of [0,49,101,50.5,NaN,Infinity,'75',null])
+    assert.throws(()=>range(p,1,1,4,speed),/speed/)
 })

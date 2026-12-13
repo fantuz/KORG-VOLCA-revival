@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 1.2 Beta 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1) · 13 December 2026
+
+- [A/B loop](workstation/rehearsal.md) offers 50–100% rehearsal speed and moves the cue by metronome beats. Preview changes leave the main playhead, original tempo, pitch and exports intact.
+- [Set lists](workstation/setlist.md#export-a-running-order) export a CSV with start times, durations, tempo ranges, meters and scenes. Filtering keeps the full running order. Private artist and notes fields stay out.
+- [Recovery research](recovery/evidence.md#review-repeated-regions) flags repeated regions in two matching synthetic controller exports. The check reports locations without exposing their contents. No instrument was accessed.
+- [Compatibility tests](workstation/history.md) cover 19 earlier successful Pages builds and ten distinct HTML bundles. Project, set and MIDI formats remain unchanged.
+
 ## [Studio 1.1 Beta 2](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.2) · 13 December 2026
 
 - [#39](https://github.com/fantuz/KORG-VOLCA-revival/issues/39) fixes **Open** for saved sets, including renamed files. Opening validates every song and keeps the current draft until you confirm **Load**.

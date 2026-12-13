@@ -11,7 +11,7 @@ python -m recovery.evidence demo
 python -m unittest -v recovery.test_evidence
 ```
 
-The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. A separate example locates a cached interval within an otherwise complete main export. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.
+The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. Other examples locate a cached interval, a block swap and repeated regions in otherwise complete exports. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.
 
 The tests include a changed manifest, identical edits to both originals, a blank block, missing panel data, an unread block, a wrong unit, reused capture IDs and several damaged blocks in one readback.
 
@@ -120,6 +120,31 @@ python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DI
 ```
 
 This flag includes the fresh-source check. Version 2 records activate block checking automatically. All passes must use the same version. A successful review includes `addressed_blocks` counts under each source result. The existing manifest still pins each original record. A later record that agrees with its own export must also pass the separate baseline comparison. `recovery.snapshots compare` accepts the flag for main-only evidence, leaving panel coverage missing. These records cannot prove provenance, recover a missing region or verify a physical restore.
+
+## Review repeated regions
+
+**13 December 2026 · Synthetic Bass and Keys exports.** What if an export contains the same data at two different addresses *before* the service tool calculates its block digests? In our test the last region held a copy of the first. Both originals and the readback had independent session labels. Their file sizes, source declarations, block hashes and whole-file checks all agreed. None had identical file halves. The extra review found the duplicate locations.
+
+Run this read-only check on a protected pair, even without a later readback. Use the separately saved digest from `pin`. The command verifies both originals against the manifest first. It leaves that manifest and the backups untouched.
+
+```console
+python -m recovery.evidence repeats recovery/records/bass-A --sha256 PROTECTED_DIGEST
+```
+
+Each controller is split into equal windows starting at file offset zero. Their width is the smallest ordinary block in that controller’s [existing profile](bench.md#reconcile-the-readback-with-the-drawing). For a larger main block, several windows have the same block ID. The checker groups byte-for-byte matches within a controller and reports all locations in each group. Offsets and lengths are in decimal bytes.
+
+| Synthetic example | Windows | First location | Repeated location |
+| --- | --- | --- | --- |
+| Bass main | 8 × 16,384 | Block 2 at 0 | Block 0 at 114,688 |
+| Keys main | 8 × 32,768 | Block 4 at 0 | Block 2 at 229,376 |
+| Either panel | 64 × 128 | Block 0 at 0 | Block 63 at 8,064 |
+
+The [tests](test_evidence.py) tried all 4,088 possible single pairs across the four synthetic files, including repeats within one main block. They also grouped three identical regions together and excluded a fourth differing by one bit.
+
+- `review_repeats` (exit 1) flags a question for the service provider. Preserve the originals. Ask whether the locations are expected to contain identical data and how each address was independently observed. Valid repeated patterns or blank areas may also be flagged. The report cannot identify which copy, if any, is wrong.
+- `no_aligned_repeats` (exit 0) only excludes exact duplicates at these boundaries. Smaller, shifted or modified copies can escape this check. A failed input or manifest check prints `Stop` and exits 1 without a result.
+
+The usual `verify` report includes the same inspection of the later files under `readback_repeats`. A controller with an unexpected file length gets `null` there if comparison can proceed. Check `differences` separately. An identical readback can still reproduce the same questionable repetition. The repeat review never changes the equality result.
 
 ## Check a fresh readback
 

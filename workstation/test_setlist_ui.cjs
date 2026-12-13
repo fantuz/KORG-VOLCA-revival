@@ -32,6 +32,18 @@ async function check(){
       assert.match(download.suggestedFilename(),/\.set\.json$/)
       return JSON.parse(fs.readFileSync(await download.path(),'utf-8'))
     }
+    const csv=async()=>{
+      const wait=page.waitForEvent('download')
+      await click('#setCsv')
+      const download=await wait
+      assert.equal(download.suggestedFilename(),'Studio-Evening-set.csv')
+      const raw=fs.readFileSync(await download.path(),'utf-8')
+      assert.ok(raw.startsWith('\uFEFF"Position","Title",'))
+      const rows=raw.trimEnd().split('\r\n')
+      assert.equal(rows.length,4)
+      assert.doesNotMatch(raw,/PRIVATE|\.json/)
+      return rows
+    }
     const original=await page.evaluate(()=>p)
     const expected=fs.readFileSync(path.join(__dirname,'../docs/Evening.set.json'))
     let buffer=expected
@@ -58,6 +70,8 @@ async function check(){
     const initial=await stored()
     await open()
     await checkEvening()
+    const show=await csv()
+    assert.equal(show[2],'2,"Cloud Atlas",16,4.7,100,150,"3/4 → 7/8 → 4/4","ABB",3')
     assert.deepEqual(await page.evaluate(()=>p),original)
     assert.equal(await stored(),initial)
     await page.fill('#setTitle','Keep this set')
@@ -93,6 +107,27 @@ async function check(){
     page.once('dialog',d=>d.accept())
     await click('#setNext')
     assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    await page.evaluate(()=>{window.originalMidi=MidiFile.encode(p,{embed:true})})
+    await click('#openLoop')
+    await page.fill('#loopLength','12')
+    await page.selectOption('#loopSpeed','50')
+    assert.equal(await text('#loopDuration'),'2.600 s')
+    assert.equal(await text('#loopMap'),'3/4 · 50 BPM → 3/4 · 75 BPM')
+    await page.fill('#loopStep','9')
+    await click('#loopNext')
+    assert.match(await text('#loopRange'),/02\.01/)
+    await click('#loopNext')
+    assert.match(await text('#loopRange'),/02\.03/)
+    await click('#loopPrev')
+    await click('#loopPrev')
+    assert.match(await text('#loopRange'),/01\.09/)
+    await click('#rehearsal .close')
+    assert.ok(await page.evaluate(()=>{
+      const midi=MidiFile.encode(p,{embed:true})
+      return midi.length===originalMidi.length&&midi.every((v,i)=>v===originalMidi[i])
+    }))
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    console.log('Cloud Atlas at half speed, 3/4 to 7/8 beat navigation and unchanged Project MIDI passed')
     await page.reload()
     assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
     await click('#openSets')
@@ -113,7 +148,7 @@ async function check(){
     assert.deepEqual(await page.evaluate(()=>p),original)
     console.log('Evening set through Open, renamed and large JSON, cancelled and invalid files, MIDI bar count, offline demo and #evening passed')
     const a=Score.make(),b=Score.make()
-    a.name='Cloud atlas';a.meta={artist:'PRIVATE ARTIST',notes:'PRIVATE NOTES'}
+    a.name='=Cloud "atlas", 京都';a.meta={artist:'PRIVATE ARTIST',notes:'PRIVATE NOTES'}
     a.chaining=true;a.chain='ABB'
     a.timing=[{bar:1,tick:0,meter:'3/4',us:600000},{bar:1,tick:48,us:400000},
       {bar:2,tick:0,meter:'7/8'},{bar:3,tick:0,meter:'4/4',us:500000}]
@@ -152,6 +187,14 @@ async function check(){
     const full=await save()
     assert.deepEqual(full.projects[0],a)
     await page.fill('#setQuery','atlas')
+    const filtered=await csv()
+    assert.ok(filtered[1].startsWith('1,"Title · =Cloud ""atlas"", 京都",0,4.7,'))
+    assert.ok(filtered[2].startsWith('2,"'+original.name+'",4.7,'))
+    assert.ok(filtered[3].startsWith('3,"Drive <img src=x>",'))
+    assert.equal(await page.locator('#setRows li').count(),1)
+    assert.ok(await page.isChecked('#setPrivate'))
+    assert.deepEqual(await save(),full)
+    console.log('CSV download, running order under filters, timing, private fields and special titles passed')
     await click('#setPrint')
     await page.emulateMedia({media:'print'})
     assert.ok(await page.isVisible('#setSheet'))
@@ -196,6 +239,7 @@ async function check(){
     page.once('dialog',d=>d.accept())
     await click('#setNew')
     assert.ok(await page.isDisabled('#setSave'))
+    assert.ok(await page.isDisabled('#setCsv'))
     assert.deepEqual(await page.evaluate(()=>p),original)
     if(process.env.STUDIO_SETS_SCREEN){
       await page.setViewportSize({width:1150,height:890})

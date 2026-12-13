@@ -6,7 +6,7 @@ Open **Set lists** to collect songs in performance order. Each row is a snapshot
 
 [Open the example online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty list, even offline. You should see *Night Transit*, *Cloud Atlas* and *Velvet Drive* with a total of **0:42.5 per pass**. Opening a set keeps your draft and leaves playback under your control. Save any edits before you choose **Load**. Confirm and press **Play**. Stop and reopen **Set lists → Load next** to move on.
 
-If you already have [Evening.set.json](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json), use **Open** or **Set lists → Open set**. Beta 1 reports “Invalid or unsupported project” from **Open**. Use **Set lists → Open set** in that version. The same file works in Beta 2 without conversion.
+If you already have [Evening.set.json](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json), use **Open** or **Set lists → Open set**. In Studio 1.1 Beta 1 use **Set lists → Open set** to avoid an “Invalid or unsupported project” message. Both buttons accept the original file from 1.1 Beta 2 onward.
 
 ## Make your own set
 
@@ -23,6 +23,26 @@ If you already have [Evening.set.json](https://fantuz.github.io/KORG-VOLCA-reviv
 The duration beside each song covers one pass at its internal tempo. **Chain** on plays the entire arrangement, including repeated scenes. **Chain** off plays one bar of the selected scene. The total is the sum of these passes, excluding repeats of the whole song, external clock changes, transitions and release tails.
 
 Times use minutes, seconds and tenths from the start of each song. A cue such as **Bar 1 · A · 0:00.0 · 3/4 · 100 BPM / +48 ticks → 150 BPM** starts in scene A. The tempo jumps at tick 48, halfway through the first quarter note. All offsets count from the bar start at 96 ticks per quarter. [Tempo and meter](timing.md) explains the timeline.
+
+## Export a running order
+
+Choose **Export CSV** beside **Print sheet**. Studio downloads a local spreadsheet file with one row per song in the full running order. Filters leave the export unchanged. Repeated songs have separate positions. Use **Save set** as well to keep editable projects.
+
+| Column | Meaning |
+| --- | --- |
+| Position, Title | Song number starting at 1 and the snapshot title |
+| Start (s), Duration (s) | Cumulative start and one pass in seconds at the project tempo, before display rounding. No gaps, repeated passes or rehearsal speed adjustments. |
+| Min BPM, Max BPM | Lowest and highest tempo, including changes within bars, rounded to two decimal places |
+| Meters | Every change in order. A single meter reads `4/4 time`, for example, to distinguish it from a date. |
+| Scenes, Bars | One letter per bar, including repeats. With **Chain** off, only the selected scene plays. |
+
+Try filtering Evening set to **Cloud Atlas** and exporting. The CSV still includes all three songs. The second starts at 16 seconds, runs for 4.7 seconds and uses **ABB** in **3/4 → 7/8 → 4/4**. *Velvet Drive* starts at 20.7 seconds.
+
+For spreadsheet import, choose UTF-8, comma separators, double quotes, a decimal point and **Text** for the title column. Files include a UTF-8 byte order mark and CRLF line endings. Studio quotes text, doubles embedded quotes and replaces Unicode line breaks with spaces. It adds a visible `Title · ` before formula-like titles such as `=1+2` in this export only. [Spreadsheet readers can handle formulas differently](https://owasp.org/www-community/attacks/CSV_Injection).
+
+The CSV omits artist, project notes, file paths and MIDI ports even when **Include artist and project notes** is checked. Review the titles and filename before sharing.
+
+We checked the three example songs and two extra titles in Excel 16.0 for Windows with explicit comma and decimal settings. All nine columns imported. The mixed meters, 4.7-second duration, quoted Unicode title and text-only formula example survived. Automatic detection may differ with your system's regional settings.
 
 ## Save and reopen safely
 

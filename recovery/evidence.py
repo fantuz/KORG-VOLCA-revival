@@ -69,6 +69,25 @@ def pinned(root, trusted):
     return report
 
 
+def repeats(root, trusted):
+    """Inspect an existing matched pair without changing the protected manifest."""
+    report = pinned(root, trusted)
+    model = report["identity"]["model"]
+    regions = {}
+    # The pinned comparison established exact agreement between first and second.
+    # Check that the bytes being scanned still match that same protected pair.
+    for name, expected in report["files"].items():
+        with (root / "first" / (name + ".bin")).open("rb") as stream:
+            data = stream.read(expected["bytes"] + 1)
+        if snapshots.digest(data) != expected["sha256"]:
+            raise ValueError(f"{name} changed during repeat review")
+        regions[name] = blocks.repeats(model, name, data)
+    flagged = any(item["groups"] for item in regions.values())
+    return dict(model=model, baseline_repeats=regions,
+                status="review_repeats" if flagged else "no_aligned_repeats",
+                whole_instrument="unverified", physical_restore="unverified")
+
+
 def verify(root, trusted, *, require_sources=False, require_blocks=False):
     report = pinned(root, trusted)
     after = root / "after"
@@ -96,12 +115,15 @@ def verify(root, trusted, *, require_sources=False, require_blocks=False):
 
     # Check every region, even if a previous part was corrupt or truncated.
     changed = {}
+    repeated = {}
     for name, expected in report["files"].items():
         filename = name + ".bin"
         if any((after / filename).samefile(root / stage / filename)
                for stage in ("first", "second")):
             raise ValueError(f"Reused original {filename} for readback")
         data = parts[name]
+        repeated[name] = (blocks.repeats(info["model"], name, data)
+                          if len(data) == expected["bytes"] else None)
         if snapshots.digest(data) != expected["sha256"] or len(data) != expected["bytes"]:
             ranges = []
             for block in expected["ranges"]:
@@ -112,6 +134,7 @@ def verify(root, trusted, *, require_sources=False, require_blocks=False):
                                  length_mismatch=len(data) != expected["bytes"])
     return dict(identity=info, capture=capture, coverage_sha256=coverage_hash,
                 hex_sha256=companions, differences=changed, read_sources=source_record,
+                readback_repeats=repeated,
                 ordinary_flash="different" if changed else "matched",
                 whole_instrument="unverified", physical_restore="unverified")
 
@@ -190,6 +213,12 @@ def demo():
             raise RuntimeError("Synthetic cached bytes missed")
         for name, data in original.items():
             _swapped_demo(model, name, data)
+            width = min(blocks.layout(model, name)[1])
+            repeated = data[:-width] + data[:width]
+            groups = blocks.repeats(model, name, repeated)["groups"]
+            if [[row["offset"] for row in group] for group in groups] != [[0, len(data)-width]]:
+                raise RuntimeError("Missed a synthetic repeated region")
+            print(f"{model} {name}: review repeated {width}-byte regions at 0 and {len(data)-width}")
     print("No device accessed. Whole-instrument restoration unverified.")
 
 
@@ -199,6 +228,9 @@ def main(argv=None):
     commands.add_parser("demo", help="Exercise all blocks using disposable synthetic files")
     before = commands.add_parser("pin", help="Create baseline.json from first/ and second/")
     before.add_argument("root", type=Path)
+    review = commands.add_parser("repeats", help="Look for repeated regions in a protected pair")
+    review.add_argument("root", type=Path)
+    review.add_argument("--sha256", required=True, help="Previously protected manifest digest")
     after = commands.add_parser("verify", help="Recheck the pair and compare after/")
     after.add_argument("root", type=Path)
     after.add_argument("--sha256", required=True, help="Previously protected manifest digest")
@@ -212,6 +244,10 @@ def main(argv=None):
         if args.action == "demo":
             demo()
             return 0
+        if args.action == "repeats":
+            result = repeats(args.root, args.sha256)
+            print(json.dumps(result, indent=2))
+            return int(result["status"] == "review_repeats")
         options = dict(require_sources=args.require_sources, require_blocks=args.require_blocks)
         if args.action == "pin":
             print("Keep this baseline.json SHA-256 separately:", pin(args.root, **options))
