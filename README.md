@@ -1,6 +1,6 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 0.8](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0)** · [Studio handbook](workstation/README.md) · [0.8 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/2)
+**[Launch Volca Revival Studio 0.9](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.9.0)** · [Studio handbook](workstation/README.md) · [0.9 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/3)
 
 Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 
@@ -8,9 +8,11 @@ Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum par
 
 Under **MIDI**, choose **Project MIDI** to keep all scenes, private notes, automation and mixer settings inside a playable MIDI file. **Sequence only** omits that snapshot. [Preview a section](workstation/midi.md) of up to 256 bars, check timing and note losses, then import up to eight distinct scenes. Repeated bars reuse scenes. **Full library** exchanges whole projects with the [librarian](librarian/README.md).
 
-Live MIDI is off by default. Assign channels, capture tone controls, cue scenes with Program Change or inspect clock variation in **MIDI**. Only simulated ports have been tested.
+**Move a set into a DAW.** In **Mix & WAV**, choose a [DAW ZIP](workstation/rendering.md) for six instruments or 23 individual parts. Extract the aligned dry stereo WAVs, matching Type 1 MIDI, scene cues and LMMS and REAPER sessions together. For MIDI alone, use **Sequence only** and choose separate or merged tracks, a bar range and 96, 480 or 960 PPQ. [External editor results](workstation/midi.md#measured-interchange-results) show which data changed.
 
-**Recovery research** · [Bass and Keys review](recovery/assessment.md) · [Check for missing bytes in a service export](recovery/hexcheck.md) · [Compare independent service offers](recovery/offers.md) · [Private assessment form](recovery/intake.html). A complete file alone cannot establish that a board can be restored.
+Live MIDI is off by default. Assign channels, capture tone controls, cue scenes with Program Change or inspect clock variation in **MIDI**. [Test loopback](workstation/loopback.md) locally without port access. An isolated JACK test returned 141 messages in order. Physical interfaces and modified MIDI outputs remain unverified.
+
+**Recovery research** · [Bass and Keys review](recovery/assessment.md) · [Check service export coverage](recovery/hexcheck.md) · [Compare two independent reads](recovery/hexcompare.md) · [Compare service offers](recovery/offers.md) · [Private assessment form](recovery/intake.html). A complete file alone cannot establish that a board can be restored.
 
 **Milestone 0.6 is a software and recovery research checkpoint.** The [per-unit review](recovery/assessment.md) checks evidence for each controller, eight memories, unsaved music and independent startup. Both physical instruments remain unverified. No firmware installation is offered.
 

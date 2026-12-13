@@ -48,7 +48,24 @@ The JSON report uses a common integer PPQ. It compares channel and pitch counts,
 
 Exit 0 means the checked events and snapshot agree, 1 indicates differences or unresolved releases, and 2 indicates an input or processing error. `events_match` can stay true when a DAW strips the snapshot. The raw CRC check is stricter than Studio's normalization. Track layout, names, release velocity, playback sound and a DAW's internal settings are outside this comparison.
 
-**Software checks.** The two meter fixtures matched at 480 and 960 PPQ across 96 attacks, 12 overlapping same-pitch pairs, 24 controls and 12 markers. They include 4/4, 3/4, 5/8, a within-bar tempo change and off-grid notes. Studio's conversion retained 64 attacks in bars 1–8 and the remaining 32 in a second selection. The independent reader matched Night Transit across both formats at all three resolutions. A DAW export and physical playback remain unverified.
+**Software checks.** The two meter fixtures matched at 480 and 960 PPQ across 96 attacks, 12 overlapping same-pitch pairs, 24 controls and 12 markers. They include 4/4, 3/4, 5/8, a within-bar tempo change and off-grid notes. Studio's conversion retained 64 attacks in bars 1–8 and the remaining 32 in a second selection. The independent reader matched Night Transit across both formats at all three resolutions.
+
+## Measured interchange results
+
+**Use Sequence only for external editors.** Keep a native project or Project MIDI alongside it. The [Ubuntu 24.04 run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522) used generated music in [Midish](https://midish.org/manual.html), a MIDI sequencer, and [MuseScore](https://handbook.musescore.org/appendix/command-line-usage), a notation editor. The table reports the number of attacks after import and re-export. Counts alone do not establish equivalent playback.
+
+| Synthetic input | Source | Midish 1.0.4 | MuseScore 3.2.3 |
+| --- | ---: | --- | --- |
+| Night Transit · Type 1, 96 PPQ | 390 | 390, timing and gates preserved | 390, 36 moved attacks and 390 changed gates |
+| Night Transit · merged Type 0, 480 PPQ | 390 | 390, timing and gates preserved | 390, 36 moved attacks and 390 changed gates |
+| Bars 2–4 · Type 1, 960 PPQ | 297 | 297, timing and gates preserved | 297, 27 moved attacks and 297 changed gates |
+| Project MIDI · Type 1, 96 PPQ | 390 | 390, snapshot stripped | Timed out at 25 seconds, no usable return |
+| Varying meter · Type 1, 480 PPQ | 96 | 84, same-pitch overlaps lost | 96, 72 moved attacks |
+| Varying meter · Type 0, 960 PPQ | 96 | 84 | 96, channel/pitch counts changed |
+
+None of the eleven completed rewrites kept the original markers. In the ordinary Type 1 Night Transit sequence both programs returned 175 controller events for 139 original events. Preserve `cues.csv` from the [DAW ZIP](rendering.md) for scene positions. A live MIDI cable has no effect on file conversion.
+
+The [repeatable workflow](../.github/workflows/interchange.yml) reports the MuseScore 3.2.3 Project MIDI timeout as a compatibility warning and saves it as a failed comparison. Every plain sequence must return playable data. Its separate LMMS test covers the audio arrangement. No physical playback or REAPER application test was performed.
 
 ## Compatibility and tests
 

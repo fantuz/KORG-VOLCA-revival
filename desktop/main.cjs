@@ -19,6 +19,7 @@ function openStudio() {
     show: !smoke, width: 1320, height: 940, minWidth: 760, minHeight: 590,
     backgroundColor: '#191c22', autoHideMenuBar: true,
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false,
+      backgroundThrottling: !smoke,
       webSecurity: true, webviewTag: false, devTools: false, navigateOnDragDrop: false }
   })
   const web = window.webContents
@@ -53,7 +54,17 @@ app.whenReady().then(async () => {
     const bytes = new Uint8Array(await wav.arrayBuffer())
     if (String.fromCharCode(...bytes.slice(0,4)) !== 'RIFF' || !bytes.slice(44).some(Boolean))
       throw Error('Silent or invalid WAV')
-    return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess}
+    const sequence = MidiFile.inspect(MidiFile.encode(project, {embed:false,format:0,ppq:960}))
+    if (sequence.format !== 0 || sequence.ppq !== 960 || !sequence.notes || sequence.embedded)
+      throw Error('Merged DAW sequence failed')
+    const archive = await StudioStems.render(project, 'groups', 1, 1)
+    const header = new Uint8Array(await archive.slice(0,4).arrayBuffer())
+    if (header.join() !== '80,75,3,4' || archive.size < 3000000)
+      throw Error('Stem session archive failed')
+    const loop = await MidiLoop.run()
+    if (!loop.complete || loop.matched !== 32 || ports.access) throw Error('Local loopback failed')
+    return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+      loop:loop.matched, stems:archive.size, sequence:sequence.notes}
   })()`)
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }
   if (process.env.STUDIO_SMOKE_RECEIPT) {

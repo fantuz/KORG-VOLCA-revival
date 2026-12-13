@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -73,6 +73,7 @@ def smoke(executable):
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
         result = json.loads(path.read_text(encoding="utf-8"))
         if (result["parts"] != 23 or result["midi"] <= 0 or result["wav"] <= 44
+                or result["loop"] != 32 or result["stems"] < 3000000 or result["sequence"] <= 0
                 or result["runtime"] != ELECTRON or result["platform"] != sys.platform
                 or result["arch"] != ("arm64" if platform.machine().lower() == "arm64" else "x64")):
             raise ValueError(f"Unexpected Studio receipt {result}")

@@ -26,6 +26,10 @@ The cable test sends notes 48–63 with velocities 30–45, 80 ms apart, and gat
 
 There is no automatic pass threshold for timing. Repeat under comparable load. A complete return alone says nothing about analog sound, physical MIDI OUT modifications, the internal sequencer or firmware recovery.
 
+## Verified example
+
+The [Ubuntu test run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522) used JACK 1.9.21, a 48 kHz dummy server and 512-frame periods. All 141 messages returned unchanged in order. The 32 note messages had zero mean scheduling offset and zero mean gate error in the graph. Browser checks used an actual local MessageChannel and simulated Web MIDI ports. No physical interface or user driver was measured.
+
 ## Reproduce the system test
 
 Run `node workstation/test_loopback.cjs` for the local path and simulated failures. The [Linux workflow](../.github/workflows/interchange.yml) also runs `python3 -m workstation.jackcheck` on a disposable host with JACK 2 and python3-jack-client. It starts its own uniquely named dummy server. Three private clients form a one-way graph from sender through relay to receiver. There are no connections to a default audio server, external ports or instruments.

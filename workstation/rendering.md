@@ -18,6 +18,8 @@ The ZIP includes `sequence.mid`, a separate 4/4 performance sequence, and `cues.
 - Stereo WAVs use 44,100 Hz, 16-bit PCM. Every file includes one second for the last release. The manifest gives each filename, zero-based source track indices, pre-conversion peak and count of clipped channel samples. If `clipped` is positive, lower the part levels or choose 23 separate files and render again.
 - The range follows the arrangement from its beginning to calculate loop phases, conditions and linked Monotribe turns. Only attacks in the selection are rendered. Include an earlier bar if a held note or decay needs to carry into the first downbeat. Changing scenes cuts prior voices. Repeating the same scene keeps them playing.
 
+The REAPER file uses [relative WAVE sources](https://fileformats.org/audio/music-project/rpp/items/) at position zero. The browser test checks that the REAPER and LMMS sessions name precisely the files inside the ZIP. REAPER itself has not been tested. For LMMS 1.2.2, [start it from the extracted directory](lmms.md). The [external render check](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522) verified left and right bursts and a third burst in the final release tail.
+
 ## Length and memory
 
 Quick renders retain the 120-second and 16,000-attack limits. The [multitrack renderer](stems.js) takes up to 256 bars. At 120 BPM, 64 bars plus the release tail take about 130 MiB for six instruments or 499 MiB for 23 parts. Each second adds 176,400 bytes per file.

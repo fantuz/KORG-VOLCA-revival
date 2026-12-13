@@ -1,18 +1,18 @@
-# Volca Revival Studio 0.8 · Distribution
+# Volca Revival Studio 0.9 · Distribution
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-The following filenames identify the 0.8 preview build targets. See the [release page](https://github.com/fantuz/KORG-VOLCA-revival/releases) for available downloads.
+The following filenames identify the 0.9 preview build targets. See the [release page](https://github.com/fantuz/KORG-VOLCA-revival/releases) for available downloads.
 
 | Platform | File |
 | --- | --- |
-| Browser on Windows, macOS or Linux | `Volca-Revival-Studio-0.8-portable.zip` |
-| Windows x64, extracted app | `Volca-Revival-Studio-0.8.0-windows-x64.zip` |
-| Windows x64, per-user installer | `Volca-Revival-Studio-0.8.0-windows-x64-setup.exe` |
-| macOS Apple Silicon | `Volca-Revival-Studio-0.8.0-macos-arm64.dmg` |
-| macOS Intel | `Volca-Revival-Studio-0.8.0-macos-x64.dmg` |
-| Linux amd64, extracted app | `Volca-Revival-Studio-0.8.0-linux-amd64.tar.gz` |
-| Linux amd64, Debian package | `volca-revival-studio_0.8.0_amd64.deb` |
+| Browser on Windows, macOS or Linux | `Volca-Revival-Studio-0.9-portable.zip` |
+| Windows x64, extracted app | `Volca-Revival-Studio-0.9.0-windows-x64.zip` |
+| Windows x64, per-user installer | `Volca-Revival-Studio-0.9.0-windows-x64-setup.exe` |
+| macOS Apple Silicon | `Volca-Revival-Studio-0.9.0-macos-arm64.dmg` |
+| macOS Intel | `Volca-Revival-Studio-0.9.0-macos-x64.dmg` |
+| Linux amd64, extracted app | `Volca-Revival-Studio-0.9.0-linux-amd64.tar.gz` |
+| Linux amd64, Debian package | `volca-revival-studio_0.9.0_amd64.deb` |
 
 **Desktop previews lack publisher signatures.** Windows and Linux builds are unsigned. macOS uses local ad hoc signatures without Developer ID signing or notarization. If your system blocks a desktop build, keep its protections enabled and use the browser edition. [Issue #13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) tracks signing.
 
@@ -20,17 +20,17 @@ The following filenames identify the 0.8 preview build targets. See the [release
 
 1. Get the combined **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
-3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check the seven entries, including `manifest.json`. This list covers the extracted files only.
+3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check the eleven entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-0.8-portable.zip` | Run the block below |
-| macOS | `shasum -a 256 Volca-Revival-Studio-0.8-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
-| Linux | `sha256sum Volca-Revival-Studio-0.8-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-0.9-portable.zip` | Run the block below |
+| macOS | `shasum -a 256 Volca-Revival-Studio-0.9-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
+| Linux | `sha256sum Volca-Revival-Studio-0.9-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if ($entries.Count -ne 7) { throw "Expected seven checksums" }
+if ($entries.Count -ne 11) { throw "Expected eleven checksums" }
 foreach ($entry in $entries) {
     $expected, $name = $entry -split '  ', 2
     $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256 -ErrorAction Stop).Hash
@@ -41,8 +41,8 @@ foreach ($entry in $entries) {
 
 ## Build and test boundaries
 
-From the repository root, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-0.8/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
+From the repository root, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-0.9/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
 
 The [manual workflow](../.github/workflows/studio.yml) targets Windows 2025 x64, macOS 15 Intel, macOS 26 or 15 on Apple Silicon and Ubuntu 22.04 x64. The [desktop builder](../desktop/pack.py) checks Electron 45.7.0 against pinned SHA-256 digests. It launches the extracted Windows ZIP, mounted macOS image and both extracted Linux packages. On the disposable GitHub Windows runner it also installs, launches and removes a per-user copy. The optional [draft step](../desktop/stage.py) requires matching browser ZIP digests from all four runners and checks the desktop asset list before preparing combined checksums for review.
 
-The [desktop launch test](../desktop/main.cjs) checks the isolated renderer, 23 parts, a Project MIDI file round trip and non-silent WAV data. It runs muted with device access disabled. **Physical MIDI ports and hardware timing remain untested.** MIDI files work offline. [Live Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/requestMIDIAccess) depends on runtime support, a secure context and permission. No package includes a firmware updater.
+The [desktop launch test](../desktop/main.cjs) checks renderer isolation, 23 parts, a Project MIDI round trip, Type 0 export at 960 PPQ, a non-silent WAV, a six-instrument session ZIP and the 32-message local loopback. It runs muted with device access disabled. **Physical MIDI ports and hardware timing remain untested.** MIDI files work offline. [Live Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/requestMIDIAccess) depends on runtime support, a secure context and permission. No package includes a firmware updater.

@@ -1,0 +1,110 @@
+// Optional software timing probe. Run with Playwright and a local Studio page.
+// The browser is muted. Only the internal post-master recorder receives audio.
+'use strict'
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+const {pathToFileURL}=require('node:url')
+require('./project.js')
+
+// Six separated Bass notes, followed by a silent bar to allow a clean stop.
+const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
+const song=Score.make()
+Object.assign(song,{name:'Timing probe',bpm:117,chaining:true,chain:'AB'})
+song.mix[0].decay=0
+for(const [step,note,velocity] of phrase)
+  Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
+
+async function main(){
+  const browser=await chromium.launch({
+    channel:process.env.STUDIO_BROWSER||'msedge',headless:true,args:['--mute-audio']
+  })
+  try{
+    const page=await browser.newPage({offline:true})
+    const errors=[]
+    page.setDefaultTimeout(15000)
+    page.on('pageerror',err=>errors.push(err.message))
+    page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
+    page.on('dialog',dialog=>dialog.accept())
+    const file=process.argv[2]||path.join(__dirname,'index.html')
+    await page.goto(pathToFileURL(path.resolve(file)).href)
+    await page.setInputFiles('#file',{name:'probe.volca.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify(song))})
+    await page.waitForFunction(()=>p.name==='Timing probe')
+    // Keep the actual recorder output for local analysis without fetching URLs.
+    await page.evaluate(()=>{
+      const create=URL.createObjectURL.bind(URL)
+      globalThis.timingBlobs=new Map()
+      URL.createObjectURL=blob=>{
+        const url=create(blob)
+        timingBlobs.set(url,blob)
+        return url
+      }
+    })
+    await page.click('#rec')
+    await page.waitForFunction(()=>recorder?.active&&shown?.bar===1&&shown.step>=1)
+    await page.click('#stop')
+    await page.waitForFunction(()=>takeURL&&!recorder.active)
+
+    const {take,render}=await page.evaluate(async()=>{
+      async function measure(blob){
+        const view=new DataView(await blob.arrayBuffer())
+        const rate=view.getUint32(24,true), frames=(view.byteLength-44)/4
+        if(view.getUint32(0)!==0x52494646||view.getUint16(22,true)!==2||
+           view.getUint16(34,true)!==16||view.getUint32(40,true)!==frames*4||!rate)
+          throw Error('Expected the Studio stereo PCM WAV format')
+        const sample=(i,ch)=>view.getInt16(44+i*4+ch*2,true)/32768
+        const attacks=[]
+        let last=-Infinity
+        // Detect independently at each rate, then compare in milliseconds.
+        // A note needs 100 ms below threshold before another attack can register.
+        for(let i=0;i<frames;i++){
+          if(Math.max(Math.abs(sample(i,0)),Math.abs(sample(i,1)))<.002)continue
+          if(i-last>=rate*.1){
+            const end=Math.min(frames,i+Math.round(rate*.12))
+            let power=0
+            for(let j=i;j<end;j++)power+=sample(j,0)**2+sample(j,1)**2
+            attacks.push({ms:i*1000/rate,rmsDb:10*Math.log10(power/(2*(end-i)))})
+          }
+          last=i
+        }
+        return {rate,attacks}
+      }
+      return {
+        take:await measure(timingBlobs.get(takeURL)),
+        render:await measure(await StudioMix.render(p,-1,1,1))
+      }
+    })
+    assert.deepEqual(errors,[])
+    const round=n=>Math.round(n*1000)/1000
+    // The first live hit includes the transport's start lead and recording
+    // latency. Match to the known score before estimating the common offset,
+    // so a missing first hit cannot shift the labels of the remaining notes.
+    const match=({attacks},ms)=>attacks.find(a=>Math.abs(a.ms-ms)<110)
+    const rows=phrase.map(([step,note])=>{
+      const ms=(step-1)*Score.duration(song)*1000
+      const a=match(take,ms),b=match(render,ms)
+      return {step,note,takeMs:a?round(a.ms):null,renderMs:b?round(b.ms):null,
+        offsetMs:a&&b?round(a.ms-b.ms):null,
+        takeDb:a?round(a.rmsDb):null,renderDb:b?round(b.rmsDb):null,
+        deltaDb:a&&b?round(a.rmsDb-b.rmsDb):null}
+    })
+    const offsets=rows.flatMap(r=>r.offsetMs===null?[]:[r.offsetMs]).sort((a,b)=>a-b)
+    const mid=Math.floor(offsets.length/2)
+    const median=offsets.length?round((offsets[mid]+offsets[Math.floor((offsets.length-1)/2)])/2):null
+    for(const row of rows)row.residualMs=row.offsetMs===null?null:round(row.offsetMs-median)
+    function counts(record,key){
+      const missing=rows.filter(r=>r[key]===null).map(r=>r.step)
+      return {rate:record.rate,attacks:record.attacks.length,missingSteps:missing,
+        attackMs:record.attacks.map(a=>round(a.ms)),
+        unmatched:record.attacks.length-rows.length+missing.length}
+    }
+    const report={browser:browser.version(),expected:rows.length,take:counts(take,'takeMs'),render:counts(render,'renderMs'),
+      medianOffsetMs:median,maxResidualMs:median===null?null:round(Math.max(...offsets.map(x=>Math.abs(x-median)))),
+      maxLevelDifferenceDb:median===null?null:Math.max(...rows.map(r=>Math.abs(r.deltaDb))),rows}
+    console.log(JSON.stringify(report,null,2))
+    // Report timing and level variation for review. Only unusable runs fail.
+    assert.ok(offsets.length>=2,'Too few matching attacks for a timing comparison')
+  }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1})

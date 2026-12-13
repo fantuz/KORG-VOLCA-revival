@@ -12,20 +12,26 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-0.8"
-NAME = "Volca-Revival-Studio-0.8-portable"
+DEST = ROOT / "build/releases/studio-0.9"
+NAME = "Volca-Revival-Studio-0.9-portable"
 SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
 DOCS = {
     "workstation/README.md": "README.md",
     "workstation/distribution.md": "distribution.md",
+    "workstation/midi.md": "midi.md",
+    "workstation/loopback.md": "loopback.md",
+    "workstation/rendering.md": "rendering.md",
+    "workstation/lmms.md": "lmms.md",
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 0.8
+START = """Volca Revival Studio 0.9
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
 Read README.md for the controls and distribution.md for checksums and limits.
+For a DAW choose Sequence only or a DAW ZIP. See midi.md and rendering.md.
+Read lmms.md before opening a session. Try the local check in loopback.md.
 
 The browser supplies the runtime. No installer or instrument is required.
 MIDI files work offline. Live MIDI needs a compatible browser and permission.
@@ -71,7 +77,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "0.8",
+        "version": "0.9",
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",

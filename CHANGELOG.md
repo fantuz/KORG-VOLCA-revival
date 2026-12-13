@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 0.9.0 · DAW preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.9.0) · 13 December 2026
+
+- [DAW ZIP](workstation/rendering.md) exports six dry instruments or 23 dry parts, matching MIDI and scene cues, LMMS and REAPER session files and a manifest. Large ranges use direct saving where supported.
+- [Sequence only](workstation/midi.md) offers MIDI Types 0 and 1 at 96, 480 and 960 PPQ, with bar selection. Keep Project MIDI for Studio. Some external editors remove markers and private project data.
+- [Loopback](workstation/loopback.md) checks note returns, delays and gate errors locally or through an explicitly chosen isolated virtual cable. Each run can save an anonymized report.
+- The drum [rhythm editor](workstation/README.md#spread-drum-hits-across-a-loop) previews evenly distributed hits, rotates patterns and applies a change in one undo step.
+- [Bass and Keys recovery research](recovery/hexcompare.md) compares two independent partial exports with an optional later observation. It never joins partial reads or produces device firmware.
+
+The [external test results](workstation/midi.md#measured-interchange-results) include an LMMS audio render, a virtual JACK graph, two MIDI readers and a recorded MuseScore timeout. REAPER application testing, physical MIDI and physical restoration are still open. Read the [download and signing notes](workstation/distribution.md) before installing a preview.
+
 ## [Studio 0.8.0 · Desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0) · 13 December 2026
 
 Windows x64, both macOS architectures, Linux amd64 and the offline browser ZIP share [one Studio page](studio.html). See [release notes and signing limits](desktop/RELEASE.md) and [verification instructions](workstation/distribution.md).

@@ -20,10 +20,11 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(archive.namelist(), sorted(
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
-                    "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt")))
+                    "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt",
+                    "loopback.md", "midi.md", "rendering.md", "lmms.md")))
             self.assertEqual(archive.read(package.NAME + "/studio.html"), bundle.render().encode())
         self.assertIn(b"MIT License", payload["LICENSE.txt"])
-        for name in ("README.md", "NOTICE.md", "distribution.md"):
+        for name in (entry for entry in payload if entry.endswith(".md")):
             for url in re.findall(r"\]\(([^)]+)\)", payload[name].decode()):
                 if not url.startswith(("https://", "#")):
                     self.assertIn(url.partition("#")[0], payload)
@@ -34,7 +35,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(lines, [f"{sha256(payload[name]).hexdigest()}  {name}"
                                  for name in sorted(payload)])
         manifest = json.loads(payload.pop("manifest.json"))
-        self.assertEqual(manifest["version"], "0.8")
+        self.assertEqual(manifest["version"], "0.9")
         self.assertEqual(manifest["entrypoint"], "studio.html")
         self.assertEqual(manifest["files"], {
             name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}

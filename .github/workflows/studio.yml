@@ -35,9 +35,9 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Check the page and portable package
-        run: python -m unittest workstation.test_package
+        run: python -m unittest workstation.test_package workstation.test_daw
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -53,7 +53,7 @@ jobs:
           name: studio-${{ runner.os }}-${{ runner.arch }}
           path: |
             build/desktop/dist/*
-            build/releases/studio-0.8/*/SHA256SUMS.txt
+            build/releases/studio-0.9/*/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -79,6 +79,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create studio-v0.8.0 --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Volca Revival Studio 0.8.0 · Desktop preview" \
+          gh release create studio-v0.9.0 --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Volca Revival Studio 0.9.0 · Desktop preview" \
             --notes-file desktop/RELEASE.md build/review/*

@@ -6,9 +6,11 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 146 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 237 Python tests passed, no skips. |
-| [Studio 0.8](workstation/README.md) | 17 sequencer, 17 MIDI file, 9 MIDI port and 9 library import tests, plus the audio suite covering 15 timbres. The browser test renders six stereo stems. |
+| Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Local suite with the reference packages | 251 Python tests passed, no skips. |
+| [Studio 0.9](workstation/README.md) | 77 Node checks across sequencing, audio, MIDI, import, loopback, stems and LMMS. Browser checks include six and 23-track sessions, cancellation and the drum rhythm editor. |
+| [External applications](workstation/midi.md#measured-interchange-results) | Eleven MIDI rewrites with differences, one MuseScore Project MIDI timeout, three LMMS test bursts and 141 exact JACK returns. [Workflow results](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522). |
+| [Independent service reads](recovery/hexcompare.md) | Seven additional synthetic checks distinguish original conflicts, single observations and coverage gaps from later changes. |
 | [Service HEX audit](recovery/hexcheck.md) | Seven synthetic checks including gaps, overlapping records, out-of-range addresses and baseline comparison. |
 | [Service offers](recovery/offers.md) | Separate comparisons per provider with independent main and panel evidence. No physical recovery verified. |
 | [Independent assessment](recovery/assessment.md) | Eight review tests including separate controller results, pinned evidence, musical gaps and distinct cold starts. Hardware remains unverified. |
@@ -55,7 +57,11 @@ node workstation/test_sound.cjs
 node workstation/test_midi.cjs
 node workstation/test_ports.cjs
 python -m recovery.hexcheck demo
-python -m unittest recovery.test_hexcheck
+python -m unittest recovery.test_hexcheck recovery.test_hexcompare workstation.test_daw
+python -m recovery.hexcompare demo
+node workstation/test_loopback.cjs
+node workstation/test_stems.cjs
+node workstation/test_lmms.cjs
 node workstation/test_import.cjs
 node recovery/test_scenarios.cjs
 ```
@@ -91,13 +97,17 @@ python -m unittest -v workstation.test_library
 python -m workstation.package
 ```
 
-The optional end-to-end test uses Playwright with Edge installed locally. Set `STUDIO_BROWSER` to change the Playwright Chromium channel. Both tests below open local files in an isolated browser, mute playback and check the downloaded WAV data. The second test exercises the portable build.
+The optional end-to-end tests use Playwright with Edge installed locally. Set `STUDIO_BROWSER` to change the Playwright Chromium channel and `PYTHON` to select the Python interpreter. Tests use isolated profiles, synthetic music and muted output. The [exchange test](workstation/test_exchange.cjs) checks archive CRCs, every WAV header, session references, MIDI timing, cancellation and private fields. The timing test compares the internal recorder to a fresh offline render.
 
 ```console
 node workstation/test_browser.cjs
 node workstation/test_browser.cjs studio.html
 node workstation/test_performance.cjs
+node workstation/test_exchange.cjs
+node workstation/test_timing.cjs
 ```
+
+For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.
 
 The import tests use `PYTHON` if set to a Python executable. The performance test injects virtual ports, checks note capture, clock, disconnect, project MIDI and six WAVs, and never requests the machine's real devices. The [packager](workstation/distribution.md) writes a deterministic browser ZIP and checksums under ignored `build/`.
 
