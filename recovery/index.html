@@ -24,18 +24,19 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#evidence">Readback verification</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
 <label>Scenario<select id="symptom"><option value="healthy">Recent firmware · unit works</option><option value="error">Explicit transfer error</option><option value="pending">Write or verification unclear</option><option value="older">Return to earlier firmware</option><option value="updater">Normal boot fails · updater responds</option><option value="dark">No startup and no updater</option><option value="data">Starts but saved work is missing</option></select></label></div>
 <div class="result" aria-live="polite"><small id="name"></small><h2 id="decision"></h2><p id="reason"></p></div>
-<p id="detail"></p><p id="preserve"></p><p><b>Offline evidence</b> · <span id="evidence"></span><br>Physical recovery remains unverified.</p>
+<p id="detail"></p><p id="preserve"></p><p><b>Offline evidence</b> · <span id="case-evidence"></span><br>Physical recovery remains unverified.</p>
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
 <article id="independent"><h1>Bass and Keys when SYNC fails</h1>
-<p><strong>Status on 12 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
+<p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
+<p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
 <p>If an update might still be writing, preserve power and seek service. If a confirmed transfer failure leaves the updater responsive, use <a href="#analog">the model&#39;s stock guidance</a>. The plan below concerns a failed receiver or a damaged application. It does not rely on the normal key combination, sound input, or an alternate entry into the same updater.</p>
 <h2 id="two-processors-on-each-instrument">Two processors on each instrument</h2>
 <div class="wide"><table>
@@ -168,6 +169,141 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <li>Toshiba TMPM330 family manual, printed pp. 23–30 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=43">debug and memory maps</a>, p. 436 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=456">Single Boot</a>, p. 465 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">flash blocks</a>, pp. 467–469 and 479 for <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=487">erase effects and verification</a> and <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=499">security restrictions</a>.</li>
 <li>Infineon <a href="https://www.infineon.com/assets/row/public/documents/30/49/infineon-cy8c20xx6a-s-1.8-v-programmable-capsense-controller-with-smartsense-auto-tuning-1-33-buttons-0-6-sliders-datasheet-en.pdf#page=40">CY8C20XX6A/S datasheet</a>, pp. 40–42 for ISSP tooling and both panel parts&#39; memory sizes.</li>
 </ul>
+</article><article id="bench"><h1>Bass and Keys · equipment and service checklist</h1>
+<p><strong>13 December 2026 · desk study.</strong> No purchases, instrument connections or service operations are needed for the <a href="#evidence">offline drill</a>. The <a href="#independent">2013 board profiles</a> are examples. Neither of the owner&#39;s instruments has a confirmed board revision, accessible service port or proven restore path. A healthy instrument is a reference to preserve.</p>
+<h2 id="what-equipment-would-help">What equipment would help?</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Candidate equipment</th>
+<th>What to establish before use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identify the board</td>
+<td>Camera, magnification, ESD-safe workspace, service drawings</td>
+<td>Record the main and panel revisions, full part markings, build options and modified MIDI OUT routing privately. Have a technician resolve any differences from the drawings.</td>
+</tr>
+<tr>
+<td>Check electrical compatibility</td>
+<td>High-impedance multimeter, suitable oscilloscope and a documented, stable power arrangement</td>
+<td>Establish reference levels, common reference, fixture orientation, loading and power isolation. Do not infer a safe voltage or pin order from a probe connector. Exclude unintended power from the probe or MIDI add-on.</td>
+</tr>
+<tr>
+<td>Observe normal behavior</td>
+<td>Existing logic analyzer with compatible inputs, MIDI monitor, audio interface or recorder and tuner</td>
+<td>Compare notes, timing, pitch and sound against a healthy reference. Digital traces do not measure supply margin, prove analog behavior or contain a backup.</td>
+</tr>
+<tr>
+<td>Main controller</td>
+<td>An SWD-capable <strong>ULINK2, ULINKpro or J-Link ARM</strong> with verified host software and a revision-specific fixture</td>
+<td>Identify the possible JTAG probe by exact model first. Confirm SWD, voltage range, part-specific support, and a demonstrated read-only session. A working debug connection alone says nothing about restoring flash.</td>
+</tr>
+<tr>
+<td>Touch controller</td>
+<td><strong>CY8CKIT-002 MiniProg3</strong> with compatible legacy PSoC Programmer and an approved ISSP fixture</td>
+<td>Confirm the full Cypress part, programming software version and per-block read status. MiniProg3 uses its five-pin port for ISSP. The instrument&#39;s connector is a separate question.</td>
+</tr>
+<tr>
+<td>Prove the process</td>
+<td>Qualified service bench and a matching spare board with its own authorized reference</td>
+<td>First demonstrate retrieval and a supported restore with the normal receiver out of the process. Keep original and spare data separate. A spare qualifies a method for that revision, without proving either owner&#39;s unit is recoverable.</td>
+</tr>
+</tbody></table></div>
+<p>Keil lists the main probes for <a href="https://www.keil.com/dd/chip/4624.htm">TMPM330FWFG</a> and <a href="https://www.keil.com/dd/chip/4623.htm">TMPM330FYFG</a>. <a href="https://updates.iar.com/FileStore/STANDARD/001/003/381/arm/doc/infocenter/device_support/Toshiba.ENU.html">IAR&#39;s table</a> distinguishes hardware debugging from a flash loader. These historical listings justify checking specific combinations with the provider. They do not warrant buying a probe. Infineon&#39;s <a href="https://www.infineon.com/assets/row/public/documents/30/44/infineon-cy8ckit-002-miniprog3-kit-guide-usermanual-en.pdf#page=11">MiniProg3 guide §3.1.1</a> and <a href="https://community.infineon.com/t5/Knowledge-Base-Articles/Miniprog3-and-Miniprog4-usage-for-mass-production/ta-p/498920">interface comparison</a> distinguish MiniProg3 from MiniProg4, which lacks ISSP.</p>
+<h2 id="three-questions-before-a-service-session">Three questions before a service session</h2>
+<ol>
+<li><strong>Can the main processor be reached without the application?</strong> The DEBUG sites are marked NU on the published boards. <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=45">Toshiba §§3.5–3.7</a> says external reset prevents debugger communication. Early pin reuse can also prevent attachment, and halting the CPU leaves other peripherals running. A generic promise to connect under reset is insufficient. <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=462">Single Boot table 17-4</a> lists no direct full-flash export. Its <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=482">16-bit additive sum</a> even includes substituted values on Keys. Treat ROM-based repair as a separate, unconfirmed service option.</li>
+<li><strong>Will the tool write or return cached data?</strong> Request the host, probe and loader versions, settings, target transaction log and a demonstration on the spare. Exclude startup scripts that change state, <a href="https://www.keil.com/support/man/docs/uv4cl/uv4cl_fl_usingflashmenu.htm">automatic downloads</a>, <a href="https://kb.segger.com/Debugging_self-modifying_code_in_flash">flash breakpoints</a> and automatic unlock or erase. <a href="https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp">Keil&#39;s Cache Code option</a> can supply code from the computer without reading the instrument. Require two fresh sessions with no preloaded target image or cache, and a separate uncached comparison after service.</li>
+<li><strong>Can every area be accounted for?</strong> Require an explicit outcome for every block and separate service records for factory data and permissions. A refusal, unreadable region, filler, unknown erase scope or proposed protection change stops a claim of complete backup. Preserve working panel firmware during any main-only repair. If the provider can only replace a board, discuss which personal data would be lost.</li>
+</ol>
+<h2 id="reconcile-the-readback-with-the-drawing">Reconcile the readback with the drawing</h2>
+<p>Each row below describes a file in <strong>ascending ordinary address order</strong>. The IDs in <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=495">Toshiba table 17-17</a> are easy to misread. Compare them with <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">figures 17-10 and 17-11</a>. Use the user address column for file offsets. These are neither SYNC transfer indices nor a list of operations to perform.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Start offsets in hex</th>
+<th>Corresponding block IDs</th>
+<th align="right">Size in bytes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass main</td>
+<td>0, 4000, 8000, 10000</td>
+<td>2, 3, 1, 0</td>
+<td align="right">131,072</td>
+</tr>
+<tr>
+<td>Keys main</td>
+<td>0, 8000, 10000, 20000</td>
+<td>4, 5, 3, 2</td>
+<td align="right">262,144</td>
+</tr>
+<tr>
+<td>Either panel, using its own part</td>
+<td>0, 80, 100, …, 1F80</td>
+<td>0 through 63</td>
+<td align="right">8,192</td>
+</tr>
+</tbody></table></div>
+<p><strong>Keys has a separate 512-byte product-information page.</strong> Toshiba&#39;s figure 17-10 warns that a chip erase can destroy it. Keep it outside ordinary exports and require documented preservation or manufacturer provisioning. There is no evidence that patterns or tuning reside on that page. For both main chips, <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=487">Toshiba p. 467</a> describes 256-byte Bass and 512-byte Keys pages and the need for readback verification.</p>
+<p>For either touch controller, <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=19">Infineon table 2-3</a> gives 64 blocks of 128 bytes. <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=16">Section 2.11</a> says a secured block can yield invalid bytes. A full-length file and matching checksum could therefore be misleading. <a href="https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=44">The panel family manual pp. 44–45</a> covers per-block protection and special calibration tables. Treat factory trim, calibration and protection as separate evidence outside the 8 KiB program file.</p>
+<h2 id="private-acceptance-record">Private acceptance record</h2>
+<p>Keep one copy of this checklist per unit in the ignored records folder. Mark each line <strong>confirmed</strong>, <strong>partial</strong> or <strong>unknown</strong>, with the evidence and date. The following checks apply only if a future service operation is justified.</p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Identity and music.</strong> Record unit alias, both board revisions, chip markings, firmware versions, MIDI modifications and the original sound and behavior of all eight slots. Note any saved settings or calibration whose location is unknown.</li>
+<li><input disabled="" type="checkbox"> <strong>Baseline.</strong> Confirm independently acquired, matching reads for the same stable unit and successful status for every covered block. Preserve the service logs, <a href="#evidence">manifest and its separately held digest</a>. If the panel is inaccessible report main-only coverage.</li>
+<li><input disabled="" type="checkbox"> <strong>Scope.</strong> Account for factory data, protection, tuning, globals, patterns, possible extra storage and any modified circuitry. Distinguish what can be restored from a file, what must remain intact and what only the manufacturer can provision. A part that must survive in place limits the recovery claim to that fault scenario.</li>
+<li><input disabled="" type="checkbox"> <strong>Independence.</strong> Document how the provider verified restoration without starting the installed updater. A new board, a working SYNC retry or reading a healthy unit establishes a different result. Preserve any newer surviving music before agreeing to a target state.</li>
+<li><input disabled="" type="checkbox"> <strong>Readback.</strong> Request a new uncached device read before the first application start, including untouched areas. Compare to the original protected baseline for a like-for-like restoration. Log every discrepancy. If selective repair changes data by design, require a separately approved target and an explanation of the differences. Do not reinterpret a failed exact comparison as a pass.</li>
+<li><input disabled="" type="checkbox"> <strong>Two cold starts.</strong> Check both versions and all eight memories after each. Test panel response, pitch, clock, transport, MIDI OUT and sync. On Bass compare all three VCOs, grouping, slide and rest. On Keys compare chord voicing, Flux, motion and delay. Ask for separate main ROM, panel ROM and tuning results if service already performed the documented inspections (<a href="https://cdn.hackaday.io/files/1698407266434560/korg_volca_bass_sm.pdf#page=20">Bass p. 20</a>, <a href="https://www.synthxl.com/wp-content/uploads/2023/01/Korg-Volca-Keys-Service-Manual.pdf#page=22">Keys pp. 22–23</a>). These inspection results alone cannot show that personal music survived.</li>
+</ul>
+<p>Record <strong>ordinary flash matched</strong>, <strong>independent repair demonstrated</strong>, <strong>personal state preserved</strong> and <strong>normal updater available</strong> separately. If the keys to a complete restore are unavailable, preserve the music and existing working boards and seek <a href="https://www.korg.com/us/corporate/distributors/">KORG service</a>. Never induce a failure to test this plan.</p>
+</article><article id="evidence"><h1>Verify the same Bass or Keys after service</h1>
+<p>This offline check answers one question. <strong>Do the post-service main and panel exports match the two independently captured while this unit worked?</strong> It compares ordinary flash only. The <a href="#independent">independent recovery plan</a> describes the additional evidence needed for calibration, settings, protection, personal music and a working instrument.</p>
+<h2 id="try-it-with-synthetic-files">Try it with synthetic files</h2>
+<p>Run from the repository root using Python 3.10 or newer. These tests create temporary mock exports for both models. No hardware, vendor image or extra package is needed.</p>
+<pre><code class="language-console">python -m recovery.evidence demo
+python -m unittest -v recovery.test_evidence
+</code></pre>
+<p>The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.</p>
+<p>The tests include a changed manifest, identical edits to both originals, a blank block, missing panel data, an unread block, a wrong unit, reused capture IDs and several damaged blocks in one readback.</p>
+<h2 id="preserve-an-authorized-baseline">Preserve an authorized baseline</h2>
+<p>For a future service session, use only exports you may retain. Ask for two separate reads of the same stable, working state. Keep a private service record of who acquired them, how, when and which areas were unavailable. A copied file can pass a hash check.</p>
+<p>Use one private folder per unit and baseline. Under it, put each capture in its own subfolder named <code>first</code> or <code>second</code>. Each must contain <code>main.bin</code>, <code>panel.bin</code>, the six-field <a href="#try-the-file-comparison-without-hardware">identity.json</a> and <code>coverage.json</code>. Use distinct capture IDs. Keep the unit alias, model, board revision and both chip names identical. The example uses Bass. For Keys use a separate folder and the Keys profile.</p>
+<p>For <strong>each</strong> capture, including <code>after</code>, transcribe the service tool&#39;s read results into <code>coverage.json</code>. The JSON object has two arrays in ascending address order.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th align="right">Entries</th>
+<th>Region per entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>main</code></td>
+<td align="right">4</td>
+<td>Bass block IDs 2, 3, 1, 0 or Keys 4, 5, 3, 2 in <a href="#bench">file order</a></td>
+</tr>
+<tr>
+<td><code>panel</code></td>
+<td align="right">64</td>
+<td>128 bytes each, from block 0 through 63</td>
+</tr>
+</tbody></table></div>
+<p>Use the string <code>&quot;read&quot;</code> only for a confirmed successful read. Record missing or uncertain results as <code>&quot;unknown&quot;</code>. Any other status or count stops verification. Preserve the underlying service log. The declaration is a human assertion. An exporter may supply filler for unreadable data, even when lengths and repeated hashes agree. See <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=19">Infineon&#39;s ISSP specification</a>, table 2-3 and section 2.11.</p>
+<pre><code class="language-console">python -m recovery.evidence pin recovery/records/bass-A
+</code></pre>
+<p>The command requires matching exports of both controllers. It rejects known updater bodies, wrong sizes, repeated halves and uniform blocks. A blank area can be legitimate. Ask service to account for it if the check stops. Use the <a href="#try-the-file-comparison-without-hardware">snapshot comparison</a> for partial evidence when a panel export is unavailable.</p>
+<p>This creates <code>baseline.json</code> once, including identity, both capture IDs, file sizes and SHA-256 hashes for both coverage declarations, each binary and all 68 regions. <strong>Keep the printed 64-character digest separately</strong>, for example on paper with the unit&#39;s private service record. Keep the manifest and both original folders unchanged. Recomputing the digest from the files under review would defeat this check.</p>
+<h2 id="check-a-fresh-readback">Check a fresh readback</h2>
+<p>Put the service readback in <code>after</code> with its own capture ID. When possible, request it before first startup. Replace <code>PROTECTED_DIGEST</code> with the previously saved digest.</p>
+<pre><code class="language-console">python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST
+</code></pre>
+<p>Verification checks the manifest against the protected digest and reconstructs it from the original pair. It then checks the readback identity and both files. A nonzero exit means stop and review. For differing contents, <code>differences</code> lists every affected region by vendor block ID, decimal file offset and region length in bytes, plus any file length mismatch. An extra trailing byte can cause a length mismatch with no changed region.</p>
+<p>Exit zero means both ordinary flash files matched. The tool cannot prove the origin or independence of the captures, detect every fabricated fill or test a physical restore. A selective repair or first boot may legitimately change data. Preserve discrepancies and ask for an explanation before interpreting the result. Keep all exports, manifests and reports private.</p>
 </article><article id="theory"><h1>Recovery design for the whole collection</h1>
 <p><strong>Decision for current, functioning instruments: keep the installed firmware.</strong> The design has three possible outcomes after a fault. The instrument can resume normal operation, a working updater can complete a supported repair, or recovery depends on an independent service route. There is no evidence yet of a guaranteed independent restore for any of the target instruments.</p>
 <h2 id="where-a-fault-happens-matters">Where a fault happens matters</h2>
@@ -469,6 +605,8 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <ul>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
+<li><a href="#bench">Equipment, service questions and private acceptance record</a></li>
+<li><a href="#evidence">Verify a Bass or Keys readback against a protected baseline</a></li>
 <li><a href="#hardware">Independent service options and board evidence</a></li>
 <li><a href="#analog">Bass, Beats, Keys, Kick and Monotribe</a></li>
 <li><a href="#digital">Original FM, FM2, original Sample, USB Sample2 and Drum</a></li>
@@ -761,7 +899,8 @@ function assess(model, symptom) {
 function showCase() {
   const get = id => document.getElementById(id)
   const view = assess(get('model').value, get('symptom').value)
-  for (const id of ['name','decision','reason','evidence','detail','preserve']) get(id).textContent = view[id]
+  for (const id of ['name','decision','reason','detail','preserve']) get(id).textContent = view[id]
+  get('case-evidence').textContent = view.evidence
   get('specific').href = '#' + view.link
 }
 function check(model, hash, list) {

@@ -1,6 +1,8 @@
 # Bass and Keys when SYNC fails
 
-**Status on 12 December 2026 · design only.** Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.
+**Status on 13 December 2026 · design only.** Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.
+
+Use the [equipment and service checklist](bench.md) to assess the probe, host and service scope. The [offline verification drill](evidence.md) checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.
 
 If an update might still be writing, preserve power and seek service. If a confirmed transfer failure leaves the updater responsive, use [the model's stock guidance](analog.md). The plan below concerns a failed receiver or a damaged application. It does not rely on the normal key combination, sound input, or an alternate entry into the same updater.
 

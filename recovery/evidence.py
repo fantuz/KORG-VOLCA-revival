@@ -1,0 +1,172 @@
+"""Pin two independent service exports and check a later readback offline."""
+
+import argparse
+import json
+from pathlib import Path
+from random import Random
+import sys
+from tempfile import TemporaryDirectory
+
+from . import snapshots
+
+
+PANEL_BLOCKS = 64
+PANEL_BYTES = 128
+# Ascending user addresses, per Toshiba table 17-17 and figs. 17-10/11.
+# The two smallest blocks on each device run in increasing ID order.
+MAIN_IDS = {"bass": (2, 3, 1, 0), "keys": (4, 5, 3, 2)}
+
+
+def coverage(path):
+    raw = (path / "coverage.json").read_bytes()
+    expected = {"main": ["read"] * 4, "panel": ["read"] * PANEL_BLOCKS}
+    if json.loads(raw) != expected:
+        raise ValueError(f"{path.name} needs confirmed reads of 4 main and 64 panel blocks")
+    return snapshots.digest(raw)
+
+
+def baseline(root):
+    report = snapshots.audit([root / "first", root / "second"])
+    if report["panel"] != "compared":
+        raise ValueError("Both main and panel exports are required")
+    report["coverage_sha256"] = {stage: coverage(root / stage) for stage in ("first", "second")}
+    # The quick snapshot check treats the panel as one file. Localize changes
+    # at the PSoC block size here, keeping the full-file hash as well.
+    panel = report["files"]["panel"]
+    data = (root / "first" / "panel.bin").read_bytes()
+    if snapshots.digest(data) != panel["sha256"]:
+        raise ValueError("Panel changed during comparison")
+    panel["ranges"] = []
+    for start in range(0, len(data), PANEL_BYTES):
+        block = data[start:start + PANEL_BYTES]
+        panel["ranges"].append(dict(offset=start, bytes=PANEL_BYTES,
+                                    sha256=snapshots.digest(block), uniform=len(set(block)) == 1))
+    for name, part in report["files"].items():
+        ids = MAIN_IDS[report["identity"]["model"]] if name == "main" else range(PANEL_BLOCKS)
+        for block, number in zip(part["ranges"], ids, strict=True):
+            block["block_id"] = number
+            if block["uniform"]:
+                raise ValueError(f"Review uniform {name} block at {block['offset']:#x}")
+    return report
+
+
+def encode(report):
+    return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def pin(root):
+    data = encode(baseline(root))
+    with (root / "baseline.json").open("xb") as out:
+        out.write(data)
+    return snapshots.digest(data)
+
+
+def verify(root, trusted):
+    """Rebuild the expected manifest from the original pair, never from 'after'."""
+    saved = (root / "baseline.json").read_bytes()
+    if snapshots.digest(saved) != trusted.lower():
+        raise ValueError("Manifest SHA-256 differs from the protected record")
+    report = baseline(root)
+    if encode(report) != saved:
+        raise ValueError("Original captures no longer match the pinned manifest")
+
+    after = root / "after"
+    info, parts = snapshots.read_folder(after)
+    capture = info.pop("capture")
+    if info != report["identity"]:
+        raise ValueError("Readback identity differs from the original unit")
+    if capture in report["captures"]:
+        raise ValueError("Readback needs a distinct capture identifier")
+    if set(parts) != set(report["files"]):
+        raise ValueError("Readback requires both main and panel exports")
+    coverage_hash = coverage(after)
+
+    # Check every region, even if a previous part was corrupt or truncated.
+    changed = {}
+    for name, expected in report["files"].items():
+        filename = name + ".bin"
+        if any((after / filename).samefile(root / stage / filename)
+               for stage in ("first", "second")):
+            raise ValueError(f"Reused original {filename} for readback")
+        data = parts[name]
+        if snapshots.digest(data) != expected["sha256"] or len(data) != expected["bytes"]:
+            ranges = []
+            for block in expected["ranges"]:
+                start, size = block["offset"], block["bytes"]
+                if snapshots.digest(data[start:start + size]) != block["sha256"]:
+                    ranges.append(dict(block_id=block["block_id"], offset=start, bytes=size))
+            changed[name] = dict(changed_ranges=ranges,
+                                 length_mismatch=len(data) != expected["bytes"])
+    return dict(identity=info, capture=capture, coverage_sha256=coverage_hash, differences=changed,
+                ordinary_flash="different" if changed else "matched",
+                whole_instrument="unverified", physical_restore="unverified")
+
+
+def demo():
+    """Exercise the file checks with invented contents in disposable folders."""
+    for model, (main, panel, sizes) in snapshots.PROFILES.items():
+        rng = Random(20261213)
+        original = {"main": rng.randbytes(sum(sizes) * 1024), "panel": rng.randbytes(8192)}
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for stage in ("first", "second", "after"):
+                folder = root / stage
+                folder.mkdir()
+                info = dict(model=model, unit="DEMO", revision="synthetic", main_chip=main,
+                            panel_chip=panel, capture=stage)
+                (folder / "identity.json").write_bytes(encode(info))
+                (folder / "coverage.json").write_bytes(encode(
+                    {"main": ["read"] * len(sizes), "panel": ["read"] * PANEL_BLOCKS}))
+                for name, data in original.items():
+                    (folder / (name + ".bin")).write_bytes(data)
+
+            trusted = pin(root)
+            # Inject one bit error per block in a mock service readback.
+            # Offsets here are independently derived from the model sizes.
+            for name, lengths in [("main", [s * 1024 for s in sizes]),
+                                  ("panel", [PANEL_BYTES] * PANEL_BLOCKS)]:
+                changed = bytearray(original[name])
+                end = 0
+                for length in lengths:
+                    end += length
+                    changed[end - 1] ^= 1
+                (root / "after" / (name + ".bin")).write_bytes(changed)
+            faults = verify(root, trusted)["differences"]
+            for name, ids in (("main", MAIN_IDS[model]), ("panel", range(PANEL_BLOCKS))):
+                found = [b["block_id"] for b in faults[name]["changed_ranges"]]
+                if found != list(ids):
+                    raise RuntimeError(f"Missed synthetic {name} corruption")
+                (root / "after" / (name + ".bin")).write_bytes(original[name])
+            if verify(root, trusted)["differences"]:
+                raise RuntimeError("Synthetic comparison failed")
+            print(f"{model}: detected all 68 changed blocks, then matched both mock files")
+    print("No device accessed. Whole-instrument restoration unverified.")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("demo", help="Exercise all blocks using disposable synthetic files")
+    before = commands.add_parser("pin", help="Create baseline.json from first/ and second/")
+    before.add_argument("root", type=Path)
+    after = commands.add_parser("verify", help="Recheck the pair and compare after/")
+    after.add_argument("root", type=Path)
+    after.add_argument("--sha256", required=True, help="Previously protected manifest digest")
+    args = parser.parse_args(argv)
+    try:
+        if args.action == "demo":
+            demo()
+            return 0
+        if args.action == "pin":
+            print("Keep this baseline.json SHA-256 separately:", pin(args.root))
+            return 0
+        report = verify(args.root, args.sha256)
+    except (OSError, ValueError) as error:
+        print(f"Stop. {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return int(bool(report["differences"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

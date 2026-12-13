@@ -2,12 +2,14 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
-## Checkpoint results · 12 December 2026
+## Checkpoint results · 13 December 2026
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 51 Python tests passed, one stock-dependent test skipped. |
-| Local suite with the reference packages | 100 Python tests passed, no skips. All 27 private package hashes matched. |
+| Public first run without private archives | 59 Python tests passed, one stock-dependent test skipped. |
+| Local suite with the reference packages | 118 Python tests passed, no skips. |
+| [Test firmware 01](firmware/README.md) | Original Thumb code for a virtual Cortex-M3. Bass and Keys programs build in memory and run through Stop. |
+| [Backup verification](recovery/evidence.md) | Synthetic faults detected in all 68 ordinary blocks on each model. Whole-unit recovery remains unverified. |
 | Standalone recovery guide | 91 model and symptom combinations passed. Regeneration produced identical HTML. |
 | Bass | Classic changes 212 bytes and Groove changes 264. Both match their build records. Normal rollback was rejected in simulation. |
 | Keys | 3,025 triad and shift combinations tested. The standalone Thumb selector matched 1,650 voicing cases and a two-pass phrase. |
@@ -24,13 +26,16 @@ python -m keys.phrase
 python -m beats.conditions
 python -m kick.rolls
 python -m recovery.snapshots demo
-python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify
+python -m recovery.evidence demo
+python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence
 node recovery/test_scenarios.cjs
 ```
 
 Expect two Bass rhythms, a C–F–Am chord loop, 23 Beats hits and 20 Kick events. The backup demo includes two matching synthetic comparisons and four deliberately rejected bit errors. The optional stock-image test skips without private packages. All 91 combinations of model and symptom should pass. The [backup plan](recovery/independent.md) explains which conclusions are supported.
 
 For an audible comparison, open [the four-pass demo](ensemble/README.md). To regenerate that synthesized example, use `python -m ensemble.preview`. To test the Keys ARM selector alone, install `bass/requirements.txt` and run `python -m unittest -v keys.core.test_core`. This isolated test also works without any vendor file.
+
+For both new programs, use the same two packages and run `python -m firmware.lab`, then `python -m unittest -v firmware.test_lab`. These tests require no private files. The public first-run count above excludes the optional assembly tests.
 
 ## Full local reproduction
 
@@ -89,6 +94,6 @@ The simulated player test checks selection, playback boundaries and track switch
 ## Where to resume
 
 1. **Bass and Keys recovery.** Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
-2. **Bass.** Extend the explicit release tests to autonomous gate expiry and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
+2. **Bass.** Compare the virtual gate deadlines against the actual stock sequencer's release logic and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
 3. **Keys.** The [chord selector](keys/core/nearest.s) handles voicing only. Next compare dense chords, ties, movement and release timing with documented stock behavior. Leave physical gestures undecided.
 4. **Beats and Kick.** Next model live Active Step changes and actual Roll or Stutter scheduling. Keep the [other models](README.md) and their recovery assumptions separate.

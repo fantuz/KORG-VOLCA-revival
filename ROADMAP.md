@@ -13,6 +13,8 @@ The milestones below describe an order of work. Their numbers refer to project m
 
 ## Design priorities
 
+**13 December 2026 progress.** [Test firmware 01](firmware/README.md) exercises gate timing, slides and common-tone ties on a virtual Cortex-M3. The [recovery drill](recovery/evidence.md) detects changed blocks against a pinned baseline. Milestone 0.6 remains open pending physical evidence for both controllers and [service confirmation](recovery/bench.md) for each revision.
+
 **Preserve the panel.** Keep useful defaults, ordinary recall and save, and the printed control meanings. Give each new performance behavior an audible example and a test for leaving that behavior. Model automatic features before considering another key combination.
 
 **Keep recovery work going in parallel.** The 0.6 milestone records the evidence needed for a decision. It does not postpone [independent recovery research](recovery/independent.md). A checksum, a processor feature and a successful return to service are three different findings.

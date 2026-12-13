@@ -19,6 +19,8 @@
 
 - [Recovery design and evidence by failure stage](theory.md)
 - [Bass and Keys independent backup and restore plan](independent.md)
+- [Equipment, service questions and private acceptance record](bench.md)
+- [Verify a Bass or Keys readback against a protected baseline](evidence.md)
 - [Independent service options and board evidence](hardware.md)
 - [Bass, Beats, Keys, Kick and Monotribe](analog.md)
 - [Original FM, FM2, original Sample, USB Sample2 and Drum](digital.md)

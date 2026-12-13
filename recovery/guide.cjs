@@ -5,11 +5,14 @@ const {marked} = require('marked')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const data = JSON.parse(read('catalog.json')).packages
 const {profiles, cases, assess} = require('./scenarios.cjs')
-const groups = {independent:'Bass &amp; Keys backup', theory:'Recovery design', hardware:'Board evidence', README:'Triage', analog:'Bass · Beats · Keys · Kick · Monotribe',
+const groups = {independent:'Bass &amp; Keys backup', bench:'Equipment', evidence:'Readback verification',
+  theory:'Recovery design', hardware:'Board evidence', README:'Triage', analog:'Bass · Beats · Keys · Kick · Monotribe',
   digital:'FM · Sample · Drum', other:'Modular · NuBass · Mix · OK GO'}
 const slug = s => s.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/ +/g,'-')
 const chapters = Object.keys(groups).map(id => {
-  const doc = marked.parse(read(id+'.md')).replace(/href="(analog|digital|other|hardware|theory|independent)\.md"/g,'href="#$1"')
+  const doc = marked.parse(read(id+'.md'))
+    .replace(/href="(\w+)\.md(?:#([\w-]+))?"/g, (link, file, section) =>
+      Object.hasOwn(groups, file) ? 'href="#'+(section || file)+'"' : link)
     .replace(/<h2>([^<]+)<\/h2>/g,(_,text)=>'<h2 id="'+slug(text)+'">'+text+'</h2>')
     .replace(/<table>/g,'<div class="wide"><table>').replace(/<\/table>/g,'</table></div>')
   return '<article id="'+id+'">'+doc+'</article>'
@@ -52,7 +55,8 @@ async function inspect() {
 function showCase() {
   const get = id => document.getElementById(id)
   const view = assess(get('model').value, get('symptom').value)
-  for (const id of ['name','decision','reason','evidence','detail','preserve']) get(id).textContent = view[id]
+  for (const id of ['name','decision','reason','detail','preserve']) get(id).textContent = view[id]
+  get('case-evidence').textContent = view.evidence
   get('specific').href = '#' + view.link
 }
 const html = `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -87,7 +91,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 ${Object.entries(profiles).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')}</select></label>
 <label>Scenario<select id="symptom">${Object.entries(cases).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')}</select></label></div>
 <div class="result" aria-live="polite"><small id="name"></small><h2 id="decision"></h2><p id="reason"></p></div>
-<p id="detail"></p><p id="preserve"></p><p><b>Offline evidence</b> · <span id="evidence"></span><br>Physical recovery remains unverified.</p>
+<p id="detail"></p><p id="preserve"></p><p><b>Offline evidence</b> · <span id="case-evidence"></span><br>Physical recovery remains unverified.</p>
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
