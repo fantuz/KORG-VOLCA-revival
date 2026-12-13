@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#assessment">Review a case</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -103,6 +103,43 @@ python -m recovery.assessment check recovery/records/bass-1/bass-1.case.json
 <li><code>--exports recovery/records/bass-1 --sha256 DIGEST</code> uses the separately protected <a href="#evidence">baseline digest</a>. Replace <code>DIGEST</code> with its actual value. Two original exports alone yield <code>baseline_only</code>. If an <code>after</code> directory exists the tool compares each controller separately. Incomplete inputs such as a missing panel cannot satisfy this check. Use the <a href="#independent">partial comparison</a> separately for main-only evidence.</li>
 </ul>
 <p><strong>Interpret results conservatively.</strong> Exit 1 lists gaps or conflicts. Exit 2 means the supplied evidence could not be checked, for example because a file changed or the unit alias differs. Resolve the discrepancy against the original records. Exit 0 for <code>check</code> means the evidence is ready for manual review. Even then, the report leaves physical restoration and whole-instrument recovery unverified. The review cannot approve a write or prove provenance.</p>
+</article><article id="offers"><h1>Compare two service proposals</h1>
+<p><strong>Bass and Keys · 13 December 2026 · desk study only.</strong> Both exact board revisions, non-destructive access to both controllers and an independent return to service remain undocumented for the owner&#39;s units. No provider has been contacted or qualified. Use existing notes or fictional offers. Never create a SYNC failure to collect evidence.</p>
+<h2 id="which-claim-needs-a-followup">Which claim needs a follow-up?</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Provider statement</th>
+<th>Ask for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>“The tool recognizes this part.”</td>
+<td>The full main and panel markings and board revisions. <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=24">Infineon&#39;s ISSP specification</a> groups CY8C20436 with CY8C20436A and CY8C20636 with CY8C20636A in its ID checks. The check alone leaves the suffix unresolved.</td>
+</tr>
+<tr>
+<td>“We can read the touch panel.”</td>
+<td>A separate explanation of what a supported same-board restore would require. <a href="https://community.infineon.com/t5/Knowledge-Base-Articles/Avaliability-of-read-out-programmable-file-using-PSoC-Programmer-read-function/ta-p/248523">Infineon&#39;s PSoC 1 note</a> distinguishes raw readable contents from a programming file. Confirm actual software versions and what happens on restricted access.</td>
+</tr>
+<tr>
+<td>“All selected sectors passed.”</td>
+<td>The ranges selected for the original exports and the fresh comparison after service, independently. <a href="https://kb.segger.com/J-Flash#Sector_selection">SEGGER&#39;s J-Flash manual</a> describes selectable sectors. An unlisted region remains unknown. Include every ordinary area, even those expected to remain unchanged.</td>
+</tr>
+</tbody></table></div>
+<h2 id="run-the-comparison-offline">Run the comparison offline</h2>
+<p>The first command compares two <strong>invented</strong> offers per model. One covers only the main export and the other only the panel export. Both lack readback coverage. Neither provider receives credit for the other&#39;s work. The second command prints a blank proposal. Save private notes only under an ignored path such as <code>recovery/records/</code>.</p>
+<pre><code class="language-console">python -m recovery.offers demo
+python -m recovery.offers template bass shop-a
+python -m recovery.offers compare recovery/records/bass-1/bass-1.case.json recovery/records/bass-1/shop-a.json recovery/records/bass-1/shop-b.json
+</code></pre>
+<p>Use one <a href="#assessment">case</a> and one or more proposals for the same model. The comparison reads only the JSON files. It checks missing identity references and carries forward explicit negative findings in the case. Future tests left blank in the case do not prevent a desk review.</p>
+<ul>
+<li><strong>Identity.</strong> Use one provider alias per proposal, the exact combined <code>revision</code> from the case and the <a href="#independent">canonical main and panel chip names</a> only after confirming the physical markings. Unknown fields stay <code>null</code>. A different revision needs its own evidence.</li>
+<li><strong>Method.</strong> Use <code>&quot;independent&quot;</code> only for a proposed repair of those same boards without the installed updater. A <code>&quot;sync&quot;</code> retry and a <code>&quot;replacement&quot;</code> are separate service options. Each conflicts with the independent repair goal.</li>
+<li><strong>References.</strong> In <code>evidence</code> and each controller&#39;s <code>restore_reference</code>, use a label such as <code>&quot;ref:quote-3&quot;</code> for a documented commitment, <code>false</code> for a refusal and <code>null</code> for an unanswered point. Require a stop without erase if access is denied. Check calibration, personal music and the <a href="#bench">Keys product-information area</a> independently of ordinary flash.</li>
+<li><strong>Ranges.</strong> List <code>export</code> and <code>readback</code> as decimal <code>[file offset, byte count]</code> pairs relative to each ordinary file. For example <code>[[0, 4096], [4224, 3968]]</code> leaves one 128-byte hole in an 8,192-byte panel file. The report lists that hole as <code>[[4096, 128]]</code>. Empty lists leave the entire file unaccounted for. Overlapping, invalid and out-of-bounds ranges are rejected. Never infer omitted contents.</li>
+</ul>
+<p>Exit 1 indicates gaps or conflicts in at least one proposal. Exit 2 indicates invalid or unreadable inputs. Exit 0 for <code>compare</code> means all offers require manual review with no recorded blockers. The tool cannot authenticate a quote, establish permission, verify actual file contents or approve an operation. Keep this assessment separate from the <a href="#evidence">actual readback comparison</a> and the <a href="#assessment">two cold starts</a>.</p>
 </article><article id="independent"><h1>Bass and Keys when SYNC fails</h1>
 <p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
 <p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
@@ -857,6 +894,7 @@ python -m unittest -v recovery.test_timing
 <h2 id="model-guides">Model guides</h2>
 <ul>
 <li><a href="#assessment">Assess one Bass or Keys service case</a> · <a href="intake.html">Start a private draft offline</a></li>
+<li><a href="#offers">Compare service proposals for the same board revision</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
 <li><a href="#bench">Equipment, service questions and private acceptance record</a></li>

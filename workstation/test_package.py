@@ -1,0 +1,46 @@
+"""Check Studio release contents in memory, without producing release files."""
+
+from hashlib import sha256
+from io import BytesIO
+import json
+import re
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from . import bundle, package
+
+
+class PackageTests(unittest.TestCase):
+    def test_portable_content_and_reproducible_archive(self):
+        payload = package.payload()
+        raw = package.archive(payload)
+        self.assertEqual(raw, package.archive(dict(reversed(payload.items()))))
+        with ZipFile(BytesIO(raw)) as archive:
+            self.assertEqual(archive.namelist(), sorted(
+                package.NAME + "/" + name for name in (
+                    "START-HERE.txt", "studio.html", "README.md", "distribution.md",
+                    "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt")))
+            self.assertEqual(archive.read(package.NAME + "/studio.html"), bundle.render().encode())
+        self.assertIn(b"MIT License", payload["LICENSE.txt"])
+        for name in ("README.md", "NOTICE.md", "distribution.md"):
+            for url in re.findall(r"\]\(([^)]+)\)", payload[name].decode()):
+                if not url.startswith(("https://", "#")):
+                    self.assertIn(url.partition("#")[0], payload)
+
+    def test_manifest_and_internal_checksums(self):
+        payload = package.payload()
+        lines = payload.pop("SHA256SUMS.txt").decode().splitlines()
+        self.assertEqual(lines, [f"{sha256(payload[name]).hexdigest()}  {name}"
+                                 for name in sorted(payload)])
+        manifest = json.loads(payload.pop("manifest.json"))
+        self.assertEqual(manifest["version"], "0.7")
+        self.assertEqual(manifest["entrypoint"], "studio.html")
+        self.assertEqual(manifest["files"], {
+            name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+            for name, raw in payload.items()})
+
+    def test_reject_stale_page(self):
+        with patch.object(bundle, "render", return_value="changed"):
+            with self.assertRaisesRegex(ValueError, "Regenerate studio.html"):
+                package.payload()

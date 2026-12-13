@@ -1,6 +1,7 @@
 // Test graph routing and scheduling without opening an audio device.
 const assert = require('node:assert/strict')
 require('./sound.js')
+require('./project.js')
 
 class Param {
   events = []
@@ -39,7 +40,8 @@ const ctx = {
 
 const master = new Node(), track = new Node()
 const voices = new Voices(ctx, master)
-for (const timbre of ['bass', 'keys', 'synth', 'kick', 'snare', 'hat']) {
+const timbres = new Set(Score.tracks.map(track => track.type))
+for (const timbre of timbres) {
   for (const n of [0, 127]) {
     voices.hit(track, 1, .01, n, 127, timbre, {cutoff:n, color:n, decay:n, slideFrom:127-n})
     const [note] = voices.live
@@ -55,6 +57,26 @@ for (const timbre of ['bass', 'keys', 'synth', 'kick', 'snare', 'hat']) {
     assert.equal(voices.live.size, 0)
   }
 }
+
+// Verify drum differences using scheduled envelopes, without playing audio.
+function inspect(timbre, seconds=.12, pitch=36) {
+  voices.hit(track, 0, seconds, pitch, 100, timbre)
+  const [note] = voices.live
+  const {end, sources} = note
+  const frequency = sources[0].frequency?.events.at(-1)?.value
+  const envelope = sources[0].target.gain.events
+  for (const node of sources) node.onended()
+  return {end, frequency, envelope}
+}
+const low = inspect('kick_bass', .06, 36)
+const high = inspect('kick_bass', .06, 48)
+assert.equal(high.frequency, low.frequency*2)
+assert.ok(inspect('kick_bass', .3).end > low.end)
+assert.ok(inspect('low_tom', .12, 43).frequency < inspect('high_tom', .12, 50).frequency)
+assert.ok(inspect('closed_hat').end < inspect('open_hat').end)
+assert.ok(inspect('open_hat').end < inspect('crash').end)
+assert.ok(inspect('agogo').end > inspect('claves').end)
+assert.equal(inspect('clap').envelope.filter(e=>e.value>=.3).length,4)
 
 voices.hit(track, 0, .1, 48, 0, 'bass')
 assert.equal(voices.live.size, 0)
@@ -75,4 +97,4 @@ assert.ok(active.end < .12)
 assert.deepEqual(active.bus.gain.events.at(-1), {value:0, at:active.end})
 for (const node of active.sources) node.onended()
 assert.equal(voices.live.size, 0)
-console.log('Six voices passed routing, glide, cancellation and cleanup checks')
+console.log(timbres.size+' timbres passed routing, envelope, glide, cancellation and cleanup checks')

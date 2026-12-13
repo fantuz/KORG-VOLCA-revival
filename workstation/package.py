@@ -1,0 +1,127 @@
+"""Build a repeatable offline Studio ZIP from a fixed set of public files."""
+
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path, PurePosixPath
+import posixpath
+import re
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
+
+from . import bundle
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DEST = ROOT / "build/releases/studio-0.7"
+NAME = "Volca-Revival-Studio-0.7-portable"
+SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
+DOCS = {
+    "workstation/README.md": "README.md",
+    "workstation/distribution.md": "distribution.md",
+    "NOTICE.md": "NOTICE.md",
+    "LICENSE": "LICENSE.txt",
+}
+START = """Volca Revival Studio 0.7
+
+Extract this entire folder. Open studio.html in a current desktop browser.
+Press Play to hear Night Transit. Use Save project to keep an editable copy.
+Read README.md for the controls and distribution.md for checksums and limits.
+
+The browser supplies the runtime. No installer or instrument is required.
+MIDI files work offline. Live MIDI needs a compatible browser and permission.
+Leave ports disconnected for software-only playback. Project MIDI can contain
+the whole project and its notes. Check personal details before sharing.
+
+This independent project includes no KORG firmware or hardware updater.
+"""
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def checksums(files):
+    return "".join(f"{digest(raw)}  {name}\n" for name, raw in sorted(files.items())).encode()
+
+
+def document(source):
+    """Keep packaged links local. Point other source links at the public checkout."""
+    text = (ROOT / source).read_text(encoding="utf-8")
+    if not source.endswith(".md"):
+        return text.encode()
+    local = {**DOCS, "studio.html": "studio.html", "workstation/index.html": "studio.html"}
+
+    def link(match):
+        href = match[1]
+        if href.startswith(("#", "https://", "http://", "mailto:")):
+            return match[0]
+        name, sep, anchor = href.partition("#")
+        path = posixpath.normpath(str(PurePosixPath(source).parent / name))
+        return "](" + local.get(path, SOURCE + path) + sep + anchor + ")"
+
+    return re.sub(r"\]\(([^()\s]+)\)", link, text).encode()
+
+
+def payload():
+    page = bundle.PAGE.read_text(encoding="utf-8")
+    if page != bundle.render() or "volca-revival/project-2" not in page:
+        raise ValueError("Regenerate studio.html with python -m workstation.bundle")
+    files = {name: document(source) for source, name in DOCS.items()}
+    files["studio.html"] = page.encode()
+    files["START-HERE.txt"] = START.encode()
+    manifest = {
+        "name": "Volca Revival Studio",
+        "version": "0.7",
+        "kind": "offline-html",
+        "entrypoint": "studio.html",
+        "runtime": "User-supplied desktop browser",
+        "files": {name: {"bytes": len(raw), "sha256": digest(raw)} for name, raw in files.items()},
+    }
+    files["manifest.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+    files["SHA256SUMS.txt"] = checksums(files)
+    return files
+
+
+def archive(files):
+    # Store verbatim to avoid compression differences across zlib versions.
+    stream = BytesIO()
+    with ZipFile(stream, "w") as out:
+        for name, raw in sorted(files.items()):
+            entry = ZipInfo(f"{NAME}/{name}", (2026, 12, 13, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            out.writestr(entry, raw, compress_type=ZIP_STORED)
+    with ZipFile(stream) as check:
+        if check.testzip() or len(check.namelist()) != len(files):
+            raise ValueError("Studio archive verification failed")
+        for name, raw in files.items():
+            if check.read(f"{NAME}/{name}") != raw:
+                raise ValueError(f"Studio archive mismatch for {name}")
+    return stream.getvalue()
+
+
+def main():
+    raw = archive(payload())
+    folder = DEST / digest(raw)
+    if folder.resolve() != folder:
+        raise ValueError("Refusing redirected build directory")
+    folder.mkdir(parents=True, exist_ok=True)
+    files = {NAME + ".zip": raw}
+    files["SHA256SUMS.txt"] = checksums(files)
+    for name, data in files.items():
+        target = folder / name
+        if target.is_symlink() or (target.exists() and target.read_bytes() != data):
+            raise FileExistsError(f"Unexpected existing asset at {target}")
+    for name, data in files.items():
+        target = folder / name
+        if not target.exists():
+            with target.open("xb") as handle:
+                handle.write(data)
+        if target.read_bytes() != data:
+            raise ValueError(f"Readback failed for {name}")
+        print(target.relative_to(ROOT))
+    print(checksums({NAME + ".zip": raw}).decode().strip())
+
+
+if __name__ == "__main__":
+    main()

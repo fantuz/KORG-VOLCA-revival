@@ -7,7 +7,7 @@ import unittest
 
 from librarian import catalog
 from monotribe.sequence import Pattern
-from workstation.bundle import PAGE, render
+from workstation.bundle import PAGE, SITE, render
 
 
 def node(source):
@@ -20,6 +20,7 @@ def node(source):
 class LibraryExportTests(unittest.TestCase):
     def test_standalone_page_is_current(self):
         self.assertEqual(PAGE.read_text(encoding="utf-8"), render())
+        self.assertEqual(PAGE.read_bytes(), SITE.read_bytes())
 
     def test_all_scenes_pack_as_four_separate_working_scores(self):
         drafts = node("""
@@ -28,8 +29,8 @@ class LibraryExportTests(unittest.TestCase):
           require('node:assert/strict').deepEqual(p, saved)
           console.log(JSON.stringify(drafts))
         """)
-        self.assertEqual(len(drafts), 4)
-        for draft, root in zip(drafts, (36, 32, 34, 36)):
+        self.assertEqual(len(drafts), 8)
+        for draft, root in zip(drafts, (36, 32, 34, 36, 39, 29, 31, 36)):
             restored = catalog.verify(catalog.loads(catalog.dumps(catalog.pack(draft))))
             self.assertEqual(restored, draft)
             rows = restored["records"]
@@ -76,7 +77,7 @@ class LibraryExportTests(unittest.TestCase):
         self.assertTrue(node("""
           const assert = require('node:assert/strict')
           const p = Score.make()
-          for (const i of [-1, 4, null, '1', 1.5]) assert.throws(() => exportScene(p, i))
+          for (const i of [-1, 8, null, '1', 1.5]) assert.throws(() => exportScene(p, i))
           p.scenes[1][0].steps[15].note = 128
           assert.throws(() => exportScene(p, 1))
           console.log(true)

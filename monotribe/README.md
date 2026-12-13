@@ -4,6 +4,34 @@
 
 [Open the offline studio](../librarian/studio.html) locally and switch between **tribe-a** and **tribe-b**. The other instruments keep playing. The [librarian](../librarian/README.md) records each unit separately. See the [startup observations](../recovery/recall.md) for why it matters which sequence loads.
 
+## Linked Sequences
+
+[KORG's version 2.1 description](https://www.korg.com/us/products/dj/monotribe/page_1.php) describes a handoff at step 8. In the [two-unit model](linked.py) A opens and each instrument gets eight full positions. The resting instrument keeps its place. A five-step synth resumes at its fourth position on the next turn, while a seven-step hat resumes at its second.
+
+| Global positions | Playing | Local positions | First synth position | First hat position |
+| --- | --- | --- | --- | --- |
+| 1–8 | A | 1–8 | 1 | 1 |
+| 9–16 | B | 1–8 | 1 | 1 |
+| 17–24 | A | 9–16 | 4 | 1 |
+| 25–32 | B | 9–16 | 4 | 2 |
+
+The example uses the same five-step synth on both units. A needs 40 local positions and B needs 280. They each play 280 positions in 35 pairs of turns. Both return to their opening phase after **560 global positions**, or 70 seconds at 120 BPM counting sixteenths.
+
+```python
+from monotribe.linked import Linked, phase
+from monotribe.sequence import example
+from monotribe.synth import example_phrase
+
+pair = Linked(example("A"), example_phrase(), example("B"), example_phrase())
+assert pair.cycle == 560 and phase(24) == ("B", 8)
+a, b = pair.render(2, start=7)
+assert a.take.drums[0].index == 7 and b.take.drums[0].index == 0
+```
+
+The API uses zero-based positions. Each turn carries its absolute start and local drum frames. Add `24 * turn.start` to a note's tick for absolute timing. Gates end at a handoff. A positioned start has no held notes. Fixed turns, local phase retention on shorter loops, gate boundaries and seeking are experiment choices. No physical link timing or pulse behavior has been measured.
+
+Try `python -m monotribe.linked` and `python -m unittest monotribe.test_linked` from the project root.
+
 ## Five-step synth
 
 The [synth model](synth.py) plays a C minor phrase against either drum pattern. The first C sustains across two positions. A late G answers it, followed by B-flat and E-flat, then one position of silence.

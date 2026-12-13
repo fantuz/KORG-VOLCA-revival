@@ -1,8 +1,12 @@
 # KORG VOLCA Revival
 
-**[Open Volca Revival Studio](studio.html)** · [Live performance guide](workstation/README.md) · [Bass and Keys recovery assessment](recovery/assessment.md) · [Private assessment form](recovery/intake.html)
+**[Launch Volca Revival Studio 0.7](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Offline HTML](studio.html) · [Studio handbook](workstation/README.md) · [Platform packages](workstation/distribution.md) · [0.7 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/1)
 
-Download `studio.html` and open it locally. Play the twelve parts of *Night Transit*, build four scenes, perform from the keyboard or touch pads and record a stereo WAV. The first browser workstation combines three Bass oscillators, Keys chords and two Monotribes with independent synth and drum loops. Save the project to reopen it later. The example and audio engine are built in.
+Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum parts and pitched kick, or switch to **Monotribes** to alternate the two units. Create up to eight scenes across 23 parts. **Arrange** builds songs up to 256 bars. Record a live set or render separate WAV files under **Mix & WAV**.
+
+Under **MIDI**, choose **Project MIDI** to keep all scenes, project notes, automation and mixer settings inside a playable MIDI file. **Sequence only** omits that private snapshot. Use **Open** for saved projects, library drafts or MIDI. An ordinary or edited MIDI file imports as a sketch of up to eight bars. Keep the original project for reliable recall. Live Web MIDI is optional and off by default. Only simulated ports have been tested.
+
+**Recovery research** · [Bass and Keys review](recovery/assessment.md) · [Compare independent service offers](recovery/offers.md) · [Private assessment form](recovery/intake.html). A documented file read does not establish that a board can be restored. No hardware installation is offered.
 
 **Milestone 0.6 is a software and recovery research checkpoint.** The [per-unit review](recovery/assessment.md) checks evidence for each controller, eight memories, unsaved music and independent startup. Both physical instruments remain unverified. No firmware installation is offered.
 
@@ -30,7 +34,9 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 
 | Project | Status | Try it |
 | --- | --- | --- |
-| [Browser workstation](workstation/README.md) | Sequence, overdub, chain scenes, save projects and record live sets | Open [studio.html](studio.html) locally |
+| [Browser workstation](workstation/README.md) | Sequence, overdub, automate, exchange MIDI, render stems and record live sets | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) |
+| [Service proposals](recovery/offers.md) | Separate main and panel coverage by provider and revision | `python -m recovery.offers demo` |
+| [Linked Monotribes](monotribe/README.md) | Alternate eight-step turns and resume each instrument's own phase | `python -m monotribe.linked` |
 | [Independent recovery assessment](recovery/assessment.md) | Check Bass and Keys evidence for one unit at a time | `python -m recovery.assessment demo` |
 | [Bass Groove 0.2](bass/README.md) | Fifth rhythm, octave ending and MIDI accents. Same MEMORY gesture. [Classic 0.1](bass/docs/panel.png) remains available. | `python -m bass.groove` |
 | [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |

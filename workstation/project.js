@@ -1,18 +1,27 @@
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
 globalThis.Score = (() => {
-  const version = 'volca-revival/project-1'
-  const groups = ['Volca Bass', 'Volca Keys', 'Monotribe A', 'Monotribe B']
-  const types = ['bass','bass','bass','keys', ...Array(2).fill(['synth','kick','snare','hat']).flat()]
+  const version = 'volca-revival/project-2'
+  const previous = 'volca-revival/project-1'
+  const groups = ['Volca Bass', 'Volca Keys', 'Monotribe A', 'Monotribe B', 'Volca Beats', 'Volca Kick']
+  const tribe = ['synth','kick','snare','hat']
+  const beats = ['kick','snare','low_tom','high_tom','closed_hat','open_hat','clap','claves','agogo','crash']
+  const types = ['bass','bass','bass','keys',...tribe,...tribe,...beats,'kick_bass']
+  const labels = ['Synth','Kick','Snare','Hat']
+  const names = ['VCO 1','VCO 2','VCO 3','Chords',...labels,...labels,
+    'Kick','Snare','Low tom','High tom','Closed hat','Open hat','Clap','Claves','Agogo','Crash','Bass drum']
+  // The ten drum pitches mirror beats.conditions.NOTES.
+  const roots = [36,43,48,60,72,36,38,42,60,36,38,42,36,38,43,50,42,46,39,75,67,49,36]
   const tracks = types.map((type,i) => ({
-    group: i<3 ? 0 : i===3 ? 1 : i<8 ? 2 : 3,
-    type, label: ['VCO 1','VCO 2','VCO 3','Chords','Synth','Kick','Snare','Hat'][i<8?i:i-4],
-    drum: ['kick','snare','hat'].includes(type),
-    pitch: [36,43,48,60,72,36,38,42,60,36,38,42][i],
-    size: i<4?16:8
+    group: i<3 ? 0 : i===3 ? 1 : i<8 ? 2 : i<12 ? 3 : i<22 ? 4 : 5,
+    type, label:names[i], drum:beats.includes(type)||type==='hat',
+    pitch:roots[i], size:i>=4&&i<12 ? 8 : 16
   }))
   const chords = {Single:[0], Minor:[0,3,7], Major:[0,4,7], Fifth:[0,7], Sus4:[0,5,7]}
-  const letters = 'ABCD'
+  const letters = 'ABCDEFGH'
+  const conditions = ['always','odd','even','fourth']
+  const rolls = [null,'2/1','3/1']
+  const duration = p => 60/p.bpm/4
   const clone = x => JSON.parse(JSON.stringify(x))
   function note(n) {
     return n===null ? '–' : ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
@@ -22,10 +31,13 @@ globalThis.Score = (() => {
     if(type==='synth') return {note:null, gate:14, tie:false, half:null}
     if(type==='bass') return {note:null, gate:4, velocity:100, slide:false}
     if(type==='keys') return {note:null, gate:72, velocity:83, chord:'Minor', offset:0, cutoff:null}
+    if(type==='kick_bass') return {note:null, velocity:100, gate:12, accent:false, condition:'always', roll:null}
+    if(i>=12) return {velocity:0, condition:'always', stutter:0, depth:92}
     return {velocity:0}
   }
   function empty(i) {
-    return {length:tracks[i].size,steps:Array.from({length:tracks[i].size},()=>cell(i))}
+    const length=tracks[i].size
+    return {length,steps:Array.from({length},()=>cell(i)),locks:Array(length).fill(null)}
   }
   function active(step,i) {
     return tracks[i].drum ? step.velocity>0 : step.note!==null || (types[i]==='synth' && step.half!==null)
@@ -33,9 +45,11 @@ globalThis.Score = (() => {
   function make(demo=false) {
     const p={format:version,name:demo?'Night Transit':'Untitled',bpm:120,master:80,
       scene:0,chain:'AABC',chaining:false,
-      mix:tracks.map((t,i)=>({level:demo?[80,53,47,68,54,92,70,60,44,70,43,56][i]:72,
-        mute:false,solo:false,cutoff:[68,85,75,60,80,92,83,99,65,76,88,103][i],decay:58,color:44})),
-      scenes:Array.from({length:4},()=>tracks.map((_,i)=>empty(i)))}
+      meta:{artist:'',notes:''},linked:false,fx:{delay:0,feedback:30,drive:0},
+      mix:tracks.map((t,i)=>({level:demo?[80,53,47,68,54,92,70,60,44,70,43,56,46,55,54,51,51,48,51,46,45,41,57][i]:72,
+        mute:false,solo:false,cutoff:[68,85,75,60,80,92,83,99,65,76,88,103][i]??84,
+        decay:58,color:44,pan:0,send:0})),
+      scenes:Array.from({length:letters.length},()=>tracks.map((_,i)=>empty(i)))}
     if(!demo)return p
     p.scenes.forEach((parts,s)=>{
       const notes=(i,list)=>list.forEach(([at,n,options])=>Object.assign(parts[i].steps[at-1],{note:n},options))
@@ -43,9 +57,10 @@ globalThis.Score = (() => {
         parts[i].length=levels.length
         levels.forEach((v,j)=>parts[i].steps[j].velocity=v)
       }
-      const root=[36,32,34,36][s]
-      notes(0,[[1,root,{gate:6,velocity:121}],[2,root+3,{slide:true,gate:3}],[4,root],
-        [7,root+7],[9,root,{gate:5}],[11,root+3],[12,root+7],[15,root+10]])
+      const root=[36,32,34,36,39,29,31,36][s]
+      const third=root+(s===4?4:3)
+      notes(0,[[1,root,{gate:6,velocity:121}],[2,third,{slide:true,gate:3}],[4,root],
+        [7,root+7],[9,root,{gate:5}],[11,third],[12,root+7],[15,root+10]])
       if(s!==3)notes(1,[[3,root+12],[6,root+7],[8,root+10],[14,root+7]])
       notes(2,[[1,root+12],[5,root+19],[10,root+15],[16,root+12]])
       notes(3,[[1,60,{offset:3,cutoff:35}],[5,63,{chord:'Major',cutoff:82,offset:2}],
@@ -60,12 +75,45 @@ globalThis.Score = (() => {
       line(9,s===1?[0,0,0,84,0,0,80,0]:[0,0,0,0,0,0,72,0])
       line(10,s===2?[0,54,0,0,0,81,57,97]:[0,0,0,45,0,0,0,0])
       line(11,[68,0,108,34,0,54,94])
+      // E–H move from a brighter chord answer to a sparse break and a final fill.
+      if(s>=4){
+        const change=[
+          [[63,'Major'],[68,'Major'],[60,'Minor'],[58,'Sus4']],
+          [[65,'Minor'],[60,'Minor'],[56,'Major'],[63,'Major']],
+          [[55,'Minor'],[58,'Major'],[62,'Fifth'],[55,'Sus4']],
+          [[60,'Minor'],[63,'Major'],[65,'Minor'],[67,'Sus4']]
+        ][s-4]
+        change.forEach(([note,chord],k)=>Object.assign(parts[3].steps[k*4],{note,chord}))
+        parts[0].locks[6]={cutoff:103,decay:35,color:84}
+        parts[3].locks[8]={cutoff:27+s*7,decay:86,color:62}
+        if(s===5)parts[1]=empty(1)
+        if(s===6)parts[4].length=7
+        if(s===7)parts[2].length=11
+      }
+      const hit=(i,steps,velocity,condition='always',stutter=0)=>{
+        for(const step of steps) Object.assign(parts[i].steps[step-1],{velocity,condition,stutter})
+      }
+      hit(12,s===5?[1,11]:[1,9],82)
+      hit(13,[5,13],s===6?109:73)
+      hit(13,[16],99,'fourth',48)
+      hit(14,s%2?[10,15]:[10],88,'even')
+      hit(15,[12],79,s>=4?'always':'even')
+      hit(16,[3,7,11,15],72)
+      hit(16,[8],48,'even',96)
+      hit(17,[11],78,'odd')
+      hit(18,[13],97,'even')
+      hit(19,s>=4?[2,7,10]:[4,12],58)
+      hit(20,[6,14],s===7?78:53,'even')
+      hit(21,[1],79,s===7?'always':'fourth')
+      notes(22,[[1,root,{accent:true,gate:20}],[7,root+7,{gate:6}],[12,root,{gate:8}],
+        [16,root+12,{roll:s%2?'2/1':'3/1',condition:s===7?'always':'fourth',gate:6}]])
     })
     return p
   }
 
-  // Reject partial, newer or wrongly typed projects before replacing a live score.
-  function validate(p) {
+  // Validate the original shape before migration, including every shortened lane.
+  const ref=make()
+  function inspect(p,legacy) {
     function check(ok) {if(!ok)throw new Error('Invalid or unsupported project. Your current project is unchanged.')}
     function shape(o,ref) {
       check(o && typeof o==='object' && !Array.isArray(o))
@@ -74,36 +122,62 @@ globalThis.Score = (() => {
     function array(a,n) {check(Array.isArray(a)&&a.length===n)}
     function int(x,lo,hi) {check(Number.isInteger(x)&&x>=lo&&x<=hi)}
     function bool(x){check(typeof x==='boolean')}
-    const ref=make()
-    shape(p,ref)
-    check(p.format===version && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
+    const {meta,linked,fx,...oldProject}=ref
+    const {pan,send,...oldMix}=ref.mix[0]
+    const {locks,...oldPart}=ref.scenes[0][0]
+    shape(p,legacy?oldProject:ref)
+    check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
       !/[\x00-\x1f\x7f]/.test(p.name))
-    int(p.bpm,40,240);int(p.master,0,100);int(p.scene,0,3)
-    check(typeof p.chain==='string' && /^[A-D]{1,32}$/.test(p.chain))
+    const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
+    int(p.bpm,40,240);int(p.master,0,100);int(p.scene,0,sceneCount-1)
+    check(typeof p.chain==='string' && (legacy?/^[A-D]{1,32}$/:/^[A-H]{1,256}$/).test(p.chain))
     bool(p.chaining)
-    array(p.mix,12)
+    if(!legacy){
+      bool(p.linked)
+      shape(p.meta,meta);shape(p.fx,fx)
+      check(typeof p.meta.artist==='string' && p.meta.artist.length<=96 && !/[\x00-\x1f\x7f]/.test(p.meta.artist))
+      check(typeof p.meta.notes==='string' && p.meta.notes.length<=4096 && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(p.meta.notes))
+      for(const key of Object.keys(fx))int(p.fx[key],0,100)
+    }
+    array(p.mix,partCount)
     for(const m of p.mix){
-      shape(m,ref.mix[0]);bool(m.solo);bool(m.mute);int(m.level,0,100)
+      shape(m,legacy?oldMix:ref.mix[0]);bool(m.solo);bool(m.mute);int(m.level,0,100)
+      if(!legacy){int(m.pan,-100,100);int(m.send,0,100)}
       for(const key of ['cutoff','decay','color'])int(m[key],0,127)
     }
-    array(p.scenes,4)
+    array(p.scenes,sceneCount)
     for(const scene of p.scenes){
-      array(scene,12)
+      array(scene,partCount)
       for(const [i,part] of scene.entries()){
-        shape(part,ref.scenes[0][i])
+        shape(part,legacy?oldPart:ref.scenes[0][i])
         int(part.length,1,tracks[i].size)
         array(part.steps,tracks[i].size)
+        if(!legacy){
+          array(part.locks,tracks[i].size)
+          for(const lock of part.locks){
+            if(lock===null)continue
+            shape(lock,{cutoff:0,color:0,decay:0})
+            for(const key of ['cutoff','decay','color'])int(lock[key],0,127)
+          }
+        }
         for(const s of part.steps){
           shape(s,cell(i))
+          if(i>=12)check(conditions.includes(s.condition))
+          if(tracks[i].group===4){
+            check([0,48,96].includes(s.stutter))
+            int(s.depth,0,127)
+          }
           if(tracks[i].drum){int(s.velocity,0,127);continue}
           if(s.note!==null)int(s.note,0,127)
-          if(i<4)int(s.velocity,1,127)
+          if(i<4||i===22)int(s.velocity,1,127)
           if(i<3){int(s.gate,1,6);bool(s.slide)}
           else if(i===3){
             int(s.gate,1,96);int(s.offset,0,23)
             if(s.cutoff!==null)int(s.cutoff,0,127)
             check(typeof s.chord==='string' && Object.hasOwn(chords,s.chord))
             if(s.note!==null)check(s.note+chords[s.chord].at(-1)<=127)
+          }else if(i===22){
+            int(s.gate,1,24);bool(s.accent);check(rolls.includes(s.roll))
           }else{
             int(s.gate,1,24);bool(s.tie)
             if(s.half!==null)int(s.half,0,127)
@@ -113,14 +187,35 @@ globalThis.Score = (() => {
     }
     return p
   }
+  const validate=p=>inspect(p,false)
+  function upgrade(p){
+    if(p?.format!==previous)return validate(p)
+    const old=clone(inspect(p,true))
+    const next=make()
+    for(const key of ['name','bpm','master','scene','chain','chaining'])next[key]=old[key]
+    old.mix.forEach((mix,i)=>Object.assign(next.mix[i],mix))
+    old.scenes.forEach((scene,j)=>scene.forEach((part,i)=>Object.assign(next.scenes[j][i],part)))
+    return validate(next)
+  }
+  function timeAt(p,i,n){
+    if(!p.linked||i<4||i>=12)return n
+    const phase=n%16
+    if((i<8)!==(phase<8))return null
+    return Math.floor(n/16)*8+phase%8
+  }
+  // n is already a track-local position from timeAt, so a paused unit never drifts.
+  function params(p,scene,i,n){
+    const part=p.scenes[scene][i]
+    return {...p.mix[i],...part.locks[n%part.length]}
+  }
   function pitches(s){return chords[s.chord].map(d=>s.note+d)}
   const at=(part,n)=>part.steps[n%part.length]
   // A tie can join an intermediate strike to the following downbeat.
-  function synth(part,n,limit=Infinity) {
+  function synth(part,n,limit,period) {
     const s=at(part,n), notes=[]
     function extend(pitch,gate) {
       let length=gate
-      for(let k=n+1;gate===24 && k<limit && k%64!==0;k++){
+      for(let k=n+1;gate===24 && k<limit && k%period!==0;k++){
         const next=at(part,k)
         if(!next.tie||next.note!==pitch)break
         gate=next.half===null?next.gate:Math.min(next.gate,12)
@@ -129,7 +224,7 @@ globalThis.Score = (() => {
       return length
     }
     const previous=n>0?at(part,n-1):null
-    const linked=s.tie && n%64!==0 && previous && (previous.half!==null ?
+    const linked=s.tie && n%period!==0 && previous && (previous.half!==null ?
       previous.half===s.note && previous.gate>=12 : previous.note===s.note && previous.gate===24)
     if(!linked && s.note!==null){
       const gate=s.half===null?s.gate:Math.min(12,s.gate)
@@ -141,22 +236,45 @@ globalThis.Score = (() => {
     }
     return notes
   }
-  function events(part,i,n,limit=Infinity) {
+  // Conditions count completed passes of this lane, independent of the bar.
+  // Beats suppresses the entire hit. Volca Kick always preserves the main note.
+  function pulses(t,s,pass,{recording=false,touchRoll=null}){
+    const rule=s.condition
+    const admit=recording || rule==='always' || (rule==='fourth' ? pass%4===0 : pass%2===(rule==='odd'?1:0))
+    if(t.drum&&!admit)return []
+    const roll=touchRoll??(admit?s.roll:null)
+    const interval=t.drum ? (s.stutter===48?8:s.stutter===96?12:24) :
+      (roll==='3/1'?8:roll==='2/1'?12:24)
+    const note=t.drum?t.pitch:s.note
+    const gate=Math.min(interval,t.drum?12:s.gate)
+    const level=Math.min(127,s.velocity+(s.accent?20:0))
+    const hits=[]
+    for(let offset=0;offset<24;offset+=interval){
+      if(offset&&t.drum&&!s.depth)break
+      const gain=t.drum?(s.depth/127)**(offset/interval):1
+      hits.push({note,gate,offset,velocity:Math.max(1,Math.round(level*gain))})
+    }
+    return hits
+  }
+  function events(part,i,n,limit=Infinity,options={}) {
+    if(n===null||n>=limit)return []
     const t=tracks[i],s=at(part,n)
     if(!active(s,i))return []
-    if(t.type==='synth')return synth(part,n,limit)
+    if(i>=12)return pulses(t,s,Math.floor(n/part.length)+1,options)
+    if(t.type==='synth')return synth(part,n,limit,options.linked?8:64)
     const base={velocity:s.velocity,offset:0}
     if(t.drum)return [{...base,note:t.pitch,gate:12}]
     if(i<3){
       const prev=n>0?at(part,n-1):null
       return [{...base,note:s.note,gate:s.gate*4,slideFrom:s.slide&&prev?.gate===6?prev.note:null}]
     }
-    let gate=s.gate
+    let gate=Math.min(s.gate,(limit-n)*24-s.offset)
     for(let k=1;k<=4;k++){
       const next=at(part,n+k)
       if(next.note!==null){gate=Math.min(gate,24*k+next.offset-s.offset);break}
     }
-    return pitches(s).map(note=>({...base,note,gate,offset:s.offset,cutoff:s.cutoff}))
+    const cutoff=part.locks[n%part.length]?.cutoff??s.cutoff
+    return pitches(s).map(note=>({...base,note,gate,offset:s.offset,cutoff}))
   }
   function audible(p,i){
     const m=p.mix[i]
@@ -177,6 +295,6 @@ globalThis.Score = (() => {
     if(target!==null && target!==c.scene){c.position=0;c.scene=target}
     c.queued=null
   }
-  return {version,groups,tracks,chords,letters,note,clone,cell,empty,active,make,validate,
-    pitches,events,audible,cursor,advance}
+  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,
+    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance}
 })()

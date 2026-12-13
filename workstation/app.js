@@ -1,6 +1,6 @@
 'use strict'
 const S=Score, $=id=>document.getElementById(id)
-const colors=['#ff986b','#76dec3','#bb9af1','#76bffa']
+const colors=['#ff986b','#76dec3','#bb9af1','#76bffa','#f6ce72','#f797bc']
 const storageKey='volca-revival-studio-v1'
 const keys='AWSEDFTGYHUJ'
 const undo=[],redo=[],lines=[],bank=[],ruler=[],machines=[]
@@ -24,7 +24,7 @@ function button(parent,cls,label,title,action){
   return b
 }
 function download(filename,object){
-  const url=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)+'\n'],{type:'application/json'}))
+  const url=URL.createObjectURL(object instanceof Blob?object:new Blob([JSON.stringify(object,null,2)+'\n'],{type:'application/json'}))
   const a=document.createElement('a')
   a.download=filename;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -35,13 +35,16 @@ function safeName(){
 function initial(){
   try{
     const text=localStorage.getItem(storageKey)
-    if(text)return S.validate(JSON.parse(text))
+    if(text)return S.upgrade(JSON.parse(text))
   }catch{message('Draft unavailable. The example is open. Use Save project to keep a copy.')}
   return S.make(true)
 }
 let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
-let ctx,voices,buses,master,meter,levels,recorder,takeURL,recordPending=false
+let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false
+let rack='melody',externalTempo=0
+const tempoScore=()=>externalTempo?{...p,bpm:externalTempo}:p
+const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
 function persist(){
@@ -62,13 +65,15 @@ function historyMove(src,dest){
   if(!clock)scene=p.scene
   persist();render()
 }
-function project(next){
+function project(next,warnings=[]){
   if(recorder?.active||recordPending){message('Finish recording before changing projects.');return}
-  if(!confirm('Replace the current draft? Save a project file first to keep this version.'))return
+  const notice=warnings.length?warnings.slice(0,8).join('\n')+'\n\n':''
+  if(!confirm(notice+'Replace the current draft? Save a project file first to keep this version.'))return
+  portsOff();rack='melody'
   halt(true);p=next;scene=p.scene;part=0;selected=0;octave=3;write=false
   undo.length=redo.length=0
   persist();render()
-  message('Opened '+p.name+'. Save a project file to keep a portable copy.')
+  message('Opened '+p.name+'. '+(warnings[0]||'Save a project file to keep a portable copy.'))
 }
 $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
@@ -78,9 +83,19 @@ $('file').onchange=async e=>{
   e.target.value=''
   if(!file)return
   try{
-    if(file.size>500000)throw Error('Project exceeds 500 kB.')
-    project(S.validate(JSON.parse(await file.text())))
-  }catch{message('Cannot open this file. Choose a valid .volca.json project. The current draft is unchanged.')}
+    if(file.size>16*1024*1024)throw Error('File exceeds 16 MiB.')
+    if(/\.midi?$/i.test(file.name)){
+      const restored=MidiFile.decode(new Uint8Array(await file.arrayBuffer()))
+      project(restored.project,restored.warnings)
+    }else{
+      if(file.size>4194304)throw Error('JSON exceeds 4 MiB.')
+      const data=JSON.parse(await file.text())
+      if(data.format==='revival-library/1'){
+        const restored=importLibrary(data)
+        project(restored.project,restored.warnings)
+      }else project(S.upgrade(data))
+    }
+  }catch(error){message('Cannot open this file. '+error.message.slice(0,150))}
 }
 $('save').onclick=()=>{download(safeName()+'.volca.json',p);message('Project exported. Save recordings separately as WAV files.')}
 $('draft').onclick=()=>{
@@ -103,8 +118,8 @@ $('bpm').onchange=e=>{
 }
 $('order').onchange=e=>{
   const chain=e.target.value.toUpperCase()
-  if(/^[A-D]{1,32}$/.test(chain))change(()=>p.chain=chain)
-  else{e.target.value=p.chain;message('Use 1 to 32 scene letters A to D.')}
+  if(/^[A-H]{1,256}$/.test(chain))change(()=>p.chain=chain)
+  else{e.target.value=p.chain;message('Use 1 to 256 scene letters A to H.')}
 }
 $('chain').onclick=()=>{
   change(()=>p.chaining=!p.chaining)
@@ -143,7 +158,7 @@ function sceneState(){
 }
 function focusPart(i,n=0){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
-  if(i>=4 && $('grid').dataset.view==='late')document.querySelector('[data-view="early"]').click()
+  if(S.tracks[i].size===8 && $('grid').dataset.view==='late')document.querySelector('[data-view="early"]').click()
   part=i;selected=n;render()
 }
 function slider(id,setter){
@@ -157,7 +172,9 @@ function slider(id,setter){
   slider.onchange=slider.onblur=()=>{started=false}
 }
 slider('master',n=>p.master=n)
-for(const prop of ['color','cutoff','decay'])slider(prop,n=>p.mix[part][prop]=n)
+for(const prop of ['color','cutoff','decay'])slider(prop,n=>(lane().locks[selected]??p.mix[part])[prop]=n)
+for(const prop of ['pan','send'])slider(prop,n=>p.mix[part][prop]=n)
+for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
@@ -183,6 +200,7 @@ S.tracks.forEach((t,i)=>{
     section=add($('grid'),'section')
     section.style.setProperty('--tone',colors[t.group])
   }
+  section.dataset.group=t.group
   const line=add(section,'div','gridline')
   const title=S.groups[t.group]
   if(first)machines.push(button(line,'machine',title,'Mute '+title,()=>change(()=>{
@@ -219,7 +237,9 @@ function drawLane(i){
     b.classList.toggle('lit',lit)
     b.classList.toggle('mark',i===part&&n===selected)
     b.classList.toggle('out',n>=l.length)
-    b.classList.toggle('extra',!!(cell.slide||cell.tie||cell.offset||cell.half!=null))
+    b.classList.toggle('extra',!!(cell.slide||cell.tie||cell.offset||cell.half!=null||cell.roll||cell.stutter))
+    b.classList.toggle('locked',!!l.locks[n])
+    b.classList.toggle('conditional',!!cell.condition&&cell.condition!=='always')
     b.style.setProperty('--strength',(50+(cell.velocity??110)*.39)+'%')
     pressed(b,lit)
     b.textContent=''
@@ -242,7 +262,7 @@ function drawLane(i){
 }
 function drawPhase(i){
   const l=p.scenes[scene][i]
-  const n=shown?shown.position%l.length:-1
+  const pos=shown?localPos(i,shown.position):null,n=pos===null?-1:pos%l.length
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
 function render(){
@@ -251,7 +271,9 @@ function render(){
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
   machines.forEach((b,g)=>pressed(b,p.mix.every((m,i)=>S.tracks[i].group!==g||m.mute)))
   lines.forEach((_,i)=>drawLane(i))
-  sceneState();editor();applyMix()
+  sceneState();editor();applyMix();showRack()
+  pressed($('linked'),p.linked)
+  for(const prop of ['delay','feedback','drive'])$(prop).value=p.fx[prop]
 }
 // Part editor and live pads. The editor never sends MIDI.
 function option(select,value,text){const o=add($(select),'option',null,text);o.value=value}
@@ -260,7 +282,7 @@ for(let n=0;n<=127;n++){option('pitch',n,S.note(n));option('half',n,S.note(n))}
 for(const name of Object.keys(S.chords))option('chord',name,name)
 function showControl(id,on){$(id).parentElement.hidden=!on}
 function editor(){
-  const t=S.tracks[part],s=step(),m=p.mix[part]
+  const t=S.tracks[part],s=step(),m={...p.mix[part],...lane().locks[selected]}
   const bass=t.type==='bass',keysPart=t.type==='keys',synth=t.type==='synth'
   document.querySelector('.editor').style.setProperty('--tone',colors[t.group])
   $('instrument').textContent=S.groups[t.group]
@@ -268,7 +290,15 @@ function editor(){
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
   $('length').value=lane().length
-  for(const k of ['cutoff','decay','color']){$(k).value=m[k];$(k).title=m[k]}
+  for(const k of ['cutoff','decay','color','pan','send']){$(k).value=m[k];$(k).title=m[k]}
+  pressed($('capture'),!!lane().locks[selected])
+  $('capture').textContent=lane().locks[selected]?'Unlock tone':'Lock tone'
+  showControl('condition',part>=12);showControl('roll',part===22)
+  $('accent').hidden=part!==22;pressed($('accent'),s.accent)
+  showControl('stutter',part>=12&&part<22)
+  showControl('depth',part>=12&&part<22&&!!s.stutter)
+  $('condition').value=s.condition??'always';$('roll').value=s.roll??''
+  $('stutter').value=s.stutter??0;$('depth').value=s.depth??92
   $('stepLabel').textContent='Step '+fmt(selected+1)
   $('on').textContent=t.drum?'Hit':'Note'
   pressed($('on'),S.active(s,part))
@@ -292,7 +322,15 @@ function editor(){
   drawPads()
 }
 $('length').onchange=e=>change(()=>lane().length=+e.target.value)
-$('clear').onclick=()=>change(()=>lane().steps=S.empty(part).steps)
+$('clear').onclick=()=>change(()=>{const next=S.empty(part);lane().steps=next.steps;lane().locks=next.locks})
+$('accent').onclick=()=>change(()=>step().accent=!step().accent)
+$('condition').onchange=e=>change(()=>step().condition=e.target.value)
+$('stutter').onchange=e=>change(()=>step().stutter=+e.target.value)
+$('roll').onchange=e=>change(()=>step().roll=e.target.value||null)
+$('capture').onclick=()=>change(()=>{
+  const {color,decay,cutoff}=p.mix[part]
+  lane().locks[selected]=lane().locks[selected]?null:{color,decay,cutoff:step().cutoff??cutoff}
+})
 $('on').onclick=()=>toggle(part,selected)
 $('link').onclick=()=>change(()=>{
   const k=part<3?'slide':'tie'
@@ -312,7 +350,7 @@ $('chord').onchange=e=>change(()=>{
   if(s.note!==null)pitchTo(s,s.note)
 })
 $('half').onchange=e=>change(()=>step().half=e.target.value===''?null:+e.target.value)
-for(const id of ['gate','velocity','offset','lock']){
+for(const id of ['gate','velocity','offset','lock','depth']){
   $(id).onchange=()=>{
     const field=$(id)
     if(id==='lock'&&field.value===''){change(()=>step().cutoff=null);return}
@@ -347,7 +385,8 @@ function drawPads(){
 }
 function tap(k){
   const i=part,t=S.tracks[i],note=octave*12+k
-  const n=playing&&shown&&shown.scene===scene?shown.position%lane().length:selected
+  const pos=playing&&shown&&shown.scene===scene?localPos(i,shown.position):null
+  const n=pos===null?selected:pos%lane().length
   const s=lane().steps[n]
   const chord=step().chord
   const pitches=t.drum?[t.pitch]:i===3?S.pitches({note,chord}):[note]
@@ -364,14 +403,14 @@ function tap(k){
       }
       selected=playing?n:(n+1)%lane().length
     })
-    if(!playing&&i<4&&$('grid').dataset.view!=='mix'){
+    if(!playing&&t.size===16&&$('grid').dataset.view!=='mix'){
       const view=selected>=8?'late':'early'
       document.querySelector('.pages [data-view="'+view+'"]').click()
     }
   }
   audio().then(()=>{
     const ticks=i<3?s.gate*4:s.gate??12
-    for(const pitch of pitches)trigger(i,{note:pitch,gate:ticks,velocity:level,offset:0,cutoff:s.cutoff},ctx.currentTime)
+    for(const pitch of pitches)trigger(i,{note:pitch,gate:ticks,velocity:level,offset:0,cutoff:p.scenes[scene][i].locks[n]?.cutoff??s.cutoff},ctx.currentTime,S.params(p,scene,i,n))
   }).catch(err=>message(err.message))
 }
 document.addEventListener('keydown',e=>{
@@ -390,50 +429,46 @@ document.addEventListener('keydown',e=>{
 // Twelve buses, one stereo master. Audio is created only after a user gesture.
 function applyMix(){
   if(!ctx)return
-  const now=ctx.currentTime
-  buses.forEach((bus,i)=>bus.gain.setTargetAtTime(S.audible(p,i)?p.mix[i].level/100:0,now,.006))
-  master.gain.setTargetAtTime(p.master/100,now,.006)
+  graph.update(tempoScore())
 }
 async function audio(){
   if(!ctx){
     ctx=new AudioContext({latencyHint:'interactive'})
-    master=ctx.createGain()
-    const limiter=ctx.createDynamicsCompressor()
-    limiter.threshold.value=-6;limiter.knee.value=3;limiter.ratio.value=12
-    limiter.attack.value=.002;limiter.release.value=.16
+    graph=new StudioMix(ctx,p)
     meter=ctx.createAnalyser();meter.fftSize=1024
     levels=new Float32Array(meter.fftSize)
-    master.connect(limiter);limiter.connect(meter);meter.connect(ctx.destination)
-    buses=S.tracks.map(()=>{
-      const channel=ctx.createGain()
-      channel.connect(master);return channel
-    })
-    voices=new Voices(ctx,master)
+    graph.output.connect(meter);meter.connect(ctx.destination)
+    voices=graph.voices
     recorder=new TakeRecorder(ctx,meter,saveTake)
     applyMix()
     requestAnimationFrame(update)
   }
   if(ctx.state!=='running')await ctx.resume()
 }
-function trigger(i,event,start){
-  const tick=15/p.bpm/24
-  const m=p.mix[i]
-  voices.hit(buses[i],start+event.offset*tick,event.gate*tick,event.note,event.velocity,
-    S.tracks[i].type,{...m,cutoff:event.cutoff??m.cutoff,slideFrom:event.slideFrom??undefined})
+function trigger(i,event,start,mix=p.mix[i],transmit=true){
+  const current=tempoScore()
+  graph.hit(current,i,event,start,mix)
+  if(transmit&&S.audible(p,i)&&ports.notes)
+    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,S.duration(current)*1000/24)
 }
 async function preview(i,n){
-  const events=S.events(p.scenes[scene][i],i,n,n+1)
-  try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime))}catch(err){message(err.message)}
+  const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
+  try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime,S.params(p,scene,i,n),false))}catch(err){message(err.message)}
 }
 function schedule(){
   if(!playing)return
   const now=ctx.currentTime
   if(when<now-.09){
     // Do not replay a burst of missed notes after the tab was suspended.
-    voices.stop(now);when=now+.025;frames=[]
+    voices.stop(now);ports.silence(false);when=now+.025;frames=[]
     message('Playback re-timed after a browser delay. Keep this tab active while recording.')
   }
   while(when<now+.075){
+    scheduleOne(when)
+    when+=S.duration(p)
+  }
+}
+function scheduleOne(when){
     const c=clock
     if(c.step===0&&c.bar>0&&c.queued!==null){
       if(c.scene!==c.queued){c.scene=c.queued;c.position=0}
@@ -441,11 +476,23 @@ function schedule(){
     }
     if(c.scene!==lastScene){voices.stop(when);lastScene=c.scene}
     const parts=p.scenes[c.scene]
-    parts.forEach((l,i)=>S.events(l,i,c.position).forEach(e=>trigger(i,e,when)))
+    const delta=S.duration(tempoScore())
+    const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
+    ports.tick(stamp,delta*1000)
+    parts.forEach((l,i)=>{
+      const n=S.timeAt(p,i,c.position)
+      if(n===null)return
+      const mix=S.params(p,c.scene,i,n)
+      let limit=Infinity
+      if(c.queued!==null&&c.queued!==c.scene ||
+         p.chaining&&S.letters.indexOf(p.chain[(c.index+1)%p.chain.length])!==c.scene)
+        limit=n+16-c.step
+      for(const event of S.events(l,i,n,limit,{linked:p.linked,recording:write&&i===part})){
+        trigger(i,event,when,mix)
+      }
+    })
     frames.push({...c,when})
-    when+=15/p.bpm
     S.advance(c,p)
-  }
 }
 function playState(){
   const b=$('play')
@@ -454,13 +501,22 @@ function playState(){
   b.setAttribute('aria-label',playing?'Pause':'Play')
 }
 function start(){
+  const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
   playing=true;when=ctx.currentTime+.035
-  schedule();timer=setInterval(schedule,20)
+  if(ports.mode==='follow'){
+    message('Waiting for MIDI clock.')
+    armTimeout()
+  }else{
+    ports.start(resume,performance.now()+35)
+    schedule();timer=setInterval(schedule,20)
+  }
   playState()
 }
 function halt(reset){
-  clearInterval(timer)
+  clearInterval(timer);clearTimeout(watchdog)
+  ports.silence()
+  stopInput()
   if(!reset&&frames.length)clock={...frames[0],queued:clock.queued}
   frames=[];playing=false
   if(ctx)voices.stop(ctx.currentTime)
@@ -516,9 +572,10 @@ function update(){
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
     lines.forEach(({pads},i)=>{
-      const active=shown.position%p.scenes[scene][i].length
+      const n=localPos(i,shown.position)
+      const active=n===null?-1:n%p.scenes[scene][i].length
       pads.forEach((pad,n)=>pad.classList.toggle('beat',n===active))
-      if(i>=4)drawPhase(i)
+      if(i>=4&&i<12)drawPhase(i)
     })
     ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step))
     sceneState()
@@ -548,4 +605,4 @@ for(const b of document.querySelectorAll('.pages button'))b.onclick=()=>{
   $('grid').dataset.view=b.dataset.view
   document.querySelectorAll('.pages button').forEach(item=>pressed(item,item===b))
 }
-render();paintMeter(0)
+// panel.js initializes the view after installing the opt-in MIDI handlers.

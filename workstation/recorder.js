@@ -53,6 +53,7 @@ globalThis.TakeRecorder = (() => {
     return new Blob([header,...chunks],{type:'audio/wav'})
   }
   return class TakeRecorder {
+    static wav(rate,chunks){return wav(rate,chunks)}
     constructor(ctx,bus,finish) {
       this.ctx=ctx
       this.bus=bus

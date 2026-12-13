@@ -1,8 +1,9 @@
 // Original Web Audio instruments. The caller owns the track mix and master.
 globalThis.Voices = class Voices {
-  constructor(ctx, masterNode) {
+  constructor(ctx, masterNode, sharedNoise) {
     this.ctx = ctx
     this.live = new Set()
+    if (sharedNoise) { this.noise = sharedNoise; return }
     // Reuse one deterministic burst for drum transients and cymbals.
     this.noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .6), ctx.sampleRate)
     const samples = this.noise.getChannelData(0)
@@ -76,6 +77,16 @@ globalThis.Voices = class Voices {
       body.frequency.exponentialRampToValueAtTime(hz(low), t + .09)
       drum(body, bus, .37, length, .0014)
       drum(burst(), filter('lowpass', 650 + cut * 5200, 0), .05 + color * .08, .018, .0005)
+    } else if (timbre === 'kick_bass') {
+      // A short pitch sweep lands on the played note. The gate changes the tail.
+      const length = .07 + seconds * (.8 + decay) + .16 * decay
+      end = t + length
+      const body = tone('sine', root * (1.7 + 4 * color))
+      body.frequency.exponentialRampToValueAtTime(hz(root), t + .018 + color * .042)
+      drum(body, bus, .32, length, .001)
+      const ring = tone('triangle', root * 2)
+      drum(ring, filter('lowpass', 180 + cut * 2400, 1), .05 + color * .08, length * .8, .002)
+      drum(burst(), filter('highpass', 800 + cut * 4800, 0), .032 + color * .03, .012, .0004)
     } else if (timbre === 'snare') {
       const length = damping * (.095 + .27 * decay)
       end = t + length
@@ -84,6 +95,47 @@ globalThis.Voices = class Voices {
       drum(body, bus, .16 - .08 * color, length * .57, .001)
       drum(burst(), filter('bandpass', 1100 + 4900 * cut, .84),
            .23 + .18 * color, length, .0008)
+    } else if (timbre === 'low_tom' || timbre === 'high_tom') {
+      const low = timbre === 'low_tom'
+      const length = damping * ((low ? .21 : .14) + .23 * decay)
+      end = t + length
+      const base = root * (low ? 1.34 : 1.6)
+      const head = tone('sine', base * (1.26 + .8 * color))
+      head.frequency.exponentialRampToValueAtTime(hz(base), t + .045)
+      drum(head, bus, .21, length, .001)
+      drum(tone('sine', base * 1.63), bus, .058, length * .65, .002)
+      drum(burst(), filter('bandpass', 530 + cut * 2600, 2), .16, .026, .0006)
+    } else if (timbre === 'closed_hat' || timbre === 'open_hat' || timbre === 'crash') {
+      const crash = timbre === 'crash', open = timbre === 'open_hat'
+      const length = damping * (crash ? .35 + .24 * decay :
+        open ? .13 + .27 * decay : .024 + .065 * decay)
+      end = t + length
+      const metal = filter('highpass', (crash ? 2300 : 4400) + cut * 4100, 1 + color)
+      drum(burst(), metal, crash ? .14 : .092, length, crash ? .006 : .0005)
+      // Inharmonic partials give the noise a pitched metallic edge.
+      for (const ratio of [1, 1.41, 1.79]) {
+        drum(tone('square', ratio * (1870 + 640 * color)), metal,
+             crash ? .018 : .009, length * .76, .0008)
+      }
+    } else if (timbre === 'clap') {
+      const length = damping * (.11 + .25 * decay)
+      end = t + length
+      const noise = filter('bandpass', 830 + 2700 * cut, .7 + 1.3 * color)
+      const gain = layer(burst(), noise, .32, .0008)
+      for (const dt of [.009, .018, .027]) {
+        gain.exponentialRampToValueAtTime(.016, t + dt - .001)
+        gain.linearRampToValueAtTime(.30, t + dt)
+      }
+      gain.exponentialRampToValueAtTime(.0003, end)
+    } else if (timbre === 'claves' || timbre === 'agogo') {
+      const bell = timbre === 'agogo'
+      const length = damping * (bell ? .12 + .32 * decay : .035 + .078 * decay)
+      end = t + length
+      const base = root * (bell ? 1.82 : 2.9) * (.93 + .14 * color)
+      const body = filter('lowpass', 2300 + cut * 7500, 0)
+      drum(tone('sine', base), body, .118, length, .0008)
+      drum(tone('sine', base * (bell ? 1.49 : 2.28)), body, .057, length * .63, .0007)
+      if (bell) drum(tone('triangle', base * 3.17), body, .042, length * .3, .0005)
     } else if (timbre === 'hat') {
       const length = damping * (.034 + .21 * decay ** 2)
       end = t + length

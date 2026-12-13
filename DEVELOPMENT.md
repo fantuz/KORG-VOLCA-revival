@@ -6,8 +6,10 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 121 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 212 Python tests passed, no skips. |
+| Public first run without private archives | 135 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Local suite with the reference packages | 226 Python tests passed, no skips. |
+| [Studio 0.7](workstation/README.md) | 17 sequencer tests, 9 MIDI file tests, 7 library import tests, 15 timbres, 6 stereo stems and simulated live ports. |
+| [Service offers](recovery/offers.md) | Separate comparisons per provider with independent main and panel evidence. No physical recovery verified. |
 | [Independent assessment](recovery/assessment.md) | Eight review tests including separate controller results, pinned evidence, musical gaps and distinct cold starts. Hardware remains unverified. |
 | [Live studio](workstation/README.md) | Twelve sequencing tests, six Web Audio voices, project round trips, mobile editor, overdub, scene changes and two stereo WAV takes. |
 | [Monotribe synth](monotribe/README.md#five-step-synth) | Seven synth tests including ties and midpoint strikes. A 5/7/8 example returns after 280 positions. |
@@ -44,8 +46,13 @@ python -m recovery.timing demo
 python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi rhythm.test_pulses beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
 python -m unittest -v librarian.test_catalog librarian.test_volca.PatternTests monotribe.test_sequence
 python -m unittest -v monotribe.test_synth recovery.test_assessment workstation.test_library
+python -m unittest -v monotribe.test_linked recovery.test_offers workstation.test_package
+python -m recovery.offers demo
+python -m monotribe.linked
 node workstation/test_project.cjs
 node workstation/test_sound.cjs
+node workstation/test_midi.cjs
+node workstation/test_import.cjs
 node recovery/test_scenarios.cjs
 ```
 
@@ -77,6 +84,7 @@ Use Python 3.10+ and Node.js 24 for development. The portable [studio](studio.ht
 ```console
 python -m workstation.bundle
 python -m unittest -v workstation.test_library
+python -m workstation.package
 ```
 
 The optional end-to-end test uses Playwright with Edge installed locally. Set `STUDIO_BROWSER` to change the Playwright Chromium channel. Both tests below open local files in an isolated browser, mute playback and check the downloaded WAV data. The second test exercises the portable build.
@@ -84,9 +92,12 @@ The optional end-to-end test uses Playwright with Edge installed locally. Set `S
 ```console
 node workstation/test_browser.cjs
 node workstation/test_browser.cjs studio.html
+node workstation/test_performance.cjs
 ```
 
-Keep projects, case records and takes private. The repository ignores `*.volca.json`, `*.case.json` and new WAVs. Store any additional drafts under `backups/` or `recovery/records/`.
+The import tests use `PYTHON` if set to a Python executable. The performance test injects virtual ports, checks note capture, clock, disconnect, project MIDI and six WAVs, and never requests the machine's real devices. The [packager](workstation/distribution.md) writes a deterministic browser ZIP and checksums under ignored `build/`.
+
+GitHub Pages publishes only `main /docs`. Run the bundler to refresh both `studio.html` and `docs/index.html` from the same explicit source list. Keep only the generated page and `.nojekyll` there. After deployment, compare the public response bytes with the tracked page and check playback. Keep projects, case records, MIDI files and takes private. Store drafts under `backups/` or `recovery/records/`.
 
 ## Full local reproduction
 

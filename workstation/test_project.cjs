@@ -20,7 +20,9 @@ test('empty and demo projects round-trip without sharing edits or dropping hidde
     assert.deepEqual(S.validate(copy),project)
     assert.notEqual(copy.scenes[0][0].steps[0],project.scenes[0][0].steps[0])
   }
-  assert.equal(S.tracks.length,12)
+  assert.equal(S.tracks.length,23)
+  assert.equal(new Set(demo.scenes.map(parts=>JSON.stringify(parts))).size,8)
+  assert.equal(S.duration(p),.125)
   p.scenes.forEach(parts => parts.forEach((part,i) => assert.deepEqual(render(part,i,16),[])))
   const part = p.scenes[0][0]
   part.length = 3
@@ -37,8 +39,10 @@ test('empty and demo projects round-trip without sharing edits or dropping hidde
 
 test('validation accepts edge values including zero pitch and maximum chord', () => {
   const p = S.make()
-  Object.assign(p,{name:'A'.repeat(64),chain:'DCBA'.repeat(8),bpm:40,master:0,scene:3})
-  Object.assign(p.mix[11],{level:100,decay:0,cutoff:127})
+  Object.assign(p,{name:'A'.repeat(64),chain:'HGFEDCBA'.repeat(32),bpm:40,master:0,scene:7})
+  Object.assign(p.mix[11],{level:100,decay:0,cutoff:127,pan:-100,send:100})
+  p.meta={artist:'A'.repeat(96),notes:'Beat 2\n'.padEnd(4096,'x')}
+  p.fx={delay:100,feedback:0,drive:100}
   Object.assign(p.scenes[3][3].steps[15],{note:120,chord:'Major',gate:96,offset:23,cutoff:0})
   Object.assign(p.scenes[1][4].steps[7],{note:0,gate:1,half:127})
   S.validate(p)
@@ -56,21 +60,27 @@ test('reject wrong versions, missing records, unknown fields and invalid musical
     assert.throws(()=>S.validate(p),/Invalid/,String(edit))
   }
   for (const [key,value] of Object.entries({
-    format:'future',name:'  ',chain:'ABE',bpm:'120',master:101,scene:4,chaining:1,extra:1
+    format:'future',name:'  ',chain:'ABI',bpm:'120',master:101,scene:8,chaining:1,extra:1,linked:0
   })) reject(p=>p[key]=value)
   for (const name of ['\x00','A\nB','x'.repeat(65)]) reject(p=>p.name=name)
-  for (const chain of ['','Aa','A'.repeat(33)]) reject(p=>p.chain=chain)
+  for (const chain of ['','Aa','A'.repeat(257)]) reject(p=>p.chain=chain)
   for (const edit of [
     p=>delete p.name, p=>p.scenes.pop(), p=>p.scenes[2].pop(), p=>p.mix.pop(),
     p=>p.mix[8].mute=1, p=>p.mix[9].level=-1, p=>p.mix[10].color=128,
     (_,s)=>s[0].length=0, (_,s)=>s[4].length=9, (_,s)=>s[7].steps.pop(),
     (_,s)=>s[4].steps[7].gate=0, (_,s)=>delete s[8].steps[2].half,
-    (_,s)=>s[3].steps[0].chord='constructor', (_,s)=>s[3].steps[0].note=121
+    (_,s)=>s[3].steps[0].chord='constructor', (_,s)=>s[3].steps[0].note=121,
+    p=>p.mix[22].pan=-101, p=>p.mix[7].send=101, p=>p.fx.delay=101, p=>p.fx.drive=-1,
+    p=>p.fx.feedback=99.5, p=>p.meta.artist='bad\nname', p=>p.meta.notes='x'.repeat(4097),
+    p=>p.scenes[7][22].locks.pop(), (_,s)=>s[0].locks[15]={color:12},
+    (_,s)=>s[4].locks[7]={cutoff:0,color:0,decay:128}
   ]) reject(edit)
   for (const [track,patch] of [
     [0,{velocity:0}],[0,{gate:7}],[1,{slide:0}],[2,{note:0.5}],[3,{gate:97}],
     [3,{offset:24}],[3,{cutoff:-1}],[4,{half:128}],[4,{tie:'true'}],[4,{gate:25}],
-    [8,{note:false}],[8,{half:false}],[9,{velocity:128}],[11,{note:null}]
+    [8,{note:false}],[8,{half:false}],[9,{velocity:128}],[11,{note:null}],
+    [12,{condition:'never'}],[13,{stutter:47}],[21,{depth:-1}],[22,{accent:0}],
+    [22,{roll:'5/1'}],[22,{velocity:0}],[22,{gate:25}],[22,{condition:1}]
   ]) reject((_,s)=>Object.assign(s[track].steps[0],patch))
   assert.deepEqual(valid,S.make(true))
 })
@@ -188,11 +198,114 @@ test('manual queue changes only on a bar boundary and clears once consumed', () 
 test('multiple solos work across units and mute takes priority', () => {
   const p = S.make()
   const audible = () => p.mix.flatMap((_,i)=>S.audible(p,i)?[i]:[])
-  assert.equal(audible().length,12)
+  assert.equal(audible().length,23)
   p.mix[4].solo = p.mix[8].solo = true
   assert.deepEqual(audible(),[4,8])
   p.mix[4].mute = true
   assert.deepEqual(audible(),[8])
   p.mix[8].solo = p.mix[4].solo = false
-  assert.equal(audible().length,11)
+  assert.equal(audible().length,22)
+})
+
+test('strict v1 upgrade retains old scenes, mixer, shortened tracks and hidden edits', () => {
+  const {linked,fx,meta,...p}=S.make(true)
+  p.format='volca-revival/project-1'
+  p.mix=p.mix.slice(0,12).map(({pan,send,...mix})=>mix)
+  p.scenes=p.scenes.slice(0,4).map(parts=>parts.slice(0,12).map(({locks,...part})=>part))
+  p.mix[1].mute=true
+  p.scenes[2][4].steps[7].note=127
+  const saved=S.clone(p), next=S.upgrade(p)
+  assert.deepEqual(saved,p)
+  assert.equal(next.format,S.version)
+  assert.deepEqual(S.upgrade(S.clone(next)),next)
+  const blank=S.make()
+  assert.deepEqual(next.scenes.slice(4),blank.scenes.slice(4))
+  for(const [j,parts] of p.scenes.entries()){
+    assert.deepEqual(next.scenes[j].slice(12),blank.scenes[j].slice(12))
+    for(const [i,part] of parts.entries()){
+      assert.deepEqual(next.scenes[j][i],{...S.empty(i),...part})
+      assert.deepEqual(next.mix[i],{...p.mix[i],pan:0,send:0})
+    }
+  }
+  next.scenes[2][4].steps[7].note=55
+  assert.equal(p.scenes[2][4].steps[7].note,127)
+  for (const bad of [{chain:'E'},{scene:4},{fx},{meta},{linked},{format:'future'}])
+    assert.throws(()=>S.upgrade({...p,...bad}),/Invalid/)
+  p.scenes[2][4].steps[7].gate=25
+  assert.throws(()=>S.upgrade(p),/Invalid/)
+})
+
+test('timeAt alternates eight local positions and linked ties stop at handoff', () => {
+  const p=S.make()
+  assert.equal(S.timeAt(p,8,11),11)
+  p.linked=true
+  for(let i=0;i<23;i++){
+    const timeline=Array.from({length:112},(_,n)=>S.timeAt(p,i,n))
+    const playing=timeline.filter(n=>n!==null)
+    assert.equal(playing.length,i>=4&&i<12?56:112)
+    assert.deepEqual(playing,Array.from(playing.keys()))
+    if(i>=4&&i<12)assert.equal(timeline.indexOf(0),i<8?0:8)
+  }
+  const part=S.empty(8)
+  part.length=1
+  Object.assign(part.steps[0],{note:65,tie:true,gate:24})
+  const at=n=>S.events(part,8,S.timeAt(p,8,n),Infinity,{linked:p.linked})
+  assert.deepEqual(at(0),[])
+  assert.equal(at(8)[0].gate,8*24)
+  assert.deepEqual(at(15),[])
+  assert.equal(at(24)[0].gate,8*24)
+})
+
+test('step locks wrap with the lane, override Keys cutoff and never change the mixer', () => {
+  const p=S.make(true), keys=p.scenes[0][3], saved=S.clone(p.mix)
+  keys.length=3
+  keys.locks[0]={cutoff:0,color:127,decay:33}
+  const settings=S.params(p,0,3,6)
+  assert.deepEqual(settings,{...saved[3],...keys.locks[0]})
+  assert.equal(S.events(keys,3,6)[0].cutoff,0)
+  settings.decay=99
+  assert.equal(keys.locks[0].decay,33)
+  assert.deepEqual(S.params(p,0,3,7),saved[3])
+  assert.deepEqual(S.params(p,1,3,6),saved[3])
+  assert.deepEqual(p.mix,saved)
+  assert.equal(S.events(keys,3,6,7)[0].gate,21)
+})
+
+test('Beats receive pitches and conditional Stutter agree with the drum model', () => {
+  const expected=[36,38,43,50,42,46,39,75,67,49]
+  for(const [i,pitch] of expected.entries()){
+    const part=S.empty(i+12)
+    assert.ok(S.tracks[i+12].drum)
+    part.steps[0].velocity=96
+    assert.equal(S.events(part,i+12,0)[0].note,pitch)
+  }
+  const drum=S.empty(13)
+  drum.length=3
+  const hit=drum.steps[2]
+  Object.assign(hit,{velocity:127,stutter:48,depth:92,condition:'fourth'})
+  const at=(n,options)=>S.events(drum,13,n,Infinity,options)
+  assert.deepEqual([2,5,8,11,14].map(n=>at(n).length),[0,0,0,3,0])
+  assert.deepEqual(at(11).map(e=>[e.offset,e.velocity]),[[0,127],[8,92],[16,67]])
+  assert.deepEqual(at(2,{recording:true}),at(11))
+  Object.assign(hit,{condition:'even',stutter:96,depth:127})
+  assert.deepEqual(at(5).map(e=>e.offset),[0,12])
+  hit.depth=0
+  assert.equal(at(5).length,1)
+  hit.condition='odd'
+  assert.equal(at(5).length,0)
+  assert.equal(at(8).length,1)
+})
+
+test('Volca Kick keeps accented pitches on suppressed rolls and gives touch priority', () => {
+  assert.equal(S.tracks[22].drum,false)
+  const part=S.empty(22)
+  part.length=1
+  Object.assign(part.steps[0],{note:43,accent:true,velocity:112,gate:20,condition:'fourth',roll:'3/1'})
+  const at=(n,options)=>S.events(part,22,n,Infinity,options)
+  assert.deepEqual(at(0),[{note:43,gate:20,velocity:127,offset:0}])
+  assert.deepEqual(at(3).map(e=>[e.note,e.gate,e.offset]),[[43,8,0],[43,8,8],[43,8,16]])
+  assert.deepEqual(at(0,{recording:true}),at(3))
+  for(const n of [0,3])assert.deepEqual(at(n,{touchRoll:'2/1'}).map(e=>e.offset),[0,12])
+  part.steps[0].note=null
+  assert.deepEqual(at(3,{touchRoll:'3/1'}),[])
 })

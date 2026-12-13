@@ -13,7 +13,8 @@
  <div class="brand"><i aria-hidden="true"></i>Volca Revival <span>Studio</span></div>
  <label class="project"><input id="title" aria-label="Project name" maxlength="64" spellcheck="false"><span id="saved">Local draft</span></label>
  <div class="actions">
-  <button id="new">New</button><button id="open">Open</button><input type="file" hidden id="file" accept=".json">
+  <button id="new">New</button><button id="open" title="Open a project, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
+  <button id="details">Details</button>
   <button class="light" id="save"><svg viewBox="0 0 18 18"><path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4"/></svg>Save project</button>
   <button id="help" aria-label="Studio guide">?</button>
  </div>
@@ -24,6 +25,7 @@
  <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
  <div class="display"><span id="position">01.01</span><small>BAR · STEP</small></div>
  <label class="tempo"><input id="bpm" aria-label="Tempo in BPM" type="number" min="40" max="240" step="1"><small>BPM</small></label>
+ <button id="midi">MIDI</button><button id="bounce">Mix &amp; WAV</button>
  <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
   <label>Master <input type="range" min="0" max="100" id="master"></label>
  </div>
@@ -33,9 +35,16 @@
  <div class="scene">
   <div class="actions"><strong>Scene</strong><div class="actions" id="bank"></div>
    <button title="Copy current scene" id="copy">Copy to…</button></div>
-  <div class="actions chain"><button id="chain" aria-pressed="false">Chain</button><input id="order" maxlength="32" aria-label="Scene order" title="One letter per bar, e.g. AABC" autocomplete="off" spellcheck="false"></div>
+  <div class="actions chain"><button id="chain" aria-pressed="false">Chain</button><input id="order" maxlength="256" aria-label="Scene order" title="One letter per bar, e.g. AABC" autocomplete="off" spellcheck="false"><button id="arrange" title="Edit the arrangement">Arrange</button></div>
   <div class="actions right"><button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)">↷</button><button id="reset" title="Clear all mutes and solos">Clear M/S</button></div>
  </div>
+ <nav class="racks" aria-label="Instrument racks">
+  <button data-rack="melody">Bass + Keys</button>
+  <button data-rack="drums">Beats + Kick</button>
+  <button data-rack="tribes">Monotribes</button>
+  <button data-rack="all">All 23</button>
+  <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
+ </nav>
  <div class="pages actions" aria-label="Sequencer view">
   <button data-view="early" aria-pressed="true">Steps 1–8</button>
   <button data-view="late" aria-pressed="false">Steps 9–16</button>
@@ -55,6 +64,8 @@
   <label>Cutoff<input id="cutoff" min="0" max="127" type="range"></label>
   <label>Decay<input id="decay" min="0" max="127" type="range"></label>
   <label>Color<input id="color" min="0" max="127" type="range"></label>
+  <label>Pan<input id="pan" min="-100" max="100" type="range"></label>
+  <label>Send<input id="send" min="0" max="100" type="range"></label>
   <button id="clear">Clear part</button>
  </div>
  <div class="stepEdit">
@@ -68,6 +79,12 @@
   <label>Cutoff lock<input id="lock" type="number" min="0" max="127" placeholder="Off"></label>
   <label>Midpoint<select id="half"></select></label>
   <button id="link" aria-pressed="false">Tie</button>
+  <label>Pass<select id="condition"><option value="always">Always</option><option value="odd">Odd</option><option value="even">Even</option><option value="fourth">Every fourth</option></select></label>
+  <label>Stutter<select id="stutter"><option value="0">Off</option><option value="96">Double</option><option value="48">Triple</option></select></label>
+  <label>Depth<input id="depth" type="number" min="0" max="127"></label>
+  <button id="accent" aria-pressed="false">Accent</button>
+  <label>Roll<select id="roll"><option value="">Off</option><option>2/1</option><option>3/1</option></select></label>
+  <button id="capture" aria-pressed="false" title="Store cutoff, decay and color for this position">Lock tone</button>
  </div>
  <div class="live">
   <div class="liveHead"><strong>Live pads</strong><div class="actions"><button id="octDown" aria-label="Octave down">−</button><span id="octave"></span><button id="octUp" aria-label="Octave up">+</button></div>
@@ -76,8 +93,49 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.6</span><span>Local software instruments · No hardware connected</span><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.7</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button id="demo">Load example</button></footer>
 </main>
+<dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
+ <label>Artist<input id="artist" maxlength="96"></label>
+ <label>Notes<textarea rows="5" id="notes" maxlength="4096" placeholder="Session notes, tuning, patch choices…"></textarea></label>
+ <p>These details travel with saved projects and Project MIDI files. Leave private information out of shared files.</p>
+</dialog>
+<dialog id="song"><button data-close class="close">Close</button><h2>Arrangement</h2>
+ <p>One letter per bar. Add repeats or switch scenes. A new scene resets the loops.</p>
+ <textarea rows="4" id="songText" aria-label="Arrangement" spellcheck="false"></textarea>
+ <div class="actions" id="songButtons"></div><p id="bars"></p>
+ <button class="light" id="setChain">Apply and enable chain</button>
+</dialog>
+<dialog id="io"><button data-close class="close">Close</button><h2>MIDI files</h2>
+ <p>Export the chain or one bar of the selected scene. Project MIDI adds a copy of all scenes, metadata and settings. Use Open to load either file.</p>
+ <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
+ <p id="midiResult" role="status"></p>
+ <h2>Live MIDI</h2><p>Optional. Choose ports explicitly. No SysEx or incoming note echo. Avoid routing output back to input.</p>
+ <button id="grant">Enable Web MIDI</button>
+ <div id="routes" hidden>
+  <label>Input<select id="midiIn"></select></label><label>Send input to<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option></select></label>
+  <label>Output<select id="midiOut"></select></label>
+  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
+  <label><input type="checkbox" id="sendNotes"> Send sequencer and live pad notes</label>
+  <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
+  <p>Channels 1–3 Bass, 4 Keys, 5–8 Tribe A, 9 and 11–13 Tribe B, 10 Beats, 14 Kick. Studio controllers use a DAW mapping.</p>
+  <div class="actions"><button class="light" id="connect">Apply routing</button><button id="off">Disconnect</button></div>
+ </div><p id="portInfo" role="status"></p>
+</dialog>
+<dialog id="outputs"><button data-close class="close">Close</button><h2>Master effects</h2>
+ <p>Raise Send on a part and Delay here to hear a three-step echo.</p>
+ <div class="fx">
+  <label>Delay <input type="range" min="0" max="100" id="delay"></label>
+  <label>Feedback <input type="range" min="0" max="100" id="feedback"></label>
+  <label>Drive <input type="range" min="0" max="100" id="drive"></label>
+ </div>
+ <h2>Render WAV</h2>
+ <p id="scope"></p>
+ <label>Audio source<select id="source"><option value="-1">Full mix</option><option value="-2">All six instruments</option></select></label>
+ <div class="actions"><label>First bar<input id="firstBar" type="number" min="1"></label><label>Last bar<input id="lastBar" type="number" min="1"></label></div>
+ <p>Includes the current mix, mutes, solos and two seconds for tails. Up to 120 seconds of music per render.</p>
+ <button class="light" id="renderAudio">Render audio</button><p id="progress" role="status"></p><div id="files"></div>
+</dialog>
 <dialog id="guide">
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
@@ -85,13 +143,19 @@
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
- <p><b>Save project</b> keeps all patterns, instrument settings and arrangement. A WAV is separate. The local draft is a convenience and may disappear when you clear browser data. Export scene makes a partial 0.5 sketch for the librarian.</p>
+ <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
+ <p><b>Save project</b> keeps all patterns, instrument settings and arrangement. A WAV is separate. The local draft may disappear when you clear browser data. Export scene makes a partial 0.5 sketch for Bass, Keys and Monotribe drums. Open also accepts these drafts.</p>
 </dialog>
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
 <script src="project.js"></script>
 <script src="library.js"></script>
+<script src="import.js"></script>
+<script src="midi.js"></script>
+<script src="ports.js"></script>
 <script src="sound.js"></script>
 <script src="recorder.js"></script>
+<script src="mix.js"></script>
 <script src="app.js"></script>
+<script src="panel.js"></script>
 </body>
 </html>

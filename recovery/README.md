@@ -18,6 +18,7 @@
 ## Model guides
 
 - [Assess one Bass or Keys service case](assessment.md) · [Start a private draft offline](intake.html)
+- [Compare service proposals for the same board revision](offers.md)
 - [Recovery design and evidence by failure stage](theory.md)
 - [Bass and Keys independent backup and restore plan](independent.md)
 - [Equipment, service questions and private acceptance record](bench.md)

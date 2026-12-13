@@ -209,3 +209,74 @@ dialog::backdrop{background:#090b10b8}
   .chain button{padding-inline:6px}
   #undo,#redo{padding-inline:6px}
 }
+.racks{display:flex;gap:7px;padding:0 16px 9px;flex-wrap:wrap}
+.racks button{background:#171a20;font-size:13px;padding:5px 12px;color:#cbd3de}
+.racks button[aria-pressed=true],#midi.connected{background:#dee5e2;color:#1b2228}
+.racks #linked{margin-left:auto}
+#bank,#targets,#songButtons{gap:5px;flex-wrap:wrap}
+#bank button,#targets button{width:34px;padding:6px}
+#grid .gridline{grid-template-columns:120px 82px 57px 76px minmax(0,1fr)}
+.cells button.locked:before{content:"";height:5px;width:5px;background:white;position:absolute;top:3px;right:3px;border-radius:50%}
+.cells button.conditional{border:1px dashed #161a20!important}
+.controls{gap:16px}
+.controls input[type=range]{width:73px}
+.controls .selected{min-width:108px}
+dialog{width:535px}
+dialog h2{margin:4px 0 12px}
+dialog button,.fx{margin-bottom:6px}
+dialog label{display:flex;gap:12px;align-items:center;margin:9px 0}
+dialog label select,dialog label input:not([type=checkbox]),dialog label textarea{flex:1;min-width:0}
+dialog textarea{resize:vertical;max-width:100%;width:100%;padding:10px;background:var(--bg);color:inherit;font:14px/1.5 var(--mono);border-radius:6px}
+dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
+#files a{color:var(--mint)}
+#portInfo,#midiResult,#progress{font-size:13px;color:var(--mint)}
+#io,#outputs{max-height:90vh}
+#songText{font-size:18px;letter-spacing:.08em;margin-bottom:10px}
+.stepEdit{row-gap:9px}
+.header button{white-space:nowrap}
+@media(max-width:1130px){
+  .project span,#meter,.display small{display:none}
+  .transport{flex-wrap:wrap}
+  .controls{gap:12px}
+  .brand span{display:none}
+  #grid .gridline{grid-template-columns:111px 73px 55px 58px minmax(0,1fr)}
+}
+@media(max-width:960px){
+  header,.scene,.scene>.actions{flex-wrap:wrap}
+  header{padding:10px 0;gap:10px}
+  header>.actions{flex-wrap:wrap}
+  .transport button{font-size:13px;padding:6px 9px}
+  #grid{min-width:850px}
+}
+@media(max-width:820px){
+  #grid{min-width:0}
+  #grid .gridline{grid-template-columns:87px 60px minmax(0,1fr)}
+  .racks{padding:0 10px 10px;gap:5px}
+  .racks button{font-size:12px;padding:4px 8px}
+  .scene .right{margin-left:auto}
+  .scene>.actions:first-child{width:100%}
+  #copy{margin-left:auto}
+  #targets button{width:30px}
+  #bank button{width:30px}
+  .controls{gap:8px}
+  .controls .selected{min-width:0}
+}
+@media(max-width:560px){
+  #grid .gridline{grid-template-columns:63px 50px minmax(0,1fr)}
+  #grid .gridline .part{white-space:normal}
+  .scene strong{display:none}
+  .scene .actions{gap:4px}
+  #bank{gap:3px}
+  #bank button{width:26px;padding:4px}
+  #arrange,#reset,#copy,#chain,header button{font-size:12px;padding:4px 6px}
+  .transport{gap:6px}
+  .transport button{min-height:36px}
+  #play{min-width:74px}
+  #rec{min-width:104px}
+  .light svg{display:none}
+  .racks{padding:2px 8px 9px}
+  .racks button{font-size:11px;padding:4px 6px}
+  .racks #linked{margin:0}
+  .controls input[type=range]{width:65px}
+  #order{width:57px}
+}

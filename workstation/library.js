@@ -33,7 +33,7 @@ globalThis.exportScene = function(project, sceneIndex) {
   const loop = keys.steps.slice(0, keys.length)
   const flux = {
     steps:keys.length, divisor:1, delay_time:null, smooth:false,
-    cutoff:loop.map(s => s.cutoff ?? project.mix[3].cutoff),
+    cutoff:loop.map((s,i) => keys.locks[i]?.cutoff ?? s.cutoff ?? project.mix[3].cutoff),
     events:loop.flatMap((_, i) => {
       const hits = S.events(keys, 3, i)
       if (!hits.length) return []
