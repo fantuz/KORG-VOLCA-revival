@@ -32,10 +32,13 @@ def check(binary):
     folder = Path("build/hosts").resolve(strict=True)
     destination = folder / "reaper-mix"
     destination.mkdir()
-    settings = binary.parent / "reaper.ini"
+    # A file beside the executable triggers an interactive portable-install
+    # confirmation. Use the disposable runner's normal Linux resource path.
+    settings = Path.home() / ".config/REAPER/reaper.ini"
+    settings.parent.mkdir(parents=True, exist_ok=True)
     with settings.open("x", encoding="utf-8") as out:
         out.write("[reaper]\naudiocfgopen=0\n[audioconfig]\naudiodev=dummy\nmode=0\n")
-    command = [binary, "-newinst", "-nosplash", "-cfgfile", settings]
+    command = [binary, "-newinst", "-nosplash"]
     report_script = Path(__file__).resolve().with_suffix(".lua")
     if list(folder.glob("host-reaper-*.txt")):
         raise ValueError("Expected a fresh fixture")
