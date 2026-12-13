@@ -62,7 +62,9 @@ function saveMidi(embed){
     const from=+$('midiFirst').value,to=+$('midiLast').value
     const bytes=MidiFile.encode(p,embed?{embed}:{embed,format,ppq,from,to})
     download(safeName()+(embed?'-project.mid':'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
-    $('midiResult').textContent=(embed?'Project and sequence':'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to)+' · '+bytes.length+' bytes'
+    const bars=StudioMix.bars(p)
+    const info=embed?'Project and sequence · '+bars+(bars===1?' bar':' bars'):'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to
+    $('midiResult').textContent=info+' · '+bytes.length+' bytes'
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
@@ -371,7 +373,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.1-beta.1.html'
+    a.download='Volca-Revival-Studio-1.1-beta.2.html'
     a.click()
   }
 }

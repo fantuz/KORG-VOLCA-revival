@@ -8,6 +8,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 274 Python tests passed, no skips. |
+| [Studio 1.1 Beta 2](workstation/history.md) | 104 Node checks plus 11 historical checks. Compared nine previous Pages bundles. Verified main Open with the published example, cancellation, invalid songs, a renamed set over 4 MiB, direct example access and MIDI bar count. |
 | [Studio 1.1 Beta 1](workstation/README.md#live-tools) | 102 Node checks. A muted browser compared reference and current audio, checked click isolation, verified set file and print layouts and recorded the XY pad through both routes. |
 | [Bass and Keys block order](recovery/evidence.md#check-blocks-before-file-assembly) | Synthetic exports agreed with each other. Address-labelled digests exposed swapped blocks on both main and panel controllers. |
 | [Studio 1.0 RC2](workstation/history.md) | 91 Node checks. The muted browser suite covered step cueing, tap tempo, MIDI source and fitted timing, range conversion, live recording and multitrack export. |

@@ -5,6 +5,28 @@ require('./project.js')
 require('./setlist.js')
 const {entry,encode,decode,time,matches}=StudioSetlist
 
+test('built-in Evening set matches the published file and all three arrangements',()=>{
+  const saved=require('../docs/Evening.set.json')
+  assert.deepEqual(StudioSetlist.evening(),saved)
+  assert.ok(StudioSetlist.isSet(saved))
+  const {items}=decode(saved)
+  assert.deepEqual(items.map(x=>x.score.name),['Night Transit','Cloud Atlas','Velvet Drive'])
+  assert.equal(time(items.reduce((sum,x)=>sum+x.seconds,0)),'0:42.5')
+  assert.deepEqual(JSON.parse(encode(saved.title,items)),saved)
+})
+
+test('classify by format and identify the broken song before replacing anything',()=>{
+  const set=StudioSetlist.evening()
+  for(const other of [null,{},set.projects[0],{format:1},{format:'revival-library/2'}])
+    assert.equal(StudioSetlist.isSet(other),false)
+  const future={...set,format:'volca-revival/set-2'}
+  assert.equal(StudioSetlist.isSet(future),true)
+  assert.throws(()=>decode(future),/Unsupported set version/)
+  assert.throws(()=>decode(set.projects[0]),/Add files/)
+  set.projects[1]={}
+  assert.throws(()=>decode(set),/song 2/)
+})
+
 function project(){
   const p=Score.make(true)
   p.meta={artist:'Private artist',notes:'Private notes'}

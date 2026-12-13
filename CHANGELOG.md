@@ -1,5 +1,11 @@
 # Release notes
 
+## [Studio 1.1 Beta 2](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.2) · 13 December 2026
+
+- [#39](https://github.com/fantuz/KORG-VOLCA-revival/issues/39) fixes **Open** for saved sets, including renamed files. Opening validates every song and keeps the current draft until you confirm **Load**.
+- [Open Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) directly or choose **Try Evening set** in an empty list. The built-in example matches the original downloadable file and works offline.
+- Project MIDI export shows its bar count again. [Compatibility checks](workstation/history.md) cover nine distinct earlier Pages bundles and ten revisions of Studio's file writers.
+
 ## [Studio 1.1 Beta 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.1) · 13 December 2026
 
 - [Rehearse a passage](workstation/rehearsal.md) of 1–64 sixteenths. Pin a reference, edit the song and switch or alternate versions on the same timing map. The preview stays local.

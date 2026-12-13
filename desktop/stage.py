@@ -6,12 +6,12 @@ from shutil import copyfile
 
 from workstation import package
 
-NAME = "Volca-Revival-Studio-1.1.0-beta.1-"
+NAME = "Volca-Revival-Studio-1.1.0-beta.2-"
 EXPECTED = {
     "Windows-X64": [NAME + "windows-x64.zip", NAME + "windows-x64-setup.exe"],
     "macOS-X64": [NAME + "macos-x64.dmg"],
     "macOS-ARM64": [NAME + "macos-arm64.dmg"],
-    "Linux-X64": [NAME + "linux-amd64.tar.gz", "volca-revival-studio_1.1.0-beta.1_amd64.deb"],
+    "Linux-X64": [NAME + "linux-amd64.tar.gz", "volca-revival-studio_1.1.0-beta.2_amd64.deb"],
 }
 
 
@@ -23,7 +23,7 @@ def stage():
     (review / portable).write_bytes(raw)
     for runner, names in EXPECTED.items():
         source = Path("build/checks") / ("studio-" + runner)
-        sums, = source.glob("releases/studio-1.1-beta.1/*/SHA256SUMS.txt")
+        sums, = source.glob("releases/studio-1.1-beta.2/*/SHA256SUMS.txt")
         if sums.read_bytes() != package.checksums({portable: raw}):
             raise ValueError("Portable ZIP differs on " + runner)
         directory = source / "desktop/dist"

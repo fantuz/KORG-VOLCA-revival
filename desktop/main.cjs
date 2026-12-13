@@ -70,6 +70,16 @@ app.whenReady().then(async () => {
     const plan = StudioRehearsal.range(project, 1, 12, 4)
     const clip = await StudioRehearsal.renderLoop(project, plan)
     const set = StudioSetlist.decode(JSON.parse(StudioSetlist.encode('Soundcheck', [StudioSetlist.entry(project)])))
+    const draft = p
+    const input = document.getElementById('file')
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([JSON.stringify(StudioSetlist.evening())], 'Evening.set.json'))
+    input.files = transfer.files
+    await input.onchange({target:input})
+    const songs = document.querySelectorAll('#setRows .setLoad').length
+    if (!document.getElementById('sets').open || songs !== 3 || p !== draft || playing ||
+        !document.getElementById('setCount').textContent.includes('0:42.5')) throw Error('Set file failed')
+    document.getElementById('sets').close()
     document.getElementById('openPad').click()
     const pad = document.getElementById('xyPad')
     for (let i = 0; i < 7; i++)
@@ -80,7 +90,7 @@ app.whenReady().then(async () => {
         !clip.getChannelData(0).some(sample => Math.abs(sample) > .001) ||
         set.items[0].cues.length !== 4 || pitch !== 'C3' || ports.access) throw Error('Performance tools failed')
     return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
-      rehearsal:clip.length, cues:set.items[0].cues.length, pitch,
+      rehearsal:clip.length, cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
   })()`)
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }

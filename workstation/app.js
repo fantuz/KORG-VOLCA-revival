@@ -101,13 +101,18 @@ $('file').onchange=async e=>{
   e.target.value=''
   if(!file)return
   try{
-    if(file.size>16*1024*1024)throw Error('File exceeds 16 MiB.')
     if(/\.midi?$/i.test(file.name)){
+      if(file.size>16*1024*1024)throw Error('MIDI exceeds 16 MiB.')
       openMidi(new Uint8Array(await file.arrayBuffer()),$('importNotes').checked)
     }else{
-      if(file.size>4194304)throw Error('JSON exceeds 4 MiB.')
+      if(file.size>StudioSetlist.maxBytes)throw Error('Use projects up to 4 MiB and sets up to 32 MiB.')
       const data=JSON.parse(await file.text())
-      if(['revival-library/1','revival-library/2'].includes(data.format)){
+      if(StudioSetlist.isSet(data)){
+        if(!StudioSetlist.open(data))message('Current set and draft kept.')
+        return
+      }
+      if(file.size>4194304)throw Error('Project or library exceeds 4 MiB.')
+      if(['revival-library/1','revival-library/2'].includes(data?.format)){
         const restored=importLibrary(data)
         project(restored.project,restored.warnings)
       }else project(S.upgrade(data))

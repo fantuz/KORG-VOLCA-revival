@@ -1,8 +1,10 @@
-# Volca Revival Studio 1.1 Beta 1
+# Volca Revival Studio 1.1 Beta 2
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Desktop preview downloads and checksums](distribution.md) · [Source page](index.html)
 
 Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current Chromium-based browser, or see **Desktop apps**. MIDI files need no device access.
+
+[Open Evening set online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty **Set lists** panel offline. Choose **Load** next to a song and confirm before pressing **Play**. The main **Open** button also recognizes saved set files. [Earlier versions and compatibility checks](history.md).
 
 ## Live tools
 

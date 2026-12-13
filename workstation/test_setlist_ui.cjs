@@ -1,4 +1,4 @@
-// Synthetic Studio projects only. No ports, playback, system printer or user files.
+// Synthetic projects and the public example. No ports, playback, system printer or user files.
 'use strict'
 const assert=require('node:assert/strict')
 const path=require('node:path')
@@ -20,7 +20,8 @@ async function check(){
       window.print=()=>{}
     })
     const file=process.argv[2]||path.join(__dirname,'index.html')
-    await page.goto(file.startsWith('https://')?file:pathToFileURL(path.resolve(file)).href)
+    const url=file.startsWith('https://')?file:pathToFileURL(path.resolve(file)).href
+    await page.goto(url)
     const click=s=>page.click(s)
     const text=s=>page.innerText(s)
     const input=(name,obj)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))})
@@ -32,6 +33,85 @@ async function check(){
       return JSON.parse(fs.readFileSync(await download.path(),'utf-8'))
     }
     const original=await page.evaluate(()=>p)
+    const expected=fs.readFileSync(path.join(__dirname,'../docs/Evening.set.json'))
+    let buffer=expected
+    if(url.startsWith('https://')){
+      const response=await page.request.get(new URL('Evening.set.json',url).href)
+      assert.ok(response.ok())
+      buffer=await response.body()
+      assert.ok(expected.equals(buffer),'Published example differs from the repository')
+    }
+    const evening=JSON.parse(buffer)
+    const open=async(name='Evening.set.json',bytes=buffer)=>{
+      const chooser=page.waitForEvent('filechooser')
+      await click('#open')
+      await (await chooser).setFiles({name,mimeType:'application/json',buffer:bytes})
+    }
+    const checkEvening=async()=>{
+      await page.waitForSelector('#sets[open] #setRows li:nth-child(3)')
+      assert.equal(await page.inputValue('#setTitle'),'Evening set')
+      assert.equal(await text('#setCount'),'3 songs · 0:42.5 per pass')
+      assert.deepEqual(await page.locator('#setRows strong').allTextContents(),evening.projects.map(x=>x.name))
+      assert.equal(await page.evaluate(()=>playing||requests),0)
+    }
+    const stored=()=>page.evaluate(()=>localStorage.getItem(storageKey))
+    const initial=await stored()
+    await open()
+    await checkEvening()
+    assert.deepEqual(await page.evaluate(()=>p),original)
+    assert.equal(await stored(),initial)
+    await page.fill('#setTitle','Keep this set')
+    await click('#sets .close')
+    page.once('dialog',d=>d.dismiss())
+    await open('renamed.json')
+    await page.waitForFunction(()=>$('status').textContent.includes('Current set and draft kept'))
+    const broken={...evening,projects:[evening.projects[0],{}]}
+    await open('broken.json',Buffer.from(JSON.stringify(broken)))
+    await page.waitForFunction(()=>$('status').textContent.includes('song 2'))
+    await open('large.json',Buffer.from(JSON.stringify(original)+' '.repeat(4*1024*1024)))
+    await page.waitForFunction(()=>$('status').textContent.includes('4 MiB'))
+    await click('#openSets')
+    assert.equal(await page.inputValue('#setTitle'),'Keep this set')
+    assert.deepEqual((await save()).projects,evening.projects)
+    await page.setInputFiles('#setFiles',input('unknown.json',evening))
+    await page.waitForFunction(()=>$('setNotice').textContent.includes('Use Open set'))
+    assert.equal(await stored(),initial)
+    await click('#sets .close')
+    page.once('dialog',d=>d.accept())
+    await open('renamed.json',Buffer.concat([buffer,Buffer.alloc(4*1024*1024,32)]))
+    await checkEvening()
+    page.once('dialog',d=>d.accept())
+    await click('#setRows .setLoad')
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[0])
+    await click('#midi')
+    const midi=page.waitForEvent('download')
+    await click('#saveMidi')
+    await midi
+    assert.match(await text('#midiResult'),/Project and sequence · 8 bars · \d+ bytes/)
+    await click('#io .close')
+    await click('#openSets')
+    page.once('dialog',d=>d.accept())
+    await click('#setNext')
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    await page.reload()
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    await click('#openSets')
+    await click('#setDemo')
+    await checkEvening()
+    assert.deepEqual(await save(),evening)
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    await page.goto('about:blank')
+    await page.goto(url+'#evening')
+    await checkEvening()
+    assert.deepEqual(await page.evaluate(()=>p),evening.projects[1])
+    await click('#sets .close')
+    page.once('dialog',d=>d.accept())
+    await page.setInputFiles('#file',input('original.volca.json',original))
+    await page.waitForFunction(name=>p.name===name,original.name)
+    await page.goto('about:blank')
+    await page.goto(url)
+    assert.deepEqual(await page.evaluate(()=>p),original)
+    console.log('Evening set through Open, renamed and large JSON, cancelled and invalid files, MIDI bar count, offline demo and #evening passed')
     const a=Score.make(),b=Score.make()
     a.name='Cloud atlas';a.meta={artist:'PRIVATE ARTIST',notes:'PRIVATE NOTES'}
     a.chaining=true;a.chain='ABB'
@@ -119,11 +199,8 @@ async function check(){
     assert.deepEqual(await page.evaluate(()=>p),original)
     if(process.env.STUDIO_SETS_SCREEN){
       await page.setViewportSize({width:1150,height:890})
-      await page.fill('#setTitle','Evening set')
-      const intro={...original,chaining:true,chain:'AABCAABC'}
-      const outro={...b,name:'Velvet drive',chaining:true,chain:'DDDDEEEEFFFF'}
-      await page.setInputFiles('#setFiles',[input('one.json',intro),input('two.json',a),input('three.json',outro)])
-      await page.waitForSelector('#setRows li:nth-child(3)')
+      await click('#setDemo')
+      await checkEvening()
       await click('#setRows li:nth-child(2) summary')
       await page.waitForFunction(()=>$('setRows').textContent.includes('+48 ticks'))
       await page.locator('#sets').screenshot({path:process.env.STUDIO_SETS_SCREEN})

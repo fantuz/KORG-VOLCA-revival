@@ -1,19 +1,27 @@
 # What changed across Studio's GitHub Pages builds?
 
-13 December 2026 · This repository through [Studio 1.0 RC1](https://github.com/fantuz/KORG-VOLCA-revival/blob/a4f0f0878f34eafcbf292ec66c158e69878a2d3a/workstation/index.html)
+13 December 2026 · This repository through the [Studio 1.1 beta practice set](https://github.com/fantuz/KORG-VOLCA-revival/tree/31ccf41/docs)
 
-Every earlier static control ID survived in RC1. Two useful pieces of MIDI information became harder to find. The [MIDI tools](midi.md) now bring both into the file dialog without needing a MIDI device.
+Studio 1.1 retains every earlier static control ID. The **Evening** example arrived separately from the editor. Its [publication](https://github.com/fantuz/KORG-VOLCA-revival/commit/31ccf41) added a set list while leaving the Studio HTML unchanged.
 
-## Two details worth restoring
+## Why Evening set failed to open
+
+In Beta 1, **Open** sent a valid set to the single-project reader. **Set lists → Open set** recognized all three songs. Beta 2 routes both through the same validator and offers [the example](https://fantuz.github.io/KORG-VOLCA-revival/#evening) offline. The [browser check](test_setlist_ui.cjs) exercises the actual file picker, verifies the published example against the repository when run on Pages, and confirms that cancellation or a broken second song preserves both the list and draft. See [#39](https://github.com/fantuz/KORG-VOLCA-revival/issues/39).
+
+## MIDI details restored
 
 - **Timing before and after conversion.** The [0.8 preview](https://github.com/fantuz/KORG-VOLCA-revival/blob/64d40f41a6760500b9442417db868543d0ba3bbc/workstation/panel.js) showed the original meter and summarized changes in later requested bars. The [RC1 preview](https://github.com/fantuz/KORG-VOLCA-revival/blob/a4f0f0878f34eafcbf292ec66c158e69878a2d3a/workstation/panel.js) switched to fitted playback timing. A 9/4 file could read as 8/4, and changes after the eighth distinct scene disappeared from that summary. Expand **Source** to see the original PPQ and absolute ticks, including changes within the first selected bar and events outside the fit. **Studio** keeps the playback summary.
 - **File channel assignments.** [0.7](https://github.com/fantuz/KORG-VOLCA-revival/blob/2a3c7c4b99837a6835cd8708e6cee21c4deeb057/workstation/index.html) listed default channels inside the live MIDI panel. In [0.8](https://github.com/fantuz/KORG-VOLCA-revival/blob/d60af8a70efcfcf2a20f71f9f01d5f7f37135e19/workstation/index.html) editable live routing replaced the list. The two maps can diverge. Open **MIDI → MIDI file channels & notes** to read all 23 export assignments, including drum pitches and tone controllers, without granting port access.
+
+- **Export length.** [0.7](https://github.com/fantuz/KORG-VOLCA-revival/blob/2a3c7c4b99837a6835cd8708e6cee21c4deeb057/workstation/panel.js) reported the number of bars after saving Project MIDI. The count disappeared when range export arrived. Beta 2 shows the full Project MIDI length again and keeps the selected range for Sequence only.
 
 The [browser regression test](test_source.cjs) compares a 300 BPM, 9/4 file at 480 PPQ with its 240 BPM, 8/4 fit at 96 PPQ. It also checks timing across a ninth distinct bar, channel assignments, draft preservation and zero requests for MIDI access.
 
 ## Which versions reached Pages?
 
-Ten successful Pages builds contained seven distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
+Through `31ccf41`, [Pages](https://github.com/fantuz/KORG-VOLCA-revival/deployments/github-pages) served `main` from `/docs`. Of 25 build runs, 18 succeeded, four failed and three were cancelled. Checking every deployment's status history, including superseded deployments, confirmed the same 18 successful revisions across 26 deployment records. [One failed run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159948192) accounts for two failed deployments. RC2 first reached Pages in `1c8dd7a` after the [cancelled build](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166986978).
+
+Those 18 successful builds contained nine distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
 
 | Source | SHA-256 prefix | Control IDs | What changed | Pages builds |
 |---|---|---:|---|---|
@@ -23,9 +31,20 @@ Ten successful Pages builds contained seven distinct Studio files. Each row grou
 | [64d40f4](https://github.com/fantuz/KORG-VOLCA-revival/blob/64d40f41a6760500b9442417db868543d0ba3bbc/docs/index.html) | `2687375999` | 90 | Source timing summary | [64d40f4](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49144476730), [f361f39](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49145876501) |
 | [3f28486](https://github.com/fantuz/KORG-VOLCA-revival/blob/3f28486d9d5953fc280f588b54133f0a85c3a307/docs/index.html) | `44a18261d3` | 97 | Drum rhythm editor, rotation, audition and undo | [3f28486](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49152977396) |
 | [afe0ff5](https://github.com/fantuz/KORG-VOLCA-revival/blob/afe0ff5526e3acf76163a37b708a704973dda5c8/docs/index.html) | `1a992323a4` | 110 | 0.9 · DAW ZIP and loopback | [afe0ff5](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49160399710), [1be028a](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162887961) |
-| [a4f0f08](https://github.com/fantuz/KORG-VOLCA-revival/blob/a4f0f0878f34eafcbf292ec66c158e69878a2d3a/docs/index.html) | `e493a9a8d9` | 118 | 1.0 RC1 · tempo and meter editor, playback from a bar | [a4f0f08](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49163499899) |
+| [a4f0f08](https://github.com/fantuz/KORG-VOLCA-revival/blob/a4f0f0878f34eafcbf292ec66c158e69878a2d3a/docs/index.html) | `e493a9a8d9` | 118 | 1.0 RC1 · tempo and meter editor, playback from a bar | [a4f0f08](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49163499899), [56bd3b5](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49165716108), [0fca59e](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166185973), [68c9369](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166374094), [267d5ae](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166483672) |
+| [1c8dd7a](https://github.com/fantuz/KORG-VOLCA-revival/blob/1c8dd7a91bcf5d83b947f15a38e4133e25cfd7cc/docs/index.html) | `9bc43447a1` | 122 | 1.0 RC2 · source timing, channel map, tap tempo, beat markers and step cues | [1c8dd7a](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49167057866), [1f74602](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49169578244) |
+| [8966f4a](https://github.com/fantuz/KORG-VOLCA-revival/blob/8966f4ab32d4bc89649ebf0fb77d3a240784a591/docs/index.html) | `b5f1c0bbc0` | 136 | 1.1 beta · A/B loops, click, set lists and XY pad | [8966f4a](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49170098671), [31ccf41](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49170355156) |
 
 Two apparent losses have simpler explanations. **Export scene to library** became **Scene sketch**, alongside **Full library**. The rhythm editor was absent on a [parallel 0.9 branch](https://github.com/fantuz/KORG-VOLCA-revival/blob/9d01fc88d70af3f379357c350edaa33e429243e2/workstation/index.html). The [merge](https://github.com/fantuz/KORG-VOLCA-revival/commit/3da5c40bd3c6415320b6c09a38f303627054b41a) brought it back before the next successful publication.
+
+## Reproducing the checks
+
+Use a full Git clone. The browser check also needs Playwright and Edge, or a browser channel set in `STUDIO_BROWSER`.
+
+- [`node workstation/test_pages.cjs`](test_pages.cjs) opens each distinct archived bundle and the local Pages build in isolated browser sessions. The table counts IDs on buttons, inputs, text areas, selects, links and audio elements before scripts run. The test also compares the IDs after startup and 454 labeled controls across the grid, scene bank, copy targets, arrangement buttons and pads. All nine archives had 23 parts and 304 step buttons. Shift-click and secondary-click inspected steps without editing them. Group mute, undo, redo and scene recall worked in each version.
+- [`node --test workstation/test_history.cjs`](test_history.cjs) exercises ten historical writers, including pre-Pages and parallel development. All ten demo projects and scene sketches reopened. Nine embedded MIDI files and eight full libraries matched their upgraded projects. Nine plain MIDI sequences imported with notes. The earlier librarian example preserved both Monotribe hi-hat lengths.
+
+These checks cover historical source files and selected interactions. They cannot establish identical sound, hardware MIDI behavior or every creative workflow across releases.
 
 ## Ideas from earlier standalone tools
 
@@ -42,7 +61,7 @@ Two apparent losses have simpler explanations. **Export scene to library** becam
 
 ## Other fantuz.github.io publications
 
-In a separate review, all four versions of the hub that listed Studio pointed to the same project page. Compare the [earlier directory](https://github.com/fantuz/fantuz.github.io/blob/a3b91b4b66873ff4fd41e8665a5b75aa43761a16/index.html) and [later directory](https://github.com/fantuz/fantuz.github.io/blob/9c28a0e1dd899bcac1451b58cc30f0bfc3cd0991/index.html). The twelve distinct neighboring snapshots sampled did not reveal a second Studio implementation.
+All four versions of the hub that listed Studio pointed to the same project page. Compare the [earlier directory](https://github.com/fantuz/fantuz.github.io/blob/a3b91b4b66873ff4fd41e8665a5b75aa43761a16/index.html) and [later directory](https://github.com/fantuz/fantuz.github.io/blob/9c28a0e1dd899bcac1451b58cc30f0bfc3cd0991/index.html). A separate check of file trees and root pages across 22 distinct deployment revisions in the ten other public Pages repositories found no alternate Volca or Monotribe Studio.
 
 | Source | What Studio can reuse |
 |---|---|
@@ -52,3 +71,5 @@ In a separate review, all four versions of the hub that listed Studio pointed to
 | [Recordbox guide](https://github.com/fantuz/recordbox/blob/487c9f3f63217e4cbfb6ab211bdd3164593945ad/index.html#L84-L85) | Its two-player workflow suggests comparing a saved phrase and an edit at the same cue. The guide describes the workflow only. |
 
 Studio 1.1 now includes [A/B rehearsal with an isolated click](rehearsal.md), [pitch and level control](pad.md) and [local search and printable set sheets](setlist.md). Studio runs locally and loads no code from the other projects.
+
+Two ideas for future work are [moving one beat at a time and slowing playback](https://github.com/fantuz/rekordbox-beatgrid-reconstruction/blob/ef9d75139b97cbec7c7911cbe87857d0dd372e48/index.html) and [CSV export](https://github.com/fantuz/rekordbox-migration-helper/blob/632e4bdc59e02ad038c2da607a368551acfb0728/index.html) for a set sheet. Neither appeared in the archived Studio builds.

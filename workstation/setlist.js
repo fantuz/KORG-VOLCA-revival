@@ -36,10 +36,38 @@ globalThis.StudioSetlist=(()=>{
       throw Error('Give the set a name of up to 64 characters.')
     return name.trim()
   }
+  const isSet=data=>typeof data?.format==='string'&&data.format.startsWith('volca-revival/set-')
   function decode(data){
-    if(data?.format!==format||Object.keys(data).length!==3||!Array.isArray(data.projects)||
+    if(!isSet(data))throw Error('Choose a .set.json file. Use Add files for individual projects.')
+    if(data.format!==format)throw Error('Unsupported set version. Open it with a compatible version of Studio.')
+    if(Object.keys(data).length!==3||!Array.isArray(data.projects)||
         !data.projects.length||data.projects.length>limit)throw Error('Choose a Studio set with 1–32 projects.')
-    return {title:titleOf(data.title),items:data.projects.map(entry)}
+    return {title:titleOf(data.title),items:data.projects.map((song,i)=>{
+      try{return entry(song)}
+      catch{throw Error('Invalid project at song '+(i+1)+'. The list and draft are unchanged.')}
+    })}
+  }
+  // Rebuild the downloadable example without a network dependency in offline Studio.
+  function evening(){
+    const song=(name,bpm,chain,parts)=>{
+      const score=Object.assign(Score.make(true),{name,bpm,chain,chaining:true,master:64})
+      score.mix.forEach((m,i)=>{m.mute=!parts.includes(i)})
+      return score
+    }
+    const intro=song('Night Transit',120,'AABCEFGH',[0,1,2,3,12,13,16,17,18,21])
+    const cloud=song('Cloud Atlas',100,'ABB',[0,3,4,6,7,8,10,11,12,16])
+    cloud.timing=[{bar:1,tick:0,meter:'3/4',us:600000},{bar:1,tick:48,us:400000},
+      {bar:2,tick:0,meter:'7/8'},{bar:3,tick:0,meter:'4/4',us:500000}]
+    cloud.fx.delay=24;cloud.mix[3].send=46
+    cloud.mix[4].pan=-35;cloud.mix[8].pan=35;cloud.mix[0].cutoff=36
+    const drive=song('Velvet Drive',132,'EEFFGGHHABCH',[0,2,3,4,7,8,10,11,13,14,15,16,18,19,20,21,22])
+    drive.linked=true;drive.fx.drive=14
+    for(const rows of drive.scenes){
+      rows[16].length=7
+      rows[13].steps[12].stutter=96
+      rows[22].steps[6].roll='2/1'
+    }
+    return {format,title:'Evening set',projects:[intro,cloud,drive]}
   }
   function encode(title,items,privateDetails=false){
     if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
@@ -48,7 +76,7 @@ globalThis.StudioSetlist=(()=>{
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
   }
-  return {limit,maxBytes,entry,matches,encode,decode,time}
+  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening}
 })()
 
 if(typeof document!=='undefined'){
@@ -66,7 +94,7 @@ if(typeof document!=='undefined'){
     '<button id="setImport">Add files…</button>',
     '<input id="setQuery" type="search" placeholder="Find a title" aria-label="Filter by project title">',
     '<input id="setBpm" type="number" min="40" max="240" placeholder="BPM" aria-label="Filter by a tempo used, rounded to whole BPM"></div>',
-    '<div class="setTools"><span id="setCount"></span><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
+    '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
     '<div id="setNotice" role="status"></div>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets omit artist and notes.</p>'
@@ -134,6 +162,7 @@ if(typeof document!=='undefined'){
     $('setCount').textContent=(filtered?visible+' shown · ':'')+count()+
       (current>=0?' · Last loaded '+fmt(current+1):'')
     $('setNext').hidden=current<0||!next||filtered
+    $('setDemo').hidden=items.length>0
     $('setNext').textContent='Load next · '+fmt(current+2)
     $('setNext').onclick=()=>load(next)
     if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
@@ -148,6 +177,28 @@ if(typeof document!=='undefined'){
     rows.lastElementChild.scrollIntoView({block:'nearest'})
     status('Added '+entries.length+(entries.length===1?' snapshot.':' snapshots.')+' Save the set to keep this order.')
   }
+  function show(notice){
+    generation++
+    clearFilters()
+    $('setPrivate').checked=false
+    status(notice)
+    draw()
+    if(!dialog.open)dialog.showModal()
+    rows.scrollTop=0
+    rows.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+  }
+  function openSet(data){
+    const next=list.decode(data)
+    if(items.length&&!confirm('Replace the set list? Save the current list first to keep it.')){
+      status('Current list kept.')
+      return false
+    }
+    items=next.items;title.value=next.title;loaded=null
+    show('Set opened. Choose Load to replace your draft with a song, then press Play.')
+    message('Opened '+next.title+'. Your draft is unchanged.')
+    return true
+  }
+  list.open=data=>!busy&&!dialogOpen()&&openSet(data)
   async function read(input,replace){
     const files=Array.from(input.files)
     input.value=''
@@ -160,16 +211,15 @@ if(typeof document!=='undefined'){
       if(files.some(f=>f.size>(replace?list.maxBytes:4194304)))throw Error('Use projects up to 4 MiB and sets up to 32 MiB.')
       // Validate the entire batch before changing the list. Never load a song here.
       if(replace){
-        const next=list.decode(JSON.parse(await files[0].text()))
-        if(!dialog.open||batch!==generation)return
-        if(items.length&&!confirm('Replace the set list? Save the current list first to keep it.'))return status('Current list kept.')
-        items=next.items;title.value=next.title;loaded=null
-        $('setPrivate').checked=false
-        clearFilters();draw()
-        status('Set opened. Load a song when ready.')
+        const data=JSON.parse(await files[0].text())
+        if(dialog.open&&batch===generation)openSet(data)
       }else{
         const additions=[]
-        for(const f of files)additions.push(list.entry(JSON.parse(await f.text())))
+        for(const f of files){
+          const data=JSON.parse(await f.text())
+          if(list.isSet(data))throw Error('Use Open set for a set list. Add files accepts individual projects.')
+          additions.push(list.entry(data))
+        }
         if(dialog.open&&batch===generation)append(additions)
       }
     }catch(e){
@@ -217,13 +267,7 @@ if(typeof document!=='undefined'){
     status(query.value.trim()||tempo.value?'Clear filters to reorder. Save and print include every song.':'')
   }
   dialog.querySelector('.close').onclick=()=>dialog.close()
-  $('openSets').onclick=()=>{
-    generation++
-    clearFilters()
-    $('setPrivate').checked=false
-    status('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
-    draw()
-    dialog.showModal()
-    rows.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
-  }
+  $('openSets').onclick=()=>show('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
+  $('setDemo').onclick=()=>{if(!busy)openSet(list.evening())}
+  if(location.hash==='#evening')list.open(list.evening())
 }

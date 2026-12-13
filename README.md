@@ -1,10 +1,12 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 1.1 Beta 1](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.1)** · [Studio handbook](workstation/README.md) · [1.1 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/5)
+**[Launch Volca Revival Studio 1.1 Beta 2](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.2)** · [Studio handbook](workstation/README.md) · [1.1 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/5)
 
 **Rehearse a set.** Open [A/B loop](workstation/rehearsal.md), pin a reference, change a pattern and listen to alternating passes. Switch on the metronome to hear the beat without recording it. Collect up to 32 projects in a [set list](workstation/setlist.md) and print the running order with bar cues. Use the [XY pad](workstation/pad.md) to play Bass, Keys or a Monotribe synth over the arrangement.
 
-**Try the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json)** · Save the linked JSON file, then choose **Set lists → Open set**. These three variations on the built-in example run for 42.5 seconds in total at one pass each. Try the click over *Cloud Atlas* as the meter changes from 3/4 through 7/8 to 4/4. *Velvet Drive* links both Monotribes. Each song loops until you stop and load the next.
+**[Open Evening set in Studio](https://fantuz.github.io/KORG-VOLCA-revival/#evening)** · Choose **Load** beside a song, confirm and press **Play**. The three songs run for 42.5 seconds at one pass each. Try the click over *Cloud Atlas* as the meter changes from 3/4 through 7/8 to 4/4. *Velvet Drive* links both Monotribes. Each song loops until you stop and load the next.
+
+For offline use, choose **Try Evening set** in an empty **Set lists** panel or save the [sample file](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json). Both **Open** and **Set lists → Open set** accept it in Beta 2. [See what changed across Pages builds](workstation/history.md).
 
 ![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
 

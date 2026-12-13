@@ -16,7 +16,7 @@
  <div class="brand"><i aria-hidden="true"></i>Volca Revival <span>Studio</span></div>
  <label class="project"><input id="title" aria-label="Project name" maxlength="64" spellcheck="false"><span id="saved">Local draft</span></label>
  <div class="actions">
-  <button id="new">New</button><button id="open" title="Open a project, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
+  <button id="new">New</button><button id="open" title="Open a project, set list, MIDI file or library draft">Open</button><input type="file" hidden id="file" accept=".json,.mid,.midi">
   <button id="details">Details</button>
   <button class="light" id="save"><svg viewBox="0 0 18 18"><path d="M9 1v11m-4-4 4 4 4-4M2 12v4h14v-4"/></svg>Save project</button>
   <button id="help" aria-label="Studio guide">?</button>
@@ -110,7 +110,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -281,7 +281,7 @@
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
  <p><b>A/B loop</b> repeats a passage with the transport stopped. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
- <p><b>Set lists</b> keeps ordered project copies and prints a cue sheet. Save the set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
+ <p>Choose <b>Set lists → Try Evening set</b> for three songs and a printable cue sheet. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Save your set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>

@@ -8,7 +8,7 @@
 #sets .setTools input:not([type=number]){flex:1;min-width:105px}
 #sets .setEdit{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 #setBpm{width:78px}
-#sets #setNext{margin-left:auto;color:var(--mint)}
+#sets #setNext,#sets #setDemo{margin-left:auto;color:var(--mint)}
 #setTitle{font-size:16px}
 #sets .setLoad,#setAdd{border-color:#498174;color:var(--mint);background:#213732}
 #setRows{padding:0;margin:8px 0;max-height:42vh;overflow:auto;scrollbar-color:#626b78 var(--bg);border:1px solid var(--line);border-radius:8px;background:var(--bg)}
