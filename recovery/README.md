@@ -26,7 +26,7 @@
 
 ## Protect the original instruments
 
-1. Copy [the blank bench log](inventory.csv) to the ignored `recovery/records/` folder before filling it in. Keep one record per instrument. Keep Monotribe A and B separate. Leave one unchanged as a reference.
+1. Copy [the instrument log template](inventory.csv) to the ignored `recovery/records/` folder before filling it in. The stock package column lists reference releases. Check each instrument's actual versions and MIDI modifications separately. Keep Monotribe A and B separate. Leave one unchanged as a reference.
 2. Photograph the model label, version screen or LEDs, power supply and MIDI modifications. Back up original patches, samples, sequences, global settings, motion, slides, mutes and sync configuration as applicable. Capture audio or MIDI as a reference where no data export exists. These captures cannot restore all state.
 3. Prepare a stock baseline on each healthy unit **without an update**. Check version only, then normal startup, sound, transport, sync, saved patterns and modified MIDI output. A version display proves only that the version screen works. Do not deliberately interrupt an update as a test.
 4. Before experimental firmware, establish a verified independent return path for that exact board revision. Request confirmation from a repair provider about restoring the stock system, preserving device-specific calibration and handling the MIDI add-on. If the only recovery path depends on the code being replaced, keep the experiment offline.
@@ -34,9 +34,9 @@
 
 ## Private archive and validation
 
-The snapshot contains all 26 current and previous packages listed on the 13 US system updater pages checked, plus the Japanese Monotribe 2.11 release. The [catalog](catalog.json) records source URLs and SHA-256 hashes. The hashes were calculated locally at download time. The original Sample and OK GO share an updater. The Mix has no published system updater. Sample2 uses separate USB utilities.
+The 12 December 2026 snapshot contains all 26 current and previous packages listed on the 13 US system updater pages checked, plus the Japanese Monotribe 2.11 release. The [catalog](catalog.json) records source URLs and SHA-256 hashes. The hashes were calculated locally at download time. “Current” applies to that snapshot. The original Sample and OK GO share an updater. The Mix has no published system updater. Sample2 uses separate USB utilities.
 
-Use each entry's `source` link to obtain an authorized copy from KORG under its terms. Place the unmodified file at the catalog's `path` relative to `recovery/`. Keep `private/` local. The model folders separate `current` from `older`. Preserve another copy on separate storage. Never extract multiple models to one player queue. The browser checker hashes files locally. It cannot identify a connected unit or check its installed firmware.
+Use each entry's `source` link to check the current release and terms. Place an authorized unmodified file at the catalog's `path` relative to `recovery/`. Keep `private/` local. The model folders separate `current` from `older`. [KORG's Bass agreement, section 2](https://www.korg.com/us/support/download/software/0/140/4365/) specifies one backup of the licensed program for restoration. Check the applicable terms for each model. Keep redundant copies of your own music and notes separately. Never extract multiple models to one player queue. The browser checker hashes files locally. It cannot identify a connected unit or check its installed firmware.
 
 From the project root on Windows, run the following read-only checks. The PowerShell command checks package lengths and SHA-256. Python 3.10+ also checks ZIP CRCs, individual payload hashes and the Mac disk-image trailer. These commands do not play files, run installers or contact hardware.
 

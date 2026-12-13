@@ -26,6 +26,8 @@ Hold each indicated combination while switching on from off. Check the model mar
 
 [KORG FM 1.07](https://www.korg.com/us/support/download/software/0/558/3012/) includes `volca_fm_firmware_update_EN_0107.pdf`, pages 2–4. Keep both files from the same archive.
 
+**Preserve sounds and sequences separately.** The [original FM manual, page 3](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3) distinguishes the 32-program bank, 16-sequence bank and combined export. [Pajen's decoder](https://github.com/pajen/volcafmpatchdecoder) is a community option for converting compatible program recordings to MIDI SysEx. Keep your original recording and label the conversion separately. A successful conversion does not establish sequence, combined-export or OS recovery. This project has not tested that decoder.
+
 1. In update mode play `volca_fm_sys_1_0107.wav`. Step LEDs show progress. Let the unit switch **itself** off. This is the expected midpoint.
 2. Turn it back on normally. Manually start `volca_fm_sys_2_0107.wav`. Wait for `End`, switch off and check with REC.
 3. Blinking knobs indicate a failed transfer. KORG directs restarting from step 1 after correcting the signal. If it is unclear whether part 1 completed, do not guess the phase. Report the observed sequence to service.

@@ -80,7 +80,7 @@ th{background:#dce7e2}td:first-child{font-weight:600;min-width:120px}
 details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
-<header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 12 DEC 2026</span></header>
+<header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
 <nav>${Object.entries(groups).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('')}<a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">

@@ -1,6 +1,6 @@
 # KORG VOLCA Revival
 
-[Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
+[Preservation notes and related projects](PRESERVATION.md) · [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
 **Offline research only. No release is ready to install.** Bass has two emulated firmware profiles. Keys has an emulated chord selector and a playback model. Beats and Kick have their first working rhythm models. No hardware restore has been demonstrated.
 

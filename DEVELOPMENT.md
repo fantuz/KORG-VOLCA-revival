@@ -42,7 +42,7 @@ $python = ".\.venv\Scripts\python.exe"
 & $python -m pip install -r recovery/requirements.txt
 ```
 
-Use the [catalog](recovery/catalog.json) to identify the manufacturer's release pages. Download only packages you are authorized to use under KORG's terms. Leave each archive unchanged at its catalog path under `recovery/`. Keep a separate private copy. For the Bass tests set `VOLCA_BASS_WAV` to the unmodified WAV extracted from the 1.02 ZIP. The example assumes it is in the ignored records directory.
+Use the [catalog](recovery/catalog.json) to identify the manufacturer's release pages. Keep any authorized local archive unchanged at its catalog path under `recovery/`. Check the terms for the relevant software before using it. For example, [KORG's Bass agreement, section 2](https://www.korg.com/us/support/download/software/0/140/4365/) limits backup copies of the licensed program and restricts modification and distribution. These experiments do not establish permission. Multiple-copy preservation advice applies to your own music and records. For the Bass tests set `VOLCA_BASS_WAV` to the unmodified WAV extracted from the 1.02 ZIP. The example assumes it is in the ignored records directory.
 
 ```powershell
 $env:VOLCA_BASS_WAV = (Resolve-Path .\recovery\records\volcabass_sys_0102.wav).Path

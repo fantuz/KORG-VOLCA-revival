@@ -1,0 +1,53 @@
+# Preserving a performance
+
+Research notes, 13 December 2026. The aim is to make a musical result reproducible years later, even if a particular instrument or editor stops working. A firmware version alone cannot tell us how a phrase sounded.
+
+## What to keep
+
+| Record | Contents | What it can establish |
+| --- | --- | --- |
+| Instrument | Private alias, exact model and revision, main and panel versions, MIDI modification, global clock and sync settings | Which instrument produced a result |
+| Music | Original personal programs and sequences where export is supported, pattern grid, active steps, knob photos, motion, ties and slides | How to recreate a phrase and what a file export omits |
+| Performance | Short audio reference, tempo, clock source, start position and any observed MIDI events | What changed in sound, timing or note order |
+| Software | Manufacturer page, region, version, date observed, local digest, tool version and result | Whether two files match and which procedure was tested |
+
+Start with a private copy of the [instrument log](recovery/inventory.csv). Record unknown fields explicitly. Separate a listening reference, a data export and a complete restore. An audio example cannot prove that a pattern will survive a restart. Keep original personal material separate from conversions. Share only observations you have permission to share, with identifying information removed.
+
+## Projects worth comparing
+
+| Project | Evidence | What to try here |
+| --- | --- | --- |
+| [BEATROOTS](https://github.com/pauloricca/beatroots#expected-sha-256-values) | The author's published stock Beats 1.04 WAV digest matches [our catalog](recovery/catalog.json) in full. The project changes the PCM parts and specifies when knob values take effect. | Record the exact stock file and controller versions behind each result. Check that a suppressed hit leaves later PCM motion and Stutter intact. Matching input files provide no evidence that two modifications can be combined. |
+| [mpasserini's Bass work](https://github.com/mpasserini/volca-bass-custom-firmware) | The author reports velocity and slide behavior for modified MIDI OUT and marks the project unmaintained. | Preserve tiny, repeatable event traces alongside the [Bass emulator tests](bass/test_firmware.py) so another maintainer can compare results. |
+| [Pajen's Volca FM decoder](https://github.com/pajen/volcafmpatchdecoder) | Converts compatible recordings of programs to SysEx. | Keep the original program export, a named conversion and a separate sequence record. The [original FM manual](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3) distinguishes these banks. Never count a converted patch as proof of a sequence restore. |
+| [Clonotribe](https://github.com/Cumbiambero/clonotribe) | A VCV Rack reinterpretation of the Monotribe using a software sequencer. | Compare a seven-step hat against an eight-step drum loop for 56 steps. Keep two real Monotribes' observations distinct. A model is a way to test a musical idea. |
+| [Hacktribe](https://github.com/bangcorrupt/hacktribe) | The Electribe project separates feature notes, recovery information and bug reports. | Separate musical examples from service procedures. No Electribe recovery technique should be assumed to apply to a Volca. |
+| [Deluge Community](https://delugecommunity.com/downloads/) | The project discusses compatibility of saved songs when moving between versions. | Track reopening old work, preserving new work and returning to stock as separate tests. |
+| [The Usual Suspects](https://theusualsuspects.io/docs/installation-guide) | The emulators and required manufacturer files are obtained separately. | Make the public listening experience independent of vendor files. Keep any authorized local software private. |
+
+These projects are references. No third-party firmware was installed or tested for compatibility here.
+
+## A useful next test without another button
+
+[KORG's September 2019 release history](https://www.korg.com/us/news/2019/0910/) mentions MIDI Song Position Pointer for Bass 1.02, Keys 1.03, Beats 1.03 and [Kick 1.05](https://www.korg.com/us/support/download/software/0/726/3497/). The [Beats 1.04 notes](https://www.korg.com/us/support/download/software/0/141/1474/) also flag a motion-recording speed problem in 1.03. Include both issues in future regression tests.
+
+Start with a four-pass phrase and locate a DAW partway through it. [MIDI Song Position Pointer](https://midi.org/summary-of-midi-1-0-messages) measures groups of six MIDI clocks. For this proposed test only, use one sixteenth per position, all 16 steps active, no swing and a straight clock. Existing [transport tests](rhythm/test_transport.py) cover Start, Stop and Continue. They do not yet interpret incoming position messages.
+
+| Starting position followed by Continue | Expected next event in the model |
+| ---: | --- |
+| 0 | Pass 1, step 1 |
+| 47 | Pass 3, step 16. Kick stays single. |
+| 48 | Pass 4, step 1. The fill is due later in this pass. |
+| 61 | Pass 4, step 14. The Beats snare fill begins. |
+| 63 | Pass 4, step 16. The final snare and Kick Roll coincide. |
+| 64 | Pass 5, step 1. The next four-pass cycle starts. |
+
+A fresh Start should instead reset the example to pass 1. Check Bass releases and Keys held notes at the same boundaries. Test shortened Active Step loops separately. Neither their mapping nor actual device behavior follows from these release notes. Analog SYNC and MIDI positioning are separate questions.
+
+## A preview worth sharing
+
+**Listening Preview 01** is a proposed name for a musician-facing snapshot. The preview number is independent of the Bass profile versions and their common experimental 1.03 tag. Include only original synthesized music, illustrated controls, listening notes, file hashes and a link to the exact tested source. Label the two emulated Bass profiles, the isolated Keys selector and the two drum models separately. No installer, hardware test request or assurance of rollback belongs in this preview.
+
+Before publication, decide the reuse terms for original code, artwork and audio. Check [GitHub's licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) and review the entire tagged tree. [GitHub automatically links source archives](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) in addition to custom assets. The [KORG software agreement](https://www.korg.com/us/support/download/software/0/140/4365/) includes restrictions on modification, redistribution and backups. A small listening attachment alone does not resolve rights questions about other material.
+
+Keep the evidence dated. The [Bass](https://www.korg.com/us/support/download/product/0/140/) and [Keys](https://www.korg.com/us/support/download/product/0/138/) listings show owner manuals dated March 2026 alongside 2019 updaters. Record document revisions separately from firmware dates. The age of a download alone does not establish that support has ended.
