@@ -258,6 +258,15 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #portInfo,#midiResult,#progress,#fit{font-size:13px;color:var(--mint)}
 #io details{margin:14px 0;padding:10px 12px;border:1px solid #555d67;border-radius:8px}
 #io summary{font-weight:600;cursor:pointer;color:var(--mint)}
+#fileGuide table{border-collapse:collapse;font-size:13px;width:100%;text-align:left}
+#fileGuide th,#fileGuide td{padding:5px 3px;border-bottom:1px solid var(--line)}
+#fileGuide th{color:var(--mint);font-size:12px}
+#fileGuide td:last-child{font:12px var(--mono);white-space:nowrap}
+#fileGuide tbody tr:nth-child(odd){background:#191c22}
+#sourceMap{border-left:2px solid var(--mint);padding-left:12px;font-size:13px}
+#sourceStart{color:var(--mint);cursor:pointer;font-weight:600}
+#sourceEvents{padding-left:16px;font-variant-numeric:tabular-nums}
+#sourcePages{justify-content:space-between}
 #channelMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 18px;margin-bottom:10px}
 #channelMap label{font-size:13px;justify-content:space-between;margin:4px 0}
 #channelMap select{max-width:64px}
@@ -292,6 +301,16 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #points button[aria-pressed=true]{color:#ffdaca;border-color:#ff986b}
 #song #mapStatus{font-size:13px;color:#ffc5a7;margin:3px 0}
 #song .commit{margin-top:14px}
+#cueTime{color:var(--mint);margin-left:8px}
+#cueLanes{display:flex;align-items:start;gap:6px;margin:6px 0}
+#cueLabels,#cueSteps button{display:grid;grid-template-rows:18px repeat(6,13px);row-gap:3px;font:11px var(--mono)}
+#cueLabels{flex:none;padding:4px 0;align-items:center}
+#cueLabels:before{content:""}
+#cueSteps{display:flex;gap:3px;min-width:0;overflow:auto;flex:1}
+#cueSteps button{flex:1 0 28px;max-width:60px;padding:3px;margin:0;background:#191d23}
+#cueSteps button:nth-child(4n+1){border-left-color:#96a3b3}
+#cueSteps button[aria-pressed=true]{border-color:var(--mint);background:#29443f;color:var(--mint)}
+#cueSteps i{display:block;border-radius:2px;background:#333b45}
 @media(max-width:520px){#song{padding:16px}#song .mapFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stepEdit{row-gap:9px}
 .header button{white-space:nowrap}
@@ -431,7 +450,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
@@ -458,6 +477,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <div class="actions" id="songButtons"></div>
  <div class="mapHead"><strong>Tempo &amp; meter</strong><small id="bars"></small></div>
  <div id="mapStrip" aria-label="Choose a bar"></div>
+ <details id="cuePanel">
+  <summary>Start on a step <small id="cueTime"></small></summary>
+  <div id="cueLanes"><div id="cueLabels" aria-hidden="true"></div><div id="cueSteps" role="group" aria-label="Choose the playback start step"></div></div>
+  <small>Each color marks a new attack. Time starts at the beginning of the chain.</small>
+ </details>
  <div class="mapFields">
   <label>Bar<input id="editBar" type="number" min="1" max="256" required></label>
   <label>Tick<input id="editTick" type="number" min="0" max="767" required></label>
@@ -465,7 +489,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <label>Meter<input id="editMeter" placeholder="Keep" list="signatures" maxlength="5" spellcheck="false"></label>
   <datalist id="signatures"><option>4/4</option><option>3/4</option><option>6/8</option><option>7/8</option><option>5/4</option><option>12/8</option></datalist>
  </div>
- <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><small id="pointHelp"></small></div>
+ <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><button id="tapTempo" title="Tap three or more quarter notes to fill BPM">Tap BPM</button><small id="pointHelp"></small></div>
  <div id="points" class="actions" aria-label="Edit changes"></div>
  <p id="mapStatus" role="status"></p>
  <details><summary>Timing guide</summary><p>Choose a bar. Enter a tempo, meter or both and press Set change. Meter changes start at tick 0. Each quarter has 96 ticks and each step has 24. Leave either field blank to inherit its previous value. Select a change to replace or remove it.</p>
@@ -478,6 +502,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <label>Bars<input type="number" id="barCount" min="1" max="256" required></label>
  <button id="previewMidi">Preview</button></div>
  <p>Studio fits up to 256 bars into eight distinct scenes. Tempo and meter changes appear in Arrange. Review any approximations below.</p>
+ <details id="sourceMap" hidden>
+  <summary id="sourceStart"></summary>
+  <p id="sourceRange"></p>
+  <ul id="sourceEvents"></ul>
+  <div class="actions" id="sourcePages" hidden><button id="mapBack">Previous</button><span id="mapPage" role="status"></span><button id="mapMore">Next</button></div>
+ </details>
  <p id="mapInfo"></p><p id="fit" role="status"></p><ul id="losses"></ul>
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
@@ -491,6 +521,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <label>Ticks per quarter<select id="ppq"><option>96</option><option>480</option><option>960</option></select></label>
   <div class="actions"><label>First bar<input type="number" id="midiFirst" min="1"></label><label>Last bar<input type="number" id="midiLast" min="1"></label></div>
   <button id="saveDaw">Save sequence</button>
+ </details>
+ <details id="fileGuide"><summary>MIDI file channels &amp; notes</summary>
+  <p>These assignments apply to both file layouts. Live channel changes leave them intact. Pitched parts use the notes you played. Tone CCs are listed in cutoff, color, decay order.</p>
+  <table><thead><tr><th>Ch</th><th>Part</th><th>Note</th><th>Tone CCs</th></tr></thead><tbody id="fileRoutes"></tbody></table>
+  <p>Except on Beats, CC 7, 10 and 94 carry level, pan and send. These are Studio assignments. Check the receiver before using live MIDI.</p>
  </details>
  <label><input type="checkbox" id="importNotes"> Read notes even if the file contains a Studio project</label>
  <p id="midiResult" role="status"></p>
@@ -542,7 +577,9 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <p id="estimate"></p>
   <label id="diskChoice" hidden><input type="checkbox" id="directSave"> Save ZIP directly to disk</label>
  </div>
- <div class="actions"><button class="light" id="renderAudio">Render audio</button><button id="cancelAudio" hidden>Cancel export</button></div>
+ <div class="actions"><button class="light" id="renderAudio">Render audio</button><button id="cancelAudio" hidden>Cancel export</button>
+  <button id="saveBeatgrid" title="Save beat positions for the same WAV range in Beatgrid Studio">Beatgrid JSON · 4/4</button></div>
+ <p id="gridResult" role="status" hidden></p>
  <progress id="renderProgress" hidden aria-label="Stem export"></progress><p id="progress" role="status"></p><div id="files"></div>
 </dialog>
 <dialog id="guide">
@@ -858,6 +895,35 @@ globalThis.Score = (() => {
   function cursor(p) {
     return {scene:p.chaining?letters.indexOf(p.chain[0]):p.scene,bar:0,step:0,position:0,index:0,queued:null}
   }
+  // Carry the accumulated position through repeated letters and linked turns.
+  function cue(map,index,step){
+    const bar=map.bars[index]
+    if(!Number.isInteger(index)||!bar||!Number.isInteger(step)||step<0||step>=bar.steps)
+      throw RangeError('Choose a step within the selected measure.')
+    const {scene,position}=map.steps[bar.tick/24+step]
+    return {scene,bar:bar.bar-1,step,position,index,queued:null}
+  }
+  function attacks(p,scene,position){
+    const levels=groups.map(()=>0)
+    for(const [i,row] of p.scenes[scene].entries()){
+      if(!audible(p,i)||!p.mix[i].level)continue
+      const n=timeAt(p,i,position),g=tracks[i].group
+      for(const hit of events(row,i,n,Infinity,{linked:p.linked}))
+        levels[g]=Math.max(levels[g],hit.velocity)
+    }
+    return levels
+  }
+  // Use the median of recent quarter-note intervals to resist a stray tap.
+  function tapTempo(previous,time){
+    const interval=time-previous.at(-1)
+    const taps=interval>0&&interval<=2000?[...previous.slice(-7),time]:[time]
+    if(taps.length<3)return {taps,bpm:null}
+    const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b)
+    const k=gaps.length>>1
+    const pulse=gaps.length%2?gaps[k]:(gaps[k-1]+gaps[k])/2
+    const bpm=Math.round(60000/pulse)
+    return {taps,bpm:bpm>=40&&bpm<=240?bpm:null}
+  }
   function meterSteps(meter){
     if(typeof meter!=='string'||!/^(?:[1-9]|[12]\d|3[0-2])\/(?:2|4|8|16)$/.test(meter))return 0
     const [n,d]=meter.split('/').map(Number)
@@ -963,7 +1029,8 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,meterSteps,barSteps,timeline}
+    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    meterSteps,barSteps,timeline}
 })()
 </script>
 <script>
@@ -1977,7 +2044,7 @@ globalThis.MidiFile = (() => {
     p.chaining=p.chain.length>1
     importTiming(file,p,rows)
     const endBar=startBar+p.chain.length-1, stop=rows[p.chain.length].tick
-    const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,scenes:seen.size,
+    const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,sourceStartTick:first,scenes:seen.size,
       reused:p.chain.length-seen.size,sourceNotes:source.notes,importedNotes,
       droppedNotes:source.notes-importedNotes,quantizedNotes,
       ignoredControls:source.ccs.filter(cc=>!cc.used || cc.time>=stop).length}
@@ -4060,6 +4127,47 @@ $('saveMidi').onclick=()=>saveMidi(true)
 $('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
 $('loadMidi').onclick=()=>{$('io').close();$('file').click()}
 
+// Use the actual file writer's pitch and controller assignments. No MIDI
+// permission, devices or user-specific live channels enter this table.
+for(const [i,part] of S.tracks.entries()){
+  const [ch,pitch]=MidiFile.route(i,0)
+  const ids=MidiFile.controls(i,p.mix[i]).slice(-3).map(([cc])=>cc)
+  const row=add($('fileRoutes'),'tr')
+  for(const label of [ch+1,nameOf(i),part.drum?pitch:'Varies',ids.join(' ')])
+    add(row,'td',null,label)
+}
+
+// Show the requested source range, even when only its first eight unique
+// scenes will fit. Keep source positions separate from rebased Studio ticks.
+function showSourceMap(info,r){
+  const start=r.sourceStartTick
+  const tempo=info.tempos.findLast(e=>e.tick<=start)
+  const meter=info.meters.findLast(e=>e.tick<=start)
+  const events=[...info.tempos,...info.meters]
+    .filter(e=>e.tick>start&&e.bar<=r.requestedEndBar).sort((a,b)=>a.tick-b.tick)
+  const size=8
+  let page=0
+  $('sourceStart').textContent='Source · '+tempo.bpm+' BPM · '+meter.meter+' · '+info.ppq+' PPQ'
+  $('sourceRange').textContent='Bars '+r.startBar+'–'+r.requestedEndBar+' · absolute file ticks from '+start+
+    (events.length?'':' · no later changes')
+  $('sourceMap').hidden=false
+  $('sourcePages').hidden=events.length<=size
+  function draw(){
+    const list=$('sourceEvents')
+    list.replaceChildren()
+    for(const row of events.slice(page,page+size)){
+      const label='Bar '+row.bar+' · tick '+row.tick+' · '+(row.meter||row.bpm+' BPM')
+      add(list,'li',null,label+(row.bar>r.endBar?' · outside fit':''))
+    }
+    $('mapBack').disabled=page===0
+    $('mapMore').disabled=page+size>=events.length
+    $('mapPage').textContent=(page+1)+'–'+Math.min(page+size,events.length)+' of '+events.length
+  }
+  $('mapBack').onclick=()=>{page-=size;draw()}
+  $('mapMore').onclick=()=>{page+=size;draw()}
+  draw()
+}
+
 // Keep the source available only while the preview is open. Do not change
 // the running project until the user accepts the selected range.
 function openMidi(bytes,readNotes){
@@ -4074,10 +4182,13 @@ function openMidi(bytes,readNotes){
   $('sourceInfo').textContent=[info.name.slice(0,64)||'MIDI sequence',quantity(info.bars,'bar'),
     quantity(info.tracks,'track'),quantity(info.notes,'note'),quantity(info.controls,'CC')].join(' · ')
   const from=$('fromBar'),count=$('barCount'),accept=$('useMidi'),more=$('nextRange')
+  $('sourceMap').open=false
   from.max=info.bars;from.value=1;count.value=Math.min(256,info.bars)
   let preview
   function clear(){
     preview=null;accept.disabled=true;more.hidden=true
+    $('sourceMap').hidden=true
+    $('mapBack').onclick=$('mapMore').onclick=null
     $('fit').textContent='Preview the new range before importing.'
     $('mapInfo').textContent='';$('losses').replaceChildren()
   }
@@ -4088,6 +4199,7 @@ function openMidi(bytes,readNotes){
       const startBar=+from.value,barCount=+count.value
       preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
       const r=preview.report
+      showSourceMap(info,r)
       const map=S.timeline(preview.project),first=map.events[0]
       const changes=map.events.slice(1)
       const summary=changes.slice(0,4).map(m=>{
@@ -4096,7 +4208,7 @@ function openMidi(bytes,readNotes){
           m.us?Number((60000000/m.us).toFixed(3))+' BPM':''].filter(Boolean).join(' · ')
       })
       if(changes.length>4)summary.push('+'+(changes.length-4)+' more')
-      $('mapInfo').textContent=[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' at start',...summary].join(' / ')
+      $('mapInfo').textContent='Studio · '+[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' · 96 PPQ',...summary].join(' / ')
       $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+quantity(r.scenes,'scene')+' · '+
         quantity(r.reused,'repeat')+' · '+r.importedNotes+' of '+quantity(r.sourceNotes,'note')+' retained'
       for(const note of preview.warnings)add($('losses'),'li',null,note)
@@ -4117,6 +4229,7 @@ function openMidi(bytes,readNotes){
     project(preview.project)
   }
   $('range').onclose=()=>{
+    clear()
     from.oninput=count.oninput=more.onclick=accept.onclick=$('previewMidi').onclick=null
   }
   $('range').showModal()
@@ -4310,7 +4423,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.0-rc.1.html'
+    a.download='Volca-Revival-Studio-1.0-rc.2.html'
     a.click()
   }
 }
@@ -4327,9 +4440,40 @@ render();paintMeter(0)
   const rate=us=>Number((60000000/us).toFixed(5))
   const seconds=value=>(Math.round(value*100)/100).toFixed(2)+' s'
   const chain=()=>$('songText').value.toUpperCase().replace(/\s/g,'')
-  let rows,map,dirty
+  let rows,map,dirty,taps=[],startStep=0
   const match=r=>r.bar===+bar.value&&r.tick===+tick.value
-  function select(n,at=0){
+  const laneNames=['Bass','Keys','Tribe A','Tribe B','Beats','Kick']
+  for(const [i,name] of laneNames.entries())add($('cueLabels'),'span','',name).style.color=colors[i]
+  function chooseStep(step){
+    const n=+bar.value,b=map?.bars[n-1]
+    startStep=b&&step<b.steps?step:0
+    $('cueTime').textContent=b?'Step '+(startStep+1)+' · '+seconds(map.secondsAt(b.tick+24*startStep)):''
+    $('cuePlay').textContent='Apply & play from bar '+(b?n:'…')+(startStep?' · step '+(startStep+1):'')
+    for(const [k,cell] of [...$('cueSteps').children].entries())pressed(cell,k===startStep)
+  }
+  function drawCue(active){
+    const cells=$('cueSteps')
+    cells.replaceChildren()
+    $('cuePanel').hidden=!active
+    if(!active)return chooseStep(0)
+    for(let step=0;step<active.steps;step++){
+      const {scene,position}=S.cue(map,active.bar-1,step)
+      const levels=S.attacks(p,scene,position)
+      const label=laneNames.filter((_,i)=>levels[i]).join(', ')||'no attack'
+      const cell=button(cells,'','','Step '+(step+1)+' · '+label,()=>chooseStep(step))
+      add(cell,'span','',step+1)
+      levels.forEach((level,g)=>{
+        const mark=add(cell,'i')
+        if(level){
+          mark.style.background=colors[g]
+          mark.style.opacity=.5+level/254
+        }
+      })
+    }
+    chooseStep(startStep)
+  }
+  function select(n,at=0,step=0){
+    startStep=step;taps=[]
     bar.value=n;tick.value=at
     const r=rows.find(match)
     bpm.value=r?.us?rate(r.us):''
@@ -4350,7 +4494,7 @@ render();paintMeter(0)
     $('pointHelp').textContent=steps+' steps · ticks 0–'+(steps*24-1)
     $('dropPoint').disabled=!rows.some(match)
     $('cuePlay').disabled=!active||playing||ports.mode!=='internal'
-    $('cuePlay').textContent='Apply & play from bar '+(active?n:'…')
+    drawCue(active)
     for(const [i,b] of [...strip.children].entries())pressed(b,i===n-1)
     for(const [i,b] of [...points.children].entries())pressed(b,match(rows[i]))
   }
@@ -4399,7 +4543,7 @@ render();paintMeter(0)
       if(point.tick>=length)return info('Bar '+point.bar+' ends before tick '+point.tick+'. Move that tempo change first.')
     }
     rows=next
-    draw();select(r.bar,r.tick)
+    draw();select(r.bar,r.tick,startStep)
   }
   function apply(play){
     if(!map||!dialog.open)return
@@ -4418,8 +4562,7 @@ render();paintMeter(0)
     if(clock){clock.index=-1;clock.queued=null}
     dialog.close()
     if(play){
-      clock=S.cursor(p)
-      while(clock.index<+bar.value-1)S.advance(clock,p,map.bars[clock.index].steps)
+      clock=S.cue(map,+bar.value-1,startStep)
       lastScene=clock.scene
       $('play').click()
     }
@@ -4435,6 +4578,8 @@ render();paintMeter(0)
   })
   $('songText').oninput=draw
   for(const input of [bar,tick])input.oninput=()=>{
+    if(input===bar)startStep=0
+    taps=[]
     if(bar.validity.valid&&tick.validity.valid){
       const r=rows.find(match)
       bpm.value=r?.us?rate(r.us):''
@@ -4443,11 +4588,51 @@ render();paintMeter(0)
     }
     highlight()
   }
-  meter.oninput=bpm.oninput=()=>{dirty=true;info('Press Set change to update the map.')}
+  meter.oninput=bpm.oninput=()=>{dirty=true;taps=[];info('Press Set change to update the map.')}
+  $('tapTempo').onclick=e=>{
+    const result=S.tapTempo(taps,e.timeStamp)
+    taps=result.taps
+    if(!result.bpm)return info(taps.length<3?'Tap again on the next quarter note.':'Tap between 40 and 240 BPM.')
+    bpm.value=result.bpm
+    dirty=true
+    info(result.bpm+' BPM · Press Set change to keep this tempo.')
+  }
   $('putPoint').onclick=()=>edit(false)
   $('dropPoint').onclick=()=>edit(true)
   $('setChain').onclick=()=>apply(false)
   $('cuePlay').onclick=()=>apply(true)
+})()
+</script>
+<script>
+// A timing-only companion to a selected WAV or an extracted DAW stem.
+// See beatgrid.md for the deployed reader and its four-beat limitation.
+'use strict'
+globalThis.StudioBeatgrid=(()=>{
+  function exportGrid(project,from,to,stems=false){
+    const map=Score.timeline(project,from,to)
+    const unsupported=map.bars.find(b=>b.meter!=='4/4')
+    if(unsupported)throw Error('Bar '+unsupported.bar+' is in '+unsupported.meter+
+      '. Choose only 4/4 bars for Beatgrid Studio or use Sequence only in MIDI to keep the meter changes.')
+    if(!stems&&map.seconds>120+1e-9)throw Error('Quick WAVs support up to 120 seconds. Shorten the range or choose a DAW ZIP.')
+    const beats=[],grid=[]
+    for(const b of map.bars){
+      for(let i=0;i<4;i++){
+        const tick=b.tick+i*96
+        // Beatgrid uses absolute microseconds and one-based beat positions.
+        // Studio stores tempo as microseconds per quarter note.
+        const us=Math.round(map.secondsAt(tick)*1e6)
+        beats.push([us/1e6,i+1])
+        grid.push({us,bar:i+1,bpm:Math.round(6e9/map.tempoAt(tick))})
+      }
+    }
+    // Match the two renderers' frame rounding and tail lengths. Never put
+    // another beat or a synthetic end marker into the release.
+    const rate=44100
+    const frames=stems?Math.round(map.seconds*rate)+rate:Math.ceil((map.seconds+2)*rate)
+    return {model:'volca-revival-studio',duration:frames/rate,count:beats.length,
+      first:0,last:beats.at(-1)[0],beats_per_bar:4,beats,grid:{count:grid.length,beats:grid}}
+  }
+  return Object.freeze({exportGrid})
 })()
 </script>
 <script>
@@ -4507,7 +4692,19 @@ $('probe').onclick=async()=>{
 }
 const stemMode=()=>['groups','parts'].includes($('source').value)
 const directAvailable=typeof window.showSaveFilePicker==='function'
+$('saveBeatgrid').onclick=()=>{
+  const out=$('gridResult')
+  out.hidden=false
+  try{
+    const from=+$('firstBar').value,to=+$('lastBar').value,stems=stemMode()
+    const data=StudioBeatgrid.exportGrid(p,from,to,stems)
+    download('Studio-'+(stems?'stems':'mix')+'-'+from+'-'+to+'-beatgrid.json',data)
+    out.textContent=data.count+' beats · bars '+from+'–'+to+
+      '. In Beatgrid Studio open the matching WAV, then choose Import JSON.'
+  }catch(error){out.textContent=error.message}
+}
 function updateStemInfo(){
+  $('gridResult').hidden=true
   const dry=stemMode()
   $('stemInfo').hidden=!dry;$('quickInfo').hidden=dry
   $('renderAudio').textContent=dry?'Create DAW ZIP':'Render audio'

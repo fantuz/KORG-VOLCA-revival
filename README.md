@@ -1,8 +1,10 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 1.0 RC1](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1)** · [Studio handbook](workstation/README.md) · [1.0 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/4)
+**[Launch Volca Revival Studio 1.0 RC2](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2)** · [Studio handbook](workstation/README.md) · [1.0 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/4)
 
-[Bass and Keys recovery](recovery/evidence.md#when-service-supplies-both-hex-and-binary) now checks whether a binary conversion conceals holes in a source export. Physical recovery is unverified.
+**New in RC2** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across ten previous deployments.
+
+[Bass and Keys recovery](recovery/evidence.md#check-where-the-bytes-came-from) now checks for cached ranges and reused controller sessions in service reports. The tests use synthetic data. Physical recovery is unverified.
 
 Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 

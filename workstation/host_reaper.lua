@@ -73,6 +73,7 @@ local function check()
         assert(found)
         log("Point %d at %.6fs, measure %d beat %.6f, %.6f BPM, signature %d/%d, linear %s",
             i, t, measure, beat, bpm, n, d, tostring(linear))
+        assert(not linear, "Unexpected tempo ramp")
     end
     local correct = true
     for _, point in ipairs({{0,3,4,100,0}, {0.3,3,4,150,0.5}, {1.3,7,8,150,3}, {2.7,4,4,120,6.5}, {4.7,4,4,120,10.5}}) do

@@ -297,6 +297,35 @@ globalThis.Score = (() => {
   function cursor(p) {
     return {scene:p.chaining?letters.indexOf(p.chain[0]):p.scene,bar:0,step:0,position:0,index:0,queued:null}
   }
+  // Carry the accumulated position through repeated letters and linked turns.
+  function cue(map,index,step){
+    const bar=map.bars[index]
+    if(!Number.isInteger(index)||!bar||!Number.isInteger(step)||step<0||step>=bar.steps)
+      throw RangeError('Choose a step within the selected measure.')
+    const {scene,position}=map.steps[bar.tick/24+step]
+    return {scene,bar:bar.bar-1,step,position,index,queued:null}
+  }
+  function attacks(p,scene,position){
+    const levels=groups.map(()=>0)
+    for(const [i,row] of p.scenes[scene].entries()){
+      if(!audible(p,i)||!p.mix[i].level)continue
+      const n=timeAt(p,i,position),g=tracks[i].group
+      for(const hit of events(row,i,n,Infinity,{linked:p.linked}))
+        levels[g]=Math.max(levels[g],hit.velocity)
+    }
+    return levels
+  }
+  // Use the median of recent quarter-note intervals to resist a stray tap.
+  function tapTempo(previous,time){
+    const interval=time-previous.at(-1)
+    const taps=interval>0&&interval<=2000?[...previous.slice(-7),time]:[time]
+    if(taps.length<3)return {taps,bpm:null}
+    const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b)
+    const k=gaps.length>>1
+    const pulse=gaps.length%2?gaps[k]:(gaps[k-1]+gaps[k])/2
+    const bpm=Math.round(60000/pulse)
+    return {taps,bpm:bpm>=40&&bpm<=240?bpm:null}
+  }
   function meterSteps(meter){
     if(typeof meter!=='string'||!/^(?:[1-9]|[12]\d|3[0-2])\/(?:2|4|8|16)$/.test(meter))return 0
     const [n,d]=meter.split('/').map(Number)
@@ -402,5 +431,6 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,meterSteps,barSteps,timeline}
+    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    meterSteps,barSteps,timeline}
 })()

@@ -33,6 +33,18 @@ async function test(){
     await point(2,336,90)
     assert.match(await page.textContent('#mapStatus'),/ends before tick/)
     await page.click('#mapStrip button:nth-child(2)')
+    await page.click('#cuePanel summary')
+    assert.equal(await page.locator('#cueSteps button').count(),14)
+    await page.click('#cueSteps button:nth-child(5)')
+    await click('putPoint')
+    assert.match(await page.textContent('#cuePlay'),/step 5/)
+    const aligned=await page.evaluate(()=>[...$('cueLabels').children].every((label,i)=>{
+      const mark=document.querySelectorAll('#cueSteps button:first-child i')[i]
+      const center=el=>el.getBoundingClientRect().y+el.getBoundingClientRect().height/2
+      return Math.abs(center(label)-center(mark))<1
+    }))
+    assert.ok(aligned,'Every instrument must align with the corresponding activity row')
+    assert.match(await page.textContent('#cueTime'),/Step 5 · 1\.93 s/)
     if(process.env.STUDIO_SCREEN)await page.locator('#song').screenshot({path:process.env.STUDIO_SCREEN})
     await page.setViewportSize({width:360,height:770})
     assert.ok(await page.evaluate(()=>$('song').scrollWidth<=$('song').clientWidth))
@@ -47,6 +59,15 @@ async function test(){
     await page.reload()
     assert.deepEqual(await page.evaluate(()=>MidiFile.decode(MidiFile.encode(p)).project),saved)
     await click('timeBadge')
+    await page.evaluate(()=>{
+      for(const time of [10,610,1210]){
+        const event=new MouseEvent('click')
+        Object.defineProperty(event,'timeStamp',{value:time})
+        $('tapTempo').dispatchEvent(event)
+      }
+    })
+    assert.equal(await page.inputValue('#editBpm'),'100')
+    await click('putPoint')
     await page.click('#points button:nth-child(3)')
     await click('dropPoint')
     assert.equal(await page.locator('#points button').count(),3)
@@ -54,8 +75,11 @@ async function test(){
     assert.deepEqual(await page.evaluate(()=>p),saved)
     await click('arrange')
     await page.click('#mapStrip button:nth-child(2)')
+    await page.click('#cuePanel summary')
+    await page.click('#cueSteps button:nth-child(4)')
     await click('cuePlay')
     await page.waitForFunction(()=>shown?.index===1&&shown.step>=1)
+    assert.ok(await page.evaluate(()=>shown.step>=3))
     assert.equal(await page.evaluate(()=>shown.position-shown.step),12)
     assert.match(await page.textContent('#timeBadge'),/7\/8 · 150 BPM/)
     await click('chain')

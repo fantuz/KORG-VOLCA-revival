@@ -7,7 +7,9 @@ This is an offline research project. Use a local checkout. The musical models ne
 | Check | Result |
 | --- | --- |
 | Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 251 Python tests passed, no skips. |
+| Local suite with the reference packages | 268 Python tests passed, no skips. |
+| [Studio 1.0 RC2](workstation/history.md) | 91 Node checks. The muted browser suite covered step cueing, tap tempo, MIDI source and fitted timing, range conversion, live recording and multitrack export. |
+| [Loaded DAW sessions](workstation/hosts.md) | REAPER 7.86 matched 251,370 frames exactly. LMMS at 1× was within one PCM unit. Ardour read 46 channels. [Workflow results](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166484731). |
 | [Studio 0.9](workstation/README.md) | 77 Node checks across sequencing, audio, MIDI, import, loopback, stems and LMMS. Browser checks include six and 23-track sessions, cancellation and the drum rhythm editor. |
 | [External applications](workstation/midi.md#measured-interchange-results) | Eleven MIDI rewrites with differences, one MuseScore Project MIDI timeout, three LMMS test bursts and 141 exact JACK returns. [Workflow results](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159434522). |
 | [Independent service reads](recovery/hexcompare.md) | Seven additional synthetic checks distinguish original conflicts, single observations and coverage gaps from later changes. |
@@ -61,7 +63,9 @@ python -m unittest recovery.test_hexcheck recovery.test_hexcompare workstation.t
 python -m recovery.hexcompare demo
 node workstation/test_loopback.cjs
 node workstation/test_stems.cjs
+python -m unittest workstation.test_host
 node workstation/test_lmms.cjs
+node --test workstation/test_beatgrid.cjs
 node workstation/test_import.cjs
 node recovery/test_scenarios.cjs
 ```
@@ -108,6 +112,7 @@ node workstation/test_timing.cjs
 node workstation/test_timing.cjs studio.html --cold
 node workstation/test_timing.cjs studio.html --map
 node workstation/test_arrange.cjs studio.html
+node workstation/test_source.cjs studio.html
 ```
 
 For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.

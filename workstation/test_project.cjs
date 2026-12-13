@@ -5,6 +5,40 @@ const assert = require('node:assert/strict')
 require('./project.js')
 const S = globalThis.Score
 
+test('tap tempo uses recent quarter notes and restarts after a pause',()=>{
+  let taps=[]
+  for(const time of [0,500,1000,1710,2210,2710,3210,3710,4210]){
+    const next=S.tapTempo(taps,time)
+    if(time<1000)assert.equal(next.bpm,null)
+    else assert.equal(next.bpm,120)
+    taps=next.taps
+  }
+  assert.equal(taps.length,8)
+  assert.deepEqual(S.tapTempo(taps,7000),{taps:[7000],bpm:null})
+  assert.equal(S.tapTempo([0,200],400).bpm,null)
+  assert.equal(S.tapTempo([0,1500],3000).bpm,40)
+  assert.equal(S.tapTempo([0,250],500).bpm,240)
+})
+
+test('step cues agree with the transport, and activity honors mutes and linked turns',()=>{
+  const p=Object.assign(S.make(true),{chaining:true,chain:'AAB',linked:true,
+    timing:[{bar:1,tick:0,meter:'7/8'},{bar:3,tick:0,meter:'5/4'}]})
+  const map=S.timeline(p),c=S.cursor(p)
+  for(const bar of map.bars)for(let j=0;j<bar.steps;j++){
+    const start=S.cue(map,bar.bar-1,j)
+    assert.deepEqual(start,c)
+    const levels=S.attacks(p,c.scene,c.position)
+    assert.equal(levels.length,6)
+    assert.equal(levels[c.position%16<8?3:2],0)
+    S.advance(c,p)
+  }
+  for(const pair of [[1,14],[0,-1],[0,1.5],[3,1]])assert.throws(()=>S.cue(map,...pair))
+  p.mix[0].solo=true
+  assert.deepEqual(S.attacks(p,0,0),[121,0,0,0,0,0])
+  p.mix[0].mute=true
+  assert.deepEqual(S.attacks(p,0,0),[0,0,0,0,0,0])
+})
+
 test('bar maps integrate sub-step changes, keep phase on a seek and repeat the conductor',()=>{
   const p=Object.assign(S.make(),{chain:'AAB',chaining:true,timing:[
     {bar:1,tick:0,meter:'3/4'}, {bar:1,tick:12,us:1000000},

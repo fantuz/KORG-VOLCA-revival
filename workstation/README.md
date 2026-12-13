@@ -1,4 +1,4 @@
-# Volca Revival Studio 1.0 RC1
+# Volca Revival Studio 1.0 RC2
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Desktop preview downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -13,6 +13,8 @@ Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download 
 5. **Record set** captures the stereo mix including live playing. Press again to finish, or **Stop** to finish and rewind. Pause keeps recording. **Save WAV** before another take or closing the tab.
 
 ## Write and arrange
+
+Open **Arrange** and tap **Tap BPM** at least three times on quarter notes. Check the tempo and press **Set change**. With the internal clock stopped, expand **Start on a step**, pick a column in the six instrument rows and use **Apply & play** to start there.
 
 Choose **New** for eight blank scenes. Edit the title in place and the artist and notes in **Details**. Each step is a sixteenth note with 24 ticks. Tap a cell to toggle it. Shift-click or right-click to inspect it, or select a part and numbered column. Small screens have two eight-step pages. Shortening **Length** preserves hidden steps. **Clear part** erases the entire row in that scene. Undo retains 64 edits.
 
@@ -49,7 +51,11 @@ Check the size estimate. Choose **Save ZIP directly to disk** where available or
 
 Extract everything together. Open `session.rpp` in REAPER or launch [LMMS](lmms.md) **from the extracted folder** with `session.mmp`. Elsewhere, place WAVs on separate tracks at time zero with stretching off. Check `manifest.json` for tempo and clipping and `cues.csv` for scenes. Playing `sequence.mid` alongside the audio doubles the notes. The ZIP omits the title, artist, notes and editable patterns. See [multitrack export](rendering.md) and the [23-part DAW comparison](hosts.md). LMMS uses a fixed grid for audio. The session ZIP omits its LMMS file if a WAV exceeds 300 MiB.
 
+For a matching 4/4 beat grid, select **Beatgrid JSON · 4/4** with the same source and range as your WAV. [Open the two files in Beatgrid Studio](beatgrid.md) to check the downbeats. For mixed meters, choose **Sequence only**.
+
 ## MIDI files and live MIDI
+
+Open **MIDI file channels & notes** to check each part, pitch and controller without connecting an instrument. In the import preview, expand **Source** to compare the original timing with the **Studio** fit, including events beyond the last scene retained. [See what changed across Pages releases](history.md).
 
 **MIDI → Project MIDI** saves all scenes, effects, hidden steps, muted parts, artist and private notes alongside the chain or one scene. **Sequence only** shares the title and playable MIDI. Mutes and solos affect the sequence.
 

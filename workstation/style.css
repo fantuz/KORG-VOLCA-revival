@@ -250,6 +250,15 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #portInfo,#midiResult,#progress,#fit{font-size:13px;color:var(--mint)}
 #io details{margin:14px 0;padding:10px 12px;border:1px solid #555d67;border-radius:8px}
 #io summary{font-weight:600;cursor:pointer;color:var(--mint)}
+#fileGuide table{border-collapse:collapse;font-size:13px;width:100%;text-align:left}
+#fileGuide th,#fileGuide td{padding:5px 3px;border-bottom:1px solid var(--line)}
+#fileGuide th{color:var(--mint);font-size:12px}
+#fileGuide td:last-child{font:12px var(--mono);white-space:nowrap}
+#fileGuide tbody tr:nth-child(odd){background:#191c22}
+#sourceMap{border-left:2px solid var(--mint);padding-left:12px;font-size:13px}
+#sourceStart{color:var(--mint);cursor:pointer;font-weight:600}
+#sourceEvents{padding-left:16px;font-variant-numeric:tabular-nums}
+#sourcePages{justify-content:space-between}
 #channelMap{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 18px;margin-bottom:10px}
 #channelMap label{font-size:13px;justify-content:space-between;margin:4px 0}
 #channelMap select{max-width:64px}
@@ -284,6 +293,16 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #points button[aria-pressed=true]{color:#ffdaca;border-color:#ff986b}
 #song #mapStatus{font-size:13px;color:#ffc5a7;margin:3px 0}
 #song .commit{margin-top:14px}
+#cueTime{color:var(--mint);margin-left:8px}
+#cueLanes{display:flex;align-items:start;gap:6px;margin:6px 0}
+#cueLabels,#cueSteps button{display:grid;grid-template-rows:18px repeat(6,13px);row-gap:3px;font:11px var(--mono)}
+#cueLabels{flex:none;padding:4px 0;align-items:center}
+#cueLabels:before{content:""}
+#cueSteps{display:flex;gap:3px;min-width:0;overflow:auto;flex:1}
+#cueSteps button{flex:1 0 28px;max-width:60px;padding:3px;margin:0;background:#191d23}
+#cueSteps button:nth-child(4n+1){border-left-color:#96a3b3}
+#cueSteps button[aria-pressed=true]{border-color:var(--mint);background:#29443f;color:var(--mint)}
+#cueSteps i{display:block;border-radius:2px;background:#333b45}
 @media(max-width:520px){#song{padding:16px}#song .mapFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stepEdit{row-gap:9px}
 .header button{white-space:nowrap}

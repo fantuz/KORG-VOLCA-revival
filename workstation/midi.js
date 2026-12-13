@@ -700,7 +700,7 @@ globalThis.MidiFile = (() => {
     p.chaining=p.chain.length>1
     importTiming(file,p,rows)
     const endBar=startBar+p.chain.length-1, stop=rows[p.chain.length].tick
-    const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,scenes:seen.size,
+    const report={startBar,endBar,requestedEndBar:rows.at(-1).bar-1,sourceStartTick:first,scenes:seen.size,
       reused:p.chain.length-seen.size,sourceNotes:source.notes,importedNotes,
       droppedNotes:source.notes-importedNotes,quantizedNotes,
       ignoredControls:source.ccs.filter(cc=>!cc.used || cc.time>=stop).length}

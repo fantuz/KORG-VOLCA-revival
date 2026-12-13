@@ -15,6 +15,12 @@ Select a bar card to see its downbeat settings. The chips underneath show every 
 
 With internal clock and playback stopped, **Apply & play from bar** starts at the chosen downbeat. Select bar 2 above to hear its 100 to 150 BPM transition immediately. Playback follows the chain and eventually loops back to bar 1. For a bounded excerpt, use the first and last bar controls in **MIDI** or **Mix & WAV**.
 
+### Find a beat and start there
+
+Expand **Start on a step**. Each column is one sixteenth. The six rows show new attacks by instrument. Choose step 5 of bar 2 in the example above. It starts 1.93 seconds into the chain. **Apply & play from bar 2 · step 5** keeps the short loops and alternate passes in phase. Notes already ringing at that step do not restart. The cue changes where you start listening, leaving the notes and export range alone.
+
+For a tempo by ear, select a bar and tick. Press **Tap BPM** on at least three consecutive quarter notes. Studio estimates 40–240 BPM from the median of the intervals between the last eight taps. Wait more than two seconds to begin again. Check the BPM field, then press **Set change** and apply the arrangement to keep it. Tapping alone sends no MIDI.
+
 ## How the grid works
 
 - The transport BPM is the base tempo. The badge shows the active meter and tempo at step starts. A change lasts until replaced. Leave a field empty to inherit the previous setting. A tempo override at bar 1 tick 0 takes priority over the base control.
@@ -32,4 +38,4 @@ Each change has a one-based `bar`, a zero-based `tick` within the bar and a `met
 
 The [MIDI guide](midi.md) explains import rounding and limits. The [test session](hosts.md) has exact expected audio frames, scene starts and MIDI positions for three different meters. The [renderer](rendering.md) converts each absolute onset to a sample independently.
 
-In a muted Edge 159 test on Windows, `node workstation/test_timing.cjs studio.html --map` captured all six Bass notes across a 3/4 lead-in and a 7/8 phrase with tempo changes at ticks 12 and 132. The live 48 kHz recording started 35.014 ms later than the 44.1 kHz quick mix by median attack time. After subtracting that offset, the largest difference was 0.018 ms. This run measures the internal recorder only.
+In a muted Edge 159 test on Windows, `node workstation/test_timing.cjs studio.html --map` captured all six Bass notes across a 3/4 lead-in and a 7/8 phrase with tempo changes at ticks 12 and 132. The live 48 kHz recording started 35.011 ms later than the 44.1 kHz quick mix by median attack time. After subtracting that offset, the largest difference was 0.015 ms. This run measures the internal recorder only.

@@ -1,6 +1,20 @@
 # Check one session across DAWs
 
-**13 December 2026.** The [Ubuntu 24.04 run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162888552) used Chrome 158 to generate the example. LMMS 1.2.2 at 1× matched the reference sum in every section and the final tail with a zero-frame offset. The [default oversampling run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162812544) exceeded the waveform tolerance in the first section. Ardour 8.4's reader matched all 46 channels. The REAPER project is checked as text. Testing inside REAPER is still open.
+**13 December 2026.** The [Ubuntu 24.04 run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162888552) used Chrome 158 to generate the example. LMMS 1.2.2 at 1× matched the reference sum in every section and the final tail with a zero-frame offset. The [default oversampling run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49162812544) exceeded the waveform tolerance in the first section. Ardour 8.4's reader matched all 46 channels.
+
+## Results in the loaded applications
+
+The [combined run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166484731) used one generated ZIP on Ubuntu 24.04 x86-64. The [saved REAPER report](reaper-7.86.txt) includes every track peak and the final second of each take. A second comparison on Windows used the downloaded ZIP and the two Linux renders.
+
+| Application | What passed | Limits |
+|---|---|---|
+| REAPER 7.86 | Opened the original RPP without relinking. All 23 stereo sources resolved beside the project at normal speed and zero offset. All three scene markers, four instantaneous timing points and the final beat position matched. | One Linux evaluation using a virtual display. A copy with only output settings added rendered exactly 251,370 stereo frames. Every 16-bit sample matched the manual sum. |
+| LMMS 1.2.2 | The mix at 1× started at frame zero. Largest difference was one 16-bit unit. | Fixed grid. The additional 66,070 frames after the release were silent. |
+| Ardour 8.4 | Matched lengths, peaks and position-weighted sample sums for 46 channels. | Audio reader only. The arrangement editor and mixdown were outside this test. |
+
+**Startup matters.** In the [first timing check](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166188175), REAPER's immediate query returned 4/4 at 120 BPM. The next run recorded that same default, then let the application process events for one second before measuring the same unmodified project. The loaded map matched the table below. The export needed no correction.
+
+## What to expect
 
 The [Night Transit fixture](host.cjs) uses the public demo, no private song and no live ports. It exports bars 2–4 of `AABC`. It turns the levels down for an unclipped sum, pans the first Bass oscillator left, pans Keys right and mutes the second Bass oscillator. All **23 stereo WAVs** start at zero. Twenty contain audio. Bass VCO 2, Clap and Crash are silent.
 
@@ -52,5 +66,11 @@ Run on a fresh Linux runner with Ardour 8's `ardour8-lua`. The [script](host_ard
 Open the generated `session.rpp` in REAPER with its sibling media, ZIP and cue sheet still together. Record any missing-media or relinking prompt. Run [host_reaper.lua](host_reaper.lua) as a [ReaScript](https://www.reaper.fm/sdk/reascript/reascripthelp.html) on this active project. Read `host-reaper-<timestamp>.txt` beside the session. The script inspects the running host's timeline and media without starting playback or saving the project.
 
 Look for the host version and final `PASS` line. The check covers scene markers, tempo, meter, quarter-note positions, 23 sibling file paths, zero item positions and take offsets, playback rates, source lengths, three silent parts and a release tail. Check the mixdown independently as above. A text inspection of the RPP alone cannot establish how REAPER loads it.
+
+The optional **Studio interoperability** workflow input `reaper` defaults to off. Enable it only when authorized under the [REAPER evaluation terms](https://www.reaper.fm/download.php). The workflow checks the [published archive hash](https://www.reaper.fm/download.php?hashes=1#linux) and runs [the inspection and render](host_reaper.py) on a disposable Linux runner. No REAPER binaries go into Studio or its artifacts. The render copy adds a 44.1 kHz, 16-bit stereo destination with dither off. To check that mix without allowing latency, extra samples or rounding differences, run this after extracting the generated example.
+
+```sh
+python -m workstation.host build/hosts --render build/hosts/reaper-mix/studio.wav --exact
+```
 
 Report host versions, operating system, whether relinking was required and the first discrepancy in [#24](https://github.com/fantuz/KORG-VOLCA-revival/issues/24). Keep personal files, absolute paths, device names and private audio out of the report.

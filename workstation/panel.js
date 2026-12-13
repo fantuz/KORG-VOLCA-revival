@@ -75,6 +75,47 @@ $('saveMidi').onclick=()=>saveMidi(true)
 $('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
 $('loadMidi').onclick=()=>{$('io').close();$('file').click()}
 
+// Use the actual file writer's pitch and controller assignments. No MIDI
+// permission, devices or user-specific live channels enter this table.
+for(const [i,part] of S.tracks.entries()){
+  const [ch,pitch]=MidiFile.route(i,0)
+  const ids=MidiFile.controls(i,p.mix[i]).slice(-3).map(([cc])=>cc)
+  const row=add($('fileRoutes'),'tr')
+  for(const label of [ch+1,nameOf(i),part.drum?pitch:'Varies',ids.join(' ')])
+    add(row,'td',null,label)
+}
+
+// Show the requested source range, even when only its first eight unique
+// scenes will fit. Keep source positions separate from rebased Studio ticks.
+function showSourceMap(info,r){
+  const start=r.sourceStartTick
+  const tempo=info.tempos.findLast(e=>e.tick<=start)
+  const meter=info.meters.findLast(e=>e.tick<=start)
+  const events=[...info.tempos,...info.meters]
+    .filter(e=>e.tick>start&&e.bar<=r.requestedEndBar).sort((a,b)=>a.tick-b.tick)
+  const size=8
+  let page=0
+  $('sourceStart').textContent='Source · '+tempo.bpm+' BPM · '+meter.meter+' · '+info.ppq+' PPQ'
+  $('sourceRange').textContent='Bars '+r.startBar+'–'+r.requestedEndBar+' · absolute file ticks from '+start+
+    (events.length?'':' · no later changes')
+  $('sourceMap').hidden=false
+  $('sourcePages').hidden=events.length<=size
+  function draw(){
+    const list=$('sourceEvents')
+    list.replaceChildren()
+    for(const row of events.slice(page,page+size)){
+      const label='Bar '+row.bar+' · tick '+row.tick+' · '+(row.meter||row.bpm+' BPM')
+      add(list,'li',null,label+(row.bar>r.endBar?' · outside fit':''))
+    }
+    $('mapBack').disabled=page===0
+    $('mapMore').disabled=page+size>=events.length
+    $('mapPage').textContent=(page+1)+'–'+Math.min(page+size,events.length)+' of '+events.length
+  }
+  $('mapBack').onclick=()=>{page-=size;draw()}
+  $('mapMore').onclick=()=>{page+=size;draw()}
+  draw()
+}
+
 // Keep the source available only while the preview is open. Do not change
 // the running project until the user accepts the selected range.
 function openMidi(bytes,readNotes){
@@ -89,10 +130,13 @@ function openMidi(bytes,readNotes){
   $('sourceInfo').textContent=[info.name.slice(0,64)||'MIDI sequence',quantity(info.bars,'bar'),
     quantity(info.tracks,'track'),quantity(info.notes,'note'),quantity(info.controls,'CC')].join(' · ')
   const from=$('fromBar'),count=$('barCount'),accept=$('useMidi'),more=$('nextRange')
+  $('sourceMap').open=false
   from.max=info.bars;from.value=1;count.value=Math.min(256,info.bars)
   let preview
   function clear(){
     preview=null;accept.disabled=true;more.hidden=true
+    $('sourceMap').hidden=true
+    $('mapBack').onclick=$('mapMore').onclick=null
     $('fit').textContent='Preview the new range before importing.'
     $('mapInfo').textContent='';$('losses').replaceChildren()
   }
@@ -103,6 +147,7 @@ function openMidi(bytes,readNotes){
       const startBar=+from.value,barCount=+count.value
       preview=MidiFile.decode(bytes,{startBar,barCount,preferEmbedded:false})
       const r=preview.report
+      showSourceMap(info,r)
       const map=S.timeline(preview.project),first=map.events[0]
       const changes=map.events.slice(1)
       const summary=changes.slice(0,4).map(m=>{
@@ -111,7 +156,7 @@ function openMidi(bytes,readNotes){
           m.us?Number((60000000/m.us).toFixed(3))+' BPM':''].filter(Boolean).join(' · ')
       })
       if(changes.length>4)summary.push('+'+(changes.length-4)+' more')
-      $('mapInfo').textContent=[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' at start',...summary].join(' / ')
+      $('mapInfo').textContent='Studio · '+[Number((60000000/first.us).toFixed(3))+' BPM · '+first.meter+' · 96 PPQ',...summary].join(' / ')
       $('fit').textContent='Bars '+r.startBar+'–'+r.endBar+' · '+quantity(r.scenes,'scene')+' · '+
         quantity(r.reused,'repeat')+' · '+r.importedNotes+' of '+quantity(r.sourceNotes,'note')+' retained'
       for(const note of preview.warnings)add($('losses'),'li',null,note)
@@ -132,6 +177,7 @@ function openMidi(bytes,readNotes){
     project(preview.project)
   }
   $('range').onclose=()=>{
+    clear()
     from.oninput=count.oninput=more.onclick=accept.onclick=$('previewMidi').onclick=null
   }
   $('range').showModal()
@@ -325,7 +371,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.0-rc.1.html'
+    a.download='Volca-Revival-Studio-1.0-rc.2.html'
     a.click()
   }
 }

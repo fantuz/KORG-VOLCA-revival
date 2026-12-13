@@ -54,7 +54,19 @@ $('probe').onclick=async()=>{
 }
 const stemMode=()=>['groups','parts'].includes($('source').value)
 const directAvailable=typeof window.showSaveFilePicker==='function'
+$('saveBeatgrid').onclick=()=>{
+  const out=$('gridResult')
+  out.hidden=false
+  try{
+    const from=+$('firstBar').value,to=+$('lastBar').value,stems=stemMode()
+    const data=StudioBeatgrid.exportGrid(p,from,to,stems)
+    download('Studio-'+(stems?'stems':'mix')+'-'+from+'-'+to+'-beatgrid.json',data)
+    out.textContent=data.count+' beats · bars '+from+'–'+to+
+      '. In Beatgrid Studio open the matching WAV, then choose Import JSON.'
+  }catch(error){out.textContent=error.message}
+}
 function updateStemInfo(){
+  $('gridResult').hidden=true
   const dry=stemMode()
   $('stemInfo').hidden=!dry;$('quickInfo').hidden=dry
   $('renderAudio').textContent=dry?'Create DAW ZIP':'Render audio'

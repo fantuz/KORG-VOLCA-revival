@@ -12,8 +12,8 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-1.0-rc.1"
-NAME = "Volca-Revival-Studio-1.0-rc.1-portable"
+DEST = ROOT / "build/releases/studio-1.0-rc.2"
+NAME = "Volca-Revival-Studio-1.0-rc.2-portable"
 SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
 DOCS = {
     "workstation/README.md": "README.md",
@@ -22,17 +22,21 @@ DOCS = {
     "workstation/loopback.md": "loopback.md",
     "workstation/rendering.md": "rendering.md",
     "workstation/lmms.md": "lmms.md",
+    "workstation/reaper-7.86.txt": "reaper-7.86.txt",
     "workstation/hosts.md": "hosts.md",
+    "workstation/history.md": "history.md",
+    "workstation/beatgrid.md": "beatgrid.md",
     "workstation/timing.md": "timing.md",
     "workstation/timing-editor.png": "timing-editor.png",
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 1.0-rc.1
+START = """Volca Revival Studio 1.0-rc.2
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
-Open Arrange to choose a bar and change tempo or meter. See timing.md.
+Open Arrange to tap a tempo, change meter or start on a step. See timing.md.
+For a 4/4 WAV and beat markers, see beatgrid.md. See history.md for changes.
 Read README.md for the controls and distribution.md for checksums and limits.
 For a DAW choose Sequence only or a DAW ZIP. See midi.md and rendering.md.
 Read lmms.md before opening a session. Try the local check in loopback.md.
@@ -83,7 +87,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "1.0-rc.1",
+        "version": "1.0-rc.2",
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",

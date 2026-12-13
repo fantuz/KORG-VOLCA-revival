@@ -68,8 +68,14 @@ def read_audio(file):
     return samples
 
 
-def compare_render(reference, audio):
+def compare_render(reference, audio, *, exact=False):
     """Compare both channels of each section and the tail after one shared offset."""
+    if exact:
+        require(len(audio) == len(reference), "Expected exactly the source frame count")
+        require(audio == reference, "Render differs from the unshifted sum of the stereo sources")
+        print(f"Unity-gain sum matched all {len(audio)//2} stereo frames exactly, "
+              "lead 0 frames, maximum error 0 PCM units")
+        return
     require(len(audio) >= len(reference), "Host render ended early")
     # Find the best alignment in the first 80 ms. Check the entire render below.
     probes = range(0, len(reference), 1709)
@@ -111,7 +117,10 @@ def main():
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--ardour", action="store_true", help="Read the extracted WAVs in Ardour 8")
     mode.add_argument("--render", type=Path, help="Compare a DAW mixdown with a manual sum")
+    ap.add_argument("--exact", action="store_true", help="Require identical PCM and frame count")
     args = ap.parse_args()
+    if args.exact and not args.render:
+        ap.error("--exact requires --render")
     root = args.folder.resolve(strict=True)
     if not args.ardour and not args.render:
         unpack(root)
@@ -153,7 +162,7 @@ def main():
     if args.ardour:
         ardour_check(root, paths, expected)
     if args.render:
-        compare_render(total, read_audio(args.render))
+        compare_render(total, read_audio(args.render), exact=args.exact)
 
 
 if __name__ == "__main__":

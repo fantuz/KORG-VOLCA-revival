@@ -7,9 +7,40 @@
   const rate=us=>Number((60000000/us).toFixed(5))
   const seconds=value=>(Math.round(value*100)/100).toFixed(2)+' s'
   const chain=()=>$('songText').value.toUpperCase().replace(/\s/g,'')
-  let rows,map,dirty
+  let rows,map,dirty,taps=[],startStep=0
   const match=r=>r.bar===+bar.value&&r.tick===+tick.value
-  function select(n,at=0){
+  const laneNames=['Bass','Keys','Tribe A','Tribe B','Beats','Kick']
+  for(const [i,name] of laneNames.entries())add($('cueLabels'),'span','',name).style.color=colors[i]
+  function chooseStep(step){
+    const n=+bar.value,b=map?.bars[n-1]
+    startStep=b&&step<b.steps?step:0
+    $('cueTime').textContent=b?'Step '+(startStep+1)+' · '+seconds(map.secondsAt(b.tick+24*startStep)):''
+    $('cuePlay').textContent='Apply & play from bar '+(b?n:'…')+(startStep?' · step '+(startStep+1):'')
+    for(const [k,cell] of [...$('cueSteps').children].entries())pressed(cell,k===startStep)
+  }
+  function drawCue(active){
+    const cells=$('cueSteps')
+    cells.replaceChildren()
+    $('cuePanel').hidden=!active
+    if(!active)return chooseStep(0)
+    for(let step=0;step<active.steps;step++){
+      const {scene,position}=S.cue(map,active.bar-1,step)
+      const levels=S.attacks(p,scene,position)
+      const label=laneNames.filter((_,i)=>levels[i]).join(', ')||'no attack'
+      const cell=button(cells,'','','Step '+(step+1)+' · '+label,()=>chooseStep(step))
+      add(cell,'span','',step+1)
+      levels.forEach((level,g)=>{
+        const mark=add(cell,'i')
+        if(level){
+          mark.style.background=colors[g]
+          mark.style.opacity=.5+level/254
+        }
+      })
+    }
+    chooseStep(startStep)
+  }
+  function select(n,at=0,step=0){
+    startStep=step;taps=[]
     bar.value=n;tick.value=at
     const r=rows.find(match)
     bpm.value=r?.us?rate(r.us):''
@@ -30,7 +61,7 @@
     $('pointHelp').textContent=steps+' steps · ticks 0–'+(steps*24-1)
     $('dropPoint').disabled=!rows.some(match)
     $('cuePlay').disabled=!active||playing||ports.mode!=='internal'
-    $('cuePlay').textContent='Apply & play from bar '+(active?n:'…')
+    drawCue(active)
     for(const [i,b] of [...strip.children].entries())pressed(b,i===n-1)
     for(const [i,b] of [...points.children].entries())pressed(b,match(rows[i]))
   }
@@ -79,7 +110,7 @@
       if(point.tick>=length)return info('Bar '+point.bar+' ends before tick '+point.tick+'. Move that tempo change first.')
     }
     rows=next
-    draw();select(r.bar,r.tick)
+    draw();select(r.bar,r.tick,startStep)
   }
   function apply(play){
     if(!map||!dialog.open)return
@@ -98,8 +129,7 @@
     if(clock){clock.index=-1;clock.queued=null}
     dialog.close()
     if(play){
-      clock=S.cursor(p)
-      while(clock.index<+bar.value-1)S.advance(clock,p,map.bars[clock.index].steps)
+      clock=S.cue(map,+bar.value-1,startStep)
       lastScene=clock.scene
       $('play').click()
     }
@@ -115,6 +145,8 @@
   })
   $('songText').oninput=draw
   for(const input of [bar,tick])input.oninput=()=>{
+    if(input===bar)startStep=0
+    taps=[]
     if(bar.validity.valid&&tick.validity.valid){
       const r=rows.find(match)
       bpm.value=r?.us?rate(r.us):''
@@ -123,7 +155,15 @@
     }
     highlight()
   }
-  meter.oninput=bpm.oninput=()=>{dirty=true;info('Press Set change to update the map.')}
+  meter.oninput=bpm.oninput=()=>{dirty=true;taps=[];info('Press Set change to update the map.')}
+  $('tapTempo').onclick=e=>{
+    const result=S.tapTempo(taps,e.timeStamp)
+    taps=result.taps
+    if(!result.bpm)return info(taps.length<3?'Tap again on the next quarter note.':'Tap between 40 and 240 BPM.')
+    bpm.value=result.bpm
+    dirty=true
+    info(result.bpm+' BPM · Press Set change to keep this tempo.')
+  }
   $('putPoint').onclick=()=>edit(false)
   $('dropPoint').onclick=()=>edit(true)
   $('setChain').onclick=()=>apply(false)

@@ -1,10 +1,19 @@
 # Release notes
 
+## [Studio 1.0 RC2](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) · 13 December 2026
+
+- [REAPER 7.86 on Linux](workstation/hosts.md) opened all 23 stereo sources without relinking. The four timing points and three scene markers matched. Its mix matched all 251,370 frames exactly. LMMS and Ardour checks passed within their documented scope.
+- [Comparing ten Pages deployments](workstation/history.md) brought back two MIDI details. Compare source and fitted timing before import and consult all file channel assignments offline.
+- [Arrange](workstation/timing.md) now accepts tapped quarter notes and offers a six-instrument overview. Start at any sixteenth with the correct loop positions.
+- [Beatgrid Studio](workstation/beatgrid.md) accepted a matching 4/4 WAV and JSON, including a tempo change between beats. Use Sequence only for mixed meters.
+- [Source records](recovery/evidence.md#check-where-the-bytes-came-from) help flag cached reads and reused controller sessions in simulated service exports. No hardware restore was attempted.
+- This preview still needs physical MIDI tests, clean installation and removal checks, publisher signatures and Apple notarization. See the [distribution guide](workstation/distribution.md).
+
 ## [Studio 1.0 RC1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) · 13 December 2026
 
 - [Arrange](workstation/timing.md) supports bar-level meter changes, instantaneous tempo changes at any 96 PPQ tick and playback from a selected bar. Existing projects open at their previous tempo in 4/4.
 - [MIDI exchange](workstation/midi.md) retains compatible tempo and meter events over selected ranges. Keep Project MIDI for recall and choose Sequence only for DAWs.
-- [Multitrack sessions](workstation/hosts.md) share their timing across WAVs, MIDI, REAPER points, scene cues and a machine-readable manifest. LMMS uses a fixed ruler with timed audio. The 23-part render and Ardour audio reader passed. REAPER in-app verification is pending.
+- [Multitrack sessions](workstation/hosts.md) share their timing across WAVs, MIDI, REAPER points, scene cues and a machine-readable manifest. LMMS uses a fixed ruler with timed audio. The 23-part render and Ardour audio reader passed. REAPER in-app verification followed in RC2.
 - [Recovery evidence](recovery/evidence.md#when-service-supplies-both-hex-and-binary) compares same-pass HEX and binary files and rejects concealed holes. Hardware restoration and physical MIDI still require separate evidence.
 
 The [download guide](workstation/distribution.md) covers unsigned preview packages and checksums. This release contains no instrument firmware.

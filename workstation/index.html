@@ -95,7 +95,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
@@ -122,6 +122,11 @@
  <div class="actions" id="songButtons"></div>
  <div class="mapHead"><strong>Tempo &amp; meter</strong><small id="bars"></small></div>
  <div id="mapStrip" aria-label="Choose a bar"></div>
+ <details id="cuePanel">
+  <summary>Start on a step <small id="cueTime"></small></summary>
+  <div id="cueLanes"><div id="cueLabels" aria-hidden="true"></div><div id="cueSteps" role="group" aria-label="Choose the playback start step"></div></div>
+  <small>Each color marks a new attack. Time starts at the beginning of the chain.</small>
+ </details>
  <div class="mapFields">
   <label>Bar<input id="editBar" type="number" min="1" max="256" required></label>
   <label>Tick<input id="editTick" type="number" min="0" max="767" required></label>
@@ -129,7 +134,7 @@
   <label>Meter<input id="editMeter" placeholder="Keep" list="signatures" maxlength="5" spellcheck="false"></label>
   <datalist id="signatures"><option>4/4</option><option>3/4</option><option>6/8</option><option>7/8</option><option>5/4</option><option>12/8</option></datalist>
  </div>
- <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><small id="pointHelp"></small></div>
+ <div class="actions"><button id="putPoint">Set change</button><button id="dropPoint">Remove</button><button id="tapTempo" title="Tap three or more quarter notes to fill BPM">Tap BPM</button><small id="pointHelp"></small></div>
  <div id="points" class="actions" aria-label="Edit changes"></div>
  <p id="mapStatus" role="status"></p>
  <details><summary>Timing guide</summary><p>Choose a bar. Enter a tempo, meter or both and press Set change. Meter changes start at tick 0. Each quarter has 96 ticks and each step has 24. Leave either field blank to inherit its previous value. Select a change to replace or remove it.</p>
@@ -142,6 +147,12 @@
  <label>Bars<input type="number" id="barCount" min="1" max="256" required></label>
  <button id="previewMidi">Preview</button></div>
  <p>Studio fits up to 256 bars into eight distinct scenes. Tempo and meter changes appear in Arrange. Review any approximations below.</p>
+ <details id="sourceMap" hidden>
+  <summary id="sourceStart"></summary>
+  <p id="sourceRange"></p>
+  <ul id="sourceEvents"></ul>
+  <div class="actions" id="sourcePages" hidden><button id="mapBack">Previous</button><span id="mapPage" role="status"></span><button id="mapMore">Next</button></div>
+ </details>
  <p id="mapInfo"></p><p id="fit" role="status"></p><ul id="losses"></ul>
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
@@ -155,6 +166,11 @@
   <label>Ticks per quarter<select id="ppq"><option>96</option><option>480</option><option>960</option></select></label>
   <div class="actions"><label>First bar<input type="number" id="midiFirst" min="1"></label><label>Last bar<input type="number" id="midiLast" min="1"></label></div>
   <button id="saveDaw">Save sequence</button>
+ </details>
+ <details id="fileGuide"><summary>MIDI file channels &amp; notes</summary>
+  <p>These assignments apply to both file layouts. Live channel changes leave them intact. Pitched parts use the notes you played. Tone CCs are listed in cutoff, color, decay order.</p>
+  <table><thead><tr><th>Ch</th><th>Part</th><th>Note</th><th>Tone CCs</th></tr></thead><tbody id="fileRoutes"></tbody></table>
+  <p>Except on Beats, CC 7, 10 and 94 carry level, pan and send. These are Studio assignments. Check the receiver before using live MIDI.</p>
  </details>
  <label><input type="checkbox" id="importNotes"> Read notes even if the file contains a Studio project</label>
  <p id="midiResult" role="status"></p>
@@ -206,7 +222,9 @@
   <p id="estimate"></p>
   <label id="diskChoice" hidden><input type="checkbox" id="directSave"> Save ZIP directly to disk</label>
  </div>
- <div class="actions"><button class="light" id="renderAudio">Render audio</button><button id="cancelAudio" hidden>Cancel export</button></div>
+ <div class="actions"><button class="light" id="renderAudio">Render audio</button><button id="cancelAudio" hidden>Cancel export</button>
+  <button id="saveBeatgrid" title="Save beat positions for the same WAV range in Beatgrid Studio">Beatgrid JSON · 4/4</button></div>
+ <p id="gridResult" role="status" hidden></p>
  <progress id="renderProgress" hidden aria-label="Stem export"></progress><p id="progress" role="status"></p><div id="files"></div>
 </dialog>
 <dialog id="guide">
@@ -237,6 +255,7 @@
 <script src="app.js"></script>
 <script src="panel.js"></script>
 <script src="arrange.js"></script>
+<script src="beatgrid.js"></script>
 <script src="exchange.js"></script>
 </body>
 </html>

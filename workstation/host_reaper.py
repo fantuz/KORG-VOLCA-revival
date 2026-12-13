@@ -72,7 +72,8 @@ def check(binary):
     files = list(destination.glob("*.wav"))
     if not rendered or len(files) != 1:
         raise RuntimeError("Expected a single REAPER render")
-    subprocess.run([sys.executable, "-m", "workstation.host", folder, "--render", files[0]], check=True)
+    subprocess.run([sys.executable, "-m", "workstation.host", folder, "--render", files[0],
+                    "--exact"], check=True)
     if not inspected or "\nPASS " not in report:
         raise RuntimeError("REAPER inspection did not pass")
 

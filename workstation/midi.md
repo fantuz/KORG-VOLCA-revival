@@ -4,6 +4,8 @@ Keep the original MIDI file and a separate Studio project. A MIDI file can carry
 
 ## Choose an export
 
+Open **MIDI → MIDI file channels & notes** to check the channel, drum pitch and tone controllers for each of the 23 parts. Both file layouts use this map. You can read it without granting Web MIDI access. Changing live channels leaves the file assignments intact.
+
 **Project MIDI** keeps the 0.8 layout. A Type 1 [Standard MIDI File](https://midi.org/standard-midi-files) carries a conductor track, 23 part tracks and 96 pulses per quarter note (PPQ). The playable sequence covers the chain or the selected scene. The embedded copy restores the whole project, including unused and muted material, settings, artist and private notes.
 
 **Sequence only** exports the playable arrangement and its title without a project snapshot. Choose Type 1 for separate tracks or Type 0 for a single track with all the channel assignments. In a merged track, releases precede controller changes and attacks at the same tick. Choose 96, 480 or 960 PPQ to match your DAW. Higher resolutions multiply every tick by five or ten and preserve timing.
@@ -21,6 +23,11 @@ For example, a 7/8 bar takes 14 sixteenths or 336 Studio ticks. A following 3/4 
 ## Choose an import range
 
 For a conventional file, count from source bar 1 and choose up to 256 bars. Each distinct converted bar uses one scene. Repeated bars reuse the same letter, including silent bars. For example, twelve bars alternating two patterns fit as `ABABABABABAB`. Conversion stops **before** a ninth distinct bar. Save the sketch and start the next selection at the reported continuation bar.
+
+Press **Preview** to compare two views of the same selection.
+
+- **Source** shows the file's starting tempo and meter for this selection, including any values inherited from earlier bars. Expand it to page through subsequent tempo and meter changes, eight at a time. Ticks count from the start of the original file at its own PPQ. **Outside fit** marks changes in requested bars beyond the available scenes. **Next section** starts a new preview at the first bar that did not fit.
+- **Studio** summarizes the timing you would hear after import. It keeps the source bar numbers and counts ticks from the start of each bar at 96 PPQ. For example, a 300 BPM, 9/4 source can become 240 BPM, 8/4. Close the preview to leave your draft unchanged.
 
 Read the report before replacing a draft. **Source notes** counts attacks in the requested range. **Imported notes** counts attacks placed in the accepted bars. The difference includes collisions, unsupported pitches and the unconverted tail. **Quantized notes** counts retained attacks whose timing or modeled gate changed. **Ignored controls** counts selected CC events skipped or combined. These counts cannot measure changes in timbre or the effects of a different meter.
 
@@ -77,6 +84,8 @@ None of the eleven completed rewrites kept the original markers. In the ordinary
 The [repeatable workflow](../.github/workflows/interchange.yml) reports the MuseScore 3.2.3 Project MIDI timeout as a compatibility warning and saves it as a failed comparison. Every plain sequence must return playable data. Its separate LMMS test covers the audio arrangement. The table above describes software-only MIDI results from the 0.9 run.
 
 ## Compatibility and tests
+
+With Playwright and Edge installed, run `node workstation/test_source.cjs` to [check the preview and file channel guide](test_source.cjs) in a narrow browser window. The test covers changes within the first bar, a ninth distinct bar, inherited timing, draft preservation and access without live MIDI permission.
 
 The 0.7 project text event and whole-file CRC32 remain supported. Reversible running-status compression and note-on with zero velocity in place of a zero-velocity release can also match after normalization. Other rewrites fall back to visible MIDI events. A checksum establishes no authorship. Running status starts afresh after meta and SysEx events.
 
