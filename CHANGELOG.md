@@ -4,8 +4,9 @@
 
 - [A/B loop](workstation/rehearsal.md) offers 50–100% rehearsal speed and moves the cue by metronome beats. Preview changes leave the main playhead, original tempo, pitch and exports intact.
 - [Set lists](workstation/setlist.md#export-a-running-order) export a CSV with start times, durations, tempo ranges, meters and scenes. Filtering keeps the full running order. Private artist and notes fields stay out.
+- [Local MIDI loopback](workstation/loopback.md) waits for the actual final send before starting the receive timeout. A 1.65-second simulated stall still showed the high delay and all 32 returns.
 - [Recovery research](recovery/evidence.md#review-repeated-regions) flags repeated regions in two matching synthetic controller exports. The check reports locations without exposing their contents. No instrument was accessed.
-- [Compatibility tests](workstation/history.md) cover 19 earlier successful Pages builds and ten distinct HTML bundles. Project, set and MIDI formats remain unchanged.
+- [Compatibility tests](workstation/history.md) cover 20 earlier successful Pages builds and eleven distinct HTML bundles. Project, set and MIDI formats remain unchanged.
 
 ## [Studio 1.1 Beta 2](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.2) · 13 December 2026
 

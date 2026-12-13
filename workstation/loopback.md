@@ -1,10 +1,12 @@
-# MIDI loopback · Studio 0.9
+# MIDI loopback
 
 Use **MIDI → Test MIDI loopback** while stopped. A loopback test compares a known outgoing sequence with its return. It leaves the song, live routing, draft and project MIDI unchanged. Test messages never go to the monitor, sequencer, recorder or another output.
 
 ## Start without ports
 
 **Run local test** sends 16 pairs of Note On and Note Off through a private browser message channel. It exercises the [live note generator](ports.js), scheduling and [comparison code](loopback.js). There is no permission request, external sound or device traffic. A busy tab, power management, timer rounding and background throttling can change the timing. Keep the tab visible.
+
+In Studio 1.2, the local receive window starts after the last message is actually posted. The timing report still uses the original scheduled times. A stalled host can deliver all 32 messages in order while showing high delay and substantial gate error. Check both completeness and timing. The selected cable continues to use its original scheduled deadline. See [#43](https://github.com/fantuz/KORG-VOLCA-revival/issues/43).
 
 ## Test an isolated virtual cable
 

@@ -80,3 +80,12 @@ test('local loop uses a private MessageChannel and never requests access',async(
   assert.equal(r.complete,true)
   assert.ok(Number.isFinite(r.delayMs.p95))
 })
+test('a stalled local sender still drains its 32 returns and reports the delay',async()=>{
+  const task=MidiLoop.run({timeout:200})
+  // Block only this isolated Node test thread past the original receive deadline.
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,1650)
+  const r=await task
+  assert.equal(r.complete,true)
+  assert.equal(r.matched,32)
+  assert.ok(r.delayMs.max>=1500)
+})

@@ -86,13 +86,19 @@ globalThis.MidiLoop = (() => {
       await new Promise((resolve,reject)=>{
         const cancel=()=>reject(Error('Test cancelled.'))
         signal?.addEventListener('abort',cancel,{once:true})
-        timers.push(setTimeout(resolve,50+events.at(-1).time+timeout))
+        // A cable accepts scheduled timestamps up front. Local posts run on
+        // this event loop, which may be stalled past the nominal last send.
+        // Preserve the original time base for measuring that lateness.
+        if(virtual)timers.push(setTimeout(resolve,50+events.at(-1).time+timeout))
+        let pending=events.length
         for(const e of events){
           if(virtual){
             sent=true
             output.send(e.data,start+e.time)
-          }else timers.push(setTimeout(()=>wire.port1.postMessage(e.data),
-            Math.max(0,start+e.time-performance.now())))
+          }else timers.push(setTimeout(()=>{
+            wire.port1.postMessage(e.data)
+            if(--pending===0)timers.push(setTimeout(resolve,timeout))
+          },Math.max(0,start+e.time-performance.now())))
         }
       })
       if(virtual&&(input.state!=='connected'||output.state!=='connected'))

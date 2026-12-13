@@ -12,7 +12,7 @@ For offline use, choose **Try Evening set** in an empty **Set lists** panel or s
 
 ![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
 
-**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 19 previous deployments.
+**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 20 previous deployments.
 
 [Bass and Keys recovery](recovery/evidence.md#review-repeated-regions) now checks for repeated regions in matching backup files. Synthetic tests found duplicates even when both copies and every supplied block hash agreed. This flags a question for the provider. Physical recovery is unverified.
 

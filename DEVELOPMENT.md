@@ -8,7 +8,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 278 Python tests passed, no skips. |
-| [Studio 1.2 Beta 1](workstation/rehearsal.md) | 111 Node checks plus 11 historical checks. Browser checks cover live speed changes and beat navigation, pitch and delay timing, CSV downloads and 19 prior Pages builds. Excel 16.0 for Windows read the synthetic nine-column set sheet with explicit comma and decimal settings. |
+| [Studio 1.2 Beta 1](workstation/rehearsal.md) | 112 Node checks plus 11 historical checks. Browser checks cover live speed changes and beat navigation, pitch and delay timing, CSV downloads and 20 prior Pages builds. Excel 16.0 for Windows read the synthetic nine-column set sheet with explicit comma and decimal settings. |
 | [Repeated regions](recovery/evidence.md#review-repeated-regions) | 4,088 synthetic aligned duplicate pairs across Bass and Keys main and panel files. A finding needs service review. Physical restoration remains unverified. |
 | [Studio 1.1 Beta 2](workstation/history.md) | 104 Node checks plus 11 historical checks. Compared nine previous Pages bundles. Verified main Open with the published example, cancellation, invalid songs, a renamed set over 4 MiB, direct example access and MIDI bar count. |
 | [Studio 1.1 Beta 1](workstation/README.md#live-tools) | 102 Node checks. A muted browser compared reference and current audio, checked click isolation, verified set file and print layouts and recorded the XY pad through both routes. |

@@ -4,7 +4,8 @@
 
 - [Practice at your pace](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/rehearsal.md) · Choose 50–100% in five-point increments. The preview keeps its pitch and follows tempo changes. Both sides of an A/B comparison use the same timing. A beat or speed change restarts the loop while listening.
 - [Export CSV](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/setlist.md#export-a-running-order) · Share the complete running order, one-pass start times, durations, tempos, meters and scenes. Private notes and artist fields stay out. Use **Save set** for an editable copy.
-- [Compatibility](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/history.md) · Rechecked 19 earlier Pages builds and ten revisions of the Studio file writers. Rehearsal speed leaves the project, transport, MIDI and audio exports unchanged.
+- [Compatibility](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/history.md) · Rechecked 20 earlier Pages builds and ten revisions of the Studio file writers. Rehearsal speed leaves the project, transport, MIDI and audio exports unchanged.
+- [Local loopback](https://github.com/fantuz/KORG-VOLCA-revival/issues/43) · Late local sends get their full receive timeout, while timing measurements still include the original delay.
 - [Bass and Keys assessment](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/recovery/evidence.md#review-repeated-regions) · The separate offline checker reports repeated regions in matching synthetic exports. Physical backup and restoration remain unverified. No firmware or updater is included.
 
 ### Choose a download
