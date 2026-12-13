@@ -8,7 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from librarian import catalog
-from . import snapshots
+from . import snapshots, sources
 
 
 PANEL_BLOCKS = 64
@@ -27,8 +27,8 @@ def coverage(path):
     return snapshots.digest(raw)
 
 
-def baseline(root):
-    report = snapshots.audit([root / "first", root / "second"])
+def baseline(root, *, require_sources=False):
+    report = snapshots.audit([root / "first", root / "second"], require_sources=require_sources)
     if report["panel"] != "compared":
         raise ValueError("Both main and panel exports are required")
     report["coverage_sha256"] = {stage: coverage(root / stage) for stage in ("first", "second")}
@@ -56,8 +56,8 @@ def encode(report):
     return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def pin(root):
-    data = encode(baseline(root))
+def pin(root, *, require_sources=False):
+    data = encode(baseline(root, require_sources=require_sources))
     with (root / "baseline.json").open("xb") as out:
         out.write(data)
     return snapshots.digest(data)
@@ -74,7 +74,7 @@ def pinned(root, trusted):
     return report
 
 
-def verify(root, trusted):
+def verify(root, trusted, *, require_sources=False):
     report = pinned(root, trusted)
     after = root / "after"
     info, parts = snapshots.read_folder(after)
@@ -85,8 +85,18 @@ def verify(root, trusted):
         raise ValueError("Readback needs a distinct capture identifier")
     if set(parts) != set(report["files"]):
         raise ValueError("Readback requires both main and panel exports")
+    originals = [root / "first", root / "second"]
+    for name in parts:
+        filename = name + ".bin"
+        if any((after / filename).samefile(folder / filename) for folder in originals):
+            raise ValueError(f"Reused {filename} in readback")
     coverage_hash = coverage(after)
-    companions = snapshots.check_hex(after, parts, [root / "first", root / "second"])
+    companions = snapshots.check_hex(after, parts, originals)
+    source_record = None
+    if "read_sources" in report:
+        source_record = sources.check(after, dict(info, capture=capture), parts, report["read_sources"])
+    elif require_sources or sources.present(after):
+        raise ValueError("Baseline lacks read-sources.json for the two original captures")
 
     # Check every region, even if a previous part was corrupt or truncated.
     changed = {}
@@ -105,7 +115,7 @@ def verify(root, trusted):
             changed[name] = dict(changed_ranges=ranges,
                                  length_mismatch=len(data) != expected["bytes"])
     return dict(identity=info, capture=capture, coverage_sha256=coverage_hash,
-                hex_sha256=companions, differences=changed,
+                hex_sha256=companions, differences=changed, read_sources=source_record,
                 ordinary_flash="different" if changed else "matched",
                 whole_instrument="unverified", physical_restore="unverified")
 
@@ -148,6 +158,20 @@ def demo():
             if verify(root, trusted)["differences"]:
                 raise RuntimeError("Synthetic comparison failed")
             print(f"{model}: detected all 68 changed blocks, then matched both mock files")
+        # Different synthetic case. The two files cover all addresses, but a
+        # cache supplied 256 bytes on the second pass across a block boundary.
+        boundary = sizes[0] * 1024
+        full = len(original["main"])
+        rows = [[0, boundary-1, "device"], [boundary-1, 256, "cache"],
+                [boundary+255, full-boundary-255, "device"]]
+        try:
+            sources.check_ranges(rows, full, f"{model} second/main")
+        except ValueError as error:
+            if "256 bytes, first cache" not in str(error):
+                raise
+            print("Expected rejection:", error)
+        else:
+            raise RuntimeError("Synthetic cached bytes missed")
     print("No device accessed. Whole-instrument restoration unverified.")
 
 
@@ -160,15 +184,19 @@ def main(argv=None):
     after = commands.add_parser("verify", help="Recheck the pair and compare after/")
     after.add_argument("root", type=Path)
     after.add_argument("--sha256", required=True, help="Previously protected manifest digest")
+    for command in (before, after):
+        command.add_argument("--require-sources", action="store_true",
+                             help="Require read-sources.json for every pass")
     args = parser.parse_args(argv)
     try:
         if args.action == "demo":
             demo()
             return 0
         if args.action == "pin":
-            print("Keep this baseline.json SHA-256 separately:", pin(args.root))
+            print("Keep this baseline.json SHA-256 separately:",
+                  pin(args.root, require_sources=args.require_sources))
             return 0
-        report = verify(args.root, args.sha256)
+        report = verify(args.root, args.sha256, require_sources=args.require_sources)
     except (OSError, ValueError) as error:
         print(f"Stop. {error}", file=sys.stderr)
         return 1

@@ -25,6 +25,8 @@ Keil lists the main probes for [TMPM330FWFG](https://www.keil.com/dd/chip/4624.h
 
 ## Reconcile the readback with the drawing
 
+Ask whether the provider can distinguish device reads from cached, excluded or filled ranges for each session. [Check the origin of the bytes](evidence.md#check-where-the-bytes-came-from) against existing records. Keep main and panel evidence separate even if both were delivered as one service report.
+
 Each row below describes a file in **ascending ordinary address order**. The IDs in [Toshiba table 17-17](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=495) are easy to misread. Compare them with [figures 17-10 and 17-11](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485). Use the user address column for file offsets. These are neither SYNC transfer indices nor a list of operations to perform.
 
 | File | Start offsets in hex | Corresponding block IDs | Size in bytes |

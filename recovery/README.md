@@ -21,6 +21,7 @@
 - [Compare service proposals for the same board revision](offers.md)
 - [Audit ordinary byte coverage in a provider's Intel HEX export](hexcheck.md)
 - [Check a binary for missing source bytes before pinning a baseline](evidence.md#when-service-supplies-both-hex-and-binary)
+- [Review cached ranges and repeated controller sessions](evidence.md#check-where-the-bytes-came-from)
 - [Check overlapping partial exports for contradictions and later changes](hexcompare.md)
 - [Recovery design and evidence by failure stage](theory.md)
 - [Bass and Keys independent backup and restore plan](independent.md)

@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from librarian import catalog
-from . import hexfile
+from . import hexfile, sources
 
 
 # Normal flash only. Sizes in KiB, in ascending address order.
@@ -134,7 +134,7 @@ def compare(first, second, after=None):
                 whole_instrument="unverified", physical_restore="unverified")
 
 
-def audit(paths):
+def audit(paths, *, require_sources=False):
     reads = [read_folder(p) for p in paths]
     for i, path in enumerate(paths):
         for name in reads[i][1]:
@@ -151,6 +151,11 @@ def audit(paths):
             companions[report["captures"][i]] = hashes
     if companions:
         report["hex_sha256"] = companions
+    if require_sources or any(sources.present(path) for path in paths):
+        records = {}
+        for path, (info, parts) in zip(paths, reads, strict=True):
+            records[info["capture"]] = sources.check(path, info, parts, records)
+        report["read_sources"] = records
     return report
 
 
@@ -186,13 +191,14 @@ def main(argv=None):
     check.add_argument("first", type=Path)
     check.add_argument("second", type=Path)
     check.add_argument("--after", type=Path, help="Optional independent service readback")
+    check.add_argument("--require-sources", action="store_true", help="Require read-sources.json for every pass")
     args = parser.parse_args(argv)
     if args.action == "demo":
         demo()
         return 0
     paths = [args.first, args.second] + ([args.after] if args.after else [])
     try:
-        report = audit(paths)
+        report = audit(paths, require_sources=args.require_sources)
     except (OSError, ValueError) as error:
         print(f"Stop. {error}", file=sys.stderr)
         return 1

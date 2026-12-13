@@ -11,7 +11,7 @@ python -m recovery.evidence demo
 python -m unittest -v recovery.test_evidence
 ```
 
-The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.
+The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. A separate example locates a cached interval within an otherwise complete main export. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.
 
 The tests include a changed manifest, identical edits to both originals, a blank block, missing panel data, an unread block, a wrong unit, reused capture IDs and several damaged blocks in one readback.
 
@@ -52,9 +52,50 @@ The protected manifest includes `hex_sha256` by capture ID and controller when c
 
 Capture IDs must remain distinct when ignoring surrounding whitespace and case. Duplicate JSON keys are rejected to avoid conflicting identity or coverage claims. Preserve ambiguous originals privately and request clarification.
 
+## Check where the bytes came from
+
+**13 December 2026 · Synthetic evidence only.** Both binary files can match, the HEX files can agree with them and every block can be marked `read`, yet one controller's second export can still contain cached bytes. In the demo, the source review caught 256 cached bytes starting at file offset `0x3fff` on Bass and `0x7fff` on Keys. Each interval crossed the first main block boundary. In another test the second capture had a new ID but reused the first panel session. Both cases stopped the review.
+
+Ask the service provider what supports a fresh read for **each controller in each pass**. [Keil documents](https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp) that a debugger can supply code from the computer. Detailed access logs may abstract several transactions into one record or span several files. [SEGGER identifies cached flash areas](https://kb.segger.com/J-Link_Control_Panel#Flash) and describes [excluded ranges that persist across sessions](https://kb.segger.com/J-Link_memory_maps#Before_startup_completion_point). A new session alone cannot resolve the question. These are examples of main-controller tool behavior. Panel evidence needs its own provider report, including any [restricted PSoC blocks](bench.md#reconcile-the-readback-with-the-drawing).
+
+### Optional source record
+
+Keep original service reports private. For a new baseline with this evidence, put a `read-sources.json` beside each capture's `identity.json`. This project-specific summary records what the reports say. It does not parse a vendor log. Use the six identity fields exactly as recorded for the pass. For each controller, record its service session alias and the lowercase SHA-256 of its corresponding binary. Use a consistent private alias for each actual session, even if a log was split into multiple files. The example contains placeholder digests.
+
+```json
+{
+  "format": "revival-read-sources/1",
+  "identity": {
+    "model": "bass", "unit": "demo", "revision": "synthetic", "capture": "a",
+    "main_chip": "TMPM330FWFG", "panel_chip": "CY8C20436A-24LQXIT"
+  },
+  "main": {
+    "session": "main-a", "binary_sha256": "replace-with-main-sha256",
+    "ranges": [[0, 16383, "device"], [16383, 256, "cache"], [16639, 114433, "device"]]
+  },
+  "panel": {
+    "session": "panel-a", "binary_sha256": "replace-with-panel-sha256",
+    "ranges": [[0, 8192, "unknown"]]
+  }
+}
+```
+
+Each range gives a zero-based file offset, positive byte count and origin. Only `device` means the provider documented a fresh, successful, unrestricted read for that interval. Use `cache`, `excluded`, `fill`, `restricted` or `unknown` as appropriate. Leave unresolved ranges uncredited. The example would remain blocked after replacing the digests. Never deduce origin from file contents.
+
+The checker rejects overlapping or out-of-bounds intervals and reports the unconfirmed byte count and first gap or suspect origin. It evaluates each pass separately. Session aliases use 1–64 lowercase letters, digits, dots, underscores or hyphens, starting with a letter or digit. Reusing a session for the same controller in any later pass stops comparison.
+
+```console
+python -m recovery.evidence pin recovery/records/bass-A --require-sources
+python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST --require-sources
+```
+
+The option requires source records even when none were supplied. If either original has a record, both are checked automatically. The protected manifest pins each record's hash and session aliases under `read_sources`. A later readback must then supply its own record even without the flag. The [main-only comparison](independent.md#try-the-file-comparison-without-hardware) also accepts the flag and omits the panel field when no panel file exists.
+
+Keep older pinned folders unchanged. Without any source records or the flag, earlier comparisons still work. A `null` readback source result means the range review was absent. A source record supplied only after an older baseline cannot establish independent sessions. Even a complete declaration cannot authenticate a log or prove the reported reads happened.
+
 ## Check a fresh readback
 
-Put the service readback in `after` with its own capture ID. When possible, request it before first startup. Replace `PROTECTED_DIGEST` with the previously saved digest.
+Put the service readback in `after` with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace `PROTECTED_DIGEST` with the previously saved digest.
 
 ```console
 python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST

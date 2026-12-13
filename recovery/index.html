@@ -380,6 +380,7 @@ python -m unittest -v recovery.test_snapshots
 </code></pre>
 <p>For Keys use <code>keys</code>, <code>TMPM330FYFG</code>, <code>CY8C20636A-24LQXIT</code> and a distinct unit alias and revision. The chip fields use the canonical profile names. Keep photographs and exact suffixes in the private service record.</p>
 <p>If the provider supplied both formats for a capture, keep <a href="#when-service-supplies-both-hex-and-binary">the original HEX companions</a> alongside their binaries. The snapshot check also compares these pairs and reports the original HEX hashes in <code>hex_sha256</code>. Paired formats count as one acquisition.</p>
+<p>With <a href="#check-where-the-bytes-came-from">controller session and range records</a>, add <code>--require-sources</code> to the comparisons below. A main-only source record includes <code>format</code>, <code>identity</code> and <code>main</code>. The check requires matching coverage across all supplied passes. Keep the panel marked missing.</p>
 <pre><code class="language-console">python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second
 python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second --after recovery/records/bass-A/after
 </code></pre>
@@ -441,6 +442,7 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <li><strong>Can every area be accounted for?</strong> Require an explicit outcome for every block and separate service records for factory data and permissions. A refusal, unreadable region, filler, unknown erase scope or proposed protection change stops a claim of complete backup. Preserve working panel firmware during any main-only repair. If the provider can only replace a board, discuss which personal data would be lost.</li>
 </ol>
 <h2 id="reconcile-the-readback-with-the-drawing">Reconcile the readback with the drawing</h2>
+<p>Ask whether the provider can distinguish device reads from cached, excluded or filled ranges for each session. <a href="#check-where-the-bytes-came-from">Check the origin of the bytes</a> against existing records. Keep main and panel evidence separate even if both were delivered as one service report.</p>
 <p>Each row below describes a file in <strong>ascending ordinary address order</strong>. The IDs in <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=495">Toshiba table 17-17</a> are easy to misread. Compare them with <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">figures 17-10 and 17-11</a>. Use the user address column for file offsets. These are neither SYNC transfer indices nor a list of operations to perform.</p>
 <div class="wide"><table>
 <thead>
@@ -526,7 +528,7 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <pre><code class="language-console">python -m recovery.evidence demo
 python -m unittest -v recovery.test_evidence
 </code></pre>
-<p>The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.</p>
+<p>The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. A separate example locates a cached interval within an otherwise complete main export. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.</p>
 <p>The tests include a changed manifest, identical edits to both originals, a blank block, missing panel data, an unread block, a wrong unit, reused capture IDs and several damaged blocks in one readback.</p>
 <h2 id="preserve-an-authorized-baseline">Preserve an authorized baseline</h2>
 <p>For a future service session, use only exports you may retain. Ask for two separate reads of the same stable, working state. Keep a private service record of who acquired them, how, when and which areas were unavailable. A copied file can pass a hash check.</p>
@@ -566,8 +568,36 @@ python -m unittest -v recovery.test_evidence
 </ol>
 <p>The protected manifest includes <code>hex_sha256</code> by capture ID and controller when companions are present. Even changing record order or line endings after pinning will invalidate the saved evidence. Keep earlier folders unchanged. Existing binary-only manifests still work. Missing companion files at the time of pinning cannot be detected. The later report lists only the SHA-256 values of companions supplied in <code>after</code>. An empty map means no such comparison was made for that readback.</p>
 <p>Capture IDs must remain distinct when ignoring surrounding whitespace and case. Duplicate JSON keys are rejected to avoid conflicting identity or coverage claims. Preserve ambiguous originals privately and request clarification.</p>
+<h2 id="check-where-the-bytes-came-from">Check where the bytes came from</h2>
+<p><strong>13 December 2026 · Synthetic evidence only.</strong> Both binary files can match, the HEX files can agree with them and every block can be marked <code>read</code>, yet one controller&#39;s second export can still contain cached bytes. In the demo, the source review caught 256 cached bytes starting at file offset <code>0x3fff</code> on Bass and <code>0x7fff</code> on Keys. Each interval crossed the first main block boundary. In another test the second capture had a new ID but reused the first panel session. Both cases stopped the review.</p>
+<p>Ask the service provider what supports a fresh read for <strong>each controller in each pass</strong>. <a href="https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp">Keil documents</a> that a debugger can supply code from the computer. Detailed access logs may abstract several transactions into one record or span several files. <a href="https://kb.segger.com/J-Link_Control_Panel#Flash">SEGGER identifies cached flash areas</a> and describes <a href="https://kb.segger.com/J-Link_memory_maps#Before_startup_completion_point">excluded ranges that persist across sessions</a>. A new session alone cannot resolve the question. These are examples of main-controller tool behavior. Panel evidence needs its own provider report, including any <a href="#reconcile-the-readback-with-the-drawing">restricted PSoC blocks</a>.</p>
+<h3>Optional source record</h3>
+<p>Keep original service reports private. For a new baseline with this evidence, put a <code>read-sources.json</code> beside each capture&#39;s <code>identity.json</code>. This project-specific summary records what the reports say. It does not parse a vendor log. Use the six identity fields exactly as recorded for the pass. For each controller, record its service session alias and the lowercase SHA-256 of its corresponding binary. Use a consistent private alias for each actual session, even if a log was split into multiple files. The example contains placeholder digests.</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;revival-read-sources/1&quot;,
+  &quot;identity&quot;: {
+    &quot;model&quot;: &quot;bass&quot;, &quot;unit&quot;: &quot;demo&quot;, &quot;revision&quot;: &quot;synthetic&quot;, &quot;capture&quot;: &quot;a&quot;,
+    &quot;main_chip&quot;: &quot;TMPM330FWFG&quot;, &quot;panel_chip&quot;: &quot;CY8C20436A-24LQXIT&quot;
+  },
+  &quot;main&quot;: {
+    &quot;session&quot;: &quot;main-a&quot;, &quot;binary_sha256&quot;: &quot;replace-with-main-sha256&quot;,
+    &quot;ranges&quot;: [[0, 16383, &quot;device&quot;], [16383, 256, &quot;cache&quot;], [16639, 114433, &quot;device&quot;]]
+  },
+  &quot;panel&quot;: {
+    &quot;session&quot;: &quot;panel-a&quot;, &quot;binary_sha256&quot;: &quot;replace-with-panel-sha256&quot;,
+    &quot;ranges&quot;: [[0, 8192, &quot;unknown&quot;]]
+  }
+}
+</code></pre>
+<p>Each range gives a zero-based file offset, positive byte count and origin. Only <code>device</code> means the provider documented a fresh, successful, unrestricted read for that interval. Use <code>cache</code>, <code>excluded</code>, <code>fill</code>, <code>restricted</code> or <code>unknown</code> as appropriate. Leave unresolved ranges uncredited. The example would remain blocked after replacing the digests. Never deduce origin from file contents.</p>
+<p>The checker rejects overlapping or out-of-bounds intervals and reports the unconfirmed byte count and first gap or suspect origin. It evaluates each pass separately. Session aliases use 1–64 lowercase letters, digits, dots, underscores or hyphens, starting with a letter or digit. Reusing a session for the same controller in any later pass stops comparison.</p>
+<pre><code class="language-console">python -m recovery.evidence pin recovery/records/bass-A --require-sources
+python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST --require-sources
+</code></pre>
+<p>The option requires source records even when none were supplied. If either original has a record, both are checked automatically. The protected manifest pins each record&#39;s hash and session aliases under <code>read_sources</code>. A later readback must then supply its own record even without the flag. The <a href="#try-the-file-comparison-without-hardware">main-only comparison</a> also accepts the flag and omits the panel field when no panel file exists.</p>
+<p>Keep older pinned folders unchanged. Without any source records or the flag, earlier comparisons still work. A <code>null</code> readback source result means the range review was absent. A source record supplied only after an older baseline cannot establish independent sessions. Even a complete declaration cannot authenticate a log or prove the reported reads happened.</p>
 <h2 id="check-a-fresh-readback">Check a fresh readback</h2>
-<p>Put the service readback in <code>after</code> with its own capture ID. When possible, request it before first startup. Replace <code>PROTECTED_DIGEST</code> with the previously saved digest.</p>
+<p>Put the service readback in <code>after</code> with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace <code>PROTECTED_DIGEST</code> with the previously saved digest.</p>
 <pre><code class="language-console">python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST
 </code></pre>
 <p>Verification checks the manifest against the protected digest and reconstructs it from the original pair. It then checks the readback identity and both files. A nonzero exit means stop and review. For differing contents, <code>differences</code> lists every affected region by vendor block ID, decimal file offset and region length in bytes, plus any file length mismatch. An extra trailing byte can cause a length mismatch with no changed region.</p>
@@ -1022,6 +1052,7 @@ python -m unittest -v recovery.test_timing
 <li><a href="#offers">Compare service proposals for the same board revision</a></li>
 <li><a href="#hexcheck">Audit ordinary byte coverage in a provider&#39;s Intel HEX export</a></li>
 <li><a href="#when-service-supplies-both-hex-and-binary">Check a binary for missing source bytes before pinning a baseline</a></li>
+<li><a href="#check-where-the-bytes-came-from">Review cached ranges and repeated controller sessions</a></li>
 <li><a href="#hexcompare">Check overlapping partial exports for contradictions and later changes</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>

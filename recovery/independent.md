@@ -88,6 +88,8 @@ For Keys use `keys`, `TMPM330FYFG`, `CY8C20636A-24LQXIT` and a distinct unit ali
 
 If the provider supplied both formats for a capture, keep [the original HEX companions](evidence.md#when-service-supplies-both-hex-and-binary) alongside their binaries. The snapshot check also compares these pairs and reports the original HEX hashes in `hex_sha256`. Paired formats count as one acquisition.
 
+With [controller session and range records](evidence.md#check-where-the-bytes-came-from), add `--require-sources` to the comparisons below. A main-only source record includes `format`, `identity` and `main`. The check requires matching coverage across all supplied passes. Keep the panel marked missing.
+
 ```console
 python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second
 python -m recovery.snapshots compare recovery/records/bass-A/first recovery/records/bass-A/second --after recovery/records/bass-A/after

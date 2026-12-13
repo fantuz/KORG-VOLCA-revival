@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import evidence
+from . import evidence, snapshots, sources
 from .test_hexcheck import END, line, synthetic
 from .test_snapshots import fixture
 
@@ -17,6 +17,7 @@ class EvidenceTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(evidence.main(["demo"]), 0)
         self.assertEqual(out.getvalue().count("detected all 68"), 2)
+        self.assertEqual(out.getvalue().count("256 bytes, first cache"), 2)
 
     def setUp(self):
         temp = TemporaryDirectory()
@@ -34,6 +35,114 @@ class EvidenceTests(unittest.TestCase):
             for name, data in parts.items():
                 (folder / (name + ".bin")).write_bytes(data)
         return root
+
+    def sourced(self, model="bass"):
+        root = self.prepare(model)
+        for stage in ("first", "second", "after"):
+            folder = root / stage
+            rec = dict(format=sources.FORMAT, identity=json.loads((folder / "identity.json").read_bytes()))
+            for name in ("main", "panel"):
+                data = (folder / (name+".bin")).read_bytes()
+                rec[name] = dict(session=name+"-"+stage, binary_sha256=snapshots.digest(data),
+                                 ranges=[[1, len(data)-1, "device"], [0, 1, "device"]])
+            (folder / sources.FILENAME).write_bytes(evidence.encode(rec))
+        return root
+
+    def test_pinned_source_declarations_and_independent_readback(self):
+        for model in ("bass", "keys"):
+            root = self.sourced(model)
+            digest = evidence.pin(root, require_sources=True)
+            record = evidence.pinned(root, digest)["read_sources"]
+            self.assertEqual(record["b"]["sessions"]["main"], "main-second")
+            after = evidence.verify(root, digest, require_sources=True)
+            self.assertEqual(after["read_sources"]["sessions"]["panel"], "panel-after")
+            self.assertEqual(after["physical_restore"], "unverified")
+            path = root / "second" / sources.FILENAME
+            path.write_bytes(path.read_bytes()+b" ")
+            with self.assertRaisesRegex(ValueError, "pinned manifest"):
+                evidence.verify(root, digest)
+
+    def test_matching_complete_binaries_and_hex_with_partial_cache(self):
+        for model in ("bass", "keys"):
+            root = self.sourced(model)
+            for stage in ("first", "second"):
+                for name in ("main", "panel"):
+                    file = root / stage / (name+".bin")
+                    file.with_suffix(".hex").write_bytes(synthetic(file.read_bytes()))
+            path = root / "second" / sources.FILENAME
+            original = json.loads(path.read_bytes())
+            for name in ("main", "panel"):
+                origin = "cache" if name == "main" else "restricted"
+                size = (root / "second" / (name+".bin")).stat().st_size
+                ranges = [[0, 127, "device"], [127, 2, origin], [129, size-129, "device"]]
+                item = dict(original[name], ranges=ranges)
+                path.write_bytes(evidence.encode(dict(original, **{name: item})))
+                with self.subTest(model=model, part=name), self.assertRaisesRegex(
+                        ValueError, f"second/{name} .*2 bytes, first {origin} at 0x7f"):
+                    evidence.pin(root)
+                self.assertFalse((root / "baseline.json").exists())
+
+    def test_reused_session_even_under_a_new_capture_id(self):
+        root = self.sourced()
+        second = root / "second" / sources.FILENAME
+        original = second.read_bytes()
+        second.write_bytes(original.replace(b"panel-second", b"panel-first"))
+        with self.assertRaisesRegex(ValueError, "Reused panel"):
+            evidence.pin(root)
+        second.write_bytes(original)
+        digest = evidence.pin(root)
+        after = root / "after" / sources.FILENAME
+        after.write_bytes(after.read_bytes().replace(b"main-after", b"main-first"))
+        with self.assertRaisesRegex(ValueError, "Reused main"):
+            evidence.verify(root, digest)
+
+    def test_reject_invalid_source_ranges_and_unaccounted_tail(self):
+        for bad in (True, None, [-1, 1, "device"], [1, 0, "device"], [0, 100, "device"],
+                    [0, 3.5, "device"], [False, 4, "device"], [0, 4, "read"],
+                    [0, 4, []], [0, 4, "device", "extra"]):
+            with self.subTest(row=bad), self.assertRaisesRegex(ValueError, "Invalid"):
+                sources.check_ranges([bad], 4, "test")
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            sources.check_ranges([[1, 2, "cache"], [0, 4, "device"]], 4, "test")
+        with self.assertRaisesRegex(ValueError, "2 bytes, first missing at 0x1"):
+            sources.check_ranges([[0, 1, "device"], [2, 1, "device"]], 4, "test")
+        with self.assertRaisesRegex(ValueError, "1 byte, first missing at 0x3"):
+            sources.check_ranges([[0, 3, "device"]], 4, "test")
+        for origin in ("cache", "fill", "excluded", "restricted", "unknown"):
+            with self.subTest(origin=origin), self.assertRaisesRegex(ValueError, "2 bytes, first "+origin):
+                sources.check_ranges([[2, 2, "device"], [0, 2, origin]], 4, "test")
+
+    def test_origin_document_bound_to_capture_and_binary(self):
+        root = self.sourced("keys")
+        digest = evidence.pin(root)
+        after = root / "after" / sources.FILENAME
+        original = json.loads(after.read_bytes())
+        for doc, error in ((dict(original, identity=dict(original["identity"], unit="B")), "identity"),
+                           (dict(original, panel=dict(original["panel"], binary_sha256="0"*64)), "binary"),
+                           (dict(original, main=dict(original["main"], session=" ")), "alias"),
+                           (dict(original, path="somefile"), "controller list")):
+            after.write_bytes(evidence.encode(doc))
+            with self.assertRaisesRegex(ValueError, error):
+                evidence.verify(root, digest)
+        after.unlink()
+        with self.assertRaisesRegex(ValueError, "read-sources"):
+            evidence.verify(root, digest)
+
+    def test_legacy_optional_sources_and_strict_mode(self):
+        root = self.prepare()
+        with self.assertRaisesRegex(ValueError, "read-sources"):
+            evidence.pin(root, require_sources=True)
+        digest = evidence.pin(root)
+        self.assertNotIn("read_sources", evidence.pinned(root, digest))
+        self.assertIsNone(evidence.verify(root, digest)["read_sources"])
+        with self.assertRaisesRegex(ValueError, "Baseline lacks"):
+            evidence.verify(root, digest, require_sources=True)
+        (root / "after" / sources.FILENAME).write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "Baseline lacks"):
+            evidence.verify(root, digest)
+        (root / "second" / sources.FILENAME).write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "first/read-sources"):
+            snapshots.audit([root / "first", root / "second"])
 
     def test_roundtrip_and_exclusive_creation(self):
         for model in ("bass", "keys"):
@@ -121,6 +230,19 @@ class EvidenceTests(unittest.TestCase):
         result = evidence.verify(root, digest)
         self.assertEqual(result["ordinary_flash"], "different")
         self.assertEqual(result["differences"]["main"]["changed_ranges"][0]["block_id"], 2)
+
+    def test_reused_binary_despite_distinct_readback_session(self):
+        for model, stage, filename in (("bass", "first", "main.bin"), ("keys", "second", "panel.bin")):
+            root = self.sourced(model)
+            digest = evidence.pin(root)
+            readback = root / "after" / filename
+            readback.unlink()
+            try:
+                readback.hardlink_to(root / stage / filename)
+            except OSError as error:
+                self.skipTest(str(error))
+            with self.assertRaisesRegex(ValueError, f"Reused {filename} in readback"):
+                evidence.verify(root, digest)
 
     def test_hard_linked_companions_are_one_file(self):
         root = self.prepare()
