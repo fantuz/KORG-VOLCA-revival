@@ -247,6 +247,13 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #losses{max-height:13em;overflow:auto;padding-left:20px}
 #range input{width:80px}
 #panic{color:#ffac87}
+#renderProgress{width:100%;height:8px;accent-color:var(--mint)}
+#loopResult,#estimate{color:var(--mint);font-variant-numeric:tabular-nums}
+#stemInfo{font-size:14px}
+#sequenceOptions .actions label{flex:1;min-width:125px}
+#sequenceOptions .actions input{max-width:90px}
+#io details[open] summary{margin-bottom:10px}
+#outputs select{max-width:100%}
 .strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
 #songText{font-size:18px;letter-spacing:.08em;margin-bottom:10px}
@@ -386,7 +393,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.8</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.9</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
  <label>Artist<input id="artist" maxlength="96"></label>
@@ -412,9 +419,29 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 <dialog id="io"><button data-close class="close">Close</button><h2>MIDI files</h2>
  <p>Export the chain or one bar of the selected scene. Project MIDI adds a copy of all scenes, metadata and settings. Use Open to load either file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
+ <details id="sequenceOptions"><summary>DAW export settings</summary>
+  <p>These settings apply to Sequence only. Project MIDI always includes the full Studio project.</p>
+  <label>Layout<select id="smf"><option value="1">Type 1 · separate tracks</option><option value="0">Type 0 · merged track</option></select></label>
+  <label>Ticks per quarter<select id="ppq"><option>96</option><option>480</option><option>960</option></select></label>
+  <div class="actions"><label>First bar<input type="number" id="midiFirst" min="1"></label><label>Last bar<input type="number" id="midiLast" min="1"></label></div>
+  <button id="saveDaw">Save sequence</button>
+ </details>
  <label><input type="checkbox" id="importNotes"> Read notes even if the file contains a Studio project</label>
  <p id="midiResult" role="status"></p>
  <h2>Live MIDI</h2><p>Optional. Choose ports explicitly. No SysEx or incoming note echo. Avoid routing output back to input.</p>
+ <details id="diagnostic"><summary>Test MIDI loopback</summary>
+  <p>Stop playback and disconnect live routes. The local test sends 16 quiet note pairs through a private software channel. It needs no ports.</p>
+  <div id="virtualChoice" hidden>
+   <label>Test path<select id="testPath"><option value="local">Local software</option><option value="cable">Selected virtual cable</option></select></label>
+   <div id="cableSetup" hidden>
+    <p>Choose both ends in Input and Output below. Leave routing disconnected. The test sends real MIDI notes on the chosen channel. Never connect a synthesizer or MIDI Thru.</p>
+    <label>Channel<select id="testChannel"></select></label>
+    <label><input type="checkbox" id="isolated"> I selected an isolated virtual cable with no instruments.</label>
+   </div>
+  </div>
+  <div class="actions"><button class="light" id="probe">Run local test</button><button id="cancelProbe" hidden>Cancel</button><button id="saveProbe" hidden>Save report</button></div>
+  <p id="loopResult" role="status"></p>
+ </details>
  <button id="grant">Enable Web MIDI</button>
  <div id="routes" hidden>
   <label>Input<select id="midiIn"></select></label><label>Send input to<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option></select></label>
@@ -441,10 +468,16 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  </div>
  <h2>Render WAV</h2>
  <p id="scope"></p>
- <label>Audio source<select id="source"><option value="-1">Full mix</option><option value="-2">All six instruments</option></select></label>
+ <label>Audio source<select id="source"><option value="-1">Full mix</option><option value="-2">All six instruments</option><option value="groups">DAW ZIP · 6 dry instruments</option><option value="parts">DAW ZIP · 23 dry parts</option></select></label>
  <div class="actions"><label>First bar<input id="firstBar" type="number" min="1"></label><label>Last bar<input id="lastBar" type="number" min="1"></label></div>
- <p>Includes the current mix, mutes, solos and two seconds for tails. Up to 120 seconds of music per render.</p>
- <button class="light" id="renderAudio">Render audio</button><p id="progress" role="status"></p><div id="files"></div>
+ <p id="quickInfo">Includes the current mix, mutes, solos and two seconds for tails. Up to 120 seconds of music per render.</p>
+ <div id="stemInfo" hidden>
+  <p>Aligned stereo WAVs, MIDI, scene cues and audio sessions for REAPER and LMMS. Keeps levels, pan, mute and solo. No master effects. Includes one second for tails.</p>
+  <p id="estimate"></p>
+  <label id="diskChoice" hidden><input type="checkbox" id="directSave"> Save ZIP directly to disk</label>
+ </div>
+ <div class="actions"><button class="light" id="renderAudio">Render audio</button><button id="cancelAudio" hidden>Cancel export</button></div>
+ <progress id="renderProgress" hidden aria-label="Stem export"></progress><p id="progress" role="status"></p><div id="files"></div>
 </dialog>
 <dialog id="guide">
  <button class="close" id="close">Close</button>
@@ -1138,48 +1171,78 @@ globalThis.MidiFile = (() => {
     return track
   }
 
-  function renderTrack(p, i, song) {
-    const t = S.tracks[i], ch = channels[i], data = []
-    const name = 'VR ' + String(i+1).padStart(2,'0') + ' ' + S.groups[t.group] + ' ' + t.label
-    meta(data,3,utf.encode(name))
-    let previous = 0
-    if (S.audible(p,i)) {
-      const last = new Map(), events = []
-      for (let k=0; k<song.length; k++) {
-        const {scene,position} = song[k]
-        const n = S.timeAt(p,i,position)
-        if (n === null) continue
-        const hits = S.events(p.scenes[scene][i],i,n,Infinity,{linked:p.linked})
-        const mix = S.params(p,scene,i,n)
-        if (hits[0]?.cutoff != null) mix.cutoff = hits[0].cutoff
-        for (const [cc,value] of controls(i,mix)) {
-          if (last.get(cc) === value) continue
-          events.push([k*STEP,0xb0|ch,cc,value])
-          last.set(cc,value)
-        }
-        for (const hit of hits) {
-          const at = k*STEP+hit.offset
-          const [,pitch] = route(i,hit.note)
-          const end = Math.min(at+hit.gate, song[k].end)
-          events.push([at,0x90|ch,pitch,hit.velocity],[end,0x80|ch,pitch,0])
-        }
+  // Bucket by native tick before scaling. Stable ordering puts all releases,
+  // then controller changes, ahead of attacks even across parts in format 0.
+  const routeName='Volca Revival Studio'
+  const priority={8:0,11:1,9:2}
+  function channelEvents(p,i,song,buckets) {
+    if (!S.audible(p,i)) return
+    const last=new Map(), ch=channels[i]
+    function add(tick,status,a,b) {
+      const bucket=buckets[tick]??=[]
+      bucket.push(((status|ch)<<16)|(a<<8)|b)
+    }
+    for (let k=0; k<song.length; k++) {
+      const {scene,position,end}=song[k]
+      const n=S.timeAt(p,i,position)
+      if (n===null) continue
+      const hits=S.events(p.scenes[scene][i],i,n,Infinity,{linked:p.linked})
+      const mix=S.params(p,scene,i,n)
+      if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
+      for (const [cc,value] of controls(i,mix)) {
+        if (last.get(cc)===value) continue
+        add(k*STEP,0xb0,cc,value)
+        last.set(cc,value)
       }
-      // Release before the next attack. Stable sorting keeps the CCs ahead of note-on.
-      events.sort((a,b) => a[0]-b[0] || (b[1]<144)-(a[1]<144))
-      for (const [tick,status,a,b] of events) {
-        data.push(...vlq(tick-previous),status,a,b)
-        previous=tick
+      for (const hit of hits) {
+        const at=k*STEP+hit.offset
+        const [,pitch]=route(i,hit.note)
+        add(at,0x90,pitch,hit.velocity)
+        add(Math.min(at+hit.gate,end),0x80,pitch,0)
       }
     }
-    meta(data,47,[],song.length*STEP-previous)
+  }
+
+  function track(p,song,scale,parts,conductor) {
+    const data=conductor??[]
+    if (!conductor) {
+      const i=parts[0], t=S.tracks[i]
+      const name='VR '+String(i+1).padStart(2,'0')+' '+S.groups[t.group]+' '+t.label
+      meta(data,3,utf.encode(name))
+    }
+    const length=song.length*STEP, buckets=[]
+    for (const i of parts) channelEvents(p,i,song,buckets)
+    let previous=0
+    function delta(tick) {
+      const d=(tick-previous)*scale
+      previous=tick
+      return d
+    }
+    for (let tick=0; tick<=length; tick++) {
+      if (conductor && tick<length && tick%BAR===0)
+        meta(data,6,utf.encode('Scene '+S.letters[song[tick/STEP].scene]),delta(tick))
+      const events=buckets[tick]
+      if (!events) continue
+      events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      for (const event of events)
+        data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
+    }
+    meta(data,47,[],delta(length))
     return chunk(data)
   }
 
-  function encode(project, {embed=true}={}) {
-    const p = S.upgrade(project)
-    const count = p.chaining ? p.chain.length : 1
-    const conductor = [], song = [], c = S.cursor(p)
-    const tempo = Math.round(60000000/p.bpm)
+  function encode(project, options={}) {
+    const p=S.upgrade(project)
+    const count=p.chaining ? p.chain.length : 1
+    const {embed=true,format=1,ppq=PPQ,from=1,to=count}=options
+    if (typeof embed!=='boolean' || ![0,1].includes(format) || ![96,480,960].includes(ppq))
+      throw new Error('Choose MIDI format 0 or 1 and 96, 480 or 960 PPQ')
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from<1 || to<from || to>count)
+      throw new Error('Choose an inclusive MIDI bar range inside the arrangement')
+    if (embed && (format!==1 || ppq!==PPQ || from!==1 || to!==count))
+      throw new Error('Choose Sequence only to change MIDI format, resolution or range')
+    const conductor=[], song=[], c=S.cursor(p)
+    const tempo=Math.round(60000000/p.bpm)
     meta(conductor,3,utf.encode(p.name))
     meta(conductor,81,[tempo>>>16,(tempo>>>8)&255,tempo&255])
     meta(conductor,88,[4,2,24,8])
@@ -1191,18 +1254,21 @@ globalThis.MidiFile = (() => {
       meta(conductor,1,utf.encode(prefix+'00000000'+json))
       offset = 14 + 8 + conductor.length - json.length - 8
     }
-    for (let k=0; k<count*16; k++) {
-      if (k%16 === 0) meta(conductor,6,utf.encode('Scene '+S.letters[c.scene]),k ? BAR : 0)
-      song.push({scene:c.scene,position:c.position})
+    for (let k=0; k<to*16; k++) {
+      if (k>=(from-1)*16) song.push({scene:c.scene,position:c.position})
       S.advance(c,p)
     }
-    meta(conductor,47,[],BAR)
     for (let j=song.length-1; j>=0; j--) {
       song[j].end = song[j].scene === song[j+1]?.scene ? song[j+1].end : (j+1)*STEP
     }
-    const tracks = [chunk(conductor), ...S.tracks.map((_,i) => renderTrack(p,i,song))]
+    // A merged track has no separate part names. Keep the routing hint
+    // without carrying a Studio project or personal notes in the sequence.
+    if (!format) meta(conductor,4,utf.encode(routeName))
+    const ids=S.tracks.map((_,i)=>i), scale=ppq/PPQ
+    const tracks=[track(p,song,scale,format ? [] : ids,conductor)]
+    if (format) for (const i of ids) tracks.push(track(p,song,scale,[i]))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
-    bytes.set([77,84,104,100,0,0,0,6,0,1,0,tracks.length,0,PPQ])
+    bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
     for (const track of tracks) { bytes.set(track,at); at+=track.length }
     if (embed) bytes.set(utf.encode(checksum(bytes,offset)),offset)
@@ -1285,6 +1351,8 @@ globalThis.MidiFile = (() => {
             const span=ppq*32*value[0]/(denominator*value[3])
             if (span<1) throw new Error('MIDI meter is shorter than one source tick')
             file.meters.push({tick:time,meter:value[0]+'/'+denominator,span})
+          } else if (type===4 && value.length===routeName.length && text.decode(value)===routeName) {
+            file.studio=true
           } else if (type===3) {
             const name=text.decode(value.subarray(0,256))
             if (!track && !file.name) file.name=name
@@ -1949,6 +2017,127 @@ globalThis.LiveMidi=class LiveMidi {
 }
 </script>
 <script>
+// A bounded diagnostic on a private MessagePort or an explicitly selected pair.
+// Never start transport on a cable. Playback routing and projects are left alone.
+'use strict'
+globalThis.MidiLoop = (() => {
+  function probe(channel=1) {
+    if(!Number.isInteger(channel)||channel<1||channel>16)throw Error('Choose a MIDI channel from 1 to 16.')
+    const events=[], tx=new LiveMidi({})
+    const routes=LiveMidi.defaultChannels()
+    if(channel<=14)routes[channel-1]=1
+    routes[0]=channel
+    const output={id:'test',state:'connected',send(data,time){events.push({time,data})}}
+    tx.access={inputs:new Map(),outputs:new Map([['test',output]])}
+    tx.connect('','test','internal',true,false,routes)
+    for(let j=0;j<16;j++){
+      tx.hit(0,{note:48+j,velocity:30+j,gate:4+j%3,offset:0},{},j*80,8)
+    }
+    return events
+  }
+
+  const round=n=>Math.round(n*1000)/1000
+  function summarize(samples){
+    if(!samples.length)return null
+    const sorted=[...samples].sort((a,b)=>a-b)
+    const avg=samples.reduce((a,b)=>a+b,0)/samples.length
+    return {min:round(sorted[0]),mean:round(avg),max:round(sorted.at(-1)),
+      median:round((sorted[(sorted.length-1)>>1]+sorted[sorted.length>>1])/2),
+      p95:round(sorted[Math.ceil(.95*sorted.length)-1]),
+      jitter:round(Math.sqrt(samples.reduce((s,x)=>s+(x-avg)**2,0)/samples.length))}
+  }
+  function analyze(sent,received) {
+    const key=data=>{
+      const [cmd,n,v]=data
+      if(data.length!==3)return ''
+      if((cmd&240)===128||((cmd&240)===144&&!v))return [128|(cmd&15),n].join('/')
+      return data.join('/')
+    }
+    const indexes=new Map(sent.map((e,i)=>[key(e.data),i]))
+    const times=new Map(), delays=[],gates=[]
+    let duplicate=0,foreign=0,reordered=0,last=-1
+    for(const event of received){
+      const i=indexes.get(key(event.data))
+      if(i===undefined||!Number.isFinite(event.time)){foreign++;continue}
+      if(times.has(i)){duplicate++;continue}
+      if(i<last)reordered++
+      last=Math.max(i,last)
+      times.set(i,event.time)
+    }
+    for(const [i,e] of sent.entries()){
+      if(!times.has(i))continue
+      delays.push(times.get(i)-e.time)
+      if(i%2===1&&times.has(i-1))
+        gates.push(times.get(i)-times.get(i-1)-(e.time-sent[i-1].time))
+    }
+    const missing=sent.length-times.size
+    return {sent:sent.length,matched:times.size,missing,duplicate,reordered,foreign,
+      complete:!missing&&!duplicate&&!reordered&&!foreign,
+      delayMs:summarize(delays),gateErrorMs:summarize(gates),
+      firstToLastDeltaMs:delays.length>1?round(delays.at(-1)-delays[0]):null}
+  }
+
+  async function run({channel=1,input,output,signal,timeout=800}={}){
+    const virtual=!!(input||output),events=probe(channel)
+    if(virtual&&(!input||!output||input.state!=='connected'||output.state!=='connected'))
+      throw Error('Select both ends of one dedicated virtual MIDI cable.')
+    if(virtual&&(input.onmidimessage||[input,output].some(port=>port.connection&&port.connection!=='closed')))
+      throw Error('Close other routes in Studio before testing this cable.')
+    if(signal?.aborted)throw Error('Test cancelled.')
+    const received=[],timers=[],wire=virtual?null:new MessageChannel()
+    let start,active=false,overflow=false,sent=false
+    const receive=e=>{
+      if(!active)return
+      if(received.length>=256){overflow=true;return}
+      const arrival=virtual?e.timeStamp:performance.now()
+      received.push({time:arrival-start,data:Array.from(e.data).slice(0,3)})
+    }
+    try{
+      if(virtual){
+        await input.open()
+        if(signal?.aborted)throw Error('Test cancelled.')
+        await output.open()
+        input.addEventListener('midimessage',receive)
+      }else wire.port2.onmessage=receive
+      if(signal?.aborted)throw Error('Test cancelled.')
+      start=performance.now()+50
+      active=true
+      await new Promise((resolve,reject)=>{
+        const cancel=()=>reject(Error('Test cancelled.'))
+        signal?.addEventListener('abort',cancel,{once:true})
+        timers.push(setTimeout(resolve,50+events.at(-1).time+timeout))
+        for(const e of events){
+          if(virtual){
+            sent=true
+            output.send(e.data,start+e.time)
+          }else timers.push(setTimeout(()=>wire.port1.postMessage(e.data),
+            Math.max(0,start+e.time-performance.now())))
+        }
+      })
+      if(virtual&&(input.state!=='connected'||output.state!=='connected'))
+        throw Error('Cable disconnected during the test. Check the virtual endpoints.')
+      if(overflow)throw Error('Excess return traffic. Check the cable for MIDI Thru or feedback.')
+      sent=false
+      return {format:'volca-revival/loopback-1',path:virtual?'selected-midi-ports':'local-message-channel',
+        channel,...analyze(events,received)}
+    }finally{
+      active=false
+      timers.forEach(clearTimeout)
+      if(wire){wire.port1.close();wire.port2.close()}
+      if(virtual){
+        input.removeEventListener('midimessage',receive)
+        if(sent){
+          try{output.clear()}catch{}
+          for(const e of events)if(e.data[0]<144)try{output.send(e.data)}catch{}
+        }
+        await Promise.allSettled([input.close(),output.close()])
+      }
+    }
+  }
+  return {probe,analyze,run}
+})()
+</script>
+<script>
 // Original Web Audio instruments. The caller owns the track mix and master.
 globalThis.Voices = class Voices {
   constructor(ctx, masterNode, sharedNoise) {
@@ -2322,6 +2511,78 @@ globalThis.StudioMix = class StudioMix {
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}
+  // A shared transport from the beginning preserves independent loop phases,
+  // conditional hits, and A/B handoffs when a range begins mid-arrangement.
+  static timeline(p,from,to){
+    Score.validate(p)
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
+      throw Error('Choose a valid range within the arrangement.')
+    const c=Score.cursor(p), steps=[]
+    for(let n=0;n<to*16;n++){
+      if(n>=(from-1)*16)steps.push({scene:c.scene,position:c.position})
+      Score.advance(c,p)
+    }
+    // Only a change of scene cuts previous voices. A repeated bar keeps ringing.
+    let cut=null
+    for(let i=steps.length-1;i>=0;i--){
+      if(i+1<steps.length && steps[i+1].scene!==steps[i].scene)cut=i+1
+      steps[i].cut=cut
+    }
+    return steps
+  }
+
+  // Render the attacks in just one block. Effects, compressor and master are
+  // deliberately absent, so stereo tails from different blocks can be added.
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal){
+    const pending=[],tick=Score.duration(p)/24
+    // Align the offline render quantum to the full song. A fresh context
+    // otherwise samples filter automation at a different phase after a cut.
+    const pad=frame(begin)%128
+    const origin=frame(begin)-pad
+    let length=0
+    for(let j=begin;j<end;j++){
+      const {scene,position,cut}=steps[j]
+      for(const i of tracks){
+        if(!Score.audible(p,i)||!p.mix[i].level)continue
+        const n=Score.timeAt(p,i,position)
+        if(n===null)continue
+        const part=p.scenes[scene][i]
+        const events=Score.events(part,i,n,n+steps.length-j,{linked:p.linked})
+        for(const e of events){
+          const start=frame(j,e.offset)-origin
+          const stop=cut===null?null:frame(cut)-origin
+          // One second beyond the gate covers all existing voice envelopes,
+          // including the pitched Kick. A long tie can span several blocks.
+          const last=start+Math.ceil((e.gate*tick+1)*rate)
+          length=Math.max(length,Math.min(last,stop??Infinity))
+          pending.push({i,e,start,stop,mix:Score.params(p,scene,i,n)})
+        }
+      }
+    }
+    if(!pending.length)return null
+    const ctx=new OfflineAudioContext(2,length,rate)
+    const voices=new Voices(ctx), inputs=new Map()
+    for(const [k,{i,e,start,stop,mix}] of pending.entries()){
+      if(k && k%64===0){
+        // Let transport timers and the Cancel control run during dense fills.
+        await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
+        if(signal?.aborted)throw new DOMException('Stem export cancelled.','AbortError')
+      }
+      if(!inputs.has(i)){
+        const input=ctx.createGain(),pan=ctx.createStereoPanner()
+        input.gain.value=mix.level/100
+        pan.pan.value=mix.pan/100
+        input.connect(pan).connect(ctx.destination)
+        inputs.set(i,input)
+      }
+      // Keep floating division from rounding an exact attack up by one sample.
+      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,e.gate*tick,e.note,e.velocity,Score.tracks[i].type,
+        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined})
+      if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
+    }
+    const audio=await ctx.startRendering()
+    return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
+  }
   static async render(p,group,from,to){
     Score.validate(p)
     const seconds=Score.duration(p),rate=44100
@@ -2363,6 +2624,337 @@ globalThis.StudioMix = class StudioMix {
     return TakeRecorder.wav(rate,[pcm])
   }
 }
+</script>
+<script>
+// Standalone LMMS 1.2.2 song for Studio's dry stereo stems. See lmms.md.
+'use strict'
+globalThis.LmmsSession=(()=>{
+  function project(m){
+    if(m?.format!=='volca-revival/stems-1'||!['parts','groups'].includes(m.mode)||
+       !Number.isInteger(m.bpm)||m.bpm<40||m.bpm>240||
+       m.rate!==44100||m.channels!==2||m.bits!==16||m.tailFrames!==m.rate||
+       !Number.isSafeInteger(m.frames)||m.frames<=m.tailFrames||
+       !Array.isArray(m.stems)||!m.stems.length)
+      throw Error('Invalid LMMS stem manifest.')
+
+    // LMMS 1.2.2 uses 192 ticks per 4/4 bar. Round up because a short
+    // sampletco cuts off the audio, while a long one stops at the WAV end.
+    const ticks=Math.ceil(m.frames*m.bpm*48/(60*m.rate))
+    const seen=new Set()
+    const lines=[
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<lmms-project version="1.0" type="song" creator="Volca Revival Studio" creatorversion="1.2.2">',
+      '  <head bpm="'+m.bpm+'" timesig_numerator="4" timesig_denominator="4" mastervol="100" masterpitch="0"/>',
+      '  <song>',
+      '    <trackcontainer type="song">'
+    ]
+    for(const stem of m.stems){
+      const file=stem?.file
+      if(typeof file!=='string'||!/^\d\d-[A-Za-z0-9-]+\.wav$/.test(file)||seen.has(file.toLowerCase()))
+        throw Error('Expected unique sibling WAV filenames for LMMS.')
+      seen.add(file.toLowerCase())
+      // Only these restricted filenames and validated numbers enter the XML.
+      const label=file.slice(3,-4).replaceAll('-',' ')
+      lines.push('      <track type="2" name="'+label+'" muted="0" solo="0">',
+        '        <sampletrack vol="100" pan="0"/>',
+        '        <sampletco pos="0" len="'+ticks+'" muted="0" sample_rate="'+m.rate+'" '+
+          'src="'+file+'"/>',
+        '      </track>')
+    }
+    return lines.concat('    </trackcontainer>','  </song>','</lmms-project>','').join('\n')
+  }
+  return Object.freeze({project})
+})()
+</script>
+<script>
+// The stem session uses only fixed track labels and relative WAV filenames.
+// An editable Studio project, title and private notes must never enter this ZIP.
+'use strict'
+globalThis.DawSession=(()=>{
+  function files(p,from,to,m){
+    const bars=p.chaining?p.chain.slice(from-1,to):Score.letters[p.scene]
+    const lines=['<REAPER_PROJECT 0.1 "7.0" 0','  TEMPO '+p.bpm+' 4 4','  SAMPLERATE 44100 0 0']
+    const cues=['source_bar,scene,seconds,sample']
+    for(let i=0;i<bars.length;i++){
+      const seconds=(i*240/p.bpm).toFixed(9)
+      lines.push('  MARKER '+(i+1)+' '+seconds+' "Scene '+bars[i]+'" 0 0 1 B')
+      cues.push([i+from,bars[i],seconds,Math.round(i*240*m.rate/p.bpm)].join(','))
+    }
+    for(const stem of m.stems){
+      if(!/^\d\d-[A-Za-z0-9-]+\.wav$/.test(stem.file))throw Error('Invalid session path.')
+      const label=stem.file.slice(3,-4).replaceAll('-',' ')
+      lines.push('  <TRACK','    NAME "'+label+'"','    VOLPAN 1 0 -1 -1 1',
+        '    <ITEM','      POSITION 0','      LENGTH '+m.seconds.toFixed(9),
+        '      LOOP 0','      NAME "'+label+'"','      <SOURCE WAVE',
+        '        FILE "'+stem.file+'"','      >','    >','  >')
+    }
+    const anon={...p,name:'Studio sequence',meta:{artist:'',notes:''}}
+    return [
+      {name:'sequence.mid',bytes:MidiFile.encode(anon,{embed:false,format:1,ppq:960,from,to})},
+      {name:'session.rpp',bytes:lines.concat('>','').join('\n')},
+      {name:'session.mmp',bytes:LmmsSession.project(m)},
+      {name:'cues.csv',bytes:cues.join('\n')+'\n'},
+      {name:'START-HERE.txt',bytes:[
+        'Volca Revival Studio 0.9  /  '+p.bpm+' BPM  /  source bars '+from+' to '+to,
+        'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
+        'Open session.rpp in REAPER or session.mmp in LMMS. These are audio arrangements.',
+        'In another DAW import all WAVs on separate tracks at time zero, without stretching.',
+        'Use sequence.mid on muted or separate instruments to avoid doubling the audio.',
+        'The sequence has one tempo, 4/4 meter and no embedded Studio project.',
+        'WAVs include a one-second release tail and omit master effects. See manifest.json for clipping.',
+        'cues.csv numbers bars from the original arrangement. Sample positions start at zero.',
+        'Keep your Studio project separately for the original settings and editable patterns.',''
+      ].join('\n')}
+    ]
+  }
+  return {files}
+})()
+</script>
+<script>
+// Independent of the live graph. A render has one immutable project snapshot,
+// one stereo block at a time and one sequential ZIP sink.
+'use strict'
+globalThis.StudioStems = (() => {
+  const rate=44100, block=64, MiB=1024*1024, max32=0xffffffff
+  const utf8=new TextEncoder()
+  const zeros=n=>new DataView(new ArrayBuffer(n))
+  const bytes=view=>new Uint8Array(view.buffer)
+  const put16=(v,i,n)=>v.setUint16(i,n,true)
+  const put32=(v,i,n)=>v.setUint32(i,n,true)
+  const put64=(v,i,n)=>v.setBigUint64(i,BigInt(n),true)
+  const crcTable=Uint32Array.from({length:256},(_,n)=>{
+    for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0)
+    return n
+  })
+
+  function check(signal){
+    if(signal?.aborted)throw new DOMException('Stem export cancelled.','AbortError')
+  }
+
+  // Stored entries with data descriptors let the writer process PCM once and
+  // avoid seeking. Each single WAV fits in 32 bits. The ZIP as a whole may not.
+  class Archive {
+    constructor(writable,signal){
+      this.sink=writable
+      this.signal=signal
+      this.position=0
+      this.entries=[]
+      this.buffers=[]
+    }
+    async write(data){
+      check(this.signal)
+      if(this.sink)await this.sink.write(data)
+      else{
+        if(this.position+data.length>512*MiB)throw Error('ZIP too large. Use direct saving or fewer bars.')
+        this.buffers.push(new Blob([data]))
+      }
+      this.position+=data.length
+    }
+    async file(name,size,produce){
+      if(!/^[a-z0-9][a-z0-9._ -]{0,125}[a-z0-9]$/i.test(name) ||
+         /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name) ||
+         this.entries.some(row=>row.name.toLowerCase()===name.toLowerCase()))
+        throw Error('Invalid or duplicate archive filename.')
+      if(size>=max32)throw Error('WAV exceeds ZIP entry size.')
+      const offset=this.position,wide=offset>=max32
+      const header=zeros(30+name.length)
+      put32(header,0,0x04034b50)
+      put16(header,4,wide?45:20)
+      put16(header,6,8) // CRC and sizes follow the stored data.
+      put16(header,12,33) // 1980-01-01
+      put16(header,26,name.length)
+      bytes(header).set(utf8.encode(name),30)
+      await this.write(bytes(header))
+      let crc=max32,remaining=size
+      await produce(async data=>{
+        if((remaining-=data.length)<0)throw Error('Unexpected ZIP entry length.')
+        for(let i=0;i<data.length;i++)crc=(crc>>>8)^crcTable[(crc^data[i])&255]
+        await this.write(data)
+      })
+      if(remaining)throw Error('Incomplete ZIP entry.')
+      crc=(crc^max32)>>>0
+      const footer=zeros(16)
+      put32(footer,0,0x08074b50)
+      put32(footer,4,crc)
+      put32(footer,8,size)
+      put32(footer,12,size)
+      await this.write(bytes(footer))
+      this.entries.push({name,offset,wide,crc,size})
+    }
+    async finish(){
+      const offset=this.position,count=this.entries.length
+      for(const row of this.entries){
+        const extra=row.wide?12:0
+        const entry=zeros(46+row.name.length+extra)
+        put32(entry,0,0x02014b50)
+        put16(entry,4,45)
+        put16(entry,6,row.wide?45:20)
+        put16(entry,8,8)
+        put16(entry,14,33)
+        put32(entry,16,row.crc)
+        put32(entry,20,row.size)
+        put32(entry,24,row.size)
+        put16(entry,28,row.name.length)
+        put16(entry,30,extra)
+        put32(entry,42,row.wide?max32:row.offset)
+        bytes(entry).set(utf8.encode(row.name),46)
+        if(row.wide){
+          const start=46+row.name.length
+          put16(entry,start,1)
+          put16(entry,start+2,8)
+          put64(entry,start+4,row.offset)
+        }
+        await this.write(bytes(entry))
+      }
+      const length=this.position-offset
+      if(offset>=max32){
+        const record=zeros(76)
+        put32(record,0,0x06064b50)
+        put64(record,4,44)
+        put16(record,12,45)
+        put16(record,14,45)
+        put64(record,24,count)
+        put64(record,32,count)
+        put64(record,40,length)
+        put64(record,48,offset)
+        put32(record,56,0x07064b50)
+        put64(record,64,this.position)
+        put32(record,72,1)
+        await this.write(bytes(record))
+      }
+      const end=zeros(22)
+      put32(end,0,0x06054b50)
+      put16(end,8,count)
+      put16(end,10,count)
+      put32(end,12,length)
+      put32(end,16,Math.min(offset,max32))
+      await this.write(bytes(end))
+      check(this.signal)
+      if(!this.sink)return new Blob(this.buffers,{type:'application/zip'})
+      await this.sink.close()
+      return null
+    }
+  }
+
+  function wav(frames){
+    const header=zeros(44)
+    const bytesPerFrame=4, length=frames*bytesPerFrame
+    bytes(header).set(utf8.encode('RIFF    WAVEfmt '))
+    bytes(header).set(utf8.encode('data'),36)
+    put32(header,4,length+36)
+    put32(header,16,16)
+    put16(header,20,1)
+    put16(header,22,2)
+    put32(header,24,rate)
+    put32(header,28,rate*bytesPerFrame)
+    put16(header,32,bytesPerFrame)
+    put16(header,34,16)
+    put32(header,40,length)
+    return bytes(header)
+  }
+
+  // Sum the previous block's overlap into this one before rounding to 16 bits.
+  // Only unconsumed tails need to survive the next offline context.
+  function join(audio,carry,frames,item){
+    const pcm=zeros(frames*4),tail=[]
+    for(let ch=0;ch<2;ch++){
+      const now=audio?.getChannelData(ch),before=carry[ch]
+      const length=Math.max(now?.length??0,before?.length??0)
+      const remaining=new Float32Array(Math.max(0,length-frames))
+      let peak=item.peak,clipped=item.clipped
+      for(let j=0;j<length;j++){
+        const value=(now?.[j]??0)+(before?.[j]??0)
+        if(!Number.isFinite(value))throw Error('Invalid audio sample.')
+        if(j>=frames){remaining[j-frames]=value;continue}
+        const abs=Math.abs(value)
+        if(abs>peak)peak=abs
+        if(abs>1)clipped++
+        pcm.setInt16(j*4+ch*2,Math.round(Math.max(-1,Math.min(1,value))*32767),true)
+      }
+      item.peak=peak
+      item.clipped=clipped
+      tail.push(remaining)
+    }
+    return {pcm:bytes(pcm),tail}
+  }
+
+  function plan(p,mode,from,to){
+    if(mode!=='groups'&&mode!=='parts')throw Error('Choose groups or parts.')
+    const steps=StudioMix.timeline(p,from,to)
+    // Round once from the selected range's zero point for every onset and cue.
+    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*p.bpm))
+    const frames=frame(steps.length)+rate
+    const count=mode==='groups'?Score.groups.length:Score.tracks.length
+    const size=count*(44+4*frames)
+    return {steps,frame,stats:{count,seconds:frames/rate,frames,bytes:size,requiresStream:size>=496*MiB}}
+  }
+
+  function estimate(p,mode,from,to){return plan(p,mode,from,to).stats}
+
+  function stem(mode,index){
+    const group=mode==='groups'
+    const track=Score.tracks[index]
+    const name=group?Score.groups[index]:Score.groups[track.group]+' '+track.label
+    const tracks=group?Score.tracks.flatMap((t,i)=>t.group===index?[i]:[]):[index]
+    const file=String(index+1).padStart(2,'0')+'-'+name.replaceAll(' ','-')+'.wav'
+    return {file,name,tracks,peak:0,clipped:0}
+  }
+
+  async function render(project,mode,from,to,{signal,onProgress,writable}={}){
+    try{
+      check(signal)
+      const {steps,frame,stats}=plan(project,mode,from,to)
+      const {count,frames,seconds}=stats
+      if(!writable&&stats.requiresStream)
+        throw Error('Use direct saving, fewer bars or groups for this ZIP.')
+      const p=Score.clone(project)
+      const zip=new Archive(writable,signal)
+      const manifest={format:'volca-revival/stems-1',mode,bpm:p.bpm,from,to,rate,channels:2,bits:16,
+        frames,tailFrames:rate,seconds,stems:[],extras:[]}
+      const total=count*Math.ceil(steps.length/block)
+      let done=0
+      for(let i=0;i<count;i++){
+        const item=stem(mode,i)
+        await zip.file(item.file,44+4*frames,async write=>{
+          await write(wav(frames))
+          let carry=[]
+          for(let first=0;first<steps.length;first+=block){
+            check(signal)
+            const end=Math.min(first+block,steps.length)
+            const length=(end===steps.length?frames:frame(end))-frame(first)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal)
+            check(signal)
+            const joined=join(audio,carry,length,item)
+            carry=joined.tail
+            await write(joined.pcm)
+            onProgress?.({done:++done,total,index:i+1,count,name:item.name})
+            await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
+          }
+        })
+        manifest.stems.push(item)
+      }
+      check(signal)
+      if(globalThis.DawSession){
+        const extra=await globalThis.DawSession.files(p,from,to,manifest)
+        let size=0
+        if(!Array.isArray(extra)||extra.length>32)throw Error('Unexpected session file count.')
+        for(const {name,bytes:content} of extra){
+          const data=typeof content==='string'?utf8.encode(content):new Uint8Array(content)
+          if((size+=data.length)>16*MiB)throw Error('Session files exceed 16 MiB.')
+          await zip.file(name,data.length,write=>write(data))
+          manifest.extras.push(name)
+        }
+      }
+      const json=utf8.encode(JSON.stringify(manifest,null,2)+'\n')
+      await zip.file('manifest.json',json.length,write=>write(json))
+      return await zip.finish()
+    }catch(error){
+      if(writable){try{await writable.abort()}catch{}}
+      throw error
+    }
+  }
+  return {estimate,render}
+})()
 </script>
 <script>
 'use strict'
@@ -3035,10 +3627,12 @@ $('bounce').onclick=()=>{
   $('firstBar').value=1;$('lastBar').value=Math.min(bars,Math.floor(p.bpm/2))
   $('firstBar').max=$('lastBar').max=bars
   $('scope').textContent=p.chaining?'Chain · '+bars+' bars':'Scene '+S.letters[p.scene]+' · one bar. Enable Chain for a longer render.'
+  updateStemInfo()
   $('outputs').showModal()
 }
 $('renderAudio').onclick=async()=>{
   if(recorder?.active||recordPending){$('progress').textContent='Finish the live recording first.';return}
+  if(stemMode())return renderStems()
   const source=+$('source').value,from=+$('firstBar').value,to=+$('lastBar').value
   const groups=source===-2?S.groups.map((_,i)=>i):[source]
   const snapshot=S.clone(p),base=safeName()
@@ -3057,21 +3651,25 @@ $('renderAudio').onclick=async()=>{
     }
     $('progress').textContent='Ready. Save each WAV below before the next render.'
   }catch(err){$('progress').textContent=err.message}
-  finally{$('renderAudio').disabled=false}
+  finally{$('renderAudio').disabled=false;updateStemInfo()}
 }
 function saveMidi(embed){
   try{
-    const bytes=MidiFile.encode(p,{embed})
+    const format=+$('smf').value,ppq=+$('ppq').value
+    const from=+$('midiFirst').value,to=+$('midiLast').value
+    const bytes=MidiFile.encode(p,embed?{embed}:{embed,format,ppq,from,to})
     download(safeName()+(embed?'-project.mid':'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
-    $('midiResult').textContent=(embed?'Project and sequence':'Sequence')+' · '+StudioMix.bars(p)+' bar(s) · '+bytes.length+' bytes'
+    $('midiResult').textContent=(embed?'Project and sequence':'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to)+' · '+bytes.length+' bytes'
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  $('midiFirst').value=1
+  $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
   activity();clearInterval(activityTimer);activityTimer=setInterval(activity,500)
   $('io').showModal()
 }
 $('saveMidi').onclick=()=>saveMidi(true)
-$('plainMidi').onclick=()=>saveMidi(false)
+$('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
 $('loadMidi').onclick=()=>{$('io').close();$('file').click()}
 
 // Keep the source available only while the preview is open. Do not change
@@ -3282,7 +3880,7 @@ $('panic').onclick=()=>{
 $('grant').onclick=async()=>{
   try{
     await ports.enable()
-    $('grant').hidden=true;$('routes').hidden=false
+    $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
 }
@@ -3307,17 +3905,142 @@ $('connect').onclick=async()=>{
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-0.8.html'
+    a.download='Volca-Revival-Studio-0.9.html'
     a.click()
   }
 }
 window.addEventListener('pagehide',()=>{halt(true);portsOff()})
 render();paintMeter(0)
+</script>
+<script>
+'use strict'
+// Additional DAW controls live in the existing two dialogs.
+let testController=null,lastReport=null,exportController=null
+for(let i=1;i<=16;i++)option('testChannel',i,i)
+function resetCable(){
+  const cable=$('testPath').value==='cable'
+  $('isolated').checked=false
+  $('cableSetup').hidden=!cable
+  $('probe').textContent=cable?'Test selected cable':'Run local test'
+}
+for(const name of ['testPath','testChannel','midiIn','midiOut'])$(name).addEventListener('change',resetCable)
+$('io').addEventListener('close',()=>{
+  testController?.abort()
+  $('testPath').value='local';resetCable()
+})
+$('cancelProbe').onclick=()=>testController?.abort()
+$('saveProbe').onclick=()=>{if(lastReport)download('Studio-loopback.json',lastReport)}
+$('probe').onclick=async()=>{
+  const out=$('loopResult'), cable=$('testPath').value==='cable'
+  if(testController)return
+  $('saveProbe').hidden=true;lastReport=null
+  if(playing||recorder?.active||recordPending||ports.input||ports.output){
+    out.textContent='Stop the transport and disconnect live routing first.'
+    return
+  }
+  const input=ports.access?.inputs.get($('midiIn').value)
+  const output=ports.access?.outputs.get($('midiOut').value)
+  if(cable&&(!input||!output||!$('isolated').checked)){
+    out.textContent='Select both endpoints and confirm that the cable is isolated.'
+    return
+  }
+  const args=cable?{input,output,channel:+$('testChannel').value}:{}
+  const controls=['grant','connect','off','midiIn','midiOut','probe','testPath','testChannel','isolated','loadMidi']
+  controls.forEach(id=>$(id).disabled=true)
+  testController=new AbortController()
+  $('cancelProbe').hidden=false
+  out.textContent='Listening for 32 messages…'
+  try{
+    const r=await MidiLoop.run({...args,signal:testController.signal})
+    const stats=r.delayMs
+    out.textContent=(cable?'Selected ports':'Local software')+' · '+r.matched+'/'+r.sent+' returned · '+
+      r.missing+' missing · '+r.duplicate+' duplicate · '+r.reordered+' reordered · '+r.foreign+' other. '+
+      (stats?'Median '+stats.median+' ms · p95 '+stats.p95+' ms · jitter '+stats.jitter+' ms. ':'')+
+      (r.gateErrorMs?'Mean gate error '+r.gateErrorMs.mean+' ms. ':'')+
+      (cable?'Measured relative to scheduled sends.':'No MIDI device involved.')
+    lastReport=r;$('saveProbe').hidden=false
+  }catch(error){out.textContent=error.message}
+  finally{
+    testController=null
+    controls.forEach(id=>$(id).disabled=false)
+    $('cancelProbe').hidden=true
+    $('isolated').checked=false
+  }
+}
+const stemMode=()=>['groups','parts'].includes($('source').value)
+const directAvailable=typeof window.showSaveFilePicker==='function'
+function updateStemInfo(){
+  const dry=stemMode()
+  $('stemInfo').hidden=!dry;$('quickInfo').hidden=dry
+  $('renderAudio').textContent=dry?'Create DAW ZIP':'Render audio'
+  if(!dry)return
+  $('diskChoice').hidden=!directAvailable
+  try{
+    const s=StudioStems.estimate(p,$('source').value,+$('firstBar').value,+$('lastBar').value)
+    $('estimate').textContent=s.count+' tracks · '+s.seconds.toFixed(1)+' s each · '+
+      (s.bytes/1048576).toFixed(1)+' MiB of audio'+(s.requiresStream?
+        (directAvailable?' · direct saving required':' · choose fewer bars or use a browser with direct saving'):'')
+    if(s.requiresStream)$('directSave').checked=true
+    $('directSave').disabled=s.requiresStream
+  }catch(error){$('estimate').textContent=error.message}
+}
+for(const id of ['source','firstBar','lastBar'])$(id).addEventListener('input',updateStemInfo)
+$('cancelAudio').onclick=()=>exportController?.abort()
+$('outputs').addEventListener('close',()=>exportController?.abort())
+window.addEventListener('pagehide',()=>{testController?.abort();exportController?.abort()})
+async function renderStems(){
+  const progress=$('progress'),bar=$('renderProgress')
+  if(exportController)return
+  if(playing||ports.mode==='follow'){
+    progress.textContent='Stop playback and disconnect external clock before a multitrack export.'
+    return
+  }
+  const [from,to]=[+$('firstBar').value,+$('lastBar').value]
+  const mode=$('source').value,snapshot=S.clone(p)
+  const filename='Studio-'+mode+'-'+from+'-'+to+'.zip'
+  const controls=['source','firstBar','lastBar','renderAudio','directSave']
+  exportController=new AbortController()
+  const {signal}=exportController
+  controls.forEach(id=>$(id).disabled=true)
+  $('cancelAudio').hidden=false
+  bar.hidden=false;bar.value=0
+  try{
+    const estimate=StudioStems.estimate(snapshot,mode,from,to)
+    const direct=directAvailable&&($('directSave').checked||estimate.requiresStream)
+    if(!direct&&estimate.requiresStream)throw Error('Choose a shorter range or a browser with direct saving.')
+    progress.textContent=direct?'Choose where to save the ZIP.':'Preparing tracks…'
+    let writable
+    if(direct){
+      const handle=await window.showSaveFilePicker({suggestedName:filename,
+        types:[{description:'Studio DAW session',accept:{'application/zip':['.zip']}}]})
+      signal.throwIfAborted()
+      writable=await handle.createWritable()
+    }
+    while(renders.length)URL.revokeObjectURL(renders.pop())
+    $('files').replaceChildren()
+    const result=await StudioStems.render(snapshot,mode,from,to,{signal,writable,
+      onProgress({done,total,index,count,name}){
+        bar.max=total;bar.value=done
+        progress.textContent=index+' / '+count+' · '+name+' · '+Math.round(done*100/total)+'%'
+      }})
+    if(result){
+      const link=add($('files'),'a',null,'Save DAW ZIP ↓')
+      link.download=filename;link.href=URL.createObjectURL(result);renders.push(link.href)
+    }
+    progress.textContent=(result?'Ready. Save the ZIP below.':'ZIP saved to disk.')+' Extract it before opening a session.'
+  }catch(e){progress.textContent=e.name==='AbortError'?'Export cancelled.':e.message}
+  finally{
+    exportController=null;bar.hidden=true
+    $('cancelAudio').hidden=true
+    controls.forEach(id=>$(id).disabled=false)
+    updateStemInfo()
+  }
+}
 </script>
 </body>
 </html>

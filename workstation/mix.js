@@ -54,6 +54,78 @@ globalThis.StudioMix = class StudioMix {
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}
+  // A shared transport from the beginning preserves independent loop phases,
+  // conditional hits, and A/B handoffs when a range begins mid-arrangement.
+  static timeline(p,from,to){
+    Score.validate(p)
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
+      throw Error('Choose a valid range within the arrangement.')
+    const c=Score.cursor(p), steps=[]
+    for(let n=0;n<to*16;n++){
+      if(n>=(from-1)*16)steps.push({scene:c.scene,position:c.position})
+      Score.advance(c,p)
+    }
+    // Only a change of scene cuts previous voices. A repeated bar keeps ringing.
+    let cut=null
+    for(let i=steps.length-1;i>=0;i--){
+      if(i+1<steps.length && steps[i+1].scene!==steps[i].scene)cut=i+1
+      steps[i].cut=cut
+    }
+    return steps
+  }
+
+  // Render the attacks in just one block. Effects, compressor and master are
+  // deliberately absent, so stereo tails from different blocks can be added.
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal){
+    const pending=[],tick=Score.duration(p)/24
+    // Align the offline render quantum to the full song. A fresh context
+    // otherwise samples filter automation at a different phase after a cut.
+    const pad=frame(begin)%128
+    const origin=frame(begin)-pad
+    let length=0
+    for(let j=begin;j<end;j++){
+      const {scene,position,cut}=steps[j]
+      for(const i of tracks){
+        if(!Score.audible(p,i)||!p.mix[i].level)continue
+        const n=Score.timeAt(p,i,position)
+        if(n===null)continue
+        const part=p.scenes[scene][i]
+        const events=Score.events(part,i,n,n+steps.length-j,{linked:p.linked})
+        for(const e of events){
+          const start=frame(j,e.offset)-origin
+          const stop=cut===null?null:frame(cut)-origin
+          // One second beyond the gate covers all existing voice envelopes,
+          // including the pitched Kick. A long tie can span several blocks.
+          const last=start+Math.ceil((e.gate*tick+1)*rate)
+          length=Math.max(length,Math.min(last,stop??Infinity))
+          pending.push({i,e,start,stop,mix:Score.params(p,scene,i,n)})
+        }
+      }
+    }
+    if(!pending.length)return null
+    const ctx=new OfflineAudioContext(2,length,rate)
+    const voices=new Voices(ctx), inputs=new Map()
+    for(const [k,{i,e,start,stop,mix}] of pending.entries()){
+      if(k && k%64===0){
+        // Let transport timers and the Cancel control run during dense fills.
+        await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
+        if(signal?.aborted)throw new DOMException('Stem export cancelled.','AbortError')
+      }
+      if(!inputs.has(i)){
+        const input=ctx.createGain(),pan=ctx.createStereoPanner()
+        input.gain.value=mix.level/100
+        pan.pan.value=mix.pan/100
+        input.connect(pan).connect(ctx.destination)
+        inputs.set(i,input)
+      }
+      // Keep floating division from rounding an exact attack up by one sample.
+      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,e.gate*tick,e.note,e.velocity,Score.tracks[i].type,
+        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined})
+      if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
+    }
+    const audio=await ctx.startRendering()
+    return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
+  }
   static async render(p,group,from,to){
     Score.validate(p)
     const seconds=Score.duration(p),rate=44100

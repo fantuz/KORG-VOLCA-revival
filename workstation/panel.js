@@ -52,10 +52,12 @@ $('bounce').onclick=()=>{
   $('firstBar').value=1;$('lastBar').value=Math.min(bars,Math.floor(p.bpm/2))
   $('firstBar').max=$('lastBar').max=bars
   $('scope').textContent=p.chaining?'Chain · '+bars+' bars':'Scene '+S.letters[p.scene]+' · one bar. Enable Chain for a longer render.'
+  updateStemInfo()
   $('outputs').showModal()
 }
 $('renderAudio').onclick=async()=>{
   if(recorder?.active||recordPending){$('progress').textContent='Finish the live recording first.';return}
+  if(stemMode())return renderStems()
   const source=+$('source').value,from=+$('firstBar').value,to=+$('lastBar').value
   const groups=source===-2?S.groups.map((_,i)=>i):[source]
   const snapshot=S.clone(p),base=safeName()
@@ -74,21 +76,25 @@ $('renderAudio').onclick=async()=>{
     }
     $('progress').textContent='Ready. Save each WAV below before the next render.'
   }catch(err){$('progress').textContent=err.message}
-  finally{$('renderAudio').disabled=false}
+  finally{$('renderAudio').disabled=false;updateStemInfo()}
 }
 function saveMidi(embed){
   try{
-    const bytes=MidiFile.encode(p,{embed})
+    const format=+$('smf').value,ppq=+$('ppq').value
+    const from=+$('midiFirst').value,to=+$('midiLast').value
+    const bytes=MidiFile.encode(p,embed?{embed}:{embed,format,ppq,from,to})
     download(safeName()+(embed?'-project.mid':'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
-    $('midiResult').textContent=(embed?'Project and sequence':'Sequence')+' · '+StudioMix.bars(p)+' bar(s) · '+bytes.length+' bytes'
+    $('midiResult').textContent=(embed?'Project and sequence':'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to)+' · '+bytes.length+' bytes'
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  $('midiFirst').value=1
+  $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
   activity();clearInterval(activityTimer);activityTimer=setInterval(activity,500)
   $('io').showModal()
 }
 $('saveMidi').onclick=()=>saveMidi(true)
-$('plainMidi').onclick=()=>saveMidi(false)
+$('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
 $('loadMidi').onclick=()=>{$('io').close();$('file').click()}
 
 // Keep the source available only while the preview is open. Do not change
@@ -299,7 +305,7 @@ $('panic').onclick=()=>{
 $('grant').onclick=async()=>{
   try{
     await ports.enable()
-    $('grant').hidden=true;$('routes').hidden=false
+    $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
 }
@@ -324,12 +330,12 @@ $('connect').onclick=async()=>{
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v0.8.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-0.8.html'
+    a.download='Volca-Revival-Studio-0.9.html'
     a.click()
   }
 }

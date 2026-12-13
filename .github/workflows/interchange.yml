@@ -1,0 +1,45 @@
+name: Studio interoperability
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interchange:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install external readers and a virtual JACK server
+        run: |
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends jackd2 python3-jack-client midish musescore3 lmms xvfb xauth
+          dpkg-query -W jackd2 python3-jack-client midish musescore3 lmms
+      - name: Run local and virtual MIDI paths
+        run: |
+          node --test workstation/test_loopback.cjs
+          /usr/bin/python3 -m workstation.jackcheck
+      - name: Build public MIDI examples and compare third-party exports
+        if: success() || failure()
+        run: |
+          python3 -m workstation.daw fixtures build/daw
+          python3 -m workstation.daw compare build/daw/meter-type1.mid build/daw/meter-type0.mid
+          xvfb-run -a python3 -m workstation.roundtrip
+      - name: Render and inspect an LMMS arrangement
+        if: success() || failure()
+        run: |
+          node workstation/test_lmms.cjs --fixture build/lmms
+          (cd build/lmms && timeout 60 xvfb-run -a lmms --render session.mmp -o rendered.wav -f wav -s 44100)
+          node workstation/test_lmms.cjs --verify build/lmms/rendered.wav
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: success() || failure()
+        with:
+          name: synthetic-comparisons
+          path: build/daw/*.json
+          if-no-files-found: warn
+          retention-days: 7

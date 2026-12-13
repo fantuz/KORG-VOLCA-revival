@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -186,6 +186,68 @@ python -m recovery.hexcheck audit bass main recovery/records/bass-1/service/main
 <h2 id="supported-format-and-limits">Supported format and limits</h2>
 <p>The read-only checker follows Microchip&#39;s <a href="https://onlinedocs.microchip.com/oxy/GUID-BB433107-FD4E-4D28-BB58-9D4A58955B1A-en-US-9/GUID-DF9E479D-6BA8-49E3-A2A5-997BBA49D34D.html">record specification</a> and <a href="https://onlinedocs.microchip.com/oxy/GUID-4DC87671-9D8E-428A-ADFE-98D694F9F089-en-US-7/GUID-CDB3592D-9D0C-4B9E-A218-A585E83E6DF2.html">extended linear address description</a> for a strict subset of Intel HEX. It accepts data, final EOF, extended linear address and at most one start linear address record. All record checksums and lengths must agree. The optional start record is reported only as metadata.</p>
 <p>The 4 MiB limit, rejection of comments, overlaps, segmented records and data lines spanning a 64 KiB boundary are review choices. Other formats can be legitimate. If the file includes extra regions or vendor metadata, preserve it unchanged and ask for an address description. Do not strip records or guess a base address. The <a href="#bench">Keys product-information area and factory data</a> remain outside the ordinary files. Keep the <a href="#assessment">independent service and cold-start review</a> open even when both files match.</p>
+</article><article id="hexcompare"><h1>Do two partial service exports agree?</h1>
+<p><strong>Bass and Keys · 13 December 2026 · synthetic evidence only.</strong> Two panel files can each cover a different half of the 8,192 bytes. Together they mention every address, yet <strong>zero bytes have been observed twice</strong>. Even a later full read cannot tell which original bytes were reliable. Keep every pass separate.</p>
+<h2 id="reproduce-a-conflict-inside-one-incomplete-block">Reproduce a conflict inside one incomplete block</h2>
+<p>Run these commands from the project root. The example uses only a few invented records.</p>
+<pre><code class="language-console">python -m recovery.hexcompare demo
+python -m unittest recovery.test_hexcompare
+</code></pre>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>File offset</th>
+<th>First and second passes</th>
+<th>Later pass</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Agree</td>
+<td>Differs</td>
+<td>A change relative to both originals</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Disagree</td>
+<td>Matches the first</td>
+<td>Original conflict remains unresolved</td>
+</tr>
+<tr>
+<td>2</td>
+<td>First only</td>
+<td>Matches the first</td>
+<td>No original agreement</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Second only</td>
+<td>Missing</td>
+<td>No original agreement</td>
+</tr>
+<tr>
+<td>4 onward</td>
+<td>Both missing</td>
+<td>Missing</td>
+<td>Unknown</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="#hexcheck">single-file audit</a> leaves this entire block out of the digest comparison. The three-pass check identifies a disagreement and a change inside that same block. Neither observation establishes the cause. A later matching byte cannot settle a dispute between the two earlier captures.</p>
+<h2 id="compare-existing-records-privately">Compare existing records privately</h2>
+<p>Use this only with authorized, independently acquired exports of the <strong>same stable state</strong>. Keep private notes and files under the ignored <code>recovery/records/</code> folder. Each folder requires <a href="#try-the-file-comparison-without-hardware">identity.json</a> and the selected <code>main.hex</code> or <code>panel.hex</code>. The unit alias, model, board revision and chip names must agree. Use a distinct capture ID per pass. File aliases pointing to the same file are rejected.</p>
+<p>Where available, include the original <a href="#evidence">coverage.json declarations</a> in file order. Supply four main and 64 panel entries. Use <code>&quot;read&quot;</code> only where the tool log records a successful acquisition, and <code>&quot;unknown&quot;</code> elsewhere. Missing declarations remain unconfirmed. The check uses the <a href="#hexcheck">same ordinary address and format limits</a> as the single-file audit.</p>
+<pre><code class="language-console">python -m recovery.hexcompare compare main recovery/records/bass-1/first recovery/records/bass-1/second
+python -m recovery.hexcompare compare panel recovery/records/bass-1/first recovery/records/bass-1/second --after recovery/records/bass-1/after
+</code></pre>
+<ul>
+<li><strong>Original bytes.</strong> Each offset counts once as agreed, conflicting, first only, second only or unseen. Agreement means that the two files report the same value there. The tool never combines files or substitutes blank bytes.</li>
+<li><strong>Later bytes.</strong> Only agreed original offsets can count as matched, changed or missing in the later file. Everything else counts as <code>no_consensus</code>. The report lists all affected <a href="#bench">block IDs</a> and up to eight offsets per type of disagreement.</li>
+<li><strong>Per-pass checks.</strong> A block marked <code>read_but_incomplete</code> lacks file bytes despite a read declaration. Ask whether the exporter omitted blank regions. Confirm <code>unconfirmed_blocks</code> against the acquisition logs. Investigate uniform blocks and identical file halves before relying on any match.</li>
+</ul>
+<p>Exit 1 reports differences, gaps or unresolved review items. Exit 2 indicates invalid, incompatible or unreadable evidence. Exit 0 for <code>compare</code> records consistency for the selected files and controller. It cannot prove independent acquisition, physical identity, preservation of the other controller or successful recovery. Keep the <a href="#evidence">pinned baseline</a>, <a href="#performance">personal music</a> and <a href="#assessment">independent restore review</a> separate.</p>
+<h2 id="why-compare-addresses-as-well-as-hashes">Why compare addresses as well as hashes?</h2>
+<p>Microchip documents both <a href="https://onlinedocs.microchip.com/oxy/GUID-C3F66E96-7CDD-47A0-9AB7-9068BADB46C0-en-US-4/GUID-BB07A430-FAD8-4178-8D22-2C36CC195DF8.html">configurable HEX record lengths</a> and <a href="https://onlinedocs.microchip.com/oxy/GUID-C3F66E96-7CDD-47A0-9AB7-9068BADB46C0-en-US-4/GUID-D767CCC4-BB8E-4784-8E3F-72F50EE4FD56.html">filling unspecified locations</a>. Different file hashes can describe the same bytes, and a processed file can appear complete. <a href="https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp">Keil&#39;s cache options</a> also illustrate why two matching copies might reflect a single observation. Preserve originals and ask how the provider ruled out caching and transformations. No particular tool or configuration has been confirmed for either instrument.</p>
 </article><article id="independent"><h1>Bass and Keys when SYNC fails</h1>
 <p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
 <p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
@@ -942,6 +1004,7 @@ python -m unittest -v recovery.test_timing
 <li><a href="#assessment">Assess one Bass or Keys service case</a> · <a href="intake.html">Start a private draft offline</a></li>
 <li><a href="#offers">Compare service proposals for the same board revision</a></li>
 <li><a href="#hexcheck">Audit ordinary byte coverage in a provider&#39;s Intel HEX export</a></li>
+<li><a href="#hexcompare">Check overlapping partial exports for contradictions and later changes</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
 <li><a href="#bench">Equipment, service questions and private acceptance record</a></li>

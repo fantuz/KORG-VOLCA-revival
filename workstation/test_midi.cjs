@@ -7,16 +7,17 @@ require('./midi.js')
 const S = globalThis.Score, M = globalThis.MidiFile
 
 // Inspect the writer independently. Its output uses explicit channel status bytes.
-function inspect(bytes) {
+function inspect(bytes,format=1,ppq=96) {
   const f = Buffer.from(bytes)
-  assert.deepEqual([...f.subarray(0,14)], [77,84,104,100,0,0,0,6,0,1,0,24,0,96])
+  const count=format ? 24 : 1
+  assert.deepEqual([...f.subarray(0,14)], [77,84,104,100,0,0,0,6,0,format,0,count,ppq>>>8,ppq&255])
   let j=14
   function variable() {
     let n=0, v
     do { v=f[j++]; n=n*128+(v&127) } while (v>127)
     return n
   }
-  const result=Array.from({length:24},()=>{
+  const result=Array.from({length:count},()=>{
     assert.equal(f.toString('ascii',j,j+4),'MTrk')
     const stop=j+8+f.readUInt32BE(j+4), events=[]
     j+=8
@@ -325,4 +326,73 @@ test('large sparse files use bounded selection and reject impossible meters and 
     [0,255,88,4,4,2,24,0], [0,144,60,96,0,255,1,0,12,60,0],
     [0,144,60,96,0,240,1,247,12,60,0]
   ]) assert.throws(()=>M.inspect(smf([data])),/MIDI/)
+})
+
+test('0.8 project and default sequence keep their original bytes',()=>{
+  const {createHash}=require('node:crypto')
+  const p=S.make()
+  p.chaining=p.linked=true
+  p.chain='AABGH'
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
+  assert.equal(digest(M.encode(p)),'856452f0d670457d2a71f182dc794eb9e653233ebb3b597e1deaf21244cf514d')
+  assert.equal(digest(M.encode(p,{embed:false})),'6f0e8e9301361e7423d40658d1592891106130a75b4fb3f0fb4a169ed0ef14df')
+})
+
+test('both layouts at three PPQs retain playable events, channel assignments and marker times',()=>{
+  const p=S.make(true)
+  p.chaining=p.linked=true
+  p.meta.notes='DO NOT EMBED'
+  function events(tracks,ppq){
+    return tracks.flat().filter(e=>e.status!==undefined).map(e=>
+      [e.tick*96/ppq,e.status,e.a,e.b].join(':')).sort()
+  }
+  const expected=events(inspect(M.encode(p)),96)
+  for(const format of [0,1])for(const ppq of [96,480,960]){
+    const bytes=M.encode(p,{embed:false,format,ppq})
+    assert.ok(!Buffer.from(bytes).includes('DO NOT EMBED'))
+    const tracks=inspect(bytes,format,ppq)
+    assert.deepEqual(events(tracks,ppq),expected)
+    assert.deepEqual(tracks[0].filter(e=>e.type===6).map(e=>e.tick),[0,4,8,12].map(n=>n*ppq))
+    assert.ok(tracks.every(t=>t.at(-1).tick===16*ppq))
+    assert.equal(M.inspect(bytes).format,format)
+    assert.equal(M.inspect(bytes).ppq,ppq)
+    assert.equal(M.decode(bytes).project.scenes[0][5].steps[0].velocity,114)
+  }
+})
+
+test('merged MIDI releases every channel before locks and reattacks at the same tick',()=>{
+  const p=S.make()
+  for(const i of [0,2]){
+    const lane=p.scenes[0][i]
+    for(const n of [0,1]) Object.assign(lane.steps[n],{note:60,gate:6})
+    lane.locks[1]={cutoff:0,color:1,decay:2}
+  }
+  const tracks=inspect(M.encode(p,{embed:false,format:0,ppq:960}),0,960)
+  assert.deepEqual(tracks[0].filter(e=>e.tick===240).map(e=>e.status),
+    [128,130,176,176,176,178,178,178,144,146])
+})
+
+test('range follows existing loop phase and clips the last gate without inventing a carry-in',()=>{
+  const p=S.make()
+  p.chain='AAAB'
+  p.chaining=true
+  const a=p.scenes[0]
+  a[0].length=3
+  a[0].steps[0].note=44
+  Object.assign(a[3].steps[15],{note:64,chord:'Single',offset:23,gate:40})
+  const data=inspect(M.encode(p,{embed:false,format:1,ppq:480,from:2,to:2}),1,480)
+  assert.deepEqual(notes(data[1]).map(e=>e.tick),[2,5,8,11,14].map(n=>n*120))
+  assert.deepEqual(notes(data[4]).map(e=>e.tick),[1915])
+  assert.deepEqual(data[4].filter(e=>e.status===131).map(e=>e.tick),[1920])
+  assert.deepEqual(data[0].filter(e=>e.type===6).map(e=>e.data.toString()),['Scene A'])
+  assert.ok(data.every(t=>t.at(-1).tick===1920))
+})
+
+test('invalid export choices and restricted project overrides fail before encoding',()=>{
+  const p=S.make()
+  for(const options of [{format:2},{format:'0'},{ppq:192},{ppq:0},{from:0},{to:2},
+    {from:1.5},{from:2,to:1},{embed:1}])
+    assert.throws(()=>M.encode(p,{embed:false,...options}),/MIDI/)
+  assert.throws(()=>M.encode(p,{ppq:480}),/Sequence only/)
+  assert.throws(()=>M.encode(p,{format:0}),/Sequence only/)
 })

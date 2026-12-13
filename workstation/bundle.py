@@ -15,7 +15,8 @@ def render():
     page = source("index.html")
     page = page.replace('<link rel="stylesheet" href="style.css">',
                         "<style>\n" + source("style.css") + "\n</style>")
-    for name in ("project", "library", "import", "midi", "ports", "sound", "recorder", "mix", "app", "panel"):
+    for name in ("project", "library", "import", "midi", "ports", "loopback", "sound",
+                 "recorder", "mix", "lmms", "session", "stems", "app", "panel", "exchange"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")
         if page.count(marker) != 1 or "</script" in code.lower():

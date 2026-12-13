@@ -52,17 +52,19 @@ def _parse(raw, size):
     return present, data, entry
 
 
-def audit(model, controller, raw, *, baseline=None, trusted=None):
+def layout(model, controller):
+    """Ordinary blocks in ascending file order, shared with the pass comparison."""
     if model not in snapshots.PROFILES or controller not in ("main", "panel"):
         raise ValueError("Choose bass or keys and main or panel")
+    if controller == "main":
+        return evidence.MAIN_IDS[model], [s * 1024 for s in snapshots.PROFILES[model][2]]
+    return range(evidence.PANEL_BLOCKS), [evidence.PANEL_BYTES] * evidence.PANEL_BLOCKS
+
+
+def audit(model, controller, raw, *, baseline=None, trusted=None):
+    ids, sizes = layout(model, controller)
     if (baseline is None) != (trusted is None):
         raise ValueError("Supply --baseline and --sha256 together")
-    if controller == "main":
-        ids = evidence.MAIN_IDS[model]
-        sizes = [s * 1024 for s in snapshots.PROFILES[model][2]]
-    else:
-        ids = range(evidence.PANEL_BLOCKS)
-        sizes = [evidence.PANEL_BYTES] * evidence.PANEL_BLOCKS
     size = sum(sizes)
     present, data, entry = _parse(raw, size)
     reference = None

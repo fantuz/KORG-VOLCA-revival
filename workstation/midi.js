@@ -67,48 +67,78 @@ globalThis.MidiFile = (() => {
     return track
   }
 
-  function renderTrack(p, i, song) {
-    const t = S.tracks[i], ch = channels[i], data = []
-    const name = 'VR ' + String(i+1).padStart(2,'0') + ' ' + S.groups[t.group] + ' ' + t.label
-    meta(data,3,utf.encode(name))
-    let previous = 0
-    if (S.audible(p,i)) {
-      const last = new Map(), events = []
-      for (let k=0; k<song.length; k++) {
-        const {scene,position} = song[k]
-        const n = S.timeAt(p,i,position)
-        if (n === null) continue
-        const hits = S.events(p.scenes[scene][i],i,n,Infinity,{linked:p.linked})
-        const mix = S.params(p,scene,i,n)
-        if (hits[0]?.cutoff != null) mix.cutoff = hits[0].cutoff
-        for (const [cc,value] of controls(i,mix)) {
-          if (last.get(cc) === value) continue
-          events.push([k*STEP,0xb0|ch,cc,value])
-          last.set(cc,value)
-        }
-        for (const hit of hits) {
-          const at = k*STEP+hit.offset
-          const [,pitch] = route(i,hit.note)
-          const end = Math.min(at+hit.gate, song[k].end)
-          events.push([at,0x90|ch,pitch,hit.velocity],[end,0x80|ch,pitch,0])
-        }
+  // Bucket by native tick before scaling. Stable ordering puts all releases,
+  // then controller changes, ahead of attacks even across parts in format 0.
+  const routeName='Volca Revival Studio'
+  const priority={8:0,11:1,9:2}
+  function channelEvents(p,i,song,buckets) {
+    if (!S.audible(p,i)) return
+    const last=new Map(), ch=channels[i]
+    function add(tick,status,a,b) {
+      const bucket=buckets[tick]??=[]
+      bucket.push(((status|ch)<<16)|(a<<8)|b)
+    }
+    for (let k=0; k<song.length; k++) {
+      const {scene,position,end}=song[k]
+      const n=S.timeAt(p,i,position)
+      if (n===null) continue
+      const hits=S.events(p.scenes[scene][i],i,n,Infinity,{linked:p.linked})
+      const mix=S.params(p,scene,i,n)
+      if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
+      for (const [cc,value] of controls(i,mix)) {
+        if (last.get(cc)===value) continue
+        add(k*STEP,0xb0,cc,value)
+        last.set(cc,value)
       }
-      // Release before the next attack. Stable sorting keeps the CCs ahead of note-on.
-      events.sort((a,b) => a[0]-b[0] || (b[1]<144)-(a[1]<144))
-      for (const [tick,status,a,b] of events) {
-        data.push(...vlq(tick-previous),status,a,b)
-        previous=tick
+      for (const hit of hits) {
+        const at=k*STEP+hit.offset
+        const [,pitch]=route(i,hit.note)
+        add(at,0x90,pitch,hit.velocity)
+        add(Math.min(at+hit.gate,end),0x80,pitch,0)
       }
     }
-    meta(data,47,[],song.length*STEP-previous)
+  }
+
+  function track(p,song,scale,parts,conductor) {
+    const data=conductor??[]
+    if (!conductor) {
+      const i=parts[0], t=S.tracks[i]
+      const name='VR '+String(i+1).padStart(2,'0')+' '+S.groups[t.group]+' '+t.label
+      meta(data,3,utf.encode(name))
+    }
+    const length=song.length*STEP, buckets=[]
+    for (const i of parts) channelEvents(p,i,song,buckets)
+    let previous=0
+    function delta(tick) {
+      const d=(tick-previous)*scale
+      previous=tick
+      return d
+    }
+    for (let tick=0; tick<=length; tick++) {
+      if (conductor && tick<length && tick%BAR===0)
+        meta(data,6,utf.encode('Scene '+S.letters[song[tick/STEP].scene]),delta(tick))
+      const events=buckets[tick]
+      if (!events) continue
+      events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      for (const event of events)
+        data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
+    }
+    meta(data,47,[],delta(length))
     return chunk(data)
   }
 
-  function encode(project, {embed=true}={}) {
-    const p = S.upgrade(project)
-    const count = p.chaining ? p.chain.length : 1
-    const conductor = [], song = [], c = S.cursor(p)
-    const tempo = Math.round(60000000/p.bpm)
+  function encode(project, options={}) {
+    const p=S.upgrade(project)
+    const count=p.chaining ? p.chain.length : 1
+    const {embed=true,format=1,ppq=PPQ,from=1,to=count}=options
+    if (typeof embed!=='boolean' || ![0,1].includes(format) || ![96,480,960].includes(ppq))
+      throw new Error('Choose MIDI format 0 or 1 and 96, 480 or 960 PPQ')
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from<1 || to<from || to>count)
+      throw new Error('Choose an inclusive MIDI bar range inside the arrangement')
+    if (embed && (format!==1 || ppq!==PPQ || from!==1 || to!==count))
+      throw new Error('Choose Sequence only to change MIDI format, resolution or range')
+    const conductor=[], song=[], c=S.cursor(p)
+    const tempo=Math.round(60000000/p.bpm)
     meta(conductor,3,utf.encode(p.name))
     meta(conductor,81,[tempo>>>16,(tempo>>>8)&255,tempo&255])
     meta(conductor,88,[4,2,24,8])
@@ -120,18 +150,21 @@ globalThis.MidiFile = (() => {
       meta(conductor,1,utf.encode(prefix+'00000000'+json))
       offset = 14 + 8 + conductor.length - json.length - 8
     }
-    for (let k=0; k<count*16; k++) {
-      if (k%16 === 0) meta(conductor,6,utf.encode('Scene '+S.letters[c.scene]),k ? BAR : 0)
-      song.push({scene:c.scene,position:c.position})
+    for (let k=0; k<to*16; k++) {
+      if (k>=(from-1)*16) song.push({scene:c.scene,position:c.position})
       S.advance(c,p)
     }
-    meta(conductor,47,[],BAR)
     for (let j=song.length-1; j>=0; j--) {
       song[j].end = song[j].scene === song[j+1]?.scene ? song[j+1].end : (j+1)*STEP
     }
-    const tracks = [chunk(conductor), ...S.tracks.map((_,i) => renderTrack(p,i,song))]
+    // A merged track has no separate part names. Keep the routing hint
+    // without carrying a Studio project or personal notes in the sequence.
+    if (!format) meta(conductor,4,utf.encode(routeName))
+    const ids=S.tracks.map((_,i)=>i), scale=ppq/PPQ
+    const tracks=[track(p,song,scale,format ? [] : ids,conductor)]
+    if (format) for (const i of ids) tracks.push(track(p,song,scale,[i]))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
-    bytes.set([77,84,104,100,0,0,0,6,0,1,0,tracks.length,0,PPQ])
+    bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
     for (const track of tracks) { bytes.set(track,at); at+=track.length }
     if (embed) bytes.set(utf.encode(checksum(bytes,offset)),offset)
@@ -214,6 +247,8 @@ globalThis.MidiFile = (() => {
             const span=ppq*32*value[0]/(denominator*value[3])
             if (span<1) throw new Error('MIDI meter is shorter than one source tick')
             file.meters.push({tick:time,meter:value[0]+'/'+denominator,span})
+          } else if (type===4 && value.length===routeName.length && text.decode(value)===routeName) {
+            file.studio=true
           } else if (type===3) {
             const name=text.decode(value.subarray(0,256))
             if (!track && !file.name) file.name=name
