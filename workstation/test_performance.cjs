@@ -88,7 +88,7 @@ async function main(){
     assert.deepEqual(await ev(()=>p),expected)
     // Twelve bars, a single repeated pitch. The range UI reads beyond the old eighth bar.
     const track=[]
-    for(let bar=0;bar<12;bar++)track.push(bar?0x82:0, ...bar?[0x68]:[], 0x90,41,73,24,0x80,41,0)
+    for(let bar=0;bar<12;bar++)track.push(...(bar?[0x82,0x68]:[0]),0x90,41,73,24,0x80,41,0)
     track.push(0,0xff,47,0)
     const sequence=Buffer.from([77,84,104,100,0,0,0,6,0,0,0,1,0,96,77,84,114,107,0,0,0,track.length,...track])
     await page.setInputFiles('#file',{name:'bars.mid',mimeType:'audio/midi',buffer:sequence})
@@ -148,6 +148,7 @@ async function main(){
     await click('#connect')
     assert.match(await page.innerText('#portInfo'),/different MIDI channels/)
     await page.selectOption('#route1','16')
+    await page.selectOption('#map','channels')
     await click('#receiveCC')
     await click('#programs')
     await click('#connect')
@@ -167,6 +168,15 @@ async function main(){
     assert.equal(await ev(()=>playing||inputVoices.size!==0),false)
     assert.match(await ev(()=>$('activity').textContent),/1 panics/)
     await click('#io .close')
+    await ev(()=>{wire.send(0xfb);wire.send(0xf8)})
+    await page.waitForFunction(()=>shown?.step===0)
+    // Linked unit B is silent on A's turn. Monitor input but never write to B.
+    assert.equal(await ev(()=>p.linked&&write),true)
+    assert.equal(await ev(()=>{
+      const before=JSON.stringify(p.scenes[scene][8])
+      wire.send(0xb8,74,58);wire.send(0x98,68,109);wire.send(0x88,68,0)
+      return before===JSON.stringify(p.scenes[scene][8])
+    }),true)
     await ev(()=>{wire.send(0xfa);wire.input.state='disconnected';wire.access.onstatechange()})
     assert.equal(await ev(()=>playing),false)
     assert.equal(await ev(()=>ports.input===null&&ports.output===null),true)

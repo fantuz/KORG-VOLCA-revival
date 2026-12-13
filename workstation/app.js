@@ -400,7 +400,7 @@ function tap(k){
   pads[k].classList.add('down')
   clearTimeout(pads[k].timer)
   pads[k].timer=setTimeout(()=>pads[k].classList.remove('down'),160)
-  if(write){
+  if(write&&(!playing||pos!==null)){
     change(()=>{
       if(t.drum)s.velocity=level
       else{
@@ -527,7 +527,7 @@ function halt(reset){
   frames=[];playing=false
   if(ctx)voices.stop(ctx.currentTime)
   if(reset){
-    clock=shown=null;lastScene=null
+    clock=shown=null;lastScene=null;clockPulse=0
     $('position').textContent='01.01'
     document.querySelectorAll('.beat,.current,.now').forEach(n=>n.classList.remove('beat','current','now'))
     if(recorder?.active)recorder.stop()

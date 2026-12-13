@@ -116,8 +116,21 @@ def macos(work, archive, arch):
     app = image / (TITLE + ".app")
     (runtime / "Electron.app").rename(app)
     install_app(app / "Contents/Resources", runtime)
+    # Sign inside out. The runtime contains standalone libraries and helpers
+    # within versioned frameworks, which the outer app signature cannot seal.
+    frameworks = app / "Contents/Frameworks"
+    def sign(path):
+        run("codesign", "--force", "--sign", "-", "--timestamp=none", path)
+    for item in sorted(frameworks.rglob("*"), key=lambda p: -len(p.parts)):
+        if item.is_symlink():
+            continue
+        if item.is_file() and (item.suffix in {".dylib", ".so"} or
+                               item.name in {"chrome_crashpad_handler", "ShipIt"}):
+            sign(item)
+        elif item.suffix == ".framework":
+            sign(item)
     # Keep Electron's helper executable paths and framework symlinks intact.
-    for bundle in [*sorted((app / "Contents/Frameworks").glob("*.app")), app]:
+    for bundle in [*sorted(frameworks.glob("*.app")), app]:
         path = bundle / "Contents/Info.plist"
         info = plistlib.loads(path.read_bytes())
         suffix = bundle.stem.removeprefix("Electron") if bundle != app else ""
@@ -126,7 +139,7 @@ def macos(work, archive, arch):
             " ", ".").replace("(", "").replace(")", "")
         info["CFBundleVersion"] = info["CFBundleShortVersionString"] = VERSION
         path.write_bytes(plistlib.dumps(info))
-        run("codesign", "--force", "--sign", "-", "--timestamp=none", bundle)
+        sign(bundle)
     # Ad hoc signatures provide local integrity only. No Apple signing identity.
     run("codesign", "--verify", "--deep", "--strict", app)
     (image / "Applications").symlink_to("/Applications", target_is_directory=True)
@@ -192,7 +205,7 @@ Terminal=false
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
     deb = work / f"{SLUG}_{VERSION}_amd64.deb"
-    run("dpkg-deb", "--root-owner-group", "--build", tree, deb)
+    run("dpkg-deb", "--root-owner-group", "-Zgzip", "-z6", "--build", tree, deb)
     run("dpkg-deb", "--extract", deb, work / "deb-check")
     smoke(work / "deb-check/opt" / SLUG / SLUG)
     return portable, deb

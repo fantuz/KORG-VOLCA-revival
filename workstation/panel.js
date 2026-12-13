@@ -178,7 +178,7 @@ function inputNote(channel,note,velocity,time){
     t.drum?t.pitch:note,velocity,t.type,S.params(p,scene,i,n))
   const held={voice,start:time,i}
   inputVoices.set(128*channel+note,held)
-  if(write){
+  if(write&&(!playing||pos!==null)){
     change(()=>{
       if(!t.drum){
         if(i===3)s.chord='Single'
@@ -249,6 +249,7 @@ function inputControl(channel,number,value,time,i,key){
   if(!recordTone||!write||dialogOpen())return
   const l=p.scenes[scene][i]
   const pos=playing&&shown&&shown.scene===scene?localPos(i,shown.position):null
+  if(playing&&pos===null)return
   const n=pos===null?Math.min(selected,l.length-1):pos%l.length
   const before=l.locks[n],{cutoff,color,decay}=p.mix[i]
   if(before?.[key]===value)return
