@@ -35,7 +35,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Check the page and portable package
-        run: python -m unittest workstation.test_package workstation.test_daw workstation.test_host
+        run: python -m unittest workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
         run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs
         env:
@@ -53,7 +53,7 @@ jobs:
           name: studio-${{ runner.os }}-${{ runner.arch }}
           path: |
             build/desktop/dist/*
-            build/releases/studio-1.2-beta.1/*/SHA256SUMS.txt
+            build/releases/studio-*/*/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -73,12 +73,14 @@ jobs:
         with:
           pattern: studio-*
           path: build/checks
-      - name: Compare all four digests and check the asset list
+      - name: Verify four builds and render the linked release notes
+        id: release
         run: python -m desktop.stage
       - name: Create a draft for manual review
         env:
           GH_TOKEN: ${{ github.token }}
+          STUDIO_TAG: ${{ steps.release.outputs.tag }}
+          STUDIO_TITLE: ${{ steps.release.outputs.title }}
         run: |
-          gh release create studio-v1.2.0-beta.1 --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Volca Revival Studio 1.2.0-beta.1 · Practice at your pace" \
-            --notes-file desktop/RELEASE.md build/review/*
+          gh release create "$STUDIO_TAG" --draft --prerelease --target "$GITHUB_SHA" \
+            --title "$STUDIO_TITLE" --notes-file build/RELEASE.md build/review/*

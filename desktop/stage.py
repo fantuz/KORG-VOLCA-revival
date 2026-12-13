@@ -1,18 +1,12 @@
 """Assemble a fixed release inventory from the four successful native jobs."""
 
 from hashlib import file_digest, sha256
+import os
 from pathlib import Path
 from shutil import copyfile
 
 from workstation import package
-
-NAME = "Volca-Revival-Studio-1.2.0-beta.1-"
-EXPECTED = {
-    "Windows-X64": [NAME + "windows-x64.zip", NAME + "windows-x64-setup.exe"],
-    "macOS-X64": [NAME + "macos-x64.dmg"],
-    "macOS-ARM64": [NAME + "macos-arm64.dmg"],
-    "Linux-X64": [NAME + "linux-amd64.tar.gz", "volca-revival-studio_1.2.0-beta.1_amd64.deb"],
-}
+from . import release
 
 
 def stage():
@@ -21,9 +15,9 @@ def stage():
     raw = package.archive(package.payload())
     portable = package.NAME + ".zip"
     (review / portable).write_bytes(raw)
-    for runner, names in EXPECTED.items():
+    for runner, names in release.native_files().items():
         source = Path("build/checks") / ("studio-" + runner)
-        sums, = source.glob("releases/studio-1.2-beta.1/*/SHA256SUMS.txt")
+        sums, = source.glob(f"releases/{package.DEST.name}/*/SHA256SUMS.txt")
         if sums.read_bytes() != package.checksums({portable: raw}):
             raise ValueError("Portable ZIP differs on " + runner)
         directory = source / "desktop/dist"
@@ -39,7 +33,13 @@ def stage():
         with path.open("rb") as handle:
             checks.append(f"{file_digest(handle, sha256).hexdigest()}  {path.name}\n")
     print("".join(checks))
-    (review / "SHA256SUMS.txt").write_text("".join(checks), encoding="ascii")
+    (review / release.CHECKSUMS).write_text("".join(checks), encoding="ascii", newline="\n")
+    title, notes = release.render({p.name: p.stat().st_size for p in review.iterdir()})
+    # Keep the Markdown outside review so the upload contains only the eight assets.
+    (review.parent / "RELEASE.md").write_text(notes, encoding="utf-8", newline="\n")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with open(output, "a", encoding="utf-8") as handle:
+            handle.write(f"tag={release.TAG}\ntitle={title}\n")
 
 
 if __name__ == "__main__":

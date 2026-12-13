@@ -1,0 +1,55 @@
+"""Check the linked release template without downloading or publishing assets."""
+
+import re
+import unittest
+
+from desktop import release
+from . import package
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_draft_uses_the_staged_inventory_and_pinned_guides(self):
+        native = release.native_files()
+        self.assertEqual(set(native), {"Windows-X64", "macOS-X64", "macOS-ARM64", "Linux-X64"})
+        files = {name: 135_456_123 for names in native.values() for name in names}
+        self.assertEqual(len(files), 6)
+        files[package.NAME + ".zip"] = 535_321
+        files["SHA256SUMS.txt"] = 808
+        title, body = release.render(files)
+        self.assertTrue(title.startswith("Volca Revival Studio "))
+        self.assertNotIn("-beta.", title)
+        self.assertNotIn("](../", body)
+        self.assertNotIn(release.START, body)
+        self.assertIn(f"/blob/{release.TAG}/workstation/README.md", body)
+        base = f"{release.REPO}/releases/download/{release.TAG}/"
+        links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", body)
+        self.assertCountEqual(links, [base + name for name in files])
+        self.assertEqual(body.count("135.5 MB"), 6)
+        self.assertIn("535 KB", body)
+
+    def test_missing_extra_or_empty_assets_stop_generation(self):
+        files = {d.name: 120 for d in release.downloads(release.VERSION)}
+        good = {**files, release.CHECKSUMS: 90}
+        for bad in (files, {**good, "unexpected.exe": 5}, {**good, release.CHECKSUMS: 0}):
+            with self.assertRaises(ValueError):
+                release.download_table(release.VERSION, bad)
+
+    def test_browser_native_and_debian_naming(self):
+        for version, browser in (("1.0.0-rc.2", "1.0-rc.2"), ("1.2.0-beta.1", "1.2-beta.1"),
+                                 ("1.3.0", "1.3"), ("1.3.1", "1.3.1")):
+            table = release.download_table(version)
+            self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 8)
+            self.assertIn(f"/Volca-Revival-Studio-{browser}-portable.zip)", table)
+            self.assertIn(f"/Volca-Revival-Studio-{version}-windows-x64-setup.exe)", table)
+            self.assertIn(f"/volca-revival-studio_{version}_amd64.deb)", table)
+        with self.assertRaises(ValueError):
+            release.download_table("1.0/other")
+
+    def test_table_refresh_preserves_author_copy(self):
+        old = f"Start\n{release.START}\nOld\n{release.END}\nEnd\n"
+        new = release.update_table(old, "New")
+        self.assertEqual(new, old.replace("Old", "New"))
+        self.assertEqual(release.update_table(new, "New"), new)
+        for bad in ("", old + old, release.END + release.START):
+            with self.assertRaises(ValueError):
+                release.update_table(bad, "New")

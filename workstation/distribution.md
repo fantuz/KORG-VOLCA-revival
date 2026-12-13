@@ -1,18 +1,22 @@
-# Volca Revival Studio 1.2-beta.1 · Distribution
+# Volca Revival Studio · Downloads
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-The following filenames identify the 1.2-beta.1 preview build targets. See the [release page](https://github.com/fantuz/KORG-VOLCA-revival/releases) for available downloads.
+These links point to the current Studio preview. See [all releases](https://github.com/fantuz/KORG-VOLCA-revival/releases) for earlier versions.
 
-| Platform | File |
-| --- | --- |
-| Browser on Windows, macOS or Linux | `Volca-Revival-Studio-1.2-beta.1-portable.zip` |
-| Windows x64, extracted app | `Volca-Revival-Studio-1.2.0-beta.1-windows-x64.zip` |
-| Windows x64, per-user installer | `Volca-Revival-Studio-1.2.0-beta.1-windows-x64-setup.exe` |
-| macOS Apple Silicon | `Volca-Revival-Studio-1.2.0-beta.1-macos-arm64.dmg` |
-| macOS Intel | `Volca-Revival-Studio-1.2.0-beta.1-macos-x64.dmg` |
-| Linux amd64, extracted app | `Volca-Revival-Studio-1.2.0-beta.1-linux-amd64.tar.gz` |
-| Linux amd64, Debian package | `volca-revival-studio_1.2.0-beta.1_amd64.deb` |
+<!-- studio-downloads -->
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2-beta.1-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/volca-revival-studio_1.2.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
+
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
+<!-- /studio-downloads -->
 
 **Desktop previews lack publisher signatures.** Windows and Linux builds are unsigned. macOS uses local ad hoc signatures without Developer ID signing or notarization. If your system blocks a desktop build, keep its protections enabled and use the browser edition. [Issue #13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) tracks signing.
 

@@ -1,6 +1,6 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 1.2 Beta 1](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1)** · [Studio handbook](workstation/README.md) · [1.2 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/6)
+**[Launch Volca Revival Studio 1.2](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Downloads for Windows, macOS and Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1)** · [Studio handbook](workstation/README.md) · [1.2 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/6)
 
 **Practice at half speed.** In [A/B loop](workstation/rehearsal.md), choose **50–100%** and move the start with **Prev beat** or **Next beat**. Both versions keep their pitch and follow the same metronome. The original tempo stays in your project and exports. Play Bass, Keys or a Monotribe synth with the [XY pad](workstation/pad.md) over the main arrangement.
 
