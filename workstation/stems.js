@@ -169,7 +169,8 @@ globalThis.StudioStems = (() => {
     if(mode!=='groups'&&mode!=='parts')throw Error('Choose groups or parts.')
     const steps=StudioMix.timeline(p,from,to)
     // Round once from the selected range's zero point for every onset and cue.
-    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*p.bpm))
+    const bpm=p.bpm
+    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*bpm))
     const frames=frame(steps.length)+rate
     const count=mode==='groups'?Score.groups.length:Score.tracks.length
     const size=count*(44+4*frames)

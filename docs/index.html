@@ -114,6 +114,24 @@ header{min-height:70px;gap:24px}
 .controls small{color:var(--tone);text-transform:uppercase}
 h2{font-size:19px;letter-spacing:-.025em;margin:0}
 #clear{margin-left:auto}
+#rhythm{color:var(--tone);border-color:var(--tone)}
+#patternPart,#pattern output{color:var(--tone)}
+#pattern output{font:600 14px var(--mono);width:3ch;text-align:right}
+#pattern input[type=range]{height:26px}
+#pattern p{color:var(--sub);line-height:1.5}
+#pulseStrip{display:flex;gap:4px;margin:18px 0 8px}
+#pulseStrip i{flex:1;background:#393e47;border-radius:4px;height:36px}
+#pulseStrip i:nth-child(4n+1){border-bottom:4px solid #fff6}
+#pulseStrip .hit{background:var(--tone)}
+#pulseStrip .now{outline:2px solid white;outline-offset:1px}
+#pulseSummary{color:var(--tone);font:13px/1.45 var(--mono)}
+#pattern .light{background:var(--tone)}
+@media(max-width:440px){
+  #pattern{padding:16px}
+  #pattern h2{font-size:17px}
+  #pattern label{gap:7px}
+  #pattern button{padding:6px 8px}
+}
 .stepEdit{padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:11px 0 14px;gap:14px}
 .stepEdit strong{font-size:13px;color:var(--tone);min-width:55px}
 .stepEdit select,.stepEdit input,.controls select{color:var(--text);font-size:14px}
@@ -366,6 +384,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <label>Color<input id="color" min="0" max="127" type="range"></label>
   <label>Pan<input id="pan" min="-100" max="100" type="range"></label>
   <label>Send<input id="send" min="0" max="100" type="range"></label>
+  <button id="rhythm" hidden aria-haspopup="dialog">Rhythm…</button>
   <button id="clear">Clear part</button>
  </div>
  <div class="stepEdit">
@@ -395,6 +414,20 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 </section>
 <footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 0.9</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
+<dialog id="pattern" aria-labelledby="patternTitle">
+ <button data-close class="close">Cancel</button>
+ <h2 id="patternTitle">Euclidean rhythm</h2>
+ <small id="patternPart"></small>
+ <p>Spread hits evenly across the loop. Rotate right to shift the first hit later.</p>
+ <div id="pulseStrip" aria-hidden="true"></div>
+ <div id="pulseSummary" role="status"></div>
+ <label>Hits<input id="pulses" type="range" min="1"><output for="pulses"></output></label>
+ <label>Rotate<input id="rotation" type="range" min="0"><output for="rotation"></output></label>
+ <label>New velocity<input id="strength" type="range" min="1" max="127"><output for="strength"></output></label>
+ <label><input id="layer" type="checkbox">Keep existing hits between pulses</label>
+ <p id="patternNote"></p>
+ <div class="actions"><button id="listenPattern">Preview</button><button class="light" id="usePattern">Apply rhythm</button></div>
+</dialog>
 <dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
  <label>Artist<input id="artist" maxlength="96"></label>
  <label>Notes<textarea rows="5" id="notes" maxlength="4096" placeholder="Session notes, tuning, patch choices…"></textarea></label>
@@ -535,6 +568,18 @@ globalThis.Score = (() => {
   }
   function active(step,i) {
     return tracks[i].drum ? step.velocity>0 : step.note!==null || (types[i]==='synth' && step.half!==null)
+  }
+  // A pulse at zero, then an even distribution of the remaining hits.
+  // Only return velocities inside the loop. Locks and hidden cells stay in place.
+  function rhythm(row,hits,shift,velocity,layer) {
+    const n=row.length
+    if(![hits,shift,velocity].every(Number.isInteger) || hits<1 || hits>n ||
+      shift<0 || shift>=n || velocity<1 || velocity>127)throw RangeError('Invalid rhythm')
+    return row.steps.slice(0,n).map((cell,i)=>{
+      const pulse=(i+n-shift)*hits%n<hits
+      if(pulse)return cell.velocity || velocity
+      return layer?cell.velocity:0
+    })
   }
   function make(demo=false) {
     const p={format:version,name:demo?'Night Transit':'Untitled',bpm:120,master:80,
@@ -789,7 +834,7 @@ globalThis.Score = (() => {
     if(target!==null && target!==c.scene){c.position=0;c.scene=target}
     c.queued=null
   }
-  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,
+  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance}
 })()
 </script>
@@ -2882,7 +2927,8 @@ globalThis.StudioStems = (() => {
     if(mode!=='groups'&&mode!=='parts')throw Error('Choose groups or parts.')
     const steps=StudioMix.timeline(p,from,to)
     // Round once from the selected range's zero point for every onset and cue.
-    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*p.bpm))
+    const bpm=p.bpm
+    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*bpm))
     const frames=frame(steps.length)+rate
     const count=mode==='groups'?Score.groups.length:Score.tracks.length
     const size=count*(44+4*frames)
@@ -3252,6 +3298,7 @@ function editor(){
   document.querySelector('.editor').style.setProperty('--tone',colors[t.group])
   $('instrument').textContent=S.groups[t.group]
   $('part').textContent=t.label
+  $('rhythm').hidden=!t.drum
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
   $('length').value=lane().length
@@ -3288,6 +3335,83 @@ function editor(){
 }
 $('length').onchange=e=>change(()=>lane().length=+e.target.value)
 $('clear').onclick=()=>change(()=>{const next=S.empty(part);lane().steps=next.steps;lane().locks=next.locks})
+// Pin the destination while a running chain moves through other scenes.
+$('rhythm').onclick=()=>{
+  const i=part,s=scene,t=S.tracks[i],row=lane(),dialog=$('pattern')
+  if(!t.drum)return
+  const pulses=$('pulses'),rotation=$('rotation'),strength=$('strength'),layer=$('layer')
+  const strip=$('pulseStrip'),listen=$('listenPattern'),apply=$('usePattern')
+  dialog.style.setProperty('--tone',colors[t.group])
+  $('patternPart').textContent='Scene '+S.letters[s]+' · '+nameOf(i)+' · '+row.length+' steps'
+  pulses.max=row.length;pulses.value=Math.ceil(row.length*3/8)
+  rotation.max=row.length-1;rotation.value=0
+  pulses.disabled=rotation.disabled=row.length===1
+  strength.value=105;layer.checked=false
+  const velocities=()=>S.rhythm(row,+pulses.value,+rotation.value,+strength.value,layer.checked)
+  let audition=null
+  function silence(){
+    audition?.voices?.stop()
+    audition=null
+    listen.textContent='Preview'
+    for(const cell of strip.children)cell.classList.remove('now')
+  }
+  function refresh(){
+    silence()
+    for(const field of [pulses,rotation,strength])field.nextElementSibling.value=field.value
+    const next=velocities(),hits=[]
+    strip.replaceChildren()
+    next.forEach((v,n)=>{
+      add(strip,'i',v?'hit':'')
+      if(v)hits.push(n+1)
+    })
+    $('pulseSummary').textContent='Hit steps · '+hits.join(' ')
+    apply.disabled=next.every((v,n)=>row.steps[n].velocity===v)
+    $('patternNote').textContent=apply.disabled?'This rhythm matches the current loop.':
+      (layer.checked?'Adds hits to empty steps. ':'Removes hits outside the pattern. ')+
+      'Kept hits retain their velocity. Tone locks and hidden steps stay in place.'
+  }
+  for(const field of [pulses,rotation,strength,layer])field.oninput=refresh
+  listen.onclick=async()=>{
+    if(audition){silence();return}
+    const run=audition={}
+    listen.textContent='Stop preview'
+    try{
+      await audio()
+      if(audition!==run||!dialog.open)return
+      // A dry, single pass bypasses the project mixer, recording bus and MIDI.
+      const test=S.clone(row),out=ctx.createGain()
+      out.gain.value=p.master/160
+      out.connect(ctx.destination)
+      run.voices=new Voices(ctx,null,voices.noise)
+      const first=ctx.currentTime+.03,delta=S.duration(tempoScore())
+      velocities().forEach((v,n)=>{
+        test.steps[n].velocity=v
+        for(const hit of S.events(test,i,n,row.length,{recording:true})){
+          run.voices.hit(out,first+(n+hit.offset/24)*delta,hit.gate*delta/24,
+            hit.note,hit.velocity,t.type,S.params(p,s,i,n))
+        }
+      })
+      function tick(){
+        if(audition!==run)return
+        const step=Math.floor((ctx.currentTime-first)/delta)
+        if(step>=row.length){silence();return}
+        for(const [n,cell] of [...strip.children].entries())cell.classList.toggle('now',n===step)
+        requestAnimationFrame(tick)
+      }
+      tick()
+    }catch(err){silence();$('patternNote').textContent='Preview unavailable. '+err.message}
+  }
+  apply.onclick=()=>{
+    const next=velocities()
+    dialog.close()
+    if(row!==p.scenes[s][i]){message('The project changed. Reopen Rhythm to try again.');return}
+    change(()=>next.forEach((v,n)=>row.steps[n].velocity=v))
+    message('Rhythm applied to '+nameOf(i)+' in scene '+S.letters[s]+'. Undo restores the previous hits.')
+  }
+  dialog.onclose=silence
+  refresh()
+  dialog.showModal()
+}
 $('accent').onclick=()=>change(()=>step().accent=!step().accent)
 $('condition').onchange=e=>change(()=>step().condition=e.target.value)
 $('stutter').onchange=e=>change(()=>step().stutter=+e.target.value)

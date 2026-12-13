@@ -85,12 +85,14 @@ test('six dry groups retain tails at block boundaries without master gain or met
   const blob=await StudioStems.render(p,'groups',1,5,{onProgress:r=>{
     progress.push(r)
     p.mix[0].level=0 // A live edit must leave the existing render untouched.
+    p.bpm=40
   }})
   assert.equal(blob.type,'application/zip')
   const data=Buffer.from(await blob.arrayBuffer())
   assert.equal(data.includes('Private'),false)
   const m=inspect(data)
   assert.equal(m.format,'volca-revival/stems-1')
+  assert.equal(m.bpm,237)
   assert.equal(m.frames,Math.round(5*240*44100/237)+44100)
   assert.equal(m.tailFrames,44100)
   assert.deepEqual(m.stems.map(s=>s.name),Score.groups)
@@ -102,6 +104,18 @@ test('six dry groups retain tails at block boundaries without master gain or met
   assert.ok(m.stems.slice(1).every(s=>s.peak===0))
   assert.equal(progress.length,12)
   assert.deepEqual(progress.at(-1),{total:12,done:12,index:6,count:6,name:'Volca Kick'})
+})
+
+test('a clipped group reports the peak and number of saturated channel samples',async()=>{
+  const p=session()
+  for(let i=12;i<22;i++){
+    p.mix[i].level=100
+    p.scenes[0][i].steps[0].velocity=127
+  }
+  const m=inspect(Buffer.from(await (await StudioStems.render(p,'groups',1,5)).arrayBuffer()))
+  const beats=m.stems[4]
+  assert.equal(beats.peak,2.5)
+  assert.equal(beats.clipped,5*(Math.round(12*60*44100/(96*p.bpm))+100))
 })
 
 test('different scenes cut previous voices, while selected bars retain their loop phase',async()=>{

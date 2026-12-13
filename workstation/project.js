@@ -42,6 +42,18 @@ globalThis.Score = (() => {
   function active(step,i) {
     return tracks[i].drum ? step.velocity>0 : step.note!==null || (types[i]==='synth' && step.half!==null)
   }
+  // A pulse at zero, then an even distribution of the remaining hits.
+  // Only return velocities inside the loop. Locks and hidden cells stay in place.
+  function rhythm(row,hits,shift,velocity,layer) {
+    const n=row.length
+    if(![hits,shift,velocity].every(Number.isInteger) || hits<1 || hits>n ||
+      shift<0 || shift>=n || velocity<1 || velocity>127)throw RangeError('Invalid rhythm')
+    return row.steps.slice(0,n).map((cell,i)=>{
+      const pulse=(i+n-shift)*hits%n<hits
+      if(pulse)return cell.velocity || velocity
+      return layer?cell.velocity:0
+    })
+  }
   function make(demo=false) {
     const p={format:version,name:demo?'Night Transit':'Untitled',bpm:120,master:80,
       scene:0,chain:'AABC',chaining:false,
@@ -295,6 +307,6 @@ globalThis.Score = (() => {
     if(target!==null && target!==c.scene){c.position=0;c.scene=target}
     c.queued=null
   }
-  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,
+  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance}
 })()

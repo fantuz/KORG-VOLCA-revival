@@ -18,6 +18,14 @@ Choose **New** for eight blank scenes. Click the title to rename the project. **
 
 Each step is one sixteenth with 24 model ticks.
 
+### Spread drum hits across a loop
+
+Select a Volca Beats or Monotribe drum row and choose **Rhythm…**. Try **Length** 8, **Hits** 3 and **Rotate** 0 for a Euclidean rhythm on steps 1, 4 and 7. Rotate one step right to hear 2, 5 and 8. **Preview** plays the proposed hits once through a separate dry output at the current tempo. It ignores pass conditions, track mute and solo, sends no MIDI and stays out of the recording.
+
+Choose **Keep existing hits between pulses** for a layer, or leave it off to replace the active rhythm. New velocity affects only added hits. **Apply rhythm** targets the scene named in the dialog even when a chain advances. It preserves tone locks, per-step settings and hidden steps. Cancel leaves the row alone. Undo restores the previous rhythm in one edit.
+
+### Instrument controls
+
 | Instrument | Try this |
 | --- | --- |
 | Volca Bass | Give the three VCOs independent lengths of 1–16 steps. Gates use 1–6 MIDI clocks. Slide from a previous note with a full gate. |
