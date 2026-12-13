@@ -1,0 +1,229 @@
+// Keep an ordered group of snapshots in this tab, separate from the active draft.
+'use strict'
+globalThis.StudioSetlist=(()=>{
+  const format='volca-revival/set-1',limit=32,maxBytes=32*1024*1024
+  const bpm=us=>Number((60000000/us).toFixed(2))
+  function time(seconds){
+    const tenths=Math.round(seconds*10)
+    return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10
+  }
+  function entry(data){
+    const score=Score.clone(Score.upgrade(data))
+    const map=Score.timeline(score)
+    const tempos=[...new Set(map.events.filter(e=>e.us).map(e=>bpm(e.us)))]
+    const meters=map.bars.filter((b,i)=>b.meter!==map.bars[i-1]?.meter).map(b=>b.meter)
+    const low=Math.min(...tempos),high=Math.max(...tempos)
+    const tempo=low===high?String(low):low+'–'+high
+    const cues=map.bars.map(b=>'Bar '+b.bar+' · '+Score.letters[b.scene]+' · '+time(map.secondsAt(b.tick))+
+      ' · '+b.meter+' · '+bpm(b.us)+' BPM')
+    let bar=0
+    for(const event of map.events){
+      if(!event.us)continue
+      while(map.bars[bar+1]?.tick<=event.tick)bar++
+      const offset=event.tick-map.bars[bar].tick
+      if(offset)cues[bar]+='  /  +'+offset+' ticks → '+bpm(event.us)+' BPM'
+    }
+    const path=meters.slice(0,4).join(' → ')+(meters.length>4?' → …':'')
+    const summary=tempo+' BPM · '+path+' · '+cues.length+(cues.length===1?' bar':' bars')
+    return {score,tempos,cues,summary,seconds:map.seconds}
+  }
+  function matches(item,title,tempo){
+    return item.score.name.toLowerCase().includes(title.trim().toLowerCase())&&
+      (tempo===''||item.tempos.some(t=>Math.round(t)===Number(tempo)))
+  }
+  function titleOf(name){
+    if(typeof name!=='string'||!name.trim()||name.length>64||/[\x00-\x1f\x7f]/.test(name))
+      throw Error('Give the set a name of up to 64 characters.')
+    return name.trim()
+  }
+  function decode(data){
+    if(data?.format!==format||Object.keys(data).length!==3||!Array.isArray(data.projects)||
+        !data.projects.length||data.projects.length>limit)throw Error('Choose a Studio set with 1–32 projects.')
+    return {title:titleOf(data.title),items:data.projects.map(entry)}
+  }
+  function encode(title,items,privateDetails=false){
+    if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
+    const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
+    const text=JSON.stringify({format,title:titleOf(title),projects})
+    if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
+    return text
+  }
+  return {limit,maxBytes,entry,matches,encode,decode,time}
+})()
+
+if(typeof document!=='undefined'){
+  const list=StudioSetlist,dialog=$('sets')
+  dialog.setAttribute('aria-labelledby','setHeading')
+  // Only static controls are HTML. All user-supplied labels enter as text.
+  dialog.innerHTML=[
+    '<button class="close">Close</button><h2 id="setHeading">Set list</h2>',
+    '<div class="setTools"><input id="setTitle" aria-label="Set name" maxlength="64" value="Live set">',
+    '<button id="setNew">New set</button><button id="setOpen">Open set</button><button id="setSave" class="light">Save set</button>',
+    '<button id="setPrint">Print sheet</button></div>',
+    '<input hidden id="setFile" type="file" accept=".json">',
+    '<input hidden multiple id="setFiles" type="file" accept=".json">',
+    '<div class="setTools setEdit"><button id="setAdd">+ Add current</button>',
+    '<button id="setImport">Add files…</button>',
+    '<input id="setQuery" type="search" placeholder="Find a title" aria-label="Filter by project title">',
+    '<input id="setBpm" type="number" min="40" max="240" placeholder="BPM" aria-label="Filter by a tempo used, rounded to whole BPM"></div>',
+    '<div class="setTools"><span id="setCount"></span><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
+    '<div id="setNotice" role="status"></div>',
+    '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
+    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets omit artist and notes.</p>'
+  ].join('')
+  const rows=$('setRows'),title=$('setTitle'),query=$('setQuery'),tempo=$('setBpm')
+  const print=add(document.body,'article')
+  print.id='setSheet'
+  const status=text=>$('setNotice').textContent=text
+  let items=[],loaded=null,busy=false,generation=0
+  const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
+    list.time(items.reduce((n,item)=>n+item.seconds,0))+' per pass'
+  function clearFilters(){query.value=tempo.value=''}
+  function edit(index,delta){
+    if(busy)return
+    const target=index+delta,item=items[index]
+    if(!delta&&!confirm('Remove “'+item.score.name+'” from this set?'))return
+    items.splice(index,1)
+    if(delta)items.splice(target,0,item)
+    if(loaded===item&&!delta)loaded=null
+    draw()
+    const buttons=rows.querySelector('[data-index="'+target+'"] .setButtons')
+    const focus=buttons?.querySelector('button:enabled')??$('setAdd')
+    focus.focus()
+    status(delta?'Moved to position '+(target+1)+'.':'Removed from this set.')
+  }
+  function load(item){
+    if(busy)return
+    if(playing||recordPending||recorder?.active||$('play').disabled)
+      return status('Stop playback and finish recording before loading a song.')
+    const copy=Score.clone(item.score)
+    project(copy)
+    if(p!==copy)return
+    loaded=item
+    dialog.close()
+    message('Loaded '+copy.name+' from the set. Press Play when ready.')
+  }
+  function draw(){
+    rows.replaceChildren()
+    const filtered=query.value.trim()!==''||tempo.value!==''
+    let visible=0
+    items.forEach((item,i)=>{
+      if(!list.matches(item,query.value,tempo.value))return
+      visible++
+      const row=add(rows,'li')
+      row.dataset.index=i
+      if(loaded===item)row.setAttribute('aria-current','true')
+      const name=item.score.name
+      add(row,'b','setNumber',fmt(i+1))
+      const info=add(row,'div','setSong')
+      add(info,'strong',null,name)
+      const detail=add(info,'details')
+      add(detail,'summary',null,item.summary)
+      detail.ontoggle=()=>{
+        if(detail.open&&detail.childElementCount===1)
+          for(const cue of item.cues)add(detail,'div',null,cue)
+      }
+      const controls=add(row,'div','setButtons')
+      add(controls,'span','setTime',list.time(item.seconds))
+      button(controls,'setLoad','Load','Load '+name,()=>load(item))
+      button(controls,'','↑','Move '+name+' up',()=>edit(i,-1)).disabled=filtered||!i
+      button(controls,'','↓','Move '+name+' down',()=>edit(i,1)).disabled=filtered||i===items.length-1
+      button(controls,'','×','Remove '+name,()=>edit(i,0))
+    })
+    const current=items.indexOf(loaded),next=items[current+1]
+    $('setCount').textContent=(filtered?visible+' shown · ':'')+count()+
+      (current>=0?' · Last loaded '+fmt(current+1):'')
+    $('setNext').hidden=current<0||!next||filtered
+    $('setNext').textContent='Load next · '+fmt(current+2)
+    $('setNext').onclick=()=>load(next)
+    if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
+      'Add the current project or choose several .volca.json files.')
+    $('setSave').disabled=$('setPrint').disabled=!items.length
+    $('setAdd').disabled=$('setImport').disabled=items.length===list.limit
+  }
+  function append(entries){
+    if(items.length+entries.length>list.limit)throw Error('Use up to 32 songs per set.')
+    items.push(...entries)
+    clearFilters();draw()
+    rows.lastElementChild.scrollIntoView({block:'nearest'})
+    status('Added '+entries.length+(entries.length===1?' snapshot.':' snapshots.')+' Save the set to keep this order.')
+  }
+  async function read(input,replace){
+    const files=Array.from(input.files)
+    input.value=''
+    if(!files.length||busy)return
+    const batch=generation
+    busy=true
+    status('Reading local files…')
+    try{
+      if(!replace&&files.length+items.length>list.limit)throw Error('Use up to 32 songs per set.')
+      if(files.some(f=>f.size>(replace?list.maxBytes:4194304)))throw Error('Use projects up to 4 MiB and sets up to 32 MiB.')
+      // Validate the entire batch before changing the list. Never load a song here.
+      if(replace){
+        const next=list.decode(JSON.parse(await files[0].text()))
+        if(!dialog.open||batch!==generation)return
+        if(items.length&&!confirm('Replace the set list? Save the current list first to keep it.'))return status('Current list kept.')
+        items=next.items;title.value=next.title;loaded=null
+        $('setPrivate').checked=false
+        clearFilters();draw()
+        status('Set opened. Load a song when ready.')
+      }else{
+        const additions=[]
+        for(const f of files)additions.push(list.entry(JSON.parse(await f.text())))
+        if(dialog.open&&batch===generation)append(additions)
+      }
+    }catch(e){
+      status(e instanceof SyntaxError?'Invalid JSON. The list is unchanged.':e.message)
+    }finally{busy=false}
+  }
+  function sheet(){
+    print.replaceChildren()
+    if(!dialog.open||!items.length)return
+    add(print,'h1',null,title.value.trim()||'Live set')
+    add(print,'p',null,count()+' · One pass per song · Cue times from each start · 96 ticks per quarter note')
+    for(const [i,item] of items.entries()){
+      add(print,'h2',null,fmt(i+1)+'   '+item.score.name+'   /   '+list.time(item.seconds))
+      for(const cue of item.cues)add(print,'div',null,cue)
+    }
+  }
+  window.addEventListener('beforeprint',sheet)
+  window.addEventListener('afterprint',()=>print.replaceChildren())
+  $('setPrint').onclick=()=>{sheet();window.print()}
+  $('setAdd').onclick=()=>{
+    if(!busy)try{append([list.entry(p)])}catch(e){status(e.message)}
+  }
+  $('setNew').onclick=()=>{
+    if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
+    items=[];loaded=null;title.value='Live set'
+    $('setPrivate').checked=false
+    clearFilters();draw()
+    status('New set. Your draft is unchanged.')
+    title.select()
+  }
+  $('setImport').onclick=()=>{if(!busy)$('setFiles').click()}
+  $('setOpen').onclick=()=>{if(!busy)$('setFile').click()}
+  $('setFiles').onchange=e=>read(e.target,false)
+  $('setFile').onchange=e=>read(e.target,true)
+  $('setSave').onclick=()=>{
+    if(busy)return
+    try{
+      const text=list.encode(title.value,items,$('setPrivate').checked)
+      download('Studio-'+title.value.replace(/[^A-Za-z0-9_-]+/g,'-')+'.set.json',new Blob([text],{type:'application/json'}))
+      status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
+    }catch(e){status(e.message)}
+  }
+  query.oninput=tempo.oninput=()=>{
+    draw()
+    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save and print include every song.':'')
+  }
+  dialog.querySelector('.close').onclick=()=>dialog.close()
+  $('openSets').onclick=()=>{
+    generation++
+    clearFilters()
+    $('setPrivate').checked=false
+    status('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
+    draw()
+    dialog.showModal()
+    rows.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+  }
+}

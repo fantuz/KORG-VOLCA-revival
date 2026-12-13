@@ -6,6 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>Volca Revival · Live studio</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rehearsal.css">
+<link rel="stylesheet" href="setlist.css">
+<link rel="stylesheet" href="pad.css">
 </head>
 <body>
 <main>
@@ -19,7 +22,8 @@
   <button id="help" aria-label="Studio guide">?</button>
  </div>
 </header>
-<div class="transport box">
+<div class="deck box">
+<div class="transport">
  <button id="play" aria-label="Play"><i></i>Play</button>
  <button id="stop" aria-label="Stop and rewind"><i></i></button>
  <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
@@ -29,6 +33,17 @@
  <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
   <label>Master <input type="range" min="0" max="100" id="master"></label>
  </div>
+</div>
+<div class="stageTools" role="group" aria-label="Performance">
+ <button id="openSets" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11M2 4h1M2 10h1M2 16h1"/></svg>Set lists</button>
+ <button id="openLoop" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11V8a3 3 0 0 1 3-3h11m-3-3 3 3-3 3m5 1v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg>A/B loop</button>
+ <button id="openPad" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M2 8h7m6 0h3M12 2v3m0 6v7"/><circle cx="12" cy="8" r="2.7"/></svg>XY pad</button>
+ <div class="clickGroup">
+  <button id="clickOn" aria-pressed="false" title="Monitor the beat during playback and rehearsal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 7 3h4l4 14zM9 14l8-11m-3 2 3 2M4 14h10"/></svg>Metronome</button>
+  <input id="clickLevel" type="range" min="0" max="100" value="36" aria-label="Metronome level">
+  <span class="clickPulse" aria-hidden="true"></span>
+ </div>
+</div>
 </div>
 <div class="take" hidden id="take"><strong>Recorded set</strong><audio controls id="listen" preload="metadata"></audio><a id="wav">Save WAV</a></div>
 <div class="sequence box">
@@ -95,8 +110,43 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
+<dialog id="sets" class="stageDialog"></dialog>
+<dialog id="expression" class="stageDialog"></dialog>
+<dialog id="rehearsal" class="stageDialog" aria-labelledby="loopHeading">
+ <button data-close class="close">Close</button>
+ <h2 id="loopHeading">A/B loop</h2>
+ <div class="loopFields">
+  <label>Start bar<input id="loopBar" type="number" min="1" value="1"></label>
+  <label>Start step<input id="loopStep" type="number" min="1" value="1"></label>
+  <label>Steps<input id="loopLength" type="number" min="1" max="64" value="16"></label>
+  <button id="loopHere" title="Use the last audible step">Use playhead</button>
+ </div>
+ <div class="actions" id="loopPresets"><span>Quarter notes</span></div>
+ <div id="loopReadout"><span id="loopRange"></span><span id="loopDuration"></span></div>
+ <div id="loopChart" aria-label="Select the last step of the loop"></div>
+ <p id="loopMap"></p>
+ <p>Tap a column to set the last step. The loop follows the current arrangement and timing.</p>
+ <div class="loopCompare">
+  <div class="actions"><button id="loopKeep">Pin reference</button><button id="loopForget" hidden>Clear</button><span id="loopPin"></span></div>
+  <p>Pin a version, close this window and edit the pattern. Come back to compare both versions at the same beat.</p>
+  <div class="actions" id="loopModes" role="group" aria-label="Listen to">
+   <button data-hear="current" aria-pressed="true">Current</button>
+   <button data-hear="reference" aria-pressed="false" disabled>Reference</button>
+   <button data-hear="alternate" aria-pressed="false" disabled>Alternate</button>
+  </div>
+ </div>
+ <div class="loopBottom">
+  <button id="loopPlay" class="light">Play loop</button>
+  <div class="clickGroup">
+   <button id="loopClick" aria-pressed="false">Metronome</button>
+   <input id="loopLevel" type="range" min="0" max="100" value="36" aria-label="Rehearsal metronome level">
+   <span class="clickPulse" aria-hidden="true"></span>
+  </div>
+ </div>
+ <div role="status" id="loopStatus"></div>
+</dialog>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
  <h2 id="patternTitle">Euclidean rhythm</h2>
@@ -230,6 +280,8 @@
 <dialog id="guide">
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
+ <p><b>A/B loop</b> repeats a passage with the transport stopped. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
+ <p><b>Set lists</b> keeps ordered project copies and prints a cue sheet. Save the set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
@@ -257,5 +309,8 @@
 <script src="arrange.js"></script>
 <script src="beatgrid.js"></script>
 <script src="exchange.js"></script>
+<script src="rehearsal.js"></script>
+<script src="setlist.js"></script>
+<script src="pad.js"></script>
 </body>
 </html>

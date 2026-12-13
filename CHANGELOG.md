@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 1.1 Beta 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.1) · 13 December 2026
+
+- [Rehearse a passage](workstation/rehearsal.md) of 1–64 sixteenths. Pin a reference, edit the song and switch or alternate versions on the same timing map. The preview stays local.
+- The metronome accents each bar, follows the meter and has an independent level. A recorded empty project remained silent with the click enabled.
+- [Set lists](workstation/setlist.md) support up to 32 project snapshots, title and tempo filters, manual loading in show order, separate set files and printed cue sheets. Artist and project notes are opt-in when saving.
+- [XY pad](workstation/pad.md) offers snapped pitch or glide and level control for Bass, Keys and both Monotribe synths. Opt into the project mix for live WAV recording. Gestures are audio only.
+- [Block evidence](recovery/evidence.md#check-blocks-before-file-assembly) rejected the same block swap in two matching synthetic Bass and Keys exports. Physical recovery remains unverified.
+- Existing Studio project and MIDI formats are unchanged. Hardware MIDI, desktop publisher signatures and Apple notarization remain open. See the [distribution guide](workstation/distribution.md).
+
 ## [Studio 1.0 RC2](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) · 13 December 2026
 
 - [REAPER 7.86 on Linux](workstation/hosts.md) opened all 23 stereo sources without relinking. The four timing points and three scene markers matched. Its mix matched all 251,370 frames exactly. LMMS and Ardour checks passed within their documented scope.

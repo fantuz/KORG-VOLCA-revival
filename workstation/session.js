@@ -43,7 +43,7 @@ globalThis.DawSession=(()=>{
       ...(lmms?[{name:'session.mmp',bytes:LmmsSession.project(m)}]:[]),
       {name:'cues.csv',bytes:cues.join('\n')+'\n'},
       {name:'START-HERE.txt',bytes:[
-        'Volca Revival Studio 1.0  /  starts at '+bpm(first.us)+' BPM in '+first.meter+'  /  source bars '+from+' to '+to,
+        'Volca Revival Studio  /  starts at '+bpm(first.us)+' BPM in '+first.meter+'  /  source bars '+from+' to '+to,
         'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
         'Open session.rpp in REAPER.',
         lmms?'For LMMS 1.2.2 run lmms session.mmp from this folder. Check for library filename collisions.':

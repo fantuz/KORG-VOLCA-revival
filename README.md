@@ -1,10 +1,14 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 1.0 RC2](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2)** · [Studio handbook](workstation/README.md) · [1.0 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/4)
+**[Launch Volca Revival Studio 1.1 Beta 1](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Download for Windows, macOS or Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.1.0-beta.1)** · [Studio handbook](workstation/README.md) · [1.1 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/5)
 
-**New in RC2** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across ten previous deployments.
+**Rehearse a set.** Open [A/B loop](workstation/rehearsal.md), pin a reference, change a pattern and listen to alternating passes. Switch on the metronome to hear the beat without recording it. Collect up to 32 projects in a [set list](workstation/setlist.md) and print the running order with bar cues. Use the [XY pad](workstation/pad.md) to play Bass, Keys or a Monotribe synth over the arrangement.
 
-[Bass and Keys recovery](recovery/evidence.md#check-where-the-bytes-came-from) now checks for cached ranges and reused controller sessions in service reports. The tests use synthetic data. Physical recovery is unverified.
+![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
+
+**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across ten previous deployments.
+
+[Bass and Keys recovery](recovery/evidence.md#check-blocks-before-file-assembly) now compares block addresses and hashes captured before service files were assembled. This caught incorrectly ordered blocks even when the two finished files matched. The tests use synthetic data. Physical recovery is unverified.
 
 Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 

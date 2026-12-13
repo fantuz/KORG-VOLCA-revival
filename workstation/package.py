@@ -12,8 +12,8 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-1.0-rc.2"
-NAME = "Volca-Revival-Studio-1.0-rc.2-portable"
+DEST = ROOT / "build/releases/studio-1.1-beta.1"
+NAME = "Volca-Revival-Studio-1.1-beta.1-portable"
 SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
 DOCS = {
     "workstation/README.md": "README.md",
@@ -26,15 +26,23 @@ DOCS = {
     "workstation/hosts.md": "hosts.md",
     "workstation/history.md": "history.md",
     "workstation/beatgrid.md": "beatgrid.md",
+    "workstation/rehearsal.md": "rehearsal.md",
+    "workstation/rehearsal.png": "rehearsal.png",
+    "workstation/setlist.md": "setlist.md",
+    "workstation/setlist.png": "setlist.png",
+    "workstation/pad.md": "pad.md",
+    "workstation/pad.png": "pad.png",
     "workstation/timing.md": "timing.md",
     "workstation/timing-editor.png": "timing-editor.png",
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 1.0-rc.2
+START = """Volca Revival Studio 1.1-beta.1
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
+Try A/B loop and Metronome with rehearsal.md, prepare a show with setlist.md
+or play a synth with pad.md. Save set lists and audio takes separately.
 Open Arrange to tap a tempo, change meter or start on a step. See timing.md.
 For a 4/4 WAV and beat markers, see beatgrid.md. See history.md for changes.
 Read README.md for the controls and distribution.md for checksums and limits.
@@ -87,7 +95,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "1.0-rc.2",
+        "version": "1.1-beta.1",
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",

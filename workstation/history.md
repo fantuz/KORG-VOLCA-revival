@@ -51,4 +51,4 @@ In a separate review, all four versions of the hub that listed Studio pointed to
 | [Rekordbox migration helper](https://fantuz.github.io/rekordbox-migration-helper/) | Search a local project library by title or tempo and print a set sheet with scene order, meters and cues. |
 | [Recordbox guide](https://github.com/fantuz/recordbox/blob/487c9f3f63217e4cbfb6ab211bdd3164593945ad/index.html#L84-L85) | Its two-player workflow suggests comparing a saved phrase and an edit at the same cue. The guide describes the workflow only. |
 
-These are design references. Studio runs locally and loads no code from the other projects.
+Studio 1.1 now includes [A/B rehearsal with an isolated click](rehearsal.md), [pitch and level control](pad.md) and [local search and printable set sheets](setlist.md). Studio runs locally and loads no code from the other projects.

@@ -37,7 +37,7 @@ jobs:
       - name: Check the page and portable package
         run: python -m unittest workstation.test_package workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -53,7 +53,7 @@ jobs:
           name: studio-${{ runner.os }}-${{ runner.arch }}
           path: |
             build/desktop/dist/*
-            build/releases/studio-1.0-rc.2/*/SHA256SUMS.txt
+            build/releases/studio-1.1-beta.1/*/SHA256SUMS.txt
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -79,6 +79,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create studio-v1.0.0-rc.2 --draft --prerelease --target "$GITHUB_SHA" \
-            --title "Volca Revival Studio 1.0.0-rc.2 · Release candidate 2" \
+          gh release create studio-v1.1.0-beta.1 --draft --prerelease --target "$GITHUB_SHA" \
+            --title "Volca Revival Studio 1.1.0-beta.1 · Live performance preview" \
             --notes-file desktop/RELEASE.md build/review/*

@@ -22,6 +22,7 @@ class PackageTests(unittest.TestCase):
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
                     "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt",
                     "loopback.md", "midi.md", "rendering.md", "lmms.md", "timing.md",
+                    "rehearsal.md", "rehearsal.png", "setlist.md", "setlist.png", "pad.md", "pad.png",
                     "timing-editor.png", "reaper-7.86.txt", "hosts.md", "history.md", "beatgrid.md")))
             self.assertEqual(archive.read(package.NAME + "/studio.html"), bundle.render().encode())
         self.assertIn(b"MIT License", payload["LICENSE.txt"])
@@ -40,7 +41,7 @@ class PackageTests(unittest.TestCase):
         self.assertIn(f"$entries.Count -ne {len(lines)})", guide)
         self.assertIn(f"Expected {len(lines)} checksums", guide)
         manifest = json.loads(payload.pop("manifest.json"))
-        self.assertEqual(manifest["version"], "1.0-rc.2")
+        self.assertEqual(manifest["version"], "1.1-beta.1")
         self.assertEqual(manifest["entrypoint"], "studio.html")
         self.assertEqual(manifest["files"], {
             name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}

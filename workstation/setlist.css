@@ -1,0 +1,51 @@
+#sets{width:755px;max-width:95vw;max-height:92vh;color:var(--text)}
+#sets button,#sets label,#sets p{margin:0}
+#sets p,#sets label{font-size:13px;color:var(--sub);line-height:1.45}
+#sets label{margin:8px 0 5px;gap:7px;color:var(--text)}
+#setPrivate{accent-color:var(--mint)}
+#sets .setTools,#sets .setButtons{display:flex;gap:6px;align-items:center}
+#sets .setTools{margin:10px 0;flex-wrap:wrap}
+#sets .setTools input:not([type=number]){flex:1;min-width:105px}
+#sets .setEdit{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#setBpm{width:78px}
+#sets #setNext{margin-left:auto;color:var(--mint)}
+#setTitle{font-size:16px}
+#sets .setLoad,#setAdd{border-color:#498174;color:var(--mint);background:#213732}
+#setRows{padding:0;margin:8px 0;max-height:42vh;overflow:auto;scrollbar-color:#626b78 var(--bg);border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#setRows li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:baseline;gap:6px;padding:12px}
+#setRows li+li{border-top:1px solid var(--line)}
+#setRows li[aria-current]{background:#22332f;box-shadow:inset 3px 0 var(--mint)}
+#setRows .setNumber{font:700 15px var(--mono);color:var(--on)}
+#setRows .setSong{overflow-wrap:anywhere}
+#setRows summary{cursor:pointer;color:var(--sub);font:12px/1.65 var(--mono)}
+#setRows details[open] summary,#setCount{color:var(--mint)}
+#setRows details div{font:12px/1.75 var(--mono)}
+#sets .setButtons{align-self:start}
+#sets .setButtons button{min-width:34px;padding:3px 8px}
+#sets .setButtons button:last-child{color:#ffb8a1}
+#sets .setTime,#setCount{font:13px var(--mono)}
+#sets .setTime{color:#f6d495;margin-right:5px}
+#setNotice{line-height:1.45;font-size:13px;overflow-wrap:anywhere}
+#setRows .setEmpty{display:block;padding:28px 15px;color:var(--sub);text-align:center}
+@media(max-width:650px){
+  #sets{padding:15px}
+  #setRows li{grid-template-columns:24px minmax(0,1fr);padding:10px}
+  #sets .setButtons{grid-column:2;flex-wrap:wrap}
+  #sets .setButtons button{min-width:31px;padding:3px 6px}
+  #sets .setTime{margin-right:auto}
+  #sets .setTools button{font-size:13px;padding:5px 8px}
+  #sets .setTools #setTitle{flex-basis:100%}
+}
+@media(max-width:460px){
+  #sets .setTools #setQuery{order:3;flex-basis:60%}
+  #sets .setTools #setBpm{order:4}
+}
+#setSheet{display:none}
+@media print{
+  body:has(#sets[open]){background:white;color:black;color-scheme:light}
+  body:has(#sets[open])>:not(#setSheet),#sets::backdrop{display:none!important}
+  body:has(#sets[open])>#setSheet{display:block;font:11pt/1.5 sans-serif;overflow-wrap:anywhere}
+  #setSheet h1,#setSheet h2{break-after:avoid;white-space:pre-wrap;margin:12pt 0 3pt}
+  #setSheet h2{font-size:14pt;border-top:1px solid #777;padding-top:6pt}
+  #setSheet div{break-inside:avoid;font:10pt/1.5 monospace}
+}

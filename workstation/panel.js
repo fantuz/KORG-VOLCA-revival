@@ -371,7 +371,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.0-rc.2.html'
+    a.download='Volca-Revival-Studio-1.1-beta.1.html'
     a.click()
   }
 }

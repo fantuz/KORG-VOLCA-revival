@@ -1,0 +1,30 @@
+#expression{width:662px;max-width:94vw;--xy:var(--mint)}
+#expression .xyControls{display:grid;grid-template-columns:1.5fr 1.35fr .68fr .65fr;gap:10px}
+#expression .xyControls label{display:grid;gap:5px;margin:0;color:var(--sub);min-width:0;font:12px var(--mono)}
+#expression .xyControls select{font:550 14px system-ui;color:var(--text);width:100%;height:36px}
+.xyReadout{display:flex;align-items:center;justify-content:space-between;margin:18px 0 9px;font:600 12px var(--mono);color:var(--sub)}
+.xyReadout strong{font-size:16px;color:var(--xy)}
+#xyPad{display:block;position:relative;overflow:hidden;width:100%;height:clamp(170px,33vh,300px);padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;background:#12151a;border-color:#454c58;transform:none;filter:none;margin:0}
+#xyPad:focus-visible{outline:2px solid var(--xy)}
+.xyGrid{position:absolute;inset:0;display:flex;background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#ffffff16 calc(25% - 1px) 25%)}
+.xyGrid span{font:600 12px var(--mono);color:var(--sub);flex:1;padding:10px 0 0;min-width:0;border-left:1px solid #ffffff13}
+.xyGrid span:first-child{border:0}
+.xyGrid .xyRoot{background:#ffffff07;color:var(--xy)}
+.xyGrid .xyTarget{background:linear-gradient(to top,transparent,color-mix(in srgb,var(--xy) 19%,transparent));color:var(--xy)}
+.xyHorizontal,.xyVertical,.xyDot{position:absolute;pointer-events:none;background:var(--xy)}
+.xyHorizontal{left:0;right:0;top:var(--xy-y);height:1px;opacity:.35}
+.xyVertical{top:0;bottom:0;left:var(--xy-x);width:1px;opacity:.35}
+.xyDot{left:var(--xy-x);top:var(--xy-y);transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid var(--xy);border-radius:50%;background:var(--ink)}
+#xyPad[aria-pressed=true] .xyDot{background:white;box-shadow:0 0 0 8px color-mix(in srgb,var(--xy) 23%,transparent),0 0 24px 4px var(--xy)}
+#xyHelp{font-size:13px;margin:10px 0 15px}
+#expression .xyRoute{gap:8px;font-weight:600;margin:0}
+#xyMix{margin:0;width:16px;height:16px;accent-color:var(--xy)}
+.xyNotice{color:var(--sub);font-size:13px;line-height:1.5;margin-top:5px}
+@media(max-width:570px){
+  #expression{padding:16px}
+  #expression .xyControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #expression .xyControls select{font-size:13px;padding:3px}
+  .xyGrid span{font-size:11px}
+  .xyDense span{font-size:10px}
+}
+@media(max-width:360px){.xyDense span:nth-child(even){color:transparent}}

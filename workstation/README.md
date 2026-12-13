@@ -1,8 +1,17 @@
-# Volca Revival Studio 1.0 RC2
+# Volca Revival Studio 1.1 Beta 1
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Desktop preview downloads and checksums](distribution.md) · [Source page](index.html)
 
 Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current Chromium-based browser, or see **Desktop apps**. MIDI files need no device access.
+
+## Live tools
+
+| Control | Try it |
+|---|---|
+| [A/B loop](rehearsal.md) | Pause, choose a start step and **Pin reference**. Close the window, change a drum pattern and return to **Alternate** to hear the two versions at the same tempo. |
+| [Metronome](rehearsal.md#monitor-the-beat) | Toggle the downbeat accent and beat clicks together. Set the monitor level independently. The click stays out of takes and exports. |
+| [Set lists](setlist.md) | Add up to 32 projects, reorder songs, filter by title or BPM and print a cue sheet. **Save set** stores the playing order and editable snapshots in a separate file. |
+| [XY pad](pad.md) | Drag across pitch and level, or hold Space and use the arrow keys. Start a recording first and enable **Include in mix & live take** to capture the pad. |
 
 ## Play a first set
 

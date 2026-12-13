@@ -361,6 +361,150 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   #order{width:57px}
 }
 </style>
+<style>
+.deck{overflow:hidden;background:#22252b}
+.stageTools,.clickGroup,.loopBottom,#loopReadout,.stageTools button{display:flex;align-items:center;gap:8px}
+.stageTools{border-top:1px solid var(--line);padding:8px 18px;background:#1c1f25;flex-wrap:wrap}
+.stageTools button,#loopClick{font-size:13px;padding:5px 10px;background:#242932;gap:7px;font-weight:600;white-space:nowrap}
+.stageTools button svg{stroke:var(--mint);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:16px;height:16px}
+.stageTools #openPad svg{stroke:#bb9af1}
+.stageTools #openLoop svg{stroke:var(--on)}
+.clickGroup{margin-left:auto;gap:12px;--tone:var(--mint)}
+.clickGroup button[aria-pressed=true],#rehearsal .actions button[aria-pressed=true]{color:var(--mint);background:#223b38;border-color:#4e8b7c}
+.clickPulse{display:inline-block;width:10px;height:10px;border-radius:100%;background:#434b55;box-shadow:0 0 0 3px #15171b}
+.clickPulse[data-beat="1"]{background:var(--mint)}
+.clickPulse[data-beat="2"]{background:var(--on)}
+#rehearsal{width:650px;max-width:95vw}
+#rehearsal p{font-size:13px;line-height:1.5;color:var(--sub);margin:8px 0}
+#rehearsal button{margin:0}
+#rehearsal .close{margin-left:8px}
+.loopFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;clear:both}
+#rehearsal .loopFields label{display:grid;grid-template-columns:1fr;margin:0;gap:4px;font:12px var(--mono);color:var(--sub)}
+.loopFields input[type=number]{width:100%;font-size:14px;line-height:24px;color:var(--text)}
+#loopPresets{margin:13px 0;color:var(--sub);font-size:13px}
+#loopPresets button{min-width:38px;color:var(--text);font:600 13px var(--mono)}
+#loopReadout{justify-content:space-between;font:600 14px var(--mono);margin:18px 0 9px;color:var(--mint)}
+#loopDuration{color:#f6ce72}
+#loopChart{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+#loopChart button{display:grid;grid-template-rows:18px repeat(6,6px);gap:2px;background:#171a1f;min-width:0;font:11px/17px var(--mono);padding:1px 3px 4px}
+#loopChart button i{background:#30353e;border-radius:1px}
+#loopChart button:first-child,#loopChart button[aria-pressed=true]{background:#33312a;border-color:#e9c176;color:#f6ce72}
+#loopChart button.beyond{opacity:.45}
+#loopChart button.downbeat span{color:var(--mint);font-weight:bold}
+#loopChart button.listening{outline:2px solid var(--on);background:#724432}
+#rehearsal #loopMap{font:12px/1.6 var(--mono);color:var(--text)}
+.loopCompare{margin:16px 0;border-block:1px solid var(--line);padding:14px 0}
+#loopPin,#loopStatus{font:12px/1.5 var(--mono);color:var(--sub);overflow-wrap:anywhere}
+#loopStatus{margin-top:10px;color:var(--mint)}
+.loopBottom{flex-wrap:wrap}
+#loopPlay{min-width:118px}
+@media(max-width:650px){
+  .stageTools{padding:8px 10px;justify-content:space-between}
+  .stageTools .clickGroup{margin:0;flex:1;min-width:240px}
+  .clickGroup input[type=range]{flex:1}
+  #rehearsal{padding:14px}
+  #loopChart{gap:2px}
+  #loopChart button{padding-inline:1px;font-size:10px}
+  .loopFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #loopHere{grid-column:1/-1}
+  #loopPresets button{padding:4px;min-width:30px}
+  #loopModes button,.stageTools button{font-size:12px;padding:4px 7px;gap:4px}
+  .loopBottom .clickGroup{flex:1;min-width:200px}
+  #loopReadout{font-size:12px}
+}
+@media(max-width:390px){
+  .stageTools button svg{display:none}
+  .stageTools{gap:5px}
+  #loopChart{grid-template-columns:repeat(8,minmax(0,1fr))}
+  #loopChart button{grid-template-rows:16px repeat(6,4px)}
+  #loopModes button{padding-inline:5px}
+}
+</style>
+<style>
+#sets{width:755px;max-width:95vw;max-height:92vh;color:var(--text)}
+#sets button,#sets label,#sets p{margin:0}
+#sets p,#sets label{font-size:13px;color:var(--sub);line-height:1.45}
+#sets label{margin:8px 0 5px;gap:7px;color:var(--text)}
+#setPrivate{accent-color:var(--mint)}
+#sets .setTools,#sets .setButtons{display:flex;gap:6px;align-items:center}
+#sets .setTools{margin:10px 0;flex-wrap:wrap}
+#sets .setTools input:not([type=number]){flex:1;min-width:105px}
+#sets .setEdit{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#setBpm{width:78px}
+#sets #setNext{margin-left:auto;color:var(--mint)}
+#setTitle{font-size:16px}
+#sets .setLoad,#setAdd{border-color:#498174;color:var(--mint);background:#213732}
+#setRows{padding:0;margin:8px 0;max-height:42vh;overflow:auto;scrollbar-color:#626b78 var(--bg);border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#setRows li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:baseline;gap:6px;padding:12px}
+#setRows li+li{border-top:1px solid var(--line)}
+#setRows li[aria-current]{background:#22332f;box-shadow:inset 3px 0 var(--mint)}
+#setRows .setNumber{font:700 15px var(--mono);color:var(--on)}
+#setRows .setSong{overflow-wrap:anywhere}
+#setRows summary{cursor:pointer;color:var(--sub);font:12px/1.65 var(--mono)}
+#setRows details[open] summary,#setCount{color:var(--mint)}
+#setRows details div{font:12px/1.75 var(--mono)}
+#sets .setButtons{align-self:start}
+#sets .setButtons button{min-width:34px;padding:3px 8px}
+#sets .setButtons button:last-child{color:#ffb8a1}
+#sets .setTime,#setCount{font:13px var(--mono)}
+#sets .setTime{color:#f6d495;margin-right:5px}
+#setNotice{line-height:1.45;font-size:13px;overflow-wrap:anywhere}
+#setRows .setEmpty{display:block;padding:28px 15px;color:var(--sub);text-align:center}
+@media(max-width:650px){
+  #sets{padding:15px}
+  #setRows li{grid-template-columns:24px minmax(0,1fr);padding:10px}
+  #sets .setButtons{grid-column:2;flex-wrap:wrap}
+  #sets .setButtons button{min-width:31px;padding:3px 6px}
+  #sets .setTime{margin-right:auto}
+  #sets .setTools button{font-size:13px;padding:5px 8px}
+  #sets .setTools #setTitle{flex-basis:100%}
+}
+@media(max-width:460px){
+  #sets .setTools #setQuery{order:3;flex-basis:60%}
+  #sets .setTools #setBpm{order:4}
+}
+#setSheet{display:none}
+@media print{
+  body:has(#sets[open]){background:white;color:black;color-scheme:light}
+  body:has(#sets[open])>:not(#setSheet),#sets::backdrop{display:none!important}
+  body:has(#sets[open])>#setSheet{display:block;font:11pt/1.5 sans-serif;overflow-wrap:anywhere}
+  #setSheet h1,#setSheet h2{break-after:avoid;white-space:pre-wrap;margin:12pt 0 3pt}
+  #setSheet h2{font-size:14pt;border-top:1px solid #777;padding-top:6pt}
+  #setSheet div{break-inside:avoid;font:10pt/1.5 monospace}
+}
+</style>
+<style>
+#expression{width:662px;max-width:94vw;--xy:var(--mint)}
+#expression .xyControls{display:grid;grid-template-columns:1.5fr 1.35fr .68fr .65fr;gap:10px}
+#expression .xyControls label{display:grid;gap:5px;margin:0;color:var(--sub);min-width:0;font:12px var(--mono)}
+#expression .xyControls select{font:550 14px system-ui;color:var(--text);width:100%;height:36px}
+.xyReadout{display:flex;align-items:center;justify-content:space-between;margin:18px 0 9px;font:600 12px var(--mono);color:var(--sub)}
+.xyReadout strong{font-size:16px;color:var(--xy)}
+#xyPad{display:block;position:relative;overflow:hidden;width:100%;height:clamp(170px,33vh,300px);padding:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;background:#12151a;border-color:#454c58;transform:none;filter:none;margin:0}
+#xyPad:focus-visible{outline:2px solid var(--xy)}
+.xyGrid{position:absolute;inset:0;display:flex;background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),#ffffff16 calc(25% - 1px) 25%)}
+.xyGrid span{font:600 12px var(--mono);color:var(--sub);flex:1;padding:10px 0 0;min-width:0;border-left:1px solid #ffffff13}
+.xyGrid span:first-child{border:0}
+.xyGrid .xyRoot{background:#ffffff07;color:var(--xy)}
+.xyGrid .xyTarget{background:linear-gradient(to top,transparent,color-mix(in srgb,var(--xy) 19%,transparent));color:var(--xy)}
+.xyHorizontal,.xyVertical,.xyDot{position:absolute;pointer-events:none;background:var(--xy)}
+.xyHorizontal{left:0;right:0;top:var(--xy-y);height:1px;opacity:.35}
+.xyVertical{top:0;bottom:0;left:var(--xy-x);width:1px;opacity:.35}
+.xyDot{left:var(--xy-x);top:var(--xy-y);transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid var(--xy);border-radius:50%;background:var(--ink)}
+#xyPad[aria-pressed=true] .xyDot{background:white;box-shadow:0 0 0 8px color-mix(in srgb,var(--xy) 23%,transparent),0 0 24px 4px var(--xy)}
+#xyHelp{font-size:13px;margin:10px 0 15px}
+#expression .xyRoute{gap:8px;font-weight:600;margin:0}
+#xyMix{margin:0;width:16px;height:16px;accent-color:var(--xy)}
+.xyNotice{color:var(--sub);font-size:13px;line-height:1.5;margin-top:5px}
+@media(max-width:570px){
+  #expression{padding:16px}
+  #expression .xyControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #expression .xyControls select{font-size:13px;padding:3px}
+  .xyGrid span{font-size:11px}
+  .xyDense span{font-size:10px}
+}
+@media(max-width:360px){.xyDense span:nth-child(even){color:transparent}}
+</style>
 </head>
 <body>
 <main>
@@ -374,7 +518,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <button id="help" aria-label="Studio guide">?</button>
  </div>
 </header>
-<div class="transport box">
+<div class="deck box">
+<div class="transport">
  <button id="play" aria-label="Play"><i></i>Play</button>
  <button id="stop" aria-label="Stop and rewind"><i></i></button>
  <button id="rec" aria-pressed="false"><i></i><span>Record set</span></button>
@@ -384,6 +529,17 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <div class="master"><canvas width="200" height="28" id="meter" aria-label="Output meter"></canvas>
   <label>Master <input type="range" min="0" max="100" id="master"></label>
  </div>
+</div>
+<div class="stageTools" role="group" aria-label="Performance">
+ <button id="openSets" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11M2 4h1M2 10h1M2 16h1"/></svg>Set lists</button>
+ <button id="openLoop" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11V8a3 3 0 0 1 3-3h11m-3-3 3 3-3 3m5 1v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg>A/B loop</button>
+ <button id="openPad" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M2 8h7m6 0h3M12 2v3m0 6v7"/><circle cx="12" cy="8" r="2.7"/></svg>XY pad</button>
+ <div class="clickGroup">
+  <button id="clickOn" aria-pressed="false" title="Monitor the beat during playback and rehearsal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 7 3h4l4 14zM9 14l8-11m-3 2 3 2M4 14h10"/></svg>Metronome</button>
+  <input id="clickLevel" type="range" min="0" max="100" value="36" aria-label="Metronome level">
+  <span class="clickPulse" aria-hidden="true"></span>
+ </div>
+</div>
 </div>
 <div class="take" hidden id="take"><strong>Recorded set</strong><audio controls id="listen" preload="metadata"></audio><a id="wav">Save WAV</a></div>
 <div class="sequence box">
@@ -450,8 +606,43 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.0 RC2</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.1 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
 </main>
+<dialog id="sets" class="stageDialog"></dialog>
+<dialog id="expression" class="stageDialog"></dialog>
+<dialog id="rehearsal" class="stageDialog" aria-labelledby="loopHeading">
+ <button data-close class="close">Close</button>
+ <h2 id="loopHeading">A/B loop</h2>
+ <div class="loopFields">
+  <label>Start bar<input id="loopBar" type="number" min="1" value="1"></label>
+  <label>Start step<input id="loopStep" type="number" min="1" value="1"></label>
+  <label>Steps<input id="loopLength" type="number" min="1" max="64" value="16"></label>
+  <button id="loopHere" title="Use the last audible step">Use playhead</button>
+ </div>
+ <div class="actions" id="loopPresets"><span>Quarter notes</span></div>
+ <div id="loopReadout"><span id="loopRange"></span><span id="loopDuration"></span></div>
+ <div id="loopChart" aria-label="Select the last step of the loop"></div>
+ <p id="loopMap"></p>
+ <p>Tap a column to set the last step. The loop follows the current arrangement and timing.</p>
+ <div class="loopCompare">
+  <div class="actions"><button id="loopKeep">Pin reference</button><button id="loopForget" hidden>Clear</button><span id="loopPin"></span></div>
+  <p>Pin a version, close this window and edit the pattern. Come back to compare both versions at the same beat.</p>
+  <div class="actions" id="loopModes" role="group" aria-label="Listen to">
+   <button data-hear="current" aria-pressed="true">Current</button>
+   <button data-hear="reference" aria-pressed="false" disabled>Reference</button>
+   <button data-hear="alternate" aria-pressed="false" disabled>Alternate</button>
+  </div>
+ </div>
+ <div class="loopBottom">
+  <button id="loopPlay" class="light">Play loop</button>
+  <div class="clickGroup">
+   <button id="loopClick" aria-pressed="false">Metronome</button>
+   <input id="loopLevel" type="range" min="0" max="100" value="36" aria-label="Rehearsal metronome level">
+   <span class="clickPulse" aria-hidden="true"></span>
+  </div>
+ </div>
+ <div role="status" id="loopStatus"></div>
+</dialog>
 <dialog id="pattern" aria-labelledby="patternTitle">
  <button data-close class="close">Cancel</button>
  <h2 id="patternTitle">Euclidean rhythm</h2>
@@ -585,6 +776,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 <dialog id="guide">
  <button class="close" id="close">Close</button>
  <h2>Play a live set</h2>
+ <p><b>A/B loop</b> repeats a passage with the transport stopped. Pin a reference before editing to compare versions. <b>Metronome</b> accents the downbeat and stays out of recordings. Adjust its level separately.</p>
+ <p><b>Set lists</b> keeps ordered project copies and prints a cue sheet. Save the set before closing Studio. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
@@ -3010,7 +3203,7 @@ globalThis.DawSession=(()=>{
       ...(lmms?[{name:'session.mmp',bytes:LmmsSession.project(m)}]:[]),
       {name:'cues.csv',bytes:cues.join('\n')+'\n'},
       {name:'START-HERE.txt',bytes:[
-        'Volca Revival Studio 1.0  /  starts at '+bpm(first.us)+' BPM in '+first.meter+'  /  source bars '+from+' to '+to,
+        'Volca Revival Studio  /  starts at '+bpm(first.us)+' BPM in '+first.meter+'  /  source bars '+from+' to '+to,
         'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
         'Open session.rpp in REAPER.',
         lmms?'For LMMS 1.2.2 run lmms session.mmp from this folder. Check for library filename collisions.':
@@ -3366,6 +3559,7 @@ function project(next,warnings=[]){
   if(recorder?.active||recordPending){message('Finish recording before changing projects.');return}
   const notice=warnings.length?warnings.slice(0,8).join('\n')+'\n\n':''
   if(!confirm(notice+'Replace the current draft? Save a project file first to keep this version.'))return
+  globalThis.StudioRehearsal?.reset()
   portsOff();rack='melody'
   halt(true);p=next;scene=p.scene;part=0;selected=0;octave=3;write=false
   undo.length=redo.length=0
@@ -3841,6 +4035,7 @@ function schedule(){
   if(when<now-.09){
     // Do not replay a burst of missed notes after the tab was suspended.
     voices.stop(now);ports.silence(false);when=now+.025;frames=[]
+    globalThis.StudioRehearsal?.silence()
     message('Playback re-timed after a browser delay. Keep this tab active while recording.')
   }
   while(when<now+.075){
@@ -3869,6 +4064,7 @@ function scheduleOne(when){
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
     ports.tick(stamp,t=>elapsed(t)*1000)
+    globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
       for(const e of map.events){
@@ -3943,6 +4139,8 @@ function start(){
   playState()
 }
 function halt(reset){
+  globalThis.StudioPad?.release?.()
+  globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
@@ -4008,6 +4206,7 @@ $('rec').onclick=async()=>{
 let lastMeter=0
 function update(){
   const now=ctx.currentTime
+  globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
     showTiming(shown)
@@ -4423,7 +4622,7 @@ if(location.protocol==='https:'){
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.0-rc.2.html'
+    a.download='Volca-Revival-Studio-1.1-beta.1.html'
     a.click()
   }
 }
@@ -4772,6 +4971,736 @@ async function renderStems(){
     updateStemInfo()
   }
 }
+</script>
+<script>
+// The rehearsal monitor reads a frozen score. It never runs the transport or MIDI.
+'use strict'
+globalThis.StudioRehearsal=(()=>{
+  // One click per denominator unit, with a distinct accent at each bar start.
+  function pulse(step,meter){
+    return step===0?2:step%(16/Number(meter.split('/')[1]))===0?1:0
+  }
+  function range(song,bar,step,count){
+    if(!Number.isInteger(count)||count<1||count>64)throw Error('Choose 1–64 steps.')
+    const map=Score.timeline(song)
+    if(!Number.isInteger(bar)||bar<1||bar>map.bars.length)throw Error('Choose a bar in this arrangement.')
+    if(!Number.isInteger(step)||step<1||step>map.bars[bar-1].steps)
+      throw Error('Choose a starting step in bar '+bar+'.')
+    const cursor=Score.cue(map,bar-1,step-1),begin=map.bars[bar-1].tick+24*(step-1)
+    const time=t=>map.loopTime(begin+t)-map.loopTime(begin)
+    const steps=[],changes=[]
+    for(let j=0;j<count;j++){
+      const source=map.bars[cursor.index],tick=source.tick+cursor.step*24
+      const us=map.tempoAt(tick)
+      if(!j||us!==changes.at(-1).us||source.meter!==steps.at(-1).meter)
+        changes.push({t:j*24,us,meter:source.meter})
+      for(const e of map.events){
+        if(e.tick>=tick+24)break
+        if(e.tick>tick&&e.us)changes.push({t:j*24+e.tick-tick,us:e.us,meter:source.meter})
+      }
+      steps.push({bar:source.bar,step:cursor.step+1,scene:cursor.scene,position:cursor.position,
+        meter:source.meter,us,at:time(j*24),pulse:pulse(cursor.step,source.meter)})
+      Score.advance(cursor,song,source.steps)
+    }
+    return {steps,time,changes,seconds:time(count*24)}
+  }
+  // Render up to 16 quarters once, even for a long rehearsal. The same plan
+  // drives both snapshots, with the current routing of bars to scene letters.
+  async function renderLoop(song,plan,rate=44100){
+    const frames=Math.round(plan.seconds*rate),lead=16384
+    const context=new OfflineAudioContext(2,lead+frames,rate)
+    const mix=new StudioMix(context,song,true)
+    mix.output.connect(context.destination)
+    for(const e of plan.changes)
+      mix.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+plan.time(e.t))
+    for(const [j,s] of plan.steps.entries()){
+      const when=lead/rate+s.at
+      if(j&&plan.steps[j-1].scene!==s.scene)mix.voices.stop(when)
+      const elapsed=t=>plan.time(j*24+t)-s.at
+      for(const [i,row] of song.scenes[s.scene].entries()){
+        if(!Score.audible(song,i)||!song.mix[i].level)continue
+        const n=Score.timeAt(song,i,s.position)
+        if(n===null)continue
+        for(const e of Score.events(row,i,n,n+plan.steps.length-j,{linked:song.linked}))
+          mix.hit(song,i,e,when,Score.params(song,s.scene,i,n),elapsed)
+      }
+    }
+    const rendered=await context.startRendering()
+    const clip=context.createBuffer(2,frames,rate),fade=Math.round(rate*.003)
+    for(let ch=0;ch<2;ch++){
+      const samples=clip.getChannelData(ch)
+      samples.set(rendered.getChannelData(ch).subarray(lead))
+      for(let k=0;k<fade;k++){
+        samples[k]*=k/fade
+        samples[frames-1-k]*=k/fade
+      }
+    }
+    return clip
+  }
+  function clickSound(samples,offset,accent,rate){
+    const length=Math.min(Math.round(.036*rate),samples.length-offset)
+    for(let i=0;i<length;i++){
+      const t=i/rate
+      samples[offset+i]=(accent ? .48 : .31)*Math.sin(2*Math.PI*(accent?1470:980)*t)*
+        Math.exp(-150*t)*Math.min(1,i/12,(length-i-1)/32)
+    }
+  }
+  const helpers={pulse,range,clickSound,renderLoop}
+  if(typeof document==='undefined')return helpers
+
+  const dialog=$('rehearsal'),bar=$('loopBar'),step=$('loopStep'),length=$('loopLength')
+  const buttons=[...$('loopModes').children],lamps=[...document.querySelectorAll('.clickPulse')]
+  const notice=text=>$('loopStatus').textContent=text
+  const clickToggles=[$('clickOn'),$('loopClick')],levels=[$('clickLevel'),$('loopLevel')]
+  let enabled=false,volume=.36,clickBus,sounds,beats=[],light=0
+  let current,reference,plan,run,mode='current',cells=[],columns=[]
+  const pending=new Set()
+  function lamp(value){
+    if(light===value)return
+    for(const el of lamps)el.dataset.beat=value
+    light=value
+  }
+  function monitor(){
+    if(!clickBus){
+      clickBus=ctx.createGain()
+      clickBus.gain.value=enabled?volume:0
+      clickBus.connect(ctx.destination)
+    }
+    return clickBus
+  }
+  function silence(){
+    for(const node of pending){node.stop();node.disconnect()}
+    pending.clear();beats=[];lamp(0)
+  }
+  function click(n,meter,when){
+    if(!enabled)return
+    const kind=pulse(n,meter)
+    if(!kind)return
+    sounds??=[false,true].map(accent=>{
+      const buf=ctx.createBuffer(1,Math.round(ctx.sampleRate*.036),ctx.sampleRate)
+      clickSound(buf.getChannelData(0),0,accent,ctx.sampleRate)
+      return buf
+    })
+    const node=ctx.createBufferSource()
+    node.buffer=sounds[kind-1]
+    node.connect(monitor())
+    pending.add(node)
+    node.onended=()=>{node.disconnect();pending.delete(node)}
+    node.start(when)
+    beats.push({when,kind})
+    if(beats.length>8)beats.shift()
+  }
+  function updateLamp(now){
+    if(!enabled||run||!beats.length)return
+    while(beats.length&&beats[0].when+.075<now)beats.shift()
+    lamp(beats[0]?.when<=now?beats[0].kind:0)
+  }
+  function syncClick(){
+    for(const b of clickToggles)pressed(b,enabled)
+    for(const v of levels){v.value=Math.round(volume*100);v.title='Click · '+v.value+'%'}
+    if(clickBus)clickBus.gain.setTargetAtTime(enabled?volume:0,ctx.currentTime,.004)
+    if(!enabled)silence()
+  }
+  for(const b of clickToggles)b.onclick=()=>{enabled=!enabled;syncClick()}
+  for(const v of levels)v.oninput=()=>{volume=+v.value/100;syncClick()}
+  syncClick()
+
+  function stop(){
+    if(run){
+      for(const node of run.nodes){node.stop();node.disconnect()}
+      run=null
+      $('loopPlay').textContent='Play loop'
+      cells.forEach(cell=>cell.classList.remove('listening'))
+      paint(mode==='current'?current:reference)
+      notice('Stopped · closing keeps the cue and pinned reference for this project.')
+    }
+    silence()
+  }
+  function reset(){
+    stop()
+    reference=current=plan=null
+    mode='current'
+    bar.value=step.value=1;length.value=16
+  }
+  function showModes(){
+    for(const b of buttons){
+      b.disabled=!reference&&b.dataset.hear!=='current'
+      pressed(b,mode===b.dataset.hear)
+    }
+    $('loopKeep').textContent=reference?'Replace reference':'Pin reference'
+    $('loopForget').hidden=!reference
+    $('loopPin').textContent=reference?'In memory · '+reference.name:'No reference pinned'
+    if(!run)paint(mode==='current'?current:reference)
+  }
+  function paint(song){
+    if(!song)return
+    for(const [index,cell] of cells.entries()){
+      const s=columns[index]
+      const levels=S.attacks(song,s.scene,s.position)
+      for(const [g,level] of levels.entries()){
+        const mark=cell.children[g+1]
+        mark.style.background=level?colors[g]:''
+        mark.style.opacity=level ? .45+level/240 : 1
+      }
+    }
+  }
+  function address(s){return fmt(s.bar)+'.'+fmt(s.step)}
+  function draw(){
+    stop()
+    plan=null;cells=[]
+    $('loopChart').replaceChildren()
+    $('loopMap').textContent=$('loopDuration').textContent=$('loopRange').textContent=''
+    $('loopPlay').disabled=true
+    for(const b of $('loopPresets').querySelectorAll('button'))pressed(b,+length.value===Number(b.textContent)*4)
+    try{
+      step.max=S.barSteps(current,+bar.value-1)
+      plan=range(current,+bar.value,+step.value,+length.value)
+      $('loopRange').textContent='A  '+address(plan.steps[0])+'  →  B  '+address(plan.steps.at(-1))
+      $('loopDuration').textContent=plan.seconds.toFixed(3)+' s'
+      const changes=plan.changes.map(c=>c.meter+' · '+Number((6e7/c.us).toFixed(2))+' BPM')
+      $('loopMap').textContent=changes.slice(0,4).join('  →  ')+(changes.length>4?'  +'+(changes.length-4):'')
+      // Show complete rows of 16 so the end can be extended by tapping as well.
+      const count=Math.ceil(plan.steps.length/16)*16
+      const strip=count===plan.steps.length?plan:range(current,+bar.value,+step.value,count)
+      columns=strip.steps
+      columns.forEach((s,j)=>{
+        const end='End on bar '+s.bar+', step '+s.step+' · scene '+S.letters[s.scene]
+        const cell=button($('loopChart'),'','',end,()=>{length.value=j+1;draw();cells[j].focus()})
+        pressed(cell,j===plan.steps.length-1)
+        cell.classList.toggle('beyond',j>=plan.steps.length)
+        cell.classList.toggle('downbeat',s.pulse===2)
+        add(cell,'span','',s.step===1?S.letters[s.scene]:s.step)
+        for(const group of S.groups)add(cell,'i')
+        cells.push(cell)
+      })
+      paint(mode==='current'?current:reference)
+      notice('Local preview · no recording or MIDI output.')
+      $('loopPlay').disabled=false
+    }catch(error){notice(error.message)}
+  }
+  function here(){
+    const item=shown
+    bar.value=item&&current.chaining&&item.index>=0&&item.index<current.chain.length?item.index+1:1
+    step.value=Math.min((item?.step??0)+1,S.barSteps(current,+bar.value-1))
+    draw()
+  }
+  $('loopHere').onclick=here
+  for(const n of [1,2,4,8,16])button($('loopPresets'),'',n,n+' quarter notes',()=>{length.value=n*4;draw()})
+  for(const field of [bar,step,length])field.oninput=draw
+  $('loopKeep').onclick=()=>{
+    stop();reference=current;mode='current';showModes()
+    notice('Reference pinned. Close, edit your song and return to compare.')
+  }
+  $('loopForget').onclick=()=>{stop();reference=null;mode='current';showModes()}
+  $('openLoop').onclick=()=>{
+    if(playing||recordPending||recorder?.active||$('play').disabled||ports.mode==='follow'){
+      message('Pause playback, finish recording and leave Follow MIDI clock before rehearsing.')
+      return
+    }
+    current=S.clone(p)
+    bar.max=StudioMix.bars(current)
+    if(+bar.value<1||+bar.value>+bar.max)bar.value=1
+    if(+step.value<1||+step.value>S.barSteps(current,+bar.value-1))step.value=1
+    if(+length.value<1||+length.value>64)length.value=16
+    $('loopHere').disabled=!shown
+    showModes();draw();dialog.showModal()
+  }
+  dialog.onclose=stop
+  dialog.oncancel=stop
+  function source(buffer,out,start,offset=0){
+    const node=ctx.createBufferSource()
+    const nodes=run.nodes
+    nodes.add(node)
+    node.onended=()=>{node.disconnect();nodes.delete(node)}
+    node.buffer=buffer;node.loop=true
+    node.connect(out);node.start(start,offset)
+    return node
+  }
+  function selectAudio(r){
+    if(mode==='alternate'&&!r.alternate){
+      const {length,sampleRate}=r.current
+      r.alternate=ctx.createBuffer(2,length*2,sampleRate)
+      for(let ch=0;ch<2;ch++){
+        r.alternate.copyToChannel(r.reference.getChannelData(ch),ch)
+        r.alternate.copyToChannel(r.current.getChannelData(ch),ch,length)
+      }
+    }
+    const start=Math.max(ctx.currentTime+.005,r.start)
+    const offset=(start-r.start)%r[mode].duration
+    if(r.music)r.music.stop(start)
+    r.music=source(r[mode],ctx.destination,start,offset)
+    notice(mode==='alternate'?'Alternating reference and current each pass.':'Listening to '+mode+'.')
+  }
+  for(const b of buttons)b.onclick=()=>{
+    mode=b.dataset.hear;showModes()
+    if(run?.music)selectAudio(run)
+  }
+  function animate(r){
+    if(run!==r)return
+    const elapsed=ctx.currentTime-r.start
+    if(elapsed>=0){
+      const now=elapsed%r.current.duration
+      const idx=plan.steps.findLastIndex(s=>s.at<=now)
+      if(idx!==r.index){
+        if(r.index!=null)cells[r.index].classList.remove('listening')
+        r.index=idx;cells[idx].classList.add('listening')
+      }
+      const s=plan.steps[idx]
+      lamp(enabled&&now-s.at<.075?s.pulse:0)
+      const heard=mode==='alternate'?(Math.floor(elapsed/r.current.duration)%2?'current':'reference'):mode
+      if(heard!==r.heard){
+        r.heard=heard;paint(heard==='current'?current:reference)
+        notice('Listening to '+heard+(mode==='alternate'?' · alternating each pass.':'.'))
+      }
+    }
+    requestAnimationFrame(()=>animate(r))
+  }
+  $('loopPlay').onclick=async()=>{
+    if(run){stop();return}
+    if(!plan||!dialog.open)return
+    const r=run={nodes:new Set()}
+    $('loopPlay').textContent='Stop loop'
+    notice('Preparing loop…')
+    try{
+      await audio()
+      if(run!==r)return
+      r.current=await renderLoop(current,plan)
+      if(run!==r)return
+      if(reference)r.reference=reference===current?r.current:await renderLoop(reference,plan)
+      if(run!==r||!dialog.open)return
+      const beat=ctx.createBuffer(1,r.current.length,r.current.sampleRate)
+      for(const s of plan.steps)if(s.pulse)
+        clickSound(beat.getChannelData(0),Math.round(s.at*beat.sampleRate),s.pulse===2,beat.sampleRate)
+      r.start=ctx.currentTime+.04
+      r.beat=source(beat,monitor(),r.start)
+      selectAudio(r)
+      animate(r)
+    }catch(error){if(run===r){stop();notice('Preview unavailable. '+error.message)}}
+  }
+  return {...helpers,click,stop,reset,silence,updateLamp}
+})()
+</script>
+<script>
+// Keep an ordered group of snapshots in this tab, separate from the active draft.
+'use strict'
+globalThis.StudioSetlist=(()=>{
+  const format='volca-revival/set-1',limit=32,maxBytes=32*1024*1024
+  const bpm=us=>Number((60000000/us).toFixed(2))
+  function time(seconds){
+    const tenths=Math.round(seconds*10)
+    return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10
+  }
+  function entry(data){
+    const score=Score.clone(Score.upgrade(data))
+    const map=Score.timeline(score)
+    const tempos=[...new Set(map.events.filter(e=>e.us).map(e=>bpm(e.us)))]
+    const meters=map.bars.filter((b,i)=>b.meter!==map.bars[i-1]?.meter).map(b=>b.meter)
+    const low=Math.min(...tempos),high=Math.max(...tempos)
+    const tempo=low===high?String(low):low+'–'+high
+    const cues=map.bars.map(b=>'Bar '+b.bar+' · '+Score.letters[b.scene]+' · '+time(map.secondsAt(b.tick))+
+      ' · '+b.meter+' · '+bpm(b.us)+' BPM')
+    let bar=0
+    for(const event of map.events){
+      if(!event.us)continue
+      while(map.bars[bar+1]?.tick<=event.tick)bar++
+      const offset=event.tick-map.bars[bar].tick
+      if(offset)cues[bar]+='  /  +'+offset+' ticks → '+bpm(event.us)+' BPM'
+    }
+    const path=meters.slice(0,4).join(' → ')+(meters.length>4?' → …':'')
+    const summary=tempo+' BPM · '+path+' · '+cues.length+(cues.length===1?' bar':' bars')
+    return {score,tempos,cues,summary,seconds:map.seconds}
+  }
+  function matches(item,title,tempo){
+    return item.score.name.toLowerCase().includes(title.trim().toLowerCase())&&
+      (tempo===''||item.tempos.some(t=>Math.round(t)===Number(tempo)))
+  }
+  function titleOf(name){
+    if(typeof name!=='string'||!name.trim()||name.length>64||/[\x00-\x1f\x7f]/.test(name))
+      throw Error('Give the set a name of up to 64 characters.')
+    return name.trim()
+  }
+  function decode(data){
+    if(data?.format!==format||Object.keys(data).length!==3||!Array.isArray(data.projects)||
+        !data.projects.length||data.projects.length>limit)throw Error('Choose a Studio set with 1–32 projects.')
+    return {title:titleOf(data.title),items:data.projects.map(entry)}
+  }
+  function encode(title,items,privateDetails=false){
+    if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
+    const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
+    const text=JSON.stringify({format,title:titleOf(title),projects})
+    if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
+    return text
+  }
+  return {limit,maxBytes,entry,matches,encode,decode,time}
+})()
+
+if(typeof document!=='undefined'){
+  const list=StudioSetlist,dialog=$('sets')
+  dialog.setAttribute('aria-labelledby','setHeading')
+  // Only static controls are HTML. All user-supplied labels enter as text.
+  dialog.innerHTML=[
+    '<button class="close">Close</button><h2 id="setHeading">Set list</h2>',
+    '<div class="setTools"><input id="setTitle" aria-label="Set name" maxlength="64" value="Live set">',
+    '<button id="setNew">New set</button><button id="setOpen">Open set</button><button id="setSave" class="light">Save set</button>',
+    '<button id="setPrint">Print sheet</button></div>',
+    '<input hidden id="setFile" type="file" accept=".json">',
+    '<input hidden multiple id="setFiles" type="file" accept=".json">',
+    '<div class="setTools setEdit"><button id="setAdd">+ Add current</button>',
+    '<button id="setImport">Add files…</button>',
+    '<input id="setQuery" type="search" placeholder="Find a title" aria-label="Filter by project title">',
+    '<input id="setBpm" type="number" min="40" max="240" placeholder="BPM" aria-label="Filter by a tempo used, rounded to whole BPM"></div>',
+    '<div class="setTools"><span id="setCount"></span><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
+    '<div id="setNotice" role="status"></div>',
+    '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
+    '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets omit artist and notes.</p>'
+  ].join('')
+  const rows=$('setRows'),title=$('setTitle'),query=$('setQuery'),tempo=$('setBpm')
+  const print=add(document.body,'article')
+  print.id='setSheet'
+  const status=text=>$('setNotice').textContent=text
+  let items=[],loaded=null,busy=false,generation=0
+  const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
+    list.time(items.reduce((n,item)=>n+item.seconds,0))+' per pass'
+  function clearFilters(){query.value=tempo.value=''}
+  function edit(index,delta){
+    if(busy)return
+    const target=index+delta,item=items[index]
+    if(!delta&&!confirm('Remove “'+item.score.name+'” from this set?'))return
+    items.splice(index,1)
+    if(delta)items.splice(target,0,item)
+    if(loaded===item&&!delta)loaded=null
+    draw()
+    const buttons=rows.querySelector('[data-index="'+target+'"] .setButtons')
+    const focus=buttons?.querySelector('button:enabled')??$('setAdd')
+    focus.focus()
+    status(delta?'Moved to position '+(target+1)+'.':'Removed from this set.')
+  }
+  function load(item){
+    if(busy)return
+    if(playing||recordPending||recorder?.active||$('play').disabled)
+      return status('Stop playback and finish recording before loading a song.')
+    const copy=Score.clone(item.score)
+    project(copy)
+    if(p!==copy)return
+    loaded=item
+    dialog.close()
+    message('Loaded '+copy.name+' from the set. Press Play when ready.')
+  }
+  function draw(){
+    rows.replaceChildren()
+    const filtered=query.value.trim()!==''||tempo.value!==''
+    let visible=0
+    items.forEach((item,i)=>{
+      if(!list.matches(item,query.value,tempo.value))return
+      visible++
+      const row=add(rows,'li')
+      row.dataset.index=i
+      if(loaded===item)row.setAttribute('aria-current','true')
+      const name=item.score.name
+      add(row,'b','setNumber',fmt(i+1))
+      const info=add(row,'div','setSong')
+      add(info,'strong',null,name)
+      const detail=add(info,'details')
+      add(detail,'summary',null,item.summary)
+      detail.ontoggle=()=>{
+        if(detail.open&&detail.childElementCount===1)
+          for(const cue of item.cues)add(detail,'div',null,cue)
+      }
+      const controls=add(row,'div','setButtons')
+      add(controls,'span','setTime',list.time(item.seconds))
+      button(controls,'setLoad','Load','Load '+name,()=>load(item))
+      button(controls,'','↑','Move '+name+' up',()=>edit(i,-1)).disabled=filtered||!i
+      button(controls,'','↓','Move '+name+' down',()=>edit(i,1)).disabled=filtered||i===items.length-1
+      button(controls,'','×','Remove '+name,()=>edit(i,0))
+    })
+    const current=items.indexOf(loaded),next=items[current+1]
+    $('setCount').textContent=(filtered?visible+' shown · ':'')+count()+
+      (current>=0?' · Last loaded '+fmt(current+1):'')
+    $('setNext').hidden=current<0||!next||filtered
+    $('setNext').textContent='Load next · '+fmt(current+2)
+    $('setNext').onclick=()=>load(next)
+    if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
+      'Add the current project or choose several .volca.json files.')
+    $('setSave').disabled=$('setPrint').disabled=!items.length
+    $('setAdd').disabled=$('setImport').disabled=items.length===list.limit
+  }
+  function append(entries){
+    if(items.length+entries.length>list.limit)throw Error('Use up to 32 songs per set.')
+    items.push(...entries)
+    clearFilters();draw()
+    rows.lastElementChild.scrollIntoView({block:'nearest'})
+    status('Added '+entries.length+(entries.length===1?' snapshot.':' snapshots.')+' Save the set to keep this order.')
+  }
+  async function read(input,replace){
+    const files=Array.from(input.files)
+    input.value=''
+    if(!files.length||busy)return
+    const batch=generation
+    busy=true
+    status('Reading local files…')
+    try{
+      if(!replace&&files.length+items.length>list.limit)throw Error('Use up to 32 songs per set.')
+      if(files.some(f=>f.size>(replace?list.maxBytes:4194304)))throw Error('Use projects up to 4 MiB and sets up to 32 MiB.')
+      // Validate the entire batch before changing the list. Never load a song here.
+      if(replace){
+        const next=list.decode(JSON.parse(await files[0].text()))
+        if(!dialog.open||batch!==generation)return
+        if(items.length&&!confirm('Replace the set list? Save the current list first to keep it.'))return status('Current list kept.')
+        items=next.items;title.value=next.title;loaded=null
+        $('setPrivate').checked=false
+        clearFilters();draw()
+        status('Set opened. Load a song when ready.')
+      }else{
+        const additions=[]
+        for(const f of files)additions.push(list.entry(JSON.parse(await f.text())))
+        if(dialog.open&&batch===generation)append(additions)
+      }
+    }catch(e){
+      status(e instanceof SyntaxError?'Invalid JSON. The list is unchanged.':e.message)
+    }finally{busy=false}
+  }
+  function sheet(){
+    print.replaceChildren()
+    if(!dialog.open||!items.length)return
+    add(print,'h1',null,title.value.trim()||'Live set')
+    add(print,'p',null,count()+' · One pass per song · Cue times from each start · 96 ticks per quarter note')
+    for(const [i,item] of items.entries()){
+      add(print,'h2',null,fmt(i+1)+'   '+item.score.name+'   /   '+list.time(item.seconds))
+      for(const cue of item.cues)add(print,'div',null,cue)
+    }
+  }
+  window.addEventListener('beforeprint',sheet)
+  window.addEventListener('afterprint',()=>print.replaceChildren())
+  $('setPrint').onclick=()=>{sheet();window.print()}
+  $('setAdd').onclick=()=>{
+    if(!busy)try{append([list.entry(p)])}catch(e){status(e.message)}
+  }
+  $('setNew').onclick=()=>{
+    if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
+    items=[];loaded=null;title.value='Live set'
+    $('setPrivate').checked=false
+    clearFilters();draw()
+    status('New set. Your draft is unchanged.')
+    title.select()
+  }
+  $('setImport').onclick=()=>{if(!busy)$('setFiles').click()}
+  $('setOpen').onclick=()=>{if(!busy)$('setFile').click()}
+  $('setFiles').onchange=e=>read(e.target,false)
+  $('setFile').onchange=e=>read(e.target,true)
+  $('setSave').onclick=()=>{
+    if(busy)return
+    try{
+      const text=list.encode(title.value,items,$('setPrivate').checked)
+      download('Studio-'+title.value.replace(/[^A-Za-z0-9_-]+/g,'-')+'.set.json',new Blob([text],{type:'application/json'}))
+      status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
+    }catch(e){status(e.message)}
+  }
+  query.oninput=tempo.oninput=()=>{
+    draw()
+    status(query.value.trim()||tempo.value?'Clear filters to reorder. Save and print include every song.':'')
+  }
+  dialog.querySelector('.close').onclick=()=>dialog.close()
+  $('openSets').onclick=()=>{
+    generation++
+    clearFilters()
+    $('setPrivate').checked=false
+    status('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
+    draw()
+    dialog.showModal()
+    rows.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
+  }
+}
+</script>
+<script>
+// One held Studio synth, controlled by position. The pad never calls trigger()
+// or the live MIDI path. Only the explicit mix route reaches the recorder.
+'use strict'
+globalThis.StudioPad=(()=>{
+  const semitones=Array.from({length:13},(_,i)=>i)
+  const scales={Minor:[0,2,3,5,7,8,10,12],Major:[0,2,4,5,7,9,11,12],
+    'Minor pentatonic':[0,3,5,7,10,12],Chromatic:semitones,Glide:semitones}
+  const clamp=x=>Math.max(0,Math.min(1,x))
+  function position(mode,root,x,y){
+    const steps=scales[mode],count=steps.length
+    const offset=clamp(x)*count
+    const lane=Math.min(count-1,Math.floor(offset))
+    const glide=mode==='Glide'
+    const pitch=root+(glide?Math.max(0,Math.min(12,offset-.5)):steps[lane])
+    return {pitch,lane,x:glide?clamp(x):(lane+.5)/count,level:clamp(1-y)}
+  }
+
+  // Detune the existing oscillator layers together so dragging sustains one
+  // note, including the Keys overtones. A separate gain leaves the original
+  // attack and the short stop fade in Voices intact.
+  function start(context,noise,destination,timbre,tone,point,trim){
+    const voice=new Voices(context,null,noise)
+    const gain=context.createGain(),at=context.currentTime
+    gain.gain.value=point.level*trim
+    gain.connect(destination)
+    voice.hit(gain,at,60,point.pitch,100,timbre,tone)
+    const [note]=voice.live
+    let stopped=false
+    return {
+      move(next){
+        if(stopped)return
+        const t=context.currentTime
+        for(const osc of note.sources)osc.detune.setTargetAtTime(100*(next.pitch-point.pitch),t,.008)
+        gain.gain.setTargetAtTime(next.level*trim,t,.006)
+      },
+      stop(){
+        if(stopped)return
+        stopped=true
+        voice.stop()
+        setTimeout(()=>gain.disconnect(),50)
+      }
+    }
+  }
+  if(typeof document==='undefined')return {scales,position,start}
+
+  const dialog=$('expression')
+  dialog.setAttribute('aria-labelledby','xyHeading')
+  button(dialog,'close','Close','Close XY pad',()=>{release();dialog.close()})
+  add(dialog,'h2',null,'XY pad').id='xyHeading'
+  const controls=add(dialog,'div','xyControls')
+  function field(label,id){
+    const input=add(add(controls,'label',null,label),'select')
+    input.id=id
+    input.onchange=()=>{release();reset(input===instrument)}
+    return input
+  }
+  const instrument=field('Part','xyPart'),mode=field('Pitch','xyMode')
+  const tonic=field('Root','xyRoot'),register=field('Octave','xyOctave')
+  const parts=S.tracks.flatMap((t,i)=>['bass','keys','synth'].includes(t.type)?[i]:[])
+  for(const i of parts)option('xyPart',i,nameOf(i).replace('Volca ',''))
+  for(const label of Object.keys(scales))option('xyMode',label,label)
+  for(let n=0;n<12;n++)option('xyRoot',n,S.note(n+60).slice(0,-1))
+  for(let n=1;n<=5;n++)option('xyOctave',n,n)
+  const readout=add(dialog,'div','xyReadout')
+  const state=add(readout,'span'),value=add(readout,'strong')
+  const surface=button(dialog,'xySurface','','XY pad',null)
+  surface.id='xyPad'
+  surface.setAttribute('aria-describedby','xyHelp')
+  const grid=add(surface,'span','xyGrid')
+  add(surface,'span','xyHorizontal')
+  add(surface,'span','xyVertical')
+  add(surface,'span','xyDot')
+  const help=add(dialog,'p',null,'Drag right for pitch and up for level. Or hold Space here and use the arrow keys.')
+  help.id='xyHelp'
+  const route=add(dialog,'label','xyRoute')
+  const mix=add(route,'input')
+  mix.type='checkbox';mix.id='xyMix'
+  add(route,'span',null,'Include in mix & live take')
+  const notice=add(dialog,'div','xyNotice')
+  mix.onchange=()=>{release();routing();draw(point.x,1-point.level)}
+  function routing(){
+    const i=+instrument.value
+    if(!p.master)notice.textContent='Master is at zero. Raise it in the main window to hear the pad.'
+    else if(!mix.checked)notice.textContent='Dry monitor only. Ignores track mute. No recording, pattern edits or MIDI.'
+    else if(!S.audible(p,i)||!p.mix[i].level)notice.textContent='Silent in the mix. Check track level, mute and solo in the main window.'
+    else notice.textContent='Follows track level, mute and effects. Start Record set before opening the pad to capture audio.'
+  }
+
+  let active,point
+  const root=()=>12*(+register.value+1)+Number(tonic.value)
+  function draw(x,y){
+    point=position(mode.value,root(),x,y)
+    const pitch=Math.round(point.pitch),cents=Math.round((point.pitch-pitch)*100)
+    const detune=cents?' '+(cents>0?'+':'')+cents+'¢':''
+    const text=S.note(pitch)+detune+' · '+Math.round(point.level*100)+'%'
+    value.textContent=text
+    state.textContent=active?'Playing':mix.checked?'Mix':'Monitor'
+    pressed(surface,!!active)
+    surface.setAttribute('aria-label','XY pad · '+text)
+    surface.style.setProperty('--xy-x',point.x*100+'%')
+    surface.style.setProperty('--xy-y',(1-point.level)*100+'%')
+    for(const [i,node] of [...grid.children].entries())node.classList.toggle('xyTarget',i===point.lane)
+    active?.sound?.move(point)
+  }
+  function reset(newPart){
+    const i=+instrument.value,t=S.tracks[i]
+    if(newPart)register.value=Math.floor(t.pitch/12)-1
+    dialog.style.setProperty('--xy',colors[t.group])
+    grid.replaceChildren()
+    const steps=scales[mode.value]
+    grid.classList.toggle('xyDense',steps.length>8)
+    for(const n of steps){
+      const name=S.note(root()+n)
+      add(grid,'span',n%12===0?'xyRoot':'',n%12===0?name:name.slice(0,-1))
+    }
+    routing()
+    draw(.5/steps.length,.35)
+  }
+  function release(){
+    const held=active
+    if(!held)return
+    active=null
+    clearTimeout(held.timeout)
+    held.sound?.stop()
+    if(held.pointer!==undefined&&surface.hasPointerCapture(held.pointer))
+      surface.releasePointerCapture(held.pointer)
+    draw(point.x,1-point.level)
+  }
+  async function play(held,x,y){
+    active=held
+    draw(x,y)
+    held.timeout=setTimeout(()=>{if(active===held)release()},60000)
+    try{
+      await audio()
+      if(active!==held||!dialog.open)return
+      const i=+instrument.value
+      held.sound=start(ctx,voices.noise,mix.checked?graph.parts[i].input:ctx.destination,
+        S.tracks[i].type,p.mix[i],point,mix.checked ? .8 : p.master/160)
+    }catch(err){
+      if(active===held){release();notice.textContent='Audio unavailable. '+err.message}
+    }
+  }
+  function coords(e){
+    const box=surface.getBoundingClientRect()
+    return [(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height]
+  }
+  surface.onpointerdown=e=>{
+    if(active||e.button!==0||!e.isPrimary)return
+    e.preventDefault()
+    surface.focus({preventScroll:true})
+    surface.setPointerCapture(e.pointerId)
+    play({pointer:e.pointerId},...coords(e))
+  }
+  surface.onpointermove=e=>{
+    if(active?.pointer===e.pointerId)draw(...coords(e))
+  }
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{
+    if(active?.pointer===e.pointerId)release()
+  }
+  surface.oncontextmenu=e=>e.preventDefault()
+  surface.onkeydown=e=>{
+    if(e.altKey||e.metaKey||e.ctrlKey)return
+    if(e.code==='Space'||e.code==='Enter'){
+      e.preventDefault()
+      if(!e.repeat&&!active)play({key:e.code},point.x,1-point.level)
+      return
+    }
+    const direction={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key]
+    if(!direction)return
+    e.preventDefault()
+    const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight'
+    const perStep=1/grid.children.length
+    const x=horizontal?Math.max(perStep/2,Math.min(1-perStep/2,point.x+direction*perStep)):point.x
+    draw(x,1-point.level-(horizontal?0:direction*.05))
+  }
+  surface.onkeyup=e=>{if(active?.key===e.code)release()}
+  surface.onblur=dialog.oncancel=dialog.onclose=release
+  window.addEventListener('blur',release)
+  window.addEventListener('pagehide',release)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
+  $('openPad').onclick=()=>{
+    if(parts.includes(part))instrument.value=part
+    mix.checked=false
+    reset(true)
+    dialog.showModal()
+    surface.focus({preventScroll:true})
+  }
+  return {release}
+})()
 </script>
 </body>
 </html>

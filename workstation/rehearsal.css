@@ -1,0 +1,57 @@
+.deck{overflow:hidden;background:#22252b}
+.stageTools,.clickGroup,.loopBottom,#loopReadout,.stageTools button{display:flex;align-items:center;gap:8px}
+.stageTools{border-top:1px solid var(--line);padding:8px 18px;background:#1c1f25;flex-wrap:wrap}
+.stageTools button,#loopClick{font-size:13px;padding:5px 10px;background:#242932;gap:7px;font-weight:600;white-space:nowrap}
+.stageTools button svg{stroke:var(--mint);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:16px;height:16px}
+.stageTools #openPad svg{stroke:#bb9af1}
+.stageTools #openLoop svg{stroke:var(--on)}
+.clickGroup{margin-left:auto;gap:12px;--tone:var(--mint)}
+.clickGroup button[aria-pressed=true],#rehearsal .actions button[aria-pressed=true]{color:var(--mint);background:#223b38;border-color:#4e8b7c}
+.clickPulse{display:inline-block;width:10px;height:10px;border-radius:100%;background:#434b55;box-shadow:0 0 0 3px #15171b}
+.clickPulse[data-beat="1"]{background:var(--mint)}
+.clickPulse[data-beat="2"]{background:var(--on)}
+#rehearsal{width:650px;max-width:95vw}
+#rehearsal p{font-size:13px;line-height:1.5;color:var(--sub);margin:8px 0}
+#rehearsal button{margin:0}
+#rehearsal .close{margin-left:8px}
+.loopFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;clear:both}
+#rehearsal .loopFields label{display:grid;grid-template-columns:1fr;margin:0;gap:4px;font:12px var(--mono);color:var(--sub)}
+.loopFields input[type=number]{width:100%;font-size:14px;line-height:24px;color:var(--text)}
+#loopPresets{margin:13px 0;color:var(--sub);font-size:13px}
+#loopPresets button{min-width:38px;color:var(--text);font:600 13px var(--mono)}
+#loopReadout{justify-content:space-between;font:600 14px var(--mono);margin:18px 0 9px;color:var(--mint)}
+#loopDuration{color:#f6ce72}
+#loopChart{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}
+#loopChart button{display:grid;grid-template-rows:18px repeat(6,6px);gap:2px;background:#171a1f;min-width:0;font:11px/17px var(--mono);padding:1px 3px 4px}
+#loopChart button i{background:#30353e;border-radius:1px}
+#loopChart button:first-child,#loopChart button[aria-pressed=true]{background:#33312a;border-color:#e9c176;color:#f6ce72}
+#loopChart button.beyond{opacity:.45}
+#loopChart button.downbeat span{color:var(--mint);font-weight:bold}
+#loopChart button.listening{outline:2px solid var(--on);background:#724432}
+#rehearsal #loopMap{font:12px/1.6 var(--mono);color:var(--text)}
+.loopCompare{margin:16px 0;border-block:1px solid var(--line);padding:14px 0}
+#loopPin,#loopStatus{font:12px/1.5 var(--mono);color:var(--sub);overflow-wrap:anywhere}
+#loopStatus{margin-top:10px;color:var(--mint)}
+.loopBottom{flex-wrap:wrap}
+#loopPlay{min-width:118px}
+@media(max-width:650px){
+  .stageTools{padding:8px 10px;justify-content:space-between}
+  .stageTools .clickGroup{margin:0;flex:1;min-width:240px}
+  .clickGroup input[type=range]{flex:1}
+  #rehearsal{padding:14px}
+  #loopChart{gap:2px}
+  #loopChart button{padding-inline:1px;font-size:10px}
+  .loopFields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #loopHere{grid-column:1/-1}
+  #loopPresets button{padding:4px;min-width:30px}
+  #loopModes button,.stageTools button{font-size:12px;padding:4px 7px;gap:4px}
+  .loopBottom .clickGroup{flex:1;min-width:200px}
+  #loopReadout{font-size:12px}
+}
+@media(max-width:390px){
+  .stageTools button svg{display:none}
+  .stageTools{gap:5px}
+  #loopChart{grid-template-columns:repeat(8,minmax(0,1fr))}
+  #loopChart button{grid-template-rows:16px repeat(6,4px)}
+  #loopModes button{padding-inline:5px}
+}

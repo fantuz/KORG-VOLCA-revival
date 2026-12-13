@@ -86,6 +86,7 @@ function project(next,warnings=[]){
   if(recorder?.active||recordPending){message('Finish recording before changing projects.');return}
   const notice=warnings.length?warnings.slice(0,8).join('\n')+'\n\n':''
   if(!confirm(notice+'Replace the current draft? Save a project file first to keep this version.'))return
+  globalThis.StudioRehearsal?.reset()
   portsOff();rack='melody'
   halt(true);p=next;scene=p.scene;part=0;selected=0;octave=3;write=false
   undo.length=redo.length=0
@@ -561,6 +562,7 @@ function schedule(){
   if(when<now-.09){
     // Do not replay a burst of missed notes after the tab was suspended.
     voices.stop(now);ports.silence(false);when=now+.025;frames=[]
+    globalThis.StudioRehearsal?.silence()
     message('Playback re-timed after a browser delay. Keep this tab active while recording.')
   }
   while(when<now+.075){
@@ -589,6 +591,7 @@ function scheduleOne(when){
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
     ports.tick(stamp,t=>elapsed(t)*1000)
+    globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
       for(const e of map.events){
@@ -663,6 +666,8 @@ function start(){
   playState()
 }
 function halt(reset){
+  globalThis.StudioPad?.release?.()
+  globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence()
@@ -728,6 +733,7 @@ $('rec').onclick=async()=>{
 let lastMeter=0
 function update(){
   const now=ctx.currentTime
+  globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
     showTiming(shown)

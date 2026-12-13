@@ -7,7 +7,9 @@ This is an offline research project. Use a local checkout. The musical models ne
 | Check | Result |
 | --- | --- |
 | Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 268 Python tests passed, no skips. |
+| Local suite with the reference packages | 274 Python tests passed, no skips. |
+| [Studio 1.1 Beta 1](workstation/README.md#live-tools) | 102 Node checks. A muted browser compared reference and current audio, checked click isolation, verified set file and print layouts and recorded the XY pad through both routes. |
+| [Bass and Keys block order](recovery/evidence.md#check-blocks-before-file-assembly) | Synthetic exports agreed with each other. Address-labelled digests exposed swapped blocks on both main and panel controllers. |
 | [Studio 1.0 RC2](workstation/history.md) | 91 Node checks. The muted browser suite covered step cueing, tap tempo, MIDI source and fitted timing, range conversion, live recording and multitrack export. |
 | [Loaded DAW sessions](workstation/hosts.md) | REAPER 7.86 matched 251,370 frames exactly. LMMS at 1× was within one PCM unit. Ardour read 46 channels. [Workflow results](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166484731). |
 | [Studio 0.9](workstation/README.md) | 77 Node checks across sequencing, audio, MIDI, import, loopback, stems and LMMS. Browser checks include six and 23-track sessions, cancellation and the drum rhythm editor. |
@@ -66,6 +68,7 @@ node workstation/test_stems.cjs
 python -m unittest workstation.test_host
 node workstation/test_lmms.cjs
 node --test workstation/test_beatgrid.cjs
+node --test workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs
 node workstation/test_import.cjs
 node recovery/test_scenarios.cjs
 ```
@@ -113,6 +116,9 @@ node workstation/test_timing.cjs studio.html --cold
 node workstation/test_timing.cjs studio.html --map
 node workstation/test_arrange.cjs studio.html
 node workstation/test_source.cjs studio.html
+node workstation/test_rehearsal_ui.cjs studio.html
+node workstation/test_setlist_ui.cjs studio.html
+node workstation/test_pad_ui.cjs studio.html
 ```
 
 For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.
@@ -120,6 +126,8 @@ For system tests, run the [interchange workflow](.github/workflows/interchange.y
 The import tests use `PYTHON` if set to a Python executable. The performance test injects virtual ports, checks note capture, clock, disconnect, project MIDI and six WAVs, and never requests the machine's real devices. The [packager](workstation/distribution.md) writes a deterministic browser ZIP and checksums under ignored `build/`.
 
 The [mixed-meter host comparison](workstation/hosts.md) generates 23 aligned tracks from a public demo. Use the [timing guide](workstation/timing.md) for the internal performance check. The [paired export example](recovery/hexcheck.md#compare-a-binary-with-its-hex-source) shows how to test a synthetic gap in a conversion.
+
+The 1.1 tests use generated scores only. The rehearsal test compares an audible pinned version with a muted edit and checks that an empty 7/8 recording stays silent while the monitor plays four clicks. The XY test measures the recorded peak before and after opting into the mix. The set test checks print media in the browser without using a printer. Run the tests with separate browser profiles and no physical port permissions.
 
 GitHub Pages publishes only `main /docs`. Run the bundler to refresh both `studio.html` and `docs/index.html` from the same explicit source list. Keep only the generated page and `.nojekyll` there. After deployment, compare the public response bytes with the tracked page and check playback. Keep projects, case records, MIDI files and takes private. Store drafts under `backups/` or `recovery/records/`.
 

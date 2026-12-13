@@ -67,7 +67,15 @@ app.whenReady().then(async () => {
       throw Error('Stem session archive failed')
     const loop = await MidiLoop.run()
     if (!loop.complete || loop.matched !== 32 || ports.access) throw Error('Local loopback failed')
+    const plan = StudioRehearsal.range(project, 1, 12, 4)
+    const clip = await StudioRehearsal.renderLoop(project, plan)
+    const set = StudioSetlist.decode(JSON.parse(StudioSetlist.encode('Soundcheck', [StudioSetlist.entry(project)])))
+    const pitch = StudioPad.position('Minor', 36, 1, 0).pitch
+    if (plan.steps[1].meter !== '7/8' || plan.steps[1].pulse !== 2 || clip.length !== 26460 ||
+        !clip.getChannelData(0).some(sample => Math.abs(sample) > .001) ||
+        set.items[0].cues.length !== 4 || pitch !== 48 || ports.access) throw Error('Performance tools failed')
     return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+      rehearsal:clip.length, cues:set.items[0].cues.length, pitch,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
   })()`)
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }
