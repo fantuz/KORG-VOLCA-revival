@@ -6,11 +6,13 @@ Extract the listening ZIP and open `index.html` to compare the same four bars wi
 
 [Preservation notes and related projects](PRESERVATION.md) · [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
-**Offline research only. No release is ready to install.** Bass has two emulated firmware profiles. Keys has an emulated chord selector and a playback model. Beats and Kick have their first working rhythm models. No hardware restore has been demonstrated.
+**Offline research only. No release is ready to install.** The project includes original ARM programs for a virtual Cortex-M3, two earlier Bass profile experiments and software models for Beats and Kick. No hardware restore has been demonstrated.
+
+**[Milestone 0.4 · Three loops, one downbeat](firmware/session.html)** is an eight-second musical example. Download the HTML file and open it locally. Mute individual Bass VCOs, hear the Keys chord changes between steps and follow the three lengths back to their first pad at step 61. The last step combines Beats Stutter with a Kick Roll. [Test firmware 03](firmware/performance.md) explains the timing assumptions and optional clock-loss behavior. The listening release above is unchanged.
 
 **[Test firmware 02 · MIDI transport](firmware/midi.md)** runs Bass and Keys from raw MIDI clock, Start, Stop, Continue and Song Position Pointer on a virtual Cortex-M3. Open the [interactive trace viewer](firmware/transport.html) locally to see both instruments cross a loop, resume partway through a step or follow different tempo divisions. No new panel controls. [Test firmware 01](firmware/README.md) and the listening release remain reproducible.
 
-For a failed SYNC receiver, see the [equipment and service checklist](recovery/bench.md) and [readback verification](recovery/evidence.md). For saved and unsaved music, see the [performance checklist](recovery/performance.md) and [MIDI timing comparison](recovery/timing.md).
+For a failed SYNC receiver, see the [equipment and service checklist](recovery/bench.md), [service tool hazards](recovery/feasibility.md) and [readback verification](recovery/evidence.md). For saved and unsaved music, see the [performance checklist](recovery/performance.md) and [MIDI timing comparison](recovery/timing.md).
 
 **[Listen to the 16-second comparison](ensemble/four-passes.wav)** · [What changes at eight seconds](ensemble/README.md) · [Bass Groove control card](bass/docs/groove.svg)
 
@@ -22,6 +24,7 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |
 | [Beats](beats/README.md) | Per-part, per-step conditions with a fourth-pass fill | `python -m beats.conditions` |
 | [Kick](kick/README.md) | Conditional Roll with live Touch FX priority | `python -m kick.rolls` |
+| [Drum timing](rhythm/README.md) | Trial Stutter and Roll pulses with live Active Step edits | `python -m rhythm.pulses` |
 | [Independent recovery](recovery/independent.md) | Compare two private main and optional panel exports, then a later readback. No programming or device access. | `python -m recovery.snapshots demo` |
 | [Backup verification drill](recovery/evidence.md) | Test a protected manifest and detect changes in all 68 ordinary flash blocks per model using disposable mock files. | `python -m recovery.evidence demo` |
 | [MIDI performance check](recovery/timing.md) | Separate incoming clock drift from changes in the timing of outgoing notes using two synthetic recordings. | `python -m recovery.timing demo` |
@@ -70,8 +73,9 @@ Inspired by [Pajen's Sample bar filtering](https://synthanatomy.com/2020/03/korg
 
 | Instrument | First candidate | Musical test |
 | --- | --- | --- |
-| Kick and Beats | Extend [shared timing](rhythm/README.md) to live edits | Change Active Step in the middle of a pass and verify that a fill is neither lost nor doubled. |
-| Keys | Compare new voicings with stock event timing | Test Flux, motion and voice ownership under dense playing, including loop boundaries. |
+| Bass | Compare unison behavior across three parts | Check how a shared gate and modified MIDI OUT would treat two VCOs holding the same pitch when one is muted. |
+| Keys | Compare [Flux and motion](firmware/performance.md) against recordings | Measure the actual smoothing curve and whether a seek restores motion before the next attack. |
+| Kick and Beats | Refine [repeat timing](rhythm/README.md) | Compare the assumed sub-step intervals and decay with observed settings. |
 | Monotribe A + B | Independent drum loop lengths | Keep A stock as a reference. On B, cycle a seven-step hat against an eight-step kick. Check that both realign after 56 steps and that the synth stays in time. |
 
 ## What to measure first

@@ -6,8 +6,9 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 72 Python tests passed, one stock-dependent test skipped. |
-| Local suite with the reference packages | 141 Python tests passed, no skips. |
+| Public first run without private archives | 80 Python tests passed, one stock-dependent test skipped. |
+| Local suite with the reference packages | 162 Python tests passed, no skips. |
+| [Test firmware 03](firmware/performance.md) | Independent VCO gates, Flux, motion, dense chord tests and optional timeout. [Listening lab](firmware/session.html) uses 64 positions from all four models. |
 | [Test firmware 02](firmware/midi.md) | MIDI transport on both emulated processors. All 16,384 positions checked for each model at normal speed on three active pads. |
 | [Test firmware 01](firmware/README.md) | Original Thumb code for a virtual Cortex-M3. Bass and Keys programs build in memory and run through Stop. |
 | [Backup verification](recovery/evidence.md) | Synthetic faults detected in all 68 ordinary blocks on each model. Whole-unit recovery remains unverified. |
@@ -15,7 +16,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | Standalone recovery guide | 91 model and symptom combinations passed. Regeneration produced identical HTML. |
 | Bass | Classic changes 212 bytes and Groove changes 264. Both match their build records. Normal rollback was rejected in simulation. |
 | Keys | 3,025 triad and shift combinations tested. The standalone Thumb selector matched 1,650 voicing cases and a two-pass phrase. |
-| Beats and Kick | Offline conditions, shortened loops, live Roll priority and recording bypass. No device images. |
+| Beats and Kick | Trial sub-step pulses, shortened loops, mid-pass edits, live Roll priority and recording bypass. No device images. |
 | Hardware | No physical reads, writes, restores or verified independent recovery routes. |
 
 ## First run
@@ -27,10 +28,11 @@ python -m bass.groove
 python -m keys.phrase
 python -m beats.conditions
 python -m kick.rolls
+python -m rhythm.pulses
 python -m recovery.snapshots demo
 python -m recovery.evidence demo
 python -m recovery.timing demo
-python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
+python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi rhythm.test_pulses beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
 node recovery/test_scenarios.cjs
 ```
 
@@ -38,18 +40,19 @@ Expect two Bass rhythms, a C–F–Am chord loop, 23 Beats hits and 20 Kick even
 
 For an audible comparison, open [the four-pass demo](ensemble/README.md). To regenerate that synthesized example, use `python -m ensemble.preview`. To test the Keys ARM selector alone, install `bass/requirements.txt` and run `python -m unittest -v keys.core.test_core`. This isolated test also works without any vendor file.
 
-## Run both firmware experiments
+## Run the three firmware experiments
 
-Use the same two pinned packages for the original gate tests and the newer MIDI transport programs. These tests require no private files. The public first-run count above excludes the optional assembly tests.
+Use the same two pinned packages for the gate, transport and performance programs. These tests require no private files. The public first-run count above excludes the optional assembly tests.
 
 ```console
 python -m pip install -r bass/requirements.txt
 python -m firmware.lab
 python -m firmware.midi
-python -m unittest -v keys.core.test_core firmware.test_lab firmware.test_midi
+python -m firmware.performance
+python -m unittest -v keys.core.test_core firmware.test_lab firmware.test_midi firmware.test_performance
 ```
 
-Open [the offline transport viewer](firmware/transport.html) locally. After intentional changes to the programs, review the new musical traces, then use `python -m firmware.viewer` to regenerate the embedded examples. The test suite checks the stored traces and both generations of build fingerprints.
+Open [the offline transport viewer](firmware/transport.html) and the [listening lab](firmware/session.html) locally. After intentional changes to the programs, review the new musical traces. Run `python -m firmware.viewer` to regenerate the byte examples and `python -m firmware.session` to regenerate the listening score. The tests check both pages and all three generations of build fingerprints.
 
 ## Full local reproduction
 
@@ -109,5 +112,5 @@ The simulated player test checks selection, playback boundaries and track switch
 
 1. **Bass and Keys recovery.** Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
 2. **Bass.** Compare the virtual gate deadlines against the actual stock sequencer's release logic and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
-3. **Keys.** The [chord selector](keys/core/nearest.s) handles voicing only. Next compare dense chords, ties, movement and release timing with documented stock behavior. Leave physical gestures undecided.
-4. **Beats and Kick.** Next model live Active Step changes and actual Roll or Stutter scheduling. Keep the [other models](README.md) and their recovery assumptions separate.
+3. **Keys.** Compare the virtual Flux resolution, gate timing and motion interpolation with observable stock behavior when available. Keep the panel unchanged.
+4. **Beats and Kick.** Check the trial Roll and Stutter intervals, decay and live overrides against future reference recordings. Keep the [other models](README.md) and their recovery assumptions separate.

@@ -14,9 +14,29 @@ str r7, [r5]
 str r7, [r5, #4]
 str r7, [r5, #16]    @ Next absolute MIDI clock, independent of delivery time.
 str r7, [r5, #20]    @ Playing flag, pending SPP state, low 7 bits, spare.
+.if PERFORMANCE
+bl init_voices
+.endif
 buffers:
 movw r0, #0x8000
 str r0, [r5, #24]    @ Position trace cursor, including rests.
+.if PERFORMANCE
+@ A host timer expiry also invalidates any incomplete position message.
+ldrb.w r0, [r11, #6]
+cmp r0, #0
+beq normal_input
+strb r7, [r5, #21]
+strb r7, [r5, #20]
+bl stop_voices
+b finished
+normal_input:
+ldrb.w r0, [r11]
+cmp r0, #0
+bne has_input
+bl apply_mutes
+b finished
+has_input:
+.endif
 ldrb.w r0, [r11, #1]
 cmp r0, #0
 bne receive
@@ -87,7 +107,11 @@ cmp r0, #0xfc
 bne check_clock
 movs r1, #0
 strb r1, [r5, #20]
+.if PERFORMANCE
+bl stop_voices
+.else
 bl release_all       @ Stop immediately, retaining the next clock.
+.endif
 b consume
 
 check_clock:
@@ -96,6 +120,9 @@ bne consume
 ldr r0, [r5, #16]
 adds r1, r0, #1
 str r1, [r5, #16]
+.if PERFORMANCE
+b performance_clock
+.else
 ldrb.w r2, [r11, #2]
 udiv r1, r0, r2
 mls r0, r1, r2, r0
@@ -136,6 +163,7 @@ strb r0, [r5, #1]
 bne consume
 silence:
 bl release_all
+.endif
 consume:
 adds r7, #1
 b receive

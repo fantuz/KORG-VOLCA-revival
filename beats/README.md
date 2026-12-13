@@ -26,4 +26,34 @@ The model filters sequenced triggers **before** any Stutter or MIDI processing. 
 
 Rules stay in working memory and clear on pattern load. Use `advance(recording=True)` to hear all written hits while recording. This keeps the current loop phase. [Shared timing and tests](../rhythm/README.md) cover Start, Stop, Continue and shortened loops. This Python model has no installable firmware or panel assignment.
 
+## Milestone 0.4 · Stutter inside a step
+
+Run `python -m rhythm.pulses` from the project root. A one-step test loop admits the snare only on the fourth pass. The [scheduler](../rhythm/pulses.py) prints the clock offsets and relative gains. In the [listening demo](../firmware/session.html), select Drum fill and mute the other layers to hear the three snare hits.
+
+KORG describes TIME as the repeat interval and DEPTH as volume decay in the [Beats manual](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1). The following values are **trial settings** for one straight six-clock step. No physical timing or level curve has been measured.
+
+| Example TIME, DEPTH | Clock offsets | Relative gains |
+| --- | --- | --- |
+| 48, 92 | 0, 2, 4 | 1.00, 0.72, 0.52 |
+| 96, 127 | 0, 3 | 1.00, 1.00 |
+
+Each repeat multiplies the prior gain by `depth / 127`. A zero depth leaves the original attack. An unmodeled TIME also keeps only the original attack, flagged `modeled=False`. The part's Stutter setting is supplied with the hit. The software assumes the choice of global or selected-part Stutter has already been resolved.
+
+```python
+from beats.conditions import Beats, Hit
+from rhythm.midi import CLOCK, START, STOP
+from rhythm.pulses import DrumClock
+
+player = Beats([Hit(2, "snare", (48, 92)), Hit(5, "clap")], [2, 5, 16])
+clock = DrumClock(player)
+clock.receive(START)
+assert clock.receive(CLOCK)[0].event.part == "snare"
+player.transport.edit_active([5, 16])
+assert [p.offset for _ in range(5) for p in clock.receive(CLOCK)] == [2, 4]
+assert clock.receive(CLOCK)[0].event.part == "clap"
+clock.receive(STOP)
+```
+
+An Active Step edit takes effect at the next boundary. Stop cancels pending repeats immediately, even across Continue. A skipped hit produces no Stutter. A simultaneous hit on another part keeps its own gain and interval. Use `clock.receive(byte, recording=True)` during overdub to suspend conditions. The model limits repeats to the original step and leaves recorded knob motion and longer tails for future measurement.
+
 [KORG Beats manual](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf) · [KORG MIDI implementation and downloads](https://www.korg.com/us/support/download/product/0/141/)

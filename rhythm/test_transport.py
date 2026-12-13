@@ -64,3 +64,31 @@ class TransportTests(unittest.TestCase):
         for bad in (0, True, 1.0):
             with self.assertRaises(ValueError):
                 Condition.ALWAYS.allows(bad)
+
+    def test_live_mask_anchors_to_last_played_pad(self):
+        t = Transport((2, 5, 16))
+        t.start()
+        t.advance()
+        t.advance()
+        t.edit_active((1, 3))       # Would wrap if played now.
+        t.edit_active((1, 6, 11))   # Multiple edits keep the original anchor.
+        self.assertEqual(t.advance(), Position(2, 1, 6))
+        t.stop()
+        t.edit_active((3, 4))
+        self.assertIsNone(t.advance())
+        t.resume()
+        self.assertEqual(t.advance(), Position(3, 2, 3))
+        with self.assertRaises(ValueError):
+            t.edit_active(())
+        self.assertEqual(t.advance(), Position(4, 2, 4))
+
+    def test_start_and_seek_rebase_a_live_mask(self):
+        t = Transport((2, 3))
+        t.start()
+        t.advance()
+        t.edit_active((4, 11))
+        t.start()
+        self.assertEqual(t.advance(), Position(0, 1, 4))
+        t.seek(5)
+        t.edit_active((1, 7, 14))
+        self.assertEqual(t.advance(), Position(5, 2, 14))

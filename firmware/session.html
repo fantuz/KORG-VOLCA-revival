@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Volca Revival · Three loops, one downbeat</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.45 system-ui,sans-serif;color:#19342f;background:#f5f2e9;margin:0}
+main{max-width:1000px;padding:clamp(14px,4vw,40px);margin:auto}
+header,.flex,.controls,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-top:4px solid;padding-top:12px;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:750}
+header span{color:#a03b18}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.045em;line-height:1.1;margin:22px 0 10px}
+p{margin:8px 0 18px;max-width:80ch}
+button{font:inherit;font-weight:650;font-size:14px;cursor:pointer;padding:9px 15px;border-radius:7px;border:1px solid #627871;background:none;color:inherit}
+button:hover{background:#e2eee4}
+button:focus-visible,input:focus-visible{outline:3px solid #4a92ef;outline-offset:2px}
+#play{background:#ffd19a;color:#162e29;border:0;min-width:85px}
+#play:hover{background:#ffdeb7}
+.controls{background:#18332f;padding:16px;color:white;border-radius:12px 12px 0 0}
+.controls button:hover{color:#132c27}
+#cursor{font:600 15px ui-monospace,Consolas,monospace}
+#timeline{width:100%;margin:8px 0 0;accent-color:#ffcb8c;cursor:pointer}
+#tracks{background:#fffef9;padding:12px 18px 17px;border-radius:0 0 12px 12px;border:1px solid #cad0c6}
+.row{display:grid;grid-template-columns:120px 1fr 72px;align-items:center;gap:12px;padding:6px 0}
+.row button{text-align:left;font-size:14px;padding:8px;color:var(--tone);border-color:var(--tone)}
+.row button[aria-pressed=false]{text-decoration:line-through;color:#5b6864;border-color:#9aa59f}
+.row:has([aria-pressed=false]) canvas{opacity:.32}
+canvas{display:block;width:100%;height:38px}
+.detail{font:600 13px ui-monospace,Consolas,monospace;text-align:right;color:var(--tone)}
+.legend{padding-top:12px;font-size:13px;color:#455d56}
+.read{display:flex;gap:15px;flex-wrap:wrap}
+.read b{font-weight:600;color:#006558}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 9px}
+#hint{font-size:15px;min-height:2.9em}
+footer{border-top:1px solid #b8c6ba;padding:15px 0;color:#52645e;font-size:14px}
+@media(max-width:620px){.row{grid-template-columns:90px 1fr 51px;gap:5px}.row button{font-size:12px;padding:8px 5px}.detail{font-size:11px}.controls{padding:12px}#tracks{padding:8px}.controls button{padding:8px 10px}header{font-size:10px}#cursor{font-size:12px}nav button{font-size:13px;padding:7px 9px}}
+</style>
+<main>
+<header>Volca Revival <span>Milestone 0.4 · Listening lab</span></header>
+<h1>Three loops, one downbeat</h1>
+<p>Three Bass oscillators repeat every 3, 4 and 5 steps. Hear them meet again at step 61. The Keys chords arrive just behind the beat, with a snare and kick flourish on the last step.</p>
+<div class="controls">
+<div class="flex"><button id="play">Play</button><button id="reset">Reset</button></div>
+<output id="cursor" for="timeline"></output>
+<input type="range" id="timeline" min="0" max="63" value="0" aria-label="Start at step">
+</div>
+<div id="tracks"></div>
+<div class="legend"><span>Click a track to mute or restore it.</span><span class="read"><b id="cut"></b><b id="delay"></b></span></div>
+<nav aria-label="Listen from"><button data-step="0">Opening</button><button data-step="16">Keys motion</button><button data-step="56">VCO reunion</button><button data-step="62">Drum fill</button></nav>
+<p id="hint"></p>
+<footer>Four bars · 120 BPM · 8 seconds. This browser synthesizes sounds from the emulated Bass and Keys events and experimental drum timing. The mixer controls affect playback here only. No MIDI ports, hardware or network access.</footer>
+</main>
+<script type="application/json" id="score">{"tracks":[[[0,20,36,108],[48,8,36,64],[72,20,36,108],[120,8,36,64],[144,20,36,108],[192,8,36,64],[216,20,36,108],[264,8,36,64],[288,20,36,108],[336,8,36,64],[360,20,36,108],[408,8,36,64],[432,20,36,108],[480,8,36,64],[504,20,36,108],[552,8,36,64],[576,20,36,108],[624,8,36,64],[648,20,36,108],[696,8,36,64],[720,20,36,108],[768,8,36,64],[792,20,36,108],[840,8,36,64],[864,20,36,108],[912,8,36,64],[936,20,36,108],[984,8,36,64],[1008,20,36,108],[1056,8,36,64],[1080,20,36,108],[1128,8,36,64],[1152,20,36,108],[1200,8,36,64],[1224,20,36,108],[1272,8,36,64],[1296,20,36,108],[1344,8,36,64],[1368,20,36,108],[1416,8,36,64],[1440,20,36,108],[1488,8,36,64],[1512,20,36,108]],[[24,16,51,74],[72,12,55,71],[120,16,51,74],[168,12,55,71],[216,16,51,74],[264,12,55,71],[312,16,51,74],[360,12,55,71],[408,16,51,74],[456,12,55,71],[504,16,51,74],[552,12,55,71],[600,16,51,74],[648,12,55,71],[696,16,51,74],[744,12,55,71],[792,16,51,74],[840,12,55,71],[888,16,51,74],[936,12,55,71],[984,16,51,74],[1032,12,55,71],[1080,16,51,74],[1128,12,55,71],[1176,16,51,74],[1224,12,55,71],[1272,16,51,74],[1320,12,55,71],[1368,16,51,74],[1416,12,55,71],[1464,16,51,74],[1512,12,55,71]],[[0,12,48,76],[72,20,46,66],[120,12,48,76],[192,20,46,66],[240,12,48,76],[312,20,46,66],[360,12,48,76],[432,20,46,66],[480,12,48,76],[552,20,46,66],[600,12,48,76],[672,20,46,66],[720,12,48,76],[792,20,46,66],[840,12,48,76],[912,20,46,66],[960,12,48,76],[1032,20,46,66],[1080,12,48,76],[1152,20,46,66],[1200,12,48,76],[1272,20,46,66],[1320,12,48,76],[1392,20,46,66],[1440,12,48,76],[1512,20,46,66]],[[3,100,60,100],[3,191,67,100],[3,292,63,100],[103,91,58,100],[194,193,68,100],[194,293,60,100],[295,92,65,100],[387,191,67,100],[387,292,63,100],[487,91,58,100],[578,193,68,100],[578,293,60,100],[679,92,65,100],[771,191,67,100],[771,292,63,100],[871,91,58,100],[962,193,68,100],[962,293,60,100],[1063,92,65,100],[1155,191,67,100],[1155,292,63,100],[1255,91,58,100],[1346,190,60,100],[1346,190,68,100],[1447,89,65,100]],[[48,8,42,110],[96,8,38,110],[144,8,42,110],[216,8,42,110],[240,8,42,110],[288,8,38,110],[336,8,42,110],[432,8,42,110],[480,8,38,110],[528,8,42,110],[600,8,42,110],[624,8,42,110],[672,8,38,110],[720,8,42,110],[816,8,42,110],[864,8,38,110],[912,8,42,110],[984,8,42,110],[1008,8,42,110],[1056,8,38,110],[1104,8,42,110],[1200,8,42,110],[1248,8,38,110],[1296,8,42,110],[1368,8,42,110],[1392,8,42,110],[1440,8,38,110],[1488,8,42,110],[1512,8,38,110],[1520,8,38,80],[1528,8,38,58]],[[0,8,36,110],[144,8,36,94],[192,8,36,94],[264,8,36,94],[360,8,36,94],[384,8,36,110],[528,8,36,94],[576,8,36,94],[648,8,36,94],[744,8,36,94],[768,8,36,110],[912,8,36,94],[960,8,36,94],[1032,8,36,94],[1128,8,36,94],[1152,8,36,110],[1296,8,36,94],[1344,8,36,94],[1416,8,36,94],[1512,8,36,94],[1520,8,36,94],[1528,8,36,94]]],"pads":[[1,1,1],[2,2,2],[3,3,3],[1,4,4],[2,1,5],[3,2,1],[1,3,2],[2,4,3],[3,1,4],[1,2,5],[2,3,1],[3,4,2],[1,1,3],[2,2,4],[3,3,5],[1,4,1],[2,1,2],[3,2,3],[1,3,4],[2,4,5],[3,1,1],[1,2,2],[2,3,3],[3,4,4],[1,1,5],[2,2,1],[3,3,2],[1,4,3],[2,1,4],[3,2,5],[1,3,1],[2,4,2],[3,1,3],[1,2,4],[2,3,5],[3,4,1],[1,1,2],[2,2,3],[3,3,4],[1,4,5],[2,1,1],[3,2,2],[1,3,3],[2,4,4],[3,1,5],[1,2,1],[2,3,2],[3,4,3],[1,1,4],[2,2,5],[3,3,1],[1,4,2],[2,1,3],[3,2,4],[1,3,5],[2,4,1],[3,1,2],[1,2,3],[2,3,4],[3,4,5],[1,1,1],[2,2,2],[3,3,3],[1,4,4]],"cutoff":[26,27,28,29,30,30,31,32,33,34,35,36,37,37,38,39,40,41,42,43,44,44,45,46,47,48,50,51,52,54,55,56,58,59,60,62,63,64,66,67,68,70,71,72,74,75,76,78,79,80,82,83,85,86,88,89,90,92,93,95,96,97,99,100,102,103,105,106,107,109,110,112,113,113,112,112,111,111,110,110,109,109,108,108,107,107,106,106,105,105,104,104,103,103,102,102,101,100,100,99,98,97,97,96,95,95,94,93,93,92,91,90,90,89,88,88,87,86,85,85,84,83,82,81,80,79,78,77,76,75,74,73,72,71,70,69,68,67,66,65,64,63,62,61,60,60,59,59,59,58,58,57,57,57,56,56,56,55,55,54,54,54,53,53,53,52,52,51,51,50,50,49,48,47,47,46,45,45,44,43,43,42,41,40,40,39,38,38,37,36,35,35,34,34,33,33,33,32,32,32,31,31,31,30,30,30,29,29,29,28,28,28,27,27,27,26,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,76,78,80,82,84,86,88,90,92,94,96,98,99,101,103,105,107,109,111,113,115,117,119,121,120,119,118,117,116,115,114,113,112,111,110,110,109,108,107,106,105,104,103,102,101,100,99,98,97,96,94,93,92,91,89,88,87,86,84,83,82,81,79,78,77,76,74,73,72,71,69,68,67,66,64,63,62,61,60,58,57,56,55,54,52,51,50,49,47,46,45,44,43,41,40,39,38,38,37,37,36,36,35,35,34,34,33,33,32,31,31,30,30,29,29,28,28,27,27],"delay":[52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,56,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,55,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,54,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,53,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,51,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52,52]}</script>
+<script>
+const score=JSON.parse(document.getElementById('score').textContent)
+const get=id=>document.getElementById(id)
+const names=['Bass · VCO 1','Bass · VCO 2','Bass · VCO 3','Keys','Beats','Kick']
+const colors=['#aa411d','#aa411d','#aa411d','#09645d','#4954a1','#694786']
+const rows=[],active=names.map(()=>true)
+const rate=24000, samples=rate*8, tick=125, tau=2*Math.PI
+let context,buffers,sources=[],gains=[],start=0,position=0,playing=false,raf
+function synth(track){
+  const wave=context.createBuffer(1,samples,rate),out=wave.getChannelData(0)
+  let seed=67
+  for(const [at,duration,key,level] of score.tracks[track]){
+    const first=at*tick,length=duration*tick
+    const total=track===5?5100:track===4?(key===38?3600:1100):length+(track===3?1500:260)
+    const frequency=440*2**((key-69)/12)
+    for(let i=0;i<total&&first+i<samples;i++){
+      const t=i/rate,phase=tau*frequency*t
+      let value
+      if(track<3){
+        const osc=Math.sin(phase)+.4*Math.sin(2*phase)+.24*Math.sin(3*phase)*Math.exp(-20*t)
+        value=.158*osc*(.55+.45*Math.exp(-18*t))
+      }else if(track===3){
+        const brightness=score.cutoff[Math.floor((first+i)/tick)%384]/127
+        value=.053*(Math.sin(phase)+.48*Math.sin(phase*1.004)+brightness*(.65*Math.sin(2*phase)+.31*Math.sin(3*phase)))
+        value*=Math.min(1,i/240)*(.72+.28*Math.exp(-12*t))
+      }else if(track===4){
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        const noise=seed/2147483648-1
+        value=key===38?(.23*noise+.13*Math.sin(tau*185*t))*Math.exp(-25*t):.085*noise*Math.exp(-91*t)
+      }else{
+        value=.38*Math.sin(tau*(50*t+1.9*(1-Math.exp(-66*t))))*Math.exp(-14*t)
+      }
+      const edge=track<4?Math.min(1,i/36,(total-i)/(total-length)):Math.min(1,i/6,(total-i)/100)
+      out[first+i]+=level/127*edge*value
+    }
+  }
+  if(track===3)for(let i=0;i<samples;i++){
+    const lag=3400+score.delay[Math.floor(i/tick)%384]*21
+    if(i>=lag)out[i]+=.23*out[i-lag]
+  }
+  for(let i=samples-360;i<samples;i++)out[i]*=(samples-i)/360
+  return wave
+}
+names.forEach((name,n)=>{
+  const row=document.createElement('div')
+  row.className='row'
+  row.style.setProperty('--tone',colors[n])
+  row.innerHTML='<button aria-pressed="true">'+name+'</button><canvas width="1408" height="76" aria-hidden="true"></canvas><span class="detail"></span>'
+  get('tracks').append(row)
+  row.firstChild.onclick=()=>{
+    active[n]=!active[n]
+    row.firstChild.setAttribute('aria-pressed',String(active[n]))
+    if(gains[n])gains[n].gain.setTargetAtTime(Number(active[n]),context.currentTime,.006)
+  }
+  rows.push(row)
+})
+get('tracks').insertAdjacentHTML('beforeend','<div class="legend"><span>Each row shows the current bar of 16 steps.</span><span>3 × 4 × 5</span></div>')
+function draw(){
+  const time=playing?Math.max(0,context.currentTime-start):position
+  if(time>=8){pause(0);return}
+  const global=Math.floor(time*8),bar=Math.floor(global/16),offset=bar*384
+  get('timeline').value=global
+  get('cursor').textContent='Bar '+(bar+1)+' · Step '+(global+1)+' / 64'
+  const clock=Math.min(383,Math.floor(time*192)%384)
+  get('cut').textContent='Keys cutoff '+score.cutoff[clock]
+  get('delay').textContent='Delay time '+score.delay[clock]
+  rows.forEach((row,i)=>{
+    const c=row.querySelector('canvas').getContext('2d')
+    c.clearRect(0,0,1408,76)
+    for(let k=0;k<16;k++){
+      c.fillStyle=k===global%16?'#f4d8b3':k%4===0?'#dce3da':'#eff0e8'
+      c.fillRect(k*88,0,84,76)
+    }
+    for(const [at,len,pitch,vel] of score.tracks[i]){
+      if(at>=offset+384||at+len<=offset)continue
+      c.fillStyle=colors[i]
+      c.globalAlpha=.5+vel/254
+      const y=i===3?Math.max(0,Math.min(61,60-(pitch-55)*3.4)):i===4?(pitch===38?42:10):21
+      c.fillRect((at-offset)*88/24,y,Math.max(7,len*88/24-6),i===3?10:i===4?21:34)
+    }
+    c.globalAlpha=1
+    c.fillStyle='#102d29'
+    c.fillRect((time*8%16)*88,0,5,76)
+    row.lastChild.textContent=i<3?'Pad '+score.pads[global][i]:i===3?'Flux':i===4?'Snare':'Roll'
+  })
+  get('hint').textContent=global>=62?'Step 64 has three snare hits and three Kick pulses. Mute the other tracks to hear the decaying snare.':
+    global>=56?'At step 61 all three Bass rows return to pad 1 together for the first time since the opening.':
+    global>=16?'The Keys cutoff rises and falls across each bar. Listen for notes that keep sounding while the chord above them changes.':
+    'Watch the three pad numbers on the right. Each oscillator follows its own pattern, including the silent steps.'
+  if(playing)raf=requestAnimationFrame(draw)
+}
+function pause(at){
+  cancelAnimationFrame(raf)
+  position=at
+  playing=false
+  for(const source of sources)source.stop()
+  sources=[]
+  get('play').textContent='Play'
+  draw()
+}
+function play(){
+  const when=context.currentTime+.025
+  start=when-position
+  sources=buffers.map((buffer,i)=>{
+    const source=context.createBufferSource()
+    source.buffer=buffer
+    source.connect(gains[i])
+    source.start(when,position)
+    return source
+  })
+  playing=true
+  get('play').textContent='Pause'
+  draw()
+}
+function seek(step){
+  const resume=playing
+  pause(step/8)
+  if(resume)play()
+}
+get('play').onclick=async()=>{
+  if(playing){pause(Math.max(0,context.currentTime-start));return}
+  get('play').disabled=true
+  try{
+    if(!context)context=new AudioContext()
+    await context.resume()
+    if(!buffers){
+      buffers=names.map((_,i)=>synth(i))
+      gains=names.map((_,i)=>{
+        const node=context.createGain()
+        node.gain.value=Number(active[i])
+        node.connect(context.destination)
+        return node
+      })
+    }
+    play()
+  }catch(e){get('hint').textContent='Audio unavailable. Use the slider to inspect the patterns.'}
+  finally{get('play').disabled=false}
+}
+get('reset').onclick=()=>pause(0)
+get('timeline').oninput=e=>seek(Number(e.target.value))
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>seek(Number(b.dataset.step)))
+draw()
+</script></html>

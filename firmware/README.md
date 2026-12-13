@@ -1,5 +1,7 @@
 # Test firmware 01 · Bass and Keys
 
+**[Test firmware 03](performance.md)** adds independent VCO groups, off-grid chords, motion and an optional clock timeout. Try the [interactive listening demo](session.html).
+
 **[Test firmware 02](midi.md)** adds incoming MIDI timing, transport, position and a local [step-by-step viewer](transport.html). This page preserves the original tick-based test and its build fingerprints.
 
 Two original Thumb-2 programs run from start to Stop on a **virtual Cortex-M3**. They test a timing decision that matters on stage. When a held note meets the next step on the very tick its gate would expire, does it keep sounding, retrigger or stick?

@@ -26,15 +26,19 @@ class Play:
     pad: int | None = None
 
 
-def assemble(model, *, midi=False):
+def assemble(model, *, midi=False, performance=False):
     if model not in ("bass", "keys"):
         raise ValueError("Expected bass or keys")
-    paths = [HERE / ("midi.s" if midi else "engine.s"), HERE / "release.s", HERE / (model + ".s")]
+    paths = [HERE / ("midi.s" if midi or performance else "engine.s"), HERE / "release.s"]
+    if performance:
+        paths.append(HERE / ("lanes.s" if model == "bass" else "flux.s"))
+    paths.append(HERE / (model + ".s"))
     if model == "keys":
         paths.append(HERE.parent / "keys/core/nearest.s")
     lines = (line.partition("@")[0] for path in paths
              for line in path.read_text(encoding="utf-8").splitlines())
-    code, _ = Ks(KS_ARCH_ARM, KS_MODE_THUMB).asm("\n".join(lines), CODE)
+    source = f".equ PERFORMANCE, {int(performance)}\n" + "\n".join(lines)
+    code, _ = Ks(KS_ARCH_ARM, KS_MODE_THUMB).asm(source, CODE)
     if not code or len(code) >= END - CODE:
         raise ValueError("Unexpected code size")
     return bytes(code)

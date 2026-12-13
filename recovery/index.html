@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -213,6 +213,7 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 </tbody></table></div>
 <p>Keil lists the main probes for <a href="https://www.keil.com/dd/chip/4624.htm">TMPM330FWFG</a> and <a href="https://www.keil.com/dd/chip/4623.htm">TMPM330FYFG</a>. <a href="https://updates.iar.com/FileStore/STANDARD/001/003/381/arm/doc/infocenter/device_support/Toshiba.ENU.html">IAR&#39;s table</a> distinguishes hardware debugging from a flash loader. These historical listings justify checking specific combinations with the provider. They do not warrant buying a probe. Infineon&#39;s <a href="https://www.infineon.com/assets/row/public/documents/30/44/infineon-cy8ckit-002-miniprog3-kit-guide-usermanual-en.pdf#page=11">MiniProg3 guide §3.1.1</a> and <a href="https://community.infineon.com/t5/Knowledge-Base-Articles/Miniprog3-and-Miniprog4-usage-for-mass-production/ta-p/498920">interface comparison</a> distinguish MiniProg3 from MiniProg4, which lacks ISSP.</p>
 <h2 id="three-questions-before-a-service-session">Three questions before a service session</h2>
+<p><a href="#feasibility">Review the proposed service tools</a> before any connection. Check what happens on restricted access and whether a successful verification includes every region you need.</p>
 <ol>
 <li><strong>Can the main processor be reached without the application?</strong> The DEBUG sites are marked NU on the published boards. <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=45">Toshiba §§3.5–3.7</a> says external reset prevents debugger communication. Early pin reuse can also prevent attachment, and halting the CPU leaves other peripherals running. A generic promise to connect under reset is insufficient. <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=462">Single Boot table 17-4</a> lists no direct full-flash export. Its <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=482">16-bit additive sum</a> even includes substituted values on Keys. Treat ROM-based repair as a separate, unconfirmed service option.</li>
 <li><strong>Will the tool write or return cached data?</strong> Request the host, probe and loader versions, settings, target transaction log and a demonstration on the spare. Exclude startup scripts that change state, <a href="https://www.keil.com/support/man/docs/uv4cl/uv4cl_fl_usingflashmenu.htm">automatic downloads</a>, <a href="https://kb.segger.com/Debugging_self-modifying_code_in_flash">flash breakpoints</a> and automatic unlock or erase. <a href="https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp">Keil&#39;s Cache Code option</a> can supply code from the computer without reading the instrument. Require two fresh sessions with no preloaded target image or cache, and a separate uncached comparison after service.</li>
@@ -262,6 +263,41 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <li><input disabled="" type="checkbox"> <strong>Two cold starts.</strong> Check both versions and all eight memories after each. Test panel response, pitch, clock, transport, MIDI OUT and sync. On Bass compare all three VCOs, grouping, slide and rest. On Keys compare chord voicing, Flux, motion and delay. Ask for separate main ROM, panel ROM and tuning results if service already performed the documented inspections (<a href="https://cdn.hackaday.io/files/1698407266434560/korg_volca_bass_sm.pdf#page=20">Bass p. 20</a>, <a href="https://www.synthxl.com/wp-content/uploads/2023/01/Korg-Volca-Keys-Service-Manual.pdf#page=22">Keys pp. 22–23</a>). These inspection results alone cannot show that personal music survived.</li>
 </ul>
 <p>Record <strong>ordinary flash matched</strong>, <strong>independent repair demonstrated</strong>, <strong>personal state preserved</strong> and <strong>normal updater available</strong> separately. If the keys to a complete restore are unavailable, preserve the music and existing working boards and seek <a href="https://www.korg.com/us/corporate/distributors/">KORG service</a>. Never induce a failure to test this plan.</p>
+</article><article id="feasibility"><h1>Evaluating a service offer for Bass or Keys</h1>
+<p><strong>13 December 2026 · documentation review.</strong> A repair shop may support the processor yet be unable to preserve the instrument. Ask how the proposed tool behaves <strong>on connection</strong>, which bytes its verification covers and what happens if either controller refuses access. No provider, probe or physical restore has been tested here.</p>
+<h2 id="check-the-proposed-tools-before-connecting">Check the proposed tools before connecting</h2>
+<p><strong>Main controller.</strong> <a href="https://www.pemicro.com/arm/device_support/Toshiba_TX03/M33x/index.cfm">PEmicro&#39;s Toshiba M33x list</a> includes TMPM330FWFG and TMPM330FYFG, the two base parts in the <a href="#independent">published board profiles</a>. This is a lead for a service provider. The exact device suffix, board routing and installed software still need confirmation.</p>
+<p>The <a href="https://www.pemicro.com/manuals/cprogacmp/script-configuration-commands/">CPROGACMP configuration guide</a> documents automatic unsecuring as the default when the tool detects a secured target. That operation requires mass erase. The <a href="https://www.pemicro.com/manuals/cprogacmp/startup/">startup guide</a> also describes optional erase on connection and default speed detection that can execute a timing routine on the target. These are tool-level warnings. Their applicability to either Volca remains unknown.</p>
+<p><strong>A request for a read alone is insufficient.</strong> Require evidence from the provider that the exact setup stops with an error on restricted access and leaves nonvolatile state intact. Review startup behavior as well as the intended operation. If the provider cannot confirm both, keep the original board disconnected.</p>
+<p><strong>Touch panel.</strong> <a href="https://softwaretools.infineon.com/tools/com.ifx.tb.tool.psocprogrammer">Infineon&#39;s Windows PSoC Programmer listing</a> includes the PSoC 1 family. <a href="https://community.infineon.com/t5/PSOC-5-3-1/Reading-from-partiallly-read-protected-Psoc1/td-p/285879">Infineon&#39;s explanation of partial PSoC 1 reads</a> describes a case where a log displayed readable regions alongside placeholders for protected bytes, while export to HEX failed. Preserve this as partial evidence. Mark affected blocks unknown and never substitute zeros or blank bytes.</p>
+<h2 id="interpret-a-successful-verification">Interpret a successful verification</h2>
+<p><a href="https://www.pemicro.com/manuals/cprogacmp/verification-overview/">PEmicro&#39;s verification guide</a> distinguishes several results. Ask which result appears in the report and request its address coverage.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>What it establishes</th>
+<th>What still needs evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Verify Module</td>
+<td>Queued object bytes matched the target</td>
+<td>Every gap and untouched area outside those bytes</td>
+</tr>
+<tr>
+<td>Object CRC</td>
+<td>Checksums agreed over the programmed ranges</td>
+<td>Unrepresented addresses and an independent byte comparison</td>
+</tr>
+<tr>
+<td>Whole-module CRC, where supported</td>
+<td>The selected module&#39;s checksum includes blank areas</td>
+<td>A restorable export, the other controller and separately provisioned data</td>
+</tr>
+</tbody></table></div>
+<p>For example, a hypothetical comparison covering only 64 KiB of a Bass leaves another 64 KiB of ordinary main flash and all 8 KiB of panel flash unverified. The corresponding Keys example covers 128 KiB and leaves 128 KiB plus 8 KiB unverified. These examples assume no installation address or memory purpose.</p>
+<p>Record the exact tool version, acquisition method, covered ranges, skipped bytes and independent readback outcome privately. Use the <a href="#evidence">baseline comparison</a> only for complete ordinary exports. Judge preservation of <a href="#performance">personal music</a> and <a href="#bench">independent startup</a> separately.</p>
 </article><article id="evidence"><h1>Verify the same Bass or Keys after service</h1>
 <p>This offline check answers one question. <strong>Do the post-service main and panel exports match the two independently captured while this unit worked?</strong> It compares ordinary flash only. The <a href="#independent">independent recovery plan</a> describes the additional evidence needed for calibration, settings, protection, personal music and a working instrument.</p>
 <h2 id="try-it-with-synthetic-files">Try it with synthetic files</h2>
@@ -669,6 +705,7 @@ python -m unittest -v recovery.test_timing
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>
 <li><a href="#bench">Equipment, service questions and private acceptance record</a></li>
+<li><a href="#feasibility">Evaluate a service offer, automatic erase risks and verification coverage</a></li>
 <li><a href="#evidence">Verify a Bass or Keys readback against a protected baseline</a></li>
 <li><a href="#performance">Preserve unsaved music and compare existing patterns after service</a></li>
 <li><a href="#timing">Compare clock and MIDI OUT note timing in two private captures</a></li>

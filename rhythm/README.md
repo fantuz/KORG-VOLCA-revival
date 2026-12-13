@@ -9,9 +9,12 @@ The [Beats](../beats/README.md) and [Kick](../kick/README.md) studies use the sa
 | `player.transport.stop()` | Freeze the next position. Advances now return an empty tuple. |
 | `player.transport.resume()` | Continue at the next position, retaining the pass number. |
 | `player.transport.seek(index)` | Set the next zero-based active position, preserving the run state. |
+| `player.transport.edit_active(steps)` | Continue at the next enabled pad after the last one played, keeping the current pass when possible. |
 | `player.load(pattern, active_steps)` | Clear the rules, reset the loop, retain running or stopped state. |
 
-Select one or more distinct active step numbers, 1–16, at pattern load. The model visits them in ascending order. For example, with steps 2, 5 and 9 active, the fourth advance lands on step 2 of pass 2. Live edits of the Active Step mask and hardware pattern-change quantization are outside the model.
+Select one or more distinct active step numbers, 1–16. The model visits them in ascending order. With steps 2, 5 and 9 active, the fourth advance lands on step 2 of pass 2. A live edit after pad 5 to pads 2, 6 and 16 makes pad 6 next. A change to just 2 and 4 wraps to the next pass. Multiple edits before playback advances all use the same last played pad. The chronological index keeps increasing. A fresh Start or explicit seek recomputes the pass and pad from the latest selection. These are project choices for the Python drum transport.
+
+The [Stutter and Roll scheduler](pulses.py) resolves each burst when the step begins. A live edit preserves that burst. Stop discards the remaining repeats immediately. See the [Beats](../beats/README.md) and [Kick](../kick/README.md) examples for the trial intervals and the [offline player](../firmware/session.html) for the fourth-pass fill.
 
 Events carry a zero-based `index` in the active timeline, a one-based `pass_number` and a physical `step`. Conditions use completed loops, so `fourth` fires on passes 4, 8, 12 and so on. Sound and MIDI consumers should use only the returned events. These studies add no physical key assignments or pattern fields.
 
@@ -36,5 +39,6 @@ assert events[0].pass_number == 4 and events[0].step == 16
 Run from the repository root with Python 3.10+.
 
 ```console
-python -m unittest -v rhythm.test_transport rhythm.test_midi beats.test_conditions kick.test_rolls
+python -m rhythm.pulses
+python -m unittest -v rhythm.test_transport rhythm.test_midi rhythm.test_pulses beats.test_conditions kick.test_rolls
 ```

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
+from bisect import bisect_right
 
 
 STEPS = tuple(range(1, 17))
@@ -54,10 +55,10 @@ class Transport:
     def load(self, active_steps=STEPS):
         """Select a new pattern at its first position, retaining run/stop state."""
         self._steps = ordered_steps(active_steps)
-        self._index = 0
+        self.seek(0)
 
     def start(self):
-        self._index = 0
+        self.seek(0)
         self._running = True
 
     def stop(self):
@@ -71,11 +72,28 @@ class Transport:
         if type(index) is not int or index < 0:
             raise ValueError("Expected a nonnegative active position")
         self._index = index
+        self._loop, self._slot = divmod(index, len(self._steps))
+        self._last = None
+
+    def edit_active(self, active_steps):
+        """At the next boundary, follow the last played pad in the new mask."""
+        self._steps = ordered_steps(active_steps)
+        if self._last is None:
+            self.seek(self._index)
+            return
+        self._slot = bisect_right(self._steps, self._last.step)
+        self._loop = self._last.pass_number - 1
+        if self._slot == len(self._steps):
+            self._slot = 0
+            self._loop += 1
 
     def advance(self):
         if not self._running:
             return None
-        loop, offset = divmod(self._index, len(self._steps))
-        now = Position(self._index, loop + 1, self._steps[offset])
+        self._last = Position(self._index, self._loop + 1, self._steps[self._slot])
         self._index += 1
-        return now
+        self._slot += 1
+        if self._slot == len(self._steps):
+            self._slot = 0
+            self._loop += 1
+        return self._last

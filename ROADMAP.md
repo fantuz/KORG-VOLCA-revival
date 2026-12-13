@@ -6,16 +6,16 @@ The milestones below describe an order of work. Their numbers refer to project m
 | --- | --- | --- |
 | [Listening Preview 01](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/listening-preview-01) · 13 December 2026 | Listen and compare | A four-instrument comparison, a Classic Bass example, two illustrated control cards and reproducible offline notes |
 | [0.3 · emulated](firmware/midi.md) | MIDI positioning and sync | Bass and Keys passed all 16,384 positions on a three-step loop. Start, Stop, Continue and the first shortened-loop drum fill passed offline. Physical timing remains open. |
-| 0.4 | Keys, Beats and Kick | Compare dense chord changes against the Keys selector. Model Stutter and Roll timing, live overrides and mid-loop Active Step changes. |
+| [0.4 · emulated](firmware/performance.md) | Bass, Keys and drum timing | Three Bass timelines, 1,536 dense Keys chord frames, Flux and motion after seeks, clock loss, trial drum repeats and mid-loop Active Step edits. [Listen locally](firmware/session.html). |
 | 0.5 | Personal music and Monotribe | Prototype a librarian that distinguishes programs, patterns, performance captures and incomplete records. Model seven-step hats over eight-step drums for 56 steps. |
 | 0.6 | Independent recovery assessment | Identify exact hardware revisions, account for both controllers where present and document whether an authorized restore preserves personal data when SYNC fails. |
 | 1.0 candidate | Hardware validation, one revision at a time | Consider an installable release only for a documented target with demonstrated recovery, preserved settings, physical musical tests and confirmed distribution rights. |
 
 ## Design priorities
 
-**13 December 2026 progress.** [Test firmware 02](firmware/midi.md) combines the gate engine with MIDI transport and Keys tempo divisions. The [offline viewer](firmware/transport.html) shows what the code emitted. The [recovery drill](recovery/evidence.md) checks changed flash blocks. A new [performance comparison](recovery/timing.md) checks timing separately. Milestone 0.6 remains open pending physical evidence for both controllers and [service confirmation](recovery/bench.md) for each revision.
+**13 December 2026 progress.** [Test firmware 03](firmware/performance.md) adds independent Bass group lengths and Keys motion to the MIDI receiver. The [recovery drill](recovery/evidence.md) checks changed flash blocks and the [performance comparison](recovery/timing.md) checks timing. [Service research](recovery/feasibility.md) identifies connection risks and limits of partial verification. Milestone 0.6 remains open pending physical evidence for both controllers and service confirmation for each revision.
 
-**Next for MIDI.** Compare a lost clock with a real Stop and evaluate an optional timeout against slow tempos and intentional pauses. Investigate separate Bass VCO timelines and Keys motion on a seek. Check the modified MIDI OUT paths independently when real captures become available.
+**Next for MIDI.** The optional timeout stays off by default. Slow clocks can trigger false stops. Evaluate timing against private recordings when available. Keep oscillator events separate from messages observed on the modified MIDI OUT paths.
 
 **Preserve the panel.** Keep useful defaults, ordinary recall and save, and the printed control meanings. Give each new performance behavior an audible example and a test for leaving that behavior. Model automatic features before considering another key combination.
 

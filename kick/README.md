@@ -27,4 +27,35 @@ The proposed recording behavior suspends only the pass conditions. Use `advance(
 
 The [KORG Kick manual](https://cdn.korg.com/us/support/download/files/8a661f5232cc2c13780c706191ff8356.pdf) describes temporary Touch FX and six Roll timing choices. The model preserves their labels. It delegates pulse timing to the receiving engine. A `Note` represents a resolved playback event and its logical pitch. This representation makes no assumption about physical storage, a printed key assignment, glide, motion or the analog pitch range. No system update is generated.
 
+## Milestone 0.4 · Roll inside a step
+
+In the [listening demo](../firmware/session.html), select Drum fill to hear the final Roll. The three earlier passes keep the underlying single hit.
+
+The [offline scheduler](../rhythm/pulses.py) tries two Roll timings on a six-clock step. The [Kick manual](https://cdn.korg.com/us/support/download/files/8a661f5232cc2c13780c706191ff8356.pdf?response-content-disposition=inline%3Bfilename%3Dvolca-kick_OM_EFGSCJ_3.pdf&response-content-type=application%2Fpdf%3B#page=3) provides the labels and Touch FX behavior. The offsets below are **illustrative** and have not been measured on a Kick.
+
+| Resolved Roll | Clock offsets |
+| --- | --- |
+| None or condition closed | 0 |
+| 2/1 | 0, 3 |
+| 3/1 | 0, 2, 4 |
+| Other Roll labels | Original hit only, flagged `modeled=False` |
+
+Run `python -m rhythm.pulses` to see the fourth-pass fill. The example below uses a one-step pattern and changes the second pass with a live Roll.
+
+```python
+from kick.rolls import Kick, Note
+from rhythm.midi import CLOCK, START, STOP
+from rhythm.pulses import DrumClock
+
+player = Kick([Note(16, 43, accent=True, roll="3/1")], [16])
+player.condition(16, "fourth")
+clock = DrumClock(player)
+clock.receive(START)
+for live in (None, "2/1", None, None):
+    print([p.offset for _ in range(6) for p in clock.receive(CLOCK, touch_roll=live)])
+clock.receive(STOP)
+```
+
+Expect `[0]`, `[0, 3]`, `[0]` and `[0, 2, 4]`. The scheduler samples Touch FX and recording state when the step begins. Releasing a pad or calling `player.transport.edit_active(...)` partway through a Roll leaves the current repeats intact. Stop cancels them immediately. Continue waits for the next step boundary. All pulses retain the original logical pitch and accent. A rest creates no Roll. Run `python -m unittest -v rhythm.test_pulses` to exercise both drum models.
+
 [Shared timing and tests](../rhythm/README.md) · [KORG Kick specifications](https://www.korg.com/us/products/dj/volca_kick/specifications.php)

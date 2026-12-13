@@ -20,6 +20,7 @@
 - [Recovery design and evidence by failure stage](theory.md)
 - [Bass and Keys independent backup and restore plan](independent.md)
 - [Equipment, service questions and private acceptance record](bench.md)
+- [Evaluate a service offer, automatic erase risks and verification coverage](feasibility.md)
 - [Verify a Bass or Keys readback against a protected baseline](evidence.md)
 - [Preserve unsaved music and compare existing patterns after service](performance.md)
 - [Compare clock and MIDI OUT note timing in two private captures](timing.md)
