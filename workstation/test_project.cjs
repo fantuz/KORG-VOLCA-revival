@@ -5,6 +5,52 @@ const assert = require('node:assert/strict')
 require('./project.js')
 const S = globalThis.Score
 
+test('bar maps integrate sub-step changes, keep phase on a seek and repeat the conductor',()=>{
+  const p=Object.assign(S.make(),{chain:'AAB',chaining:true,timing:[
+    {bar:1,tick:0,meter:'3/4'}, {bar:1,tick:12,us:1000000},
+    {bar:2,tick:0,meter:'7/8'}, {bar:2,tick:12,us:500000},
+    {bar:3,tick:0,meter:'5/4',us:250000}
+  ]})
+  const map=S.timeline(p)
+  assert.deepEqual(map.bars.map(b=>[b.steps,b.tick]),[[12,0],[14,288],[20,624]])
+  assert.equal(map.secondsAt(24),.1875)
+  assert.equal(map.secondsAt(288),2.9375)
+  assert.equal(map.secondsAt(624),4.75)
+  assert.equal(map.seconds,6)
+  assert.equal(map.loopTime(1080+24),6.1875)
+  for(let t=0;t<=2300;t+=.5)assert.ok(Math.abs(map.tickAt(map.loopTime(t))-t)<1e-8)
+  const range=S.timeline(p,2,3)
+  assert.deepEqual(range.events[0],{tick:0,us:1000000,meter:'7/8'})
+  assert.equal(range.steps[0].position,12)
+  assert.equal(range.steps[14].position,0)
+  assert.equal(range.seconds,3.0625)
+  assert.deepEqual(map.steps.slice(12),range.steps)
+  const c=S.cursor(p)
+  for(const step of map.steps){
+    assert.equal(step.scene,c.scene)
+    assert.equal(step.position,c.position)
+    S.advance(c,p)
+  }
+  assert.equal(c.bar,3)
+  assert.equal(c.index,0)
+  p.chaining=false
+  assert.equal(S.timeline(p).seconds,2.9375)
+})
+
+test('reject misplaced, overlong or unordered timing changes before replacing a project',()=>{
+  const first={bar:1,tick:0,meter:'5/8'}
+  const p=S.make()
+  for(const timing of [null,{},[null],[first,first],[first,{bar:2,tick:240,us:500000}],
+    [first,{bar:1,tick:24,meter:'3/4'}],[{bar:3,tick:0,us:500000},first],
+    ...[{bar:0},{bar:257},{tick:-1},{us:0},{us:250000.3},{us:1500001},{us:'500000'},
+      {meter:'0/8'},{meter:'9/4'},{meter:'4/3'},{meter:'3/4x'},{extra:1}].map(x=>[{...first,...x}]),
+    [{bar:1,tick:0}],Array(4097).fill(first)])
+    assert.throws(()=>S.upgrade({...p,timing}),/Invalid/)
+  assert.equal(S.meterSteps('1/16'),1)
+  assert.equal(S.meterSteps('8/4'),32)
+  assert.equal(S.meterSteps('7/8'),14)
+})
+
 test('Euclidean drum pulses stay balanced under rotation at every loop length', () => {
   const row=S.empty(12)
   for(let n=1;n<=16;n++){

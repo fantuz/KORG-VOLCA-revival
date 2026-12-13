@@ -29,6 +29,21 @@ function fixture(){
 
 const routes=()=>[16,15,14,13,12,11,10,9,8,7,6,5,4,3]
 
+test('clock pulses and delayed Keys release integrate a tempo event inside one step',()=>{
+  const {live,pending}=fixture()
+  live.connect('','out','send',true)
+  const p=Score.make()
+  p.timing=[{bar:1,tick:12,us:1000000}]
+  const map=Score.timeline(p)
+  const elapsed=t=>map.secondsAt(t)*1000
+  live.start(false,0)
+  live.tick(0,elapsed)
+  live.hit(3,{note:65,offset:6,gate:18,velocity:90},p.mix[3],0,elapsed)
+  assert.deepEqual(pending.slice(1,7).map(x=>Math.round(x.time*1000)),
+    [0,20833,41667,62500,104167,145833])
+  assert.deepEqual(pending.slice(-2).map(x=>x.time),[31.25,187.5])
+})
+
 test('validates unique channels before replacing live routes and owns a copy',()=>{
   const {live,rx,events,calls}=fixture()
   const map=routes()

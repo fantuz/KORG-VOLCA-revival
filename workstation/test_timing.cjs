@@ -1,5 +1,5 @@
 // Optional software timing probe. Run with Playwright and a local Studio page.
-// node workstation/test_timing.cjs [studio.html] [--cold]
+// node workstation/test_timing.cjs [studio.html] [--cold] [--map]
 // The browser is muted. Only the internal post-master recorder receives audio.
 'use strict'
 const {chromium}=require('playwright')
@@ -12,8 +12,19 @@ require('./project.js')
 const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
 const args=process.argv.slice(2)
 const leadBars=args.includes('--cold')?0:1
+const mapped=args.includes('--map')
 const song=Score.make()
 Object.assign(song,{name:'Timing probe',bpm:117,chaining:true,chain:leadBars?'BAB':'AB'})
+if(mapped){
+  song.bpm=120
+  song.timing=[
+    ...(leadBars?[{bar:1,tick:0,meter:'3/4'}]:[]),
+    {bar:leadBars+1,tick:0,meter:'7/8'},
+    {bar:leadBars+1,tick:12,us:600000},
+    {bar:leadBars+1,tick:132,us:500000},
+    {bar:leadBars+2,tick:0,meter:'5/8'}
+  ]
+}
 song.mix[0].decay=0
 for(const [step,note,velocity] of phrase)
   Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
@@ -29,7 +40,7 @@ async function main(){
     page.on('pageerror',err=>errors.push(err.message))
     page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
     page.on('dialog',dialog=>dialog.accept())
-    const file=args.find(arg=>arg!=='--cold')||path.join(__dirname,'index.html')
+    const file=args.find(arg=>!arg.startsWith('--'))||path.join(__dirname,'index.html')
     await page.goto(pathToFileURL(path.resolve(file)).href)
     await page.setInputFiles('#file',{name:'probe.volca.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(song))})
@@ -82,7 +93,11 @@ async function main(){
     const round=n=>Math.round(n*1000)/1000
     // With all hits present, compare in order even after a transport re-time.
     // For dropouts, vote on the alignment with most score matches.
-    const expected=phrase.map(([step])=>(16*leadBars+step-1)*Score.duration(song)*1000)
+    // Independent reference. Five extra 25 ms intervals stretch the middle
+    // of the phrase between the changes at ticks 12 and 132.
+    const expected=phrase.map(([step])=>mapped?
+      leadBars*1500+(step-1)*125+Math.max(0,Math.min(5,step-1.5))*25:
+      (16*leadBars+step-1)*Score.duration(song)*1000)
     function align({attacks}){
       if(attacks.length===expected.length)return attacks
       const offsets=attacks.flatMap(a=>expected.map(ms=>a.ms-ms))
@@ -94,7 +109,7 @@ async function main(){
     const live=align(take),offline=align(render)
     const rows=phrase.map(([step,note],i)=>{
       const a=live[i],b=offline[i]
-      return {step,note,takeMs:a?round(a.ms):null,renderMs:b?round(b.ms):null,
+      return {step,note,expectedMs:round(expected[i]),takeMs:a?round(a.ms):null,renderMs:b?round(b.ms):null,
         offsetMs:a&&b?round(a.ms-b.ms):null,
         takeDb:a?round(a.rmsDb):null,renderDb:b?round(b.rmsDb):null,
         deltaDb:a&&b?round(a.rmsDb-b.rmsDb):null}
@@ -113,6 +128,13 @@ async function main(){
       medianOffsetMs:median,maxResidualMs:median===null?null:round(Math.max(...offsets.map(x=>Math.abs(x-median)))),
       maxLevelDifferenceDb:median===null?null:Math.max(...rows.map(r=>Math.abs(r.deltaDb))),rows}
     console.log(JSON.stringify(report,null,2))
+    if(mapped){
+      assert.equal(offsets.length,phrase.length)
+      assert.equal(report.take.unmatched+report.render.unmatched,0)
+      const deviations=rows.map(r=>r.renderMs-r.expectedMs)
+      assert.ok(Math.max(...deviations)-Math.min(...deviations)<4,'Renders drifted from score')
+      assert.ok(report.maxResidualMs<15,'Live attacks drifted from rendered attacks')
+    }
     // Report timing and level variation for review. Only unusable runs fail.
     assert.ok(offsets.length>=2,'Too few matching attacks for a timing comparison')
   }finally{await browser.close()}

@@ -50,7 +50,7 @@ jobs:
       - name: Compare the full LMMS mixdown with 23 WAVs placed at zero
         if: "!cancelled() && steps.host.outcome == 'success'"
         run: |
-          (cd build/hosts && timeout 90 xvfb-run -a lmms --render session.mmp -o rendered.wav -f wav -s 44100)
+          (cd build/hosts && timeout 90 xvfb-run -a lmms --render session.mmp -o rendered.wav -f wav -s 44100 -x 1)
           python3 -m workstation.host build/hosts --render build/hosts/rendered.wav
       - name: Check all 46 WAV channels through Ardour's audio reader
         if: "!cancelled() && steps.host.outcome == 'success'"

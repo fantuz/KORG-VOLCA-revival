@@ -377,11 +377,11 @@ globalThis.Score = (() => {
       const elapsed=last?last.elapsed+(e.tick-last.tick)*last.us:0
       segments.push({tick:e.tick,us:e.us,elapsed})
     }
-    function segment(tick){
+    function segment(value,key='tick'){
       let l=0,r=segments.length
       while(r-l>1){
         const mid=(l+r)>>1
-        if(segments[mid].tick<=tick)l=mid
+        if(segments[mid][key]<=value)l=mid
         else r=mid
       }
       return segments[l]
@@ -392,7 +392,12 @@ globalThis.Score = (() => {
     }
     const seconds=secondsAt(ticks)
     const loopTime=t=>Math.floor(t/ticks)*seconds+secondsAt(t%ticks)
-    return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tempoAt:t=>segment(t).us}
+    function tickAt(time){
+      const pass=Math.floor(time/seconds),unit=(time-pass*seconds)*96000000
+      const s=segment(unit,'elapsed')
+      return pass*ticks+s.tick+(unit-s.elapsed)/s.us
+    }
+    return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,meterSteps,barSteps,timeline}
