@@ -35,6 +35,10 @@ class PackageTests(unittest.TestCase):
         lines = payload.pop("SHA256SUMS.txt").decode().splitlines()
         self.assertEqual(lines, [f"{sha256(payload[name]).hexdigest()}  {name}"
                                  for name in sorted(payload)])
+        guide = payload["distribution.md"].decode()
+        self.assertIn(f"all {len(lines)} entries", guide)
+        self.assertIn(f"$entries.Count -ne {len(lines)})", guide)
+        self.assertIn(f"Expected {len(lines)} checksums", guide)
         manifest = json.loads(payload.pop("manifest.json"))
         self.assertEqual(manifest["version"], "1.0-rc.2")
         self.assertEqual(manifest["entrypoint"], "studio.html")
