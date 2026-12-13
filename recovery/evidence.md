@@ -146,6 +146,43 @@ The [tests](test_evidence.py) tried all 4,088 possible single pairs across the f
 
 The usual `verify` report includes the same inspection of the later files under `readback_repeats`. A controller with an unexpected file length gets `null` there if comparison can proceed. Check `differences` separately. An identical readback can still reproduce the same questionable repetition. The repeat review never changes the equality result.
 
+## Corroborate repeated regions
+
+**14 December 2026 · Synthetic Bass and Keys records only.** Identical data can be intentional. How could a reviewer tell? Ask for an explanation specific to those offsets and a third observation made **before intervention**, independent of the first two. A later readback could simply reproduce an earlier mistake. If the extra evidence never existed, leave the question open.
+
+The offline checker requires the pinned pair with [version 2 source records](#check-blocks-before-file-assembly) and at least one flagged group. It leaves the original manifest and repeat result unchanged. Run the examples from the repository root. The tests generate their own temporary files.
+
+```console
+python -m unittest -v recovery.test_evidence
+python -m recovery.corroborate template recovery/records/bass-A --sha256 PROTECTED_DIGEST
+```
+
+For a private review, keep the third export in `witness/` alongside `first/` and `second/`. Use the same files and version 2 records with distinct capture and controller session aliases. Keep all records offline. Save the template output as UTF-8 `witness/review.json`. Preserve the format, baseline digest, group order and offsets. Complete these fields from the independent records.
+
+| Field | Evidence to retain |
+| --- | --- |
+| `pre_intervention` | Set to `true` only with a dated record establishing that this capture predates intervention. |
+| `witness_sources_sha256` | Lowercase SHA-256 of the original bytes of `witness/read-sources.json`. This binds the review to its identity, sessions, binary digests and addressed blocks. |
+| `independent` for each controller | A private reference such as `ref:panel-log` explaining how the provider independently observed the addresses and ruled out reuse of the same cached or assembled data. |
+| `expected` for each group | A private reference such as `ref:map-entry-3` explaining why those locations should agree for this unit and revision. A matching file hash alone leaves this unresolved. |
+
+For the two reference fields, use `null` for unknown and `false` for contrary evidence. Reference labels use the same characters as session aliases after the `ref:` prefix. Save the completed review's own SHA-256 separately, alongside the protected baseline digest. Use these preserved values for subsequent checks.
+
+```console
+python -m recovery.corroborate check recovery/records/bass-A --sha256 PROTECTED_DIGEST --report-sha256 REVIEW_DIGEST
+```
+
+The check compares **both whole exports**, including all 68 blocks. It also compares each repeated window extended by up to 64 bytes on each side, clipped at the file boundaries. This is a screening heuristic. Identical expanded windows leave those offsets ambiguous. Different surroundings, including different boundary lengths, cannot establish correct addressing. If an `after/` folder exists, it must have a complete separate record. The checker screens for reuse of that capture, its sessions or linked data files. Run [readback verification](#check-a-fresh-readback) separately to evaluate its contents.
+
+| Outcome | Interpretation |
+| --- | --- |
+| `conflicts` · exit 1 | An explanation contradicts the assumption or the third export differs, even outside the repeated windows. See `differences` for affected block IDs. |
+| `gaps` · exit 1 | A reference is missing or multiple locations still have identical surroundings. Conflicts take precedence. |
+| `manual_review` · exit 0 | Compare the cited private records against the actual locations and method. The checker cannot authenticate the references or verify their meaning. |
+| `Stop` · exit 2 | The case is inapplicable or evidence failed validation. Check the saved digests and original records. |
+
+The synthetic tests demonstrate a limit. Copying data into new files with fresh session names can produce a consistent report. Only independent service evidence can address that possibility. No result certifies a complete backup, a physical restore or permission to program a device.
+
 ## Check a fresh readback
 
 Put the service readback in `after` with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace `PROTECTED_DIGEST` with the previously saved digest.

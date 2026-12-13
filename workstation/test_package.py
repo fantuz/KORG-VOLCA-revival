@@ -41,7 +41,10 @@ class PackageTests(unittest.TestCase):
         self.assertIn(f"$entries.Count -ne {len(lines)})", guide)
         self.assertIn(f"Expected {len(lines)} checksums", guide)
         manifest = json.loads(payload.pop("manifest.json"))
-        self.assertEqual(manifest["version"], "1.2-beta.1")
+        self.assertEqual(manifest["version"], package.VERSION)
+        self.assertRegex(manifest["version"], r"^\d+\.\d+\.\d+$")
+        self.assertIn(f"Studio {package.PUBLIC} Web", payload["START-HERE.txt"].decode())
+        self.assertEqual(payload["studio.html"], (package.ROOT / "docs/index.html").read_bytes())
         self.assertEqual(manifest["entrypoint"], "studio.html")
         self.assertEqual(manifest["files"], {
             name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}

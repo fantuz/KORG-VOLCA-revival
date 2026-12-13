@@ -1,4 +1,4 @@
-name: Studio desktop preview
+name: Studio web release and desktop preview
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
           - macos-26
           - macos-15
       draft:
-        description: Stage a new draft prerelease after all four native checks pass
+        description: Stage separate web and desktop preview drafts after all four native checks pass
         type: boolean
         default: false
 permissions:
@@ -76,11 +76,15 @@ jobs:
       - name: Verify four builds and render the linked release notes
         id: release
         run: python -m desktop.stage
-      - name: Create a draft for manual review
+      - name: Create separate drafts for manual review
         env:
           GH_TOKEN: ${{ github.token }}
           STUDIO_TAG: ${{ steps.release.outputs.tag }}
           STUDIO_TITLE: ${{ steps.release.outputs.title }}
+          WEB_TAG: ${{ steps.release.outputs.web_tag }}
+          WEB_TITLE: ${{ steps.release.outputs.web_title }}
         run: |
           gh release create "$STUDIO_TAG" --draft --prerelease --target "$GITHUB_SHA" \
             --title "$STUDIO_TITLE" --notes-file build/RELEASE.md build/review/*
+          gh release create "$WEB_TAG" --draft --target "$GITHUB_SHA" \
+            --title "$WEB_TITLE" --notes-file build/WEB-RELEASE.md build/web-review/*

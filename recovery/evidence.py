@@ -90,7 +90,12 @@ def repeats(root, trusted):
 
 def verify(root, trusted, *, require_sources=False, require_blocks=False):
     report = pinned(root, trusted)
-    after = root / "after"
+    return compare_capture(root, report, root / "after", require_sources=require_sources,
+                           require_blocks=require_blocks)
+
+
+def compare_capture(root, report, after, *, require_sources=False, require_blocks=False):
+    """Compare a third capture with an already verified baseline."""
     info, parts = snapshots.read_folder(after)
     capture = info.pop("capture")
     if info != report["identity"]:

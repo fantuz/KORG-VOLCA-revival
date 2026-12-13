@@ -26,6 +26,10 @@ header{min-height:70px;gap:24px}
 #title{border:1px solid transparent;background:none;max-width:180px;width:16ch;font-size:16px}
 #title:hover,#title:focus{border-color:var(--line);background:var(--card)}
 .project span{font-size:10px}
+#audioWarning:not([hidden]),#draftWarning{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px solid #836037;border-radius:8px;background:#30281e;color:#ffdea4;font-size:13px}
+#draftReason{flex:1 1 255px;line-height:1.45}
+#draftWarning button{font-size:12px;border-color:#836037;background:#423526}
+#draftWarning[hidden],#draftWarning button[hidden]{display:none}
 .light{background:#e2e6e3;color:#1d252a;border-color:transparent}
 .light svg{width:15px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;vertical-align:middle;margin-right:7px}
 .box{border:1px solid #343841;background:var(--card);border-radius:12px;margin-bottom:12px}

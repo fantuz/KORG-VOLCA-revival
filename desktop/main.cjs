@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url')
 const { mkdtempSync, writeFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 
-const page = pathToFileURL(join(__dirname, 'studio.html')).href
+const page = pathToFileURL(join(__dirname, 'studio.html')).href + '?desktop-preview'
 const smoke = process.argv.includes('--studio-smoke')
 if (smoke) {
   app.setPath('userData', mkdtempSync(join(tmpdir(), 'studio-smoke-')))
@@ -42,6 +42,8 @@ app.whenReady().then(async () => {
   })
   await openStudio()
   if (!smoke) return
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.3 Preview 1')"))
+    throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')

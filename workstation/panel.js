@@ -368,12 +368,12 @@ $('connect').onclick=async()=>{
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.2-beta.1.html'
+    a.download='Volca-Revival-Studio-1.3.html'
     a.click()
   }
 }

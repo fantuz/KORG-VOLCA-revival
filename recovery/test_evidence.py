@@ -1,13 +1,13 @@
 """Synthetic service exports only. No device access or manufacturer files."""
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from . import blocks, evidence, snapshots, sources
+from . import blocks, corroborate, evidence, snapshots, sources
 from .test_hexcheck import END, line, synthetic
 from .test_snapshots import fixture
 
@@ -26,9 +26,9 @@ class EvidenceTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
 
-    def prepare(self, model="bass", panel=True):
+    def prepare(self, model="bass", panel=True, *, third="after"):
         root = self.root / model
-        for stage, (info, parts) in zip(("first", "second", "after"), fixture(model, panel)):
+        for stage, (info, parts) in zip(("first", "second", third), fixture(model, panel)):
             folder = root / stage
             folder.mkdir(parents=True)
             (folder / "identity.json").write_text(json.dumps(info), encoding="utf-8")
@@ -38,9 +38,9 @@ class EvidenceTests(unittest.TestCase):
                 (folder / (name + ".bin")).write_bytes(data)
         return root
 
-    def sourced(self, model="bass"):
-        root = self.prepare(model)
-        for stage in ("first", "second", "after"):
+    def sourced(self, model="bass", *, third="after"):
+        root = self.prepare(model, third=third)
+        for stage in ("first", "second", third):
             folder = root / stage
             rec = dict(format=sources.FORMAT, identity=json.loads((folder / "identity.json").read_bytes()))
             for name in ("main", "panel"):
@@ -50,8 +50,8 @@ class EvidenceTests(unittest.TestCase):
             (folder / sources.FILENAME).write_bytes(evidence.encode(rec))
         return root
 
-    def mapped(self, model="bass", *, repeated=False):
-        root = self.sourced(model)
+    def mapped(self, model="bass", *, repeated=False, third="after", transform=None):
+        root = self.sourced(model, third=third)
         # Independent transcription from the two device references. Present
         # the rows backwards to catch reliance on the order of the report.
         if model == "bass":
@@ -59,7 +59,7 @@ class EvidenceTests(unittest.TestCase):
         else:
             main = [(4, 0, 32768), (5, 32768, 32768), (3, 65536, 65536), (2, 131072, 131072)]
         panel = [(n, 128*n, 128) for n in range(64)]
-        for stage in ("first", "second", "after"):
+        for stage in ("first", "second", third):
             folder = root / stage
             path = folder / sources.FILENAME
             doc = json.loads(path.read_bytes())
@@ -70,6 +70,8 @@ class EvidenceTests(unittest.TestCase):
                     # Simulate a repeat at acquisition, before all provider hashes.
                     width = rows[0][2]
                     data = data[:-width] + data[:width]
+                    if transform:
+                        data = transform(stage, part, data, width)
                     (folder / (part + ".bin")).write_bytes(data)
                     doc[part]["binary_sha256"] = snapshots.digest(data)
                 doc[part]["address_view"] = view
@@ -78,6 +80,125 @@ class EvidenceTests(unittest.TestCase):
                     for n, i, size in reversed(rows)]
             path.write_bytes(evidence.encode(doc))
         return root
+
+    def corroborated(self, model="bass", transform=None):
+        root = self.mapped(model, repeated=True, third="witness", transform=transform)
+        digest = evidence.pin(root, require_blocks=True)
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(corroborate.main(["template", str(root), "--sha256", digest]), 0)
+        form = json.loads(out.getvalue())
+        form["pre_intervention"] = True
+        form["witness_sources_sha256"] = snapshots.digest((root / "witness" / sources.FILENAME).read_bytes())
+        for name in ("main", "panel"):
+            form[name]["independent"] = "ref:method-" + name
+            for group in form[name]["groups"]:
+                group["expected"] = "ref:map-" + name
+        return root, digest, form
+
+    def review(self, root, form):
+        raw = evidence.encode(form)
+        (root / "witness" / "review.json").write_bytes(raw)
+        return snapshots.digest(raw)
+
+    def test_corroboration_read_only_and_limited(self):
+        for model in ("bass", "keys"):
+            root, digest, form = self.corroborated(model)
+            report_digest = self.review(root, form)
+            saved = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(corroborate.main(["check", str(root), "--sha256", digest,
+                                                   "--report-sha256", report_digest]), 0)
+            self.assertNotIn("ref:", out.getvalue())
+            self.assertNotIn("fixture", out.getvalue())
+            result = json.loads(out.getvalue())
+            self.assertEqual(result["status"], "manual_review")
+            self.assertEqual(result["groups"], dict(main=1, panel=1))
+            self.assertEqual(result["physical_restore"], "unverified")
+            self.assertEqual(result["whole_instrument"], "unverified")
+            self.assertEqual(saved, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+
+    def test_corroboration_needs_specific_explanations(self):
+        root, digest, form = self.corroborated()
+        form["panel"]["independent"] = None
+        form["main"]["groups"][0]["expected"] = None
+        report = corroborate.check(root, digest, self.review(root, form))
+        self.assertEqual(report["status"], "gaps")
+        self.assertCountEqual(report["gaps"], ["panel.independent", "main.expected_at_0"])
+        form["main"]["groups"][0]["expected"] = False
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(corroborate.main(["check", str(root), "--sha256", digest,
+                                               "--report-sha256", self.review(root, form)]), 1)
+        self.assertEqual(json.loads(out.getvalue())["status"], "conflicts")
+
+    def test_corroboration_catches_disagreement_elsewhere(self):
+        def change(stage, part, data, width):
+            i = 2*width + 3
+            return data[:i] + bytes([data[i] ^ 1]) + data[i+1:] if stage == "witness" else data
+        root, digest, form = self.corroborated(transform=change)
+        report = corroborate.check(root, digest, self.review(root, form))
+        self.assertEqual(report["status"], "conflicts")
+        self.assertCountEqual(report["conflicts"], ["main.bytes", "panel.bytes"])
+        for name, number in (("main", 1), ("panel", 2)):
+            self.assertEqual(report["differences"][name]["changed_ranges"][0]["block_id"], number)
+
+    def test_corroboration_equal_surroundings_are_ambiguous(self):
+        def duplicate(stage, part, data, width):
+            return data[:2*width-64] + data[4*width-64:5*width+64] + data[3*width+64:]
+        root, digest, form = self.corroborated("keys", duplicate)
+        report = corroborate.check(root, digest, self.review(root, form))
+        self.assertEqual(report["status"], "gaps")
+        self.assertEqual(report["ambiguous_offsets"], dict(main=[65536, 131072], panel=[256, 512]))
+
+    def test_corroboration_rejects_substitution_and_malformed_reports(self):
+        root, digest, form = self.corroborated()
+        with redirect_stderr(StringIO()):
+            self.review(root, form)
+            self.assertEqual(corroborate.main(["check", str(root), "--sha256", digest,
+                                               "--report-sha256", "0"*64]), 2)
+        group = form["main"]["groups"][0]
+        for record, key, value in [(form, "baseline_sha256", "0"*64),
+                                   (form, "witness_sources_sha256", "0"*64),
+                                   (form, "pre_intervention", 1), (group, "expected", True),
+                                   (group, "offsets", [False, 114688]), (form["main"], "groups", [])]:
+            original, record[key] = record[key], value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                corroborate.check(root, digest, self.review(root, form))
+            record[key] = original
+
+    def test_corroboration_rejects_reused_sessions(self):
+        root, digest, form = self.corroborated()
+        path = root / "witness" / sources.FILENAME
+        doc = json.loads(path.read_bytes())
+        doc["main"]["session"] = "main-first"
+        path.write_bytes(evidence.encode(doc))
+        form["witness_sources_sha256"] = snapshots.digest(path.read_bytes())
+        with self.assertRaisesRegex(ValueError, "Reused main service session"):
+            corroborate.check(root, digest, self.review(root, form))
+
+    def test_corroboration_rejects_later_readback(self):
+        root, digest, form = self.corroborated()
+        after = root / "after"
+        after.mkdir()
+        for path in (root / "witness").iterdir():
+            (after / path.name).write_bytes(path.read_bytes())
+        with self.assertRaisesRegex(ValueError, "after capture"):
+            corroborate.check(root, digest, self.review(root, form))
+        doc = json.loads((after / sources.FILENAME).read_bytes())
+        doc["identity"]["capture"] = "d"
+        (after / "identity.json").write_bytes(evidence.encode(doc["identity"]))
+        (after / sources.FILENAME).write_bytes(evidence.encode(doc))
+        with self.assertRaisesRegex(ValueError, "Reused main session in after"):
+            corroborate.check(root, digest, self.review(root, form))
+        for name in ("main", "panel"):
+            doc[name]["session"] = name + "-after"
+        (after / sources.FILENAME).write_bytes(evidence.encode(doc))
+        # Mere copies with fresh aliases show why the paper trail still matters.
+        self.assertEqual(corroborate.check(root, digest, self.review(root, form))["status"], "manual_review")
+
+    def test_corroboration_requires_addressed_repeated_baseline(self):
+        for root, reason in [(self.sourced(), "version 2"), (self.mapped("keys"), "No aligned")]:
+            with self.assertRaisesRegex(ValueError, reason):
+                corroborate.check(root, evidence.pin(root), "0"*64)
 
     def test_repeated_data_even_when_preassembly_records_match(self):
         for model, width, first, last in (("bass", 16384, 2, 0), ("keys", 32768, 4, 2)):

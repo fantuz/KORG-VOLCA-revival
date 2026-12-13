@@ -13,10 +13,9 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(set(native), {"Windows-X64", "macOS-X64", "macOS-ARM64", "Linux-X64"})
         files = {name: 135_456_123 for names in native.values() for name in names}
         self.assertEqual(len(files), 6)
-        files[package.NAME + ".zip"] = 535_321
         files["SHA256SUMS.txt"] = 808
         title, body = release.render(files)
-        self.assertTrue(title.startswith("Volca Revival Studio "))
+        self.assertIn("Desktop Preview ", title)
         self.assertNotIn("-beta.", title)
         self.assertNotIn("](../", body)
         self.assertNotIn(release.START, body)
@@ -25,10 +24,26 @@ class ReleaseTests(unittest.TestCase):
         links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", body)
         self.assertCountEqual(links, [base + name for name in files])
         self.assertEqual(body.count("135.5 MB"), 6)
+        self.assertNotIn(package.NAME + ".zip", body)
+
+    def test_web_draft_is_stable_and_independent(self):
+        files = {package.NAME + ".zip": 535_321, release.CHECKSUMS: 90}
+        title, body = release.render(files, web=True)
+        self.assertIn(" Web ", title)
+        self.assertNotIn("Preview", title)
+        self.assertNotIn("-beta", release.WEB_TAG)
+        self.assertIn(f"/blob/{release.WEB_TAG}/workstation/README.md", body)
         self.assertIn("535 KB", body)
+        base = f"{release.REPO}/releases/download/{release.WEB_TAG}/"
+        links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", body)
+        self.assertCountEqual(links, [base + name for name in files])
+        with self.assertRaises(ValueError):
+            release.render(files)
+        with self.assertRaises(ValueError):
+            release.render({**files, "installer.exe": 500}, web=True)
 
     def test_missing_extra_or_empty_assets_stop_generation(self):
-        files = {d.name: 120 for d in release.downloads(release.VERSION)}
+        files = {d.name: 120 for d in release.downloads(release.VERSION) if d.runner}
         good = {**files, release.CHECKSUMS: 90}
         for bad in (files, {**good, "unexpected.exe": 5}, {**good, release.CHECKSUMS: 0}):
             with self.assertRaises(ValueError):
@@ -38,8 +53,10 @@ class ReleaseTests(unittest.TestCase):
         for version, browser in (("1.0.0-rc.2", "1.0-rc.2"), ("1.2.0-beta.1", "1.2-beta.1"),
                                  ("1.3.0", "1.3"), ("1.3.1", "1.3.1")):
             table = release.download_table(version)
-            self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 8)
-            self.assertIn(f"/Volca-Revival-Studio-{browser}-portable.zip)", table)
+            self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 7)
+            web = release.download_table(version, web=True)
+            self.assertEqual(web.count(f"/releases/download/studio-v{version}/"), 2)
+            self.assertIn(f"/Volca-Revival-Studio-{browser}-portable.zip)", web)
             self.assertIn(f"/Volca-Revival-Studio-{version}-windows-x64-setup.exe)", table)
             self.assertIn(f"/volca-revival-studio_{version}_amd64.deb)", table)
         with self.assertRaises(ValueError):

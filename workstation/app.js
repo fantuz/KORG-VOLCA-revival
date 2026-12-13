@@ -33,12 +33,45 @@ function safeName(){
   return p.name.replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,60)||'session'
 }
 const embedded=document.getElementById('studio-snapshot')
+const missingAudio=[]
+if(typeof AudioContext==='undefined')missingAudio.push('playback and recording')
+if(typeof OfflineAudioContext==='undefined')missingAudio.push('WAV rendering and A/B loops')
+if(missingAudio.length){
+  $('audioWarning').hidden=false
+  $('audioWarning').textContent='This browser lacks Web Audio support for '+missingAudio.join(', ')+
+    '. Project and MIDI files still work. Try a current desktop version of Chrome, Edge or Firefox for audio.'
+}
+const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
+if(desktopPreview){
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.3 Preview 1'
+  document.title='Volca Revival Studio 1.3 · Desktop Preview 1'
+}
+let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
+function pauseDraft(reason,stored){
+  draftPaused=true
+  draftOffered=stored
+  $('saved').textContent='Save to file'
+  $('draftWarning').hidden=false
+  $('draftReason').textContent=reason+' Autosave paused. Use Save project to keep this tab’s edits.'
+  $('draftOriginal').hidden=stored==null
+  $('draftOriginal').onclick=()=>download('Stored-draft.volca.json',new Blob([stored],{type:'application/json'}))
+}
+function conflict(stored){
+  if(draftText!==null)unsavedProject=true
+  pauseDraft('The stored draft changed outside this tab.',stored)
+}
 function initial(){
-  if(embedded)return importLibrary(JSON.parse(embedded.textContent)).project
+  if(embedded){
+    $('saved').textContent='Save to file'
+    return importLibrary(JSON.parse(embedded.textContent)).project
+  }
   try{
-    const text=localStorage.getItem(storageKey)
-    if(text)return S.upgrade(JSON.parse(text))
-  }catch{message('Draft unavailable. The example is open. Use Save project to keep a copy.')}
+    draftText=localStorage.getItem(storageKey)
+    if(draftText!==null)return S.upgrade(JSON.parse(draftText))
+  }catch{
+    if(draftText!==null)pauseDraft('Studio could not open the stored draft. The example is open.',draftText)
+    else pauseDraft('Browser storage is unavailable.')
+  }
   return S.make(true)
 }
 let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
@@ -60,10 +93,42 @@ const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
 function persist(){
-  if(embedded){$('saved').textContent='Save to file';return}
-  try{localStorage.setItem(storageKey,JSON.stringify(p));$('saved').textContent='Local draft'}
-  catch{$('saved').textContent='Save to file'}
+  unsavedProject=true
+  if(embedded||draftPaused)return
+  try{
+    const next=JSON.stringify(p)
+    const stored=localStorage.getItem(storageKey)
+    if(stored!==draftText)return conflict(stored)
+    localStorage.setItem(storageKey,next)
+    draftText=next;draftOffered=undefined;unsavedProject=false
+    $('saved').textContent='Local draft'
+    $('draftWarning').hidden=true
+    $('draftOriginal').onclick=null
+  }catch{pauseDraft('Browser storage could not save your changes.',draftText)}
 }
+if(!embedded)window.addEventListener('storage',e=>{
+  if(e.key!==null&&e.key!==storageKey)return
+  try{
+    const stored=localStorage.getItem(storageKey)
+    if(draftPaused||stored!==draftText)conflict(stored)
+  }catch{pauseDraft('Browser storage is unavailable.',draftText)}
+})
+$('draftResume').onclick=()=>{
+  if(embedded||!draftPaused)return
+  try{
+    const stored=localStorage.getItem(storageKey)
+    if(stored!==(draftOffered??null))return conflict(stored)
+    if(!confirm('Use the project in this tab for autosave? This replaces the stored draft. Download it first to keep a copy.'))return
+    draftText=stored;draftPaused=false
+    persist()
+  }catch{pauseDraft('Browser storage is unavailable.',draftText)}
+}
+// Browsers decide whether a close warning can be shown. Never save over a conflict on exit.
+if(!desktopPreview)window.addEventListener('beforeunload',event=>{
+  if(!unsavedProject&&!unsavedTake&&!recordPending&&!recorder?.active&&!globalThis.StudioSetlist?.dirty)return
+  event.preventDefault()
+  event.returnValue=true
+})
 function remember(){
   undo.push(S.clone(p))
   if(undo.length>64)undo.shift()
@@ -119,7 +184,7 @@ $('file').onchange=async e=>{
     }
   }catch(error){message('Cannot open this file. '+error.message.slice(0,150))}
 }
-$('save').onclick=()=>{download(safeName()+'.volca.json',p);message('Project exported. Save recordings separately as WAV files.')}
+$('save').onclick=()=>{download(safeName()+'.volca.json',p);unsavedProject=false;message('Project exported. Save recordings separately as WAV files.')}
 $('fullDraft').onclick=()=>{
   download(safeName()+'.revival.json',exportLibrary(p))
   message('Full library saved with all scenes, settings and project details. Save WAVs separately.')
@@ -519,14 +584,22 @@ function tap(k){
   }).catch(err=>message(err.message))
 }
 document.addEventListener('keydown',e=>{
-  if(dialogOpen()||e.target.matches('input,select,textarea')||e.repeat||e.altKey)return
+  if(dialogOpen()||e.repeat||e.altKey)return
   const key=e.key.toUpperCase()
+  if((e.ctrlKey||e.metaKey)&&key==='S'&&!e.shiftKey){
+    e.preventDefault()
+    if(e.target.matches('input,textarea'))e.target.blur()
+    $('save').click()
+    return
+  }
+  if(e.target.matches('input,select,textarea'))return
   if(e.ctrlKey||e.metaKey){
     if(key==='Z'||key==='Y'){
       e.preventDefault()
       $(key==='Y'||e.shiftKey?'redo':'undo').click()
     }
   }else if(e.code==='Space'){
+    if(e.target.closest('button,a,audio,summary'))return
     e.preventDefault();$('play').click()
   }else if(keys.includes(key)&&key.length===1){e.preventDefault();tap(keys.indexOf(key))}
 })
@@ -537,6 +610,7 @@ function applyMix(){
   graph.update(tempoScore())
 }
 async function audio(){
+  if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!ctx){
     ctx=new AudioContext({latencyHint:'interactive'})
     graph=new StudioMix(ctx,p)
@@ -712,12 +786,14 @@ function saveTake(blob){
   if(blob.size<=44){message('Empty take. Start playback and record again.');return}
   if(takeURL)URL.revokeObjectURL(takeURL)
   takeURL=URL.createObjectURL(blob)
+  unsavedTake=true
   $('listen').src=takeURL
   $('wav').href=takeURL
   $('wav').download=safeName()+'-'+stamp()+'.wav'
   $('take').hidden=false
   message('Recording complete. Save the WAV before starting another take or closing the tab.')
 }
+$('wav').addEventListener('click',()=>{unsavedTake=false})
 $('rec').onclick=async()=>{
   $('rec').disabled=true
   if(recorder?.active){recorder.stop();return}

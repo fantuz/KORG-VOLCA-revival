@@ -6,9 +6,13 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 282 Python tests passed, no skips. |
-| [Studio release notes](desktop/RELEASE.md) | Four template tests and a local four-runner staging simulation. Verified 56 direct download links across seven releases against the original assets, including all seven SHA-256 lists. |
+| Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Local suite with the reference packages | 291 Python tests passed, no skips. |
+| [Studio 1.3 Web](workstation/distribution.md) | 112 Node tests and 11 historical checks. The Pages audit covered 22 prior deployments, 12 distinct bundles and 454 controls. Chrome, Edge, Chromium and Firefox each rendered a non-silent stereo WAV of 295,470 frames. The Windows WebKit runtime passed file checks with the missing-audio notice. |
+| [Draft protection](workstation/test_draft_ui.cjs) | Isolated Edge checks cover conflicting tabs, deletion, restoration, missed notifications, quota, malformed and future drafts, export, keyboard controls and close warnings. |
+| [Independent records](recovery/evidence.md#corroborate-repeated-regions) | 69 targeted synthetic tests including eight new cases. No physical evidence or successful restore. |
+| [Web](workstation/RELEASE.md) and [desktop](desktop/RELEASE.md) templates | Separate drafts, linked tables and checksums verified using four simulated builders. |
+| Previous [Studio release notes](desktop/RELEASE.md) | Four template tests and a local four-runner staging simulation. Verified 56 direct download links across seven releases against the original assets, including all seven SHA-256 lists. |
 | [Studio 1.2 Beta 1](workstation/rehearsal.md) | 112 Node checks plus 11 historical checks. Browser checks cover live speed changes and beat navigation, pitch and delay timing, CSV downloads and 20 prior Pages builds. Excel 16.0 for Windows read the synthetic nine-column set sheet with explicit comma and decimal settings. |
 | [Repeated regions](recovery/evidence.md#review-repeated-regions) | 4,088 synthetic aligned duplicate pairs across Bass and Keys main and panel files. A finding needs service review. Physical restoration remains unverified. |
 | [Studio 1.1 Beta 2](workstation/history.md) | 104 Node checks plus 11 historical checks. Compared nine previous Pages bundles. Verified main Open with the published example, cancellation, invalid songs, a renamed set over 4 MiB, direct example access and MIDI bar count. |
@@ -39,12 +43,12 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 ## Prepare Studio release notes
 
-[The default template](desktop/RELEASE.md) is also the editable draft. The first heading supplies the short headline. Edit the highlights and any platform caveats. Use relative links to project guides, such as `../workstation/rehearsal.md`, so the workflow can pin them to the release tag. The public title uses the short Studio version. Keep the exact build identifier on the release tag and downloads.
+The [web template](workstation/RELEASE.md) and [desktop template](desktop/RELEASE.md) supply the headlines and highlights. Write guide links relative to the repository root from either template, for example `../workstation/rehearsal.md`. The renderer pins them to the appropriate tag.
 
-1. Set the desktop version in `desktop/package.json` and `desktop/pack.py`. Update the browser version in `workstation/package.py`, the app and its package tests. The browser ZIP omits a zero patch number.
-2. Run `python -m desktop.release --update` from the root. Review the generated links between the markers in [RELEASE.md](desktop/RELEASE.md) and the [download guide](workstation/distribution.md). Keep the markers and commit both files. Run `python -m unittest workstation.test_release workstation.test_package` to catch stale links.
-3. Run [Studio desktop preview](.github/workflows/studio.yml) on main with the draft option. Staging requires all four builds, seven packages and a checksum file. It generates `build/RELEASE.md` with the actual download sizes. Only the eight files in `build/review` become assets.
-4. Review the draft against the asset names and SHA-256 list. Publish it as a prerelease while the build is a preview. Check the direct links after publication. To reproduce an already published ZIP, use its exact tag because the archive includes the documentation.
+1. Set the stable version in `workstation/package.py` and the matching preview version in `desktop/package.json` and `desktop/pack.py`. Update the visible labels, offline filename, preview link and native launch assertion. Run `python -m workstation.bundle`.
+2. Run `python -m desktop.release --update`. Review both templates and the [download guide](workstation/distribution.md). Keep the table markers. Run `python -m unittest workstation.test_release workstation.test_package`. Each inventory rejects assets from the other edition.
+3. Check the [browser suite](.github/workflows/studio-web.yml) on the intended revision. The optional Pages check requires the public site to have updated. Run [packaging](.github/workflows/studio.yml) on main with the draft option. Four builders must agree on the portable ZIP. Staging renders sizes and direct links in `build/WEB-RELEASE.md` and `build/RELEASE.md`. The web draft uses `build/web-review` with one ZIP and its checksum. The desktop draft uses `build/review` with six native packages and a separate list.
+4. Review both drafts against the target commit, exact asset names, sizes and hashes. Publish desktop as a prerelease. Publish web as stable after its compatibility checks. Verify the public links and compare the hosted page with the extracted HTML. To reproduce a ZIP, use the release tag because the archive includes documentation.
 
 ## First run
 
@@ -132,6 +136,10 @@ node workstation/test_source.cjs studio.html
 node workstation/test_rehearsal_ui.cjs studio.html
 node workstation/test_setlist_ui.cjs studio.html
 node workstation/test_pad_ui.cjs studio.html
+node workstation/test_draft_ui.cjs studio.html
+node workstation/test_stable_web.cjs studio.html --browser=all
+node workstation/test_pages.cjs
+node --test workstation/test_history.cjs
 ```
 
 For system tests, run the [interchange workflow](.github/workflows/interchange.yml) manually. It uses a disposable Ubuntu runner with a private dummy server and generated songs only. Inspect the individual comparison files even on a green run. A completed conversion can have lost musical data, and the known MuseScore 3.2.3 snapshot timeout is logged as a warning. The separate [packaging workflow](.github/workflows/studio.yml) launches the desktop program on all four operating system and CPU combinations before staging a release for review.

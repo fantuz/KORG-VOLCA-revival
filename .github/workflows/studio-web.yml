@@ -1,0 +1,31 @@
+name: Studio web compatibility
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: Also test the published GitHub Pages site
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Playwright and browser engines
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Check the standalone web app
+        run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
+      - name: Check the deployed site
+        if: inputs.pages
+        run: node workstation/test_stable_web.cjs https://fantuz.github.io/KORG-VOLCA-revival/ --browser=all --require-audio

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival · Live studio</title>
+<title>Volca Revival Studio 1.3</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -22,6 +22,12 @@
   <button id="help" aria-label="Studio guide">?</button>
  </div>
 </header>
+<aside id="audioWarning" hidden role="status"></aside>
+<aside id="draftWarning" hidden aria-label="Local draft">
+ <span id="draftReason" role="status"></span>
+ <button id="draftOriginal">Download stored draft</button>
+ <button id="draftResume">Use this project for autosave</button>
+</aside>
 <div class="deck box">
 <div class="transport">
  <button id="play" aria-label="Play"><i></i>Play</button>
@@ -110,7 +116,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span>VOLCA REVIVAL &nbsp; / &nbsp; 1.2 Beta 1</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop apps ↗</button><button id="demo">Load example</button></footer>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.3</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -295,7 +301,7 @@
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
- <p><b>Save project</b> and <b>Full library</b> keep all patterns, settings, project details and the arrangement. A WAV is separate. The local draft may disappear when you clear browser data. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
+ <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
  <p><b>MIDI</b> opens the file tools and live routing. Preview a bar range before importing a sequence. Project MIDI restores all scenes by default. For external control, enable Web MIDI and apply a route. Tone capture also requires Overdub. Panic stops playback and releases Studio notes.</p>
 </dialog>
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>

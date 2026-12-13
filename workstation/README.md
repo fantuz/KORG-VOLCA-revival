@@ -1,10 +1,22 @@
-# Volca Revival Studio 1.2
+# Volca Revival Studio 1.3 Web
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
-Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current Chromium-based browser, or see **Desktop apps**. MIDI files need no device access.
+Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current desktop browser. **Desktop preview** links to the separate native builds. MIDI files need no device access.
 
 [Open Evening set online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty **Set lists** panel offline. Choose **Load** next to a song and confirm before pressing **Play**. The main **Open** button also recognizes saved set files. [Earlier versions and compatibility checks](history.md).
+
+## Keep your work
+
+**Save project** or **Ctrl+S** (**Cmd+S** on Mac) in the editor downloads the current song. Use **Save set** for the running order and its song snapshots. Download each WAV take separately. A CSV is a cue sheet. Check the files in your downloads folder.
+
+Studio keeps one local draft when browser storage is available. If the draft is unreadable, from a newer version, or changed in another tab, Studio pauses autosave. Blocked or full storage can also pause it.
+
+1. Save this tab’s song to a file. Choose **Download stored draft** if available. This preserves the stored text, even when Studio cannot read it.
+2. To keep the stored version, leave autosave paused and close this tab after saving. Reopen Studio with the appropriate version for that draft.
+3. To keep this tab as the new draft, choose **Use this project for autosave** and confirm. If storage is full or disabled, keep using **Save project**.
+
+Use one editing tab at a time. The check catches changes on storage events and before writing, but simultaneous writes can still race. The web edition requests a close warning for unsaved files, changed sets or active takes. Browsers can suppress it, and Studio cannot tell whether you cancelled a download. [Browser support and upgrades](distribution.md#browser-support-and-upgrades).
 
 ## Live tools
 

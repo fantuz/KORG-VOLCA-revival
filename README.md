@@ -1,6 +1,8 @@
 # KORG VOLCA Revival
 
-**[Launch Volca Revival Studio 1.2](https://fantuz.github.io/KORG-VOLCA-revival/)** · **[Downloads for Windows, macOS and Linux](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1)** · [Studio handbook](workstation/README.md) · [1.2 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/6)
+**[Play Studio 1.3 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) · [Handbook](workstation/README.md) · [1.3 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/7)
+
+**Studio 1.3 is the first stable web release.** Create, rehearse and record in a [supported desktop browser](workstation/distribution.md#browser-support-and-upgrades). Press **Ctrl+S** or **Cmd+S** to download a project. If another tab changes the draft or Studio cannot read it, [autosave pauses](workstation/README.md#keep-your-work) so you can save both copies. Save set lists and WAV takes separately.
 
 **Practice at half speed.** In [A/B loop](workstation/rehearsal.md), choose **50–100%** and move the start with **Prev beat** or **Next beat**. Both versions keep their pitch and follow the same metronome. The original tempo stays in your project and exports. Play Bass, Keys or a Monotribe synth with the [XY pad](workstation/pad.md) over the main arrangement.
 
@@ -12,9 +14,9 @@ For offline use, choose **Try Evening set** in an empty **Set lists** panel or s
 
 ![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
 
-**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 20 previous deployments.
+**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 22 previous deployments.
 
-[Bass and Keys recovery](recovery/evidence.md#review-repeated-regions) now checks for repeated regions in matching backup files. Synthetic tests found duplicates even when both copies and every supplied block hash agreed. This flags a question for the provider. Physical recovery is unverified.
+[Bass and Keys recovery](recovery/evidence.md#corroborate-repeated-regions) remains theoretical. A new offline check compares suspicious repeats with a third, independently documented pre-service capture. Synthetic data can reveal contradictions or ambiguous evidence. Physical restoration remains unverified.
 
 Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 
@@ -36,7 +38,7 @@ Extract the listening ZIP and open `index.html` to compare the same four bars wi
 
 [Preservation notes and related projects](PRESERVATION.md) · [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
-**Offline research only. No release is ready to install.** The project includes original ARM programs for a virtual Cortex-M3, two earlier Bass profile experiments and software models for Beats, Kick and Monotribe. No hardware restore has been demonstrated.
+**Instrument firmware remains offline research. No instrument update is available.** The project includes original ARM programs for a virtual Cortex-M3, two earlier Bass profile experiments and software models for Beats, Kick and Monotribe. No hardware restore has been demonstrated.
 
 **[Milestone 0.5 · Pattern library](librarian/README.md)** saves and reopens Bass and Keys scores. [Download the offline studio](librarian/studio.html) and open it locally. Listen to the three Bass oscillators and Keys motion, then switch between two Monotribe drum patterns. A waits through a silent eighth hi-hat step. B skips it. Jump to step 57 to hear B return to the downbeat. Save the editable example or inspect the two incomplete records below the player.
 

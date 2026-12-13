@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 1.3 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) · 14 December 2026
+
+- The first stable web edition runs [on Pages](https://fantuz.github.io/KORG-VOLCA-revival/) or offline. The [download guide](workstation/distribution.md) separates the web ZIP from six preview packages for Windows, macOS and Linux. Each release has its own linked table and checksums.
+- [Draft protection](workstation/README.md#keep-your-work) preserves unreadable and conflicting drafts, offers the stored text for download and asks before restoring autosave. Save the active project with Ctrl+S or Cmd+S. Space activates a focused button. Web close warnings cover unsaved edits, sets and takes.
+- Missing Web Audio capabilities trigger a visible notice. New browser checks exercise Evening set, editing, project recovery, Project MIDI and offline rendering. The [history audit](workstation/history.md) includes 22 prior successful Pages builds.
+- [Bass and Keys research](recovery/evidence.md#corroborate-repeated-regions) checks for an independent pre-service record and reasons for repeated data. New tests cover missing evidence, contradictory data and indistinguishable surroundings. No physical recovery has been verified.
+
 ## [Studio 1.2 Beta 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1) · 13 December 2026
 
 - [A/B loop](workstation/rehearsal.md) offers 50–100% rehearsal speed and moves the cue by metronome beats. Preview changes leave the main playhead, original tempo, pitch and exports intact.

@@ -2,35 +2,44 @@
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-These links point to the current Studio preview. See [all releases](https://github.com/fantuz/KORG-VOLCA-revival/releases) for earlier versions.
+The [stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0) and [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) have **separate checksum lists**. Use the link under your table.
 
 <!-- studio-downloads -->
+### Stable web edition
+
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2-beta.1-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/volca-revival-studio_1.2.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/Volca-Revival-Studio-1.2.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0/Volca-Revival-Studio-1.3-portable.zip) | Extract and open **studio.html** |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.2.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.2.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.3.0/workstation/distribution.md#check-the-download-before-opening-it)
+
+### Desktop previews
+
+| Platform | Download | Getting started |
+| --- | --- | --- |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/Volca-Revival-Studio-1.3.0-beta.1-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/Volca-Revival-Studio-1.3.0-beta.1-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/Volca-Revival-Studio-1.3.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/Volca-Revival-Studio-1.3.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/volca-revival-studio_1.3.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/Volca-Revival-Studio-1.3.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
+
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.3.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 **Desktop previews lack publisher signatures.** Windows and Linux builds are unsigned. macOS uses local ad hoc signatures without Developer ID signing or notarization. If your system blocks a desktop build, keep its protections enabled and use the browser edition. [Issue #13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) tracks signing.
 
 ## Check the download before opening it
 
-1. Get the combined **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
+1. Get **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
 3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 23 entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-1.2-beta.1-portable.zip` | Run the block below |
-| macOS | `shasum -a 256 Volca-Revival-Studio-1.2-beta.1-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
-| Linux | `sha256sum Volca-Revival-Studio-1.2-beta.1-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-1.3-portable.zip` | Run the block below |
+| macOS | `shasum -a 256 Volca-Revival-Studio-1.3-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
+| Linux | `sha256sum Volca-Revival-Studio-1.3-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
@@ -45,12 +54,26 @@ foreach ($entry in $entries) {
 
 The extracted guides include [A/B rehearsal and metronome](rehearsal.md), [set lists](setlist.md) and [XY pad](pad.md), each with a screenshot.
 
+## Browser support and upgrades
+
+**Stable Web 1.3** covers the Pages and offline editors, project and set files, MIDI file exchange, rehearsal and software audio in current desktop browsers with the required capabilities. Start with Chrome, Edge or Firefox. Use HTTPS for live routing. A browser can open MIDI files without access to a MIDI device.
+
+| Workflow | What to check |
+| --- | --- |
+| Projects and sets | Try [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening), edit a song and reopen a saved copy. The [browser suite](test_stable_web.cjs) also checks a narrow layout, undo, redo, reload and Project MIDI. |
+| Playback and WAV | Web Audio powers playback. OfflineAudioContext powers WAV renders and A/B loops. Chrome, Edge, Chromium and Firefox rendered a non-silent mixed-meter WAV in Windows tests. The Windows Playwright WebKit runtime passed file checks and showed the missing-audio notice. This does not certify Safari or mobile devices. |
+| Recording and external equipment | AudioWorklet is required for live takes. Keep the tab active. Save exported audio if you need the exact samples again. Physical MIDI timing, modified outputs and the full range of DAW importers remain unverified. |
+
+**Before upgrading**, use Save project and Save set in the old version, then download any takes. Keep the original files. The Pages site, offline files and desktop app may use separate storage. Open a copy of each saved file in 1.3 and verify its name, bar count, tempo changes and set order. Version 1.3 keeps the 1.2 project and set formats. See [draft protection](README.md#keep-your-work).
+
+**To roll back**, extract the [previous 1.2 preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.2.0-beta.1) into a separate folder. Use a separate browser profile and open your pre-upgrade copies there. Earlier builds can replace unfamiliar drafts. Keep 1.3 edits in their own files.
+
 ## Build and test boundaries
 
-The 1.2 launch check renders a four-step loop across 3/4 and 7/8 twice. It requires an audible signal in 26,460 stereo frames at full speed and 52,920 at half speed. It checks the beat crossing into bar 2, opens Evening set through the main file handler, checks its CSV including the *Cloud Atlas* row, reopens a set with four bar cues and checks an XY pad pitch.
+The 1.3 launch check renders a four-step loop across 3/4 and 7/8 twice. It requires an audible signal in 26,460 stereo frames at full speed and 52,920 at half speed. It checks the beat crossing into bar 2, opens Evening set through the main file handler, checks its CSV including the *Cloud Atlas* row, reopens a set with four bar cues and checks an XY pad pitch.
 
-From the repository root, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-1.2-beta.1/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
+From the repository root, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-1.3/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
 
-The [manual workflow](../.github/workflows/studio.yml) targets Windows 2025 x64, macOS 15 Intel, macOS 26 or 15 on Apple Silicon and Ubuntu 22.04 x64. The [desktop builder](../desktop/pack.py) checks Electron 45.7.0 against pinned SHA-256 digests. It launches the extracted Windows ZIP, mounted macOS image and both extracted Linux packages. On the disposable GitHub Windows runner it also installs, launches and removes a per-user copy. The optional [draft step](../desktop/stage.py) requires matching browser ZIP digests from all four runners and checks the desktop asset list before preparing combined checksums for review.
+The [manual workflow](../.github/workflows/studio.yml) targets Windows 2025 x64, macOS 15 Intel, macOS 26 or 15 on Apple Silicon and Ubuntu 22.04 x64. The [desktop builder](../desktop/pack.py) checks Electron 45.7.0 against pinned SHA-256 digests. It launches the extracted Windows ZIP, mounted macOS image and both extracted Linux packages. On the disposable GitHub Windows runner it also installs, launches and removes a per-user copy. The optional [draft step](../desktop/stage.py) requires matching browser ZIP digests from all four runners and checks the desktop asset list before preparing separate checksums and linked notes for each edition.
 
 The [desktop launch test](../desktop/main.cjs) checks renderer isolation, 23 parts, a Project MIDI round trip across 3/4 and 7/8 with a tempo change within a step, Type 0 export at 960 PPQ, a non-silent WAV, a six-instrument session ZIP and the 32-message local loopback. It runs muted with device access disabled. **Physical MIDI ports and hardware timing remain untested.** MIDI files work offline. [Live Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/requestMIDIAccess) depends on runtime support, a secure context and permission. No package includes a firmware updater.

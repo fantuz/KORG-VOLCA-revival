@@ -98,6 +98,7 @@ globalThis.StudioMix = class StudioMix {
       }
     }
     if(!pending.length)return null
+    if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
     for(const [k,{i,e,start,stop,gate,mix}] of pending.entries()){
@@ -122,6 +123,7 @@ globalThis.StudioMix = class StudioMix {
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
   static async render(p,group,from,to){
+    if(typeof OfflineAudioContext==='undefined')throw Error('WAV export needs offline Web Audio support.')
     const {seconds:duration,steps,secondsAt,events}=Score.timeline(p,from,to),rate=44100
     if(duration>120+1e-9)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')

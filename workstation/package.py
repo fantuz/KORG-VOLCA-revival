@@ -12,9 +12,11 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "build/releases/studio-1.2-beta.1"
-NAME = "Volca-Revival-Studio-1.2-beta.1-portable"
-SOURCE = "https://github.com/fantuz/KORG-VOLCA-revival/blob/main/"
+VERSION = "1.3.0"
+PUBLIC = VERSION.removesuffix(".0")
+DEST = ROOT / f"build/releases/studio-{PUBLIC}"
+NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
+SOURCE = f"https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v{VERSION}/"
 DOCS = {
     "workstation/README.md": "README.md",
     "workstation/distribution.md": "distribution.md",
@@ -37,10 +39,11 @@ DOCS = {
     "NOTICE.md": "NOTICE.md",
     "LICENSE": "LICENSE.txt",
 }
-START = """Volca Revival Studio 1.2-beta.1
+START = f"""Volca Revival Studio {PUBLIC} Web
 
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
+If autosave pauses, download the stored draft too before replacing it.
 Choose Set lists > Try Evening set to see all three songs. Load one and play.
 Use Open to reopen a saved set. Save your draft before loading a song.
 Try A/B loop and Metronome with rehearsal.md, prepare a show with setlist.md
@@ -99,7 +102,7 @@ def payload():
     files["START-HERE.txt"] = START.encode()
     manifest = {
         "name": "Volca Revival Studio",
-        "version": "1.2-beta.1",
+        "version": VERSION,
         "kind": "offline-html",
         "entrypoint": "studio.html",
         "runtime": "User-supplied desktop browser",
@@ -115,7 +118,7 @@ def archive(files):
     stream = BytesIO()
     with ZipFile(stream, "w") as out:
         for name, raw in sorted(files.items()):
-            entry = ZipInfo(f"{NAME}/{name}", (2026, 12, 13, 0, 0, 0))
+            entry = ZipInfo(f"{NAME}/{name}", (2026, 12, 14, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             out.writestr(entry, raw, compress_type=ZIP_STORED)

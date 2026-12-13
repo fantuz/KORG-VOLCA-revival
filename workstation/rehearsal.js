@@ -56,6 +56,7 @@ globalThis.StudioRehearsal=(()=>{
   // Render up to 16 quarters once, even for a long rehearsal. The same plan
   // drives both snapshots, with the current routing of bars to scene letters.
   async function renderLoop(song,plan,rate=44100){
+    if(typeof OfflineAudioContext==='undefined')throw Error('A/B playback needs offline Web Audio support.')
     const frames=Math.round(plan.seconds*rate),lead=16384
     const context=new OfflineAudioContext(2,lead+frames,rate)
     // At 40 BPM and half speed, a dotted eighth takes 2.25 seconds.

@@ -123,6 +123,8 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
+  list.dirty=false
+  title.oninput=()=>{list.dirty=items.length>0}
   const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
     list.time(items.reduce((n,item)=>n+item.seconds,0))+' per pass'
   function clearFilters(){query.value=tempo.value=''}
@@ -132,6 +134,7 @@ if(typeof document!=='undefined'){
     if(!delta&&!confirm('Remove “'+item.score.name+'” from this set?'))return
     items.splice(index,1)
     if(delta)items.splice(target,0,item)
+    list.dirty=items.length>0
     if(loaded===item&&!delta)loaded=null
     draw()
     const buttons=rows.querySelector('[data-index="'+target+'"] .setButtons')
@@ -192,6 +195,7 @@ if(typeof document!=='undefined'){
   function append(entries){
     if(items.length+entries.length>list.limit)throw Error('Use up to 32 songs per set.')
     items.push(...entries)
+    list.dirty=true
     clearFilters();draw()
     rows.lastElementChild.scrollIntoView({block:'nearest'})
     status('Added '+entries.length+(entries.length===1?' snapshot.':' snapshots.')+' Save the set to keep this order.')
@@ -213,6 +217,7 @@ if(typeof document!=='undefined'){
       return false
     }
     items=next.items;title.value=next.title;loaded=null
+    list.dirty=false
     show('Set opened. Choose Load to replace your draft with a song, then press Play.')
     message('Opened '+next.title+'. Your draft is unchanged.')
     return true
@@ -264,6 +269,7 @@ if(typeof document!=='undefined'){
   $('setNew').onclick=()=>{
     if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
     items=[];loaded=null;title.value='Live set'
+    list.dirty=false
     $('setPrivate').checked=false
     clearFilters();draw()
     status('New set. Your draft is unchanged.')
@@ -286,6 +292,7 @@ if(typeof document!=='undefined'){
     try{
       const text=list.encode(title.value,items,$('setPrivate').checked)
       download(filename()+'.set.json',new Blob([text],{type:'application/json'}))
+      list.dirty=false
       status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
     }catch(e){status(e.message)}
   }

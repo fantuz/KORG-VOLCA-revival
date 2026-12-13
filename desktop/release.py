@@ -13,7 +13,9 @@ HERE = Path(__file__).resolve().parent
 REPO = "https://github.com/fantuz/KORG-VOLCA-revival"
 VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
 TAG = "studio-v" + VERSION
+WEB_TAG = "studio-v" + package.VERSION
 NOTES = HERE / "RELEASE.md"
+WEB_NOTES = HERE.parent / "workstation" / "RELEASE.md"
 GUIDE = HERE.parent / "workstation" / "distribution.md"
 START = "<!-- studio-downloads -->"
 END = "<!-- /studio-downloads -->"
@@ -53,22 +55,24 @@ def downloads(version):
 
 
 def native_files():
+    if not re.fullmatch(re.escape(package.VERSION) + r"-beta\.\d+", VERSION):
+        raise ValueError("Desktop preview must match the web release")
+    if downloads(package.VERSION)[0].name != package.NAME + ".zip":
+        raise ValueError("Browser package name disagrees with its version")
     runners = {}
     for item in downloads(VERSION):
         if item.runner:
             runners.setdefault(item.runner, []).append(item.name)
-        elif item.name != package.NAME + ".zip":
-            raise ValueError("Browser and desktop versions disagree")
     return runners
 
 
-def download_table(version, sizes=None):
+def download_table(version, sizes=None, *, web=False):
     """Use exact bytes from the staged files for release sizes, never estimates."""
-    items = downloads(version)
+    items = [d for d in downloads(version) if bool(d.runner) != web]
     if sizes is not None:
         required = {d.name for d in items} | {CHECKSUMS}
         if set(sizes) != required or any(type(n) is not int or n <= 0 for n in sizes.values()):
-            raise ValueError("Expected all seven Studio packages and the checksum file")
+            raise ValueError("Unexpected release inventory or missing checksum file")
     base = f"{REPO}/releases/download/studio-v{version}/"
     lines = ["| Platform | Download | Getting started |", "| --- | --- | --- |"]
     for item in items:
@@ -90,8 +94,11 @@ def update_table(text, table):
 
 
 def sync_documents(write=False):
-    table = download_table(VERSION)
-    for path in (NOTES, GUIDE):
+    native_files()
+    desktop = download_table(VERSION)
+    web = download_table(package.VERSION, web=True)
+    guide = f"### Stable web edition\n\n{web}\n\n### Desktop previews\n\n{desktop}"
+    for path, table in ((NOTES, desktop), (WEB_NOTES, web), (GUIDE, guide)):
         text = path.read_text(encoding="utf-8")
         updated = update_table(text, table)
         if text != updated:
@@ -100,21 +107,22 @@ def sync_documents(write=False):
             path.write_text(updated, encoding="utf-8", newline="\n")
 
 
-def render(sizes):
+def render(sizes, *, web=False):
     """Keep editorial copy in Markdown. Only the heading, links and sizes are generated."""
     sync_documents()
-    headline, _, copy = NOTES.read_text(encoding="utf-8").partition("\n")
+    path, version, tag = (WEB_NOTES, package.VERSION, WEB_TAG) if web else (NOTES, VERSION, TAG)
+    headline, _, copy = path.read_text(encoding="utf-8").partition("\n")
     if not headline.startswith("# ") or not headline[2:].strip():
-        raise ValueError("Start desktop/RELEASE.md with a short release headline")
-    public = VERSION.split("-")[0].removesuffix(".0")
-    title = f"Volca Revival Studio {public} · {headline[2:].strip()}"
-    text = update_table(copy, download_table(VERSION, sizes))
+        raise ValueError(f"Start {path} with a short release headline")
+    edition = "Web" if web else "Desktop Preview " + version.rsplit(".", 1)[1]
+    title = f"Volca Revival Studio {package.PUBLIC} {edition} · {headline[2:].strip()}"
+    text = update_table(copy, download_table(version, sizes, web=web))
     text = text.replace(START + "\n", "").replace("\n" + END, "")
-    text = text.replace("](../", f"]({REPO}/blob/{TAG}/")
+    text = text.replace("](../", f"]({REPO}/blob/{tag}/")
     return title, text.strip() + "\n"
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update", action="store_true", help="Refresh both Markdown download tables")
+    parser.add_argument("--update", action="store_true", help="Refresh the guide and both release templates")
     sync_documents(parser.parse_args().update)
