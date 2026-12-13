@@ -10,6 +10,8 @@ assert.ok(html.includes('<article id="evidence">') && html.includes('<span id="c
 assert.ok(html.includes('href="#when-service-supplies-both-hex-and-binary"'))
 assert.ok(html.includes('href="#check-where-the-bytes-came-from"'))
 assert.ok(html.includes('id="check-where-the-bytes-came-from"'))
+assert.ok(html.includes('href="#check-blocks-before-file-assembly"'))
+assert.ok(html.includes('id="check-blocks-before-file-assembly"') && html.includes('--require-blocks'))
 assert.ok(html.includes('href="#compare-a-binary-with-its-hex-source"'))
 for (const chapter of ['assessment', 'offers', 'hexcheck', 'hexcompare', 'feasibility', 'performance', 'recall', 'timing']) {
   assert.ok(html.includes('<article id="'+chapter+'">') && html.includes('href="#'+chapter+'"'))

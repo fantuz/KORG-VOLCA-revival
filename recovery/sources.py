@@ -4,10 +4,12 @@ from hashlib import sha256
 import re
 
 from librarian import catalog
+from . import blocks
 
 
 FILENAME = "read-sources.json"
 FORMAT = "revival-read-sources/1"
+BLOCK_FORMAT = "revival-read-sources/2"
 ORIGINS = ("device", "cache", "excluded", "fill", "restricted", "unknown")
 
 
@@ -45,7 +47,7 @@ def check_ranges(rows, size, label):
         raise ValueError(f"{label} lacks fresh read evidence for {count} {unit}, first {first}")
 
 
-def check(folder, info, parts, previous):
+def check(folder, info, parts, previous, *, require_blocks=False):
     """Bind a service record to one capture. Session labels remain human assertions."""
     path = folder / FILENAME
     if path.is_symlink() or not path.is_file():
@@ -54,13 +56,22 @@ def check(folder, info, parts, previous):
         raw = stream.read(catalog.LIMIT+1)
     record = catalog.loads(raw)
     if (not isinstance(record, dict) or set(record) != {"format", "identity", *parts} or
-            record["format"] != FORMAT or record["identity"] != info):
+            record["format"] not in (FORMAT, BLOCK_FORMAT) or record["identity"] != info):
         raise ValueError(f"Check {folder.name}/{FILENAME} format, identity and controller list")
+    addressed = record["format"] == BLOCK_FORMAT
+    if require_blocks and not addressed:
+        raise ValueError(f"Expected block digests in {folder.name}/{FILENAME}")
+    if any(("addressed_blocks" in row) != addressed for row in previous.values()):
+        raise ValueError("All captures must use the same source record format")
+    fields = {"session", "binary_sha256", "ranges"}
+    counts = {}
+    if addressed:
+        fields.update(("address_view", "blocks"))
     sessions = {}
     for name, data in parts.items():
         item = record[name]
         label = f"{folder.name}/{name}"
-        if not isinstance(item, dict) or set(item) != {"session", "binary_sha256", "ranges"}:
+        if not isinstance(item, dict) or set(item) != fields:
             raise ValueError(f"Check {label} source fields")
         session = item["session"]
         if not isinstance(session, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,63}", session):
@@ -70,5 +81,11 @@ def check(folder, info, parts, previous):
         if item["binary_sha256"] != sha256(data).hexdigest():
             raise ValueError(f"{label} binary differs from the service record")
         check_ranges(item["ranges"], len(data), label)
+        if addressed:
+            counts[name] = blocks.check(info["model"], name, data, item["address_view"],
+                                        item["blocks"], label)
         sessions[name] = session
-    return dict(sha256=sha256(raw).hexdigest(), sessions=sessions)
+    result = dict(sha256=sha256(raw).hexdigest(), sessions=sessions)
+    if addressed:
+        result["addressed_blocks"] = counts
+    return result

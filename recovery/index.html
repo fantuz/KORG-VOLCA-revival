@@ -472,6 +472,7 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <td align="right">8,192</td>
 </tr>
 </tbody></table></div>
+<p>Request a SHA-256 for each address-labelled block <strong>before</strong> the provider joins the blocks into a file. <a href="#check-blocks-before-file-assembly">Compare these records with the delivered bytes</a>. Sorting by main block number gives the wrong file order on both models.</p>
 <p><strong>Keys has a separate 512-byte product-information page.</strong> Toshiba&#39;s figure 17-10 warns that a chip erase can destroy it. Keep it outside ordinary exports and require documented preservation or manufacturer provisioning. There is no evidence that patterns or tuning reside on that page. For both main chips, <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=487">Toshiba p. 467</a> describes 256-byte Bass and 512-byte Keys pages and the need for readback verification.</p>
 <p>For either touch controller, <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=19">Infineon table 2-3</a> gives 64 blocks of 128 bytes. <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=16">Section 2.11</a> says a secured block can yield invalid bytes. A full-length file and matching checksum could therefore be misleading. <a href="https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=44">The panel family manual pp. 44–45</a> covers per-block protection and special calibration tables. Treat factory trim, calibration and protection as separate evidence outside the 8 KiB program file.</p>
 <h2 id="private-acceptance-record">Private acceptance record</h2>
@@ -596,6 +597,37 @@ python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DI
 </code></pre>
 <p>The option requires source records even when none were supplied. If either original has a record, both are checked automatically. The protected manifest pins each record&#39;s hash and session aliases under <code>read_sources</code>. A later readback must then supply its own record even without the flag. The <a href="#try-the-file-comparison-without-hardware">main-only comparison</a> also accepts the flag and omits the panel field when no panel file exists.</p>
 <p>Keep older pinned folders unchanged. Without any source records or the flag, earlier comparisons still work. A <code>null</code> readback source result means the range review was absent. A source record supplied only after an older baseline cannot establish independent sessions. Even a complete declaration cannot authenticate a log or prove the reported reads happened.</p>
+<h2 id="check-blocks-before-file-assembly">Check blocks before file assembly</h2>
+<p><strong>13 December 2026 · Synthetic evidence.</strong> Two service exports may repeat the same assembly error. In our test both files swapped the first two equal-sized main blocks. File lengths, the two whole-file digests and the source declarations agreed. Independent block digests identified Bass blocks 2 and 3 (16 KiB each) and Keys blocks 4 and 5 (32 KiB each). Swapping panel blocks 0 and 1 (128 bytes each) also failed on both models.</p>
+<p>Ask for a SHA-256 digest of the raw bytes at each documented location <strong>before</strong> any joining, sorting or conversion. Keep those reports with the service session references. Hashing slices of the delivered file itself would reproduce the same error. If only the assembled file exists, leave the block evidence unconfirmed.</p>
+<p>For a new baseline, use the source record above with <code>format</code> set to <code>revival-read-sources/2</code>. Keep each controller&#39;s session, ranges and whole-file digest. Add <code>address_view</code> and <code>blocks</code> to each controller. Follow the <a href="#reconcile-the-readback-with-the-drawing">file order and offset table</a>.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Controller</th>
+<th><code>address_view</code></th>
+<th>Rows required in <code>blocks</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass or Keys main</td>
+<td><code>user-boot-bytes</code></td>
+<td>Four ordinary blocks, each with its Toshiba ID and zero-based user address in bytes</td>
+</tr>
+<tr>
+<td>Corresponding panel</td>
+<td><code>program-bytes</code></td>
+<td>64 program blocks, with each offset equal to the block ID times 128</td>
+</tr>
+</tbody></table></div>
+<p>Here is one row for the second Bass main block. Replace the placeholder with the provider&#39;s 64 lowercase hexadecimal digits. Use an array of rows in any order, exactly one per block.</p>
+<pre><code class="language-json">{&quot;block_id&quot;: 3, &quot;offset&quot;: 16384, &quot;bytes&quot;: 16384, &quot;sha256&quot;: &quot;replace-with-pre-assembly-digest&quot;}
+</code></pre>
+<p>The <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">Toshiba block figures</a> and the user column in <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=495">table 17-17</a> agree on the four ordinary blocks for each example. The Single Boot column in the table lists overlapping starts for blocks 4 and 5 on the Keys family. Figure 17-10 shows distinct starts. Obtain clarification for any alternate address view. The checker accepts only user offsets and excludes the Keys product-information area. <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=19">Infineon table 2-3</a> identifies the program block and byte counts for both panel parts.</p>
+<pre><code class="language-console">python -m recovery.evidence pin recovery/records/bass-A --require-blocks
+python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST --require-blocks
+</code></pre>
+<p>This flag includes the fresh-source check. Version 2 records activate block checking automatically. All passes must use the same version. A successful review includes <code>addressed_blocks</code> counts under each source result. The existing manifest still pins each original record. A later record that agrees with its own export must also pass the separate baseline comparison. <code>recovery.snapshots compare</code> accepts the flag for main-only evidence, leaving panel coverage missing. These records cannot prove provenance, recover a missing region or verify a physical restore.</p>
 <h2 id="check-a-fresh-readback">Check a fresh readback</h2>
 <p>Put the service readback in <code>after</code> with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace <code>PROTECTED_DIGEST</code> with the previously saved digest.</p>
 <pre><code class="language-console">python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST
@@ -1053,6 +1085,7 @@ python -m unittest -v recovery.test_timing
 <li><a href="#hexcheck">Audit ordinary byte coverage in a provider&#39;s Intel HEX export</a></li>
 <li><a href="#when-service-supplies-both-hex-and-binary">Check a binary for missing source bytes before pinning a baseline</a></li>
 <li><a href="#check-where-the-bytes-came-from">Review cached ranges and repeated controller sessions</a></li>
+<li><a href="#check-blocks-before-file-assembly">Check for blocks put in the wrong order in both exports</a></li>
 <li><a href="#hexcompare">Check overlapping partial exports for contradictions and later changes</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>

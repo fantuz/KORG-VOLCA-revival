@@ -18,6 +18,7 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(evidence.main(["demo"]), 0)
         self.assertEqual(out.getvalue().count("detected all 68"), 2)
         self.assertEqual(out.getvalue().count("256 bytes, first cache"), 2)
+        self.assertEqual(out.getvalue().count("digest mismatch for block IDs"), 4)
 
     def setUp(self):
         temp = TemporaryDirectory()
@@ -47,6 +48,158 @@ class EvidenceTests(unittest.TestCase):
                                  ranges=[[1, len(data)-1, "device"], [0, 1, "device"]])
             (folder / sources.FILENAME).write_bytes(evidence.encode(rec))
         return root
+
+    def mapped(self, model="bass"):
+        root = self.sourced(model)
+        # Independent transcription from the two device references. Present
+        # the rows backwards to catch reliance on the order of the report.
+        if model == "bass":
+            main = [(2, 0, 16384), (3, 16384, 16384), (1, 32768, 32768), (0, 65536, 65536)]
+        else:
+            main = [(4, 0, 32768), (5, 32768, 32768), (3, 65536, 65536), (2, 131072, 131072)]
+        panel = [(n, 128*n, 128) for n in range(64)]
+        for stage in ("first", "second", "after"):
+            folder = root / stage
+            path = folder / sources.FILENAME
+            doc = json.loads(path.read_bytes())
+            doc["format"] = sources.BLOCK_FORMAT
+            for part, view, rows in [("main", "user-boot-bytes", main), ("panel", "program-bytes", panel)]:
+                data = (folder / (part + ".bin")).read_bytes()
+                doc[part]["address_view"] = view
+                doc[part]["blocks"] = [
+                    dict(block_id=n, offset=i, bytes=size, sha256=snapshots.digest(data[i:i+size]))
+                    for n, i, size in reversed(rows)]
+            path.write_bytes(evidence.encode(doc))
+        return root
+
+    def test_addressed_reads_and_cli_pin(self):
+        for model in ("bass", "keys"):
+            root = self.mapped(model)
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(evidence.main(["pin", str(root), "--require-blocks"]), 0)
+            digest = out.getvalue().split()[-1]
+            originals = evidence.pinned(root, digest)["read_sources"]
+            for record in [*originals.values(), evidence.verify(root, digest)["read_sources"]]:
+                self.assertEqual(record["addressed_blocks"], {"main": 4, "panel": 64})
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(evidence.main(["verify", str(root), "--sha256", digest,
+                                                "--require-blocks"]), 0)
+            self.assertEqual(json.loads(out.getvalue())["physical_restore"], "unverified")
+            # Even semantically harmless reordering changes the protected record.
+            path = root / "second" / sources.FILENAME
+            doc = json.loads(path.read_bytes())
+            doc["panel"]["blocks"].reverse()
+            path.write_bytes(evidence.encode(doc))
+            with self.assertRaisesRegex(ValueError, "pinned manifest"):
+                evidence.verify(root, digest)
+
+    def test_swapped_blocks_in_both_exports_with_matching_whole_file_digests(self):
+        for model, size, ids in (("bass", 16384, "2, 3"), ("keys", 32768, "4, 5")):
+            root = self.mapped(model)
+            for part, width, numbers in [("main", size, ids), ("panel", 128, "0, 1")]:
+                for stage in ("first", "second"):
+                    folder = root / stage
+                    path = folder / (part + ".bin")
+                    raw = path.read_bytes()
+                    swapped = raw[width:2*width] + raw[:width] + raw[2*width:]
+                    path.write_bytes(swapped)
+                    rec = folder / sources.FILENAME
+                    doc = json.loads(rec.read_bytes())
+                    doc[part]["binary_sha256"] = snapshots.digest(swapped)
+                    rec.write_bytes(evidence.encode(doc))
+                reads = [snapshots.read_folder(root / s) for s in ("first", "second")]
+                self.assertEqual(snapshots.compare(*reads)["repeat"], "identical")
+                with self.assertRaisesRegex(ValueError, part + " digest mismatch for block IDs " + numbers):
+                    evidence.pin(root)
+                self.assertFalse((root / "baseline.json").exists())
+                for stage in ("first", "second"):
+                    folder = root / stage
+                    (folder / (part + ".bin")).write_bytes(raw)
+                    rec = folder / sources.FILENAME
+                    doc = json.loads(rec.read_bytes())
+                    doc[part]["binary_sha256"] = snapshots.digest(raw)
+                    rec.write_bytes(evidence.encode(doc))
+
+    def test_unknown_addresses_duplicate_ids_and_ambiguous_values(self):
+        root = self.mapped("keys")
+        digest = evidence.pin(root)
+        path = root / "after" / sources.FILENAME
+        raw = path.read_bytes()
+        for patch, reason in [({"offset": 0x3F800000}, "offset"), ({"offset": 0}, "offset"),
+                              ({"block_id": 4}, "repeated"), ({"block_id": 0}, "Unexpected"),
+                              ({"bytes": 8192}, "length"), ({"bytes": 32768.0}, "fields"),
+                              ({"block_id": True}, "fields"), ({"offset": False}, "fields"),
+                              ({"sha256": "0"*64}, "digest mismatch"), ({"extra": 0}, "fields")]:
+            doc = json.loads(raw)
+            doc["main"]["blocks"][-2].update(patch)  # Keys block 5, expected offset 32768
+            path.write_bytes(evidence.encode(doc))
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, reason):
+                evidence.verify(root, digest)
+        doc = json.loads(raw)
+        doc["main"]["address_view"] = "single-boot"
+        path.write_bytes(evidence.encode(doc))
+        with self.assertRaisesRegex(ValueError, "address view"):
+            evidence.verify(root, digest)
+
+    def test_incomplete_panel_and_changed_readback(self):
+        root = self.mapped()
+        digest = evidence.pin(root)
+        path = root / "after" / sources.FILENAME
+        doc = json.loads(path.read_bytes())
+        path.write_bytes(evidence.encode(dict(doc, panel=dict(doc["panel"], blocks=doc["panel"]["blocks"][1:]))))
+        with self.assertRaisesRegex(ValueError, "64 after/panel"):
+            evidence.verify(root, digest)
+        panel = root / "after" / "panel.bin"
+        damaged = bytearray(panel.read_bytes())
+        damaged[-1] ^= 1
+        panel.write_bytes(damaged)
+        doc["panel"]["binary_sha256"] = snapshots.digest(damaged)
+        path.write_bytes(evidence.encode(doc))
+        with self.assertRaisesRegex(ValueError, "block IDs 63"):
+            evidence.verify(root, digest)
+        doc["panel"]["blocks"][0]["sha256"] = snapshots.digest(damaged[-128:])
+        path.write_bytes(evidence.encode(doc))
+        # The service record agrees with its own export but the original differs.
+        result = evidence.verify(root, digest)
+        self.assertEqual(result["ordinary_flash"], "different")
+        self.assertEqual(result["differences"]["panel"]["changed_ranges"][0]["block_id"], 63)
+
+    def test_no_downgrade_between_passes_or_readback(self):
+        root = self.mapped()
+        path = root / "second" / sources.FILENAME
+        second = path.read_bytes()
+        for stage in ("second", "after"):
+            path = root / stage / sources.FILENAME
+            doc = json.loads(path.read_bytes())
+            doc["format"] = sources.FORMAT
+            for part in ("main", "panel"):
+                del doc[part]["address_view"], doc[part]["blocks"]
+            path.write_bytes(evidence.encode(doc))
+        with self.assertRaisesRegex(ValueError, "same source record format"):
+            evidence.pin(root)
+        (root / "second" / sources.FILENAME).write_bytes(second)
+        digest = evidence.pin(root)
+        with self.assertRaisesRegex(ValueError, "same source record format"):
+            evidence.verify(root, digest)
+        legacy = self.sourced("keys")
+        with self.assertRaisesRegex(ValueError, "block digests"):
+            evidence.pin(legacy, require_blocks=True)
+        with self.assertRaisesRegex(ValueError, "block digests"):
+            evidence.verify(legacy, evidence.pin(legacy), require_blocks=True)
+
+    def test_addressed_main_only_snapshot_stays_partial(self):
+        root = self.mapped()
+        for stage in ("first", "second"):
+            path = root / stage / sources.FILENAME
+            doc = json.loads(path.read_bytes())
+            del doc["panel"]
+            path.write_bytes(evidence.encode(doc))
+            (root / stage / "panel.bin").unlink()
+        result = snapshots.audit([root / "first", root / "second"], require_blocks=True)
+        self.assertEqual(result["panel"], "missing")
+        self.assertEqual(result["read_sources"]["a"]["addressed_blocks"], {"main": 4})
+        with self.assertRaisesRegex(ValueError, "panel"):
+            evidence.pin(root, require_blocks=True)
 
     def test_pinned_source_declarations_and_independent_readback(self):
         for model in ("bass", "keys"):

@@ -93,6 +93,34 @@ The option requires source records even when none were supplied. If either origi
 
 Keep older pinned folders unchanged. Without any source records or the flag, earlier comparisons still work. A `null` readback source result means the range review was absent. A source record supplied only after an older baseline cannot establish independent sessions. Even a complete declaration cannot authenticate a log or prove the reported reads happened.
 
+## Check blocks before file assembly
+
+**13 December 2026 · Synthetic evidence.** Two service exports may repeat the same assembly error. In our test both files swapped the first two equal-sized main blocks. File lengths, the two whole-file digests and the source declarations agreed. Independent block digests identified Bass blocks 2 and 3 (16 KiB each) and Keys blocks 4 and 5 (32 KiB each). Swapping panel blocks 0 and 1 (128 bytes each) also failed on both models.
+
+Ask for a SHA-256 digest of the raw bytes at each documented location **before** any joining, sorting or conversion. Keep those reports with the service session references. Hashing slices of the delivered file itself would reproduce the same error. If only the assembled file exists, leave the block evidence unconfirmed.
+
+For a new baseline, use the source record above with `format` set to `revival-read-sources/2`. Keep each controller's session, ranges and whole-file digest. Add `address_view` and `blocks` to each controller. Follow the [file order and offset table](bench.md#reconcile-the-readback-with-the-drawing).
+
+| Controller | `address_view` | Rows required in `blocks` |
+| --- | --- | --- |
+| Bass or Keys main | `user-boot-bytes` | Four ordinary blocks, each with its Toshiba ID and zero-based user address in bytes |
+| Corresponding panel | `program-bytes` | 64 program blocks, with each offset equal to the block ID times 128 |
+
+Here is one row for the second Bass main block. Replace the placeholder with the provider's 64 lowercase hexadecimal digits. Use an array of rows in any order, exactly one per block.
+
+```json
+{"block_id": 3, "offset": 16384, "bytes": 16384, "sha256": "replace-with-pre-assembly-digest"}
+```
+
+The [Toshiba block figures](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485) and the user column in [table 17-17](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=495) agree on the four ordinary blocks for each example. The Single Boot column in the table lists overlapping starts for blocks 4 and 5 on the Keys family. Figure 17-10 shows distinct starts. Obtain clarification for any alternate address view. The checker accepts only user offsets and excludes the Keys product-information area. [Infineon table 2-3](https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=19) identifies the program block and byte counts for both panel parts.
+
+```console
+python -m recovery.evidence pin recovery/records/bass-A --require-blocks
+python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST --require-blocks
+```
+
+This flag includes the fresh-source check. Version 2 records activate block checking automatically. All passes must use the same version. A successful review includes `addressed_blocks` counts under each source result. The existing manifest still pins each original record. A later record that agrees with its own export must also pass the separate baseline comparison. `recovery.snapshots compare` accepts the flag for main-only evidence, leaving panel coverage missing. These records cannot prove provenance, recover a missing region or verify a physical restore.
+
 ## Check a fresh readback
 
 Put the service readback in `after` with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace `PROTECTED_DIGEST` with the previously saved digest.

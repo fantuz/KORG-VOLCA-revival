@@ -7,16 +7,8 @@ import re
 import sys
 
 from . import evidence, snapshots
+from .blocks import layout
 from .hexfile import LIMIT, compare_binary, parse as _parse
-
-
-def layout(model, controller):
-    """Ordinary blocks in ascending file order, shared with the pass comparison."""
-    if model not in snapshots.PROFILES or controller not in ("main", "panel"):
-        raise ValueError("Choose bass or keys and main or panel")
-    if controller == "main":
-        return evidence.MAIN_IDS[model], [s * 1024 for s in snapshots.PROFILES[model][2]]
-    return range(evidence.PANEL_BLOCKS), [evidence.PANEL_BYTES] * evidence.PANEL_BLOCKS
 
 
 def audit(model, controller, raw, *, baseline=None, trusted=None, binary=None):

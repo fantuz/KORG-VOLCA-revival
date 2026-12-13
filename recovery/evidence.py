@@ -8,14 +8,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 from librarian import catalog
-from . import snapshots, sources
-
-
-PANEL_BLOCKS = 64
-PANEL_BYTES = 128
-# Ascending user addresses, per Toshiba table 17-17 and figs. 17-10/11.
-# The two smallest blocks on each device run in increasing ID order.
-MAIN_IDS = {"bass": (2, 3, 1, 0), "keys": (4, 5, 3, 2)}
+from . import blocks, snapshots, sources
+from .blocks import MAIN_IDS, PANEL_BLOCKS, PANEL_BYTES
 
 
 def coverage(path):
@@ -27,8 +21,9 @@ def coverage(path):
     return snapshots.digest(raw)
 
 
-def baseline(root, *, require_sources=False):
-    report = snapshots.audit([root / "first", root / "second"], require_sources=require_sources)
+def baseline(root, *, require_sources=False, require_blocks=False):
+    report = snapshots.audit([root / "first", root / "second"],
+                             require_sources=require_sources, require_blocks=require_blocks)
     if report["panel"] != "compared":
         raise ValueError("Both main and panel exports are required")
     report["coverage_sha256"] = {stage: coverage(root / stage) for stage in ("first", "second")}
@@ -56,8 +51,8 @@ def encode(report):
     return (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def pin(root, *, require_sources=False):
-    data = encode(baseline(root, require_sources=require_sources))
+def pin(root, *, require_sources=False, require_blocks=False):
+    data = encode(baseline(root, require_sources=require_sources, require_blocks=require_blocks))
     with (root / "baseline.json").open("xb") as out:
         out.write(data)
     return snapshots.digest(data)
@@ -74,7 +69,7 @@ def pinned(root, trusted):
     return report
 
 
-def verify(root, trusted, *, require_sources=False):
+def verify(root, trusted, *, require_sources=False, require_blocks=False):
     report = pinned(root, trusted)
     after = root / "after"
     info, parts = snapshots.read_folder(after)
@@ -94,8 +89,9 @@ def verify(root, trusted, *, require_sources=False):
     companions = snapshots.check_hex(after, parts, originals)
     source_record = None
     if "read_sources" in report:
-        source_record = sources.check(after, dict(info, capture=capture), parts, report["read_sources"])
-    elif require_sources or sources.present(after):
+        source_record = sources.check(after, dict(info, capture=capture), parts,
+                                      report["read_sources"], require_blocks=require_blocks)
+    elif require_sources or require_blocks or sources.present(after):
         raise ValueError("Baseline lacks read-sources.json for the two original captures")
 
     # Check every region, even if a previous part was corrupt or truncated.
@@ -118,6 +114,26 @@ def verify(root, trusted, *, require_sources=False):
                 hex_sha256=companions, differences=changed, read_sources=source_record,
                 ordinary_flash="different" if changed else "matched",
                 whole_instrument="unverified", physical_restore="unverified")
+
+
+def _swapped_demo(model, name, original):
+    # The synthetic provider observed these digests before joining the chunks.
+    ids, sizes = blocks.layout(model, name)
+    start, rows = 0, []
+    for number, size in zip(ids, sizes, strict=True):
+        rows.append(dict(block_id=number, offset=start, bytes=size,
+                         sha256=snapshots.digest(original[start:start + size])))
+        start += size
+    size = sizes[0]
+    swapped = original[size:2*size] + original[:size] + original[2*size:]
+    try:
+        blocks.check(model, name, swapped, blocks.VIEWS[name], rows, model + "/" + name)
+    except ValueError as error:
+        if not str(error).endswith(f"block IDs {ids[0]}, {ids[1]}"):
+            raise
+        print("Expected rejection:", error)
+    else:
+        raise RuntimeError("Missed a synthetic block swap")
 
 
 def demo():
@@ -172,6 +188,8 @@ def demo():
             print("Expected rejection:", error)
         else:
             raise RuntimeError("Synthetic cached bytes missed")
+        for name, data in original.items():
+            _swapped_demo(model, name, data)
     print("No device accessed. Whole-instrument restoration unverified.")
 
 
@@ -187,16 +205,18 @@ def main(argv=None):
     for command in (before, after):
         command.add_argument("--require-sources", action="store_true",
                              help="Require read-sources.json for every pass")
+        command.add_argument("--require-blocks", action="store_true",
+                             help="Require source records with block digests")
     args = parser.parse_args(argv)
     try:
         if args.action == "demo":
             demo()
             return 0
+        options = dict(require_sources=args.require_sources, require_blocks=args.require_blocks)
         if args.action == "pin":
-            print("Keep this baseline.json SHA-256 separately:",
-                  pin(args.root, require_sources=args.require_sources))
+            print("Keep this baseline.json SHA-256 separately:", pin(args.root, **options))
             return 0
-        report = verify(args.root, args.sha256, require_sources=args.require_sources)
+        report = verify(args.root, args.sha256, **options)
     except (OSError, ValueError) as error:
         print(f"Stop. {error}", file=sys.stderr)
         return 1

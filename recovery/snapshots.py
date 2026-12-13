@@ -8,14 +8,9 @@ import sys
 
 from librarian import catalog
 from . import hexfile, sources
+from .blocks import PROFILES
 
 
-# Normal flash only. Sizes in KiB, in ascending address order.
-# References and limits are in independent.md.
-PROFILES = {
-    "bass": ("TMPM330FWFG", "CY8C20436A-24LQXIT", (16, 16, 32, 64)),
-    "keys": ("TMPM330FYFG", "CY8C20636A-24LQXIT", (32, 32, 64, 128)),
-}
 SYSTEM_HASHES = {
     "c60221ac1f5bf20aa083e3ce7f9ef6dc6605416426c19dbb3c93924d80b8e628": "Bass 1.02",
     "33442d687f130fb937d606df2ba45fe0eba2b5288d9a1d918ca016d7c021b625": "Bass Revival 0.1 lab",
@@ -134,7 +129,7 @@ def compare(first, second, after=None):
                 whole_instrument="unverified", physical_restore="unverified")
 
 
-def audit(paths, *, require_sources=False):
+def audit(paths, *, require_sources=False, require_blocks=False):
     reads = [read_folder(p) for p in paths]
     for i, path in enumerate(paths):
         for name in reads[i][1]:
@@ -151,10 +146,11 @@ def audit(paths, *, require_sources=False):
             companions[report["captures"][i]] = hashes
     if companions:
         report["hex_sha256"] = companions
-    if require_sources or any(sources.present(path) for path in paths):
+    if require_sources or require_blocks or any(sources.present(path) for path in paths):
         records = {}
         for path, (info, parts) in zip(paths, reads, strict=True):
-            records[info["capture"]] = sources.check(path, info, parts, records)
+            records[info["capture"]] = sources.check(path, info, parts, records,
+                                                    require_blocks=require_blocks)
         report["read_sources"] = records
     return report
 
@@ -192,13 +188,14 @@ def main(argv=None):
     check.add_argument("second", type=Path)
     check.add_argument("--after", type=Path, help="Optional independent service readback")
     check.add_argument("--require-sources", action="store_true", help="Require read-sources.json for every pass")
+    check.add_argument("--require-blocks", action="store_true", help="Require source records with block digests")
     args = parser.parse_args(argv)
     if args.action == "demo":
         demo()
         return 0
     paths = [args.first, args.second] + ([args.after] if args.after else [])
     try:
-        report = audit(paths, require_sources=args.require_sources)
+        report = audit(paths, require_sources=args.require_sources, require_blocks=args.require_blocks)
     except (OSError, ValueError) as error:
         print(f"Stop. {error}", file=sys.stderr)
         return 1
