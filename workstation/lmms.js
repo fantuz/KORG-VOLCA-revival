@@ -5,7 +5,7 @@ globalThis.LmmsSession=(()=>{
     if(m?.format!=='volca-revival/stems-1'||!['parts','groups'].includes(m.mode)||
        !Number.isInteger(m.bpm)||m.bpm<40||m.bpm>240||
        m.rate!==44100||m.channels!==2||m.bits!==16||m.tailFrames!==m.rate||
-       !Number.isSafeInteger(m.frames)||m.frames<=m.tailFrames||
+       !Number.isSafeInteger(m.frames)||m.frames<=m.tailFrames||44+4*m.frames>300*1024*1024||
        !Array.isArray(m.stems)||!m.stems.length)
       throw Error('Invalid LMMS stem manifest.')
 

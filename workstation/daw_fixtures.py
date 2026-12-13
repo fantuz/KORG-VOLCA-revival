@@ -67,17 +67,19 @@ def meter(format):
     return header + b"".join(map(chunk, tracks))
 
 
-def studio(embedded):
+def studio(embedded, variant="plain"):
     """Use only Score.make(true). No local draft or device can supply data."""
     script = """
         require('./project.js')
         require('./midi.js')
         const p=Score.make(true)
         p.chaining=true
-        process.stdout.write(MidiFile.encode(p,{embed:process.argv[1]==='project'}))
+        const mode=process.argv[1]
+        const opts=mode==='merged'?{format:0,ppq:480}:mode==='range'?{ppq:960,from:2,to:4}:{}
+        process.stdout.write(MidiFile.encode(p,{embed:mode==='project',...opts}))
     """
     try:
-        result = subprocess.run(["node", "-e", script, "project" if embedded else "plain"],
+        result = subprocess.run(["node", "-e", script, "project" if embedded else variant],
                                 cwd=Path(__file__).parent, capture_output=True, timeout=30, check=True)
     except subprocess.SubprocessError as exc:
         raise RuntimeError("Could not generate Studio fixtures with Node.js") from exc
@@ -86,6 +88,7 @@ def studio(embedded):
 
 def write(folder):
     files = {"meter-type1.mid": meter(1), "meter-type0.mid": meter(0),
+             "night-merged.mid": studio(False, "merged"), "night-daw.mid": studio(False, "range"),
              "night-project.mid": studio(True), "night-sequence.mid": studio(False)}
     folder.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():

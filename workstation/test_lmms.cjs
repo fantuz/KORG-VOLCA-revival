@@ -131,7 +131,7 @@ if(action===undefined){
     for(const file of ['C:\\x.wav','/x.wav','01-../x.wav','01-a".wav','01-&.wav','01-a\n.wav',null])
       assert.throws(()=>LmmsSession.project({...manifest,stems:[{file}]}))
     const dup={file:manifest.stems[0].file.toLowerCase()}
-    for(const change of [{bpm:NaN},{rate:48000},{frames:0},{bits:24},{stems:[]},
+    for(const change of [{bpm:NaN},{rate:48000},{frames:0},{frames:80_000_000},{bits:24},{stems:[]},
                          {stems:[...manifest.stems,dup]}])
       assert.throws(()=>LmmsSession.project({...manifest,...change}))
   })

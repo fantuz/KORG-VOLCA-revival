@@ -450,7 +450,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <button id="nextRange" hidden>Next section</button></div>
 </dialog>
 <dialog id="io"><button data-close class="close">Close</button><h2>MIDI files</h2>
- <p>Export the chain or one bar of the selected scene. Project MIDI adds a copy of all scenes, metadata and settings. Use Open to load either file.</p>
+ <p>Use <b>Sequence only</b> for DAWs and notation software. Project MIDI embeds every scene and private note for Studio. Other editors can discard that data or fail to open the file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
  <details id="sequenceOptions"><summary>DAW export settings</summary>
   <p>These settings apply to Sequence only. Project MIDI always includes the full Studio project.</p>
@@ -2678,7 +2678,7 @@ globalThis.LmmsSession=(()=>{
     if(m?.format!=='volca-revival/stems-1'||!['parts','groups'].includes(m.mode)||
        !Number.isInteger(m.bpm)||m.bpm<40||m.bpm>240||
        m.rate!==44100||m.channels!==2||m.bits!==16||m.tailFrames!==m.rate||
-       !Number.isSafeInteger(m.frames)||m.frames<=m.tailFrames||
+       !Number.isSafeInteger(m.frames)||m.frames<=m.tailFrames||44+4*m.frames>300*1024*1024||
        !Array.isArray(m.stems)||!m.stems.length)
       throw Error('Invalid LMMS stem manifest.')
 
@@ -2742,7 +2742,8 @@ globalThis.DawSession=(()=>{
       {name:'START-HERE.txt',bytes:[
         'Volca Revival Studio 0.9  /  '+p.bpm+' BPM  /  source bars '+from+' to '+to,
         'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
-        'Open session.rpp in REAPER or session.mmp in LMMS. These are audio arrangements.',
+        'Open session.rpp in REAPER. For LMMS 1.2.2 run lmms session.mmp from this folder.',
+        'Check the LMMS sample libraries for files with the same names before mixing.',
         'In another DAW import all WAVs on separate tracks at time zero, without stretching.',
         'Use sequence.mid on muted or separate instruments to avoid doubling the audio.',
         'The sequence has one tempo, 4/4 meter and no embedded Studio project.',

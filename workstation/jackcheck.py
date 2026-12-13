@@ -1,5 +1,6 @@
 """Run Studio MIDI over three private JACK clients on a named dummy server."""
 
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -17,8 +18,10 @@ def run_test(jack, name):
     # No default server, system ports or autoconnect. The return client is
     # downstream from the relay, so this graph has no feedback edge.
     options = dict(servername=name, no_start_server=True)
-    with jack.Client("sender", **options) as sender, jack.Client("cable", **options) as relay, \
-            jack.Client("receiver", **options) as receiver:
+    # Client.__enter__ activates immediately. Install callbacks before activation.
+    with closing(jack.Client("sender", **options)) as sender, \
+            closing(jack.Client("cable", **options)) as relay, \
+            closing(jack.Client("receiver", **options)) as receiver:
         tx = sender.midi_outports.register("out")
         thru = relay.midi_inports.register("input")
         back = relay.midi_outports.register("out")

@@ -1,0 +1,29 @@
+# Multitrack export · Studio 0.9
+
+Use **Mix & WAV** for two kinds of export. A quick mix renders through Studio's effects and master. A **DAW ZIP** gives you separate stereo files to mix elsewhere. The ZIP has two layouts, one file per instrument (six) or one per part (23). All files begin at the same point, including silent tracks.
+
+## Export a set
+
+1. Save your editable project. Stop playback, finish any recording and disconnect external clock following.
+2. Enable Chain for an arrangement, or leave it off for the selected scene. Open **Mix & WAV**. Choose a DAW ZIP layout and the first and last bars, both inclusive.
+3. Check the estimated audio size. **Save ZIP directly to disk** writes each block to the chosen file where supported. Allow extra space for the archive, session files and the extracted folder. A normal browser download keeps the ZIP until you save it.
+4. Choose **Create DAW ZIP**. Progress advances by at most four bars of one file at a time. **Cancel export** stops after the current operation, discards a pending download and requests cancellation of a direct write. If a direct write fails, check the destination before retrying.
+5. Extract the complete ZIP to one folder. Open `session.rpp` in REAPER or `session.mmp` in LMMS. In other software, import all WAVs on separate tracks at time zero with stretching disabled. Set the project tempo from `manifest.json`. Leave the DAW faders at unity and pans centered to hear the rendered balance.
+
+The ZIP includes `sequence.mid`, a separate 4/4 performance sequence, and `cues.csv` with source bar numbers, scene letters, seconds and sample positions. Playing MIDI instruments alongside the WAVs can double the music. The files use standard part names and relative paths. They omit the Studio title, artist, notes, device settings and editable project. The music itself remains personal.
+
+## What you hear
+
+- **Dry audio** retains part levels, panning, mutes, solos, timbre, tone locks and sequencing. It bypasses delay, drive, master gain and the master compressor. Summed files can therefore differ from the quick mix. Check the level in your DAW before listening.
+- Stereo WAVs use 44,100 Hz, 16-bit PCM. Every file includes one second for the last release. The manifest gives each filename, zero-based source track indices, pre-conversion peak and count of clipped channel samples. If `clipped` is positive, lower the part levels or choose 23 separate files and render again.
+- The range follows the arrangement from its beginning to calculate loop phases, conditions and linked Monotribe turns. Only attacks in the selection are rendered. Include an earlier bar if a held note or decay needs to carry into the first downbeat. Changing scenes cuts prior voices. Repeating the same scene keeps them playing.
+
+## Length and memory
+
+Quick renders retain the 120-second and 16,000-attack limits. The [multitrack renderer](stems.js) takes up to 256 bars. At 120 BPM, 64 bars plus the release tail take about 130 MiB for six instruments or 499 MiB for 23 parts. Each second adds 176,400 bytes per file.
+
+The browser download path requires less than 496 MiB of estimated WAV data and caps the final archive at 512 MiB. Larger exports need direct saving. If it is unavailable, choose six groups or a shorter range. Keep a single export for uninterrupted tails across the entire set. Large ZIPs can exceed 4 GiB and need a ZIP64 reader and a filesystem that supports the file size.
+
+The [audio graph](mix.js) schedules attacks in blocks of 64 positions. Each block renders through its releases. The next block adds the outstanding samples before quantization. The render origin follows the browser's 128-frame audio grid, and each attack is rounded from its absolute position in the selection to avoid cumulative drift. Direct saving streams PCM and checksums in order and retains only the current audio block, outstanding tails and ZIP directory data. A dense set can take time to render. The tool makes no real-time playback guarantee.
+
+Run `node workstation/test_stems.cjs` from the repository root with Python 3.10+ available. The [tests](test_stems.cjs) use deterministic sample impulses and Python's ZIP and WAV readers to check timing, tails, clipping, private fields, cancellation and file integrity. Real audio and DAW compatibility require separate listening checks.

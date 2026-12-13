@@ -28,7 +28,8 @@ globalThis.DawSession=(()=>{
       {name:'START-HERE.txt',bytes:[
         'Volca Revival Studio 0.9  /  '+p.bpm+' BPM  /  source bars '+from+' to '+to,
         'Extract the entire ZIP before opening a session. Keep the WAVs beside the project file.',
-        'Open session.rpp in REAPER or session.mmp in LMMS. These are audio arrangements.',
+        'Open session.rpp in REAPER. For LMMS 1.2.2 run lmms session.mmp from this folder.',
+        'Check the LMMS sample libraries for files with the same names before mixing.',
         'In another DAW import all WAVs on separate tracks at time zero, without stretching.',
         'Use sequence.mid on muted or separate instruments to avoid doubling the audio.',
         'The sequence has one tempo, 4/4 meter and no embedded Studio project.',
