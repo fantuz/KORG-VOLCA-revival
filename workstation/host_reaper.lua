@@ -66,21 +66,39 @@ local function check()
         assert(ok > 0 and not region and name == "Scene "..string.char(64+i))
         assert(math.abs(t-at)*rate < 0.5, "Scene marker moved")
     end
-    for _, point in ipairs({{0,3,4,100,0}, {0.3,3,4,150,0.5}, {1.3,7,8,150,3}, {2.7,4,4,120,6.5}}) do
+    local count = r.CountTempoTimeSigMarkers(project)
+    log("Host tempo markers: %d", count)
+    for i = 0, count-1 do
+        local found, t, measure, beat, bpm, n, d, linear = r.GetTempoTimeSigMarker(project, i)
+        assert(found)
+        log("Point %d at %.6fs, measure %d beat %.6f, %.6f BPM, signature %d/%d, linear %s",
+            i, t, measure, beat, bpm, n, d, tostring(linear))
+    end
+    local correct = true
+    for _, point in ipairs({{0,3,4,100,0}, {0.3,3,4,150,0.5}, {1.3,7,8,150,3}, {2.7,4,4,120,6.5}, {4.7,4,4,120,10.5}}) do
         local t = point[1]
         local n, d, bpm = r.TimeMap_GetTimeSigAtTime(project, t+0.00001)
         local qn = r.TimeMap2_timeToQN(project, t)
         log("At %.3fs  %d/%d  %.3f BPM  %.6f quarter notes", t, n, d, bpm, qn)
-        assert(n == point[2] and d == point[3] and math.abs(bpm-point[4]) < 0.001,
-               "Meter or tempo mismatch")
-        assert(math.abs(qn-point[5]) < 0.00001, "Beat position moved")
+        correct = correct and n == point[2] and d == point[3] and math.abs(bpm-point[4]) < 0.001
+                  and math.abs(qn-point[5]) < 0.00001
     end
     local tail = 0
     for index = 1, 23 do tail = math.max(tail, check_track(index)) end
     assert(tail > 0.002, "Missing final release")
+    assert(correct and count == 4, "Meter, tempo or beat position mismatch")
     log("PASS  23 stereo sources at zero, 3 silent parts, 3 markers, 4 timing points, release present")
 end
 
-local ok, err = pcall(check)
-if not ok then log("FAIL  %s", tostring(err):match("[^/\\]*$")) end
-report:close()
+-- A command-line script can start before REAPER has initialized its time map.
+-- Inspect the same project again after the startup event loop gets control.
+local n, d, bpm = r.TimeMap_GetTimeSigAtTime(project, 0.00001)
+log("Initial query: %d/%d, %.3f BPM", n, d, bpm)
+local start = r.time_precise()
+local function ready()
+    if r.time_precise() - start < 1 then return r.defer(ready) end
+    local ok, err = pcall(check)
+    if not ok then log("FAIL  %s", tostring(err):match("[^/\\]*$")) end
+    report:close()
+end
+r.defer(ready)
