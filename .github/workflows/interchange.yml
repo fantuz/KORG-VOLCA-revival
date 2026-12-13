@@ -18,8 +18,8 @@ jobs:
       - name: Install external readers and a virtual JACK server
         run: |
           sudo apt-get update -qq
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends jackd2 python3-jack-client midish musescore3 lmms xvfb xauth
-          dpkg-query -W jackd2 python3-jack-client midish musescore3 lmms
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends jackd2 python3-jack-client midish musescore3 lmms ardour xvfb xauth
+          dpkg-query -W jackd2 python3-jack-client midish musescore3 lmms ardour
       - name: Run local and virtual MIDI paths
         run: |
           node --test workstation/test_loopback.cjs
@@ -36,6 +36,27 @@ jobs:
           node workstation/test_lmms.cjs --fixture build/lmms
           (cd build/lmms && timeout 60 xvfb-run -a lmms --render session.mmp -o rendered.wav -f wav -s 44100)
           node workstation/test_lmms.cjs --verify build/lmms/rendered.wav
+      - name: Generate Night Transit with a moving tempo and meter in Chrome
+        id: host
+        if: success() || failure()
+        run: |
+          driver="$RUNNER_TEMP/node_modules/playwright-core"
+          mkdir -p "$driver"
+          curl -fsSL --retry 3 https://registry.npmjs.org/playwright-core/-/playwright-core-1.62.1.tgz -o "$driver.tgz"
+          test "$(openssl dgst -sha512 -binary "$driver.tgz" | openssl base64 -A)" = 'wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw=='
+          tar -xzf "$driver.tgz" -C "$driver" --strip-components=1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node workstation/host.cjs build/hosts
+          python3 -m workstation.host build/hosts
+      - name: Compare the full LMMS mixdown with 23 WAVs placed at zero
+        if: "!cancelled() && steps.host.outcome == 'success'"
+        run: |
+          (cd build/hosts && timeout 90 xvfb-run -a lmms --render session.mmp -o rendered.wav -f wav -s 44100)
+          python3 -m workstation.host build/hosts --render build/hosts/rendered.wav
+      - name: Check all 46 WAV channels through Ardour's audio reader
+        if: "!cancelled() && steps.host.outcome == 'success'"
+        run: |
+          ardour8-lua --version
+          python3 -m workstation.host build/hosts --ardour
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: success() || failure()
         with:

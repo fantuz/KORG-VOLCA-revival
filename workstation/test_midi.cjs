@@ -174,13 +174,13 @@ test('type 1 keeps the ninth bar after seven identical silent bars',()=>{
   const bytes=smf([[0,255,81,3,7,161,32, 24,255,81,3,9,39,192],
     [3,144,67,87, 0,60,95, 0,63,77, 45,128,60,64, 0,63,64, 0,67,64,
       0x97,0x50,144,72,80, 24,72,0]])
-  const {project,warnings,report}=M.decode(bytes)
+  const {project,report}=M.decode(bytes)
   assert.equal(project.chain,'ABBBBBBBC')
   assert.equal(report.reused,6)
   assert.equal(project.scenes[2][3].steps[0].note,72)
   assert.deepEqual(project.scenes[0][3].steps[0],
     {note:60,chord:'Minor',offset:3,velocity:95,gate:45,cutoff:null})
-  assert.match(warnings.join(' '),/tempo/)
+  assert.deepEqual(project.timing,[{bar:1,tick:24,us:600000}])
 })
 
 test('malformed headers, running status, delta times, events and oversized files fail closed',()=>{
@@ -241,7 +241,7 @@ test('stop before the ninth unique scene, then recover the remainder by bar numb
   assert.equal(tail.project.scenes[1][0].steps[0].note,45)
 })
 
-test('source meter and tempo maps drive selection with one scaled Studio bar per source bar',()=>{
+test('selected 3/4 and 5/8 source bars keep their beats, gates and within-beat tempo change',()=>{
   const bytes=smf([[
     0x83,0,255,88,4,3,2,24,8,             // tick 384, bar 2, 3/4
     0x81,16,255,81,3,10,44,43,            // tick 528, 90 BPM
@@ -258,18 +258,117 @@ test('source meter and tempo maps drive selection with one scaled Studio bar per
   const {project,warnings}=M.decode(bytes,{startBar:2})
   assert.equal(project.bpm,120)
   assert.match(project.meta.notes,/tick 528 · 90 BPM/)
-  assert.match(warnings.join(' '),/scaled/)
-  assert.equal(project.scenes[0][3].steps[8].gate,24)
+  assert.doesNotMatch(warnings.join(' '),/scaled/)
+  assert.deepEqual(project.timing,[{bar:1,tick:0,meter:'3/4'},{bar:1,tick:144,us:666667},
+                                  {bar:2,tick:0,meter:'5/8'}])
+  assert.equal(project.scenes[0][3].length,12)
+  assert.equal(project.scenes[0][3].steps[6].gate,18)
+  assert.equal(project.scenes[1][3].length,10)
+  assert.equal(project.scenes[1][3].steps[5].gate,15)
   const last=M.decode(bytes,{startBar:3})
   assert.equal(last.project.bpm,90)
-  assert.equal(last.project.scenes[0][3].steps[8].note,61)
+  assert.deepEqual(last.project.timing,[{bar:1,tick:0,meter:'5/8'}])
+  assert.equal(last.project.scenes[0][3].steps[5].note,61)
 })
 
 test('a mid-bar meter change ends the short source measure at that exact tick',()=>{
   const bytes=smf([[0,144,48,88,12,48,0,84,255,88,4,3,2,24,8,0,144,57,100,12,57,0]])
   assert.equal(M.inspect(bytes).bars,2)
+  const all=M.decode(bytes)
+  assert.match(all.warnings.join(' '),/Shortened/)
+  assert.deepEqual(all.project.timing,[{bar:1,tick:0,meter:'1/4'},{bar:2,tick:0,meter:'3/4'}])
+  const parts=inspect(M.encode(all.project))
+  assert.deepEqual(notes(parts[1]).map(e=>e.tick),[0,96])
   const {project}=M.decode(bytes,{startBar:2})
   assert.equal(project.scenes[0][0].steps[0].note,57)
+})
+
+test('both MIDI layouts write exact conductor ticks, with a rebased map and preserved loop phase on seek',()=>{
+  const p=S.make()
+  p.chaining=true
+  p.chain='AABC'
+  p.timing=[{bar:1,tick:0,meter:'7/8'},{bar:1,tick:11,us:600001},
+    {bar:2,tick:0,meter:'3/4'},{bar:2,tick:12,us:400002},
+    {bar:3,tick:0,meter:'5/8',us:500003},{bar:4,tick:0,us:700004}]
+  p.scenes[0][0].length=3
+  p.scenes[0][0].steps[0].note=44
+  const embedded=M.encode(p)
+  assert.deepEqual(M.decode(embedded),{project:p,embedded:true,warnings:[]})
+  assert.deepEqual(M.decode(embedded,{preferEmbedded:false}).project.timing,p.timing)
+  for(const format of [0,1])for(const ppq of [96,480,960]){
+    function check(from,to,tempos,meters,markers,end){
+      const bytes=M.encode(p,{embed:false,format,ppq,from,to})
+      const tracks=inspect(bytes,format,ppq)
+      const timing=type=>tracks[0].filter(e=>e.type===type)
+      const at=e=>e.tick*96/ppq
+      assert.deepEqual(timing(81).map(e=>[at(e),e.data.readUIntBE(0,3)]),tempos)
+      assert.deepEqual(timing(88).map(e=>[at(e),...e.data]),meters)
+      assert.deepEqual(timing(6).map(e=>at(e)),markers)
+      assert.ok(tracks.every(t=>at(t.at(-1))===end))
+      assert.equal(M.inspect(bytes).bars,to-from+1)
+      return notes(tracks[format]).map(e=>at(e))
+    }
+    const all=check(1,4,[[0,500000],[11,600001],[348,400002],[624,500003],[864,700004]],
+      [[0,7,3,24,8],[336,3,2,24,8],[624,5,3,24,8]],[0,336,624,864],1104)
+    const selected=check(2,3,[[0,600001],[12,400002],[288,500003]],
+      [[0,3,2,24,8],[288,5,3,24,8]],[0,288],528)
+    assert.deepEqual(selected,[24,96,168,240])
+    assert.deepEqual(all.filter(t=>t>=336).map(t=>t-336),selected)
+  }
+})
+
+test('repeated 3/4 bars restart on step one and the next bar’s controls do not leak backwards',()=>{
+  const bytes=smf([[
+    0,255,88,4,3,2,24,8, 0,176,74,55, 0,144,42,90, 12,42,0,
+    0x82,20,144,42,90, 12,42,0,
+    0x82,20,176,74,81, 0,144,42,90, 12,42,0
+  ]])
+  const {project}=M.decode(bytes)
+  assert.equal(project.chain,'AAB')
+  assert.equal(project.scenes[0][0].length,12)
+  assert.deepEqual(project.scenes[0][0].locks,Array(16).fill(null))
+  assert.equal(project.scenes[1][0].locks[0].cutoff,81)
+  const track=inspect(M.encode(project))[1]
+  assert.deepEqual(notes(track).map(e=>e.tick),[0,288,576])
+  assert.deepEqual(track.filter(e=>e.status===176&&e.a===74).map(e=>[e.tick,e.b]),[[0,55],[576,81]])
+})
+
+test('tempo precision, rounded positions, collisions and out-of-range values are explicit',()=>{
+  const bytes=smf([[
+    0,255,81,3,7,161,33, 6,255,81,3,9,39,192, 1,255,81,3,11,113,176,
+    3,255,81,3,0,0,1, 5,255,81,3,255,255,255, 0,144,60,88, 60,60,0
+  ]],480)
+  const {project,warnings}=M.decode(bytes)
+  assert.equal(project.bpm,120)
+  assert.deepEqual(project.timing,[{bar:1,tick:0,us:500001},{bar:1,tick:1,us:750000},
+    {bar:1,tick:2,us:250000},{bar:1,tick:3,us:1500000}])
+  assert.match(warnings.join(' '),/96 PPQ/)
+  assert.match(warnings.join(' '),/40–240/)
+  assert.deepEqual(M.decode(M.encode(project,{embed:false})).project.timing,project.timing)
+})
+
+test('unsupported meters, partial sixteenths and long folded rolls warn instead of indexing absent pads',()=>{
+  const partial=M.decode(smf([[0,255,88,4,1,5,24,8,0,144,36,88,6,36,0]]))
+  assert.deepEqual(partial.project.timing,[{bar:1,tick:0,meter:'1/16'}])
+  assert.match(partial.warnings.join(' '),/scaled/)
+  const long=M.decode(smf([[
+    0,255,88,4,5,2,24,8, 0x83,0,147,60,88, 0,153,36,100, 8,36,0, 4,36,80, 8,36,0, 4,131,60,0
+  ]]))
+  assert.deepEqual(long.project.timing,[{bar:1,tick:0,meter:'5/4'}])
+  assert.match(long.warnings.join(' '),/fold into 16/)
+  assert.equal(long.project.scenes[0][3].steps[0].note,60)
+  assert.equal(long.project.scenes[0][12].steps[0].stutter,96)
+  assert.equal(inspect(M.encode(long.project))[0].at(-1).tick,480)
+})
+
+test('dense timing maps ask for a smaller selection and preserve changes only inside accepted bars',()=>{
+  const data=[]
+  for(let i=0;i<4097;i++) data.push(1,255,81,3,7,161,33+i%2)
+  const bytes=smf([data])
+  assert.throws(()=>M.decode(bytes),/4096/)
+  const {project}=M.decode(bytes,{barCount:1})
+  assert.equal(project.timing.length,383)
+  assert.deepEqual(project.timing.at(-1),{bar:1,tick:383,us:500001})
 })
 
 test('carry prior CC state across a seek, then sample at the delayed Keys attack',()=>{

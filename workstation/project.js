@@ -137,7 +137,9 @@ globalThis.Score = (() => {
     const {meta,linked,fx,...oldProject}=ref
     const {pan,send,...oldMix}=ref.mix[0]
     const {locks,...oldPart}=ref.scenes[0][0]
-    shape(p,legacy?oldProject:ref)
+    const timed=!legacy && p && Object.hasOwn(p,'timing')
+    shape(p,legacy?oldProject:timed?{...ref,timing:[]}:ref)
+    if(timed)checkTiming(p.timing,check)
     check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
       !/[\x00-\x1f\x7f]/.test(p.name))
     const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
@@ -295,9 +297,38 @@ globalThis.Score = (() => {
   function cursor(p) {
     return {scene:p.chaining?letters.indexOf(p.chain[0]):p.scene,bar:0,step:0,position:0,index:0,queued:null}
   }
-  function advance(c,p) {
+  function meterSteps(meter){
+    if(typeof meter!=='string'||!/^(?:[1-9]|[12]\d|3[0-2])\/(?:2|4|8|16)$/.test(meter))return 0
+    const [n,d]=meter.split('/').map(Number)
+    return n*16/d<=32?n*16/d:0
+  }
+  // Changes belong to arrangement bars, never to the pattern occupying a bar.
+  // Keep unused changes through chain edits so shortening a song is reversible.
+  function checkTiming(rows,check){
+    check(Array.isArray(rows)&&rows.length<=4096)
+    let bar=0,tick=-1,span=384
+    for(const row of rows){
+      check(row&&typeof row==='object'&&!Array.isArray(row)&&
+        Object.keys(row).every(k=>['bar','tick','meter','us'].includes(k)))
+      check(Number.isInteger(row.bar)&&row.bar>=1&&row.bar<=256&&
+        (row.bar>bar||row.bar===bar&&row.tick>tick))
+      const tempo=Object.hasOwn(row,'us'),meter=Object.hasOwn(row,'meter')
+      check(tempo||meter)
+      if(tempo)check(Number.isInteger(row.us)&&row.us>=250000&&row.us<=1500000)
+      if(meter){
+        span=meterSteps(row.meter)*24
+        check(row.tick===0&&span>0)
+      }
+      check(Number.isInteger(row.tick)&&row.tick>=0&&row.tick<span)
+      bar=row.bar;tick=row.tick
+    }
+  }
+  function barSteps(p,index){
+    return meterSteps(p.timing?.findLast(r=>r.meter&&r.bar<=index+1)?.meter??'4/4')
+  }
+  function advance(c,p,length=barSteps(p,c.index)) {
     c.position++
-    if(++c.step<16)return
+    if(++c.step<length)return
     c.step=0;c.bar++
     let target=c.queued
     if(target===null && p.chaining){
@@ -307,6 +338,62 @@ globalThis.Score = (() => {
     if(target!==null && target!==c.scene){c.position=0;c.scene=target}
     c.queued=null
   }
+  // All times are measured from the selected downbeat. Integrate each tempo
+  // segment once, without rounding to milliseconds, samples or MIDI clocks.
+  function timeline(p,from=1,to=p.chaining?p.chain.length:1){
+    validate(p)
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||
+       to>(p.chaining?p.chain.length:1))throw Error('Choose a valid range within the arrangement.')
+    const c=cursor(p),steps=[],bars=[],events=[],rows=p.timing??[]
+    let meter='4/4',us=60000000/p.bpm,at=0,ticks=0
+    for(let bar=1;bar<=to;bar++){
+      const row=rows[at]?.bar===bar&&rows[at].tick===0?rows[at++]:null
+      meter=row?.meter??meter
+      us=row?.us??us
+      const length=meterSteps(meter)
+      if(bar>=from){
+        bars.push({bar,tick:ticks,scene:c.scene,steps:length,meter,us})
+        if(bar===from)events.push({tick:0,us,meter})
+        else if(row){
+          const {bar:source,...change}=row
+          events.push({...change,tick:ticks})
+        }
+      }
+      while(rows[at]?.bar===bar){
+        const r=rows[at++]
+        us=r.us
+        if(bar>=from)events.push({tick:ticks+r.tick,us})
+      }
+      for(let j=0;j<length;j++){
+        if(bar>=from)steps.push({scene:c.scene,position:c.position})
+        advance(c,p,length)
+      }
+      if(bar>=from)ticks+=length*24
+    }
+    const segments=[]
+    for(const e of events){
+      if(!e.us)continue
+      const last=segments.at(-1)
+      const elapsed=last?last.elapsed+(e.tick-last.tick)*last.us:0
+      segments.push({tick:e.tick,us:e.us,elapsed})
+    }
+    function segment(tick){
+      let l=0,r=segments.length
+      while(r-l>1){
+        const mid=(l+r)>>1
+        if(segments[mid].tick<=tick)l=mid
+        else r=mid
+      }
+      return segments[l]
+    }
+    function secondsAt(tick){
+      const s=segment(tick)
+      return (s.elapsed+(tick-s.tick)*s.us)/96000000
+    }
+    const seconds=secondsAt(ticks)
+    const loopTime=t=>Math.floor(t/ticks)*seconds+secondsAt(t%ticks)
+    return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tempoAt:t=>segment(t).us}
+  }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance}
+    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,meterSteps,barSteps,timeline}
 })()

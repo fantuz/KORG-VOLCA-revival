@@ -172,13 +172,17 @@ globalThis.LiveMidi=class LiveMidi {
   }
   tick(at,stepMs){
     if(this.mode==='send'&&this.started)
-      for(let j=0;j<6;j++)if(!this.send([0xf8],at+stepMs*j/6))break
+      for(let j=0;j<6;j++){
+        const delta=typeof stepMs==='function'?stepMs(j*4):stepMs*j/6
+        if(!this.send([0xf8],at+delta))break
+      }
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
     const [logical,note]=MidiFile.route(i,event.note)
     const ch=this.channels[logical]-1
-    const t=at+tickMs*event.offset
+    const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
+    const t=at+elapsed(event.offset)
     if(this.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
         const id=ch*128+number
@@ -188,7 +192,7 @@ globalThis.LiveMidi=class LiveMidi {
         }
       }
     }
-    const end=t+tickMs*event.gate
+    const end=at+elapsed(event.offset+event.gate)
     if(!this.send([0x90|ch,note,event.velocity],t))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note

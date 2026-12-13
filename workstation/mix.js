@@ -48,23 +48,16 @@ globalThis.StudioMix = class StudioMix {
       set(send.gain,p.mix[i].send/100)
     })
   }
-  hit(p,i,event,start,mix){
-    const tick=Score.duration(p)/24
-    this.voices.hit(this.parts[i].input,start+event.offset*tick,event.gate*tick,event.note,
+  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
+    const offset=elapsed(event.offset)
+    this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
   // conditional hits, and A/B handoffs when a range begins mid-arrangement.
-  static timeline(p,from,to){
-    Score.validate(p)
-    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
-      throw Error('Choose a valid range within the arrangement.')
-    const c=Score.cursor(p), steps=[]
-    for(let n=0;n<to*16;n++){
-      if(n>=(from-1)*16)steps.push({scene:c.scene,position:c.position})
-      Score.advance(c,p)
-    }
+  static timeline(p,from,to,map=Score.timeline(p,from,to)){
+    const {steps}=map
     // Only a change of scene cuts previous voices. A repeated bar keeps ringing.
     let cut=null
     for(let i=steps.length-1;i>=0;i--){
@@ -76,8 +69,8 @@ globalThis.StudioMix = class StudioMix {
 
   // Render the attacks in just one block. Effects, compressor and master are
   // deliberately absent, so stereo tails from different blocks can be added.
-  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal){
-    const pending=[],tick=Score.duration(p)/24
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt){
+    const pending=[]
     // Align the offline render quantum to the full song. A fresh context
     // otherwise samples filter automation at a different phase after a cut.
     const pad=frame(begin)%128
@@ -96,16 +89,18 @@ globalThis.StudioMix = class StudioMix {
           const stop=cut===null?null:frame(cut)-origin
           // One second beyond the gate covers all existing voice envelopes,
           // including the pitched Kick. A long tie can span several blocks.
-          const last=start+Math.ceil((e.gate*tick+1)*rate)
+          const t=j*24+e.offset
+          const gate=secondsAt(t+e.gate)-secondsAt(t)
+          const last=start+Math.ceil((gate+1)*rate)
           length=Math.max(length,Math.min(last,stop??Infinity))
-          pending.push({i,e,start,stop,mix:Score.params(p,scene,i,n)})
+          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n)})
         }
       }
     }
     if(!pending.length)return null
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
-    for(const [k,{i,e,start,stop,mix}] of pending.entries()){
+    for(const [k,{i,e,start,stop,gate,mix}] of pending.entries()){
       if(k && k%64===0){
         // Let transport timers and the Cancel control run during dense fills.
         await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
@@ -119,7 +114,7 @@ globalThis.StudioMix = class StudioMix {
         inputs.set(i,input)
       }
       // Keep floating division from rounding an exact attack up by one sample.
-      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,e.gate*tick,e.note,e.velocity,Score.tracks[i].type,
+      voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
         {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
     }
@@ -127,12 +122,8 @@ globalThis.StudioMix = class StudioMix {
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
   static async render(p,group,from,to){
-    Score.validate(p)
-    const seconds=Score.duration(p),rate=44100
-    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>this.bars(p))
-      throw Error('Choose a valid range within the arrangement.')
-    const duration=seconds*16*(to-from+1)
-    if(duration>120)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
+    const {seconds:duration,steps,secondsAt,events}=Score.timeline(p,from,to),rate=44100
+    if(duration>120+1e-9)throw Error('Render up to 120 seconds at a time. Shorten the bar range.')
     if(group!==-1&&!Score.groups[group])throw Error('Choose an instrument.')
     // Settle the dynamics compressor before the first attack. Trim the silent
     // lead from the returned PCM so time zero and the requested length stay put.
@@ -140,11 +131,12 @@ globalThis.StudioMix = class StudioMix {
     const ctx=new OfflineAudioContext(2,Math.ceil((duration+2)*rate)+lead,rate)
     const graph=new StudioMix(ctx,p,true)
     graph.output.connect(ctx.destination)
-    const c=Score.cursor(p)
+    for(const e of events)if(e.us)
+      graph.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+secondsAt(e.tick))
     let barScene,attacks=0
-    for(let j=0;j<to*16;j++){
-      if(j>=(from-1)*16){
-        const when=lead/rate+(j-(from-1)*16)*seconds
+    for(const [j,c] of steps.entries()){
+        const base=secondsAt(j*24),when=lead/rate+base
+        const elapsed=t=>secondsAt(j*24+t)-base
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
         for(const [i,l] of p.scenes[c.scene].entries()){
@@ -154,11 +146,9 @@ globalThis.StudioMix = class StudioMix {
           const m=Score.params(p,c.scene,i,pos)
           for(const hit of Score.events(l,i,pos,Infinity,{linked:p.linked})){
             if(++attacks>16000)throw Error('Too many voices in one render. Use a shorter range.')
-            graph.hit(p,i,hit,when,m)
+            graph.hit(p,i,hit,when,m,elapsed)
           }
         }
-      }
-      Score.advance(c,p)
     }
     graph.voices.stop(lead/rate+duration)
     const buffer=await ctx.startRendering()

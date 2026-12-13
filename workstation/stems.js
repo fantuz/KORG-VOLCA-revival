@@ -167,14 +167,14 @@ globalThis.StudioStems = (() => {
 
   function plan(p,mode,from,to){
     if(mode!=='groups'&&mode!=='parts')throw Error('Choose groups or parts.')
-    const steps=StudioMix.timeline(p,from,to)
+    const map=Score.timeline(p,from,to)
+    const steps=StudioMix.timeline(p,from,to,map)
     // Round once from the selected range's zero point for every onset and cue.
-    const bpm=p.bpm
-    const frame=(j,offset=0)=>Math.round((j*24+offset)*60*rate/(96*bpm))
+    const frame=(j,offset=0)=>Math.round(map.secondsAt(j*24+offset)*rate)
     const frames=frame(steps.length)+rate
     const count=mode==='groups'?Score.groups.length:Score.tracks.length
     const size=count*(44+4*frames)
-    return {steps,frame,stats:{count,seconds:frames/rate,frames,bytes:size,requiresStream:size>=496*MiB}}
+    return {steps,frame,map,stats:{count,seconds:frames/rate,frames,bytes:size,requiresStream:size>=496*MiB}}
   }
 
   function estimate(p,mode,from,to){return plan(p,mode,from,to).stats}
@@ -191,13 +191,15 @@ globalThis.StudioStems = (() => {
   async function render(project,mode,from,to,{signal,onProgress,writable}={}){
     try{
       check(signal)
-      const {steps,frame,stats}=plan(project,mode,from,to)
+      const {steps,frame,stats,map}=plan(project,mode,from,to)
       const {count,frames,seconds}=stats
       if(!writable&&stats.requiresStream)
         throw Error('Use direct saving, fewer bars or groups for this ZIP.')
       const p=Score.clone(project)
       const zip=new Archive(writable,signal)
-      const manifest={format:'volca-revival/stems-1',mode,bpm:p.bpm,from,to,rate,channels:2,bits:16,
+      const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:frame(0,e.tick)}))
+      const bpm=Math.round(60000000/timing[0].us)
+      const manifest={format:'volca-revival/stems-1',mode,bpm,from,to,rate,channels:2,bits:16,ppq:96,timing,
         frames,tailFrames:rate,seconds,stems:[],extras:[]}
       const total=count*Math.ceil(steps.length/block)
       let done=0
@@ -210,7 +212,7 @@ globalThis.StudioStems = (() => {
             check(signal)
             const end=Math.min(first+block,steps.length)
             const length=(end===steps.length?frames:frame(end))-frame(first)
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,map.secondsAt)
             check(signal)
             const joined=join(audio,carry,length,item)
             carry=joined.tail

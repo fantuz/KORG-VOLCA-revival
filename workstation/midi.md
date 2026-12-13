@@ -1,4 +1,4 @@
-# MIDI exchange · Studio 0.9
+# MIDI exchange · Studio 1.0
 
 Keep the original MIDI file and a separate Studio project. A MIDI file can carry more parts, voices, timing changes and automation than one Studio project can play.
 
@@ -8,7 +8,15 @@ Keep the original MIDI file and a separate Studio project. A MIDI file can carry
 
 **Sequence only** exports the playable arrangement and its title without a project snapshot. Choose Type 1 for separate tracks or Type 0 for a single track with all the channel assignments. In a merged track, releases precede controller changes and attacks at the same tick. Choose 96, 480 or 960 PPQ to match your DAW. Higher resolutions multiply every tick by five or ten and preserve timing.
 
-Select the same first and last bar as the WAV render for matching start points. Bar numbers start at one and include both endpoints. Repeated scenes keep the phase of short loops. The selection starts at tick zero with current controller values, skips notes held across the start and cuts gates at the end. MIDI carries neither effect tails nor the browser's sounds.
+Select the same first and last bar as the WAV render for matching start points. Bar numbers start at one and include both endpoints. Repeated scenes keep the phase of short loops. The selection starts at tick zero with the active tempo, meter and controller values. It skips notes held across the start and cuts gates at the end. MIDI carries neither effect tails nor the browser's sounds.
+
+## Tempo changes and time signatures
+
+In the receiving DAW, import the MIDI file **with tempo and time signatures enabled**. Keep automatic quantization off. Both MIDI layouts use the same bar boundaries and tempo changes as Studio playback and WAV rendering. A scene marker starts every exported bar. When a change falls between attacks, the MIDI conductor still places the event at that tick. A sustained note can cross a tempo change without a new attack.
+
+For example, a 7/8 bar takes 14 sixteenths or 336 Studio ticks. A following 3/4 bar takes 12 sixteenths or 288 ticks. At 480 PPQ the second bar begins at tick 1680. A tempo change 12 Studio ticks into that bar appears at tick 1740. Export only the second bar and the same change lands at tick 60, with the preceding tempo at tick zero.
+
+**Keep Project MIDI for editable recall.** It preserves the full timing map, including changes outside the current chain. Plain MIDI contains the effective changes over the selected range. A DAW can drop an embedded project, merge identical events or alter timing. MIDI represents tempo in whole microseconds per quarter, so a base BPM that needs a fraction of a microsecond can cause a small duration difference over many bars.
 
 ## Choose an import range
 
@@ -20,10 +28,11 @@ Read the report before replacing a draft. **Source notes** counts attacks in the
 
 | Source | Conversion |
 | --- | --- |
-| Meter and tempo | Source meter changes start new bars, including after a partial measure. Each bar scales to 16 steps in 4/4. Studio plays the initial tempo of the selection, rounded to 40–240 BPM. Project notes retain a bounded source map with absolute MIDI ticks. Duration can change. |
+| Meter | A meter change begins a new bar. Supported signatures use denominators 2, 4, 8 or 16 and last 1–32 sixteenths. A partial or unsupported measure gets a signature matching its actual length where possible. Fractional or oversized measures scale to the nearest playable length with a warning. |
+| Tempo | Studio keeps changes within beats and steps at 96 PPQ, including fractional BPM. It limits values to 40–240 BPM. Changes between ticks round within the measure, and the last change at a shared tick wins. The timing map can hold 4096 changes. Project notes also retain a bounded summary with absolute source ticks. |
 | Notes | A held note from before the range has no new attack. Gates use the matching release on the same track, channel and pitch, in attack order. Missing releases default to one step. |
 | Conventional melody | Mono channels 1–3 use Bass. Other melodic channels and simultaneous chords use Keys. The largest supported chord shape wins, preferring the lowest root. Additional pitches use otherwise free Bass lanes with different gates and timbre. |
-| Drums and short loops | Channel 10 uses Beats pitches and common GM alternatives. Even pairs and triplets can become Kick rolls or Beats stutters. Studio Monotribe parts fold into eight positions. Dense collisions can lose attacks. |
+| Drums and short loops | Channel 10 uses Beats pitches and common GM alternatives. Even pairs and triplets can become Kick rolls or Beats stutters. Short measures shorten imported loops. Longer measures fold into eight Monotribe positions or 16 positions on other instruments. This can repeat, shift or drop attacks. |
 | Automation | The last earlier values initialize the mixer. Tone controls are sampled per step, including at delayed Keys attacks. Mixer changes after the start, sustain pedal, pitch bend, program changes and SysEx have no playback equivalent here. |
 
 Studio tracks use [the channel map](README.md#midi-files-and-live-midi). CC 7, 10 and 94 represent level, pan and send. CC 74, 71 and 75 represent cutoff, color and decay. Shared Beats channel 10 instead uses separate automation per part in row order. Cutoff uses CC 20–29, color 102–111 and decay 112–119 followed by 85 and 86. These are project choices based on the [MIDI controller list](https://midi.org/midi-1-0-control-change-messages). Check the receiving device before enabling live CC output.
@@ -65,12 +74,12 @@ Exit 0 means the checked events and snapshot agree, 1 indicates differences or u
 
 None of the eleven completed rewrites kept the original markers. In the ordinary Type 1 Night Transit sequence both programs returned 175 controller events for 139 original events. Preserve `cues.csv` from the [DAW ZIP](rendering.md) for scene positions. A live MIDI cable has no effect on file conversion.
 
-The [repeatable workflow](../.github/workflows/interchange.yml) reports the MuseScore 3.2.3 Project MIDI timeout as a compatibility warning and saves it as a failed comparison. Every plain sequence must return playable data. Its separate LMMS test covers the audio arrangement. No physical playback or REAPER application test was performed.
+The [repeatable workflow](../.github/workflows/interchange.yml) reports the MuseScore 3.2.3 Project MIDI timeout as a compatibility warning and saves it as a failed comparison. Every plain sequence must return playable data. Its separate LMMS test covers the audio arrangement. The table above describes software-only MIDI results from the 0.9 run.
 
 ## Compatibility and tests
 
 The 0.7 project text event and whole-file CRC32 remain supported. Reversible running-status compression and note-on with zero velocity in place of a zero-velocity release can also match after normalization. Other rewrites fall back to visible MIDI events. A checksum establishes no authorship. Running status starts afresh after meta and SysEx events.
 
-The reader accepts formats 0 and 1 with quarter-note timing. Limits are 16 MiB, 256 tracks, one million events, 65,536 timing entries, 524,288 selected attacks plus CC events and 1 MiB of project text. Choose a smaller range for very dense passages.
+The reader accepts formats 0 and 1 with quarter-note timing. Limits are 16 MiB, 256 tracks, 1,500,000 events, 65,536 source timing entries, 524,288 selected attacks plus CC events and 1 MiB of project text. Choose a smaller range for very dense passages. If an import would require more than 4096 timing entries in Studio, choose fewer bars.
 
-Run `node workstation/test_midi.cjs` and `python -m unittest workstation.test_daw` from the repository root. The [file tests](test_midi.cjs) and [comparison tests](test_daw.py) include a 300-bar piece, controller changes before a seek, altered metadata and malformed input. A future tempo and meter playback model should drive both the WAV renderer and MIDI exporter from the same time map. Compare their event times at every tempo and meter boundary before changing the project format. See [issue 20](https://github.com/fantuz/KORG-VOLCA-revival/issues/20).
+Run `node workstation/test_midi.cjs` and `python -m unittest workstation.test_daw` from the repository root. The [file tests](test_midi.cjs) check the 0.8 default file hashes and the 1.0 conductor data in both layouts at every export resolution. They cover mid-step changes, pickups, variable-length bars, partial exports, CC boundaries, tempo rounding, dense maps and malformed input. The [independent comparisons](test_daw.py) use a separate MIDI parser. See [issue 25](https://github.com/fantuz/KORG-VOLCA-revival/issues/25).
