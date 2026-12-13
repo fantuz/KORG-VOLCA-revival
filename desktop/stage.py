@@ -8,10 +8,10 @@ from workstation import package
 
 NAME = "Volca-Revival-Studio-0.8.0-"
 EXPECTED = {
-    "windows-2025": [NAME + "windows-x64.zip", NAME + "windows-x64-setup.exe"],
-    "macos-15-intel": [NAME + "macos-x64.dmg"],
-    "macos-15": [NAME + "macos-arm64.dmg"],
-    "ubuntu-22.04": [NAME + "linux-amd64.tar.gz", "volca-revival-studio_0.8.0_amd64.deb"],
+    "Windows-X64": [NAME + "windows-x64.zip", NAME + "windows-x64-setup.exe"],
+    "macOS-X64": [NAME + "macos-x64.dmg"],
+    "macOS-ARM64": [NAME + "macos-arm64.dmg"],
+    "Linux-X64": [NAME + "linux-amd64.tar.gz", "volca-revival-studio_0.8.0_amd64.deb"],
 }
 
 

@@ -2,6 +2,13 @@ name: Studio desktop preview
 on:
   workflow_dispatch:
     inputs:
+      apple_silicon:
+        description: Standard Apple Silicon runner
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15
       draft:
         description: Stage a new draft prerelease after all four native checks pass
         type: boolean
@@ -13,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025, macos-15-intel, macos-15, ubuntu-22.04]
+        os: [windows-2025, macos-15-intel, "${{ inputs.apple_silicon }}", ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -43,7 +50,7 @@ jobs:
         run: python -m workstation.package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: studio-${{ matrix.os }}
+          name: studio-${{ runner.os }}-${{ runner.arch }}
           path: |
             build/desktop/dist/*
             build/releases/studio-0.8/*/SHA256SUMS.txt
