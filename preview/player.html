@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:">
+<title>Volca Revival · Listening Preview 01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px clamp(14px,4vw,54px) 36px;max-width:1120px;background:#f6f4ee;color:#1c2222;font:17px/1.5 system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px 22px;flex-wrap:wrap}
+header,footer{font-size:13px;letter-spacing:.08em;font-weight:700}
+header{border-bottom:2px solid;padding:0 0 14px}footer{border-top:2px solid;padding-top:16px;letter-spacing:0}
+header span{border-left:6px solid #c84819;padding-left:10px}header strong{color:#923311}
+h1{font-size:clamp(34px,6.2vw,66px);letter-spacing:-.045em;line-height:1.05;margin:34px 0 12px}
+p{margin:8px 0 18px;max-width:76ch}a{color:#006258;text-underline-offset:3px}
+h2{font-size:clamp(22px,3vw,30px);margin:0 0 10px;line-height:1.16;letter-spacing:-.025em}
+section{margin:24px 0}section+section{border-top:1px solid #acb3af;padding-top:24px}
+.player{background:#1e2826;color:#fff;border-radius:12px;padding:clamp(14px,3vw,30px);margin-bottom:24px}
+.player h2{margin:0}.player .row span{color:#b6d9d0;font-size:15px;font-weight:600}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 16px}
+button{font:inherit;color:inherit;background:#31433f;border:1px solid #546862;border-radius:7px;cursor:pointer;padding:14px;text-align:left;display:grid;gap:6px}
+button b{font-size:18px;color:#a0e5d6}button:first-child b{color:#ffad81}
+button:hover{background:#3b514a}button:focus-visible{outline:3px solid white;outline-offset:2px}
+button[aria-pressed="true"]{border-color:#9ce1d0;box-shadow:inset 0 0 0 1px #9ce1d0}
+button:first-child[aria-pressed="true"]{border-color:#ffad81;box-shadow:inset 0 0 0 1px #ffad81}
+button span{font-size:15px}audio{display:block;width:100%;height:42px}
+.player small{color:#ceDBd8;display:block;margin:12px 0 0}
+.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.chart div{padding:12px 4px;border-top:4px solid #08685b}.chart time{font-weight:700;color:#08685b;font-variant-numeric:tabular-nums}
+.chart b{display:block;margin:6px 0;font-size:18px;line-height:1.2}.chart span{font-size:15px;line-height:1.45;display:block}
+img{display:block;width:100%;height:auto;border:1px solid #cbc9c0;border-radius:8px;margin:18px 0}
+summary{cursor:pointer;color:#006258;font-weight:650;margin:14px 0}
+.status{font-size:15px}.status p{max-width:90ch}
+@media (max-width:700px){.chart{grid-template-columns:1fr 1fr}.choice{gap:8px}button{padding:10px}button b{font-size:16px}}
+@media (max-width:430px){.choice,.chart{grid-template-columns:1fr}}
+@media print{audio,button,footer{display:none}img,.chart{break-inside:avoid}}
+</style>
+<header><span>VOLCA REVIVAL &nbsp; / &nbsp; LISTENING PREVIEW 01</span><strong>OFFLINE DEMO &nbsp; · &nbsp; NO INSTALLATION</strong></header>
+<main>
+<h1>Four bars, two ways</h1>
+<p>Hear how a repeating pattern changes when the bass answers the chords and the drums save their fill for the last bar. Both tracks on this page are original synthesized music. Use your computer speakers or headphones. Leave the instruments disconnected.</p>
+<section class="player" aria-label="Four-instrument comparison">
+<div class="row"><h2>Bass · Keys · Beats · Kick</h2><span>120 BPM &nbsp; / &nbsp; 16 seconds</span></div>
+<div class="choice">
+<button id="plain" aria-pressed="false"><b>▶ A &nbsp; Written phrase</b><span>0–8 s &nbsp;·&nbsp; Every chord restarts. Every fill plays.</span></button>
+<button id="varied" aria-pressed="false"><b>▶ B &nbsp; Variations</b><span>8–16 s &nbsp;·&nbsp; Held notes, accents and one final fill.</span></button>
+</div>
+<audio id="mix" controls preload="metadata" src="../ensemble/four-passes.wav" aria-label="Full comparison"></audio>
+<small id="hint" role="status">Choose A or B to hear just that section. Use the player to hear both in order.</small>
+</section>
+<section>
+<h2>Where to listen in B</h2>
+<div class="chart">
+<div><time>08–10 s</time><b>C minor</b><span>Bass accents group eight steps into 3 + 3 + 2. Listen for the open hat.</span></div>
+<div><time>10–12 s</time><b>A-flat major</b><span>Pad 15 adds fifths. Keys keeps C and E-flat ringing while G rises a semitone.</span></div>
+<div><time>12–14 s</time><b>F minor</b><span>C and A-flat stay put. The open hat returns in place of the clap.</span></div>
+<div><time>14–16 s</time><b>G minor</b><span>Pad 16 lifts the ending an octave. The snare fill meets the last Kick Roll.</span></div>
+</div>
+<p class="status">The preview illustrates a velocity-sensitive MIDI receiver. Three short pulses illustrate a Roll. These sounds and timings are approximations.</p>
+</section>
+<section>
+<div class="row"><h2>Bass · Groove 0.2</h2><a href="../bass/docs/groove.svg">Open the card</a></div>
+<p>One proposed gesture covers all eight variations. Pads 15 and 16 change the rhythm of the pitch shifts. The preset is chosen in software.</p>
+<img src="../bass/docs/groove.svg" alt="Groove proposes holding MEMORY and one pad. Pads 9 to 14 transpose, 15 adds rhythmic fifths, 16 lifts the last four positions. Pads 1 to 8 recall patterns.">
+<div class="row"><h2>Bass · Classic 0.1</h2><a href="../bass/docs/panel.svg">Open the card</a></div>
+<p>Listen to five two-second phrases. First the original, then a fifth up, alternating octaves, two low and two high, and finally the original again.</p>
+<audio id="solo" controls preload="metadata" src="../bass/docs/musical-preview.wav" aria-label="Classic Bass example"></audio>
+<details><summary>See the original two octave patterns</summary>
+<img src="../bass/docs/panel.svg" alt="Classic uses MEMORY and one pad. Pads 15 and 16 alternate octaves in groups of one or two steps."></details>
+</section>
+<section class="status"><h2>What has been tested?</h2>
+<p>Bass has two emulated profiles. Keys has an isolated ARM chord selector and a software phrase player. Beats and Kick are rhythm models. The controls are proposals. No hardware restoration has been verified. There is no firmware or updater in this folder.</p>
+<p><b>Listening question</b> &nbsp; Would you keep the fifths on both middle bars or save them for the third? Listen again at 10 and 12 seconds. Feedback needs only a timestamp and what you heard.</p>
+</section>
+</main>
+<footer><span>INDEPENDENT RESEARCH &nbsp; · &nbsp; 13 DEC 2026</span><a href="../LICENSE">MIT license</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/listening-preview-01">Source snapshot on GitHub ↗</a></footer>
+<script>
+const mix = document.getElementById('mix'), solo = document.getElementById('solo')
+const buttons = ['plain','varied'].map(id => document.getElementById(id))
+const hint = document.getElementById('hint')
+let end = null
+function reset() {
+  end = null
+  buttons.forEach(b => b.setAttribute('aria-pressed', 'false'))
+}
+buttons.forEach((button, index) => button.addEventListener('click', async () => {
+  solo.pause()
+  reset()
+  try {
+    mix.currentTime = index * 8
+    end = (index + 1) * 8
+    button.setAttribute('aria-pressed', 'true')
+    await mix.play()
+    hint.textContent = index ? 'B · Variations' : 'A · Written phrase'
+  } catch {
+    reset()
+    hint.textContent = 'Open the two musical WAV files directly in your audio player.'
+  }
+}))
+mix.addEventListener('play', () => solo.pause())
+solo.addEventListener('play', () => mix.pause())
+mix.addEventListener('pause', () => {
+  if (mix.paused) {
+    reset()
+    hint.textContent = 'Choose a section, or rewind the player to hear both in order.'
+  }
+})
+function enforceBoundary() {
+  if (end !== null && mix.currentTime >= end) {
+    mix.pause()
+    reset()
+  }
+}
+function checkPosition() {
+  enforceBoundary()
+  if (!mix.paused) requestAnimationFrame(checkPosition)
+}
+mix.addEventListener('timeupdate', enforceBoundary)
+mix.addEventListener('playing', checkPosition)
+</script>
+</html>

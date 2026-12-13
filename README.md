@@ -1,5 +1,9 @@
 # KORG VOLCA Revival
 
+**[Listening Preview 01](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/listening-preview-01)** · [Download the player and music](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Listening-Preview-01.zip) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [MIT license](LICENSE) · [Credits](NOTICE.md)
+
+Extract the listening ZIP and open `index.html` to compare the same four bars with and without variations. No programming tools or instruments are needed. The [offline field notes](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Field-Notes-01.html) collect the model guides, engineering commentary and preservation research.
+
 [Preservation notes and related projects](PRESERVATION.md) · [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
 **Offline research only. No release is ready to install.** Bass has two emulated firmware profiles. Keys has an emulated chord selector and a playback model. Beats and Kick have their first working rhythm models. No hardware restore has been demonstrated.

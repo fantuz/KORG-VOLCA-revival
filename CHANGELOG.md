@@ -1,0 +1,31 @@
+# Release notes
+
+## Listening Preview 01 · 13 December 2026
+
+**First public pre-release · offline listening and research.** This package is for a computer. There is no firmware to install. Keep the instruments disconnected.
+
+[Download the listening ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Listening-Preview-01.zip) · [Download the field notes](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/Volca-Revival-Field-Notes-01.html) · [Checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/listening-preview-01/SHA256SUMS.txt)
+
+### What to listen for
+
+Extract the listening ZIP and open `index.html` in a browser. Choose A or B for eight seconds each, or use the player to hear both in order. A plays the written four bars. B keeps common chord tones sounding, adds rhythmic fifths and saves the snare fill and Kick Roll for the final bar. There is also a separate Classic Bass track. The two WAVs inside **this listening ZIP** contain synthesized music.
+
+### What's included
+
+| Instrument | Musical change | How far it has been tested |
+| --- | --- | --- |
+| Bass | Classic octave rhythms, Groove fifths and octave ending, MIDI velocity and slide handling, mixed-touch recall guard in Groove | Two profiles assembled and emulated against the 1.02 reference |
+| Keys | Momentary transpose, nearby chord inversions and common-tone ties across loops | Python phrase player and isolated ARM selector |
+| Beats | Per-part conditions and a fourth-pass snare fill | Software rhythm model |
+| Kick | Conditional Rolls that keep the underlying hits, with live Touch FX priority | Software rhythm model with illustrative pulse timing |
+
+### Notes from development
+
+- A mixed 8/9 touch could recall slot 8 in the Classic simulation. Groove ignores the overlap and the immediately following changed report. A lower pad arriving first can still recall a pattern. Both layouts are proposals.
+- The Keys selector agreed with the reference model in 1,650 comparisons. Grouping notes, handling ties and forwarding motion are still modeled on the computer.
+- The drum models count whole pattern loops, including active rests. The three short pulses in the audio illustrate a Roll. Hardware timing is unverified.
+- Both Bass profiles share the experimental 1.03 identifier. Normal rollback to 1.02 failed the version check in emulation. No physical installation, independent recovery or data-preserving restore has been demonstrated.
+
+The [tagged source](https://github.com/fantuz/KORG-VOLCA-revival/tree/listening-preview-01) includes commented code, tests, preservation research and model-specific documentation. GitHub's source downloads are for developers. The listening ZIP excludes engineering tools. Original project materials are [MIT licensed](https://github.com/fantuz/KORG-VOLCA-revival/blob/listening-preview-01/LICENSE). Third-party material remains subject to its respective terms.
+
+[Roadmap](https://github.com/fantuz/KORG-VOLCA-revival/blob/listening-preview-01/ROADMAP.md) · [Listening feedback](https://github.com/fantuz/KORG-VOLCA-revival/issues/new)
