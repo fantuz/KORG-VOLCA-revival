@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service offers</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -374,6 +374,91 @@ python -m unittest -v recovery.test_evidence
 <h2 id="judge-the-result-after-service">Judge the result after service</h2>
 <p>Where comparable incoming clocks and outgoing notes are available, <a href="#timing">compare the two timing records</a>. This can isolate a moved release from a change in the reference clock. Preserve the unfiltered capture separately, especially when checking Start, Continue and Stop.</p>
 <p>After the <a href="#evidence">service readback</a>, compare the same slots and clock conditions on two cold starts. For each slot record <strong>match</strong>, <strong>changed</strong> or <strong>unknown</strong> separately for recall, step order, phrasing, sound and modified MIDI OUT. Compare timing against the variation between the original passes. A delay tail can sound after Stop without a new attack. Investigate any changed or missing parts before writing anything. Keep these findings separate from the <a href="#bench">hardware recovery verdict</a>.</p>
+</article><article id="recall"><h1>When a familiar sequence sounds wrong</h1>
+<p><strong>Protect the live performance first.</strong> Keep the current phrase and panel observations separate from saved patterns. A recall, a restart or a change of clock source can lose useful evidence. Use existing private recordings and notes for this comparison. Leave any unobserved state unknown. This is a paper exercise for normal playback, never a procedure for a transfer in progress.</p>
+<h2 id="bass-and-keys-memory">Bass and Keys memory</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Bass</th>
+<th>Keys</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which sequence was selected?</td>
+<td>KORG describes eight memories numbered 1–8. Record the VCO grouping and mutes separately.</td>
+<td>KORG describes M1–M8. Record Flux and tempo division alongside the phrase.</td>
+</tr>
+<tr>
+<td>What could change the sound?</td>
+<td>A shared sequence can drive two or three oscillators at different pitches. A single note in a log cannot tell you the grouping.</td>
+<td>The manual excludes PEAK and TEMPO from recorded knob motion. Preserve their positions along with motion enable and smoothing.</td>
+</tr>
+<tr>
+<td>What looks like a reset?</td>
+<td>The sequence reset prompt shows <code>LdPr</code> with REC and PLAY flashing.</td>
+<td>The sequence reset prompt has REC and PLAY flashing after startup with FUNC and MEMORY held. Other modes also use flashing lights.</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="https://cdn.korg.com/us/support/download/files/2f40ef4723d56c66090c59ef38ea2a1b.pdf#page=1">Bass manual</a> and <a href="https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1">Keys manual</a> describe MEMORY as sequence storage. Neither procedure establishes a complete sound-program export. On both, FUNC with MEMORY has a save function during normal operation and enters sequence reset when held through startup. <strong>Only at the positively identified factory sequence reset prompt</strong>, PLAY cancels and REC replaces personal sequences with defaults. Never enter this mode to test a backup. If the mode is uncertain, leave the controls alone and record how the unit got there.</p>
+<h2 id="check-what-the-computer-sent">Check what the computer sent</h2>
+<p>A knob photo can miss part of the performance. Footnote 3 of KORG&#39;s charts marks the following controls as MIDI-only. Compare the original DAW track, its channel, the destination and the last known values <em>before</em> the first note, then changes during the phrase. Preserve the original timing. Record whether MIDI RX ShortMessage was enabled. A transmitted value alone cannot show that the instrument accepted it.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Chart</th>
+<th>MIDI-only controls</th>
+<th>Example of a mismatch</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://cdn.korg.com/us/support/download/files/5b722ac465bb10f1907528e571968f4e.pdf">Bass, chart 1.01</a></td>
+<td>Slide Time CC5, Expression CC11, Gate Time CC49</td>
+<td>A note list can match while the gate length differs.</td>
+</tr>
+<tr>
+<td><a href="https://cdn.korg.com/us/support/download/files/d9a276cdfce7ff88c32a38ba6f3ba8aa.pdf">Keys, chart 1.02</a></td>
+<td>Expression CC11</td>
+<td>CC49 controls envelope attack here. A Bass controller list cannot be applied by number alone.</td>
+</tr>
+</tbody></table></div>
+<p>These are chart revisions. Check the actual firmware and the modified MIDI OUT path separately. If the only evidence is an outgoing note log, mark incoming controls unknown.</p>
+<h2 id="monotribe-a-and-b-at-startup">Monotribe A and B at startup</h2>
+<p>Keep three observations for <strong>each</strong> unit. Preserve the live phrase, what is known about the saved sequence, and the configured startup source. The <a href="https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16">owner&#39;s manual, page 16</a> gives these meanings for <strong>Global menu</strong> step 5. Ordinary playback LEDs do not identify that setting.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Previously recorded indication</th>
+<th>Startup source</th>
+<th>What can be concluded</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Off</td>
+<td>Initial sequence</td>
+<td>Saved music remains unchecked.</td>
+</tr>
+<tr>
+<td>Blinking</td>
+<td>Saved sequence</td>
+<td>Compare to that unit&#39;s saved reference, including any evidence of later edits.</td>
+</tr>
+<tr>
+<td>Steady</td>
+<td>Demo sequence</td>
+<td>Hearing the demo alone cannot establish erasure.</td>
+</tr>
+<tr>
+<td>Missing or uncertain</td>
+<td>Unknown</td>
+<td>Leave the saved sequence unverified.</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=14">base manual, page 14</a> describes all steps enabled at startup. <a href="https://www.korg.com/us/products/dj/monotribe/page_1.php">KORG&#39;s version 2.1 notes</a> describe separate active steps for each part, intermediate synth events, synth volume automation and recorded rolls. Preserve each part&#39;s active steps independently. Which edits survive on these specific units is unverified.</p>
+<p>For a seven-position hat over eight-position drums, compare 56 consecutive positions and the next downbeat. The hat makes eight passes while the drums make seven. If <strong>Linked Sequences</strong> was in use, KORG describes a handoff at step 8. Record which unit played each segment. A single silent instrument during its partner&#39;s turn can be expected.</p>
+<h2 id="record-a-separate-result-for-each-observation">Record a separate result for each observation</h2>
+<p>For example, a Keys M3 capture could have matching chord pitches, changed timing, unknown motion and no record of incoming expression. Retain all four findings. Compare the <a href="#performance">performance references</a> and <a href="#timing">clock traces</a> separately. Replaying a transcription cannot verify a stored pattern, a <a href="#evidence">controller readback</a> or a <a href="#bench">physical recovery</a>.</p>
 </article><article id="timing"><h1>Compare MIDI performance before and after service</h1>
 <p>This offline check asks whether the same phrase produces the same sequence of outgoing notes, and how their timing changes relative to incoming MIDI clocks. It reads existing normalized logs only. It cannot establish which firmware ran, whether personal data survived, or whether a hardware restore succeeded. Use the <a href="#bench">service checklist</a> for those questions.</p>
 <h2 id="try-a-synthetic-comparison">Try a synthetic comparison</h2>
@@ -684,7 +769,7 @@ python -m unittest -v recovery.test_timing
 </tr>
 <tr>
 <td>Normal startup but no sequence or sound</td>
-<td>Stop any player. With the unit off, remove external sync, MIDI and mod connections. Check the correct supply and test local playback. Check mute, clock and output settings before considering firmware.</td>
+<td>Preserve live edits and <a href="#recall">check the playback context</a> before a restart. Check mute, clock and output settings. Once safe to power down, isolate external sync, MIDI and mod connections and compare local playback on the correct supply.</td>
 </tr>
 <tr>
 <td>Already current, newer, or running custom code</td>
@@ -696,7 +781,7 @@ python -m unittest -v recovery.test_timing
 </tr>
 <tr>
 <td>Only a sequence or sample is missing</td>
-<td>Restore from your own data backup. A factory reset can erase work. It does not reinstall the operating system.</td>
+<td>Protect remaining work. <a href="#recall">Check what was loaded</a> and review your own backups before considering any write. A factory reset can erase work. It does not reinstall the operating system.</td>
 </tr>
 </tbody></table></div>
 <p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
@@ -708,6 +793,7 @@ python -m unittest -v recovery.test_timing
 <li><a href="#feasibility">Evaluate a service offer, automatic erase risks and verification coverage</a></li>
 <li><a href="#evidence">Verify a Bass or Keys readback against a protected baseline</a></li>
 <li><a href="#performance">Preserve unsaved music and compare existing patterns after service</a></li>
+<li><a href="#recall">Check Bass and Keys memories, incoming controls and each Monotribe&#39;s startup source</a></li>
 <li><a href="#timing">Compare clock and MIDI OUT note timing in two private captures</a></li>
 <li><a href="#hardware">Independent service options and board evidence</a></li>
 <li><a href="#analog">Bass, Beats, Keys, Kick and Monotribe</a></li>
@@ -989,6 +1075,18 @@ python -m unittest discover -s recovery -t . -v
 function assess(model, symptom) {
   const [name, version, link, evidence, detail, preserve] = profiles[model]
   const [, decision, reason] = cases[symptom]
+  if (symptom === 'data' && ['bass', 'keys', 'monotribe'].includes(model)) {
+    const context = {
+      bass: 'Check the memory number, VCO grouping and mutes. Incoming CC5, CC11 and CC49 may explain a change in slides, level or gate length.',
+      keys: 'Check M1–M8, Flux, motion and incoming CC11. Preserve PEAK and TEMPO separately from knob motion.',
+      monotribe: 'Check the recorded startup source for A and B separately. Hearing the demo alone cannot establish erasure. Check for a Linked Sequences handoff.'
+    }
+    return {
+      name, decision: 'Check what was loaded',
+      reason: 'Preserve the current performance before recalling, saving or restarting. Avoid a factory reset.',
+      detail: context[model], preserve, link: 'recall', evidence
+    }
+  }
   const mix = model === 'mix' && !['healthy','data'].includes(symptom)
   return {
     name: version ? name + ' · stock reference ' + version : name,

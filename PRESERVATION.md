@@ -13,6 +13,12 @@ Research notes, 13 December 2026. The aim is to make a musical result reproducib
 
 Start with a private copy of the [instrument log](recovery/inventory.csv). Record unknown fields explicitly. Separate a listening reference, a data export and a complete restore. An audio example cannot prove that a pattern will survive a restart. Keep original personal material separate from conversions. Share only observations you have permission to share, with identifying information removed.
 
+## Reopen a sketch before relying on it
+
+The [offline librarian](librarian/README.md) can keep different versions of a working phrase and a saved slot. Use its coverage report to find unchecked memories and conflicting observations on each instrument. Check the stored fingerprints against the original audio, incoming MIDI, modified MIDI OUT and panel records. Then listen to the reopened transcription. A matching recording hash and a convincing transcription answer different questions.
+
+The [recall research](recovery/recall.md) identifies controller values that panel photos miss. In the [listening example](librarian/studio.html) the two Monotribes differ by a single rest. Keep their unit aliases separate even when kick and snare are identical.
+
 ## Projects worth comparing
 
 | Project | Evidence | What to try here |

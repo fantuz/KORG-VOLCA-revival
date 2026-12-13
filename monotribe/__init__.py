@@ -1,0 +1,1 @@
+"""Offline Monotribe drum models."""

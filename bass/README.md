@@ -2,6 +2,8 @@
 
 **Offline firmware prototype. Do not install it.** The musical functions have run in CPU emulation. Physical key scanning, timing, analog output, MIDI OUT wiring and recovery are unverified. No instrument has been flashed.
 
+**[Pattern library · 0.5](../librarian/README.md)** keeps grouping, gates, Groove choices, VCO mutes and notes on inactive pads. Open *Night line* in the [studio](../librarian/studio.html). Its third oscillator has a stored note on pad 12 outside the active loop. The editing exercise brings that note back without re-entering it. Preserve incoming gate, slide and expression [separately](../recovery/recall.md).
+
 **[Test firmware 03 · three VCOs](../firmware/performance.md)** follows three independent lengths or shares a sequence between grouped oscillators. Each VCO keeps its own gate and mute state. Hear three, four and five active positions together in the [new listening demo](../firmware/session.html). The independent VCO traces represent proposed playback behavior. The earlier stock-derived profiles below remain separate.
 
 **[MIDI transport experiment](../firmware/midi.md)** follows an incoming DAW clock on one virtual Bass sequence. The [viewer](../firmware/transport.html) shows the step 16 to 1 slide and the effect of Stop on held notes. Active Step retains printed pad accents. Classic and Groove builds below are unchanged.

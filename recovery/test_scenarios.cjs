@@ -7,7 +7,7 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8')
 const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1])
 assert.equal(new Set(ids).size, ids.length, 'Section and live result IDs must be unique')
 assert.ok(html.includes('<article id="evidence">') && html.includes('<span id="case-evidence">'))
-for (const chapter of ['feasibility', 'performance', 'timing']) {
+for (const chapter of ['feasibility', 'performance', 'recall', 'timing']) {
   assert.ok(html.includes('<article id="'+chapter+'">') && html.includes('href="#'+chapter+'"'))
 }
 const catalog = new Set(packages.filter(p => p.status==='current').map(p => p.model.split('-')[0]))
@@ -29,6 +29,12 @@ for(const [id, [,version]] of Object.entries(profiles)) {
     if(id!=='mix' && symptom==='pending') assert.match(view.decision,/Preserve power/)
     if(id!=='mix' && symptom==='older') assert.match(view.decision,/unproven/)
     if(symptom==='healthy') assert.match(view.reason,/unchanged/)
+    if(symptom==='data' && ['bass','keys','monotribe'].includes(id)) {
+      assert.equal(view.link,'recall')
+      assert.match(view.reason,/before recalling/)
+      assert.match(view.detail,{bass:/CC49/, keys:/PEAK and TEMPO/, monotribe:/startup source for A and B/}[id])
+      assert.ok(html.includes(view.detail))
+    }
     count++
   }
 }

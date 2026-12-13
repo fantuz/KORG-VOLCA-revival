@@ -1,5 +1,7 @@
 # Volca Keys · Chord variations
 
+**[Pattern library · 0.5](../librarian/README.md)** keeps the original chord pitches, off-grid timing, ties, explicit rests, tempo division and motion anchors. In the [studio](../librarian/studio.html) follow the cutoff curve on *Afterglow* and inspect its unsaved sequence. Keep the panel notes and incoming expression [alongside the score](../recovery/recall.md).
+
 **[Test firmware 03 · Flux and motion](../firmware/performance.md)** schedules off-grid chord attacks, tied voices, rests, cutoff and delay time together in Thumb code. A seek restores the motion target without replaying a missed chord. Timing and interpolation are experimental. Open the [four-bar listening demo](../firmware/session.html) locally to hear the phrase.
 
 **[MIDI transport experiment](../firmware/midi.md)** drives the ARM selector, tied voices and gate releases together from a raw MIDI stream. Follow a seek into a divided step at 1/2 or 1/4 tempo in the [offline viewer](../firmware/transport.html). The separate Python phrase experiments below also cover transpose and motion.

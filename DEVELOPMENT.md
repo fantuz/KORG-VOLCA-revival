@@ -6,8 +6,10 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 | Check | Result |
 | --- | --- |
-| Public first run without private archives | 80 Python tests passed, one stock-dependent test skipped. |
-| Local suite with the reference packages | 162 Python tests passed, no skips. |
+| Public first run without private archives | 102 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
+| Local suite with the reference packages | 193 Python tests passed, no skips. |
+| [Pattern library](librarian/README.md) | Bass and Keys recall matched all three groupings and all Keys tempo and smoothing combinations. The [offline studio](librarian/studio.html) replays scores after reopening the index. |
+| [Monotribe](monotribe/README.md) | All 512 combinations of drum lengths 1–8. The two examples produce 35 and 40 hat strikes in 56 steps. |
 | [Test firmware 03](firmware/performance.md) | Independent VCO gates, Flux, motion, dense chord tests and optional timeout. [Listening lab](firmware/session.html) uses 64 positions from all four models. |
 | [Test firmware 02](firmware/midi.md) | MIDI transport on both emulated processors. All 16,384 positions checked for each model at normal speed on three active pads. |
 | [Test firmware 01](firmware/README.md) | Original Thumb code for a virtual Cortex-M3. Bass and Keys programs build in memory and run through Stop. |
@@ -29,10 +31,13 @@ python -m keys.phrase
 python -m beats.conditions
 python -m kick.rolls
 python -m rhythm.pulses
+python -m librarian demo
+python -m monotribe.sequence
 python -m recovery.snapshots demo
 python -m recovery.evidence demo
 python -m recovery.timing demo
 python -m unittest -v bass.test_groove keys.test_transpose keys.test_phrase rhythm.test_transport rhythm.test_midi rhythm.test_pulses beats.test_conditions kick.test_rolls ensemble.test_preview recovery.test_snapshots recovery.test_verify recovery.test_evidence recovery.test_timing
+python -m unittest -v librarian.test_catalog librarian.test_volca.PatternTests monotribe.test_sequence
 node recovery/test_scenarios.cjs
 ```
 
@@ -50,9 +55,12 @@ python -m firmware.lab
 python -m firmware.midi
 python -m firmware.performance
 python -m unittest -v keys.core.test_core firmware.test_lab firmware.test_midi firmware.test_performance
+python -m unittest -v librarian.test_volca.ReplayTests librarian.test_studio
 ```
 
 Open [the offline transport viewer](firmware/transport.html) and the [listening lab](firmware/session.html) locally. After intentional changes to the programs, review the new musical traces. Run `python -m firmware.viewer` to regenerate the byte examples and `python -m firmware.session` to regenerate the listening score. The tests check both pages and all three generations of build fingerprints.
+
+Run `python -m librarian.studio` to rebuild the public listening page using only the [synthetic records](librarian/example.py). The generator packs, reopens and renders them. Keep personal work under `backups/`. Private listening pages contain the user's draft, including titles, filenames and incomplete notes. Use the [librarian commands](librarian/README.md) to create those separately.
 
 ## Full local reproduction
 
@@ -110,7 +118,8 @@ The simulated player test checks selection, playback boundaries and track switch
 
 ## Where to resume
 
-1. **Bass and Keys recovery.** Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
+1. **Bass and Keys recovery.** Combine [slot coverage](librarian/README.md) with the [recall checklist](recovery/recall.md). Determine whether an authorized service provider supports a non-destructive export of both controller types and a restore with no working SYNC receiver. Resolve how each revision preserves patterns, calibration and settings. Record evidence per unit privately. No hardware experiments are planned at this checkpoint.
 2. **Bass.** Compare the virtual gate deadlines against the actual stock sequencer's release logic and timing. Check staggered pad transitions. A lower touch arriving first may still select a pattern.
 3. **Keys.** Compare the virtual Flux resolution, gate timing and motion interpolation with observable stock behavior when available. Keep the panel unchanged.
 4. **Beats and Kick.** Check the trial Roll and Stutter intervals, decay and live overrides against future reference recordings. Keep the [other models](README.md) and their recovery assumptions separate.
+5. **Monotribe.** Add a synth reference and model the distinction between a skipped position and an intermediate strike. Keep linked playback separate from the current A/B test.

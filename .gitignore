@@ -28,3 +28,7 @@ recovery/private/
 recovery/records/
 backups/
 captures/
+# Private pattern libraries, evidence and offline renders
+*.vlib
+*.revival.json
+*.private.html

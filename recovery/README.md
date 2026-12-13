@@ -8,10 +8,10 @@
 | --- | --- |
 | An update is progressing or the last stage is unclear | Leave playback and power alone. Some units program after reception. If no documented result appears, record the display and seek service before interrupting a possible write. |
 | An explicit transfer error | Record the exact lights or code. Verify the file and model. Follow the matching retry instructions below. Never resume partway through a file. |
-| Normal startup but no sequence or sound | Stop any player. With the unit off, remove external sync, MIDI and mod connections. Check the correct supply and test local playback. Check mute, clock and output settings before considering firmware. |
+| Normal startup but no sequence or sound | Preserve live edits and [check the playback context](recall.md) before a restart. Check mute, clock and output settings. Once safe to power down, isolate external sync, MIDI and mod connections and compare local playback on the correct supply. |
 | Already current, newer, or running custom code | Do not attempt a forced install. An older package in this archive does not establish rollback eligibility. See the Bass results below. |
 | Neither normal startup nor the documented updater responds | Stop audio attempts. The SYNC input needs a working receiver. Escalate to model-specific service. A logic analyzer records signals but cannot restore erased code. |
-| Only a sequence or sample is missing | Restore from your own data backup. A factory reset can erase work. It does not reinstall the operating system. |
+| Only a sequence or sample is missing | Protect remaining work. [Check what was loaded](recall.md) and review your own backups before considering any write. A factory reset can erase work. It does not reinstall the operating system. |
 
 **Never route firmware audio to speakers or headphones.** [KORG safety notice](https://www.korg.com/us/support/download/software/0/140/4365/)
 
@@ -23,6 +23,7 @@
 - [Evaluate a service offer, automatic erase risks and verification coverage](feasibility.md)
 - [Verify a Bass or Keys readback against a protected baseline](evidence.md)
 - [Preserve unsaved music and compare existing patterns after service](performance.md)
+- [Check Bass and Keys memories, incoming controls and each Monotribe's startup source](recall.md)
 - [Compare clock and MIDI OUT note timing in two private captures](timing.md)
 - [Independent service options and board evidence](hardware.md)
 - [Bass, Beats, Keys, Kick and Monotribe](analog.md)

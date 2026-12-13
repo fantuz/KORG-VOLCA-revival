@@ -61,6 +61,18 @@ const cases = {
 function assess(model, symptom) {
   const [name, version, link, evidence, detail, preserve] = profiles[model]
   const [, decision, reason] = cases[symptom]
+  if (symptom === 'data' && ['bass', 'keys', 'monotribe'].includes(model)) {
+    const context = {
+      bass: 'Check the memory number, VCO grouping and mutes. Incoming CC5, CC11 and CC49 may explain a change in slides, level or gate length.',
+      keys: 'Check M1–M8, Flux, motion and incoming CC11. Preserve PEAK and TEMPO separately from knob motion.',
+      monotribe: 'Check the recorded startup source for A and B separately. Hearing the demo alone cannot establish erasure. Check for a Linked Sequences handoff.'
+    }
+    return {
+      name, decision: 'Check what was loaded',
+      reason: 'Preserve the current performance before recalling, saving or restarting. Avoid a factory reset.',
+      detail: context[model], preserve, link: 'recall', evidence
+    }
+  }
   const mix = model === 'mix' && !['healthy','data'].includes(symptom)
   return {
     name: version ? name + ' · stock reference ' + version : name,

@@ -7,7 +7,7 @@ const data = JSON.parse(read('catalog.json')).packages
 const {profiles, cases, assess} = require('./scenarios.cjs')
 const groups = {independent:'Bass &amp; Keys backup', bench:'Equipment', feasibility:'Service offers',
   evidence:'Readback verification',
-  performance:'Personal music', timing:'MIDI timing',
+  performance:'Personal music', recall:'Missing patterns', timing:'MIDI timing',
   theory:'Recovery design', hardware:'Board evidence', README:'Triage', analog:'Bass · Beats · Keys · Kick · Monotribe',
   digital:'FM · Sample · Drum', other:'Modular · NuBass · Mix · OK GO'}
 const slug = s => s.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().replace(/ +/g,'-')

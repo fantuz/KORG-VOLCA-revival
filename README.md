@@ -6,7 +6,11 @@ Extract the listening ZIP and open `index.html` to compare the same four bars wi
 
 [Preservation notes and related projects](PRESERVATION.md) · [Bass and Keys backup & restore plan](recovery/independent.md) · [All-model recovery guide](recovery/README.md) · [Board evidence](recovery/hardware.md) · [Development instructions](DEVELOPMENT.md)
 
-**Offline research only. No release is ready to install.** The project includes original ARM programs for a virtual Cortex-M3, two earlier Bass profile experiments and software models for Beats and Kick. No hardware restore has been demonstrated.
+**Offline research only. No release is ready to install.** The project includes original ARM programs for a virtual Cortex-M3, two earlier Bass profile experiments and software models for Beats, Kick and Monotribe. No hardware restore has been demonstrated.
+
+**[Milestone 0.5 · Pattern library](librarian/README.md)** saves and reopens Bass and Keys scores. [Download the offline studio](librarian/studio.html) and open it locally. Listen to the three Bass oscillators and Keys motion, then switch between two Monotribe drum patterns. A waits through a silent eighth hi-hat step. B skips it. Jump to step 57 to hear B return to the downbeat. Save the editable example or inspect the two incomplete records below the player.
+
+The [recall checklist](recovery/recall.md) explains why matching notes can sound different, what a panel photograph can miss and why a Monotribe starting on its demo leaves the saved sequence unverified.
 
 **[Milestone 0.4 · Three loops, one downbeat](firmware/session.html)** is an eight-second musical example. Download the HTML file and open it locally. Mute individual Bass VCOs, hear the Keys chord changes between steps and follow the three lengths back to their first pad at step 61. The last step combines Beats Stutter with a Kick Roll. [Test firmware 03](firmware/performance.md) explains the timing assumptions and optional clock-loss behavior. The listening release above is unchanged.
 
@@ -25,6 +29,8 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Beats](beats/README.md) | Per-part, per-step conditions with a fourth-pass fill | `python -m beats.conditions` |
 | [Kick](kick/README.md) | Conditional Roll with live Touch FX priority | `python -m kick.rolls` |
 | [Drum timing](rhythm/README.md) | Trial Stutter and Roll pulses with live Active Step edits | `python -m rhythm.pulses` |
+| [Personal music library](librarian/README.md) | Separate patterns, panel settings, captures, missing evidence and unsaved work | `python -m librarian demo` |
+| [Monotribe A + B](monotribe/README.md) | Compare independent drum lengths through a full 56-step cycle | `python -m monotribe.sequence` |
 | [Independent recovery](recovery/independent.md) | Compare two private main and optional panel exports, then a later readback. No programming or device access. | `python -m recovery.snapshots demo` |
 | [Backup verification drill](recovery/evidence.md) | Test a protected manifest and detect changes in all 68 ordinary flash blocks per model using disposable mock files. | `python -m recovery.evidence demo` |
 | [MIDI performance check](recovery/timing.md) | Separate incoming clock drift from changes in the timing of outgoing notes using two synthetic recordings. | `python -m recovery.timing demo` |
@@ -76,7 +82,7 @@ Inspired by [Pajen's Sample bar filtering](https://synthanatomy.com/2020/03/korg
 | Bass | Compare unison behavior across three parts | Check how a shared gate and modified MIDI OUT would treat two VCOs holding the same pitch when one is muted. |
 | Keys | Compare [Flux and motion](firmware/performance.md) against recordings | Measure the actual smoothing curve and whether a seek restores motion before the next attack. |
 | Kick and Beats | Refine [repeat timing](rhythm/README.md) | Compare the assumed sub-step intervals and decay with observed settings. |
-| Monotribe A + B | Independent drum loop lengths | Keep A stock as a reference. On B, cycle a seven-step hat against an eight-step kick. Check that both realign after 56 steps and that the synth stays in time. |
+| Monotribe A + B | Add a synth reference to the [drum model](monotribe/README.md) | Check that the synth stays in time over the 56-step cycle. Compare independent playback and a linked handoff separately. |
 
 ## What to measure first
 
@@ -84,7 +90,7 @@ Record model, installed version, add-on type if known, clock source and tempo fo
 
 Use the same phrase at 90 and 140 BPM with internal and external clock. Compare the original and proposed behaviour, including Start, Stop and a loop boundary. Keep a copy of the original captures. Verify each model's recovery options before any hardware update.
 
-The first demo can be rehearsed with external MIDI. A successful rehearsal establishes musical value. On-device editing, memory capacity and timing still need separate verification. Defer permanent storage, random probability, a librarian and longer patterns until the three pilot tests pass.
+The first demo can be rehearsed with external MIDI. A successful rehearsal establishes musical value. The librarian stores computer-side sketches. On-device editing, memory capacity, persistent storage and timing still need separate verification.
 
 ## Stock references
 
