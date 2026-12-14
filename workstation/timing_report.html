@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio timing · Volca Revival</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#15171b;--card:#202329;--edge:#3e444e;--muted:#b5bdc9;--mint:#79dec3;--amber:#ff9465;--type:ui-monospace,Consolas,monospace}
+body{background:var(--paper);color:#f5f4f1;font:16px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+main{width:min(1040px,94vw);margin:auto;padding:26px 0 48px}
+header,nav,form,.stats,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:16px}
+header strong,.eyebrow,label{font:600 12px/1.5 var(--type);letter-spacing:.09em;text-transform:uppercase}
+header strong{font-size:14px}
+header span{color:var(--amber)}
+a{color:var(--mint);text-underline-offset:4px}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.04em;line-height:1.08;margin:32px 0 12px}
+p{max-width:82ch;color:var(--muted);margin:8px 0 22px}
+button,select{background:#272b32;color:inherit;font:600 15px system-ui;border:1px solid var(--edge);border-radius:7px;padding:11px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--mint);color:var(--paper);border-color:transparent}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.panel{padding:clamp(12px,3vw,28px);background:var(--card);border:1px solid var(--edge);border-radius:14px;margin:16px 0}
+form{align-items:stretch}
+label{min-width:148px;flex:1;color:var(--muted)}
+select{width:100%;display:block;color:white;margin-top:6px;padding-left:8px;letter-spacing:0}
+.stats{border-block:1px solid var(--edge);margin:22px 0;gap:18px;padding:15px 0}
+.stats div{flex:auto}
+b{display:block;font:600 22px/1.4 var(--type)}
+.eyebrow{color:var(--muted)}
+h2{font-size:19px;line-height:1.3;margin:6px 0}
+.row{display:grid;grid-template-columns:165px 1fr 105px;align-items:center;gap:14px;min-height:42px}
+.rail{height:14px;background:repeating-linear-gradient(90deg,#424952 0 1px,transparent 1px 25%),#191c21;border-radius:3px}
+.bar{height:100%;background:var(--mint);border-radius:3px}
+.other{background:var(--amber)}
+.name{font-weight:550}
+.value{text-align:right;font:600 14px var(--type)}
+.small,footer,table{font-size:14px}
+table{text-align:right;width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--edge)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+details{margin-top:22px}
+summary{cursor:pointer;color:var(--mint)}
+.wrap{overflow-x:auto}
+.links{gap:16px}
+@media(max-width:610px){
+ main{padding-top:14px}
+ nav{gap:6px}button{flex:auto;padding:10px;font-size:14px}
+ label{min-width:128px}
+ .row{grid-template-columns:1fr auto;gap:6px;margin:15px 0}
+ .rail{grid-column:1/-1;grid-row:2}
+ .value{font-size:14px}
+ .stats{gap:13px}b{font-size:19px}td,th{padding:8px 5px}
+}
+</style>
+<main>
+<header><strong><span>Volca</span> Revival / Studio</strong><a href="./">Open Studio ↗</a></header>
+<h1>Studio timing</h1>
+<p>Compare the same six notes across four releases. Start with Live, then try a delayed callback to see how much the scheduling window matters.</p>
+<nav aria-label="Test">
+<button type="button" data-view="local" aria-pressed="true">Four releases</button>
+<button type="button" data-view="gap" aria-pressed="false">Delayed callback</button>
+<button type="button" data-view="hosted" aria-pressed="false">Desktop vs web</button>
+</nav>
+<section class="panel" aria-label="Timing measurements">
+<form>
+<label><span id="hostTitle">Browser</span><select id="host"></select></label>
+<label id="profile">Mode<select id="mode"><option value="live">Live</option><option value="balanced">Balanced</option><option value="stage" id="stage">Stage · 1.8</option></select></label>
+<label id="work">Workload<select id="load"><option value="reference">Reference</option><option value="dense">Dense</option></select></label>
+<label>Measurement<select id="metric"><option value="deviation">Worst deviation</option><option value="offset">Median offset</option><option value="gap">Longest timer gap</option></select></label>
+</form>
+<div aria-live="polite">
+<div class="stats" id="stats"></div>
+<h2 id="title"></h2>
+<div id="bars"></div>
+<p class="small" id="description"></p>
+</div>
+<details><summary>Show counts for each row</summary>
+<div class="wrap"><table><thead><tr><th>Test</th><th>Complete</th><th>Markers</th><th>Late steps</th><th>Restarts</th></tr></thead><tbody id="counts"></tbody></table></div></details>
+</section>
+<h2>Reading the chart</h2>
+<p id="reading"></p>
+<p class="small">These are short software tests. Each take has six markers and fourteen steps. The dense mix adds 167 voice starts across 23 parts. All bars use a common linear scale for the current selection. A thin bar can be shorter than a pixel. Use the printed values for exact comparisons. Physical MIDI, audio interfaces and speakers add their own delays.</p>
+<footer class="links">
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-1.8.md">Results and raw data</a>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/benchmark.md">Test procedure</a>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/stage.md">Stage guide</a>
+</footer>
+</main>
+<script>
+'use strict'
+const rows=/*MEASUREMENTS*/[]
+const get=id=>document.getElementById(id)
+const hosts=['Ubuntu 22.04 x64','Windows 2025 x64','macOS 15 Intel','macOS 26 ARM64']
+let view='local'
+const sum=(list,key)=>list.reduce((n,r)=>n+r[key],0)
+const add=(parent,tag,text,css)=>{
+  const node=document.createElement(tag)
+  if(text!==null)node.textContent=text
+  if(css)node.className=css
+  parent.append(node)
+  return node
+}
+function show(next){
+  view=next
+  for(const button of document.querySelectorAll('nav button'))
+    button.setAttribute('aria-pressed',String(button.dataset.view===view))
+  get('hostTitle').textContent=view==='hosted'?'Runner':'Browser'
+  get('profile').hidden=get('work').hidden=view==='gap'
+  get('stage').hidden=view!=='hosted'
+  if(view!=='hosted'&&get('mode').value==='stage')get('mode').value='live'
+  get('host').replaceChildren(...(view==='hosted'?hosts:['Chromium','Edge']).map(name=>new Option(name,name)))
+  draw()
+}
+function draw(){
+  const metric=get('metric').value,host=get('host').value
+  const mode=get('mode').value
+  get('load').disabled=mode==='stage'
+  if(mode==='stage')get('load').value='dense'
+  const load=get('load').value
+  const selected=rows.filter(r=>r.host===host&&(view==='gap'
+    ?r.pair==='stage'&&r.source!=='hosted'
+    :r.source===view&&r.pair===(mode==='stage'?'stage':'live')&&r.mode===mode&&r.load===load))
+  if(view==='gap')selected.sort((a,b)=>+(a.source==='gap')-+(b.source==='gap')||a.mode.localeCompare(b.mode))
+  if(view==='hosted')selected.sort((a,b)=>a.version.localeCompare(b.version)||a.app.localeCompare(b.app))
+  const stats=get('stats'),bars=get('bars'),counts=get('counts')
+  for(const el of [stats,bars,counts])el.replaceChildren()
+  for(const [label,key,total] of [['Complete takes','good','trials'],['Markers','attacks'],['Late steps','late','steps'],['Restarts','restarts']]){
+    const item=add(stats,'div',null)
+    add(item,'div',label,'eyebrow')
+    add(item,'b',sum(selected,key)+(total?' / '+sum(selected,total):''))
+  }
+  const peak=Math.max(0,...selected.map(r=>r[metric]||0))
+  get('title').textContent=get('metric').selectedOptions[0].textContent+' · milliseconds'
+  for(const r of selected){
+    const stage=view==='gap',second=stage?r.mode==='stage':r.app==='Desktop'
+    const name=stage?((r.source==='gap'?'Delayed':'Normal')+' · '+(second?'Stage':'Balanced')):
+      r.version+(view==='hosted'?' · '+r.app:'')
+    const line=add(bars,'div',null,'row')
+    add(line,'span',name,'name')
+    const bar=add(add(line,'div',null,'rail'),'div',null,second?'bar other':'bar')
+    bar.style.width=(peak&&r[metric]!==null?100*r[metric]/peak:0)+'%'
+    add(line,'span',r[metric]===null?'No data':r[metric].toFixed(3)+' ms','value')
+    const tr=add(counts,'tr',null)
+    for(const v of [name,r.good+'/'+r.trials,r.attacks,r.late+'/'+r.steps,r.restarts])add(tr,'td',v)
+  }
+  const details=view==='gap'?'Studio 1.8, dense mix. The driver skipped scheduler callbacks for at least 326.8 ms in each delayed take. Every other part of the audio engine kept running.':
+    (view==='hosted'?'Each desktop app and Chromium ran on the same hosted machine within a release. Separate releases used different runner instances.':
+    'Fresh pages in one Windows browser process. Each pass reversed release order and alternated the first mode. '+(host==='Edge'?'Two pairs per version.':'Four pairs per version.'))+
+    (mode==='stage'?' Hosted Stage tests used the dense mix in 1.8.':
+      load==='dense'?' Dense testing began in 1.7.':'')+
+    (mode==='balanced'?' Balanced results here come from pairs with Live.':'')
+  get('description').textContent=details
+  get('reading').textContent={
+    deviation:'Each take is aligned by its median offset against the offline reference. This chart shows the largest remaining note displacement across all complete takes. Smaller values mean more consistent spacing.',
+    offset:'The median of the six note offsets is calculated for each take, then summarized by its median across takes. Studio reserves extra time at startup in some modes. A higher offset can be intentional.',
+    gap:'The longest measured interval between scheduling callbacks includes the normal timer period. A gap can occur without a missed note if enough audio was queued in advance.'
+  }[metric]
+}
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>show(button.dataset.view)
+for(const select of document.querySelectorAll('select'))select.onchange=draw
+show(view)
+</script>
+</html>

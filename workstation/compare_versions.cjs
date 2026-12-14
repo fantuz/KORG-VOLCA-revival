@@ -13,16 +13,17 @@ const root=path.resolve(__dirname,'..')
 const archive=new Map([
   ['1.5','3edeaa4bfcc89db37f27c79514206e2155ee4a2f'],
   ['1.6','49488c0136e7e75165d0a9035b513e9c1db9d955'],
-  ['1.7','70b3a0870461c8bd50f41e1f654f47bbfbd0164d']
+  ['1.7','70b3a0870461c8bd50f41e1f654f47bbfbd0164d'],
+  ['1.8','5489d1de684ffa132bf5e29a9f44f48878e9abe5']
 ])
 const digest=data=>createHash('sha256').update(data).digest('hex')
 function collect(folder){
   fs.mkdirSync(folder,{recursive:true})
-  const versions=new Map([...archive,['1.8',null]])
+  const versions=new Map(archive)
   const read=spec=>execFileSync('git',['show',spec],{cwd:root,maxBuffer:4*1024*1024})
   for(const [label,sha] of versions){
-    const source=sha?read(sha+':studio.html'):fs.readFileSync(path.join(root,'studio.html'))
-    assert.deepEqual(source,sha?read(sha+':docs/index.html'):fs.readFileSync(path.join(root,'docs/index.html')))
+    const source=read(sha+':studio.html')
+    assert.deepEqual(source,read(sha+':docs/index.html'))
     assert.ok(source.includes('Web '+label),'Incorrect edition '+label)
     const file=path.join(folder,label+'.html')
     if(fs.existsSync(file))assert.equal(digest(fs.readFileSync(file)),digest(source),'Choose an empty output folder for a different build')
