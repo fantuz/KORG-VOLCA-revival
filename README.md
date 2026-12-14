@@ -11,6 +11,8 @@
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
 </p>
 
+**[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
+
 **[Listen to Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html)** · [Replay a private MIDI capture](firmware/replay.md) · [Rehearse Bass and Keys archive recovery](recovery/drill.md) · [Check firmware research and sources](recovery/research.md)
 
 The example compares a clock gap on two virtual instruments. The recovery exercise uses generated files. Physical restoration is still unverified.

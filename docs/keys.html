@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Keys motion · Replay Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#81edc8;--b:#ffad77;--ink:#f4f5ee;--muted:#adb8bf;--line:#3b4246;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:#121619;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:22px 28px 44px}
+header,section,footer,.row,.options{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{padding-bottom:15px;border-bottom:1px solid var(--line)}
+.kicker,h2{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.11em}
+.logo{color:var(--a);font:700 20px var(--mono);letter-spacing:-.07em;vertical-align:middle;margin-right:10px}
+.kicker{color:var(--muted)}
+h1{font-size:clamp(30px,5.5vw,52px);font-weight:700;letter-spacing:-.055em;line-height:1.07;margin:0}
+h2,p{margin:0}
+section{margin:23px 0 20px}
+section p{margin-top:9px;max-width:600px}
+a,.phase{color:var(--a)}
+.hold{color:var(--b)}
+a{text-underline-offset:4px}
+p{color:var(--muted)}
+.row{justify-content:flex-start}
+button,select{color:var(--ink);background:#282e32;border-radius:7px;padding:10px 14px;font:600 14px system-ui;min-height:42px;border:1px solid #485157;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.options{background:#0c0f11;border:1px solid var(--line);border-radius:10px;gap:4px;padding:4px}
+.options button{border-color:transparent;background:none}
+.options [aria-pressed=true]{background:#30393d;border-color:#5a686d}
+#ratios button{min-width:62px}
+.panel{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#1c2226}
+.toolbar{padding:14px 20px;gap:10px}
+#play{color:#14251f;background:var(--a);border:0;min-width:124px}
+#policy{margin-left:auto}
+#policy [aria-pressed=true]{border-color:currentColor}
+#status{font:14px var(--mono);padding:12px 20px;background:#272e33;border-block:1px solid var(--line)}
+#status b{color:#f6f3ff}
+#scope{padding:14px 22px 12px;background:#0e1214}
+.plothead{margin-bottom:5px;gap:18px;font:14px var(--mono)}
+.plothead h2{margin-right:auto}
+canvas{width:100%;height:112px;display:block;cursor:crosshair;touch-action:pan-y}
+#cut{margin-bottom:11px}
+#tickbar,footer{color:var(--muted);font:12px var(--mono)}
+#tickbar{justify-content:space-between;margin-top:5px}
+#cursor{width:100%;display:block;accent-color:var(--a);margin:12px 0 0;cursor:pointer}
+#read{font:14px var(--mono);color:#e5eae9}
+.readout{padding:15px 20px}
+#jump{color:var(--b)}
+#hint{margin:13px 0}
+footer{padding-top:17px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;gap:14px}
+footer p{max-width:605px}
+#warning{color:var(--b)}
+@media(max-width:700px){
+ main{padding:14px 12px 32px}
+ header{gap:6px;font-size:13px}
+ section{margin:16px 0}
+ .toolbar,#status,.readout,#scope{padding:12px}
+ .toolbar{gap:8px}
+ button,select{font-size:13px;padding:8px}
+ #policy{margin-left:0}
+ #policy button{flex:1}
+ #policy{width:100%;flex-wrap:nowrap}
+ .plothead{gap:8px;font-size:13px}
+ .plothead h2{font-size:11px}
+ #read{font-size:13px}
+ #status{font-size:12px}
+ #tickbar{font-size:10px}
+}
+</style>
+<main>
+<header>
+<div class="kicker"><span class="logo">▂▅▇▃</span>Volca Revival / Virtual Keys</div>
+<div class="row"><a href="replay.html">Replay Lab</a><a href="./">Studio</a></div>
+</header>
+<section>
+<div><h1>Keys motion</h1><p>When a phrase resumes mid-step, should the controls jump to the current point on the curve or hold the step’s starting values? Listen to the same chords both ways.</p></div>
+<div><h2 class="kicker">Keys tempo ratio</h2>
+<div class="options" id="ratios" role="group" aria-label="Tempo ratio">
+<button data-ratio="1">1 / 1</button><button data-ratio="2">1 / 2</button><button data-ratio="4">1 / 4</button>
+</div></div>
+</section>
+<div class="panel">
+<div class="row toolbar">
+<button id="play">▶ Play A</button>
+<select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">1× speed</option></select>
+<div class="options" id="policy" role="group" aria-label="Motion on Continue">
+<button class="phase" data-mode="phase">A · Follow phase</button>
+<button class="hold" data-mode="hold">B · Hold step</button>
+</div>
+</div>
+<div id="status" class="row"><b id="diff"></b><span id="notes"></span></div>
+<div id="scope">
+<div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span></div>
+<canvas id="cut" aria-label="Filter cutoff, values 0 to 127. Move the slider to read either value."></canvas>
+<div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span></div>
+<canvas id="delay" aria-label="Delay time, values 0 to 127. Move the slider to read either value."></canvas>
+<div id="tickbar" class="row"><span>0 clocks</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
+<input type="range" id="cursor" aria-label="Inspect motion sample" min="0" value="0" step="1">
+</div>
+<div class="row readout">
+<button id="jump">Stop + Continue</button>
+<button id="boundary">Next step</button>
+<output id="read"></output>
+</div>
+</div>
+<p id="hint">The shaded interval marks the change. The vertical line near the start marks Stop and Continue after three clocks. Tap a plot to inspect values. Switching A/B while listening restarts the phrase.</p>
+<p id="warning" role="status"></p>
+<footer>
+<p>Two virtual processors ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
+<div class="row"><a id="trace">Download trace</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/keys_variant.md" rel="noreferrer">Experiment notes ↗</a></div>
+</footer>
+</main>
+<script type="application/json" id="data">[{"divisor":1,"anchors":{"cutoff":[18,114,24,120,12,108,36,84],"delay_time":[96,24,108,36,120,12,84,48]},"controls":[[0,"Position 5",30],[0,"Continue",30],[3,"Stop",33],[3,"Continue",33],[48,"Stop",78]],"changed":[12,13,14,15,16,17,18,19,20,21,22,23],"phase":{"bytes":786,"sha256":"5e15aa365ec01ee03e611566df40c4ac0ccf4baaaddc83eee1166fe43e9d91b5","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[25,2,48,100],[25,2,52,100],[25,2,55,100],[26,1,52,0],[26,1,55,0],[26,1,53,100],[26,1,57,100],[27,3,48,0],[27,3,53,0],[27,3,57,0],[33,0,48,100],[33,0,52,100],[33,0,55,100],[34,2,52,0],[34,2,55,0],[34,2,53,100],[34,2,57,100],[37,2,48,0],[37,2,53,0],[37,2,57,0]],"motion":[[0,0,120,108,12],[0,1,121,105,15],[0,2,122,102,18],[0,3,123,99,21],[1,0,124,96,24],[1,1,125,93,27],[1,2,126,90,30],[1,3,127,87,33],[2,0,128,84,36],[2,1,129,81,39],[2,2,130,78,42],[2,3,131,75,45],[3,0,132,72,48],[3,1,133,69,51],[3,2,134,66,54],[3,3,135,63,57],[4,0,136,60,60],[4,1,137,57,63],[4,2,138,54,66],[4,3,139,51,69],[5,0,140,48,72],[5,1,141,45,75],[5,2,142,42,78],[5,3,143,39,81],[6,0,144,36,84],[6,1,145,38,83],[6,2,146,40,81],[6,3,147,42,80],[7,0,148,44,78],[7,1,149,46,77],[7,2,150,48,75],[7,3,151,50,74],[8,0,152,52,72],[8,1,153,54,71],[8,2,154,56,69],[8,3,155,58,68],[9,0,156,60,66],[9,1,157,62,65],[9,2,158,64,63],[9,3,159,66,62],[10,0,160,68,60],[10,1,161,70,59],[10,2,162,72,57],[10,3,163,74,56],[11,0,164,76,54],[11,1,165,78,53],[11,2,166,80,51],[11,3,167,82,50],[12,0,168,84,48],[12,1,169,81,50],[12,2,170,79,52],[12,3,171,76,54],[13,0,172,73,56],[13,1,173,70,58],[13,2,174,68,60],[13,3,175,65,62],[14,0,176,62,64],[14,1,177,59,66],[14,2,178,57,68],[14,3,179,54,70],[15,0,180,51,72],[15,1,181,48,74],[15,2,182,46,76],[15,3,183,43,78],[16,0,184,40,80],[16,1,185,37,82],[16,2,186,35,84],[16,3,187,32,86],[17,0,188,29,88],[17,1,189,26,90],[17,2,190,24,92],[17,3,191,21,94],[18,0,0,18,96],[18,1,1,22,93],[18,2,2,26,90],[18,3,3,30,87],[19,0,4,34,84],[19,1,5,38,81],[19,2,6,42,78],[19,3,7,46,75],[20,0,8,50,72],[20,1,9,54,69],[20,2,10,58,66],[20,3,11,62,63],[21,0,12,66,60],[21,1,13,70,57],[21,2,14,74,54],[21,3,15,78,51],[22,0,16,82,48],[22,1,17,86,45],[22,2,18,90,42],[22,3,19,94,39],[23,0,20,98,36],[23,1,21,102,33],[23,2,22,106,30],[23,3,23,110,27],[24,0,24,114,24],[24,1,25,110,28],[24,2,26,107,31],[24,3,27,103,35],[25,0,28,99,38],[25,1,29,95,42],[25,2,30,92,45],[25,3,31,88,49],[26,0,32,84,52],[26,1,33,80,56],[26,2,34,77,59],[26,3,35,73,63],[27,0,36,69,66],[27,1,37,65,70],[27,2,38,62,73],[27,3,39,58,77],[28,0,40,54,80],[28,1,41,50,84],[28,2,42,47,87],[28,3,43,43,91],[29,0,44,39,94],[29,1,45,35,98],[29,2,46,32,101],[29,3,47,28,105],[30,0,48,24,108],[30,1,49,28,105],[30,2,50,32,102],[30,3,51,36,99],[31,0,52,40,96],[31,1,53,44,93],[31,2,54,48,90],[31,3,55,52,87],[32,0,56,56,84],[32,1,57,60,81],[32,2,58,64,78],[32,3,59,68,75],[33,0,60,72,72],[33,1,61,76,69],[33,2,62,80,66],[33,3,63,84,63],[34,0,64,88,60],[34,1,65,92,57],[34,2,66,96,54],[34,3,67,100,51],[35,0,68,104,48],[35,1,69,108,45],[35,2,70,112,42],[35,3,71,116,39],[36,0,72,120,36],[36,1,73,116,40],[36,2,74,111,43],[36,3,75,107,47],[37,0,76,102,50],[37,1,77,98,54],[37,2,78,93,57],[37,3,79,89,61],[38,0,80,84,64],[38,1,81,80,68],[38,2,82,75,71],[38,3,83,71,75],[39,0,84,66,78],[39,1,85,62,82],[39,2,86,57,85],[39,3,87,53,89],[40,0,88,48,92],[40,1,89,44,96],[40,2,90,39,99],[40,3,91,35,103],[41,0,92,30,106],[41,1,93,26,110],[41,2,94,21,113],[41,3,95,17,117],[42,0,96,12,120],[42,1,97,16,116],[42,2,98,20,111],[42,3,99,24,107],[43,0,100,28,102],[43,1,101,32,98],[43,2,102,36,93],[43,3,103,40,89],[44,0,104,44,84],[44,1,105,48,80],[44,2,106,52,75],[44,3,107,56,71],[45,0,108,60,66],[45,1,109,64,62],[45,2,110,68,57],[45,3,111,72,53],[46,0,112,76,48],[46,1,113,80,44],[46,2,114,84,39],[46,3,115,88,35],[47,0,116,92,30],[47,1,117,96,26],[47,2,118,100,21],[47,3,119,104,17]]},"hold":{"bytes":808,"sha256":"45d3fd2404fd1b28d09a995c3c27e8699282390fea340ba2b255550c417d24d8","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[25,2,48,100],[25,2,52,100],[25,2,55,100],[26,1,52,0],[26,1,55,0],[26,1,53,100],[26,1,57,100],[27,3,48,0],[27,3,53,0],[27,3,57,0],[33,0,48,100],[33,0,52,100],[33,0,55,100],[34,2,52,0],[34,2,55,0],[34,2,53,100],[34,2,57,100],[37,2,48,0],[37,2,53,0],[37,2,57,0]],"motion":[[0,0,120,108,12],[0,1,121,105,15],[0,2,122,102,18],[0,3,123,99,21],[1,0,124,96,24],[1,1,125,93,27],[1,2,126,90,30],[1,3,127,87,33],[2,0,128,84,36],[2,1,129,81,39],[2,2,130,78,42],[2,3,131,75,45],[3,0,132,108,12],[3,1,133,108,12],[3,2,134,108,12],[3,3,135,108,12],[4,0,136,108,12],[4,1,137,108,12],[4,2,138,108,12],[4,3,139,108,12],[5,0,140,108,12],[5,1,141,108,12],[5,2,142,108,12],[5,3,143,108,12],[6,0,144,36,84],[6,1,145,38,83],[6,2,146,40,81],[6,3,147,42,80],[7,0,148,44,78],[7,1,149,46,77],[7,2,150,48,75],[7,3,151,50,74],[8,0,152,52,72],[8,1,153,54,71],[8,2,154,56,69],[8,3,155,58,68],[9,0,156,60,66],[9,1,157,62,65],[9,2,158,64,63],[9,3,159,66,62],[10,0,160,68,60],[10,1,161,70,59],[10,2,162,72,57],[10,3,163,74,56],[11,0,164,76,54],[11,1,165,78,53],[11,2,166,80,51],[11,3,167,82,50],[12,0,168,84,48],[12,1,169,81,50],[12,2,170,79,52],[12,3,171,76,54],[13,0,172,73,56],[13,1,173,70,58],[13,2,174,68,60],[13,3,175,65,62],[14,0,176,62,64],[14,1,177,59,66],[14,2,178,57,68],[14,3,179,54,70],[15,0,180,51,72],[15,1,181,48,74],[15,2,182,46,76],[15,3,183,43,78],[16,0,184,40,80],[16,1,185,37,82],[16,2,186,35,84],[16,3,187,32,86],[17,0,188,29,88],[17,1,189,26,90],[17,2,190,24,92],[17,3,191,21,94],[18,0,0,18,96],[18,1,1,22,93],[18,2,2,26,90],[18,3,3,30,87],[19,0,4,34,84],[19,1,5,38,81],[19,2,6,42,78],[19,3,7,46,75],[20,0,8,50,72],[20,1,9,54,69],[20,2,10,58,66],[20,3,11,62,63],[21,0,12,66,60],[21,1,13,70,57],[21,2,14,74,54],[21,3,15,78,51],[22,0,16,82,48],[22,1,17,86,45],[22,2,18,90,42],[22,3,19,94,39],[23,0,20,98,36],[23,1,21,102,33],[23,2,22,106,30],[23,3,23,110,27],[24,0,24,114,24],[24,1,25,110,28],[24,2,26,107,31],[24,3,27,103,35],[25,0,28,99,38],[25,1,29,95,42],[25,2,30,92,45],[25,3,31,88,49],[26,0,32,84,52],[26,1,33,80,56],[26,2,34,77,59],[26,3,35,73,63],[27,0,36,69,66],[27,1,37,65,70],[27,2,38,62,73],[27,3,39,58,77],[28,0,40,54,80],[28,1,41,50,84],[28,2,42,47,87],[28,3,43,43,91],[29,0,44,39,94],[29,1,45,35,98],[29,2,46,32,101],[29,3,47,28,105],[30,0,48,24,108],[30,1,49,28,105],[30,2,50,32,102],[30,3,51,36,99],[31,0,52,40,96],[31,1,53,44,93],[31,2,54,48,90],[31,3,55,52,87],[32,0,56,56,84],[32,1,57,60,81],[32,2,58,64,78],[32,3,59,68,75],[33,0,60,72,72],[33,1,61,76,69],[33,2,62,80,66],[33,3,63,84,63],[34,0,64,88,60],[34,1,65,92,57],[34,2,66,96,54],[34,3,67,100,51],[35,0,68,104,48],[35,1,69,108,45],[35,2,70,112,42],[35,3,71,116,39],[36,0,72,120,36],[36,1,73,116,40],[36,2,74,111,43],[36,3,75,107,47],[37,0,76,102,50],[37,1,77,98,54],[37,2,78,93,57],[37,3,79,89,61],[38,0,80,84,64],[38,1,81,80,68],[38,2,82,75,71],[38,3,83,71,75],[39,0,84,66,78],[39,1,85,62,82],[39,2,86,57,85],[39,3,87,53,89],[40,0,88,48,92],[40,1,89,44,96],[40,2,90,39,99],[40,3,91,35,103],[41,0,92,30,106],[41,1,93,26,110],[41,2,94,21,113],[41,3,95,17,117],[42,0,96,12,120],[42,1,97,16,116],[42,2,98,20,111],[42,3,99,24,107],[43,0,100,28,102],[43,1,101,32,98],[43,2,102,36,93],[43,3,103,40,89],[44,0,104,44,84],[44,1,105,48,80],[44,2,106,52,75],[44,3,107,56,71],[45,0,108,60,66],[45,1,109,64,62],[45,2,110,68,57],[45,3,111,72,53],[46,0,112,76,48],[46,1,113,80,44],[46,2,114,84,39],[46,3,115,88,35],[47,0,116,92,30],[47,1,117,96,26],[47,2,118,100,21],[47,3,119,104,17]]}},{"divisor":2,"anchors":{"cutoff":[18,114,24,120,12,108,36,84],"delay_time":[96,24,108,36,120,12,84,48]},"controls":[[0,"Position 5",30],[0,"Continue",30],[3,"Stop",33],[3,"Continue",33],[48,"Stop",78]],"changed":[0,1,2,3,4,5,6,7,8,9,10,11],"phase":{"bytes":786,"sha256":"5e15aa365ec01ee03e611566df40c4ac0ccf4baaaddc83eee1166fe43e9d91b5","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[30,0,48,100],[30,0,52,100],[30,0,55,100],[36,0,52,0],[36,0,55,0],[36,0,53,100],[36,0,57,100],[48,0,48,0],[48,0,53,0],[48,0,57,0]],"motion":[[0,0,60,72,72],[0,2,61,76,69],[1,0,62,80,66],[1,2,63,84,63],[2,0,64,88,60],[2,2,65,92,57],[3,0,66,96,54],[3,2,67,100,51],[4,0,68,104,48],[4,2,69,108,45],[5,0,70,112,42],[5,2,71,116,39],[6,0,72,120,36],[6,2,73,116,40],[7,0,74,111,43],[7,2,75,107,47],[8,0,76,102,50],[8,2,77,98,54],[9,0,78,93,57],[9,2,79,89,61],[10,0,80,84,64],[10,2,81,80,68],[11,0,82,75,71],[11,2,83,71,75],[12,0,84,66,78],[12,2,85,62,82],[13,0,86,57,85],[13,2,87,53,89],[14,0,88,48,92],[14,2,89,44,96],[15,0,90,39,99],[15,2,91,35,103],[16,0,92,30,106],[16,2,93,26,110],[17,0,94,21,113],[17,2,95,17,117],[18,0,96,12,120],[18,2,97,16,116],[19,0,98,20,111],[19,2,99,24,107],[20,0,100,28,102],[20,2,101,32,98],[21,0,102,36,93],[21,2,103,40,89],[22,0,104,44,84],[22,2,105,48,80],[23,0,106,52,75],[23,2,107,56,71],[24,0,108,60,66],[24,2,109,64,62],[25,0,110,68,57],[25,2,111,72,53],[26,0,112,76,48],[26,2,113,80,44],[27,0,114,84,39],[27,2,115,88,35],[28,0,116,92,30],[28,2,117,96,26],[29,0,118,100,21],[29,2,119,104,17],[30,0,120,108,12],[30,2,121,105,15],[31,0,122,102,18],[31,2,123,99,21],[32,0,124,96,24],[32,2,125,93,27],[33,0,126,90,30],[33,2,127,87,33],[34,0,128,84,36],[34,2,129,81,39],[35,0,130,78,42],[35,2,131,75,45],[36,0,132,72,48],[36,2,133,69,51],[37,0,134,66,54],[37,2,135,63,57],[38,0,136,60,60],[38,2,137,57,63],[39,0,138,54,66],[39,2,139,51,69],[40,0,140,48,72],[40,2,141,45,75],[41,0,142,42,78],[41,2,143,39,81],[42,0,144,36,84],[42,2,145,38,83],[43,0,146,40,81],[43,2,147,42,80],[44,0,148,44,78],[44,2,149,46,77],[45,0,150,48,75],[45,2,151,50,74],[46,0,152,52,72],[46,2,153,54,71],[47,0,154,56,69],[47,2,155,58,68]]},"hold":{"bytes":808,"sha256":"45d3fd2404fd1b28d09a995c3c27e8699282390fea340ba2b255550c417d24d8","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[30,0,48,100],[30,0,52,100],[30,0,55,100],[36,0,52,0],[36,0,55,0],[36,0,53,100],[36,0,57,100],[48,0,48,0],[48,0,53,0],[48,0,57,0]],"motion":[[0,0,60,24,108],[0,2,61,24,108],[1,0,62,24,108],[1,2,63,24,108],[2,0,64,24,108],[2,2,65,24,108],[3,0,66,24,108],[3,2,67,24,108],[4,0,68,24,108],[4,2,69,24,108],[5,0,70,24,108],[5,2,71,24,108],[6,0,72,120,36],[6,2,73,116,40],[7,0,74,111,43],[7,2,75,107,47],[8,0,76,102,50],[8,2,77,98,54],[9,0,78,93,57],[9,2,79,89,61],[10,0,80,84,64],[10,2,81,80,68],[11,0,82,75,71],[11,2,83,71,75],[12,0,84,66,78],[12,2,85,62,82],[13,0,86,57,85],[13,2,87,53,89],[14,0,88,48,92],[14,2,89,44,96],[15,0,90,39,99],[15,2,91,35,103],[16,0,92,30,106],[16,2,93,26,110],[17,0,94,21,113],[17,2,95,17,117],[18,0,96,12,120],[18,2,97,16,116],[19,0,98,20,111],[19,2,99,24,107],[20,0,100,28,102],[20,2,101,32,98],[21,0,102,36,93],[21,2,103,40,89],[22,0,104,44,84],[22,2,105,48,80],[23,0,106,52,75],[23,2,107,56,71],[24,0,108,60,66],[24,2,109,64,62],[25,0,110,68,57],[25,2,111,72,53],[26,0,112,76,48],[26,2,113,80,44],[27,0,114,84,39],[27,2,115,88,35],[28,0,116,92,30],[28,2,117,96,26],[29,0,118,100,21],[29,2,119,104,17],[30,0,120,108,12],[30,2,121,105,15],[31,0,122,102,18],[31,2,123,99,21],[32,0,124,96,24],[32,2,125,93,27],[33,0,126,90,30],[33,2,127,87,33],[34,0,128,84,36],[34,2,129,81,39],[35,0,130,78,42],[35,2,131,75,45],[36,0,132,72,48],[36,2,133,69,51],[37,0,134,66,54],[37,2,135,63,57],[38,0,136,60,60],[38,2,137,57,63],[39,0,138,54,66],[39,2,139,51,69],[40,0,140,48,72],[40,2,141,45,75],[41,0,142,42,78],[41,2,143,39,81],[42,0,144,36,84],[42,2,145,38,83],[43,0,146,40,81],[43,2,147,42,80],[44,0,148,44,78],[44,2,149,46,77],[45,0,150,48,75],[45,2,151,50,74],[46,0,152,52,72],[46,2,153,54,71],[47,0,154,56,69],[47,2,155,58,68]]}},{"divisor":4,"anchors":{"cutoff":[18,114,24,120,12,108,36,84],"delay_time":[96,24,108,36,120,12,84,48]},"controls":[[0,"Position 5",30],[0,"Continue",30],[3,"Stop",33],[3,"Continue",33],[48,"Stop",78]],"changed":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"phase":{"bytes":786,"sha256":"5e15aa365ec01ee03e611566df40c4ac0ccf4baaaddc83eee1166fe43e9d91b5","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[30,0,48,100],[30,0,52,100],[30,0,55,100],[36,0,52,0],[36,0,55,0],[36,0,53,100],[36,0,57,100],[48,0,48,0],[48,0,53,0],[48,0,57,0]],"motion":[[0,0,30,92,45],[1,0,31,88,49],[2,0,32,84,52],[3,0,33,80,56],[4,0,34,77,59],[5,0,35,73,63],[6,0,36,69,66],[7,0,37,65,70],[8,0,38,62,73],[9,0,39,58,77],[10,0,40,54,80],[11,0,41,50,84],[12,0,42,47,87],[13,0,43,43,91],[14,0,44,39,94],[15,0,45,35,98],[16,0,46,32,101],[17,0,47,28,105],[18,0,48,24,108],[19,0,49,28,105],[20,0,50,32,102],[21,0,51,36,99],[22,0,52,40,96],[23,0,53,44,93],[24,0,54,48,90],[25,0,55,52,87],[26,0,56,56,84],[27,0,57,60,81],[28,0,58,64,78],[29,0,59,68,75],[30,0,60,72,72],[31,0,61,76,69],[32,0,62,80,66],[33,0,63,84,63],[34,0,64,88,60],[35,0,65,92,57],[36,0,66,96,54],[37,0,67,100,51],[38,0,68,104,48],[39,0,69,108,45],[40,0,70,112,42],[41,0,71,116,39],[42,0,72,120,36],[43,0,73,116,40],[44,0,74,111,43],[45,0,75,107,47],[46,0,76,102,50],[47,0,77,98,54]]},"hold":{"bytes":808,"sha256":"45d3fd2404fd1b28d09a995c3c27e8699282390fea340ba2b255550c417d24d8","notes":[[0,0,48,100],[0,0,52,100],[0,0,55,100],[3,0,48,0],[3,0,52,0],[3,0,55,0],[3,0,48,100],[3,0,53,100],[3,0,57,100],[9,0,48,0],[9,0,53,0],[9,0,57,0],[30,0,48,100],[30,0,52,100],[30,0,55,100],[36,0,52,0],[36,0,55,0],[36,0,53,100],[36,0,57,100],[48,0,48,0],[48,0,53,0],[48,0,57,0]],"motion":[[0,0,30,114,24],[1,0,31,114,24],[2,0,32,114,24],[3,0,33,114,24],[4,0,34,114,24],[5,0,35,114,24],[6,0,36,114,24],[7,0,37,114,24],[8,0,38,114,24],[9,0,39,114,24],[10,0,40,114,24],[11,0,41,114,24],[12,0,42,114,24],[13,0,43,114,24],[14,0,44,114,24],[15,0,45,114,24],[16,0,46,114,24],[17,0,47,114,24],[18,0,48,24,108],[19,0,49,28,105],[20,0,50,32,102],[21,0,51,36,99],[22,0,52,40,96],[23,0,53,44,93],[24,0,54,48,90],[25,0,55,52,87],[26,0,56,56,84],[27,0,57,60,81],[28,0,58,64,78],[29,0,59,68,75],[30,0,60,72,72],[31,0,61,76,69],[32,0,62,80,66],[33,0,63,84,63],[34,0,64,88,60],[35,0,65,92,57],[36,0,66,96,54],[37,0,67,100,51],[38,0,68,104,48],[39,0,69,108,45],[40,0,70,112,42],[41,0,71,116,39],[42,0,72,120,36],[43,0,73,116,40],[44,0,74,111,43],[45,0,75,107,47],[46,0,76,102,50],[47,0,77,98,54]]}}]</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const runs=JSON.parse($('data').textContent)
+const colors={phase:'#81edc8',hold:'#ffad77'}
+let run,mode='phase',index=0,ctx,active,traceUrl
+const clocks=48
+const at=row=>row[0]+row[1]/4
+const phase=()=>run.phase.motion
+const rowAt=clock=>Math.max(0,Math.min(phase().length-1,Math.floor(clock*4/run.divisor)))
+function chart(id,col){
+  const canvas=$(id),p=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr)
+    canvas.height=Math.round(h*dpr)
+  }
+  p.setTransform(dpr,0,0,dpr,0,0)
+  p.clearRect(0,0,w,h)
+  const x=i=>i*w/phase().length,y=value=>h-7-(h-14)*value/127
+  p.fillStyle='#ffad771c'
+  for(const i of run.changed) p.fillRect(x(i),0,x(i+1)-x(i),h)
+  p.fillStyle='#2d3438'
+  for(let t=0;t<=48;t+=3) p.fillRect(w*t/clocks,0,1,h)
+  for(const v of [0,64,127]) p.fillRect(0,y(v),w,1)
+  p.fillStyle='#b0bbc1'
+  p.fillRect(w*3/clocks,0,1.3,h)
+  for(const k of ['phase','hold']){
+    const rows=run[k].motion
+    p.beginPath()
+    p.strokeStyle=colors[k]
+    p.lineWidth=2
+    p.setLineDash(k==='phase'?[]:[5,4])
+    for(let i=0;i<rows.length;i++){
+      const v=y(rows[i][col])
+      p.lineTo(x(i),v)
+      p.lineTo(x(i+1),v)
+    }
+    p.stroke()
+  }
+  p.setLineDash([])
+  const cx=x(index+.5)
+  p.fillStyle='#fafafa'
+  p.fillRect(cx-1,0,2,h)
+  for(const k of ['phase','hold']){
+    p.fillStyle=colors[k];p.beginPath()
+    p.arc(cx,y(run[k].motion[index][col]),4,0,2*Math.PI);p.fill()
+  }
+}
+function inspect(i){
+  index=Math.min(Math.max(0,i),phase().length-1)
+  const a=phase()[index],b=run.hold.motion[index]
+  $('cursor').value=index
+  for(const [name,col] of [['Cut',3],['Delay',4]]){
+    $('a'+name).textContent='A '+a[col]
+    $('b'+name).textContent='B '+b[col]
+  }
+  $('read').textContent='Clock '+at(a)+' · step '+(1+Math.floor(a[2]/24))+' · tick '+a[2]
+  $('cursor').setAttribute('aria-valuetext',$('read').textContent)
+  chart('cut',3);chart('delay',4)
+}
+function label(){
+  $('play').textContent=active?'■ Stop':'▶ Play '+(mode==='phase'?'A':'B')
+}
+function stop(){
+  if(active){
+    cancelAnimationFrame(active.frame)
+    active.output.disconnect()
+    for(const osc of active.voices) osc.stop()
+    active=null
+  }
+  label()
+}
+function choose(d){
+  stop()
+  run=runs.find(r=>r.divisor===d)
+  $('cursor').max=phase().length-1
+  $('diff').textContent=run.changed.length+' / '+phase().length+' motion values differ'
+  $('notes').textContent=run.phase.notes.length+' identical note events · 48 clocks'
+  for(const b of $('ratios').children) b.setAttribute('aria-pressed',Number(b.dataset.ratio)===d)
+  if(traceUrl) URL.revokeObjectURL(traceUrl)
+  traceUrl=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}))
+  $('trace').href=traceUrl
+  $('trace').download='virtual-keys-1-'+d+'.json'
+  inspect(rowAt(3))
+}
+function play(){
+  stop()
+  const track=run[mode],period=60/(120*24*Number($('speed').value))
+  const start=ctx.currentTime+.05, time=row=>start+at(row)*period
+  const output=ctx.createGain(),filter=ctx.createBiquadFilter(),delay=ctx.createDelay(.25),echo=ctx.createGain()
+  const state=active={output,voices:[]}
+  output.gain.value=.17;output.connect(ctx.destination)
+  filter.type='lowpass';filter.Q.value=.7;filter.connect(output)
+  echo.gain.value=.28;filter.connect(delay).connect(echo).connect(output)
+  for(const row of track.motion){
+    filter.frequency.setValueAtTime(180*Math.pow(24,row[3]/127),time(row))
+    delay.delayTime.setValueAtTime(.025+.13*row[4]/127,time(row))
+  }
+  const held=new Map()
+  for(const row of track.notes){
+    const [, ,pitch,velocity]=row,t=time(row)
+    if(velocity){
+      const osc=ctx.createOscillator(),gain=ctx.createGain()
+      osc.type='sawtooth'
+      osc.frequency.value=440*Math.pow(2,(pitch-69)/12)
+      gain.gain.setValueAtTime(0,t)
+      gain.gain.linearRampToValueAtTime(.32*velocity/127,t+.004)
+      osc.connect(gain).connect(filter)
+      osc.start(t);state.voices.push(osc)
+      held.set(pitch,{osc,gain})
+    }else{
+      const {osc,gain}=held.get(pitch)
+      gain.gain.setTargetAtTime(0,t,.003)
+      osc.stop(t+.02)
+      held.delete(pitch)
+    }
+  }
+  const frame=()=>{
+    if(state!==active) return
+    const elapsed=ctx.currentTime-start
+    const row=rowAt(elapsed/period)
+    if(row!==index) inspect(row)
+    if(elapsed>=clocks*period+.2){stop();return}
+    state.frame=requestAnimationFrame(frame)
+  }
+  frame()
+  label()
+}
+$('play').onclick=async()=>{
+  if(active){stop();return}
+  try{
+    ctx??=new AudioContext()
+    await ctx.resume()
+    play()
+  }catch{
+    stop();$('warning').textContent='Audio unavailable. The motion plots and trace are still usable.'
+  }
+}
+for(const b of $('ratios').children) b.onclick=()=>choose(Number(b.dataset.ratio))
+function policy(name){
+  mode=name
+  for(const b of $('policy').children) b.setAttribute('aria-pressed',b.dataset.mode===mode)
+  if(active) play()
+  label()
+}
+for(const b of $('policy').children) b.onclick=()=>policy(b.dataset.mode)
+$('speed').onchange=()=>{if(active) play()}
+$('cursor').oninput=e=>{stop();inspect(Number(e.target.value))}
+$('jump').onclick=()=>{stop();inspect(rowAt(3))}
+$('boundary').onclick=()=>{stop();inspect(run.changed.at(-1)+1)}
+for(const el of document.querySelectorAll('canvas')) el.onclick=e=>{
+  stop();inspect(Math.floor(phase().length*e.offsetX/el.clientWidth))
+}
+window.addEventListener('resize',()=>inspect(index))
+window.addEventListener('pagehide',stop)
+choose(1);policy('phase')
+</script>
+</html>

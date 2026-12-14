@@ -60,7 +60,7 @@ a{color:var(--mint)}
 <header class="eyebrow"><div><span class="logo">▂▅▇▃</span> Volca Revival / Test firmware 03</div><div id="source"></div></header>
 <section>
 <div><h1>Replay lab</h1><p id="intro"></p></div>
-<div><small>When clocks go quiet</small><div id="mode" role="group" aria-label="Clock loss"><button id="hold">A · Hold</button><button id="expire"></button></div></div>
+<div><small id="comparison">When clocks go quiet</small><div id="mode" role="group" aria-label="Clock loss"><button id="hold">A · Hold</button><button id="expire"></button></div></div>
 </section>
 <div class="panel">
 <div class="row transport">
@@ -82,7 +82,7 @@ a{color:var(--mint)}
 <p id="warning" role="status"></p>
 <footer>
 <p>Simple tones preview pitch and duration. The three Bass lanes and Keys come from virtual processors. MIDI OUT stays separate. No MIDI ports, hardware or updater audio.</p>
-<div class="row" id="links"><a download="replay-example.csv" id="download">Example CSV</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/replay.md" rel="noreferrer">Replay guide ↗</a><a href="./">Studio ↗</a></div>
+<div class="row" id="links"><a download="replay-example.csv" id="download">Example CSV</a><a href="keys.html">Keys motion ↗</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/replay.md" rel="noreferrer">Replay guide ↗</a><a href="./">Studio ↗</a></div>
 </footer>
 </main>
 <script type="application/json" id="data">__REPLAY_DATA__</script>
@@ -104,6 +104,18 @@ $('expire').textContent='B · Release at '+runs[1].timeout/1000+' ms'
 $('seek').max=duration
 $('gap').textContent='↦ Longest interval · '+(clocks[gap]-clocks[gap-1])/1000+' ms'
 $('gap').onclick=()=>seek(Math.max(0,clocks[gap-1]-250000))
+if(runs[1].keys_resume==='hold'){
+  const changes=runs[1].motion.filter((m,i)=>m[2]!==run.motion[i][2]||m[3]!==run.motion[i][3])
+  $('comparison').textContent='Keys motion on Continue'
+  $('mode').setAttribute('aria-label','Keys motion on Continue')
+  $('hold').textContent='A · Follow phase'
+  $('expire').textContent='B · Hold step'
+  $('intro').textContent=changes.length+' of '+run.motion.length+' motion samples differ. Compare cutoff and delay below. Preview tones use only the shared notes. Keep this page private.'
+  if(changes.length){
+    $('gap').textContent='↦ First change · '+sec(changes[0][0])
+    $('gap').onclick=()=>seek(changes[0][0])
+  }
+}
 if(sample) $('download').href=URL.createObjectURL(new Blob([sample],{type:'text/csv'}))
 else $('links').remove()
 const tracks=names.map((name,i)=>{

@@ -169,6 +169,29 @@ class PrivateReplayTests(unittest.TestCase):
             self.assertEqual(err.getvalue(), "")
             return json.loads(out.getvalue())
 
+    def test_keys_comparison_uses_same_score_and_clock_policy(self):
+        # One clock advances four ticks, so Continue resumes within step one.
+        self.log.write_bytes((replay.HERE / "test_continue.csv").read_bytes())
+        self.bundle["library"]["records"][1]["data"]["score"] = volca.keys(
+            {0: Play((48, 52, 55), 8)}, steps=2, smooth=True, cutoff=[0, 120], delay_time=[120, 0])
+        self.library.write_bytes(catalog.dumps(catalog.pack(self.bundle["library"])))
+        result = self.command("--compare-keys", "--library", self.library, "--keys", "secret-k",
+                              "--page", self.page, "--timeout-us", 500)
+        self.assertEqual(result["motion"], dict(changed_samples=4, total_samples=8, first_change_us=200))
+        a, b = payload(self.page.read_text(encoding="utf-8"))["runs"]
+        self.assertEqual((a["timeout"], b["timeout"]), (500, 500))
+        self.assertEqual((a["keys_resume"], b["keys_resume"]), ("phase", "hold"))
+        self.assertEqual(a["spans"], b["spans"])
+        self.assertNotEqual(a["code"]["keys"], b["code"]["keys"])
+        self.assertEqual((a["motion"][4][2:], b["motion"][4][2:]), ([20, 100], [0, 120]))
+        self.assertEqual(self.command("--compare-keys", "--library", self.library,
+                                      "--keys", "secret-k")["runs"][0]["timeout_us"], None)
+
+    def test_uninterrupted_keys_have_no_changed_samples(self):
+        report = self.command("--compare-keys")
+        self.assertIsNone(report["motion"]["first_change_us"])
+        self.assertEqual(report["motion"]["changed_samples"], 0)
+
     def test_selected_scores_and_private_output(self):
         result = self.command("--library", self.library, "--bass", "secret-b", "--keys", "secret-k",
                               "--page", self.page, "--timeout-us", 250)

@@ -136,12 +136,15 @@ def keys(events, *, steps=16, divisor=1, cutoff=None, delay_time=None, smooth=Fa
     return score
 
 
-def decode(model, data, *, timeout_us=None):
+def decode(model, data, *, timeout_us=None, resume="phase"):
     """Reopen a score on a fresh stopped emulator, with external clock enabled."""
     validate(model, data)
     from firmware.performance import Bass, Keys, Lane, Play
 
     if model == "bass":
+        if resume != "phase":
+            raise ValueError("Alternate motion on Continue applies only to Keys")
+
         class RecalledBass(Bass):
             def mute(self, vco, muted=True):
                 result = super().mute(vco, muted)
@@ -166,7 +169,8 @@ def decode(model, data, *, timeout_us=None):
                   Play(tuple(e["pitches"]), e["gate"], e["link"], e["velocity"])
                   for e in data["events"]}
         player = Keys(events, steps=data["steps"], divisor=data["divisor"], smooth=data["smooth"],
-                      cutoff=data["cutoff"], delay_time=data["delay_time"], timeout_us=timeout_us)
+                      cutoff=data["cutoff"], delay_time=data["delay_time"], timeout_us=timeout_us,
+                      resume=resume)
         player._library_score = deepcopy(data)
     return player
 

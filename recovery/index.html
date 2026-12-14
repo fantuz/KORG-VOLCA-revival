@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#field_notes">Service evidence</a><a href="#kick_reader">Kick stereo reader</a><a href="#fingerprints">Public fingerprints</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -143,6 +143,143 @@ python -m unittest -v recovery.test_drill
 </tr>
 </tbody></table></div>
 <p>The original lightweight <code>check</code> remains available without <code>--strict</code>. The stricter mode cannot authenticate provider declarations. For example, copied files with changed labels can pass internal consistency checks. Both <code>physical_restore</code> and <code>whole_instrument</code> remain <strong>unverified</strong> in every report. Nothing in this review authorizes an installation or repair.</p>
+</article><article id="field_notes"><h1>Bass and Keys service evidence</h1>
+<p><strong>14 December 2026 · public documentation review.</strong> KORG Japan lists both models for repair. Its warning about possible data loss applies even to inspection. None of the sources below demonstrates a repair of the original controllers with the SYNC updater unavailable and the owner’s data intact. No provider was contacted and no instrument was accessed.</p>
+<h2 id="a-service-listing-and-a-preservation-commitment-are-separate">A service listing and a preservation commitment are separate</h2>
+<p><a href="https://www.korg.com/jp/support/repair/list.php">KORG Japan’s repair list</a> includes Volca Bass, Keys, Beats, FM and Kick. Its <a href="https://www.korg.com/jp/support/repair/faq.php">repair FAQ</a> explains that parts availability can limit repairs. The <a href="https://www.korg.com/jp/support/repair/">intake guidance, section on stored data</a> warns that inspection or repair may erase or initialize data. It asks customers to disclose when the fault prevents backup and offers assistance where possible.</p>
+<p>This is evidence for Japan. Eligibility in another region, acceptance of a MIDI OUT modification and the ability to preserve either original board remain open. The <a href="https://www.korg.com/us/corporate/distributors/">distributor directory</a> identifies regional contacts. <strong>Clarify data retention before inspection</strong>, even if the initial request is only for a quotation.</p>
+<p>For Switzerland, <a href="https://www.korg.com/us/corporate/distributors/">KORG&#39;s distributor directory</a> lists <a href="https://www.musik-meyer.de/international/en">MUSIK MEYER International</a>. That provides a route for a future inquiry. Neither listing establishes that a modified unit qualifies or that the shop can preserve the original boards.</p>
+<h2 id="how-to-interpret-existing-service-records">How to interpret existing service records</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Finding beyond the <a href="#independent">board profiles</a></th>
+<th>Consequence for a case</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Toshiba lists a TRST restriction for both <a href="https://toshiba.semicon-storage.com/us/semiconductor/product/microcontrollers/tx03-series/detail.TMPM330FWFG.html">TMPM330FWFG</a> and <a href="https://toshiba.semicon-storage.com/us/semiconductor/product/microcontrollers/tx03-series/detail.TMPM330FYFG.html">TMPM330FYFG</a>. <a href="https://toshiba.semicon-storage.com/info/TMPM330FDFG_errata_en_20150330.pdf?did=29798&prodName=TMPM330FDFG#page=1">Notice AKM00845-1, March 2015, p. 1</a> covers the TMPM330 family. It describes a configuration in which JTAG debugging is unavailable and explicitly excludes serial-wire debug from this specific issue.</td>
+<td>A report saying only “JTAG failed” leaves the interface, failure cause and access policy unresolved. Ask which protocol the provider actually evaluated and whether the notice applies. Neither a failed JTAG report nor the SWD exception establishes that a Volca permits a read.</td>
+</tr>
+<tr>
+<td><a href="https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=45">Infineon’s CY8C20xx6A family manual, p. 45, §§3.1.2.8–10</a> distinguishes a 16-bit checksum that can cover only an initial portion of a bank from a separate calibration-data check.</td>
+<td>“Panel checksum OK” needs a named check and explicit coverage. For example, a report covering the first 32 of 64 ordinary <a href="#bench">panel blocks</a> accounts for only 4,096 of 8,192 bytes. Even full ordinary coverage leaves the separate trim record unresolved. No source here identifies which check KORG uses on startup.</td>
+</tr>
+<tr>
+<td>The accessory maker Amazing Machines identifies KLM-3201 in its <a href="https://www.amazingmachines.com.br/manuals/Volcano%20QIG%20Volca%20Bass%2020140301.pdf#page=6">Bass guide, p. 6</a> and KLM-3203 in its <a href="https://www.amazingmachines.com.br/manuals/Volcano%20QIG%20Volca%20Keys%2020140306.pdf#page=6">Keys guide, p. 6</a>. The Keys guide explains that it reuses Beats photographs for two common steps.</td>
+<td>The model-specific labels corroborate the 2013 main board references. Generic photos cannot identify a panel revision, an installed add-on, or a service interface on another instrument. Preserve the provenance of each image in a service file.</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="https://www.korgforums.com/forum/phpBB3/viewtopic.php?t=98695">Keys keyboard thread on Korg Forums</a> describes intermittent keys, and <a href="https://www.reddit.com/r/volcas/comments/1hry8ms">a Bass owner reports unresponsive buttons</a>. These reports document symptoms. Neither establishes firmware damage, loss of SYNC reception or a verified independent repair. Record a control failure separately from the evidence for a failed updater.</p>
+<h2 id="questions-for-a-future-written-assessment">Questions for a future written assessment</h2>
+<ol>
+<li><strong>Before inspection</strong> — Can the provider document what intake and diagnosis might change, which data cannot be backed up, and whether work can stop before any such change? Does the MIDI modification affect eligibility?</li>
+<li><strong>For the main board</strong> — Does an existing service case document the same revision, a failed receiver, the interface actually used and retention of the original controller? For Keys, how was the separate product-information area accounted for?</li>
+<li><strong>For the panel</strong> — Which results cover ordinary bytes, which cover calibration, and which areas remain inaccessible? If the panel stayed untouched, what evidence identifies it before and after?</li>
+<li><strong>For the outcome</strong> — Did both original boards return to service, was an assembly replaced, or was normal operation simply observed again? Which independent records establish the saved phrases and settings survived two cold starts?</li>
+</ol>
+<p>Use the <a href="#offers">offer comparison</a> for proposed scope and the <a href="#review">strict review</a> for completed evidence. Leave unsupported fields unknown. A regional listing, an accessory photo and a chip-family notice cannot fill in a unit’s missing records.</p>
+</article><article id="kick_reader"><h1>Independent verification of the Kick 1.05 stereo updater</h1>
+<p>Two offline readers agreed on all <strong>158,121 stereo symbols</strong> from the exact Kick 1.05 WAV in the <a href="catalog.json">private archive catalog</a>. The private test also compared all <strong>131,072 image bytes</strong> in memory. Each reader found 512 pages of 256 bytes. Of those, 340 contained data and 172 represented a repeated byte.</p>
+<h2 id="reproduce-the-checks">Reproduce the checks</h2>
+<p>Run the synthetic tests from the repository root with Python 3.10 or later. They need only the standard library and the public source.</p>
+<pre><code class="language-console">python -m unittest recovery.test_kick_reader.KickReaderTests
+</code></pre>
+<p>The following commands also require NumPy from the <a href="requirements.txt">recovery requirements</a> and the pinned local Kick 1.05 archive. The command reads the existing package, checks ZIP and WAV integrity and prints aggregate JSON. The private test additionally collects the original reader&#39;s validated page bodies in memory for direct byte comparison.</p>
+<pre><code class="language-console">python -m recovery.kick_reader
+python -m unittest -v recovery.test_kick_reader
+</code></pre>
+<p>The command stops with exit 1 and no partial JSON on an archive, decoding or comparison failure. The private test skips when NumPy or the private archive directory is absent. Confirm that it actually ran before citing a byte comparison.</p>
+<h2 id="how-the-two-paths-differ">How the two paths differ</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th><a href="stereo.py">Original stereo reader</a></th>
+<th><a href="kick_reader.py">Kick reader</a></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PCM decoding</td>
+<td>Estimates phase and level from selected samples</td>
+<td>Correlates each channel with sine and cosine across all eight frames of each symbol</td>
+</tr>
+<tr>
+<td>Packet assembly</td>
+<td>Builds an integer from the reversed six-bit groups</td>
+<td>Accumulates bits in transmission order and consumes one byte at a time</td>
+</tr>
+<tr>
+<td>Packet CRC</td>
+<td>Uses the standard library CRC routine</td>
+<td>Evaluates the polynomial directly, one bit at a time</td>
+</tr>
+<tr>
+<td>Page ECC</td>
+<td>Combines address and column parity</td>
+<td>Toggles 11 parity pairs for every set bit&#39;s address</td>
+</tr>
+</tbody></table></div>
+<p>The comparison checks the complete symbol sequence, page count and SHA-256 identity of the decoded image. The new reader also verifies the exact WAV digest, stereo PCM geometry, header identity, packet spacing, sync, padding, fill complements, ending and whole-image word sum. Comparing the ordered image digest catches page permutations that can preserve every individual packet check and the word sum.</p>
+<p>The <a href="test_kick_reader.py">public tests</a> exercise all 64 stereo symbols using short invented tones. Separate synthetic packet tests cover wrong identity, altered spacing, truncation, extra data, CRC, ECC, word sum and page order. Channel swaps, duplicated channels, a missing channel and a one-frame shift are rejected. The tests keep the tones and mock packet streams separate.</p>
+<h2 id="limits">Limits</h2>
+<p>The acceptance windows come from the archived digital signal. They are unsuitable for measuring analog timing margins, electrical tolerances or playback quality. The readers share a format interpretation and release identity. Their agreement supports repeatable decoding of this one updater. It does not establish what is installed, whether a particular unit accepts a transfer or whether the image covers all device memory and calibration.</p>
+<p>The code opens no audio or device interface and exports no firmware. The command reports <code>physical_restore</code> as <code>unverified</code>. Physical recovery, including recovery when the SYNC updater cannot start, remains untested.</p>
+</article><article id="fingerprints"><h1>Checking public firmware fingerprints</h1>
+<p>Source review dated 14 December 2026. <a href="fingerprints.json">Register</a> · <a href="catalog.json">Full package catalog</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/80">Corrections and new evidence</a></p>
+<p>The manufacturer pages below establish reported versions and release dates. The catalog contains our locally measured SHA-256 values. A second parser of the same WAV can confirm how we decoded it. A separately published digest answers a different question about file identity. Neither reveals what is installed on any one board.</p>
+<h2 id="stock-transfer-review">Stock transfer review</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Official release</th>
+<th>Date listed by KORG</th>
+<th>Exact member</th>
+<th>Separate published SHA-256</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/140/4365/">Bass 1.02</a></td>
+<td>10 September 2019</td>
+<td><code>volcabass_sys_0102.wav</code></td>
+<td>Unresolved. The <a href="https://github.com/mpasserini/volca-bass-custom-firmware">Bass developer</a> names 1.02 as the base for changes. The community 2.01 transfer is a different artifact.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/138/4366/">Keys 1.03</a></td>
+<td>10 September 2019</td>
+<td><code>volcakeys_sys_0103.wav</code></td>
+<td>Unresolved. <a href="https://www.reddit.com/r/volcas/comments/1xnlb6a/keys_firmware_discussion/">The community thread</a> and <a href="https://github.com/rolodato/volca-keys-editor">Web MIDI editor</a> provide context, with no matching digest found.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/726/3497/">Kick 1.05</a></td>
+<td>10 September 2019</td>
+<td><code>volca_kick_sys_0105.wav</code></td>
+<td>Unresolved. <a href="https://github.com/korginc/volcasample">KORG&#39;s SDK</a> covers sample and sequence encoding. <a href="#kick_reader">Our stereo cross-check</a> compared both readers on one local input.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/141/1474/">Beats 1.04</a></td>
+<td>3 October 2019</td>
+<td><code>volcabeats_sys_0104.wav</code></td>
+<td>The full 64-digit value in the <a href="https://github.com/pauloricca/beatroots/blob/78847a3a15f2d6d281e884aaea1b1c5f92fc3fcb/README.md#expected-sha-256-values">pinned BEATROOTS README</a> matches. Its second digest describes a modified file.</td>
+</tr>
+</tbody></table></div>
+<p>The search covered release pages, exact filenames, full digests, public author repositories, issues and indexed community discussions. No separately published matching stock digest surfaced for the first three files. Absence in a search does not imply a defect in the archive or prove that a digest was never posted. The <a href="https://www.reddit.com/r/volcas/comments/1w9m298/hj_firmware_v121_bug_fix/">developer&#39;s Drum correction under an existing version number</a> is a reason to retain the actual digest and observation date.</p>
+<h2 id="reproduce-a-comparison-without-vendor-files">Reproduce a comparison without vendor files</h2>
+<p>From the repository root, use Python 3.10 or later. The first command compares the saved observations with catalog values. The second checks a single digest copied from the cited public source. Neither command uses the network, downloads files or opens a path supplied as an argument.</p>
+<pre><code class="language-console">python -m recovery.fingerprints report
+python -m recovery.fingerprints compare beats 1.04 payload volcabeats_sys_0104.wav 20b965026f95ca8781254489bd5e9de1c41385862c8ffd58bed3bedb9b716e44
+python -m unittest recovery.test_fingerprints
+</code></pre>
+<p>The single comparison accepts any cataloged model and exact version. Use <code>package</code> for the named ZIP or DMG and <code>payload</code> for a named member. Preserve case and subdirectories. On original FM, keep the first and second WAVs distinct. Do not compare a digest of decoded pages, an experimental build or an instrument readback with a transfer digest.</p>
+<ul>
+<li>Exit 0 on a single comparison means the supplied value matches that local catalog entry. It says nothing about the source of the supplied value.</li>
+<li>Exit 1 means a different known artifact in the same package was named or the digest conflicts. Preserve both observations and investigate file identity before changing anything.</li>
+<li>Exit 2 means malformed data, ambiguous identity or a missing catalog record.</li>
+<li>The register can pass with <strong>unresolved</strong> rows. A published mismatch raises a conflict even when another source matches. Preserve a conflicting observation in the issue for investigation. Do not replace a trusted catalog value to clear a failed check.</li>
+</ul>
+<h2 id="keep-the-review-current">Keep the review current</h2>
+<p>The <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml">public workflow</a> tests the register offline. A separate maintainer-side monitor checks public sources every two weeks while active on its host. Cloning this repository does not schedule the monitor.</p>
+<p>For new evidence, follow the <a href="#refresh-the-external-evidence">source review process</a>. Check later corrections on the primary thread, whether two posts cite the same source and whether the digest covers stock software. Record the model, exact version, date, artifact layer, full member name, link to a specific revision and complete SHA-256. Preserve separate regional releases. Never paste binaries, instrument identifiers, contact details or private recordings into an issue. A new public post requires review before the register changes.</p>
 </article><article id="research"><h1>Independent firmware research</h1>
 <p>Review dated 14 December 2026. Start with the <a href="#manufacturer">manufacturer record</a>, <a href="#community">community reports and source projects</a> and <a href="../PRESERVATION.md">preservation comparisons</a>. The public <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml">checks</a> run independently on synthetic inputs. Each job reports its own result if another fails. Private checks use the local reference archive only. No external tool, forum attachment, user capture or manufacturer file enters these jobs.</p>
 <h2 id="four-questions-with-separate-tests">Four questions with separate tests</h2>
@@ -157,17 +294,17 @@ python -m unittest -v recovery.test_drill
 <tbody><tr>
 <td>Can we extract the contents of a known transfer consistently?</td>
 <td><a href="#second_reader">Second reader</a> tests invented mono PCM, framing, bad endings and checksum failures.</td>
-<td>Both readers agreed across six catalogued files. The format assumptions and input are shared. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/76">Extend to stereo</a>.</td>
+<td>Both readers agreed across six catalogued files. The format assumptions and input are shared. <a href="#kick_reader">Kick stereo</a> now adds a direct 131,072-byte comparison.</td>
 </tr>
 <tr>
 <td>What changes when we edit a musical behavior?</td>
 <td><a href="../firmware/performance.md">Original virtual code</a> runs without a vendor archive. Test a single new behavior against the unchanged program with the same score.</td>
-<td><a href="../bass/docs/engineering.md">Bass experiment</a> can also be checked separately against saved fingerprints. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/77">Keys motion and seek comparison</a> stays virtual.</td>
+<td><a href="../bass/docs/engineering.md">Bass experiment</a> can also be checked separately against saved fingerprints. <a href="../firmware/keys_variant.md">Keys motion and seek comparison</a> now runs at all three tempo ratios on two virtual programs.</td>
 </tr>
 <tr>
 <td>What did we actually preserve?</td>
 <td><a href="#drill">Rehearse losing an archive</a> and <a href="#review">review incomplete evidence</a>.</td>
-<td>Keep independent device records and verify both controllers. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/78">Public fingerprint corroboration</a> is separate from <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/9">same-board recovery</a>.</td>
+<td>Keep independent device records and verify both controllers. <a href="#fingerprints">Public fingerprint corroboration</a> is separate from <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/9">same-board recovery</a>.</td>
 </tr>
 <tr>
 <td>Can we reproduce a performance?</td>
@@ -231,7 +368,7 @@ python -m recovery.labcheck
 </tr>
 </tbody></table></div>
 <h2 id="refresh-the-external-evidence">Refresh the external evidence</h2>
-<p>Use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/78">open verification issue</a> for public observations. Recheck a model when its release page, manual revision, author repository, issue discussion or independent result changes. This is a dated review of accessible public evidence. Private groups, deleted posts, unindexed sites and future edits can leave gaps. The test workflow runs on relevant code changes and manual dispatch. It does not crawl websites.</p>
+<p>Use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/80">open verification issue</a> for public observations. <a href="#fingerprints">The register</a> distinguishes a version claim, a local digest and a separately published digest. Recheck a model when its release page, manual revision, author repository, issue discussion or independent result changes. This is a dated review of accessible public evidence. Private groups, deleted posts, unindexed sites and future edits can leave gaps. The test workflow runs on relevant code changes and manual dispatch. It does not crawl websites.</p>
 <ol>
 <li>Start with the model&#39;s regional support pages in the catalog. Check older release notes, global settings, MIDI charts and errata separately. Record the region, exact edition and observation date.</li>
 <li>Search by model, firmware version, filename, the specific symptom and any public digest. Check original developer repositories and issues, <a href="#community">forum and community discussions</a>, retrocomputing archives and independent technical write-ups. Follow references back to their earliest accessible source and look for corrections later in the thread.</li>
@@ -738,6 +875,7 @@ python -m recovery.hexcompare compare panel recovery/records/bass-1/first recove
 <h2 id="why-compare-addresses-as-well-as-hashes">Why compare addresses as well as hashes?</h2>
 <p>Microchip documents both <a href="https://onlinedocs.microchip.com/oxy/GUID-C3F66E96-7CDD-47A0-9AB7-9068BADB46C0-en-US-4/GUID-BB07A430-FAD8-4178-8D22-2C36CC195DF8.html">configurable HEX record lengths</a> and <a href="https://onlinedocs.microchip.com/oxy/GUID-C3F66E96-7CDD-47A0-9AB7-9068BADB46C0-en-US-4/GUID-D767CCC4-BB8E-4784-8E3F-72F50EE4FD56.html">filling unspecified locations</a>. Different file hashes can describe the same bytes, and a processed file can appear complete. <a href="https://www.keil.com/support/man/docs/ulinkpro/ulinkpro_ctx_debug.asp">Keil&#39;s cache options</a> also illustrate why two matching copies might reflect a single observation. Preserve originals and ask how the provider ruled out caching and transformations. No particular tool or configuration has been confirmed for either instrument.</p>
 </article><article id="independent"><h1>Bass and Keys when SYNC fails</h1>
+<p><a href="#field_notes">Read the additional service evidence</a> for regional intake guidance, main-controller documentation and what a panel checksum can cover.</p>
 <p><strong>Status on 13 December 2026 · design only.</strong> Both published boards have promising service paths to the main processor. Both also have a programmable touch panel. No physical unit has been identified, read, programmed or recovered in this study. A complete personal backup may be impossible if a controller restricts access. Keep working instruments on their current firmware.</p>
 <p>Use the <a href="#bench">equipment and service checklist</a> to assess the probe, host and service scope. The <a href="#evidence">offline verification drill</a> checks all four main and 64 panel regions per model and tests a later readback against a protected baseline.</p>
 <p>If an update might still be writing, preserve power and seek service. If a confirmed transfer failure leaves the updater responsive, use <a href="#analog">the model&#39;s stock guidance</a>. The plan below concerns a failed receiver or a damaged application. It does not rely on the normal key combination, sound input, or an alternate entry into the same updater.</p>
@@ -1663,6 +1801,7 @@ python -m unittest -v recovery.test_timing
 </tbody></table></div>
 <p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
 <h2 id="new-offline-checks">New offline checks</h2>
+<p><a href="#kick_reader">Kick stereo verification</a> · <a href="#fingerprints">Public stock WAV fingerprints</a> · <a href="#field_notes">Bass and Keys service findings</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion comparison</a></p>
 <ul>
 <li><a href="#drill">Rehearse the loss of a Bass or Keys archive</a> with disposable files. <a href="#review">Check real evidence separately</a>.</li>
 <li><a href="#second_reader">Compare two mono readers</a> and <a href="#recheck-the-bass-experiments">check the existing Bass experiments</a>. Review <a href="#manufacturer">KORG history</a>, <a href="#community">community reports</a> and <a href="#what-retrocomputing-contributes">retrocomputing methods</a>.</li>

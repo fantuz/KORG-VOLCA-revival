@@ -117,7 +117,7 @@ def pair(events, end):
     return sorted(spans), unmatched
 
 
-def simulate(parsed, patterns, timeout_us=None):
+def simulate(parsed, patterns, timeout_us=None, *, keys_resume="phase"):
     if len(parsed) > 8192 or parsed[-1].us - parsed[0].us > LIMIT:
         raise ValueError("Choose a passage of up to 8192 bytes and 120 seconds")
     rows = [r._replace(us=r.us - parsed[0].us) for r in parsed]
@@ -131,7 +131,8 @@ def simulate(parsed, patterns, timeout_us=None):
         raise ValueError("System Reset is outside this replay model")
     if timeout_us is not None and not 1 <= timeout_us <= LIMIT:
         raise ValueError("Use a timeout of 1 to 120000000 microseconds")
-    players = [volca.decode(m, patterns[m], timeout_us=timeout_us) for m in MODELS]
+    players = [volca.decode("bass", patterns["bass"], timeout_us=timeout_us),
+               volca.decode("keys", patterns["keys"], timeout_us=timeout_us, resume=keys_resume)]
     bass, keys = players
     events = [(t, 0, p, v if kind == "on" else 0, c)
               for t, kind, c, p, v in midilog.notes(rows)]
@@ -174,17 +175,31 @@ def simulate(parsed, patterns, timeout_us=None):
         collect(t, [p.receive(byte, at_us=t) for p in players], width, command)
 
     spans, unmatched = pair(events, end)
-    return dict(duration=end, clocks=clocks, timeout=timeout_us, controls=controls,
+    return dict(duration=end, clocks=clocks, timeout=timeout_us, controls=controls, keys_resume=keys_resume,
                 positions=positions, motion=motion, spans=spans, unmatched=unmatched,
                 next_clock=bass.next_clock, running=bass.running,
                 code={m: sha256(p.code).hexdigest() for m, p in zip(MODELS, players)})
 
 
+def compare_keys(rows, patterns, timeout_us=None):
+    """Vary just the virtual motion program for an existing performance."""
+    runs = [simulate(rows, patterns, timeout_us, keys_resume=name) for name in ("phase", "hold")]
+    a, b = runs
+    for key in ("spans", "unmatched", "controls", "positions", "next_clock", "running"):
+        if a[key] != b[key]:
+            raise RuntimeError(f"Unexpected difference between Keys runs in {key}")
+    if [m[:2] for m in a["motion"]] != [m[:2] for m in b["motion"]]:
+        raise RuntimeError("Unexpected difference between Keys motion times")
+    changed = [p[0] for p, q in zip(a["motion"], b["motion"]) if p != q]
+    return runs, dict(changed_samples=len(changed), total_samples=len(a["motion"]),
+                      first_change_us=changed[0] if changed else None)
+
+
 def summary(run):
     gaps = [b - a for a, b in zip(run["clocks"], run["clocks"][1:])]
     return dict(duration_us=run["duration"], clocks=len(gaps) + 1, longest_spacing_us=max(gaps),
-                timeout_us=run["timeout"], timeouts_us=[t for t, name, *_ in run["controls"]
-                                                      if name == "Clock timeout"],
+                keys_resume=run["keys_resume"], timeout_us=run["timeout"],
+                timeouts_us=[t for t, name, *_ in run["controls"] if name == "Clock timeout"],
                 next_clock=run["next_clock"], running=run["running"],
                 attacks=[sum(s[2] == i for s in run["spans"]) for i in range(5)],
                 still_open=[sum(s[2] == i and s[6] for s in run["spans"]) for i in range(5)],
@@ -215,10 +230,13 @@ def main(argv=None):
     run.add_argument("log", type=Path)
     run.add_argument("--page", type=Path, help="New local file ending .private.html")
     run.add_argument("--library", type=Path)
+    run.add_argument("--compare-keys", action="store_true",
+                     help="Compare phase and held motion, using the same optional timeout")
     for model in MODELS:
         run.add_argument("--" + model, help="Librarian pattern ID")
     for cmd in (demo, run):
-        cmd.add_argument("--timeout-us", type=int, default=80000, help="Second pass only")
+        cmd.add_argument("--timeout-us", type=int,
+                         help="Timeout in both Keys runs, otherwise in pass B only (default 80000)")
     args = cli.parse_args(argv)
     try:
         if args.action == "publish-demo":
@@ -238,13 +256,18 @@ def main(argv=None):
             with args.log.open(encoding="ascii", newline="") as stream:
                 rows = midilog.parse(stream)
             selected = scores(args.library, args.bass, args.keys)
-        runs = [simulate(rows, selected, limit) for limit in (None, args.timeout_us)]
+        report = dict(order=["OUT", "VCO1", "VCO2", "VCO3", "Keys"])
+        if args.action == "run" and args.compare_keys:
+            runs, report["motion"] = compare_keys(rows, selected, args.timeout_us)
+        else:
+            limit = 80000 if args.timeout_us is None else args.timeout_us
+            runs = [simulate(rows, selected, t) for t in (None, limit)]
         if args.action == "run" and args.page:
             labels = ["Library" if key else "Example" for key in (args.bass, args.keys)]
             with args.page.open("x", encoding="utf-8", newline="\n") as stream:
                 stream.write(render(runs, labels))
-        print(json.dumps(dict(order=["OUT", "VCO1", "VCO2", "VCO3", "Keys"],
-                              runs=[summary(r) for r in runs]), indent=2))
+        report["runs"] = [summary(r) for r in runs]
+        print(json.dumps(report, indent=2))
         return 0
     except (OSError, ValueError, RuntimeError) as error:
         print(f"Stop. {error}", file=sys.stderr)

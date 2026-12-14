@@ -17,6 +17,8 @@
 
 ## New offline checks
 
+[Kick stereo verification](kick_reader.md) · [Public stock WAV fingerprints](fingerprints.md) · [Bass and Keys service findings](field_notes.md) · [Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
+
 - [Rehearse the loss of a Bass or Keys archive](drill.md) with disposable files. [Check real evidence separately](review.md).
 - [Compare two mono readers](second_reader.md) and [check the existing Bass experiments](research.md#recheck-the-bass-experiments). Review [KORG history](manufacturer.md), [community reports](community.md) and [retrocomputing methods](research.md#what-retrocomputing-contributes).
 - [Read MIDI byte logs](midilog.md), [compare transport as well as notes](tracecompare.md) or listen to the [public synthetic replay](https://fantuz.github.io/KORG-VOLCA-revival/replay.html). Use the [offline instructions](../firmware/replay.md) for private data.

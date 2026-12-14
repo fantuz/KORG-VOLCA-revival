@@ -11,18 +11,25 @@ python -m recovery.drill
 python -m recovery.tracecompare demo
 python -m firmware.replay demo
 python -m firmware.replay publish-demo
+python -m firmware.keys_page
+python -m firmware.keys_variant
+python -m recovery.fingerprints report
+python -m unittest firmware.test_keys_variant firmware.test_keys_page recovery.test_kick_reader.KickReaderTests recovery.test_fingerprints
+node firmware/test_keys_ui.cjs
 python -m unittest firmware.test_replay recovery.test_midilog recovery.test_tracecompare recovery.test_drill recovery.test_review recovery.test_second_reader.SecondReaderTests
 node firmware/test_replay_ui.cjs
 node recovery/guide.cjs
 node --test recovery/test_scenarios.cjs
 ```
 
+The [Keys comparison page](firmware/keys_variant.md) and the [Kick tests](recovery/kick_reader.md) use generated inputs in public CI. To include the private-page UI check, run `python -m firmware.replay run firmware/test_continue.csv --compare-keys --page build/keys.private.html` with a new filename in an existing directory and set `TEST_KEYS_REPLAY` to that path before the replay UI test. Use only the invented test fixture. To verify the actual Kick release locally, run `python -m recovery.kick_reader` and `python -m unittest recovery.test_kick_reader` with the private catalog entry and NumPy available.
+
 ## Checkpoint results · 14 December 2026
 
 | Check | Result |
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 340 Python tests passed, no skips, including the independent mono reader, Bass profiles, strict recovery review and virtual replay. |
+| Local suite with the reference packages | 364 Python tests passed, no skips, including Kick stereo comparison, virtual Keys variants, strict recovery review and public fingerprint checks. |
 | [Studio 1.8](workstation/results-1.8.md) | 200 Node tests, 48 paired software timing trials across four versions and 12 offline exports of all 23 stems. Stage covered all six delayed callbacks. |
 | [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |

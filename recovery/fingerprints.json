@@ -1,0 +1,49 @@
+{
+  "format": "volca-source-observations/1",
+  "reviews": [
+    {
+      "model": "bass",
+      "version": "1.02",
+      "released": "2019-09-10",
+      "reviewed": "2026-12-14",
+      "support": "https://www.korg.com/us/support/download/software/0/140/4365/",
+      "member": "volcabass_sys_0102.wav",
+      "observations": []
+    },
+    {
+      "model": "keys",
+      "version": "1.03",
+      "released": "2019-09-10",
+      "reviewed": "2026-12-14",
+      "support": "https://www.korg.com/us/support/download/software/0/138/4366/",
+      "member": "volcakeys_sys_0103.wav",
+      "observations": []
+    },
+    {
+      "model": "kick",
+      "version": "1.05",
+      "released": "2019-09-10",
+      "reviewed": "2026-12-14",
+      "support": "https://www.korg.com/us/support/download/software/0/726/3497/",
+      "member": "volca_kick_sys_0105.wav",
+      "observations": []
+    },
+    {
+      "model": "beats",
+      "version": "1.04",
+      "released": "2019-10-03",
+      "reviewed": "2026-12-14",
+      "support": "https://www.korg.com/us/support/download/software/0/141/1474/",
+      "member": "volcabeats_sys_0104.wav",
+      "observations": [
+        {
+          "reviewed": "2026-12-14",
+          "source": "https://github.com/pauloricca/beatroots/blob/78847a3a15f2d6d281e884aaea1b1c5f92fc3fcb/README.md#expected-sha-256-values",
+          "file": "volcabeats_sys_0104.wav",
+          "layer": "payload",
+          "sha256": "20b965026f95ca8781254489bd5e9de1c41385862c8ffd58bed3bedb9b716e44"
+        }
+      ]
+    }
+  ]
+}

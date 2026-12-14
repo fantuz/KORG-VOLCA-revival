@@ -1,5 +1,7 @@
 # Test firmware 01 · Bass and Keys
 
+**[Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** plays the same phrase through two [virtual Keys programs](keys_variant.md) at three tempo ratios. Try the [offline comparison](replay.md#compare-motion-on-your-own-phrase) with your own saved phrase.
+
 **[Replay lab](replay.md)** drives Test firmware 03 from an existing MIDI log and compares two clock-loss policies. [Listen to the public example](https://fantuz.github.io/KORG-VOLCA-revival/replay.html) or create a private offline page.
 
 **[Test firmware 03](performance.md)** adds independent VCO groups, off-grid chords, motion and an optional clock timeout. Try the [interactive listening demo](session.html).

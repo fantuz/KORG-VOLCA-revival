@@ -40,13 +40,13 @@ class Result:
 class _Receiver:
     """Deliver one MIDI byte at a time. Optional time is simulated, never wall time."""
 
-    def __init__(self, model, header, tables, timeout_us):
+    def __init__(self, model, header, tables, timeout_us, *, resume="phase"):
         if timeout_us is not None and (type(timeout_us) is not int or timeout_us <= 0):
             raise ValueError("Use a positive integer timeout in microseconds")
         self._timeout = timeout_us
         self._deadline = None
         self._now = 0
-        self.code = assemble(model, performance=True)
+        self.code = assemble(model, performance=True, resume=resume)
         self.cpu = cpu = virtual_cpu(self.code)
         cpu.mem_map(POSITIONS, 4096, UC_PROT_READ | UC_PROT_WRITE)
         cpu.mem_write(SCORE, header)
@@ -169,10 +169,10 @@ class Bass(_Receiver):
 
 
 class Keys(_Receiver):
-    """A repeating Flux phrase with 24 virtual ticks per printed step."""
+    """A repeating Flux phrase. Optional resume='hold' holds partial-step motion."""
 
     def __init__(self, events, *, steps=16, divisor=1, cutoff=None, delay_time=None,
-                 smooth=False, source="auto", timeout_us=None):
+                 smooth=False, source="auto", timeout_us=None, resume="phase"):
         period = clocks_per_step(divisor, source)
         if type(steps) is not int or not 1 <= steps <= 16 or type(smooth) is not bool:
             raise ValueError("Use 1..16 steps and a boolean smoothing choice")
@@ -192,7 +192,7 @@ class Keys(_Receiver):
 
         header = bytes([0, source == "auto", period, steps, 1, smooth, 0, divisor])
         header += anchors(cutoff) + anchors(delay_time)
-        super().__init__("keys", header, bytes(table), timeout_us)
+        super().__init__("keys", header, bytes(table), timeout_us, resume=resume)
 
     @property
     def held(self):

@@ -100,6 +100,11 @@ str r1, [r5, #16]
 arm_clock:
 movs r1, #1
 strb r1, [r5, #20]
+.if HOLD_RESUME
+@ Only a stopped receiver gets here. A Start or aligned Continue will
+@ clear this flag immediately on the first tick of its printed step.
+strb r1, [r5, #23]
+.endif
 b consume
 
 playing:

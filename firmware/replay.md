@@ -38,6 +38,16 @@ Open the new file locally. The optional page must be new, end in `.private.html`
 
 By default both models use the example scores. A [sealed librarian index](../librarian/README.md) can supply one or both complete pattern IDs. Each selected record must have the right model and no listed gaps. Check the lane labels for **Library** or **Example**. The loader validates the index checksum and references without reading linked media. Validate the actual media separately. Neither a plausible score nor a checksum can authenticate an original performance.
 
+## Compare motion on your own phrase
+
+The [Keys motion example](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) illustrates both behaviors with synthetic sound. To inspect your own score, include a stopped seek or a Stop and Continue inside a step with smooth cutoff or delay motion.
+
+```console
+python -m firmware.replay run recovery/records/take.csv --library recovery/records/show.vlib --keys keys-a --compare-keys --page recovery/records/motion.private.html
+```
+
+This option compares the original Keys phase behavior with [Hold](keys_variant.md). It disables the clock timeout for both runs unless you supply the same explicit `--timeout-us` for both. The command checks shared note spans, transport, Bass steps and motion timing and reports the changed sample count and first changed time. Use **First change** if available, then toggle A and B to read cutoff and delay values at the same instant. No change is expected for uninterrupted playback from Start. Private replay uses simple tones for the shared notes. Only the public Keys example applies its illustrative filter and echo.
+
 ## Reading the evidence
 
 - Choose a complete passage up to 8,192 bytes and 120 seconds. Include an incoming Start or Continue and at least two strictly increasing incoming clocks. Time zero is the first byte. Continue without an earlier position starts with the virtual default of zero. Start from a known boundary to make a comparison meaningful. System Reset on input and SysEx are outside the replay model.

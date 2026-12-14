@@ -57,6 +57,23 @@ async function check(){
       await page.locator('canvas').click()
       assert.ok(Number(await page.inputValue('#seek'))>0)
     }
+    if(!process.argv[2] && process.env.TEST_KEYS_REPLAY){
+      // The test fixture uses invented timestamps and scores only.
+      const html=require('node:fs').readFileSync(process.env.TEST_KEYS_REPLAY,'utf8')
+      const local=await browser.newPage()
+      local.on('request',r=>network.push(r.url()))
+      local.on('pageerror',e=>errors.push(e.message))
+      await local.setContent(html)
+      assert.equal(await local.locator('a').count(),0)
+      assert.match(await local.textContent('#intro'),/^4 of 8 motion samples differ/)
+      await local.click('#gap')
+      assert.equal(await local.inputValue('#seek'),'200')
+      const before=await local.textContent('#motion')
+      await local.click('#expire')
+      assert.notEqual(await local.textContent('#motion'),before)
+      assert.equal(await local.inputValue('#seek'),'200')
+      await local.close()
+    }
     assert.deepEqual(errors,[])
     assert.deepEqual(network,[])
     console.log('PASS · clock loss, seeking, playback, A/B, mute, download, four widths, no subrequests')

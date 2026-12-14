@@ -27,6 +27,21 @@ mls r8, r0, r2, r3
 movs r2, #24
 mla r10, r8, r2, r9
 
+.if HOLD_RESUME
+@ r10 already holds the actual note and motion tick. For the remainder
+@ of a resumed step only, use the step anchor for both control values.
+@ At a printed boundary restore the usual interpolation before sampling.
+cmp r9, #0
+bne test_hold
+movs r0, #0
+strb r0, [r5, #23]
+test_hold:
+ldrb r0, [r5, #23]
+cmp r0, #0
+it ne
+movne.w r9, #0
+.endif
+
 @ Recompute motion from absolute phase, including on the first clock
 @ after a seek. Host supplies the first anchor again after the last.
 ldr r4, [r5, #24]

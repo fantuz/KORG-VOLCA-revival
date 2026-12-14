@@ -1,5 +1,13 @@
 # Release notes
 
+## [Kick, Keys and source verification](https://github.com/fantuz/KORG-VOLCA-revival/milestone/16) · 14 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Kick 1.05](recovery/kick_reader.md) | Two stereo readers agreed on 158,121 symbols and 131,072 image bytes in memory. No export, installation or device test. |
+| [Virtual Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) | Compare phase and held motion after Continue at three tempo ratios, download the trace or [check your own phrase privately](firmware/replay.md#compare-motion-on-your-own-phrase). The original virtual program is unchanged. |
+| [Source review](recovery/fingerprints.md) | Compare a published hash with an exact catalog entry. One published stock WAV matches. Three remain unresolved. [New service evidence](recovery/field_notes.md) keeps same-board recovery open. |
+
 ## Recovery and replay · 14 December 2026
 
 | Area | What changed |
