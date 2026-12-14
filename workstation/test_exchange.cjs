@@ -7,7 +7,7 @@ const fs=require('node:fs')
 const {execFileSync}=require('node:child_process')
 const assert=require('node:assert/strict')
 
-function checkZip(data,count,from,to){
+function checkZip(data,count,from,to,expectedTracks=null){
   return execFileSync(process.env.PYTHON||'python', ['-c',`
 import io,json,re,sys,wave,zipfile,xml.etree.ElementTree as et
 from workstation.daw import parse
@@ -33,14 +33,19 @@ with zipfile.ZipFile(io.BytesIO(data)) as z:
     rpp=z.read('session.rpp').decode()
     assert files==re.findall(r'FILE "([^"]+)"',rpp)
     assert rpp.count('POSITION 0')==len(files)
-    audible=0
-    for file in files:
+    audible=[]
+    for i,file in enumerate(files):
         with wave.open(io.BytesIO(z.read(file))) as wav:
             assert wav.getnchannels()==2 and wav.getsampwidth()==2
             assert wav.getframerate()==44100 and wav.getnframes()==m['frames']
-            if any(wav.readframes(m['frames'])): audible+=1
-    assert audible>=6
-    print(len(files),'stems,',audible,'audible,',len(midi.notes),'MIDI attacks')`],
+            if any(wav.readframes(m['frames'])): audible.append(i)
+    expected=${expectedTracks?JSON.stringify(expectedTracks):'None'}
+    if expected is None:
+        assert len(audible)>=6
+    else:
+        assert audible==expected, audible
+        assert all(b'"pcm"' not in z.read(name) for name in m['extras']+['manifest.json'])
+    print(len(files),'stems,',len(audible),'audible,',len(midi.notes),'MIDI attacks')`],
     {input:data,cwd:path.join(__dirname,'..')}).toString().trim()
 }
 
@@ -120,6 +125,25 @@ async function test(){
     }
     await click('#outputs .close')
     assert.deepEqual(await ev(()=>p),original)
+    // Keep a sampled snare in the note sequence but turn its clip gain down to
+    // zero. The snare stem must stay silent even though the notes are present.
+    for(const gain of [88,0]){
+      await page.evaluate(gain=>{
+        p=Score.prism()
+        p.bpm=120
+        p.mix[13].sample.gain=gain
+        render()
+      },gain)
+      await click('#bounce')
+      await page.selectOption('#source','parts')
+      await page.fill('#firstBar','1');await page.fill('#lastBar','1')
+      await click('#renderAudio')
+      await page.waitForSelector('#files a',{timeout:60000})
+      const zip=await download('#files a')
+      assert.ok(!zip.includes(await ev(()=>p.mix[12].sample.pcm)))
+      console.log('Prism Circuit',gain,checkZip(zip,23,1,1,gain?[0,1,3,12,13,16]:[0,1,3,12,16]))
+      await click('#outputs .close')
+    }
     assert.deepEqual(errors,[])
     console.log('DAW range, software loopback, isolated cable mock, cancel and private field checks passed')
   }finally{await browser.close()}

@@ -8,6 +8,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 291 Python tests passed, no skips. |
+| [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |
 | [Studio 1.5 Web](workstation/preflight.md) | 161 Node tests, 11 historical checks and 24 prior deployments. Three routes on two simulated ports shared clock timestamps. The three-song check covered 23 bars and 549 attacks. Mobile checks covered local maps, pickup, conflicts, disconnection and timing report export. |
 | [1.5 timing](workstation/benchmark.md) | The isolated Windows retest captured all 48 attacks with zero late steps across Edge, Chrome, Chromium and Firefox. One earlier Chrome Balanced run during concurrent tests had one late step and a 174.758 ms worst residual. Windows Playwright WebKit lacked Web Audio. [Comparison and limits](workstation/results-1.5.md). |
@@ -255,12 +256,14 @@ Use the [native workflow](.github/workflows/studio.yml) for the full Node test l
 
 ```console
 node workstation/test_studio17_ui.cjs studio.html
+node workstation/test_exchange.cjs studio.html
+node workstation/timing_summary.cjs workstation/results-1.7.jsonl dense
 node workstation/test_samples_ui.cjs studio.html
 node workstation/test_synth_ui.cjs studio.html
 node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=2 --dense --observe
 ```
 
-[Prism Circuit](workstation/synth.md) uses generated audio. Tests check the standalone kit against Project MIDI, require eight audible stereo bars and exercise the ten-slot maximum with a 32-song set. [Pages history](workstation/history.md) covers 32 prior deployments and 18 distinct bundles. Keep reference and dense [timing reports](workstation/benchmark.md) separate.
+[Prism Circuit](workstation/synth.md) uses generated audio. Tests check the standalone kit against Project MIDI, require eight audible stereo bars and exercise the ten-slot maximum with a 32-song set. [Pages history](workstation/history.md) covers 34 deployments and 20 distinct bundles through the online Star link. The additional DAW check renders all 23 stems twice for the first bar at 120 BPM. Setting just the sampled snare gain to zero left five of six audible stems and all 26 MIDI notes. Keep reference and dense [timing reports](workstation/benchmark.md) separate.
 
 ## Studio 1.6 checks
 

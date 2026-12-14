@@ -1,30 +1,38 @@
-// From the project root: node workstation/timing_summary.cjs [file.jsonl]
+// From the project root: node workstation/timing_summary.cjs [file.jsonl] [reference|dense]
 // Accept the archived JSON lines or a single CLI --json array.
 'use strict'
 const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
-const text=fs.readFileSync(process.argv[2]||path.join(__dirname,'results-1.5.jsonl'),'utf8').trim()
+const text=fs.readFileSync(process.argv[2]||path.join(__dirname,'results-1.7.jsonl'),'utf8').trim()
 const rows=text.startsWith('[')?JSON.parse(text):text.split(/\r?\n/).map(line=>JSON.parse(line))
+const workload=process.argv[3]
+if(workload)assert.ok(['reference','dense'].includes(workload),'Expected reference or dense')
+const detailed=rows.some(row=>row.workload)
 const groups=new Map()
 for(const row of rows){
   assert.equal(row.format,'studio-timing/1')
+  const fixture=row.workload??'reference'
+  assert.ok(['reference','dense'].includes(fixture),'Unrecognized workload')
+  if(workload&&fixture!==workload)continue
   const label=row.host||row.platform+' '+row.arch
   const engine=row.browser==='electron'?'Desktop':row.browser
-  const id=label+' | '+engine
+  const id=label+' | '+engine+(detailed?' | '+fixture:'')
   if(!groups.has(id))groups.set(id,[])
   groups.get(id).push(row)
 }
+assert.ok(groups.size,'No matching measurements')
 function metric(rows,key,reduce){
   const values=rows.map(row=>row[key]).filter(Number.isFinite).sort((a,b)=>a-b)
   if(!values.length)return '—'
   const mid=Math.floor(values.length/2)
   const median=values.length%2?values[mid]:(values[mid-1]+values[mid])/2
-  const n=reduce==='max'?values.at(-1):reduce==='sum'?values.reduce((a,b)=>a+b,0):median
+  const n=reduce==='min'?values[0]:reduce==='max'?values.at(-1):reduce==='sum'?values.reduce((a,b)=>a+b,0):median
   return +n.toFixed(3)
 }
-console.log('| Host | App | Mode | Complete | Attacks | Late steps | Arm | Offset | Worst residual | Timer p95 | Longest gap |')
-console.log('| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
+console.log('| Host | App | '+(detailed?'Workload | ':'')+'Mode | Complete | Attacks | Late steps | Arm | Offset | Worst residual | Timer p95 | Longest gap |'+
+  (detailed?' Late setups | Min margin | Pressure guards |':''))
+console.log('| '+'--- | '.repeat(detailed?4:3)+'---: | '.repeat(detailed?11:8).trimEnd())
 for(const [label,pairs] of groups)for(const mode of ['balanced','live']){
   const all=pairs.map(r=>r[mode])
   const good=all.filter(t=>t.status==='ok')
@@ -37,5 +45,6 @@ for(const [label,pairs] of groups)for(const mode of ['balanced','live']){
     metric(all,'attacks','sum'),metric(all,'late','sum')+'/'+metric(all,'steps','sum'),
     metric(good,'startupMs'),metric(good,'medianOffsetMs'),metric(good,'maxResidualMs','max'),
     metric(good,'p95GapMs'),metric(good,'maxGapMs','max')]
+  if(detailed)values.push(metric(all,'lateVoices','sum'),metric(good,'minMarginMs','min'),metric(all,'pressureGuards','sum'))
   console.log('| '+values.join(' | ')+' |')
 }

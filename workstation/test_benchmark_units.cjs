@@ -197,3 +197,17 @@ test('missing audio or cancellation returns clear diagnostics and no fabricated 
   await assert.rejects(run({first:'fastest'}),/Choose/)
   await assert.rejects(run({dense:'yes'}),/Choose/)
 })
+
+test('timing tables keep the dense runs separate, preserve retries and still read 1.6',()=>{
+  const {execFileSync}=require('node:child_process')
+  const table=(file,...args)=>execFileSync(process.execPath,['timing_summary.cjs',file,...args],
+    {cwd:__dirname,encoding:'utf8'}).trim().split(/\r?\n/).slice(2)
+  const file='results-1.7.jsonl'
+  const reference=table(file,'reference'),dense=table(file,'dense')
+  assert.ok(reference.length>0&&reference.every(line=>line.includes(' | reference | ')))
+  assert.ok(dense.length>0&&dense.every(line=>line.includes(' | dense | ')))
+  assert.deepEqual(table(file).sort(),[...reference,...dense].sort())
+  assert.ok(dense.some(line=>line.startsWith('| Windows local repeat | chrome | dense | balanced | 6/6 |')))
+  assert.ok(dense.some(line=>line.startsWith('| Windows local | chrome | dense | balanced | 2/2 | 12 | 1/28 |')))
+  assert.deepEqual(table('results-1.6.jsonl'),table('results-1.6.jsonl','reference'))
+})
