@@ -1,0 +1,67 @@
+#openPreserve svg{stroke:#9bbdff}
+#preserve{width:805px;max-width:96vw;max-height:94dvh;padding:20px 24px;line-height:1.45;overflow-y:auto}
+#preserve h2,#preserve h3,#preserve p,#preserve button,#preserve label{margin:0}
+#preserve h2{font-size:21px;letter-spacing:-.035em}
+#preserve h3{font-size:15px;min-width:0;overflow-wrap:anywhere}
+#preserve nav{gap:5px;border-bottom:1px solid var(--line);margin-bottom:15px;padding-bottom:10px}
+#preserve nav button{background:transparent;border-color:transparent;color:var(--sub)}
+#preserve nav button[aria-pressed=true]{color:var(--mint);background:#1c3937;border-color:#437769}
+#preserve button{font-size:13px;min-height:34px}
+#preserve .prPrimary{background:var(--mint);color:#142a25;border-color:transparent}
+#preserve label{display:grid;gap:4px;min-width:0;color:var(--sub);font-size:13px}
+#preserve label :is(input,select,textarea){min-width:0;width:100%;color:var(--text);font-size:14px}
+#preserve textarea{font:14px/1.4 system-ui;padding:8px}
+#preserve p{font-size:13px;color:#bec8d5;margin-top:10px;overflow-wrap:anywhere}
+#preserve .prLine{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+#preserve .prLine:first-child{margin-top:0}
+#preserve .prLine label{flex:1 1 110px}
+#preserve #prInventory>.prLine label{flex:0 1 170px}
+#preserve .prLine .prWide{flex:1 1 250px}
+#preserve #prBackup>.prLine,#prInventory>.prLine{align-items:flex-end}
+#prSummary,#prSlots,#prPrograms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#prSummary{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+#prSummary span{padding:8px 8px;font-size:13px;font-weight:650;border-radius:5px}
+#prSummary span:before{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px}
+#preserve .prColumns{display:grid;grid-template-columns:174px minmax(0,1fr);gap:15px}
+#prUnits{display:flex;flex-direction:column;gap:5px}
+#prUnits button{display:flex;align-items:center;justify-content:space-between;flex:1;padding:7px 10px;gap:4px;text-align:left}
+#prUnits button span,#prCount,#prSize,#prProgramCount{font:12px var(--mono);color:var(--sub)}
+#prUnits button[aria-pressed=true],#prPrograms button[aria-pressed=true]{background:#432d26;color:#ffad84;border:1px solid var(--on)}
+#prUnits button[aria-pressed=true] span{color:inherit}
+#preserve .prBox{background:#181b20;padding:16px;border:1px solid #404752;border-radius:10px}
+#prSlots button,#prPrograms button{padding:7px 0;font:600 13px var(--mono)}
+#prSlots button:last-child{grid-column:span 2}
+#prPrograms .prUsed{color:var(--mint);background:#213a36}
+#preserve [data-state=unknown]{background:#313641;color:#c7ced9}
+#preserve [data-state=recorded]{background:#1f453d;color:#91ecd0;border-color:#467f72}
+#preserve [data-state=partial]{background:#493e2c;color:#ffda89;border-color:#8c7143}
+#preserve [data-state=conflict]{background:#4d2a36;color:#ff9ea9;border-color:#955164}
+#prSlots button[aria-pressed=true]{outline:2px solid var(--on);outline-offset:1px}
+#prSlots button:focus-visible{outline:2px solid white;outline-offset:1px}
+#prDifferences{max-height:165px;overflow:auto}
+#prDifferences div{padding:5px 0;border-top:1px solid var(--line);font:12px/1.55 var(--mono)}
+#prDifferences p{margin-bottom:8px}
+#prHistoryBox .prBox{margin-top:12px}
+#prPin{display:block;overflow-wrap:anywhere;color:var(--mint);margin:0 0 12px;user-select:all}
+#preserve #prResult{color:var(--mint);margin:12px 0}
+#preserve #prStatus:not(:empty){padding:10px 14px;border-left:3px solid var(--mint);background:#182725;color:#adf0d9}
+#preserve #prStatus.prBad{background:#432932;color:#ffc1bc;border-color:var(--red)}
+#preserve .prFoot{border-top:1px solid var(--line);padding-top:12px;margin-bottom:0;color:var(--sub);font-size:12px}
+@media(max-width:690px){
+  #preserve{padding:14px;max-width:95vw}
+  #preserve .prColumns{grid-template-columns:minmax(0,1fr);gap:10px}
+  #prUnits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #prUnits button{font-size:12px;padding:6px}
+  #preserve .prBox{padding:12px}
+  #prSummary{grid-template-columns:1fr 1fr;margin:10px 0}
+  #preserve button{padding:6px 9px}
+  #preserve h2{font-size:17px}
+  #prSlots,#prPrograms{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #preserve #prInventory>.prLine label{flex:1 1 170px}
+}
+@media(max-width:380px){
+  #prUnits button{flex-direction:column;align-items:flex-start}
+  #preserve nav button{font-size:12px;padding:5px 7px}
+  #preserve #prClose{min-height:27px}
+  #preserve .prLine{gap:6px}
+}

@@ -14,6 +14,11 @@ on:
       - 'docs/keys.html'
       - 'docs/fm.html'
       - 'docs/restore.html'
+      - 'docs/index.html'
+      - 'studio.html'
+      - 'workstation/preserve*'
+      - 'workstation/test_preserve_ui.cjs'
+      - 'workstation/test_archive_ui.cjs'
       - 'workstation/project.js'
       - 'workstation/samples.js'
       - 'workstation/synth.js'
@@ -53,7 +58,8 @@ jobs:
         if: matrix.track == 'verification'
         run: |
           python -m unittest -v recovery.test_drill recovery.test_assessment recovery.test_evidence recovery.test_review recovery.test_fingerprints
-          python -m unittest -v recovery.test_fm_slots recovery.test_rehearsal
+          python -m unittest -v recovery.test_fm_slots recovery.test_rehearsal recovery.test_coverage_map recovery.test_preservation
+          python -m unittest -v workstation.test_library.LibraryExportTests.test_standalone_page_is_current
           python -m recovery.fingerprints report
       - name: Compare synthetic traces and reproduce the public demo
         if: matrix.track == 'replay'
@@ -68,3 +74,8 @@ jobs:
           node firmware/test_keys_ui.cjs
           node recovery/test_fm_ui.cjs
           node recovery/test_restore_ui.cjs
+      - name: Verify Studio inventory, FM sound links and archive interchange
+        if: matrix.track == 'replay'
+        run: |
+          node workstation/test_preserve_ui.cjs
+          node workstation/test_archive_ui.cjs

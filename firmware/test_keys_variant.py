@@ -26,11 +26,12 @@ class KeysVariantTests(unittest.TestCase):
     def test_all_passages_transport_and_interrupted_motion_against_reference(self):
         # Destinations in absolute MIDI clocks, independent of the receiver state.
         paths = {"single": {3: 33}, "repeat": {1: 31, 2: 32, 3: 33},
-                 "seek": {3: 98298, 6: 49182}, "last": {17: 47}, "loss": {3: 33}}
+                 "seek": {3: 98298, 6: 49182}, "last": {17: 47}, "loss": {3: 33},
+                 "aligned": {3: 24}}
         with redirect_stdout(StringIO()) as output:
             keys_variant.main(["--case", "all", "--trace"])
         runs = json.loads(output.getvalue())
-        self.assertEqual(len(runs), 15)
+        self.assertEqual(len(runs), 18)
         self.assertEqual({(r["case"], r["divisor"]) for r in runs},
                          {(name, d) for name in paths for d in (1, 2, 4)})
         for run in runs:
@@ -41,6 +42,7 @@ class KeysVariantTests(unittest.TestCase):
                                  list(path.items()))
                 self.assertEqual(run["phase"]["notes"], run["glide"]["notes"])
                 self.assertEqual(run["phase"]["notes"], run["hold"]["notes"])
+                self.assertEqual(run["phase"]["notes"], run["ramp"]["notes"])
                 lanes = [keys_variant.CUTOFF, keys_variant.DELAY]
                 emitted = None
                 for i, row in enumerate(run["glide"]["motion"]):
@@ -59,7 +61,7 @@ class KeysVariantTests(unittest.TestCase):
                         expected = [i, i + (-tick % 24)]
                         self.assertEqual(run["resume_window"], expected)
                 first, last = run["resume_window"]
-                for mode in keys_variant.MODES:
+                for mode in keys_variant.ORIGINAL_MODES:
                     trace = run[mode]
                     rows = trace["motion"][first-1:last+1]
                     jumps = [max(abs(a[3]-b[3]), abs(a[4]-b[4])) for a, b in zip(rows, rows[1:])]
@@ -70,6 +72,18 @@ class KeysVariantTests(unittest.TestCase):
                     self.assertEqual(trace["later_index"], index)
                 if last > first:
                     self.assertEqual(run["glide"]["entry_jump"], 0)
+                    self.assertEqual(run["ramp"]["motion"], run["glide"]["motion"])
+                else:
+                    end = first + 8 // divisor
+                    self.assertEqual(run["comparison_window"], [first, end])
+                    self.assertEqual(run["ramp"]["motion"][end:], run["phase"]["motion"][end:])
+                    self.assertEqual(run["ramp"]["entry_jump"], 0)
+                for mode in keys_variant.MODES:
+                    start, end = run["comparison_window"]
+                    trace = run[mode]["motion"]
+                    self.assertEqual([start, end], [first, last if last > first else first + 8 // divisor])
+                    peak = max(abs(trace[i][k]-trace[i-1][k]) for i in range(start, end+1) for k in (3, 4))
+                    self.assertEqual(run["comparison"][mode]["peak_jump"], peak)
 
     def test_one_interval_vs_seek_onto_boundary_and_long_seek_inside_step(self):
         last = keys_variant.compare(4, "last")
@@ -79,12 +93,12 @@ class KeysVariantTests(unittest.TestCase):
         self.assertEqual(last["hold"]["later_jump"], 90)
         aligned = keys_variant.compare(1, "seek")
         self.assertEqual(aligned["resume_window"], [24, 24])
-        for mode in keys_variant.MODES:
+        for mode in keys_variant.ORIGINAL_MODES:
             self.assertEqual(aligned[mode]["entry_jump"], 58)
             self.assertIsNone(aligned[mode]["later_jump"])
             self.assertIsNone(aligned[mode]["later_index"])
         seek = keys_variant.compare(4, "seek")
-        self.assertEqual([(seek[m]["entry_jump"], seek[m]["later_jump"]) for m in keys_variant.MODES],
+        self.assertEqual([(seek[m]["entry_jump"], seek[m]["later_jump"]) for m in keys_variant.ORIGINAL_MODES],
                          [(63, 4), (30, 90), (0, 3)])
         with self.assertRaises(ValueError):
             keys_variant.compare(1, "unknown")
@@ -111,9 +125,13 @@ class KeysVariantTests(unittest.TestCase):
                          "45d3fd2404fd1b28d09a995c3c27e8699282390fea340ba2b255550c417d24d8")
         self.assertEqual(sha256(glide).hexdigest(),
                          "1a538eee07ca7710afe2dae96fdb1e75563fed88a3a1a244e0ab3bfbcbb7efdd")
+        ramp = Keys({}, resume="ramp").code
+        self.assertEqual(len(ramp), 978)
+        self.assertEqual(sha256(ramp).hexdigest(),
+                         "2d3ca61fa5959a38c8591a305fa75dfd22c62f54f1d168308043fd7c001a0251")
         for model, options in (("bass", dict(performance=True)), ("keys", dict(midi=True)),
                                ("keys", {})):
-            for mode in ("hold", "glide"):
+            for mode in ("hold", "glide", "ramp"):
                 with self.assertRaises(ValueError):
                     assemble(model, resume=mode, **options)
         with self.assertRaises(ValueError):
@@ -148,7 +166,7 @@ class KeysVariantTests(unittest.TestCase):
                 changed = {1: range(12, 24), 2: range(12), 4: range(18)}[divisor]
                 self.assertEqual(run["changed"], list(changed))
                 self.assertEqual(run["glide_changed"], list(range(12, 23) if divisor == 1 else changed))
-                peaks = [keys_variant.peak_change(run[mode]["motion"]) for mode in keys_variant.MODES]
+                peaks = [keys_variant.peak_change(run[mode]["motion"]) for mode in keys_variant.ORIGINAL_MODES]
                 self.assertEqual(peaks, {1: [3, 72, 4], 2: [4, 96, 10], 4: [4, 90, 6]}[divisor])
                 self.assertEqual(len(phase["motion"]), 192 // divisor)
                 anchors = [run["anchors"][name] for name in ("cutoff", "delay_time")]
@@ -194,6 +212,90 @@ class KeysVariantTests(unittest.TestCase):
                             self.assertEqual(ramp, Motion(sub, tick, b, None))
                     for player in pair:
                         player.receive(STOP)
+
+    def test_ramp_reaches_phase_in_two_clocks_on_every_step_including_wrap(self):
+        controls = ((0, 127, 1, 20, 90, 108, 50, 7), (100, 0, 107, 127, 25, 17, 60, 12))
+        for d in (1, 2, 4):
+            count = 8 // d
+            player = Keys({}, steps=8, smooth=True, divisor=d, cutoff=controls[0],
+                          delay_time=controls[1], resume="ramp")
+            for step in range(8):
+                with self.subTest(step=step, ratio=d):
+                    for b in (STOP, START, CLOCK, STOP):
+                        player.receive(b)
+                    start = [interpolate(a, 4 // d - 1) for a in controls]
+                    target = [interpolate(a, 24 * step + count) for a in controls]
+                    # Use a nonzero high position byte and wrap onto the same score.
+                    for b in pointer((8 * 125 + step) * d) + bytes([CONTINUE]):
+                        player.receive(b)
+                    rows = [m for _ in range(3) for m in player.receive(CLOCK).motion]
+                    for k, m in enumerate(rows):
+                        expected = ([glide_value(x, y, k, count) for x, y in zip(start, target)]
+                                    if k < count else [interpolate(a, step * 24 + k) for a in controls])
+                        self.assertEqual([m.tick, m.cutoff, m.delay_time], [step * 24 + k, *expected])
+
+    def test_ramp_requires_a_completed_stopped_seek_and_previous_output(self):
+        for d in (1, 2, 4):
+            a = (0, 127, 60)
+            p = Keys({}, steps=3, divisor=d, smooth=True, delay_time=a, resume="ramp")
+            # Cold seek, then a pointer received while playing. A plain stopped
+            # Continue exactly on the second boundary must honor its anchor.
+            stream = pointer(d) + bytes([CONTINUE, CLOCK]) + pointer(0)
+            stream += bytes([CLOCK] * (6 * d - 1) + [STOP, CONTINUE, CLOCK])
+            for b in stream:
+                for m in p.receive(b).motion:
+                    self.assertIsNone(m.cutoff)
+                    self.assertEqual(m.delay_time, interpolate(a, m.tick))
+            self.assertEqual(p.next_clock, 12 * d + 1)
+            # A stopped Start cancels a pending ramp and resets the actual output.
+            for b in bytes([STOP]) + pointer(2 * d) + bytes([START]):
+                p.receive(b)
+            self.assertEqual(p.receive(CLOCK).motion[0], Motion(0, 0, None, 0))
+
+    def test_ramp_interrupted_by_timeout_and_followed_by_another_seek(self):
+        p = Keys({0: Play((36,), 24), 24: Play((48,), 24)}, steps=3, divisor=4, smooth=True,
+                 cutoff=(0, 120, 0), resume="ramp", timeout_us=100)
+
+        def send(t, *data):
+            for b in data:
+                event = p.receive(b, at_us=t)
+            return event
+
+        send(0, START, CLOCK, STOP, *pointer(4), CONTINUE)
+        first = send(5, CLOCK)
+        self.assertEqual(first.motion, (Motion(0, 24, 0, None),))
+        self.assertEqual(p.held, (48,))
+        middle = send(10, CONTINUE, CLOCK)
+        self.assertEqual(middle.motion, (Motion(0, 25, 55, None),))
+        self.assertEqual([(n.pitch, n.velocity) for n in p.poll(110).notes], [(48, 0)])
+        again = send(115, CLOCK, *pointer(0), CONTINUE, CLOCK)
+        self.assertEqual(again.motion, (Motion(0, 0, 55, None),))
+        self.assertEqual([(n.pitch, n.velocity) for n in again.notes], [(36, 100)])
+        self.assertEqual(send(116, CLOCK).motion[0].cutoff, 33)
+        self.assertEqual(send(117, CLOCK).motion[0].cutoff, 10)
+        self.assertEqual(send(118, CLOCK).motion[0].cutoff, 15)
+
+    def test_long_seek_peak_compared_over_same_two_clocks_and_ordinary_steps_unchanged(self):
+        run = keys_variant.compare(1, "seek")
+        self.assertEqual(run["comparison_window"], [24, 32])
+        self.assertEqual([run["comparison"][mode]["peak_jump"] for mode in keys_variant.MODES],
+                         [58, 58, 58, 5])
+        self.assertEqual(run["ramp"]["motion"][24][3:], [54, 70])
+        self.assertEqual(run["ramp"]["motion"][32][3:], [84, 36])
+        self.assertEqual(run["ramp_changed"], list(range(12, 20)) + list(range(24, 32)))
+        for d in (1, 2, 4):
+            pair = [Keys({}, steps=2, divisor=d, smooth=False, cutoff=(0, 127), resume=mode)
+                    for mode in ("phase", "ramp")]
+            for b in bytes([START, CLOCK, STOP]) + pointer(d) + bytes([CONTINUE] + [CLOCK] * 16):
+                self.assertEqual(pair[0].receive(b), pair[1].receive(b))
+
+    def test_short_ramp_can_increase_the_peak_on_a_rising_curve(self):
+        # At quarter speed, only two ticks remain to reach 15 from a prior zero.
+        # Keeping zero on entry forces a larger later increment than following Phase.
+        stream = bytes([START, CLOCK, STOP]) + pointer(4) + bytes([CONTINUE, CLOCK, CLOCK, CLOCK])
+        for mode, expected in (("glide", [0, 5, 10, 15]), ("ramp", [0, 0, 8, 15])):
+            p = Keys({}, steps=3, divisor=4, smooth=True, cutoff=(0, 5, 125), resume=mode)
+            self.assertEqual([m.cutoff for b in stream for m in p.receive(b).motion], expected)
 
     def test_timeout_and_ignored_commands_preserve_clock_and_gates(self):
         player = Keys({0: Play((60,), 24)}, steps=2, smooth=True, delay_time=(0, 120),

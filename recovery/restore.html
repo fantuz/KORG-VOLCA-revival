@@ -76,7 +76,7 @@ footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;
 @media(max-width:860px){main{grid-template-columns:1fr}#steps button{height:66px}header{padding-bottom:12px}}
 @media(max-width:520px){.box{padding:15px}#steps{grid-template-columns:repeat(8,1fr)}#rack{grid-template-columns:repeat(2,minmax(0,1fr))}#rack button:last-child{grid-column:span 2}.flex label{flex-basis:100px}nav{gap:10px}h1{margin-top:20px}#bar span{font-size:.79rem}}
 </style>
-<header><div class="brand">Volca Revival</div><nav><a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">FM checker</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion</a></nav></header>
+<header><div class="brand">Volca Revival</div><nav><a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/#librarian">Librarian</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">FM checker</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion</a></nav></header>
 <h1>Restore rehearsal</h1>
 <p>Back up seven virtual instruments, clear the working copy and rebuild the set. Try a fault to see what changes.</p>
 <main>
@@ -99,6 +99,7 @@ footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;
 <div id="projectBox" class="box">
 <div class="row"><h2>Studio project</h2><label class="file" id="choose">Choose project<input id="project" type="file" accept=".json" aria-label="Choose a Studio project"></label></div>
 <p><span id="studioName"></span></p>
+<p id="withNotes" hidden>Includes private Librarian records. These stay with the backup. Open it in Studio to review them.</p>
 <p>Use the included song or a saved <b>.volca.json</b> project. This file stays separate from the virtual patterns above. Both travel in one backup.</p>
 <button id="download" hidden>Save restored project</button>
 </div>

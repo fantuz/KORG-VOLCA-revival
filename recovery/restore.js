@@ -54,6 +54,7 @@
     show('empty',!current)
     show('choose',editing)
     show('download',stage===3)
+    show('withNotes',!!current?.preservation)
     show('after',!!trial)
     show('existing',editing)
     show('trial',stage===2)

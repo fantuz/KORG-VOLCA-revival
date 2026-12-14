@@ -1,0 +1,351 @@
+// All history lives in this tab. Nothing in the library is sent to an output port.
+'use strict'
+globalThis.StudioPreservation=(()=>{
+  const R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
+  const history=[],panels=['Inventory','FM','Backup']
+  let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
+  let current=0,pending=false,revision=0,notesDirty=false,bankDirty=false
+  const report=(text='',bad=false)=>{
+    $('prStatus').textContent=text
+    $('prStatus').classList.toggle('prBad',bad)
+  }
+  function dirty(){
+    $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Records stay in this tab'
+  }
+  function mark(bank=false){
+    revision++
+    if(bank)bankDirty=true
+    else notesDirty=true
+    dirty()
+    report()
+  }
+  function setOptions(el,pairs){
+    el.replaceChildren(...pairs.map(([id,text])=>new Option(text,id)))
+  }
+  const numbered=(id,n)=>setOptions($(id),Array.from({length:n},(_,i)=>[i+1,fmt(i+1)]))
+  const label=state=>state[0].toUpperCase()+state.slice(1)
+  numbered('prSeq',16)
+  numbered('prVoice',32)
+  setOptions($('prState'),P.states.map(s=>[s,label(s)]))
+  function toFile(name,obj){download(name,new Blob([obj],{type:'application/json'}))}
+  function guard(){
+    if(playing||recordPending||recorder?.active)throw Error('Stop playback and finish recording first.')
+  }
+  async function run(fn){
+    if(pending)return
+    pending=true
+    report('Checking locally…')
+    const focus=document.activeElement
+    const enabled=[...dlg.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')]
+    enabled.forEach(el=>el.disabled=true)
+    try{await fn()}
+    catch(e){report(e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message,true)}
+    finally{
+      pending=false
+      enabled.forEach(el=>el.disabled=false)
+      renderPage()
+      if(dlg.open&&focus?.isConnected&&!focus.disabled)focus.focus()
+    }
+  }
+  function file(id,action,raw=false){
+    $(id).onclick=()=>{
+      const f=$('prFile')
+      f.onchange=()=>{
+        const source=f.files[0]
+        f.value=''
+        if(!source)return
+        run(async()=>{
+          if(source.size>R.limit)throw Error('Choose a file of 4 MiB or less.')
+          const data=new Uint8Array(await source.arrayBuffer())
+          await action(raw?data:R.parse(R.decode(data)))
+        })
+      }
+      f.click()
+    }
+  }
+  function inventory(){
+    const imported=$('prView').value==='report'&&!!book.report
+    $('prView').options[1].disabled=!book.report
+    $('prView').value=imported?'report':'manual'
+    const units=imported?book.report.units:book.manual,row=units[unit]
+    const summary=P.summary(units)
+    $('prSummary').replaceChildren()
+    for(const s of P.states){
+      const tag=add($('prSummary'),'span','',summary[s]+' '+s)
+      tag.dataset.state=s
+    }
+    $('prUnits').replaceChildren()
+    for(const [id,name,n] of R.profiles){
+      const recorded=units[id].slots.filter(s=>s==='recorded').length
+      const b=button($('prUnits'),'',name,name+' · '+recorded+' of '+n+' recorded',()=>{
+        unit=id;position=0;inventory();$('prUnits').querySelector('[aria-pressed=true]').focus()
+      })
+      add(b,'span','',recorded+' / '+n)
+      pressed(b,unit===id)
+      if(unit===id){
+        $('prName').textContent=name
+        $('prCount').textContent=recorded+' of '+n+' recorded'
+      }
+    }
+    $('prSlots').replaceChildren()
+    const states=[...row.slots,row.working]
+    states.forEach((s,i)=>{
+      const live=i===row.slots.length,text=live?'Live':fmt(i+1)
+      const b=button($('prSlots'),'',text,(live?'Working phrase':'Slot '+text)+' · '+s,()=>{
+        position=i;inventory();$('prSlots').children[i].focus()
+      })
+      b.dataset.state=s
+      pressed(b,position===i)
+    })
+    $('prPosition').textContent=position===row.slots.length?'Working phrase':'Slot '+fmt(position+1)
+    $('prState').value=states[position]
+    $('prAlias').value=row.alias
+    $('prState').disabled=$('prAlias').disabled=imported
+    $('prNoteLabel').hidden=imported
+    $('prNote').value=imported?'':row.note
+    const linked=imported&&unit==='fm'&&position<16
+    $('prReference').hidden=!linked
+    if(linked){
+      const n=book.report.references[position]
+      $('prReference').textContent=n?'Recorded program '+n+' · '+book.report.programs[n-1]:'Program reference unknown or disputed.'
+    }
+    $('prExplain').textContent=imported?
+      'Read-only coverage from your report. Keep the original for provenance. Recorded means a musical record exists.':
+      'Select a slot or Live, then set its status. Only saved slots count toward the 58. Manual observations stay separate from imported records.'
+  }
+  $('prState').onchange=()=>{
+    if($('prView').value!=='manual')return
+    const row=book.manual[unit],value=$('prState').value
+    if(position===row.slots.length)row.working=value
+    else row.slots[position]=value
+    mark();inventory()
+  }
+  $('prAlias').onchange=()=>{
+    const next=$('prAlias').value.trim(),row=book.manual[unit]
+    if(!P.alias(next)||Object.values(book.manual).some(r=>r!==row&&r.alias===next)){
+      $('prAlias').value=row.alias
+      report('Use a unique alias starting with a lowercase letter or digit. Hyphens and underscores are allowed.',true)
+      return
+    }
+    row.alias=next
+    mark()
+  }
+  $('prNote').oninput=()=>{book.manual[unit].note=$('prNote').value;mark()}
+  $('prView').onchange=()=>{inventory();report()}
+  file('prReport',source=>{
+    const next=P.coverage(source)
+    if(book.report&&!confirm('Replace the previous imported coverage view? My notes will stay unchanged.'))return report('Current report kept.')
+    book.report=next
+    $('prView').options[1].disabled=false
+    $('prView').value='report'
+    mark()
+    report('Imported 58 sequence positions, seven working entries and 32 FM program statuses.')
+  })
+  file('prRecords',source=>{
+    const next=P.validate(source)
+    if(!confirm('Replace the current notes, coverage and private FM inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
+    book=next
+    $('prView').value='manual'
+    revision++;notesDirty=false
+    report('Private records opened. Your song is unchanged.')
+  })
+  $('prExport').onclick=()=>run(()=>{
+    download('preservation.private.json',P.validate(book))
+    notesDirty=false
+    report('Keep the downloaded notes and fingerprint records private. Use Backups for the song and virtual bank.')
+  })
+  function fm(){
+    const patterns=rig.units.fm.patterns,chosen=patterns[sequence].program
+    $('prSeq').value=sequence+1
+    $('prVoice').value=chosen
+    const numbers=patterns.map(s=>s.program)
+    $('prProgramCount').textContent=new Set(numbers).size+' of 32 programs in use'
+    $('prPrograms').replaceChildren()
+    for(let i=1;i<=32;i++){
+      const indices=numbers.flatMap((p,j)=>p===i?[j+1]:[])
+      const b=button($('prPrograms'),'',fmt(i),'Assign program '+i+' to sequence '+(sequence+1),()=>{
+        assign(i)
+        $('prPrograms').children[i-1].focus()
+      })
+      b.classList.toggle('prUsed',!!indices.length)
+      pressed(b,i===chosen)
+    }
+    $('prUsing').textContent='Program '+chosen+' is linked to '+numbers.flatMap((v,j)=>v===chosen?['S'+fmt(j+1)]:[]).join(', ')+'. Assignments affect the virtual backup only.'
+    $('prCompare').disabled=!book.bank
+    $('prDifferences').replaceChildren()
+    $('prBankInfo').textContent=book.bank?'Original · '+book.bank.unit+' · '+book.bank.programs.filter(Boolean).length+' voices · '+book.bank.sequences.filter(Boolean).length+' sequences':
+      'Load two original FM .case.json files for the same unit. Their fingerprints stay separate from the virtual bank.'
+    if(!book.comparison)return
+    const diff=P.compare(book.bank,book.comparison)
+    const container=$('prDifferences')
+    const line=(name,slots)=>name+' '+(slots.length?slots.join(', '):'none')
+    add(container,'p','',diff.ok?'All 32 programs, 16 sequences and 16 sound links match.':
+      line('Changed or missing programs',diff.programs)+' · '+line('Affected sequences',diff.sequences)+' · '+line('Voice links at risk',diff.links))
+    for(const r of diff.rows){
+      if(!diff.sequences.includes(r.slot)&&r.voice==='same')continue
+      const found=r.voice!=='same'&&r.found.length?' · Original sound at '+r.found.join(', '):''
+      add(container,'div','', 'S'+fmt(r.slot)+' · P'+(r.prior??'?')+' → P'+(r.next??'?')+' · Phrase '+r.phrase+' · Voice '+r.voice+found)
+    }
+  }
+  function assign(n){
+    rig.units.fm.patterns[sequence].program=n
+    mark(true)
+    fm()
+  }
+  $('prSeq').onchange=()=>{sequence=Number($('prSeq').value)-1;fm()}
+  $('prVoice').onchange=()=>assign(Number($('prVoice').value))
+  $('prSaveBank').onclick=()=>run(async()=>{
+    download('virtual-fm.case.json',await R.inventory(rig.units.fm))
+    report('Virtual fingerprints saved. No playable data included.')
+  })
+  file('prOriginal',source=>{
+    P.inventory(source)
+    if(book.bank&&!confirm('Replace both comparison records with this original inventory?'))return report('Kept current records.')
+    book.bank=source;book.comparison=null;mark()
+    report('Original loaded. Choose another inventory for the same unit.')
+  })
+  file('prCompare',source=>{
+    P.compare(book.bank,source)
+    book.comparison=source;mark()
+    report('Compared the phrase, saved number and recalled sound separately.')
+  })
+  function backups(){
+    $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
+    $('prHistoryBox').hidden=!history.length
+    if(!history.length){
+      $('prPin').textContent=$('prEntry').textContent=$('prResult').textContent=''
+      $('prHistory').replaceChildren()
+      return
+    }
+    setOptions($('prHistory'),history.map((x,i)=>[i,x.time+' · '+x.name+' · '+x.pin.slice(0,8)]))
+    $('prHistory').value=current
+    const h=history[current]
+    $('prPin').textContent=h.pin
+    $('prEntry').textContent=h.name+' · '+(h.v2?'With records':'Original format')
+    $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
+    $('prResult').textContent=h.result
+    $('prRecover').disabled=$('prProject').disabled=!h.checked
+  }
+  async function readback(h,fault='exact'){
+    const result=await R.restore(h.data,h.pin,refs,fault)
+    if(fault==='exact'&&!result.ok)throw Error('Virtual readback mismatch.')
+    return result
+  }
+  async function rememberCopy(data,pin,rev){
+    const clean=await readback({data,pin})
+    const state=clean.restored,score=R.project(state.studio)
+    const other=history.findIndex(h=>h.pin===pin)
+    if(other===-1&&history.length===5&&!confirm('Forget the oldest in-memory backup to keep this one? Save that backup to disk first if needed.')){
+      report('Recent backups kept.');return
+    }
+    if(other!==-1)history.splice(other,1)
+    history.unshift({data,pin,revision:rev,time:new Date().toLocaleTimeString(),checked:true,
+      name:score.name,v2:!!state.preservation,result:'Exact readback · 7 units · 58 slots · 16 FM links · '+S.sampleCount(score)+' sampled parts'})
+    history.length=Math.min(5,history.length)
+    current=0
+    report('Verified in memory. Save the file and keep the digest separately. Your song is unchanged.')
+  }
+  $('prHistory').onchange=()=>{current=Number($('prHistory').value);backups();report()}
+  $('prCapture').onclick=()=>{
+    try{guard()}catch(e){return report(e.message,true)}
+    const snapshot=S.snapshot(p)
+    chooseAudio('Private backup',[snapshot],include=>run(async()=>{
+      const state={format:'revival-virtual-rig/2',units:rig.units,
+        studio:JSON.stringify(include?snapshot:S.withoutSamples(snapshot)),preservation:book}
+      const saved=await R.backup(state,refs)
+      await rememberCopy(saved.data,saved.pin,revision)
+    }))
+  }
+  file('prOpen',async data=>{
+    const pin=$('prDigest').value.trim().toLowerCase()
+    await rememberCopy(data,pin,null)
+    $('prDigest').value=''
+  },true)
+  $('prSave').onclick=()=>{
+    const h=history[current]
+    toFile('rig-'+h.pin.slice(0,12)+'.private.json',h.data)
+    if(h.revision===revision){bankDirty=false;notesDirty=false;dirty()}
+    report('Backup download requested. Keep this private file and save the digest separately.')
+  }
+  $('prReceipt').onclick=()=>{
+    const pin=history[current].pin
+    download('rig-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+    report('Keep this digest in a separate trusted location.')
+  }
+  $('prCheck').onclick=()=>run(async()=>{
+    guard()
+    const h=history[current]
+    h.checked=false;h.result='Trial incomplete. Check the original file and digest.'
+    let rejected=0
+    for(const [id,title] of Object.entries(R.faults)){
+      report('Checking · '+title)
+      await new Promise(resolve=>setTimeout(resolve,0))
+      if(id==='corrupt'){
+        try{await readback(h,id)}catch(e){
+          if(!e.message.startsWith('SHA-256 mismatch'))throw e
+          rejected++;continue
+        }
+        throw Error('Damaged file passed verification.')
+      }
+      const result=await readback(h,id)
+      if(id==='exact')continue
+      if(result.ok)throw Error('No difference detected for “'+title+'”. Check for identical source values.')
+      rejected++
+    }
+    h.checked=true
+    h.result='13 trials passed · exact restore and '+rejected+' detected faults.'
+    report('The virtual set and Studio song match. Personal coverage remains a separate observation.')
+  })
+  $('prProject').onclick=()=>run(async()=>{
+    const {restored}=await readback(history[current])
+    const score=R.project(restored.studio)
+    report('Verified the archived song. Its separate preservation records stay in the backup.')
+    chooseAudio('Restored project',[score],include=>{
+      if(include)toFile('restored.volca.json',R.bytes(restored.studio))
+      else download('restored-no-audio.volca.json',S.withoutSamples(score))
+    })
+  })
+  $('prRecover').onclick=()=>run(async()=>{
+    guard()
+    const {restored}=await readback(history[current])
+    const next=R.project(restored.studio)
+    guard()
+    const warning=restored.preservation?
+      'This also replaces the virtual set, notes, report view and FM inventories. Save current records first.':
+      'This original backup replaces the virtual set and keeps your current personal records.'
+    if(!project(next,[warning]))return report('Restore cancelled. Current draft and records kept.')
+    if(restored.preservation){
+      book=restored.preservation;notesDirty=false
+    }
+    rig=restored
+    bankDirty=false;revision++
+    $('prView').value='manual'
+    report('Restored '+p.name+' and its virtual set.')
+    message('Restored '+p.name+'. Review the set in Librarian. Hardware is unchanged.')
+    dlg.close()
+  })
+  $('prForget').onclick=()=>{
+    if(!confirm('Forget this in-memory copy? Keep its file and digest before continuing.'))return
+    history.splice(current,1);current=0
+    backups();report('Copy removed from this tab. Files on disk are unchanged.')
+  }
+  function renderPage(){
+    for(const name of panels){
+      $('pr'+name).hidden=name!==tab
+      pressed($('prTab'+name),name===tab)
+    }
+    if(tab==='Inventory')inventory()
+    if(tab==='FM')fm()
+    if(tab==='Backup')backups()
+    dirty()
+  }
+  for(const name of panels)$('prTab'+name).onclick=()=>{tab=name;report();renderPage()}
+  $('openPreserve').onclick=()=>{
+    if(playing||recordPending||recorder?.active)return message('Stop playback and finish recording before using Librarian.')
+    rig??=R.fixture(refs)
+    renderPage();report();dlg.showModal()
+  }
+  dlg.addEventListener('cancel',event=>{if(pending)event.preventDefault()})
+  if(location.hash==='#librarian')$('openPreserve').click()
+  return {get dirty(){return bankDirty||notesDirty}}
+})()

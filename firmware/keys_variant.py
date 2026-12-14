@@ -11,7 +11,8 @@ from .performance import Keys, Play
 
 CUTOFF = (18, 114, 24, 120, 12, 108, 36, 84)
 DELAY = (96, 24, 108, 36, 120, 12, 84, 48)
-MODES = ("phase", "hold", "glide")
+ORIGINAL_MODES = ("phase", "hold", "glide")
+MODES = (*ORIGINAL_MODES, "ramp")
 # Seek once while stopped, play three clocks, stop and resume at the next clock.
 POSITION = 5
 SEEK = pointer(POSITION)
@@ -32,6 +33,7 @@ CASES = {
     "seek": (Return(3, 16383), Return(6, 8197)),
     "loss": (Return(3, timeout=True),),
     "last": (Return(17),),
+    "aligned": (Return(3, 4),),
 }
 # At 120 BPM there are 48 MIDI clocks per second. Poll at the exact deadline,
 # then deliver a stray clock and an explicit Continue one interval apart.
@@ -60,13 +62,16 @@ def compare(divisor, case="single"):
         # Sound the return even though the original phrase is silent at these ticks.
         for tick in (47, 94, 188):
             events[tick] = Play((48, 53, 57), 12)
+    if case == "aligned":
+        # Position 4 is a step boundary at every supported ratio.
+        events[96 // divisor] = Play((48, 53, 57), 12)
     players = {mode: Keys(events, steps=len(CUTOFF), smooth=True, divisor=divisor,
                           cutoff=CUTOFF, delay_time=DELAY, resume=mode, timeout_us=TIMEOUT_US)
                for mode in MODES}
     traces = {mode: dict(bytes=len(p.code), sha256=sha256(p.code).hexdigest(),
                          notes=[], motion=[]) for mode, p in players.items()}
     controls = []
-    changes = {"hold": [], "glide": []}
+    changes = {mode: [] for mode in MODES if mode != "phase"}
     phase = players["phase"]
     gap = None
     offset_clocks = 0
@@ -126,11 +131,20 @@ def compare(divisor, case="single"):
         send(clock, CLOCK, at)
     command(CLOCKS, "Stop", [STOP], CLOCKS + offset_clocks)
     run = dict(case=case, divisor=divisor, anchors=dict(cutoff=list(CUTOFF), delay_time=list(DELAY)),
-               controls=controls, gap=gap, changed=changes["hold"], glide_changed=changes["glide"], **traces)
+               controls=controls, gap=gap, changed=changes["hold"], glide_changed=changes["glide"],
+               ramp_changed=changes["ramp"], **traces)
     first, last = resume_window(run["phase"]["motion"], CASES[case][-1].clock)
+    # Preserve the original three traces and their through-anchor measurements.
+    # For an aligned seek also compare everyone through Ramp's return to Phase.
     run["resume_window"] = [first, last]
-    for mode in MODES:
+    for mode in ORIGINAL_MODES:
         run[mode].update(measure(run[mode]["motion"], first, last))
+    join = first + 8 // divisor if first == last and CASES[case][-1].position is not None else last
+    run["comparison_window"] = [first, join]
+    run["comparison"] = {mode: measure(run[mode]["motion"], first, join) for mode in MODES}
+    run["ramp"].update(run["comparison"]["ramp"])
+    if run["ramp"]["motion"][join:] != run["phase"]["motion"][join:]:
+        raise RuntimeError("Ramp did not rejoin Phase at the expected tick")
     return run
 
 
@@ -162,7 +176,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", action="store_true", help="Include every note and control sample")
     parser.add_argument("--case", choices=[*CASES, "all"], default="single",
-                        help="Choose a passage or compare all five")
+                        help="Choose a passage or compare all six")
     args = parser.parse_args(argv)
     passages = CASES if args.case == "all" else (args.case,)
     runs = [compare(d, case) for case in passages for d in (1, 2, 4)]
@@ -177,14 +191,15 @@ def main(argv=None):
         reference = run["phase"]
         jumps = []
         for mode in MODES:
-            row = run[mode]
+            row = run["comparison"][mode]
             later = row["later_jump"]
             jumps.append(f"{row['entry_jump']}->{later if later is not None else 'n/a'}")
-        first, last = run["resume_window"]
+        first, last = run["comparison_window"]
         print(f"{run['case']} 1/{run['divisor']}  {len(reference['notes'])} note events  "
               f"{len(reference['motion'])} motion samples  changes vs Phase "
               f"Hold {len(run['changed'])}  Glide {len(run['glide_changed'])}  "
-              f"{last - first} intervals  entry->later peak Phase/Hold/Glide {' / '.join(jumps)}")
+              f"Ramp {len(run['ramp_changed'])}  {last - first} intervals  "
+              f"entry->later peak Phase/Hold/Glide/Ramp {' / '.join(jumps)}")
 
 
 if __name__ == "__main__":

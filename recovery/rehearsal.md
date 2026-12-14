@@ -1,5 +1,7 @@
 # Rebuild a virtual set after losing the working copy
 
+[Studio Librarian](librarian.md) now shares this rehearsal. Studio creates version 2 archives with private records and opens both versions. The standalone page and Python CLI create version 1 by default. They retain existing version 2 records when restoring. The CLI writes one additional file, `preservation.private.json`, for ten files total on version 2. Use `--records` with `backup` to include this file.
+
 [Open Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) · [Standalone HTML](../docs/restore.html) · [What the manuals cover](restore_evidence.md) · [FM slot checks](fm_slots.md)
 
 Start with **Original FM**, **Slot 1** and **Voice 1**. Choose **Create backup**, then **Clear virtual rig**. Select **Exchange FM voices 1 and 32** and **Restore and verify**. The backup stays intact. The disposable copy fails because sequences 1 and 16 now recall different sounds. Choose **Clean copy** and restore again. Every archived byte should match.

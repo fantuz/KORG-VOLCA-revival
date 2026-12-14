@@ -58,12 +58,14 @@ def _match(raw, pin):
         raise ValueError("SHA-256 mismatch. Keep the original digest separately.")
 
 
-def backup(folder, project=None):
+def backup(folder, project=None, records=None):
     options = {}
     if project is not None:
         raw = _read(project)
         catalog.loads(raw)
         options["studio"] = raw.decode("utf8")
+    if records is not None:
+        options["preservation"] = catalog.loads(_read(records))
     saved = _codec("backup", **options)
     data = saved["archive"].encode("utf8")
     _match(data, saved["pin"])
@@ -94,6 +96,9 @@ def restore(archive, pin, folder):
     # No imported path or metadata becomes an output name. Refuse all existing destinations.
     files = {"restored.volca.json": project.encode("utf8"),
              "fm-after.case.json": catalog.dumps(inventory(state))}
+    if "preservation" in state:
+        files["preservation.private.json"] = json.dumps(
+            state["preservation"], ensure_ascii=False, separators=(",", ":")).encode("utf8")
     for name, unit in state["units"].items():
         files[name + ".private.json"] = catalog.dumps(unit)
     root = Path(folder)
@@ -144,6 +149,7 @@ def main(argv=None):
     save = commands.add_parser("backup", help="Make a private virtual archive in a fresh directory")
     save.add_argument("folder")
     save.add_argument("--project", help="Existing Studio project-2 file to include unchanged")
+    save.add_argument("--records", help="Preservation records saved by Studio Librarian")
     reopen = commands.add_parser("restore", help="Check the digest and recover into a new directory")
     reopen.add_argument("archive")
     reopen.add_argument("pin", help="Original 64-digit SHA-256 kept separately")

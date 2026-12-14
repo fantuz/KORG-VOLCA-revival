@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#rehearsal">Restore a virtual set</a><a href="#fm_slots">FM sound links</a><a href="#restore_evidence">Saved music and settings</a><a href="#fm_reader">Original FM pair</a><a href="#fm_evidence">FM recovery evidence</a><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#field_notes">Service evidence</a><a href="#kick_reader">Kick stereo reader</a><a href="#fingerprints">Public fingerprints</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#librarian">Studio Librarian</a><a href="#coverage_map">Slot coverage</a><a href="#continuity">Controller identity</a><a href="#rehearsal">Restore a virtual set</a><a href="#fm_slots">FM sound links</a><a href="#restore_evidence">Saved music and settings</a><a href="#fm_reader">Original FM pair</a><a href="#fm_evidence">FM recovery evidence</a><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#field_notes">Service evidence</a><a href="#kick_reader">Kick stereo reader</a><a href="#fingerprints">Public fingerprints</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -34,7 +34,201 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
-<article id="rehearsal"><h1>Rebuild a virtual set after losing the working copy</h1>
+<article id="librarian"><h1>Studio Librarian &amp; Preservation</h1>
+<p><a href="https://fantuz.github.io/KORG-VOLCA-revival/#librarian">Open Librarian</a> · <a href="../studio.html">Standalone Studio</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/restore.html">Restore rehearsal</a> · <a href="#coverage_map">Coverage report</a></p>
+<p>Stop playback and finish recording. In the current Studio build, choose <strong>Librarian</strong> beside <strong>Sample kit</strong>. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved records and history.</p>
+<h2 id="back-up-a-song-and-bring-it-back">Back up a song and bring it back</h2>
+<ol>
+<li>Open a project in Studio. Choose <strong>Librarian → Backups → Create backup</strong>. For sampled parts, choose whether to include the audio. Excluding clips creates a copy without those samples. The current song stays intact.</li>
+<li>Read the song name and sampled-part count. Creation includes an immediate restore to an empty virtual destination and a SHA-256 comparison. <strong>Save backup</strong> downloads a private file. <strong>Save digest</strong> downloads its SHA-256. Put the digest in a different trusted location and retain another independent copy of the backup.</li>
+<li>Choose <strong>Run all 13 trials</strong> for one clean restore and twelve <a href="#which-copy-failed">fault checks</a>. A mutation must actually change the selected example. Identical input values can make a particular test inconclusive. The command then stops and names that test. No trial changes the source song.</li>
+<li>In a new tab, paste the 64 digits into <strong>Original SHA-256</strong>, then choose <strong>Open backup</strong>. An invalid file, unsupported version or incorrect digest cannot replace the active project. Changing the file and its expected digest together defeats a comparison with the trusted original.</li>
+<li>Choose <strong>Save verified song</strong> to export just the recovered Studio project. <strong>Restore in Studio</strong> asks before replacing the active song and its undo history. An original v1 archive carries the virtual units and song and keeps the current private records. A v2 archive also restores its own notes, report view and FM inventories. Save current work first.</li>
+</ol>
+<p>Recent backups lists the five most recent distinct copies in this tab. Reopening the same digest selects a single entry. The app asks before removing the oldest copy when the list fills up. <strong>Forget copy</strong> affects only the in-memory entry. Downloaded files and the separate Studio autosave remain on your computer. The history itself is never included recursively in a backup.</p>
+<h2 id="inventory">Inventory</h2>
+<p><strong>My notes</strong> starts with 58 unknown saved positions. Select an instrument, then choose a slot or <strong>Live</strong> and record its status. Keep a short observation and a unique unit alias for each instrument. The seven working phrases do not increase the saved count. A manual mark is a statement about evidence you hold. It does not capture a sound or create the missing musical record.</p>
+<p><strong>Import coverage</strong> reads a <a href="#coverage_map">private coverage report</a> generated from your own librarian records, FM inventories or dated fingerprints. Switch between <strong>My notes</strong> and <strong>Imported report</strong>. Studio never merges the two. Unit aliases can differ between these views. The imported view retains aliases, statuses, program positions and sequence references. Keep the original source records and full report separately for provenance. No coverage status proves a hardware restoration.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>How to read the imported view</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unknown</td>
+<td>No usable observation for this slot</td>
+</tr>
+<tr>
+<td>Partial</td>
+<td>A record has gaps, such as an FM phrase without its linked voice</td>
+</tr>
+<tr>
+<td>Recorded</td>
+<td>Musical evidence is available for the slot</td>
+</tr>
+<tr>
+<td>Conflict</td>
+<td>Incompatible records need review</td>
+</tr>
+</tbody></table></div>
+<p><strong>Save records</strong> exports the manual observations, imported view and both private FM inventories as <code>preservation.private.json</code>. <strong>Open records</strong> asks before replacing those records. These controls leave the project and virtual sound assignments alone. Use <strong>Create backup</strong> to keep all of them together.</p>
+<h2 id="original-fm-in-studio">Original FM in Studio</h2>
+<p><strong>FM bank</strong> shows 32 virtual programs. Select one of the 16 saved sequences and assign a program using the numbered grid or selector. Other sequences using that program appear below. These assignments affect the virtual set in the next backup. The sound selected in Studio’s instrument editor is independent.</p>
+<p>Choose <strong>Save virtual inventory</strong> to produce a fingerprint example. Change sequence 1 from program 1 to 32 and save a second inventory. Under <strong>Compare private inventories</strong>, open the first as the original, then choose the second as the copy. The same notes and motion now select another sound. The report shows the sequence, both numbers, the phrase comparison and possible locations of the old voice. If the voice itself moved, a correct sound can still have a different saved number.</p>
+<p>For actual evidence, use two independently prepared <a href="#fm_slots">original FM inventories</a> for the same alias. Missing programs and phrases stay unknown even when both files have the same gap. Never use virtual inventory exports as proof of personal slot coverage. The fingerprints cannot recreate missing audio, program data or a hardware bank.</p>
+<h2 id="portable-files-and-privacy">Portable files and privacy</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents and limits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>rig-….private.json</code></td>
+<td>Version 2, up to 4 MiB for the whole file. One Studio song, seven virtual units, 58 simplified sequences, working edits, FM patches, firmware reference identities and personal records</td>
+</tr>
+<tr>
+<td><code>rig-….sha256</code></td>
+<td>Expected file digest. Retain separately</td>
+</tr>
+<tr>
+<td><code>preservation.private.json</code></td>
+<td>Private notes, optional coverage view and up to two original FM fingerprint inventories</td>
+</tr>
+<tr>
+<td><code>virtual-fm.case.json</code></td>
+<td>Virtual program and sequence fingerprints with one-based references</td>
+</tr>
+</tbody></table></div>
+<p>These files are unencrypted. Keep names, notes, fingerprints and embedded audio private. An active project snapshot stores the current Studio data. It cannot preserve original file formatting from before an edit. The standalone rehearsal can carry an existing project file byte for byte. Set lists, audio takes, local patch presets, port permissions, service exports and actual device contents remain outside the archive.</p>
+<p>The <a href="rehearsal.py">offline CLI</a> accepts versions 1 and 2. A v2 restore checks ten files in a fresh directory, including the records. Replace the sample paths and <code>DIGEST</code> with your own. Use the second command to package an existing song and records with a new example rig. Keep the first archive to retain its virtual assignments.</p>
+<pre><code class="language-console">python -m recovery.rehearsal restore backups/rig.private.json DIGEST backups/recovered
+python -m recovery.rehearsal backup backups/another --project backups/recovered/restored.volca.json --records backups/recovered/preservation.private.json
+</code></pre>
+<p>The standalone <a href="../docs/restore.html">Restore rehearsal</a> also retains v2 records when reopening a backup. Review them in Librarian. The <a href="#continuity">physical continuity review</a> describes what still requires independent service evidence.</p>
+</article><article id="coverage_map"><h1>Which memories have a musical record?</h1>
+<p>The <a href="#restore_evidence">seven-instrument checklist</a> covers 58 saved sequences, seven working phrases and 32 original FM program locations. Use <a href="coverage_map.py">the coverage checker</a> to see which locations your private records describe and where they disagree. It reads existing metadata offline. It cannot inspect a device, establish what a unit currently holds or prove a physical restore.</p>
+<h2 id="try-the-coverage-map-in-studio">Try the coverage map in Studio</h2>
+<p>From the repository root, use Python 3.10 or later. The standard library is enough.</p>
+<pre><code class="language-console">python -m recovery.coverage_map demo --output backups/demo.private.json
+</code></pre>
+<p>In <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a>, open <strong>Librarian → Inventory → Import coverage</strong>. Choose the new file. The read-only view retains aliases, statuses and FM sound references. Keep the original report and source documents for the evidence behind those cells. <strong>My notes</strong> stays separate.</p>
+<p>The invented example has 18 recorded locations, one partial, one conflict and 38 unknowns. FM sequence 1 identifies program 1, whose fingerprint is missing. Two different transcriptions claim Kick slot 16. The two identical observations of Beats slot 8 count once. Monotribe A has a saved phrase. Monotribe B has a working phrase only.</p>
+<h2 id="check-a-private-collection">Check a private collection</h2>
+<p>Generate three invented inputs and their alias map in a fresh directory. The report command below reproduces the demo. Replace the example inputs with your own files before interpreting a personal result.</p>
+<pre><code class="language-console">python -m recovery.coverage_map example backups/example
+python -m recovery.coverage_map report backups/example/library.revival.json backups/example/fm.case.json backups/example/observations.private.json --aliases backups/example/aliases.private.json --output backups/map.private.json
+</code></pre>
+<p>Supply whichever sources you already have. A single library or FM inventory works. Missing locations stay unknown. The output path must be new. Omit <code>--output</code> to print JSON. Exit status 0 means the report was produced, even if it lists conflicts. Status 2 indicates a format or file problem. Each input and the saved report are limited to 4 MiB.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What counts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../librarian/README.md">Librarian</a> version 1 draft or packed <code>.vlib</code></td>
+<td>Bass and Keys transcriptions include hidden events. Monotribe transcriptions describe the drum parts. The checker validates a packed index and its checksum without opening referenced files. Program descriptions, performances and media roles stay separate.</td>
+</tr>
+<tr>
+<td><a href="#fm_slots">Original FM inventory</a></td>
+<td>The 32 program and 16 sequence positions stay in order. Each sequence needs its own fingerprint, a saved program number and the voice at that number in the same inventory. FM2 is outside this format.</td>
+</tr>
+<tr>
+<td>Private observations</td>
+<td>Existing fingerprints can cover Beats and Kick, other saved phrases except FM, and working phrases on all seven units. Audio, settings and service records supply context only.</td>
+</tr>
+</tbody></table></div>
+<p>Studio project snapshots and virtual rig backups describe software state. The checker rejects these as hardware slot inventories. The FM inventories exported by <a href="#rehearsal">Restore rehearsal</a> are virtual examples. Keep them separate from personal evidence.</p>
+<h3>Identify the actual units</h3>
+<p>The default aliases below match the generated inputs. Supply a complete <code>--aliases</code> file if yours differ. Use one distinct lowercase alias per unit, with up to 48 ASCII letters, digits, hyphens or underscores and a letter or digit first. Check the Monotribe assignments against your original notes. The checker cannot infer which is A from a pattern.</p>
+<pre><code class="language-json">{
+  &quot;bass&quot;: &quot;bass-1&quot;, &quot;keys&quot;: &quot;keys-1&quot;, &quot;beats&quot;: &quot;beats-1&quot;,
+  &quot;kick&quot;: &quot;kick-1&quot;, &quot;fm&quot;: &quot;fm-a&quot;,
+  &quot;monotribe-a&quot;: &quot;tribe-a&quot;, &quot;monotribe-b&quot;: &quot;tribe-b&quot;
+}
+</code></pre>
+<h3>Describe additional observations</h3>
+<p>A private observation file uses this shape. The digest here is invented. Replace it with a fingerprint of your own saved transcription. Use the same representation across records, including hidden steps and motion. For comparison with a librarian score, use <code>recovery.fm_slots.digest(score)</code> on the score object. A digest of an audio recording describes audio only.</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;revival-slot-evidence/1&quot;,
+  &quot;records&quot;: [
+    {
+      &quot;model&quot;: &quot;beats&quot;,
+      &quot;unit&quot;: &quot;beats-1&quot;,
+      &quot;slot&quot;: 8,
+      &quot;kind&quot;: &quot;sequence&quot;,
+      &quot;sha256&quot;: &quot;1763b01379afed20a66a0347f57544c4b795e04c00117c8d97b7b02034c14783&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Use <code>model</code> equal to <code>bass</code>, <code>keys</code>, <code>beats</code>, <code>kick</code>, <code>fm</code> or <code>monotribe</code>. The unit alias identifies the individual instrument. For <code>sequence</code>, use a number starting at 1 or the string <code>working</code>. Bass, Keys and Beats each have eight locations, Kick has 16, and each Monotribe has one. Supply saved original FM sequences in a linked FM inventory. For <code>audio</code>, <code>settings</code> and <code>service</code>, use <code>slot</code> equal to JSON <code>null</code>. Only a lowercase 64-digit hexadecimal SHA-256 is accepted. Omit observations you do not have.</p>
+<h2 id="read-a-disputed-location">Read a disputed location</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unknown</code></td>
+<td>No score or fingerprint for that location. A record without a known slot stays unassigned.</td>
+</tr>
+<tr>
+<td><code>partial</code></td>
+<td>A score has declared gaps, a linked voice is missing or one source marks the same position unknown. Separate incomplete inventories cannot silently fill each other&#39;s gaps.</td>
+</tr>
+<tr>
+<td><code>recorded</code></td>
+<td>The supplied musical records agree for this location within the scope of their formats. A fingerprint alone cannot recreate the music.</td>
+</tr>
+<tr>
+<td><code>conflict</code></td>
+<td>The observed scores, phrase fingerprints, program numbers or referenced voices differ. Keep the originals and review them together.</td>
+</tr>
+</tbody></table></div>
+<p>In the <code>revival-coverage/1</code> report, the first element of each <code>slots</code>, <code>programs</code> or <code>references</code> list represents position 1. An ambiguous FM program number is <code>null</code>. A known number can still point to an unknown or disputed voice. The <code>summary</code> counts saved locations, working edits and FM programs independently.</p>
+<p>Each <code>evidence</code> entry identifies the input&#39;s one-based <code>source</code> in command order and the one-based <code>row</code> within that source. In an FM inventory the row belongs to either the voice list or the sequence list. A repeated identity is marked <code>duplicate</code>. Check the aggregate slot status as well as individual observations. Two copies of one transcription provide no independent corroboration.</p>
+<p>Keep the order of the input files with your private report. The report omits filenames, titles, musical content and raw hashes. It still contains unit aliases. Recheck the original media with the librarian and review <a href="#assessment">service evidence</a> independently. The <code>physical_restore</code> field always remains <code>unverified</code>.</p>
+</article><article id="continuity"><h1>Does the report identify the same Bass or Keys board?</h1>
+<p><strong>15 December 2026 · Review of existing records only.</strong> Two matching files can belong to the wrong instrument. A service report can also name a larger chip than the one on the board. The following checks apply to the <a href="#independent">published 2013 examples</a>. The board revisions of both instruments in the collection remain unknown. No instrument was connected.</p>
+<h2 id="a-keys-report-that-appears-twice-as-large">A Keys report that appears twice as large</h2>
+<p>Suppose a service photo shows <strong>TMPM330FYFG</strong> on a Keys. Its service log shows a product name beginning <strong>TMPM330FD</strong>, six blocks and a flash span of 512 KiB. Preserve both records. Toshiba documents this combination in <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=465">table 17-8, printed pp. 445–447</a>. Its Single Boot product report shares these fields between the FD and FY parts.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Main controller in the example</th>
+<th>Product report</th>
+<th>Ordinary flash to account for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass · TMPM330FWFG</td>
+<td>TMPM330FW prefix, four blocks</td>
+<td>128 KiB in four blocks</td>
+</tr>
+<tr>
+<td>Keys · TMPM330FYFG</td>
+<td>TMPM330FD prefix, six blocks</td>
+<td>256 KiB in four blocks</td>
+</tr>
+</tbody></table></div>
+<p>The ordinary sizes come from <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=49">Toshiba figures 4-2 and 4-3</a> and <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=485">figures 17-10 and 17-11</a>. Check the source of the label first. A shop&#39;s manually entered part number or another tool&#39;s identification may have a different meaning. Keep an unexpected 512 KiB file intact and request the provider&#39;s address and acquisition record. Never truncate it to make a comparison pass.</p>
+<h2 id="what-a-matching-id-leaves-open">What a matching ID leaves open</h2>
+<ul>
+<li><strong>Keys product information.</strong> <a href="https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG#page=473">Section 17.2.10.3, printed pp. 453–455</a> describes just four software ID bytes. A match there leaves 508 bytes of the separate 512-byte page unaccounted for by that field. The endpoints in the note on p. 454 disagree with figure 17-10. Leave <code>configuration.product_information</code> unknown until a qualified provider documents the actual scope and retention of that area. Nothing here locates user patterns.</li>
+<li><strong>Both touch panels.</strong> <a href="https://www.infineon.com/assets/row/public/documents/30/436/infineon-issp-programming-specifications-programming-specifications-en.pdf#page=25">Infineon&#39;s identification table, PDF p. 25</a> groups CY8C20436 with CY8C20436A and CY8C20636 with CY8C20636A. The <a href="https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=44">family manual, pp. 44–45</a> distinguishes die revision, silicon ID and separate manufacturing tables. A matching identification result alone cannot establish the exact suffix, retention of the original panel or preservation of its trim.</li>
+</ul>
+<h2 id="review-an-existing-case">Review an existing case</h2>
+<p>For each board, link the unit alias to dated photographs or intake records, the full part marking, an explicit retained or replaced outcome and the original session report. Keep personal identifiers private. <a href="#evidence">Compare ordinary exports</a> separately from <a href="#restore_evidence">music and settings</a>. If the records cannot distinguish a replacement from a repair, leave same-board continuity unresolved in the <a href="#assessment">service assessment</a>, even after a successful <a href="#rehearsal">virtual restore</a>.</p>
+</article><article id="rehearsal"><h1>Rebuild a virtual set after losing the working copy</h1>
+<p><a href="#librarian">Studio Librarian</a> now shares this rehearsal. Studio creates version 2 archives with private records and opens both versions. The standalone page and Python CLI create version 1 by default. They retain existing version 2 records when restoring. The CLI writes one additional file, <code>preservation.private.json</code>, for ten files total on version 2. Use <code>--records</code> with <code>backup</code> to include this file.</p>
 <p><a href="https://fantuz.github.io/KORG-VOLCA-revival/restore.html">Open Restore rehearsal</a> · <a href="../docs/restore.html">Standalone HTML</a> · <a href="#restore_evidence">What the manuals cover</a> · <a href="#fm_slots">FM slot checks</a></p>
 <p>Start with <strong>Original FM</strong>, <strong>Slot 1</strong> and <strong>Voice 1</strong>. Choose <strong>Create backup</strong>, then <strong>Clear virtual rig</strong>. Select <strong>Exchange FM voices 1 and 32</strong> and <strong>Restore and verify</strong>. The backup stays intact. The disposable copy fails because sequences 1 and 16 now recall different sounds. Choose <strong>Clean copy</strong> and restore again. Every archived byte should match.</p>
 <p>This is a complete round trip for the defined virtual set. The page has no instrument access, MIDI, SYNC, firmware bytes or upload service. Personal instrument data stays outside this simulation. A saved Studio project is the one optional personal input. Keep backups, inventories and receipts private.</p>
@@ -142,6 +336,7 @@ python -m recovery.fm_slots compare backups/fm-before.case.json backups/reopened
 </code></pre>
 <p>The optional last command requires the matching <strong>FM inventory</strong> from the page. Restore refuses an existing destination. It writes a project, a private JSON file per virtual unit and a separate FM inventory. It reads all nine files back before reporting success. A write failure can leave a partial new directory. Use a fresh directory for another attempt. None of these files is suitable for sending to an instrument. <a href="#assessment">Independent physical recovery</a> remains unverified.</p>
 </article><article id="fm_slots"><h1>Will the original Volca FM recall the same sounds?</h1>
+<p>For a browser comparison, choose <strong>Librarian → FM bank</strong> in <a href="https://fantuz.github.io/KORG-VOLCA-revival/#librarian">Studio</a>. Load the original inventory and compare a copy for that same unit. <a href="#librarian">Save a private backup</a> or feed either inventory to the <a href="#coverage_map">coverage checker</a>.</p>
 <p>Sequence 1 still plays the same notes and still selects program 1. Someone exchanged programs 1 and 32. The phrase now selects the wrong sound. This <a href="fm_slots.py">offline check</a> catches that change even when every sequence fingerprint matches.</p>
 <p>The <a href="https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3">original FM manual, page 3</a> describes 32 saved programs, 16 sequences and a program number saved with each sequence. Current edits, global settings and the <a href="#fm_reader">two firmware files</a> need separate records. See <a href="#fm_evidence">FM recovery evidence</a> for those limits. This check covers the original FM only.</p>
 <h2 id="try-the-five-synthetic-cases">Try the five synthetic cases</h2>
@@ -704,6 +899,7 @@ python -m unittest recovery.test_fingerprints
 <p>The <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml">public workflow</a> tests the register offline. A separate maintainer-side monitor checks public sources every two weeks while active on its host. Cloning this repository does not schedule the monitor.</p>
 <p>For new evidence, follow the <a href="#refresh-the-external-evidence">source review process</a>. Check later corrections on the primary thread, whether two posts cite the same source and whether the digest covers stock software. Record the model, exact version, date, artifact layer, full member name, link to a specific revision and complete SHA-256. Preserve separate regional releases. Never paste binaries, instrument identifiers, contact details or private recordings into an issue. A new public post requires review before the register changes.</p>
 </article><article id="research"><h1>Independent firmware research</h1>
+<p>The <a href="#continuity">15 December review</a> explains why the Toshiba identification fields for Keys can suggest a larger memory and why a panel ID can leave the suffix open. Check the actual records for both boards. The <a href="#coverage_map">private coverage map</a> reports saved phrases independently of hardware evidence.</p>
 <p>The <a href="#restore_evidence">seven-unit review</a> compares manufacturer manuals and MIDI documentation with community firmware notes. The <a href="#rehearsal">restore rehearsal</a> tests archive identity and sound references separately. The <a href="../firmware/keys_variant.md#five-ways-to-resume">extended Keys experiment</a> measures control changes after clock loss, repeated stops and long seeks.</p>
 <p>Review dated 14 December 2026. Start with the <a href="#manufacturer">manufacturer record</a>, <a href="#community">community reports and source projects</a> and <a href="../PRESERVATION.md">preservation comparisons</a>. The public <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml">checks</a> run independently on synthetic inputs. Each job reports its own result if another fails. Private checks use the local reference archive only. No external tool, forum attachment, user capture or manufacturer file enters these jobs.</p>
 <h2 id="four-questions-with-separate-tests">Four questions with separate tests</h2>
@@ -2189,6 +2385,7 @@ python -m unittest -v recovery.test_timing
 </ol>
 <p>For a future service inquiry, <a href="https://www.korg.com/us/corporate/distributors/">KORG&#39;s distributor directory</a> is the starting point. A useful question is “For this model and board revision, can you restore the factory operating system when the normal updater cannot start, and which of my settings, calibration and saved work would survive?” No provider has confirmed this capability for these instruments.</p>
 </article><article id="README"><h1>Volca and Monotribe recovery</h1>
+<p><a href="https://fantuz.github.io/KORG-VOLCA-revival/#librarian">Open Studio Librarian</a> to save a private snapshot, compare FM inventories and review coverage. Read <a href="#librarian">the backup guide</a>, <a href="#coverage_map">coverage instructions</a> and <a href="#continuity">service identification limits</a>.</p>
 <p><a href="https://fantuz.github.io/KORG-VOLCA-revival/restore.html">Rehearse a seven-unit restore</a> with an invented set or include your own Studio project. <a href="#rehearsal">Run the full offline exercise</a>, <a href="#fm_slots">compare FM slot records</a> and <a href="#restore_evidence">check the model-specific limits</a>.</p>
 <p><strong>Keep the original operating system on working instruments.</strong> The reference archive used for these results stays private. A fresh checkout contains a catalog and instructions. No physical recovery, rollback or flash programming has been tested.</p>
 <h2 id="start-with-the-symptom">Start with the symptom</h2>

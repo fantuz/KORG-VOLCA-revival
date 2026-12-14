@@ -1,5 +1,7 @@
 # Volca Revival Studio 1.8 Web
 
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available in the current Pages and portable source builds. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Previously released 1.8 downloads predate this update.
+
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
 Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current desktop browser. **Desktop preview** links to the separate native builds. MIDI files need no device access.

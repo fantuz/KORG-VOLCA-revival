@@ -4,9 +4,10 @@ const fs=require('node:fs')
 require('../workstation/samples.js')
 require('../workstation/synth.js')
 require('../workstation/project.js')
+require('./preservation.js')
 require('./rig.js')
 
-async function run({refs,action,archive,pin,studio}){
+async function run({refs,action,archive,pin,studio,preservation}){
   const R=RecoveryRig
   if(action==='restore'){
     const result=await R.restore(R.bytes(archive),pin,refs)
@@ -16,6 +17,10 @@ async function run({refs,action,archive,pin,studio}){
   async function capture(){
     const state=R.fixture(refs)
     if(studio!==undefined)state.studio=studio
+    if(preservation!==undefined){
+      state.format='revival-virtual-rig/2'
+      state.preservation=preservation
+    }
     return R.backup(state,refs)
   }
   // No reference to the original rig remains. Retain the backup and pin separately.

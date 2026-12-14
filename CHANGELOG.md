@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio Librarian and Keys transitions](https://github.com/fantuz/KORG-VOLCA-revival/milestone/19) · 15 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) | In Studio, keep private notes and imported observations separate, compare two original FM banks and save a song with the virtual set. [Archive guide](recovery/librarian.md) |
+| [Personal coverage](recovery/coverage_map.md) | Check 58 saved positions, seven working phrases and 32 FM programs. Duplicates count once. Flag missing voices, gaps and conflicting observations. |
+| [Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) | Studio, the offline page and the [Python tool](recovery/rehearsal.md) accept original archives and the new format with private records. Only a confirmed Studio restore replaces your song. |
+| [Keys Ramp](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) | In the full-speed long seek, the largest change dropped from 58 to 5. Ramp returns to Phase after two MIDI clocks. A steep rise can get worse, so it remains optional. [Measurements](firmware/keys_variant.md#ramp-on-a-step-boundary) |
+| [Service evidence](recovery/continuity.md) | A matching controller identifier leaves the actual memory coverage, original panel and retained configuration unresolved. |
+
 ## [Virtual rig, FM sequences and Keys Glide](https://github.com/fantuz/KORG-VOLCA-revival/milestone/18) · 14 December 2026
 
 | Area | What changed |

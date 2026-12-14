@@ -1,5 +1,7 @@
 # Preserving a performance
 
+Use [Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) to keep [personal observations](recovery/coverage_map.md) alongside a private song and a virtual rig. A numbered phrase can select another voice after a bank edit. [Compare both inventories](recovery/librarian.md#original-fm-in-studio) and keep the original recordings and full evidence outside the archive.
+
 [Try a full virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html). Reopen a private Studio project byte for byte and compare 58 example sequences, seven live edits and a separate FM voice bank. [What survives](recovery/restore_evidence.md) explains where the simulation ends. [Check the FM links](recovery/fm_slots.md) using private fingerprints.
 
 [Independent research](recovery/research.md) covers KORG release histories, author notes, forums, retrocomputing references and repeatable checks. [Replay lab](firmware/replay.md) now separates the recorded MIDI output from two virtual scores.

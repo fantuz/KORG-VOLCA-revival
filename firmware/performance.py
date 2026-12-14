@@ -169,7 +169,7 @@ class Bass(_Receiver):
 
 
 class Keys(_Receiver):
-    """Flux with phase, hold or glide motion on a mid-step Continue."""
+    """Flux with phase, hold, glide or an optional two-clock ramp after aligned seeks."""
 
     def __init__(self, events, *, steps=16, divisor=1, cutoff=None, delay_time=None,
                  smooth=False, source="auto", timeout_us=None, resume="phase"):

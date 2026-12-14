@@ -83,6 +83,11 @@ orr.w r0, r1, r0, lsl #7
 movs r1, #6
 muls r0, r1
 str r0, [r5, #16]
+.if RAMP_RESUME
+@ Only a completed pointer accepted while stopped can arm a boundary ramp.
+movs r0, #254
+strb r0, [r5, #23]
+.endif
 b consume
 
 @ Real-time bytes never consume or cancel an F2 data byte.
@@ -94,6 +99,11 @@ cmp r0, #0xfa
 beq start
 cmp r0, #0xfb
 bne consume
+.if RAMP_RESUME
+ldrb r2, [r5, #23]
+cmp r2, #254
+beq arm_clock
+.endif
 .if GLIDE_RESUME
 @ Arm only on a stopped Continue. Phase is known on the next tick.
 movs r2, #255

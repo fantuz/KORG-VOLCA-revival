@@ -1,5 +1,7 @@
 # Will the original Volca FM recall the same sounds?
 
+For a browser comparison, choose **Librarian → FM bank** in [Studio](https://fantuz.github.io/KORG-VOLCA-revival/#librarian). Load the original inventory and compare a copy for that same unit. [Save a private backup](librarian.md) or feed either inventory to the [coverage checker](coverage_map.md).
+
 Sequence 1 still plays the same notes and still selects program 1. Someone exchanged programs 1 and 32. The phrase now selects the wrong sound. This [offline check](fm_slots.py) catches that change even when every sequence fingerprint matches.
 
 The [original FM manual, page 3](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3) describes 32 saved programs, 16 sequences and a program number saved with each sequence. Current edits, global settings and the [two firmware files](fm_reader.md) need separate records. See [FM recovery evidence](fm_evidence.md) for those limits. This check covers the original FM only.

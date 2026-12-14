@@ -40,6 +40,9 @@ globalThis.RecoveryRig=(()=>{
   }
   function project(raw){
     check(typeof raw==='string'&&bytes(raw).length<=limit,'Choose a Studio project up to 4 MiB.')
+    return Score.validate(parse(raw))
+  }
+  function parse(raw){
     const parsed=JSON.parse(raw.replace(/^\uFEFF/,''))
     // JSON.parse keeps the last value for a repeated key. Check object keys in
     // the original, already syntax-checked text, including escaped spellings.
@@ -54,10 +57,10 @@ globalThis.RecoveryRig=(()=>{
       while(j<raw.length&&/\s/.test(raw[j]))j++
       if(raw[j]!==':')continue
       const key=JSON.parse(raw.slice(start,i+1))
-      check(!stack.at(-1).has(key),'Duplicate key in Studio project.')
+      check(!stack.at(-1).has(key),'Duplicate key in JSON file.')
       stack.at(-1).add(key)
     }
-    return Score.validate(parsed)
+    return parsed
   }
   function voice(i){
     const patch=StudioSynth.make('fm')
@@ -84,7 +87,10 @@ globalThis.RecoveryRig=(()=>{
     return {format,units,studio:encode(Score.make(true))}
   }
   function validate(rig,refs){
-    check(shape(rig,'format units studio')&&rig.format===format,'Unsupported virtual backup.')
+    if(rig?.format==='revival-virtual-rig/2'){
+      check(shape(rig,'format units studio preservation'),'Incomplete preservation backup.')
+      Preservation.validate(rig.preservation)
+    }else check(shape(rig,'format units studio')&&rig.format===format,'Unsupported virtual backup.')
     check(shape(rig.units,profiles.map(p=>p[0]).join(' ')),'Expected all seven unit aliases.')
     for(const [id,label,n] of profiles){
       const u=rig.units[id], model=id.split('-')[0], fm=model==='fm'
@@ -114,9 +120,9 @@ globalThis.RecoveryRig=(()=>{
   async function open(data,pin,refs){
     check(data instanceof Uint8Array&&data.length<=limit,'Choose a virtual backup up to 4 MiB.')
     check(typeof pin==='string'&&/^[0-9a-f]{64}$/i.test(pin),'Enter the separate 64-digit SHA-256.')
-    const frozen=data.slice()
+    const frozen=new Uint8Array(data)
     check(await hash(frozen)===pin.toLowerCase(),'SHA-256 mismatch. Check the file and the separate digest.')
-    const raw=decode(frozen), state=JSON.parse(raw)
+    const raw=decode(frozen), state=parse(raw)
     check(encode(state)===raw,'Use an unedited backup with unique keys.')
     validate(state,refs)
     return state
@@ -184,6 +190,7 @@ globalThis.RecoveryRig=(()=>{
       }
     }
     if(candidate.studio!==baseline.studio)changes.push('Studio project')
+    if(!same(candidate.preservation,baseline.preservation))changes.push('Preservation records')
     const before=await inventory(baseline.units.fm),after=await inventory(candidate.units.fm)
     const links=[]
     before.sequences.forEach(({program},i)=>{
@@ -195,5 +202,5 @@ globalThis.RecoveryRig=(()=>{
     if(ok)validate(candidate,refs)
     return {ok,readback,changes,links,before,after,restored:ok?candidate:null,physical_restore:'unverified'}
   }
-  return {fixture,profiles,settings,faults,limit,backup,restore,open,hash,bytes,decode,project,inventory}
+  return {fixture,profiles,settings,faults,limit,backup,restore,open,hash,bytes,decode,parse,project,inventory}
 })()

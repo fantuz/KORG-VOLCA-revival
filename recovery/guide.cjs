@@ -5,7 +5,8 @@ const {marked} = require('marked')
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const data = JSON.parse(read('catalog.json')).packages
 const {profiles, cases, assess} = require('./scenarios.cjs')
-const groups = {rehearsal:'Restore a virtual set', fm_slots:'FM sound links',
+const groups = {librarian:'Studio Librarian', coverage_map:'Slot coverage', continuity:'Controller identity',
+  rehearsal:'Restore a virtual set', fm_slots:'FM sound links',
   restore_evidence:'Saved music and settings', fm_reader:'Original FM pair', fm_evidence:'FM recovery evidence',
   drill:'Archive rehearsal', review:'Strict service review',
   field_notes:'Service evidence', kick_reader:'Kick stereo reader', fingerprints:'Public fingerprints',

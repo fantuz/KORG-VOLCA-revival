@@ -11,6 +11,8 @@
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
 </p>
 
+**[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** · [Save and restore backups](recovery/librarian.md) · [Check personal slot coverage](recovery/coverage_map.md) · [Keys boundary experiment](firmware/keys_variant.md#ramp-on-a-step-boundary) · [Board continuity](recovery/continuity.md)
+
 **[Rehearse a virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html)** · [Save and reopen a Studio project](recovery/rehearsal.md) · [Preserve FM sound links](recovery/fm_slots.md) · [What each instrument saves](recovery/restore_evidence.md)
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)

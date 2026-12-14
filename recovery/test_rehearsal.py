@@ -63,6 +63,7 @@ class RehearsalTests(unittest.TestCase):
 
     def test_published_page_reuses_the_codecs(self):
         self.assertEqual(restore_page.TARGET.read_text(encoding="utf8"), restore_page.page())
+        self.assertEqual(restore_page.REFS.read_text(encoding="utf8"), restore_page.reference_script())
 
     def test_renumbering_does_not_change_phrase_identity(self):
         data = rehearsal._codec("demo")["trials"]["relinked"]

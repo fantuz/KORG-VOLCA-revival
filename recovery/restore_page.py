@@ -4,6 +4,12 @@ import json
 from .rehearsal import ROOT, references
 
 TARGET = ROOT.parent / "docs" / "restore.html"
+REFS = ROOT / "rig_refs.js"
+
+
+def reference_script():
+    return ("// Public v1 and v2 reference identities. Generate with python -m recovery.restore_page.\n"
+            "globalThis.RigReferences=" + json.dumps(references(), separators=(",", ":")) + "\n")
 
 
 def page():
@@ -21,8 +27,9 @@ def page():
                 raise ValueError("Review Studio synth editor boundary")
             code += "return api\n})()"
         scripts.append(code)
-    scripts.extend([(ROOT / "rig.js").read_text(encoding="utf8"),
-                    "const refs=" + json.dumps(references(), separators=(",", ":")),
+    scripts.extend([(ROOT / "preservation.js").read_text(encoding="utf8"),
+                    (ROOT / "rig.js").read_text(encoding="utf8"),
+                    reference_script(), "const refs=RigReferences",
                     (ROOT / "restore.js").read_text(encoding="utf8")])
     template = (ROOT / "restore.html").read_text(encoding="utf8")
     if template.count("__BUNDLE__") != 1 or any("</script" in s.lower() for s in scripts):
@@ -31,4 +38,5 @@ def page():
 
 
 if __name__ == "__main__":
+    REFS.write_text(reference_script(), encoding="utf8", newline="\n")
     TARGET.write_text(page(), encoding="utf8", newline="\n")

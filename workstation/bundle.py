@@ -13,12 +13,13 @@ def render():
         return (HERE / name).read_text(encoding="utf-8").rstrip()
 
     page = source("index.html")
-    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth"):
+    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth", "preserve"):
         page = page.replace(f'<link rel="stylesheet" href="{name}.css">',
                             "<style>\n" + source(name + ".css") + "\n</style>")
     for name in ("samples", "synth", "project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
                  "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "rig", "arrange", "beatgrid", "exchange",
-                 "rehearsal", "setlist", "pad"):
+                 "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig",
+                 "preserve"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")
         if page.count(marker) != 1 or "</script" in code.lower():

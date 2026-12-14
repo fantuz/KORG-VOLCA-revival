@@ -1,5 +1,7 @@
 # Pattern library and Studio snapshots
 
+[Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) adds a local workspace for [coverage reports](../recovery/coverage_map.md), private FM comparisons and [complete virtual backups](../recovery/librarian.md). Keep the original librarian files and media. A report contains observations and references only.
+
 Choose an exchange format for [Volca Revival Studio](../studio.html). Both drafts use the extension `.revival.json`. Choose **Open** in Studio to load a draft. Use the Python librarian to unpack a `.vlib` index first.
 
 | Draft | When to choose it | What reopens |

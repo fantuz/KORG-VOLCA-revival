@@ -2,7 +2,8 @@
 @ clock. r7 tags events with the subdivision. No physical timer assumed.
 init_voices:
 .if GLIDE_RESUME
-@ Byte 23 is 0 for Phase, 255 when armed, then 1..23 for the ramp origin.
+@ Byte 23 is 0 for Phase, 255 when armed, then 1..23 for the Glide origin.
+@ Ramp adds 254 for an accepted seek and 253 for a two-clock transition.
 @ Bytes 28..29 are the last emitted values and 30..31 the frozen pair.
 movs r0, #0
 strb r0, [r5, #23]
@@ -51,6 +52,32 @@ it ne
 movne.w r9, #0
 .endif
 
+.if RAMP_RESUME
+@ The first sample after a stopped seek decides which curve to use.
+@ Mid-step seeks fall through to Glide. The aligned transition ends at
+@ tick 8, 4 or 2 according to the tempo ratio, always two MIDI clocks.
+ldrb r0, [r5, #23]
+cmp r0, #254
+bne check_ramp
+ldrh r0, [r5, #28]
+strh r0, [r5, #30]
+cmp r9, #0
+bne set_origin
+movs r0, #253
+strb r0, [r5, #23]
+b sample_controls
+check_ramp:
+cmp r0, #253
+bne normal_glide
+ldrb.w r0, [r11, #7]
+mul r0, r9, r0
+cmp r0, #8
+blo sample_controls
+movs r0, #0
+strb r0, [r5, #23]
+b sample_controls
+normal_glide:
+.endif
 .if GLIDE_RESUME
 @ At a printed boundary return to Phase. Otherwise a fresh Continue
 @ freezes the last rendered pair, including a partially completed glide.
@@ -130,6 +157,33 @@ beq value_ready
 @ A cold seek has no previous sample. Retain this step's own anchor
 @ in that case. Disabled lanes interpolate 255 to 255 throughout.
 ldrb r3, [r5, #23]
+.if RAMP_RESUME
+cmp r3, #253
+bne glide_curve
+@ With no prior sample (or an absent lane), take the ordinary curve.
+movs r3, #0
+cmp r12, #255
+beq step_curve
+@ Round the future Phase sample exactly as the normal path does.
+ldrb.w r2, [r11, #7]
+movs r3, #8
+udiv r3, r3, r2
+rsb.w r2, r3, #24
+muls r0, r2
+ldrb r2, [r1, #1]
+mla r0, r2, r3, r0
+adds r0, #12
+movs r2, #24
+udiv r0, r0, r2
+@ Interpolate from the last actual output to that future sample.
+mul r0, r9, r0
+sub.w r2, r3, r9
+mla r0, r12, r2, r0
+add.w r0, r0, r3, lsr #1
+udiv r0, r0, r3
+bx lr
+glide_curve:
+.endif
 cmp r3, #0
 beq step_curve
 cmp r12, #255

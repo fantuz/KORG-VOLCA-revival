@@ -144,7 +144,8 @@ $('draftResume').onclick=()=>{
 }
 // Browsers decide whether a close warning can be shown. Never save over a conflict on exit.
 window.addEventListener('beforeunload',event=>{
-  if(!unsavedProject&&!unsavedTake&&!recordPending&&!recorder?.active&&!globalThis.StudioSetlist?.dirty)return
+  if(!unsavedProject&&!unsavedTake&&!recordPending&&!recorder?.active&&!globalThis.StudioSetlist?.dirty&&
+     !globalThis.StudioPreservation?.dirty)return
   event.preventDefault()
   event.returnValue=true
 })
@@ -176,6 +177,7 @@ function project(next,warnings=[]){
   undo.length=redo.length=0
   persist();render()
   message('Opened '+p.name+'. '+(warnings[0]||'Save a project file to keep a portable copy.'))
+  return true
 }
 $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
