@@ -151,6 +151,9 @@ h2{font-size:19px;letter-spacing:-.025em;margin:0}
 #pads button.down{background:var(--tone);color:var(--ink)}
 #pads button span{font-size:12px;opacity:.68}
 footer{letter-spacing:.025em;padding:0 4px;flex-wrap:wrap}
+#projectLinks{display:flex;flex-wrap:wrap;gap:6px}
+#projectLinks a{display:flex;align-items:center;font:600 12px system-ui;letter-spacing:normal;padding:6px 8px}
+#stableRelease{color:var(--mint)}
 dialog{padding:24px;max-width:min(540px,93vw);background:var(--card);border:1px solid #646c78;border-radius:12px;line-height:1.65}
 dialog::backdrop{background:#090b10b8}
 .close{float:right}
@@ -704,7 +707,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.5</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.5</span><span id="connections">Local software instruments · MIDI off</span>
+ <nav hidden id="projectLinks" aria-label="Project links">
+  <a id="projectHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
+ </nav>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -5787,6 +5795,10 @@ $('grant').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
+  const projectURL='https://github.com/fantuz/KORG-VOLCA-revival'
+  $('projectHub').href=projectURL
+  $('stableRelease').href=projectURL+'/releases/latest'
+  $('projectLinks').hidden=false
   $('desktop').hidden=false
   $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false

@@ -425,6 +425,10 @@ $('grant').onclick=async()=>{
 }
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
+  const projectURL='https://github.com/fantuz/KORG-VOLCA-revival'
+  $('projectHub').href=projectURL
+  $('stableRelease').href=projectURL+'/releases/latest'
+  $('projectLinks').hidden=false
   $('desktop').hidden=false
   $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
