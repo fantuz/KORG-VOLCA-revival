@@ -261,3 +261,9 @@ node workstation/test_benchmark_ui.cjs studio.html
 ```
 
 The hosted desktop checks render Glass Arcade after a Project MIDI round trip. See [release comparison](https://github.com/fantuz/KORG-VOLCA-revival/issues/61) for the fresh audio clock tests. These checks do not establish hardware timing.
+
+### Public 1.6 examples and timing
+
+The [1.6 timing results](workstation/results-1.6.md) include 56 pairs and the recorded voice setup margins. Run `node workstation/timing_summary.cjs workstation/results-1.6.jsonl` to rebuild the table.
+
+The [FM reference](fm/README.md) and [Glass Arcade](workstation/voices.md) use original synthetic data. The demo WAV came from a muted Chromium offline render of all eight bars of the Project MIDI at 44.1 kHz with a two-second tail. Run `node --test fm/test_reference.cjs workstation/test_examples.cjs` to check the public MIDI bytes, the embedded project, all chord attacks, release encodings and the audio in each bar. These six extra checks cover the published examples separately from the 178 tests in the tagged release.

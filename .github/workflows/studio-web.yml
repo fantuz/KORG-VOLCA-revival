@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - name: Check original listening examples and MIDI data
+        run: node --test fm/test_reference.cjs workstation/test_examples.cjs
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1

@@ -25,6 +25,10 @@ node_modules/
 *.vcd
 *.mid
 *.midi
+# Original public listening examples. Keep all other media private.
+!docs/Glass-Arcade.wav
+!docs/Glass-Arcade.mid
+!docs/Volca-FM-comparison.mid
 recovery/private/
 recovery/records/
 backups/
