@@ -74,7 +74,16 @@ The protection helps with consecutive slow wakes. The first unexpected stall can
 
 ## A longer lead for the first note
 
-A [separate Chromium experiment](timing_lead.cjs) kept Live’s 60 ms warm-up, 8 ms poll and 36 ms preparation window. It alternated 12 and 24 ms leads across six pairs. On local Windows at 48 kHz, both settings kept all 36 attacks and missed no steps. The largest residual changed from 0.245 to 0.056 ms. The largest attack-window RMS difference changed from 1.293 to 0.716 dB. The longer lead adds 12 ms before the first note. [Windows observations](leads-windows-1.5.jsonl) · [Linux replication and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/56).
+A [separate Chromium experiment](timing_lead.cjs) kept Live’s 60 ms warm-up, 8 ms poll and 36 ms preparation window. It alternated 12 and 24 ms leads across six pairs per host. Each row below contains all 36 expected attacks with zero late steps. Residual is the largest timing difference from that take’s median. Level is the largest absolute difference in attack-window RMS. Margin is the smallest time remaining until the scheduled start when the first call to `graph.hit()` returned, using the Web Audio clock.
+
+| Host and raw results | Lead | Worst residual | Level | Minimum margin |
+| --- | ---: | ---: | ---: | ---: |
+| [Windows, 48 kHz](leads-windows-1.5.jsonl) | 12 ms | 0.245 ms | 1.293 dB | 12 ms |
+| Windows | 24 ms | 0.056 ms | 0.716 dB | 24 ms |
+| [Ubuntu, 44.1 kHz](leads-linux-1.5.jsonl) | 12 ms | 7.959 ms | 2.865 dB | −8.317 ms |
+| Ubuntu | 24 ms | 0.227 ms | 1.745 dB | 3.683 ms |
+
+In [the Linux run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49201211270), two of six 12 ms starts returned from first-voice preparation after the scheduled time. Those were the same takes with about 8 ms of additional first-note delay. At 24 ms every call finished before its target. The timer counter stayed at zero in both cases because Studio checked the deadline before creating the voice. The audio clock advances in blocks, so the margin estimates are coarse. The result supports testing earlier preparation or extra lead at startup. A fixed 24 ms lead would add 12 ms to every start. [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/56).
 
 This small experiment changes only the isolated test page. Studio 1.5 keeps the 12 ms Live setting. Verify a candidate with full-editor recordings, busy sets and packaged clients before changing the default.
 
