@@ -1,5 +1,13 @@
 # Release notes
 
+## [Studio 1.4 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1) · 14 December 2026
+
+- [Instrument output](workstation/devices.md) offers seven profiles and a silent 16-step check. The current song, MIDI files and software timbres remain independent of port selection.
+- [MIDI input](workstation/live.md) accepts controllers on channels 1–16 with touch curves, sustain, pitch bend, transpose, one learnable absolute CC and an OpenTheremin Bridge mode. Port changes require explicit Apply. Device loss disarms both directions.
+- [Timing](workstation/latency.md) shows late steps, scheduling lead, audio estimates and MIDI event delivery. Live reduces lead from 35 to 12 ms. Mixer updates skip unchanged values and knob sweeps batch redraws and draft writes.
+- Desktop adds a close warning, disables background timer throttling and requests a disconnect across sleep. Native launch checks now exercise simulated FM2 and Bridge routes. Signing and physical MIDI remain open.
+- The [comparison](workstation/comparison.md) covers eight open-source projects. The [history audit](workstation/history.md) now checks 23 earlier successful Pages publications.
+
 ## [Studio 1.3 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) · 14 December 2026
 
 - The first stable web edition runs [on Pages](https://fantuz.github.io/KORG-VOLCA-revival/) or offline. The [download guide](workstation/distribution.md) separates the web ZIP from six preview packages for Windows, macOS and Linux. Each release has its own linked table and checksums.

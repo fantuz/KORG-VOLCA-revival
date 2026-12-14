@@ -26,6 +26,12 @@ jobs:
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
       - name: Check the standalone web app
         run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
+      - name: Check live routes with synthetic ports only
+        env:
+          STUDIO_BROWSER: chromium
+        run: |
+          node workstation/test_live_ui.cjs studio.html
+          node workstation/test_latency_ui.cjs studio.html
       - name: Check the deployed site
         if: inputs.pages
         run: node workstation/test_stable_web.cjs https://fantuz.github.io/KORG-VOLCA-revival/ --browser=all --require-audio

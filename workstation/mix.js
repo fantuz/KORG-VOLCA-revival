@@ -29,10 +29,17 @@ globalThis.StudioMix = class StudioMix {
     limiter.attack.value=.002;limiter.release.value=.16
     this.master.connect(limiter)
     this.output=limiter
+    this.targets=new Map()
     this.update(p,true)
   }
   update(p,initial=false){
     const set=(a,x)=>{
+      // One slider or incoming clock adjustment should not queue another
+      // envelope on every bus. Delay time also follows the transport map.
+      if(a!==this.delay.delayTime){
+        if(!initial&&this.targets.get(a)===x)return
+        this.targets.set(a,x)
+      }
       if(initial)a.value=x
       else a.setTargetAtTime(x,this.ctx.currentTime,.008)
     }

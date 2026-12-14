@@ -134,6 +134,7 @@ async function main(){
     await page.selectOption('#sync','follow')
     await click('#sendNotes');await click('#sendCC')
     await click('#connect');await click('#io .close')
+    assert.equal(await ev(()=>ports.mode==='follow'&&ports.output===null),true)
     await ev(()=>{
       wire.send(0xfa)
       for(let n=0;n<7;n++)wire.send(0xf8)

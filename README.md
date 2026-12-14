@@ -1,8 +1,16 @@
 # KORG VOLCA Revival
 
-**[Play Studio 1.3 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) · [Handbook](workstation/README.md) · [1.3 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/7)
+**[Play Studio 1.4 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1) · [Handbook](workstation/README.md) · [1.4 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/8)
 
-**Studio 1.3 is the first stable web release.** Create, rehearse and record in a [supported desktop browser](workstation/distribution.md#browser-support-and-upgrades). Press **Ctrl+S** or **Cmd+S** to download a project. If another tab changes the draft or Studio cannot read it, [autosave pauses](workstation/README.md#keep-your-work) so you can save both copies. Save set lists and WAV takes separately.
+**Play your instruments with Studio 1.4.** Open **MIDI** in desktop Chrome or Edge. Select **Volca FM2** to preview a Keys phrase without opening a port. [Seven live output profiles](workstation/devices.md) cover FM, FM2, Sample, two Sample2 modes, Drum split mode and a general external instrument. The receiver supplies its own sound.
+
+![Studio MIDI setup showing OpenTheremin input and Volca FM2 output before connection](workstation/live.png)
+
+**[Connect a keyboard or OpenTheremin Bridge](workstation/live.md)** · Filter input on any of 16 channels, adjust touch and transpose, use sustain and pitch bend, or learn one knob. Bridge can play a continuous voice through an existing MIDI input. Use one input and one output at a time. Physical MIDI tests are [still open](https://github.com/fantuz/KORG-VOLCA-revival/issues/11).
+
+**[Compare Live and Balanced timing](workstation/latency.md)** · Choose **MIDI → Timing** while stopped. Live schedules the downbeat 12 ms ahead. Balanced uses 35 ms and leaves more room for busy machines. The guide explains how to interpret the software measurements. See [how eight other open-source tools handle MIDI](workstation/comparison.md).
+
+**Keep your projects.** Create, rehearse and record in a [supported desktop browser](workstation/distribution.md#browser-support-and-upgrades). Press **Ctrl+S** or **Cmd+S** to download a project. If another tab changes the draft or Studio cannot read it, [autosave pauses](workstation/README.md#keep-your-work) so you can save both copies. Save set lists and WAV takes separately.
 
 **Practice at half speed.** In [A/B loop](workstation/rehearsal.md), choose **50–100%** and move the start with **Prev beat** or **Next beat**. Both versions keep their pitch and follow the same metronome. The original tempo stays in your project and exports. Play Bass, Keys or a Monotribe synth with the [XY pad](workstation/pad.md) over the main arrangement.
 
@@ -14,7 +22,7 @@ For offline use, choose **Try Evening set** in an empty **Set lists** panel or s
 
 ![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
 
-**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 22 previous deployments.
+**Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 23 previous deployments.
 
 [Bass and Keys recovery](recovery/evidence.md#corroborate-repeated-regions) remains theoretical. A new offline check compares suspicious repeats with a third, independently documented pre-service capture. Synthetic data can reveal contradictions or ambiguous evidence. Physical restoration remains unverified.
 

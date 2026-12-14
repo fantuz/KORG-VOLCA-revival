@@ -185,5 +185,5 @@ globalThis.StudioPad=(()=>{
     dialog.showModal()
     surface.focus({preventScroll:true})
   }
-  return {release}
+  return {release,start}
 })()

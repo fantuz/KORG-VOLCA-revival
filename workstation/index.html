@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.3</title>
+<title>Volca Revival Studio 1.4</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -116,7 +116,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.3</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.4</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -220,7 +220,87 @@
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
 </dialog>
-<dialog id="io"><button data-close class="close">Close</button><h2>MIDI files</h2>
+<dialog id="io" aria-label="MIDI">
+ <div class="midiNav">
+  <button data-close class="close">Close</button>
+  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
+ </div>
+ <div id="liveHead" tabindex="-1">
+  <strong id="routeState">MIDI off</strong>
+  <span id="portCount">No ports requested</span>
+ </div>
+ <div class="actions">
+  <button class="light" id="grant">Enable Web MIDI</button>
+  <button class="light" id="connect" hidden>Apply routing</button><button id="off" hidden>Disconnect</button>
+ </div>
+ <p id="portInfo" role="status">Choose Chrome or Edge for live MIDI. Preview a destination without connecting. No SysEx or input echo.</p>
+ <div id="routes">
+  <div class="routeGrid">
+   <section>
+    <h3>Input <span id="rxLamp">IN</span></h3>
+    <label>Port<select id="midiIn" disabled><option value="">Off</option></select></label>
+    <label>Play<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option><option value="bridge">OpenTheremin Bridge</option></select></label>
+    <label>Channel<select id="inputChannel"><option value="0">All 16</option></select></label>
+    <label>Transpose<input id="inputShift" type="number" min="-24" max="24" value="0" required></label>
+    <div id="keySettings">
+     <label>Touch<select id="touch"><option value="natural">Natural</option><option value="light">Light</option><option value="firm">Firm</option></select></label>
+     <label>Pitch bend<select id="bendRange"><option value="2">±2 semitones</option><option value="12">±12 semitones</option><option value="0">Off</option></select></label>
+     <p>CC64 holds notes. Light touch raises softer velocities. Overdub writes notes into the pattern.</p>
+    </div>
+    <div id="bridgeSettings" hidden>
+     <label>Voice<select id="bridgeVoice"></select></label>
+     <p>Channel 2 · CC18 pitch, CC7 level. Choose the Bridge’s virtual MIDI port. Record set captures the continuous voice.</p>
+    </div>
+   </section>
+   <section>
+    <h3>Output <span id="txLamp">OUT</span></h3>
+    <label>Port<select id="midiOut" disabled><option value="">Off</option></select></label>
+    <label>Send to<select id="device"><option value="">Studio channels</option></select></label>
+    <label hidden>Part<select id="outTrack"></select></label>
+    <label hidden>Channel<select id="outChannel"></select></label>
+    <label hidden>Transpose<input id="outShift" type="number" min="-24" max="24" value="0" required></label>
+    <label hidden>Velocity<input id="outVelocity" type="number" min="0" max="127" value="0" required title="0 follows the pattern. 1–127 sets a fixed velocity."></label>
+    <p id="deviceHint"></p>
+    <output id="preflight" hidden></output>
+    <label><input type="checkbox" id="sendNotes"> Send sequencer and live pad notes</label>
+    <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
+   </section>
+  </div>
+  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
+  <div class="routeOptions">
+   <label><input type="checkbox" id="receiveCC"> Record tone CCs during Overdub</label>
+   <label><input type="checkbox" id="programs"> Select scenes A–H with Program Change 0–7</label>
+  </div>
+  <p id="pendingRoute" hidden>Settings changed. Apply routing above to use them.</p>
+  <details><summary>Channel routing</summary>
+   <p>Assign a distinct channel to each group. These control Studio channel mode and standard tone CCs. Profiles and MIDI files keep their own maps.</p>
+   <div id="channelMap"></div><button id="defaults">Reset channels</button>
+  </details>
+  <details id="learnPanel"><summary>Learn a knob</summary>
+   <p>Enable tone CCs and apply an input. Choose Learn and turn one knob. Close this panel and enable Overdub to write tone locks on the selected part. A new route clears the assignment.</p>
+   <div class="actions"><label>Control<select id="learnTarget"><option value="cutoff">Cutoff</option><option value="decay">Decay</option><option value="color">Color</option></select></label><button id="learn">Learn</button><button id="forget">Clear</button></div>
+   <output id="assignment" role="status">No assignment</output>
+  </details>
+ </div>
+ <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
+ <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
+ <p id="timingStatus"></p>
+ <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
+ <p id="activity"></p><button id="resetStats">Reset counters</button>
+ <details id="diagnostic"><summary>Test MIDI loopback</summary>
+  <p>Stop playback and disconnect live routes. The local test sends 16 quiet note pairs through a private software channel. It needs no ports.</p>
+  <div id="virtualChoice" hidden>
+   <label>Test path<select id="testPath"><option value="local">Local software</option><option value="cable">Selected virtual cable</option></select></label>
+   <div id="cableSetup" hidden>
+    <p>Choose both ends in Input and Output above. Leave routing disconnected. The test sends real MIDI notes on the chosen channel. Never connect a synthesizer or MIDI Thru.</p>
+    <label>Channel<select id="testChannel"></select></label>
+    <label><input type="checkbox" id="isolated"> I selected an isolated virtual cable with no instruments.</label>
+   </div>
+  </div>
+  <div class="actions"><button class="light" id="probe">Run local test</button><button id="cancelProbe" hidden>Cancel</button><button id="saveProbe" hidden>Save report</button></div>
+  <p id="loopResult" role="status"></p>
+ </details>
+<h2 id="midiFiles" tabindex="-1">MIDI files</h2>
  <p>Use <b>Sequence only</b> for DAWs and notation software. Project MIDI embeds every scene and private note for Studio. Other editors can discard that data or fail to open the file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
  <details id="sequenceOptions"><summary>DAW export settings</summary>
@@ -237,36 +317,6 @@
  </details>
  <label><input type="checkbox" id="importNotes"> Read notes even if the file contains a Studio project</label>
  <p id="midiResult" role="status"></p>
- <h2>Live MIDI</h2><p>Optional. Choose ports explicitly. No SysEx or incoming note echo. Avoid routing output back to input.</p>
- <details id="diagnostic"><summary>Test MIDI loopback</summary>
-  <p>Stop playback and disconnect live routes. The local test sends 16 quiet note pairs through a private software channel. It needs no ports.</p>
-  <div id="virtualChoice" hidden>
-   <label>Test path<select id="testPath"><option value="local">Local software</option><option value="cable">Selected virtual cable</option></select></label>
-   <div id="cableSetup" hidden>
-    <p>Choose both ends in Input and Output below. Leave routing disconnected. The test sends real MIDI notes on the chosen channel. Never connect a synthesizer or MIDI Thru.</p>
-    <label>Channel<select id="testChannel"></select></label>
-    <label><input type="checkbox" id="isolated"> I selected an isolated virtual cable with no instruments.</label>
-   </div>
-  </div>
-  <div class="actions"><button class="light" id="probe">Run local test</button><button id="cancelProbe" hidden>Cancel</button><button id="saveProbe" hidden>Save report</button></div>
-  <p id="loopResult" role="status"></p>
- </details>
- <button id="grant">Enable Web MIDI</button>
- <div id="routes" hidden>
-  <label>Input<select id="midiIn"></select></label><label>Send input to<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option></select></label>
-  <label>Output<select id="midiOut"></select></label>
-  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
-  <label><input type="checkbox" id="sendNotes"> Send sequencer and live pad notes</label>
-  <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
-  <label><input type="checkbox" id="receiveCC"> Record tone CCs during Overdub</label>
-  <label><input type="checkbox" id="programs"> Select scenes A–H with Program Change 0–7</label>
-  <details><summary>Channel routing</summary>
-   <p>Assign each group a distinct channel for live input and output. Tone CCs follow these channels even when notes target the selected part. MIDI files keep the default map.</p>
-   <div id="channelMap"></div><button id="defaults">Reset channels</button>
-  </details>
-  <div class="actions"><button class="light" id="connect">Apply routing</button><button id="off">Disconnect</button><button id="panic">Panic</button></div>
-  <details><summary>MIDI activity</summary><p id="activity"></p><button id="resetStats">Reset counters</button></details>
- </div><p id="portInfo" role="status"></p>
 </dialog>
 <dialog id="outputs"><button data-close class="close">Close</button><h2>Master effects</h2>
  <p>Raise Send on a part and Delay here to hear a three-step echo.</p>
@@ -309,6 +359,8 @@
 <script src="library.js"></script>
 <script src="import.js"></script>
 <script src="midi.js"></script>
+<script src="devices.js"></script>
+<script src="perform.js"></script>
 <script src="ports.js"></script>
 <script src="loopback.js"></script>
 <script src="sound.js"></script>
@@ -317,8 +369,10 @@
 <script src="lmms.js"></script>
 <script src="session.js"></script>
 <script src="stems.js"></script>
+<script src="latency.js"></script>
 <script src="app.js"></script>
 <script src="panel.js"></script>
+<script src="live.js"></script>
 <script src="arrange.js"></script>
 <script src="beatgrid.js"></script>
 <script src="exchange.js"></script>

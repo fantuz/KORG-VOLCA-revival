@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -22,6 +22,11 @@ DOCS = {
     "workstation/distribution.md": "distribution.md",
     "workstation/midi.md": "midi.md",
     "workstation/loopback.md": "loopback.md",
+    "workstation/live.md": "live.md",
+    "workstation/live.png": "live.png",
+    "workstation/devices.md": "devices.md",
+    "workstation/latency.md": "latency.md",
+    "workstation/comparison.md": "comparison.md",
     "workstation/rendering.md": "rendering.md",
     "workstation/lmms.md": "lmms.md",
     "workstation/reaper-7.86.txt": "reaper-7.86.txt",
@@ -57,7 +62,9 @@ For a DAW choose Sequence only or a DAW ZIP. See midi.md and rendering.md.
 Read lmms.md before opening a session. Try the local check in loopback.md.
 
 The browser supplies the runtime. No installer or instrument is required.
-MIDI files work offline. Live MIDI needs a compatible browser and permission.
+MIDI files work offline. Use current desktop Chrome or Edge for live MIDI.
+See live.md for controllers and OpenTheremin Bridge, devices.md for instruments
+and latency.md for the Live and Balanced scheduling choices. Try MIDI > Timing.
 Leave ports disconnected for software-only playback. Project MIDI can contain
 the whole project and its notes. Check personal details before sharing.
 

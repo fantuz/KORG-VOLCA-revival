@@ -16,8 +16,8 @@ def render():
     for name in ("style", "rehearsal", "setlist", "pad"):
         page = page.replace(f'<link rel="stylesheet" href="{name}.css">',
                             "<style>\n" + source(name + ".css") + "\n</style>")
-    for name in ("project", "library", "import", "midi", "ports", "loopback", "sound",
-                 "recorder", "mix", "lmms", "session", "stems", "app", "panel", "arrange", "beatgrid", "exchange",
+    for name in ("project", "library", "import", "midi", "devices", "perform", "ports", "loopback", "sound",
+                 "recorder", "mix", "lmms", "session", "stems", "latency", "app", "panel", "live", "arrange", "beatgrid", "exchange",
                  "rehearsal", "setlist", "pad"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")

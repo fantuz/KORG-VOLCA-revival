@@ -279,6 +279,40 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #outputs select{max-width:100%}
 .strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
+#io{width:760px;max-width:95vw;padding:0 20px 20px;line-height:1.45;scroll-padding-top:70px}
+#io .midiNav{position:sticky;top:0;background:var(--card);padding:14px 0 8px;border-bottom:1px solid #414751;z-index:1}
+#io .midiNav .actions{gap:5px}
+#io .midiNav button{font-size:13px}
+#toLive{color:var(--mint)}
+#liveHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 10px}
+#routeState,#connections{overflow-wrap:anywhere}
+#routeState{color:var(--mint);font-size:14px}
+#portCount,#rxLamp,#txLamp{font:12px var(--mono);color:var(--sub);white-space:nowrap}
+#io p{margin:6px 0 12px}
+#io h2{font-size:18px;margin:18px 0 12px}
+.routeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.routeGrid section,.wireLog output{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.routeGrid section:first-child{border-top:2px solid var(--mint)}
+.routeGrid section:last-child{border-top:2px solid var(--on)}
+.routeGrid h3{font-size:16px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}
+.routeGrid label{gap:8px;margin:7px 0;font-size:13px}
+.routeGrid select,.routeGrid input[type=number]{max-width:68%;margin-left:auto;background:#242831}
+#io .routeGrid p,#io #timingStatus,#io #activity{color:#c0c8d1;font-size:13px}
+.routeGrid input[type=checkbox],.routeOptions input{accent-color:var(--mint);margin:0}
+.routeOptions{display:flex;gap:0 15px;flex-wrap:wrap;font-size:13px}
+.routeOptions label{margin:4px 0;gap:7px}
+#preflight,#assignment,#pendingRoute{display:block;color:#ffcea4;font-size:13px}
+#preflight{padding:9px 10px;background:#32271f;border-radius:6px}
+#rxLamp.pulse,#txLamp.pulse{color:var(--mint)}
+.wireLog output{font:12px var(--mono);overflow-wrap:anywhere}
+@media(max-width:670px){
+  #io{padding:0 10px 12px}
+  #io .midiNav button{font-size:12px;padding:4px 6px}
+  .routeGrid{grid-template-columns:minmax(0,1fr)}
+  #liveHead{flex-wrap:wrap}
+  #io .actions{max-width:100%}
+  #io #fileGuide{overflow:auto}
+}
 #songText{font-size:18px;letter-spacing:.08em;margin-bottom:6px}
 #song{width:645px;max-width:94vw}
 #song p{margin:6px 0 12px}

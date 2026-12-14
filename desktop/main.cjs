@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, session } = require('electron')
+const { app, BrowserWindow, session, powerMonitor, dialog } = require('electron')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { mkdtempSync, writeFileSync } = require('node:fs')
@@ -19,13 +19,21 @@ function openStudio() {
     show: !smoke, width: 1320, height: 940, minWidth: 760, minHeight: 590,
     backgroundColor: '#191c22', autoHideMenuBar: true,
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false,
-      backgroundThrottling: !smoke,
+      // Keep the scheduler running when the performer switches to a DAW.
+      backgroundThrottling: false,
       webSecurity: true, webviewTag: false, devTools: false, navigateOnDragDrop: false }
   })
   const web = window.webContents
   web.setWindowOpenHandler(() => ({ action: 'deny' }))
   web.on('will-navigate', event => event.preventDefault())
   web.on('will-attach-webview', event => event.preventDefault())
+  web.on('will-prevent-unload', event => {
+    if (smoke || dialog.showMessageBoxSync(window, {
+      type: 'warning', buttons: ['Keep editing', 'Close without saving'],
+      cancelId: 0, defaultId: 0, message: 'Close Studio with unsaved work?',
+      detail: 'Save your project, set list and any recording separately before closing.'
+    }) === 1) event.preventDefault()
+  })
   window.on('closed', () => { window = null })
   return window.loadURL(page)
 }
@@ -41,8 +49,18 @@ app.whenReady().then(async () => {
     callback({cancel: url !== page && !url.startsWith('blob:') && !url.startsWith('data:')})
   })
   await openStudio()
+  if (!smoke) {
+    const disarm = () => {
+      const web = window?.webContents
+      if (web && !web.isDestroyed() && web.getURL() === page)
+        web.executeJavaScript("suspendStudio(); message('System sleep interrupted Studio. Check the receiver and reapply MIDI routing.')")
+          .catch(() => { /* The window may have closed during suspend. */ })
+    }
+    powerMonitor.on('suspend', disarm)
+    powerMonitor.on('resume', disarm)
+  }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.3 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.4 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -98,7 +116,23 @@ app.whenReady().then(async () => {
     if (plan.steps[1].meter !== '7/8' || plan.steps[1].pulse !== 2 || clip.length !== 26460 ||
         !clip.getChannelData(0).some(sample => Math.abs(sample) > .001) ||
         set.items[0].cues.length !== 4 || pitch !== 'C3' || ports.access) throw Error('Performance tools failed')
-    return {parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+    // Exercise the delivery path without requesting device permission on a build machine.
+    const wire = [], inputPort = {id:'in',state:'connected'}, outputPort = {
+      id:'out',state:'connected',send:bytes=>wire.push(bytes),clear:()=>{}
+    }
+    const local = new LiveMidi({})
+    local.access = {inputs:new Map([['in',inputPort]]),outputs:new Map([['out',outputPort]])}
+    const options = {device:{id:'fm2',track:3,channel:16},player:{mode:'bridge'}}
+    await local.arm(local.plan('in','out','internal',true,false,undefined,options))
+    local.hit(3,{note:60,velocity:92,gate:6,offset:0},{},performance.now(),5)
+    inputPort.onmidimessage({data:[177,18,127],timeStamp:performance.now()})
+    const profiles = MidiDevices.profiles.length
+    if (profiles!==7 || wire.length!==2 || wire[0][0]!==159 || wire[1][0]!==143 ||
+        local.player.pitch!==84 || !local.disconnect() || local.input || local.output ||
+        !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
+        document.getElementById('device').length!==profiles+1 || ports.access)
+      throw Error('Live MIDI profiles or timing failed')
+    return {profiles, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
       rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
       cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}

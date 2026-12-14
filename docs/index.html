@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.3</title>
+<title>Volca Revival Studio 1.4</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -287,6 +287,40 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #outputs select{max-width:100%}
 .strip{flex-wrap:wrap}
 #io,#outputs{max-height:90vh}
+#io{width:760px;max-width:95vw;padding:0 20px 20px;line-height:1.45;scroll-padding-top:70px}
+#io .midiNav{position:sticky;top:0;background:var(--card);padding:14px 0 8px;border-bottom:1px solid #414751;z-index:1}
+#io .midiNav .actions{gap:5px}
+#io .midiNav button{font-size:13px}
+#toLive{color:var(--mint)}
+#liveHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 10px}
+#routeState,#connections{overflow-wrap:anywhere}
+#routeState{color:var(--mint);font-size:14px}
+#portCount,#rxLamp,#txLamp{font:12px var(--mono);color:var(--sub);white-space:nowrap}
+#io p{margin:6px 0 12px}
+#io h2{font-size:18px;margin:18px 0 12px}
+.routeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.routeGrid section,.wireLog output{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.routeGrid section:first-child{border-top:2px solid var(--mint)}
+.routeGrid section:last-child{border-top:2px solid var(--on)}
+.routeGrid h3{font-size:16px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between}
+.routeGrid label{gap:8px;margin:7px 0;font-size:13px}
+.routeGrid select,.routeGrid input[type=number]{max-width:68%;margin-left:auto;background:#242831}
+#io .routeGrid p,#io #timingStatus,#io #activity{color:#c0c8d1;font-size:13px}
+.routeGrid input[type=checkbox],.routeOptions input{accent-color:var(--mint);margin:0}
+.routeOptions{display:flex;gap:0 15px;flex-wrap:wrap;font-size:13px}
+.routeOptions label{margin:4px 0;gap:7px}
+#preflight,#assignment,#pendingRoute{display:block;color:#ffcea4;font-size:13px}
+#preflight{padding:9px 10px;background:#32271f;border-radius:6px}
+#rxLamp.pulse,#txLamp.pulse{color:var(--mint)}
+.wireLog output{font:12px var(--mono);overflow-wrap:anywhere}
+@media(max-width:670px){
+  #io{padding:0 10px 12px}
+  #io .midiNav button{font-size:12px;padding:4px 6px}
+  .routeGrid{grid-template-columns:minmax(0,1fr)}
+  #liveHead{flex-wrap:wrap}
+  #io .actions{max-width:100%}
+  #io #fileGuide{overflow:auto}
+}
 #songText{font-size:18px;letter-spacing:.08em;margin-bottom:6px}
 #song{width:645px;max-width:94vw}
 #song p{margin:6px 0 12px}
@@ -626,7 +660,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.3</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.4</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -730,7 +764,87 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <div class="actions"><button id="useMidi" class="light" disabled>Import selection</button>
  <button id="nextRange" hidden>Next section</button></div>
 </dialog>
-<dialog id="io"><button data-close class="close">Close</button><h2>MIDI files</h2>
+<dialog id="io" aria-label="MIDI">
+ <div class="midiNav">
+  <button data-close class="close">Close</button>
+  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
+ </div>
+ <div id="liveHead" tabindex="-1">
+  <strong id="routeState">MIDI off</strong>
+  <span id="portCount">No ports requested</span>
+ </div>
+ <div class="actions">
+  <button class="light" id="grant">Enable Web MIDI</button>
+  <button class="light" id="connect" hidden>Apply routing</button><button id="off" hidden>Disconnect</button>
+ </div>
+ <p id="portInfo" role="status">Choose Chrome or Edge for live MIDI. Preview a destination without connecting. No SysEx or input echo.</p>
+ <div id="routes">
+  <div class="routeGrid">
+   <section>
+    <h3>Input <span id="rxLamp">IN</span></h3>
+    <label>Port<select id="midiIn" disabled><option value="">Off</option></select></label>
+    <label>Play<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option><option value="bridge">OpenTheremin Bridge</option></select></label>
+    <label>Channel<select id="inputChannel"><option value="0">All 16</option></select></label>
+    <label>Transpose<input id="inputShift" type="number" min="-24" max="24" value="0" required></label>
+    <div id="keySettings">
+     <label>Touch<select id="touch"><option value="natural">Natural</option><option value="light">Light</option><option value="firm">Firm</option></select></label>
+     <label>Pitch bend<select id="bendRange"><option value="2">±2 semitones</option><option value="12">±12 semitones</option><option value="0">Off</option></select></label>
+     <p>CC64 holds notes. Light touch raises softer velocities. Overdub writes notes into the pattern.</p>
+    </div>
+    <div id="bridgeSettings" hidden>
+     <label>Voice<select id="bridgeVoice"></select></label>
+     <p>Channel 2 · CC18 pitch, CC7 level. Choose the Bridge’s virtual MIDI port. Record set captures the continuous voice.</p>
+    </div>
+   </section>
+   <section>
+    <h3>Output <span id="txLamp">OUT</span></h3>
+    <label>Port<select id="midiOut" disabled><option value="">Off</option></select></label>
+    <label>Send to<select id="device"><option value="">Studio channels</option></select></label>
+    <label hidden>Part<select id="outTrack"></select></label>
+    <label hidden>Channel<select id="outChannel"></select></label>
+    <label hidden>Transpose<input id="outShift" type="number" min="-24" max="24" value="0" required></label>
+    <label hidden>Velocity<input id="outVelocity" type="number" min="0" max="127" value="0" required title="0 follows the pattern. 1–127 sets a fixed velocity."></label>
+    <p id="deviceHint"></p>
+    <output id="preflight" hidden></output>
+    <label><input type="checkbox" id="sendNotes"> Send sequencer and live pad notes</label>
+    <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
+   </section>
+  </div>
+  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
+  <div class="routeOptions">
+   <label><input type="checkbox" id="receiveCC"> Record tone CCs during Overdub</label>
+   <label><input type="checkbox" id="programs"> Select scenes A–H with Program Change 0–7</label>
+  </div>
+  <p id="pendingRoute" hidden>Settings changed. Apply routing above to use them.</p>
+  <details><summary>Channel routing</summary>
+   <p>Assign a distinct channel to each group. These control Studio channel mode and standard tone CCs. Profiles and MIDI files keep their own maps.</p>
+   <div id="channelMap"></div><button id="defaults">Reset channels</button>
+  </details>
+  <details id="learnPanel"><summary>Learn a knob</summary>
+   <p>Enable tone CCs and apply an input. Choose Learn and turn one knob. Close this panel and enable Overdub to write tone locks on the selected part. A new route clears the assignment.</p>
+   <div class="actions"><label>Control<select id="learnTarget"><option value="cutoff">Cutoff</option><option value="decay">Decay</option><option value="color">Color</option></select></label><button id="learn">Learn</button><button id="forget">Clear</button></div>
+   <output id="assignment" role="status">No assignment</output>
+  </details>
+ </div>
+ <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
+ <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
+ <p id="timingStatus"></p>
+ <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
+ <p id="activity"></p><button id="resetStats">Reset counters</button>
+ <details id="diagnostic"><summary>Test MIDI loopback</summary>
+  <p>Stop playback and disconnect live routes. The local test sends 16 quiet note pairs through a private software channel. It needs no ports.</p>
+  <div id="virtualChoice" hidden>
+   <label>Test path<select id="testPath"><option value="local">Local software</option><option value="cable">Selected virtual cable</option></select></label>
+   <div id="cableSetup" hidden>
+    <p>Choose both ends in Input and Output above. Leave routing disconnected. The test sends real MIDI notes on the chosen channel. Never connect a synthesizer or MIDI Thru.</p>
+    <label>Channel<select id="testChannel"></select></label>
+    <label><input type="checkbox" id="isolated"> I selected an isolated virtual cable with no instruments.</label>
+   </div>
+  </div>
+  <div class="actions"><button class="light" id="probe">Run local test</button><button id="cancelProbe" hidden>Cancel</button><button id="saveProbe" hidden>Save report</button></div>
+  <p id="loopResult" role="status"></p>
+ </details>
+<h2 id="midiFiles" tabindex="-1">MIDI files</h2>
  <p>Use <b>Sequence only</b> for DAWs and notation software. Project MIDI embeds every scene and private note for Studio. Other editors can discard that data or fail to open the file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
  <details id="sequenceOptions"><summary>DAW export settings</summary>
@@ -747,36 +861,6 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  </details>
  <label><input type="checkbox" id="importNotes"> Read notes even if the file contains a Studio project</label>
  <p id="midiResult" role="status"></p>
- <h2>Live MIDI</h2><p>Optional. Choose ports explicitly. No SysEx or incoming note echo. Avoid routing output back to input.</p>
- <details id="diagnostic"><summary>Test MIDI loopback</summary>
-  <p>Stop playback and disconnect live routes. The local test sends 16 quiet note pairs through a private software channel. It needs no ports.</p>
-  <div id="virtualChoice" hidden>
-   <label>Test path<select id="testPath"><option value="local">Local software</option><option value="cable">Selected virtual cable</option></select></label>
-   <div id="cableSetup" hidden>
-    <p>Choose both ends in Input and Output below. Leave routing disconnected. The test sends real MIDI notes on the chosen channel. Never connect a synthesizer or MIDI Thru.</p>
-    <label>Channel<select id="testChannel"></select></label>
-    <label><input type="checkbox" id="isolated"> I selected an isolated virtual cable with no instruments.</label>
-   </div>
-  </div>
-  <div class="actions"><button class="light" id="probe">Run local test</button><button id="cancelProbe" hidden>Cancel</button><button id="saveProbe" hidden>Save report</button></div>
-  <p id="loopResult" role="status"></p>
- </details>
- <button id="grant">Enable Web MIDI</button>
- <div id="routes" hidden>
-  <label>Input<select id="midiIn"></select></label><label>Send input to<select id="map"><option value="selected">Selected part</option><option value="channels">Studio channels</option></select></label>
-  <label>Output<select id="midiOut"></select></label>
-  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
-  <label><input type="checkbox" id="sendNotes"> Send sequencer and live pad notes</label>
-  <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
-  <label><input type="checkbox" id="receiveCC"> Record tone CCs during Overdub</label>
-  <label><input type="checkbox" id="programs"> Select scenes A–H with Program Change 0–7</label>
-  <details><summary>Channel routing</summary>
-   <p>Assign each group a distinct channel for live input and output. Tone CCs follow these channels even when notes target the selected part. MIDI files keep the default map.</p>
-   <div id="channelMap"></div><button id="defaults">Reset channels</button>
-  </details>
-  <div class="actions"><button class="light" id="connect">Apply routing</button><button id="off">Disconnect</button><button id="panic">Panic</button></div>
-  <details><summary>MIDI activity</summary><p id="activity"></p><button id="resetStats">Reset counters</button></details>
- </div><p id="portInfo" role="status"></p>
 </dialog>
 <dialog id="outputs"><button data-close class="close">Close</button><h2>Master effects</h2>
  <p>Raise Send on a part and Delay here to hear a three-step echo.</p>
@@ -2298,6 +2382,201 @@ globalThis.MidiFile = (() => {
 })()
 </script>
 <script>
+// Live note destinations only. No port access and no changes to stored scores or MIDI files.
+'use strict'
+globalThis.MidiDevices=(()=>{
+  const all=Object.freeze(Score.tracks.map((_,i)=>i))
+  const pitched=Object.freeze(all.filter(i=>!Score.tracks[i].drum))
+  const profiles=Object.freeze([
+    {id:'synth',label:'External instrument',tracks:all,channel:true,transpose:true,velocity:true,
+      hint:'Send one Studio part to the receiving channel. Drum lanes use their Studio MIDI pitch.'},
+    {id:'fm',label:'Volca FM · original',tracks:pitched,channel:true,transpose:true,velocity:false,
+      hint:'Send one pitched part. Try Keys for chords. Set dynamics on the original FM.'},
+    {id:'fm2',label:'Volca FM2',tracks:pitched,channel:true,transpose:true,velocity:true,
+      hint:'Send one pitched part with note velocity. Try Keys for chords.'},
+    {id:'sample',label:'Volca Sample · original',tracks:null,channel:false,transpose:false,velocity:false,
+      hint:'Beats lanes 1–10 trigger parts 1–10 on channels 1–10. Set levels on the Sample.'},
+    {id:'sample2',label:'Volca Sample2 · multi',tracks:null,channel:false,transpose:false,velocity:false,
+      hint:'Use multi-channel mode. Beats lanes 1–10 send note 48 on channels 1–10.'},
+    {id:'sample2-single',label:'Volca Sample2 · single',tracks:null,channel:true,transpose:false,velocity:true,
+      hint:'Use single-channel mode. Beats lanes 1–10 send notes 48–57 on your chosen channel.'},
+    {id:'drum',label:'Volca Drum · split',tracks:null,channel:false,transpose:false,velocity:true,
+      hint:'Use split channels. Kick, snare, low tom, high tom, closed and open hat use channels 1–6.'}
+  ].map(Object.freeze))
+
+  function inRange(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
+  function prepare({id,track=3,channel=1,transpose=0,velocity=0}={}){
+    const profile=profiles.find(p=>p.id===id)
+    if(!profile)throw Error('Choose a MIDI output profile.')
+    // Ignore disabled controls, including settings left by a previous profile.
+    if(!profile.tracks)track=null
+    else if(!profile.tracks.includes(track))throw Error('Choose a source part for this instrument.')
+    if(!profile.channel)channel=null
+    else if(!inRange(channel,1,16))throw Error('Choose MIDI output channel 1–16.')
+    if(!profile.transpose)transpose=0
+    else if(!inRange(transpose,-24,24))throw Error('Transpose by −24 to +24 semitones.')
+    if(!profile.velocity)velocity=0
+    else if(!inRange(velocity,0,127))throw Error('Use 0 for the original velocity or 1–127 for fixed velocity.')
+    return Object.freeze({id,track,channel,transpose,velocity})
+  }
+
+  // Input is a prepared profile and an existing Score event. Wire channels start at zero.
+  function route(config,i,event){
+    if(!inRange(i,0,all.length-1)||!inRange(event.velocity,1,127))return null
+    const velocity=config.velocity||event.velocity
+    if(config.track!==null){
+      if(config.track!==i)return null
+      const track=Score.tracks[i],source=track.drum?track.pitch:event.note
+      if(!inRange(source,0,127))return null
+      const note=source+config.transpose
+      // Dropping an out-of-range note avoids merging different pitches at the endpoints.
+      return inRange(note,0,127)?[config.channel-1,note,velocity]:null
+    }
+    const lane=i-12 // Beats kick through crash, in the order shown in the editor.
+    if(lane<0||lane>=(config.id==='drum'?6:10))return null
+    if(config.id==='sample2-single')return [config.channel-1,48+lane,velocity]
+    return [lane,48,velocity]
+  }
+
+  // A fixed 16-step window includes both halves of a linked Monotribe pair.
+  // Expand actual attacks so chords, stutters, conditional hits and ties count correctly.
+  function preview(config,project,scene=project.scene){
+    const channels=new Set()
+    let notes=0,low=128,high=-1,filtered=0,muted=0,dropped=0
+    for(const [i,row] of project.scenes[scene].entries()){
+      const audible=Score.audible(project,i)
+      let excluded=false,silent=false
+      for(let step=0;step<16;step++){
+        const n=Score.timeAt(project,i,step)
+        if(n===null)continue
+        for(const event of Score.events(row,i,n,Infinity,{linked:project.linked})){
+          const target=route(config,i,event)
+          if(!target&&config.track!==i){excluded=true;continue}
+          if(!audible){silent=true;continue}
+          if(!target){dropped++;continue}
+          const [channel,note]=target
+          channels.add(channel+1)
+          low=Math.min(low,note);high=Math.max(high,note)
+          notes++
+        }
+      }
+      if(excluded)filtered++
+      if(silent)muted++
+    }
+    const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
+    const parts=[Score.letters[scene],'16 steps',quantity(notes,'note')]
+    if(notes){
+      parts[2]+=' → Ch '+[...channels].join(', ')
+      parts.push(low===high?'Pitch '+low:'Pitch '+low+'–'+high)
+    }
+    if(muted)parts.push(quantity(muted,'muted part'))
+    if(filtered)parts.push(quantity(filtered,'filtered part'))
+    if(dropped)parts.push(dropped+' out of range')
+    return parts.join(' · ')
+  }
+
+  return Object.freeze({profiles,prepare,route,preview})
+})()
+</script>
+<script>
+// Session-only MIDI input. It can play the local mixer, never a MIDI output.
+'use strict'
+globalThis.MidiPlayer=class MidiPlayer {
+  constructor({mode='selected',channel=0,velocity='natural',transpose=0,bend=2,voice=3}={},handlers={}){
+    if(!['selected','channels','bridge'].includes(mode)||!Number.isInteger(channel)||channel<0||channel>16||
+       !['light','natural','firm'].includes(velocity)||!Number.isInteger(transpose)||Math.abs(transpose)>24||
+       ![0,2,12].includes(bend)||!['bass','keys','synth'].includes(Score.tracks[voice]?.type)||!Number.isInteger(voice))
+      throw Error('Check input channel, part, touch and transpose settings.')
+    this.options=Object.freeze({mode,channel:mode==='bridge'?2:channel,velocity,transpose,bend,voice})
+    this.handlers=handlers
+    this.clear()
+  }
+  clear(){
+    this.sustain=new Set()
+    this.deferred=new Set()
+    this.bends=new Map()
+    this.pitch=null
+    this.level=0
+    this.learning=null
+  }
+  learn(target){
+    if(this.options.mode==='bridge'||!['cutoff','decay','color'].includes(target))throw Error('Choose a keyboard input first.')
+    this.learning=target
+  }
+  pedalUp(ch,time){
+    this.sustain.delete(ch)
+    for(const key of this.deferred)if(key>>7===ch){
+      this.deferred.delete(key)
+      this.handlers.release?.(ch,key&127,time)
+    }
+  }
+  // Return null for Studio tone / program messages. Everything else is consumed or filtered.
+  play(status,n,v,time,logical){
+    const wire=status&15,type=status>>4
+    const {mode,channel,velocity,transpose,bend,voice}=this.options
+    if(channel&&channel!==wire+1)return false
+    const ch=mode==='channels'?logical:wire
+    if(ch<0)return false
+    if(type===11&&(n===120||n===123)){
+      this.pedalUp(ch,time)
+      this.bends.delete(ch)
+      this.handlers.stopChannel?.(ch)
+      if(mode==='bridge'){this.pitch=null;this.level=0;this.handlers.bridge?.(null)}
+      return true
+    }
+    if(mode==='bridge'){
+      // Bridge's phone companion maps C3–C6 to CC18, level to CC7 on channel 2.
+      if(type!==11||(n!==18&&n!==7))return false
+      if(n===18)this.pitch=48+transpose+36*v/127
+      else this.level=v/127
+      if(this.pitch!==null)this.handlers.bridge?.(this.level?{pitch:this.pitch,level:this.level,voice}:null)
+      return true
+    }
+    if(type===8||type===9){
+      const track=mode==='channels'?MidiFile.inverse(logical,n):null
+      if(mode==='channels'&&track===null)return false
+      if(!Score.tracks[track]?.drum)n+=transpose
+      if(n<0||n>127)return false
+      const key=128*ch+n
+      if(type===8||!v){
+        if(this.sustain.has(ch))this.deferred.add(key)
+        else this.handlers.release?.(ch,n,time)
+      }else{
+        this.deferred.delete(key)
+        const curved=velocity==='light'?Math.sqrt(v/127)*127:velocity==='firm'?v*v/127:v
+        this.handlers.note?.(ch,n,Math.max(1,Math.round(curved)),time)
+      }
+      return true
+    }
+    if(type===14&&bend){
+      const delta=(v*128+n)-8192
+      const cents=bend*100*delta/(delta<0?8192:8191)
+      this.bends.set(ch,cents)
+      this.handlers.bend?.(ch,cents)
+      return true
+    }
+    if(type===11&&n===64){
+      if(v>=64)this.sustain.add(ch)
+      else this.pedalUp(ch,time)
+      return true
+    }
+    if(type===11&&n<120){
+      if(this.learning){
+        this.knob={wire,n,target:this.learning}
+        this.learning=null
+        this.handlers.learned?.(this.knob)
+        return true
+      }
+      if(this.knob?.wire===wire&&this.knob.n===n){
+        this.handlers.knob?.(ch,n,v,time,this.knob.target)
+        return true
+      }
+    }
+    return null
+  }
+}
+</script>
+<script>
 // Web MIDI transport is separate from MIDI files. Nothing connects on page load.
 'use strict'
 globalThis.LiveMidi=class LiveMidi {
@@ -2314,6 +2593,8 @@ globalThis.LiveMidi=class LiveMidi {
     this.handlers=handlers
     this.access=this.input=this.output=null
     this.sent=new Map()
+    this.revision=0
+    this.player=this.device=null
     this.cc=new Map()
     this.mode='internal'
     this.notes=false
@@ -2331,6 +2612,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.resetStats()
   }
   resetStats(){
+    this.lastIn=this.lastOut=null
     this.stats={rx:0,tx:0,noteOns:0,controlChanges:0,programChanges:0,clocks:0,
       disconnects:0,errors:0,ignored:0,panics:0,jitterMs:null}
     this.resetClock()
@@ -2368,14 +2650,14 @@ globalThis.LiveMidi=class LiveMidi {
     this.access=access
     this.access.onstatechange=()=>{
       if(this.access!==access)return
-      const gone=(port,list)=>port&&(port.state==='disconnected'||!list.has(port.id))
+      const gone=(port,list)=>port&&(port.state==='disconnected'||list.get(port.id)!==port)
       if(gone(this.input,access.inputs)||gone(this.output,access.outputs))
         this.lost('MIDI port disconnected. Check any held notes on the receiver and select the ports again.')
       this.handlers.ports?.()
     }
     this.handlers.ports?.()
   }
-  connect(inputId,outputId,mode='internal',notes=false,controls=false,channels=LiveMidi.defaultChannels()){
+  plan(inputId,outputId,mode='internal',notes=false,controls=false,channels=LiveMidi.defaultChannels(),options={}){
     const routes=LiveMidi.validateChannels(channels)
     if(!['internal','follow','send'].includes(mode)||typeof notes!=='boolean'||typeof controls!=='boolean')
       throw Error('Invalid MIDI routing choices.')
@@ -2386,7 +2668,48 @@ globalThis.LiveMidi=class LiveMidi {
     if(mode==='follow'&&!input)throw Error('Choose an input to follow its clock.')
     if((mode==='send'||notes||controls)&&!output)throw Error('Choose an output for transmission.')
     if(controls&&!notes)throw Error('Enable note output before adding controllers.')
-    if(!this.disconnect())throw Error('Could not release the previous MIDI route. Check the receiver.')
+    const player=input&&options.player?new MidiPlayer(options.player,this.handlers):null
+    const device=options.device?MidiDevices.prepare(options.device):null
+    if(device&&(!notes||controls))throw Error('Instrument profiles send notes only. Enable note output and disable Studio CCs.')
+    return {input:input||null,output:output||null,mode,notes,controls,routes,player,device}
+  }
+  connect(...args){this.install(this.plan(...args))}
+  // Stage explicit port opens before replacing the working route. A disconnect,
+  // late permission result or hotplug during open must never arm a stale route.
+  async arm(plan,ready=()=>true,timeout=8000){
+    if(this.opening)throw Error('Wait for the port check to finish.')
+    const token=this.revision
+    this.opening=true
+    const {input,output}=plan
+    const valid=()=>token===this.revision&&ready()&&
+      (!input||this.access?.inputs.get(input.id)===input&&input.state==='connected')&&
+      (!output||this.access?.outputs.get(output.id)===output&&output.state==='connected')
+    const staged=[]
+    try{
+      for(const port of [input,output]){
+        if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+        if(!port||port===this.input||port===this.output)continue
+        staged.push(port)
+        if(port.open){
+          let timer
+          const deadline=new Promise((_,reject)=>{
+            timer=setTimeout(()=>reject(Error('MIDI port did not respond. Reconnect it and try again.')),timeout)
+          })
+          try{await Promise.race([port.open(),deadline])}
+          finally{clearTimeout(timer)}
+        }
+        if(port.connection&&port.connection!=='open')throw Error('The MIDI port did not open. Check the device.')
+      }
+      if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+      this.install(plan)
+    }finally{
+      this.opening=false
+      for(const port of staged)if(port!==this.input&&port!==this.output)this.closePort(port)
+    }
+  }
+  install({input,output,mode,notes,controls,routes,player,device}){
+    if(!this.disconnect([input,output]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+    this.player=player;this.device=device
     this.channels=Object.freeze(routes)
     this.resetClock()
     this.mode=mode
@@ -2409,6 +2732,16 @@ globalThis.LiveMidi=class LiveMidi {
     const valid=x=>Number.isInteger(x)&&x>=0&&x<128
     const three=data.length===3&&valid(n)&&valid(v)
     const channel=this.channels.indexOf((cmd&15)+1)
+    if(cmd>=0x80&&cmd<0xf0&&(three||data.length===2&&valid(n)))this.lastIn=[...data]
+    if(this.player&&cmd>=0x80&&cmd<0xf0&&(three||cmd>>4===12&&data.length===2&&valid(n))){
+      const consumed=this.player.play(cmd,n,v,time,channel)
+      if(consumed!==null){
+        if(!consumed)this.stats.ignored++
+        else if(cmd>>4===9&&v)this.stats.noteOns++
+        else if(cmd>>4===11)this.stats.controlChanges++
+        return
+      }
+    }
     if(channel!==-1&&cmd>=0x80&&cmd<0xa0&&three){
       if(cmd<0x90||!v)this.handlers.release?.(channel,n,time)
       else{
@@ -2450,6 +2783,7 @@ globalThis.LiveMidi=class LiveMidi {
     }
     try{
       this.output.send(bytes,t)
+      if(bytes[0]<0xf0)this.lastOut=bytes
       this.stats.tx++
       return true
     }catch{
@@ -2479,8 +2813,15 @@ globalThis.LiveMidi=class LiveMidi {
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
-    const [logical,note]=MidiFile.route(i,event.note)
-    const ch=this.channels[logical]-1
+    let ch,note,velocity
+    if(this.device){
+      const target=MidiDevices.route(this.device,i,event)
+      if(!target)return
+      ;[ch,note,velocity]=target
+    }else{
+      const [logical,pitch]=MidiFile.route(i,event.note)
+      ch=this.channels[logical]-1;note=pitch;velocity=event.velocity
+    }
     const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
     const t=at+elapsed(event.offset)
     if(this.controls){
@@ -2493,7 +2834,7 @@ globalThis.LiveMidi=class LiveMidi {
       }
     }
     const end=at+elapsed(event.offset+event.gate)
-    if(!this.send([0x90|ch,note,event.velocity],t))return
+    if(!this.send([0x90|ch,note,velocity],t))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note
     this.sent.set(key,Math.max(this.sent.get(key)??0,end))
@@ -2524,19 +2865,24 @@ globalThis.LiveMidi=class LiveMidi {
   }
   panic(){
     this.stats.panics++
+    this.player?.clear()
     this.silence()
   }
-  disconnect(){
+  closePort(port){
+    try{port?.close?.()?.catch(()=>{this.stats.errors++})}
+    catch{this.stats.errors++}
+  }
+  disconnect(keep=[]){
+    this.revision++
     const ok=this.drain(true)
     const {input,output}=this
     if(input)input.onmidimessage=null
     this.input=this.output=null
+    this.player=this.device=null
+    this.lastIn=this.lastOut=null
     this.mode='internal'
     this.notes=this.controls=false
-    for(const port of [input,output]){
-      try{port?.close?.()?.catch(()=>{this.stats.errors++})}
-      catch{this.stats.errors++}
-    }
+    for(const port of [input,output])if(!ok||!keep.includes(port))this.closePort(port)
     return ok
   }
 }
@@ -3017,10 +3363,17 @@ globalThis.StudioMix = class StudioMix {
     limiter.attack.value=.002;limiter.release.value=.16
     this.master.connect(limiter)
     this.output=limiter
+    this.targets=new Map()
     this.update(p,true)
   }
   update(p,initial=false){
     const set=(a,x)=>{
+      // One slider or incoming clock adjustment should not queue another
+      // envelope on every bus. Delay time also follows the transport map.
+      if(a!==this.delay.delayTime){
+        if(!initial&&this.targets.get(a)===x)return
+        this.targets.set(a,x)
+      }
       if(initial)a.value=x
       else a.setTargetAtTime(x,this.ctx.currentTime,.008)
     }
@@ -3506,6 +3859,88 @@ globalThis.StudioStems = (() => {
 })()
 </script>
 <script>
+// Transport timing uses the AudioContext clock. Web MIDI needs performance
+// milliseconds. None of these measurements includes a cable or instrument.
+'use strict'
+globalThis.StudioTiming=class StudioTiming {
+  constructor(){
+    this.select('balanced')
+  }
+  select(mode){
+    if(!['balanced','live'].includes(mode))throw Error('Select Balanced or Live timing.')
+    this.mode=mode
+    this.settings=Object.freeze(mode==='live'
+      ?{warmup:.060,lead:.012,ahead:.036,poll:8}
+      :{warmup:.400,lead:.035,ahead:.075,poll:20})
+    this.reset()
+    this.begin()
+  }
+  reset(){
+    this.steps=0
+    this.late=0
+    this.worstMs=0
+    this.restarts=0
+    this.delivery=[]
+  }
+  begin(){
+    this.origin=null
+    this.guard=0
+  }
+  get horizon(){
+    return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
+  }
+  // A late callback temporarily trades some edit responsiveness for extra
+  // headroom. After 32 timely steps, automatically return to the selected mode.
+  observeStep(when,now){
+    this.steps++
+    const lateMs=(now-when)*1000
+    if(lateMs>0){
+      this.late++
+      this.worstMs=Math.max(this.worstMs,lateMs)
+      this.guard=32
+    }else if(this.guard)this.guard--
+    // At 240 BPM the next sixteenth is only 62.5 ms away. Requeue one
+    // step after a major stall instead of firing several missed steps at once.
+    if(lateMs>60){
+      this.restarts++
+      this.origin=null
+      return true
+    }
+    return false
+  }
+  // Sample one origin per step for transport, all MIDI clock pulses, notes
+  // and tone CCs together. Slew small corrections to avoid injecting audio
+  // quantum jitter into every step. Re-anchor after suspension or clock jumps.
+  stamp(when,now,ms=performance.now()){
+    const origin=ms-now*1000
+    const delta=origin-this.origin
+    if(this.origin===null||Math.abs(delta)>30)this.origin=origin
+    else this.origin+=Math.max(-.25,Math.min(.25,delta/8))
+    return Math.max(ms,this.origin+when*1000)
+  }
+  observeInput(time,now=performance.now()){
+    const age=now-time
+    if(!Number.isFinite(time)||time<0||age<0||age>10000)return
+    if(this.delivery.length===128)this.delivery.shift()
+    this.delivery.push(age)
+  }
+  report(ctx){
+    const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
+    const label=this.mode==='live'?'Live':'Balanced'
+    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.guard&&this.mode==='live'?' (temporary)':'')]
+    if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
+    else rows.push('Start playback for audio estimates')
+    if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
+      this.restarts+' re-timings')
+    if(this.delivery.length){
+      const a=[...this.delivery].sort((x,y)=>x-y)
+      rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')
+    }
+    return rows.join(' · ')
+  }
+}
+</script>
+<script>
 'use strict'
 const S=Score, $=id=>document.getElementById(id)
 const colors=['#ff986b','#76dec3','#bb9af1','#76bffa','#f6ce72','#f797bc']
@@ -3551,8 +3986,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.3 Preview 1'
-  document.title='Volca Revival Studio 1.3 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.4 Preview 1'
+  document.title='Volca Revival Studio 1.4 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -3632,7 +4067,7 @@ $('draftResume').onclick=()=>{
   }catch{pauseDraft('Browser storage is unavailable.',draftText)}
 }
 // Browsers decide whether a close warning can be shown. Never save over a conflict on exit.
-if(!desktopPreview)window.addEventListener('beforeunload',event=>{
+window.addEventListener('beforeunload',event=>{
   if(!unsavedProject&&!unsavedTake&&!recordPending&&!recorder?.active&&!globalThis.StudioSetlist?.dirty)return
   event.preventDefault()
   event.returnValue=true
@@ -4113,6 +4548,15 @@ document.addEventListener('keydown',e=>{
 })
 
 // Twelve buses, one stereo master. Audio is created only after a user gesture.
+const timing=new StudioTiming()
+function setTimingMode(mode){
+  if(playing||recordPending||recorder?.active||$('play').disabled){
+    message('Stop playback and recording before changing timing.')
+    return false
+  }
+  timing.select(mode)
+  return true
+}
 function applyMix(){
   if(!ctx)return
   graph.update(tempoScore())
@@ -4132,31 +4576,31 @@ async function audio(){
   }
   if(ctx.state!=='running')await ctx.resume()
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed){
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp){
   const current=tempoScore()
   graph.hit(current,i,event,start,mix,elapsed)
   if(transmit&&S.audible(p,i)&&ports.notes)
-    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,
+    ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
 }
 async function preview(i,n){
   const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
   try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime,S.params(p,scene,i,n),false))}catch(err){message(err.message)}
 }
-function schedule(){
+function schedule(firstStamp){
   if(!playing)return
   const now=ctx.currentTime
-  if(when<now-.09){
-    // Do not replay a burst of missed notes after the tab was suspended.
-    voices.stop(now);ports.silence(false);when=now+.025;frames=[]
-    globalThis.StudioRehearsal?.silence()
-    message('Playback re-timed after a browser delay. Keep this tab active while recording.')
-  }
-  while(when<now+.075){
-    when+=scheduleOne(when)
+  while(when<now+timing.horizon){
+    if(timing.observeStep(when,now)){
+      voices.stop(now);ports.silence(false);when=now+timing.settings.lead;frames=[]
+      globalThis.StudioRehearsal?.silence()
+      message('Playback re-timed after a browser delay. Keep this tab active while recording.')
+    }
+    when+=scheduleOne(when,firstStamp)
+    firstStamp=undefined
   }
 }
-function scheduleOne(when){
+function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const c=clock
     if(c.step===0&&c.bar>0&&c.queued!==null){
       if(c.scene!==c.queued){c.scene=c.queued;c.position=0}
@@ -4176,7 +4620,6 @@ function scheduleOne(when){
     const following=ports.mode==='follow',base=map.loopTime(tick)
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
-    const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
     ports.tick(stamp,t=>elapsed(t)*1000)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
@@ -4201,7 +4644,7 @@ function scheduleOne(when){
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
       for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix,true,elapsed)
+        trigger(i,event,when,mix,true,elapsed,stamp)
       }
     })
     frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
@@ -4225,7 +4668,8 @@ function playState(){
 let transportGeneration=0
 async function readyToPlay(generation){
   await audio()
-  const warmup=.4
+  if(generation!==transportGeneration)return false
+  const {warmup,poll}=timing.settings
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -4233,22 +4677,26 @@ async function readyToPlay(generation){
     try{
       while(ctx.currentTime<warmup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await new Promise(resolve=>setTimeout(resolve,20))
+        await new Promise(resolve=>setTimeout(resolve,poll))
       }
     }finally{if($('status').textContent===notice)message(previous)}
   }
   return generation===transportGeneration
 }
 function start(){
+  if(playing)return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  playing=true;when=ctx.currentTime+.035
+  timing.begin()
+  const now=ctx.currentTime
+  playing=true;when=now+timing.settings.lead
   if(ports.mode==='follow'){
     message('Waiting for MIDI clock.')
     armTimeout()
   }else{
-    ports.start(resume,performance.now()+35)
-    schedule();timer=setInterval(schedule,20)
+    const stamp=timing.stamp(when,now)
+    ports.start(resume,stamp)
+    schedule(stamp);timer=setInterval(schedule,timing.settings.poll)
   }
   playState()
 }
@@ -4328,10 +4776,12 @@ function update(){
     showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
-    lines.forEach(({pads},i)=>{
+    lines.forEach((line,i)=>{
       const n=localPos(i,shown.position)
-      const active=n===null?-1:n%p.scenes[scene][i].length
-      pads.forEach((pad,n)=>pad.classList.toggle('beat',n===active))
+      // Touch only the outgoing and incoming highlights, even on a dense grid.
+      line.beat?.classList.remove('beat')
+      line.beat=n===null?null:line.pads[n%p.scenes[scene][i].length]
+      line.beat?.classList.add('beat')
       if(i>=4&&i<12)drawPhase(i)
     })
     ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step%16))
@@ -4435,10 +4885,12 @@ function saveMidi(embed){
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  updatePreview()
   $('midiFirst').value=1
   $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
-  activity();clearInterval(activityTimer);activityTimer=setInterval(activity,500)
+  activity();clearInterval(activityTimer);activityTimer=setInterval(activity,250)
   $('io').showModal()
+  $('io').scrollTop=0
 }
 $('saveMidi').onclick=()=>saveMidi(true)
 $('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
@@ -4556,6 +5008,32 @@ function openMidi(bytes,readNotes){
 // MIDI input stays on a separate path from outgoing step and pad messages.
 const inputVoices=new Map()
 let watchdog,clockPulse=0,lastPulses=[],mapped=false
+let bridgeSound=null,bridgeLimit
+function bridgeInput(point){
+  if(!point){
+    clearTimeout(bridgeLimit)
+    bridgeSound?.stop()
+    bridgeSound=null
+    return
+  }
+  if(!ctx)return
+  if(bridgeSound)return bridgeSound.move(point)
+  const i=point.voice
+  bridgeSound=StudioPad.start(ctx,voices.noise,graph.parts[i].input,S.tracks[i].type,
+    S.params(p,scene,i,0),point,1)
+  // Each Pad voice has a finite envelope. Release it even if a virtual cable goes silent.
+  bridgeLimit=setTimeout(()=>{bridgeInput(null);ports.player?.clear()},60000)
+}
+function stopChannel(channel){
+  for(const [key,held] of inputVoices)if(key>>7===channel){
+    held.voice.stop();inputVoices.delete(key)
+  }
+}
+function bendChannel(channel,cents){
+  for(const [key,held] of inputVoices)if(key>>7===channel&&!S.tracks[held.i].drum)
+    for(const note of held.voice.live)for(const osc of note.sources)
+      osc.detune?.setTargetAtTime(cents,ctx.currentTime,.005)
+}
 function releaseInput(channel,note,time){
   const key=128*channel+note,held=inputVoices.get(key)
   if(!held)return
@@ -4572,10 +5050,13 @@ function releaseInput(channel,note,time){
   }
 }
 function stopInput(){
+  bridgeInput(null)
+  ports.player?.clear()
   for(const held of inputVoices.values())held.voice.stop()
   inputVoices.clear()
 }
 function inputNote(channel,note,velocity,time){
+  timing.observeInput(time)
   const i=mapped?MidiFile.inverse(channel,note):part
   if(i===null||!ctx)return
   releaseInput(channel,note,time)
@@ -4583,7 +5064,11 @@ function inputNote(channel,note,velocity,time){
   const target=p.scenes[scene][i]
   const n=pos===null?Math.min(selected,target.length-1):pos%target.length
   const t=S.tracks[i],s=target.steps[n],voice=new Voices(ctx,null,voices.noise)
-  if(inputVoices.size>=32)stopInput()
+  if(inputVoices.size>=32){
+    const first=inputVoices.keys().next().value
+    inputVoices.get(first).voice.stop()
+    inputVoices.delete(first)
+  }
   voice.hit(graph.parts[i].input,ctx.currentTime,t.drum ? .12 : 30,
     t.drum?t.pitch:note,velocity,t.type,S.params(p,scene,i,n))
   const held={voice,start:time,i}
@@ -4592,6 +5077,8 @@ function inputNote(channel,note,velocity,time){
     held.phase=held.map.secondsAt(shown.tick)+ctx.currentTime-shown.when
   }
   inputVoices.set(128*channel+note,held)
+  const bend=ports.player?.bends.get(channel)
+  if(bend)bendChannel(channel,bend)
   if(write&&(!playing||pos!==null)){
     change(()=>{
       if(!t.drum){
@@ -4642,9 +5129,11 @@ function realtime(cmd,time,position){
   clockPulse=(clockPulse+1)%6
 }
 function portsOff(){
+  flushKnobs()
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
   ports.disconnect()
+  resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
   $('bpm').disabled=false;$('bpm').value=p.bpm
   $('connections').textContent='Local software instruments · MIDI off'
@@ -4657,10 +5146,24 @@ function refreshPorts(){
     select.replaceChildren()
     option(name,'','Off')
     for(const port of list.values())if(port.state!=='disconnected')option(name,port.id,port.name||port.id)
-    if(list.has(value))select.value=value
+    if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
+  $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
 }
 let recordTone=false,selectProgram=false,lastTone=null
+// A fast controller can send many CCs per frame. Update the score immediately
+// but serialize the draft and repaint each affected row at most once per batch.
+const knobRows=new Set()
+let knobTimer=null
+function flushKnobs(){
+  if(knobTimer===null)return
+  clearTimeout(knobTimer);knobTimer=null
+  persist()
+  for(const i of knobRows)drawLane(i)
+  if(knobRows.has(part))editor()
+  knobRows.clear()
+}
+window.addEventListener('beforeunload',flushKnobs,{capture:true})
 function inputControl(channel,number,value,time,i,key){
   if(!recordTone||!write||dialogOpen())return
   const l=p.scenes[scene][i]
@@ -4675,12 +5178,17 @@ function inputControl(channel,number,value,time,i,key){
   l.locks[n]??={cutoff:l.steps[n].cutoff??cutoff,color,decay}
   l.locks[n][key]=value
   lastTone={lane:l,n,key,time,lock:l.locks[n],undo:undo.at(-1)}
-  persist();drawLane(i)
-  if(i===part&&n===selected)editor()
+  knobRows.add(i)
+  if(knobTimer===null)knobTimer=setTimeout(flushKnobs,16)
   $('undo').disabled=false;$('redo').disabled=true
 }
 const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
   control:inputControl,
+  bridge:bridgeInput,bend:bendChannel,stopChannel,
+  knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
+  learned:({wire,n,target})=>{
+    $('assignment').textContent='Channel '+(wire+1)+' · CC'+n+' → selected part '+target
+  },
   program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
   lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
 const channels=LiveMidi.defaultChannels().map(ch=>{
@@ -4692,60 +5200,217 @@ const channels=LiveMidi.defaultChannels().map(ch=>{
   select.value=ch
   return select
 })
-$('defaults').onclick=()=>channels.forEach((select,i)=>select.value=i+1)
+$('defaults').onclick=()=>{channels.forEach((select,i)=>select.value=i+1);settingsChanged()}
 function activity(){
   const s=ports.stats
-  $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' tone CCs',
+  $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' CCs',
     s.programChanges+' programs',s.clocks+' clocks',s.jitterMs===null?'Waiting for clock':
     s.jitterMs.toFixed(2)+' ms clock variation',s.ignored+' ignored',s.errors+' errors',
     s.disconnects+' lost ports',s.panics+' panics'].join(' · ')
+  $('timingStatus').textContent=timing.report(ctx)
+  $('lastIn').textContent='IN   '+wireMessage(ports.lastIn)
+  $('lastOut').textContent='OUT  '+wireMessage(ports.lastOut)
+  for(const [id,count] of [['rxLamp',s.rx],['txLamp',s.tx]]){
+    const lamp=$(id)
+    lamp.classList.toggle('pulse',count>0&&count!==Number(lamp.dataset.count))
+    lamp.dataset.count=count
+  }
 }
 let activityTimer
-$('io').onclose=()=>clearInterval(activityTimer)
-$('resetStats').onclick=()=>{ports.resetStats();activity()}
+$('io').onclose=()=>{
+  clearInterval(activityTimer)
+  if(ports.player?.learning){ports.player.learning=null;showAssignment()}
+  routeChange++
+}
+$('resetStats').onclick=()=>{ports.resetStats();timing.reset();activity()}
 $('panic').onclick=()=>{
-  halt(true);ports.panic();stopInput();activity()
+  routeChange++
+  halt(true);ports.panic();stopInput();showAssignment();activity()
   $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
 }
 $('grant').onclick=async()=>{
+  $('grant').disabled=true
   try{
     await ports.enable()
     $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
+    for(const key of ['connect','off','panic'])$(key).hidden=false
+    $('midiIn').disabled=$('midiOut').disabled=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
-}
-$('connect').onclick=async()=>{
-  if(playing||recorder?.active){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
-  try{
-    const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
-    if(($('receiveCC').checked||$('programs').checked)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
-    await audio()
-    ports.connect($('midiIn').value,$('midiOut').value,$('sync').value,$('sendNotes').checked,$('sendCC').checked,remap)
-    stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
-    $('bpm').value=p.bpm
-    recordTone=$('receiveCC').checked;selectProgram=$('programs').checked
-    mapped=$('map').value==='channels'
-    $('bpm').disabled=ports.mode==='follow'
-    const active=!!ports.input||ports.notes||ports.mode==='send'
-    const text=active?'MIDI · '+[ports.input?'input':'',ports.notes?'notes out':'',ports.mode+' clock'].filter(Boolean).join(' · '):'MIDI off'
-    $('portInfo').textContent=$('connections').textContent=text
-    $('midi').classList.toggle('connected',active)
-  }catch(err){$('portInfo').textContent=err.message}
+  finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.3.html'
+    a.download='Volca-Revival-Studio-1.4.html'
     a.click()
   }
 }
-window.addEventListener('pagehide',()=>{halt(true);portsOff()})
 render();paintMeter(0)
+</script>
+<script>
+// MIDI dialog and routing. Choices live here, outside the project and all exports.
+'use strict'
+let routeChange=0
+for(const [id,target] of [['toLive','liveHead'],['toFiles','midiFiles'],['toTest','timingHead']])
+  $(id).onclick=()=>{$(target).focus({preventScroll:true});$(target).scrollIntoView({block:'start'})}
+for(let i=1;i<=16;i++)for(const name of ['inputChannel','outChannel'])option(name,i,i)
+for(const [i,t] of S.tracks.entries())if(['bass','keys','synth'].includes(t.type))
+  option('bridgeVoice',i,nameOf(i).replace('Volca ',''))
+$('bridgeVoice').value='3'
+for(const profile of MidiDevices.profiles)option('device',profile.id,profile.label)
+function wireMessage(bytes){
+  if(!bytes)return 'Waiting for channel data'
+  const [cmd,n,v]=bytes
+  const text=['Note off','Note on','Pressure','CC','Program','Pressure','Bend'][(cmd>>4)-8]
+  return 'Ch '+((cmd&15)+1)+' · '+(cmd>>4===9&&!v?'Note off':text)+' '+n+(v===undefined?'':' · '+v)
+}
+function deviceChoice(){
+  if(!$('device').value)return null
+  return MidiDevices.prepare({id:$('device').value,track:+$('outTrack').value,
+    channel:+$('outChannel').value,transpose:$('outShift').valueAsNumber,velocity:$('outVelocity').valueAsNumber})
+}
+function updatePreview(){
+  const output=$('preflight')
+  output.hidden=!$('device').value
+  if(output.hidden)return
+  try{output.textContent='Preview · '+MidiDevices.preview(deviceChoice(),p,scene)}
+  catch(e){output.textContent=e.message}
+}
+function deviceFields(){
+  const d=MidiDevices.profiles.find(item=>item.id===$('device').value)
+  const before=$('outTrack').value
+  $('outTrack').replaceChildren()
+  if(d?.tracks){
+    for(const i of d.tracks)option('outTrack',i,nameOf(i).replace('Volca ',''))
+    $('outTrack').value=before!==''&&d.tracks.includes(+before)?before:'3'
+  }
+  for(const [field,on] of [['outTrack',d?.tracks],['outChannel',d?.channel],['outShift',d?.transpose],['outVelocity',d?.velocity],['sendCC',!d]]){
+    $(field).parentElement.hidden=$(field).disabled=!on
+  }
+  if(d)$('sendCC').checked=false
+  $('deviceHint').textContent=d?d.hint+(d.velocity?' Velocity 0 follows the part.':''):
+    'Send all audible parts on the Studio channel map. Keep the output out of the input path.'
+  updatePreview()
+}
+let keyboardChannel='0'
+function inputFields(){
+  const bridge=$('map').value==='bridge'
+  if(bridge&&!$('inputChannel').disabled)keyboardChannel=$('inputChannel').value
+  if(!bridge&&$('inputChannel').disabled)$('inputChannel').value=keyboardChannel
+  if(bridge)$('inputChannel').value='2'
+  $('inputChannel').disabled=bridge
+  $('bridgeSettings').hidden=!bridge
+  $('keySettings').hidden=$('learnPanel').hidden=bridge
+  for(const id of ['programs','receiveCC']){
+    $(id).parentElement.hidden=$(id).disabled=bridge
+    if(bridge)$(id).checked=false
+  }
+}
+function settingsChanged(){
+  routeChange++
+  $('pendingRoute').hidden=!ports.access
+  updatePreview()
+}
+function showAssignment(){
+  const k=ports.player?.knob
+  $('assignment').textContent=k?'Channel '+(k.wire+1)+' · CC'+k.n+' → selected part '+k.target:'No assignment'
+}
+$('device').onchange=deviceFields
+$('map').onchange=inputFields
+$('routes').addEventListener('input',e=>{
+  if(!e.target.closest('#learnPanel'))settingsChanged()
+})
+$('routes').addEventListener('change',e=>{
+  if(!e.target.closest('#learnPanel'))settingsChanged()
+})
+$('latencyMode').onchange=()=>{
+  if(!setTimingMode($('latencyMode').value))$('latencyMode').value=timing.mode
+  activity()
+}
+$('learn').onclick=()=>{
+  if(!ports.player||!recordTone){
+    $('assignment').textContent='Apply a MIDI input with Record tone CCs enabled first.'
+    return
+  }
+  ports.player.learn($('learnTarget').value)
+  $('assignment').textContent='Move one knob now. CC64 and channel mode messages are reserved.'
+}
+$('forget').onclick=()=>{
+  if(ports.player){ports.player.learning=null;ports.player.knob=null}
+  showAssignment()
+}
+function resetRouteDisplay(){
+  routeChange++
+  $('routeState').textContent='MIDI off'
+  $('pendingRoute').hidden=true
+  recordTone=selectProgram=mapped=false
+  showAssignment()
+}
+function describeRoute(){
+  const d=ports.device
+  const label=MidiDevices.profiles.find(profile=>profile.id===d?.id)?.label
+  const input=ports.input?'IN · '+(ports.input.name||'Controller')+' → '+
+    ($('map').value==='bridge'?nameOf(+$('bridgeVoice').value):$('map').selectedOptions[0].textContent):''
+  const output=ports.notes?'OUT · '+(d?.track!=null?nameOf(d.track)+' → ':'')+(label||'Studio channels')+
+    (d?.channel?' ch '+d.channel:'')+' / '+(ports.output.name||'MIDI'):''
+  return [input,output,ports.mode==='send'?'Clock → '+(ports.output.name||'MIDI'):ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
+}
+async function applyRouting(){
+  const free=()=>!playing&&!recorder?.active&&!recordPending&&!$('play').disabled
+  if(!free()){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
+  const token=++routeChange
+  const ready=()=>token===routeChange&&$('io').open&&free()
+  $('connect').disabled=$('probe').disabled=true
+  try{
+    const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
+    const receive=$('receiveCC').checked,programs=$('programs').checked
+    if((receive||programs)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
+    const transmit=$('sendNotes').checked||$('sync').value==='send'
+    if($('midiOut').value&&!transmit&&!$('midiIn').value)
+      throw Error('Enable Send sequencer and live pad notes or send clock, or turn off the output.')
+    const plan=ports.plan($('midiIn').value,transmit?$('midiOut').value:'',$('sync').value,
+      $('sendNotes').checked,$('sendCC').checked,remap,{
+        player:{mode:$('map').value,channel:+$('inputChannel').value,voice:+$('bridgeVoice').value,
+          velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
+        device:$('sendNotes').checked?deviceChoice():null})
+    if(!plan.input&&!plan.output){portsOff();return}
+    $('portInfo').textContent='Opening selected ports…'
+    await audio()
+    if(!ready())return
+    await ports.arm(plan,ready)
+    stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
+    $('bpm').value=p.bpm
+    recordTone=receive;selectProgram=programs
+    mapped=$('map').value==='channels'
+    $('bpm').disabled=ports.mode==='follow'
+    $('routeState').textContent=$('connections').textContent=describeRoute()
+    $('midi').classList.add('connected')
+    $('portInfo').textContent='Route active. Input is never echoed. Disconnect before changing cables.'
+    $('pendingRoute').hidden=true
+    showAssignment()
+  }catch(err){
+    if(!ports.input&&!ports.output)portsOff()
+    $('portInfo').textContent=err.message
+  }finally{
+    $('connect').disabled=$('probe').disabled=false
+    activity()
+  }
+}
+$('connect').onclick=applyRouting
+deviceFields()
+inputFields()
+function suspendStudio(){
+  halt(true)
+  portsOff()
+}
+window.addEventListener('pagehide',suspendStudio)
+document.addEventListener('freeze',suspendStudio)
 </script>
 <script>
 // Stage edits locally. Only Apply changes the project, in one undo entry.
@@ -5957,7 +6622,7 @@ globalThis.StudioPad=(()=>{
     dialog.showModal()
     surface.focus({preventScroll:true})
   }
-  return {release}
+  return {release,start}
 })()
 </script>
 </body>

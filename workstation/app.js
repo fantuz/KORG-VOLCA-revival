@@ -43,8 +43,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.3 Preview 1'
-  document.title='Volca Revival Studio 1.3 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.4 Preview 1'
+  document.title='Volca Revival Studio 1.4 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -124,7 +124,7 @@ $('draftResume').onclick=()=>{
   }catch{pauseDraft('Browser storage is unavailable.',draftText)}
 }
 // Browsers decide whether a close warning can be shown. Never save over a conflict on exit.
-if(!desktopPreview)window.addEventListener('beforeunload',event=>{
+window.addEventListener('beforeunload',event=>{
   if(!unsavedProject&&!unsavedTake&&!recordPending&&!recorder?.active&&!globalThis.StudioSetlist?.dirty)return
   event.preventDefault()
   event.returnValue=true
@@ -605,6 +605,15 @@ document.addEventListener('keydown',e=>{
 })
 
 // Twelve buses, one stereo master. Audio is created only after a user gesture.
+const timing=new StudioTiming()
+function setTimingMode(mode){
+  if(playing||recordPending||recorder?.active||$('play').disabled){
+    message('Stop playback and recording before changing timing.')
+    return false
+  }
+  timing.select(mode)
+  return true
+}
 function applyMix(){
   if(!ctx)return
   graph.update(tempoScore())
@@ -624,31 +633,31 @@ async function audio(){
   }
   if(ctx.state!=='running')await ctx.resume()
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed){
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp){
   const current=tempoScore()
   graph.hit(current,i,event,start,mix,elapsed)
   if(transmit&&S.audible(p,i)&&ports.notes)
-    ports.hit(i,event,mix,performance.now()+Math.max(0,start-ctx.currentTime)*1000,
+    ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
 }
 async function preview(i,n){
   const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
   try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime,S.params(p,scene,i,n),false))}catch(err){message(err.message)}
 }
-function schedule(){
+function schedule(firstStamp){
   if(!playing)return
   const now=ctx.currentTime
-  if(when<now-.09){
-    // Do not replay a burst of missed notes after the tab was suspended.
-    voices.stop(now);ports.silence(false);when=now+.025;frames=[]
-    globalThis.StudioRehearsal?.silence()
-    message('Playback re-timed after a browser delay. Keep this tab active while recording.')
-  }
-  while(when<now+.075){
-    when+=scheduleOne(when)
+  while(when<now+timing.horizon){
+    if(timing.observeStep(when,now)){
+      voices.stop(now);ports.silence(false);when=now+timing.settings.lead;frames=[]
+      globalThis.StudioRehearsal?.silence()
+      message('Playback re-timed after a browser delay. Keep this tab active while recording.')
+    }
+    when+=scheduleOne(when,firstStamp)
+    firstStamp=undefined
   }
 }
-function scheduleOne(when){
+function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const c=clock
     if(c.step===0&&c.bar>0&&c.queued!==null){
       if(c.scene!==c.queued){c.scene=c.queued;c.position=0}
@@ -668,7 +677,6 @@ function scheduleOne(when){
     const following=ports.mode==='follow',base=map.loopTime(tick)
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
-    const stamp=performance.now()+Math.max(0,when-ctx.currentTime)*1000
     ports.tick(stamp,t=>elapsed(t)*1000)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
@@ -693,7 +701,7 @@ function scheduleOne(when){
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
       for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix,true,elapsed)
+        trigger(i,event,when,mix,true,elapsed,stamp)
       }
     })
     frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
@@ -717,7 +725,8 @@ function playState(){
 let transportGeneration=0
 async function readyToPlay(generation){
   await audio()
-  const warmup=.4
+  if(generation!==transportGeneration)return false
+  const {warmup,poll}=timing.settings
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -725,22 +734,26 @@ async function readyToPlay(generation){
     try{
       while(ctx.currentTime<warmup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await new Promise(resolve=>setTimeout(resolve,20))
+        await new Promise(resolve=>setTimeout(resolve,poll))
       }
     }finally{if($('status').textContent===notice)message(previous)}
   }
   return generation===transportGeneration
 }
 function start(){
+  if(playing)return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  playing=true;when=ctx.currentTime+.035
+  timing.begin()
+  const now=ctx.currentTime
+  playing=true;when=now+timing.settings.lead
   if(ports.mode==='follow'){
     message('Waiting for MIDI clock.')
     armTimeout()
   }else{
-    ports.start(resume,performance.now()+35)
-    schedule();timer=setInterval(schedule,20)
+    const stamp=timing.stamp(when,now)
+    ports.start(resume,stamp)
+    schedule(stamp);timer=setInterval(schedule,timing.settings.poll)
   }
   playState()
 }
@@ -820,10 +833,12 @@ function update(){
     showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
-    lines.forEach(({pads},i)=>{
+    lines.forEach((line,i)=>{
       const n=localPos(i,shown.position)
-      const active=n===null?-1:n%p.scenes[scene][i].length
-      pads.forEach((pad,n)=>pad.classList.toggle('beat',n===active))
+      // Touch only the outgoing and incoming highlights, even on a dense grid.
+      line.beat?.classList.remove('beat')
+      line.beat=n===null?null:line.pads[n%p.scenes[scene][i].length]
+      line.beat?.classList.add('beat')
       if(i>=4&&i<12)drawPhase(i)
     })
     ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step%16))

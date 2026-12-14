@@ -8,6 +8,8 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 291 Python tests passed, no skips. |
+| [Studio 1.4 Web](workstation/live.md) | 132 Node tests, 11 historical checks and 23 prior deployments. Mocked ports exercised 16 channels, seven profiles, sustain, knob learning, Bridge control, failed opens, interruption and unplugging. A 91-message sweep produced one undo entry and the expected final stored value. |
+| [Live timing](workstation/latency.md) | Six muted Edge runs. All 36 attacks present. Live reduced the measured internal offset, with greater level variation. The UI test simulates a timer stall and checks Stop during warm-up. |
 | [Studio 1.3 Web](workstation/distribution.md) | 112 Node tests and 11 historical checks. The Pages audit covered 22 prior deployments, 12 distinct bundles and 454 controls. Chrome, Edge, Chromium and Firefox each rendered a non-silent stereo WAV of 295,470 frames. The Windows WebKit runtime passed file checks with the missing-audio notice. |
 | [Draft protection](workstation/test_draft_ui.cjs) | Isolated Edge checks cover conflicting tabs, deletion, restoration, missed notifications, quota, malformed and future drafts, export, keyboard controls and close warnings. |
 | [Independent records](recovery/evidence.md#corroborate-repeated-regions) | 69 targeted synthetic tests including eight new cases. No physical evidence or successful restore. |
@@ -137,6 +139,11 @@ node workstation/test_rehearsal_ui.cjs studio.html
 node workstation/test_setlist_ui.cjs studio.html
 node workstation/test_pad_ui.cjs studio.html
 node workstation/test_draft_ui.cjs studio.html
+node --test workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs
+node workstation/test_live_ui.cjs studio.html
+node workstation/test_latency_ui.cjs studio.html
+node workstation/test_timing.cjs studio.html --map --cold
+node workstation/test_timing.cjs studio.html --map --cold --live
 node workstation/test_stable_web.cjs studio.html --browser=all
 node workstation/test_pages.cjs
 node --test workstation/test_history.cjs

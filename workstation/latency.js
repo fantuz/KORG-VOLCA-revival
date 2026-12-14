@@ -1,0 +1,80 @@
+// Transport timing uses the AudioContext clock. Web MIDI needs performance
+// milliseconds. None of these measurements includes a cable or instrument.
+'use strict'
+globalThis.StudioTiming=class StudioTiming {
+  constructor(){
+    this.select('balanced')
+  }
+  select(mode){
+    if(!['balanced','live'].includes(mode))throw Error('Select Balanced or Live timing.')
+    this.mode=mode
+    this.settings=Object.freeze(mode==='live'
+      ?{warmup:.060,lead:.012,ahead:.036,poll:8}
+      :{warmup:.400,lead:.035,ahead:.075,poll:20})
+    this.reset()
+    this.begin()
+  }
+  reset(){
+    this.steps=0
+    this.late=0
+    this.worstMs=0
+    this.restarts=0
+    this.delivery=[]
+  }
+  begin(){
+    this.origin=null
+    this.guard=0
+  }
+  get horizon(){
+    return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
+  }
+  // A late callback temporarily trades some edit responsiveness for extra
+  // headroom. After 32 timely steps, automatically return to the selected mode.
+  observeStep(when,now){
+    this.steps++
+    const lateMs=(now-when)*1000
+    if(lateMs>0){
+      this.late++
+      this.worstMs=Math.max(this.worstMs,lateMs)
+      this.guard=32
+    }else if(this.guard)this.guard--
+    // At 240 BPM the next sixteenth is only 62.5 ms away. Requeue one
+    // step after a major stall instead of firing several missed steps at once.
+    if(lateMs>60){
+      this.restarts++
+      this.origin=null
+      return true
+    }
+    return false
+  }
+  // Sample one origin per step for transport, all MIDI clock pulses, notes
+  // and tone CCs together. Slew small corrections to avoid injecting audio
+  // quantum jitter into every step. Re-anchor after suspension or clock jumps.
+  stamp(when,now,ms=performance.now()){
+    const origin=ms-now*1000
+    const delta=origin-this.origin
+    if(this.origin===null||Math.abs(delta)>30)this.origin=origin
+    else this.origin+=Math.max(-.25,Math.min(.25,delta/8))
+    return Math.max(ms,this.origin+when*1000)
+  }
+  observeInput(time,now=performance.now()){
+    const age=now-time
+    if(!Number.isFinite(time)||time<0||age<0||age>10000)return
+    if(this.delivery.length===128)this.delivery.shift()
+    this.delivery.push(age)
+  }
+  report(ctx){
+    const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
+    const label=this.mode==='live'?'Live':'Balanced'
+    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.guard&&this.mode==='live'?' (temporary)':'')]
+    if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
+    else rows.push('Start playback for audio estimates')
+    if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
+      this.restarts+' re-timings')
+    if(this.delivery.length){
+      const a=[...this.delivery].sort((x,y)=>x-y)
+      rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')
+    }
+    return rows.join(' · ')
+  }
+}

@@ -1,10 +1,18 @@
-# Volca Revival Studio 1.3 Web
+# Volca Revival Studio 1.4 Web
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
 Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download offline Studio** and open the HTML in a current desktop browser. **Desktop preview** links to the separate native builds. MIDI files need no device access.
 
 [Open Evening set online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty **Set lists** panel offline. Choose **Load** next to a song and confirm before pressing **Play**. The main **Open** button also recognizes saved set files. [Earlier versions and compatibility checks](history.md).
+
+## Live MIDI in 1.4
+
+**[Connect a keyboard or OpenTheremin Bridge](live.md)** · [Output profiles](devices.md) · [Timing guide](latency.md) · [Eight open-source comparisons](comparison.md)
+
+Try desktop Chrome or Edge over HTTPS. Choose **MIDI** to see both directions. Before granting access, choose **Volca FM2** and preview the current Keys part. **Files** jumps to project and DAW exports. **Timing** works even with local instruments and no connected ports.
+
+![MIDI input and output controls with silent FM2 preview](live.png)
 
 ## Keep your work
 
@@ -95,7 +103,7 @@ Use **MIDI → Enable Web MIDI** in a [supported secure browser](https://develop
 - **Selected part** directs incoming notes to one row. **Studio channels** uses channels 1–3 for Bass, 4 for Keys, 5–8 for Monotribe A, 9 and 11–13 for B, 10 for Beats and 14 for Kick. **Channel routing** can assign 14 distinct live channels. MIDI files retain the defaults.
 - **Record tone CCs during Overdub** writes incoming cutoff, color and decay to step locks on the mapped channel, even in Selected part mode. Enable **Overdub** and close the dialog. **Program Change 0–7** can select scenes A–H when enabled.
 - **Follow MIDI clock** responds to Start, Continue, Stop and a stopped Song Position Pointer. Six clocks advance a step. A one-second gap pauses playback. **Send clock and transport** is separate from note output. Sending automation also requires note output.
-- **MIDI activity** shows counts and variation in received clock intervals. **Panic** stops playback and attempts to release tracked notes. Check the receiver if a port drops. Use **Disconnect** before changing cables. Live routing is temporary.
+- **MIDI → Timing** shows counts and variation in received clock intervals. **Panic** stops playback and attempts to release tracked notes. Check the receiver if a port drops. Use **Disconnect** before changing cables. Live routing is temporary.
 
 ### Check MIDI timing
 

@@ -1,29 +1,26 @@
-# The first stable web release
+# Play more instruments with live MIDI
 
-**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Try Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) · [Handbook](../workstation/README.md)**
+**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Live setup](../workstation/live.md) · [Handbook](../workstation/README.md)**
 
-Choose **Load** beside *Cloud Atlas* and press **Play**. Follow the changes from 3/4 to 7/8 to 4/4, slow a passage down with **A/B loop**, then save your own version with **Ctrl+S** or **Cmd+S**.
+Open *Night Transit*, choose **MIDI → Output → Send to → Volca FM2**, and look at the first 16 steps. You can see which notes would leave Studio before connecting a device. **Files** opens the usual MIDI export tools.
 
-### Take Studio offline
+### Stable web edition
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0/Volca-Revival-Studio-1.3-portable.zip) | Extract and open **studio.html** |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.4.0/Volca-Revival-Studio-1.4-portable.zip) | Extract and open **studio.html** |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.3.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.3.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.4.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.4.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-The ZIP includes the same player and editor as the 1.3 Pages build, the illustrated guides and the built-in three-song set. It runs locally in a desktop browser without an installer or instrument.
+### New in 1.4
 
-### What changed since 1.2
+- [Seven output profiles](../workstation/devices.md) cover an external instrument, FM, FM2, Sample, two Sample2 modes and Drum split mode. Use one input and one output at a time.
+- [Keyboard and Bridge input](../workstation/live.md) adds touch curves, transpose, sustain, pitch bend and one learnable knob. OpenTheremin Bridge can play a continuous Studio voice using channel 2 CC18 and CC7.
+- [Live timing](../workstation/latency.md) shortens the scheduling lead from 35 to 12 ms. Balanced stays the default. Timing shows late steps and MIDI event delivery. Shorter scheduling lead alone cannot establish physical latency.
+- The editor batches fast knob sweeps, checks selected ports before switching and disarms on a lost device. Routes stay out of exported music.
 
-- Studio pauses autosave if it cannot read a draft, detects a change from another tab or loses storage access. Save your edits, download the stored draft if offered and choose which copy to use.
-- Studio requests a close warning when a project cannot autosave, a set has changed or a take still needs saving. Check your downloads before closing the tab.
-- The editor explains missing Web Audio capabilities. Project and MIDI files remain usable without audio. See the [browser checks and upgrade instructions](../workstation/distribution.md).
+Use current desktop Chrome or Edge over HTTPS for live MIDI. Physical timing and receiver behavior remain [unverified](https://github.com/fantuz/KORG-VOLCA-revival/issues/11). Hardware profiles route notes to external instruments. The ZIP contains no hardware sounds or firmware.
 
-### Release scope
-
-Stable covers web editing, rehearsal, set lists, playback, recording and file exchange in supported desktop browsers. Keep original WAVs when exact samples matter. Live hardware MIDI and physical recovery remain unverified. [Desktop builds](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1) remain separate previews.
-
-The [Bass and Keys study](../recovery/evidence.md#corroborate-repeated-regions) compares repeated regions against a third synthetic capture. Studio contains no firmware or updater.
+[Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1) · [Eight open-source comparisons](../workstation/comparison.md) · [Upgrading and rollback](../workstation/distribution.md#browser-support-and-upgrades)

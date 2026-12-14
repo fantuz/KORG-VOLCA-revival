@@ -24,7 +24,7 @@ The REAPER file uses [relative WAVE sources](https://fileformats.org/audio/music
 
 ## Compare a live take with the quick mix
 
-On the first internal Play or Record, Studio lets the audio clock run for 400 ms before scheduling the first beat. This happens once per new audio context and stays out of the take. An active transport and external MIDI clock are exempt. The quick mix also runs its compressor briefly in silence and discards those samples before writing the WAV. The selected audio duration stays unchanged.
+On the first internal Play or Record, Studio lets the audio clock reach 400 ms in Balanced or 60 ms in [Live](latency.md) before scheduling the first beat. This happens once per new audio context and stays out of the take. An active transport and external MIDI clock are exempt. The quick mix also runs its compressor briefly in silence and discards those samples before writing the WAV. The selected audio duration stays unchanged.
 
 The [timing probe](test_timing.cjs) records a six-note Bass phrase at 117 BPM, then measures its offline mix. Run `node workstation/test_timing.cjs studio.html --cold` to start directly on the first note or omit `--cold` for a silent lead-in bar. Compare the median startup offset separately from individual onset deviations. Check that both files have six attacks and no unmatched notes. A muted Edge test on Windows observed a median live offset around 35 ms and maximum residual under 0.3 ms after the startup change. These numbers describe that run only. A busy or suspended tab can still interrupt live playback.
 

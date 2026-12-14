@@ -1,5 +1,5 @@
 // Optional software timing probe. Run with Playwright and a local Studio page.
-// node workstation/test_timing.cjs [studio.html] [--cold] [--map]
+// node workstation/test_timing.cjs [studio.html] [--cold] [--map] [--live]
 // The browser is muted. Only the internal post-master recorder receives audio.
 'use strict'
 const {chromium}=require('playwright')
@@ -42,6 +42,7 @@ async function main(){
     page.on('dialog',dialog=>dialog.accept())
     const file=args.find(arg=>!arg.startsWith('--'))||path.join(__dirname,'index.html')
     await page.goto(pathToFileURL(path.resolve(file)).href)
+    if(args.includes('--live'))assert.ok(await page.evaluate(()=>setTimingMode('live')))
     await page.setInputFiles('#file',{name:'probe.volca.json',mimeType:'application/json',
       buffer:Buffer.from(JSON.stringify(song))})
     await page.waitForFunction(()=>p.name==='Timing probe')
@@ -124,7 +125,8 @@ async function main(){
         attackMs:record.attacks.map(a=>round(a.ms)),
         unmatched:record.attacks.length-rows.length+missing.length}
     }
-    const report={browser:browser.version(),leadBars,expected:rows.length,take:counts(take,'takeMs'),render:counts(render,'renderMs'),
+    const report={browser:browser.version(),mode:args.includes('--live')?'live':'balanced',
+      leadBars,expected:rows.length,take:counts(take,'takeMs'),render:counts(render,'renderMs'),
       medianOffsetMs:median,maxResidualMs:median===null?null:round(Math.max(...offsets.map(x=>Math.abs(x-median)))),
       maxLevelDifferenceDb:median===null?null:Math.max(...rows.map(r=>Math.abs(r.deltaDb))),rows}
     console.log(JSON.stringify(report,null,2))

@@ -14,6 +14,8 @@ globalThis.LiveMidi=class LiveMidi {
     this.handlers=handlers
     this.access=this.input=this.output=null
     this.sent=new Map()
+    this.revision=0
+    this.player=this.device=null
     this.cc=new Map()
     this.mode='internal'
     this.notes=false
@@ -31,6 +33,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.resetStats()
   }
   resetStats(){
+    this.lastIn=this.lastOut=null
     this.stats={rx:0,tx:0,noteOns:0,controlChanges:0,programChanges:0,clocks:0,
       disconnects:0,errors:0,ignored:0,panics:0,jitterMs:null}
     this.resetClock()
@@ -68,14 +71,14 @@ globalThis.LiveMidi=class LiveMidi {
     this.access=access
     this.access.onstatechange=()=>{
       if(this.access!==access)return
-      const gone=(port,list)=>port&&(port.state==='disconnected'||!list.has(port.id))
+      const gone=(port,list)=>port&&(port.state==='disconnected'||list.get(port.id)!==port)
       if(gone(this.input,access.inputs)||gone(this.output,access.outputs))
         this.lost('MIDI port disconnected. Check any held notes on the receiver and select the ports again.')
       this.handlers.ports?.()
     }
     this.handlers.ports?.()
   }
-  connect(inputId,outputId,mode='internal',notes=false,controls=false,channels=LiveMidi.defaultChannels()){
+  plan(inputId,outputId,mode='internal',notes=false,controls=false,channels=LiveMidi.defaultChannels(),options={}){
     const routes=LiveMidi.validateChannels(channels)
     if(!['internal','follow','send'].includes(mode)||typeof notes!=='boolean'||typeof controls!=='boolean')
       throw Error('Invalid MIDI routing choices.')
@@ -86,7 +89,48 @@ globalThis.LiveMidi=class LiveMidi {
     if(mode==='follow'&&!input)throw Error('Choose an input to follow its clock.')
     if((mode==='send'||notes||controls)&&!output)throw Error('Choose an output for transmission.')
     if(controls&&!notes)throw Error('Enable note output before adding controllers.')
-    if(!this.disconnect())throw Error('Could not release the previous MIDI route. Check the receiver.')
+    const player=input&&options.player?new MidiPlayer(options.player,this.handlers):null
+    const device=options.device?MidiDevices.prepare(options.device):null
+    if(device&&(!notes||controls))throw Error('Instrument profiles send notes only. Enable note output and disable Studio CCs.')
+    return {input:input||null,output:output||null,mode,notes,controls,routes,player,device}
+  }
+  connect(...args){this.install(this.plan(...args))}
+  // Stage explicit port opens before replacing the working route. A disconnect,
+  // late permission result or hotplug during open must never arm a stale route.
+  async arm(plan,ready=()=>true,timeout=8000){
+    if(this.opening)throw Error('Wait for the port check to finish.')
+    const token=this.revision
+    this.opening=true
+    const {input,output}=plan
+    const valid=()=>token===this.revision&&ready()&&
+      (!input||this.access?.inputs.get(input.id)===input&&input.state==='connected')&&
+      (!output||this.access?.outputs.get(output.id)===output&&output.state==='connected')
+    const staged=[]
+    try{
+      for(const port of [input,output]){
+        if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+        if(!port||port===this.input||port===this.output)continue
+        staged.push(port)
+        if(port.open){
+          let timer
+          const deadline=new Promise((_,reject)=>{
+            timer=setTimeout(()=>reject(Error('MIDI port did not respond. Reconnect it and try again.')),timeout)
+          })
+          try{await Promise.race([port.open(),deadline])}
+          finally{clearTimeout(timer)}
+        }
+        if(port.connection&&port.connection!=='open')throw Error('The MIDI port did not open. Check the device.')
+      }
+      if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+      this.install(plan)
+    }finally{
+      this.opening=false
+      for(const port of staged)if(port!==this.input&&port!==this.output)this.closePort(port)
+    }
+  }
+  install({input,output,mode,notes,controls,routes,player,device}){
+    if(!this.disconnect([input,output]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+    this.player=player;this.device=device
     this.channels=Object.freeze(routes)
     this.resetClock()
     this.mode=mode
@@ -109,6 +153,16 @@ globalThis.LiveMidi=class LiveMidi {
     const valid=x=>Number.isInteger(x)&&x>=0&&x<128
     const three=data.length===3&&valid(n)&&valid(v)
     const channel=this.channels.indexOf((cmd&15)+1)
+    if(cmd>=0x80&&cmd<0xf0&&(three||data.length===2&&valid(n)))this.lastIn=[...data]
+    if(this.player&&cmd>=0x80&&cmd<0xf0&&(three||cmd>>4===12&&data.length===2&&valid(n))){
+      const consumed=this.player.play(cmd,n,v,time,channel)
+      if(consumed!==null){
+        if(!consumed)this.stats.ignored++
+        else if(cmd>>4===9&&v)this.stats.noteOns++
+        else if(cmd>>4===11)this.stats.controlChanges++
+        return
+      }
+    }
     if(channel!==-1&&cmd>=0x80&&cmd<0xa0&&three){
       if(cmd<0x90||!v)this.handlers.release?.(channel,n,time)
       else{
@@ -150,6 +204,7 @@ globalThis.LiveMidi=class LiveMidi {
     }
     try{
       this.output.send(bytes,t)
+      if(bytes[0]<0xf0)this.lastOut=bytes
       this.stats.tx++
       return true
     }catch{
@@ -179,8 +234,15 @@ globalThis.LiveMidi=class LiveMidi {
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
-    const [logical,note]=MidiFile.route(i,event.note)
-    const ch=this.channels[logical]-1
+    let ch,note,velocity
+    if(this.device){
+      const target=MidiDevices.route(this.device,i,event)
+      if(!target)return
+      ;[ch,note,velocity]=target
+    }else{
+      const [logical,pitch]=MidiFile.route(i,event.note)
+      ch=this.channels[logical]-1;note=pitch;velocity=event.velocity
+    }
     const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
     const t=at+elapsed(event.offset)
     if(this.controls){
@@ -193,7 +255,7 @@ globalThis.LiveMidi=class LiveMidi {
       }
     }
     const end=at+elapsed(event.offset+event.gate)
-    if(!this.send([0x90|ch,note,event.velocity],t))return
+    if(!this.send([0x90|ch,note,velocity],t))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note
     this.sent.set(key,Math.max(this.sent.get(key)??0,end))
@@ -224,19 +286,24 @@ globalThis.LiveMidi=class LiveMidi {
   }
   panic(){
     this.stats.panics++
+    this.player?.clear()
     this.silence()
   }
-  disconnect(){
+  closePort(port){
+    try{port?.close?.()?.catch(()=>{this.stats.errors++})}
+    catch{this.stats.errors++}
+  }
+  disconnect(keep=[]){
+    this.revision++
     const ok=this.drain(true)
     const {input,output}=this
     if(input)input.onmidimessage=null
     this.input=this.output=null
+    this.player=this.device=null
+    this.lastIn=this.lastOut=null
     this.mode='internal'
     this.notes=this.controls=false
-    for(const port of [input,output]){
-      try{port?.close?.()?.catch(()=>{this.stats.errors++})}
-      catch{this.stats.errors++}
-    }
+    for(const port of [input,output])if(!ok||!keep.includes(port))this.closePort(port)
     return ok
   }
 }

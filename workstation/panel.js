@@ -68,10 +68,12 @@ function saveMidi(embed){
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  updatePreview()
   $('midiFirst').value=1
   $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
-  activity();clearInterval(activityTimer);activityTimer=setInterval(activity,500)
+  activity();clearInterval(activityTimer);activityTimer=setInterval(activity,250)
   $('io').showModal()
+  $('io').scrollTop=0
 }
 $('saveMidi').onclick=()=>saveMidi(true)
 $('plainMidi').onclick=$('saveDaw').onclick=()=>saveMidi(false)
@@ -189,6 +191,32 @@ function openMidi(bytes,readNotes){
 // MIDI input stays on a separate path from outgoing step and pad messages.
 const inputVoices=new Map()
 let watchdog,clockPulse=0,lastPulses=[],mapped=false
+let bridgeSound=null,bridgeLimit
+function bridgeInput(point){
+  if(!point){
+    clearTimeout(bridgeLimit)
+    bridgeSound?.stop()
+    bridgeSound=null
+    return
+  }
+  if(!ctx)return
+  if(bridgeSound)return bridgeSound.move(point)
+  const i=point.voice
+  bridgeSound=StudioPad.start(ctx,voices.noise,graph.parts[i].input,S.tracks[i].type,
+    S.params(p,scene,i,0),point,1)
+  // Each Pad voice has a finite envelope. Release it even if a virtual cable goes silent.
+  bridgeLimit=setTimeout(()=>{bridgeInput(null);ports.player?.clear()},60000)
+}
+function stopChannel(channel){
+  for(const [key,held] of inputVoices)if(key>>7===channel){
+    held.voice.stop();inputVoices.delete(key)
+  }
+}
+function bendChannel(channel,cents){
+  for(const [key,held] of inputVoices)if(key>>7===channel&&!S.tracks[held.i].drum)
+    for(const note of held.voice.live)for(const osc of note.sources)
+      osc.detune?.setTargetAtTime(cents,ctx.currentTime,.005)
+}
 function releaseInput(channel,note,time){
   const key=128*channel+note,held=inputVoices.get(key)
   if(!held)return
@@ -205,10 +233,13 @@ function releaseInput(channel,note,time){
   }
 }
 function stopInput(){
+  bridgeInput(null)
+  ports.player?.clear()
   for(const held of inputVoices.values())held.voice.stop()
   inputVoices.clear()
 }
 function inputNote(channel,note,velocity,time){
+  timing.observeInput(time)
   const i=mapped?MidiFile.inverse(channel,note):part
   if(i===null||!ctx)return
   releaseInput(channel,note,time)
@@ -216,7 +247,11 @@ function inputNote(channel,note,velocity,time){
   const target=p.scenes[scene][i]
   const n=pos===null?Math.min(selected,target.length-1):pos%target.length
   const t=S.tracks[i],s=target.steps[n],voice=new Voices(ctx,null,voices.noise)
-  if(inputVoices.size>=32)stopInput()
+  if(inputVoices.size>=32){
+    const first=inputVoices.keys().next().value
+    inputVoices.get(first).voice.stop()
+    inputVoices.delete(first)
+  }
   voice.hit(graph.parts[i].input,ctx.currentTime,t.drum ? .12 : 30,
     t.drum?t.pitch:note,velocity,t.type,S.params(p,scene,i,n))
   const held={voice,start:time,i}
@@ -225,6 +260,8 @@ function inputNote(channel,note,velocity,time){
     held.phase=held.map.secondsAt(shown.tick)+ctx.currentTime-shown.when
   }
   inputVoices.set(128*channel+note,held)
+  const bend=ports.player?.bends.get(channel)
+  if(bend)bendChannel(channel,bend)
   if(write&&(!playing||pos!==null)){
     change(()=>{
       if(!t.drum){
@@ -275,9 +312,11 @@ function realtime(cmd,time,position){
   clockPulse=(clockPulse+1)%6
 }
 function portsOff(){
+  flushKnobs()
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
   ports.disconnect()
+  resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
   $('bpm').disabled=false;$('bpm').value=p.bpm
   $('connections').textContent='Local software instruments · MIDI off'
@@ -290,10 +329,24 @@ function refreshPorts(){
     select.replaceChildren()
     option(name,'','Off')
     for(const port of list.values())if(port.state!=='disconnected')option(name,port.id,port.name||port.id)
-    if(list.has(value))select.value=value
+    if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
+  $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
 }
 let recordTone=false,selectProgram=false,lastTone=null
+// A fast controller can send many CCs per frame. Update the score immediately
+// but serialize the draft and repaint each affected row at most once per batch.
+const knobRows=new Set()
+let knobTimer=null
+function flushKnobs(){
+  if(knobTimer===null)return
+  clearTimeout(knobTimer);knobTimer=null
+  persist()
+  for(const i of knobRows)drawLane(i)
+  if(knobRows.has(part))editor()
+  knobRows.clear()
+}
+window.addEventListener('beforeunload',flushKnobs,{capture:true})
 function inputControl(channel,number,value,time,i,key){
   if(!recordTone||!write||dialogOpen())return
   const l=p.scenes[scene][i]
@@ -308,12 +361,17 @@ function inputControl(channel,number,value,time,i,key){
   l.locks[n]??={cutoff:l.steps[n].cutoff??cutoff,color,decay}
   l.locks[n][key]=value
   lastTone={lane:l,n,key,time,lock:l.locks[n],undo:undo.at(-1)}
-  persist();drawLane(i)
-  if(i===part&&n===selected)editor()
+  knobRows.add(i)
+  if(knobTimer===null)knobTimer=setTimeout(flushKnobs,16)
   $('undo').disabled=false;$('redo').disabled=true
 }
 const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
   control:inputControl,
+  bridge:bridgeInput,bend:bendChannel,stopChannel,
+  knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
+  learned:({wire,n,target})=>{
+    $('assignment').textContent='Channel '+(wire+1)+' · CC'+n+' → selected part '+target
+  },
   program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
   lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
 const channels=LiveMidi.defaultChannels().map(ch=>{
@@ -325,57 +383,55 @@ const channels=LiveMidi.defaultChannels().map(ch=>{
   select.value=ch
   return select
 })
-$('defaults').onclick=()=>channels.forEach((select,i)=>select.value=i+1)
+$('defaults').onclick=()=>{channels.forEach((select,i)=>select.value=i+1);settingsChanged()}
 function activity(){
   const s=ports.stats
-  $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' tone CCs',
+  $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' CCs',
     s.programChanges+' programs',s.clocks+' clocks',s.jitterMs===null?'Waiting for clock':
     s.jitterMs.toFixed(2)+' ms clock variation',s.ignored+' ignored',s.errors+' errors',
     s.disconnects+' lost ports',s.panics+' panics'].join(' · ')
+  $('timingStatus').textContent=timing.report(ctx)
+  $('lastIn').textContent='IN   '+wireMessage(ports.lastIn)
+  $('lastOut').textContent='OUT  '+wireMessage(ports.lastOut)
+  for(const [id,count] of [['rxLamp',s.rx],['txLamp',s.tx]]){
+    const lamp=$(id)
+    lamp.classList.toggle('pulse',count>0&&count!==Number(lamp.dataset.count))
+    lamp.dataset.count=count
+  }
 }
 let activityTimer
-$('io').onclose=()=>clearInterval(activityTimer)
-$('resetStats').onclick=()=>{ports.resetStats();activity()}
+$('io').onclose=()=>{
+  clearInterval(activityTimer)
+  if(ports.player?.learning){ports.player.learning=null;showAssignment()}
+  routeChange++
+}
+$('resetStats').onclick=()=>{ports.resetStats();timing.reset();activity()}
 $('panic').onclick=()=>{
-  halt(true);ports.panic();stopInput();activity()
+  routeChange++
+  halt(true);ports.panic();stopInput();showAssignment();activity()
   $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
 }
 $('grant').onclick=async()=>{
+  $('grant').disabled=true
   try{
     await ports.enable()
     $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
+    for(const key of ['connect','off','panic'])$(key).hidden=false
+    $('midiIn').disabled=$('midiOut').disabled=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
-}
-$('connect').onclick=async()=>{
-  if(playing||recorder?.active){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
-  try{
-    const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
-    if(($('receiveCC').checked||$('programs').checked)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
-    await audio()
-    ports.connect($('midiIn').value,$('midiOut').value,$('sync').value,$('sendNotes').checked,$('sendCC').checked,remap)
-    stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
-    $('bpm').value=p.bpm
-    recordTone=$('receiveCC').checked;selectProgram=$('programs').checked
-    mapped=$('map').value==='channels'
-    $('bpm').disabled=ports.mode==='follow'
-    const active=!!ports.input||ports.notes||ports.mode==='send'
-    const text=active?'MIDI · '+[ports.input?'input':'',ports.notes?'notes out':'',ports.mode+' clock'].filter(Boolean).join(' · '):'MIDI off'
-    $('portInfo').textContent=$('connections').textContent=text
-    $('midi').classList.toggle('connected',active)
-  }catch(err){$('portInfo').textContent=err.message}
+  finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.3.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.3.html'
+    a.download='Volca-Revival-Studio-1.4.html'
     a.click()
   }
 }
-window.addEventListener('pagehide',()=>{halt(true);portsOff()})
 render();paintMeter(0)
