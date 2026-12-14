@@ -20,14 +20,12 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/11">1.7 milestone</a>
 </p>
 
-| Studio 1.7 | Choose your download |
+| Studio 1.7 | Download and status |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/Volca-Revival-Studio-1.7-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64.zip) |
-| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-macos-x64.dmg) |
-| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/volca-revival-studio_1.7.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-linux-amd64.tar.gz) |
+| [Web edition](https://fantuz.github.io/KORG-VOLCA-revival/) | [Portable ZIP](https://fantuz.github.io/KORG-VOLCA-revival/downloads/1.7/Volca-Revival-Studio-1.7-portable.zip) · [SHA-256](https://fantuz.github.io/KORG-VOLCA-revival/downloads/1.7/SHA256SUMS.txt). Extract the folder and open `studio.html`. |
+| [Desktop preview builds](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513) | The Windows and Linux launch checks passed. The public preview depends on both Mac checks. Use the portable web edition on any platform while the builds are pending. |
 
-The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+The [browser ZIP source](https://github.com/fantuz/KORG-VOLCA-revival/tree/70b3a08) and [online footer update](https://github.com/fantuz/KORG-VOLCA-revival/commit/34c5278) have the same sequencer and audio engine. The [previous 1.6 desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1) lack publisher signatures and Apple notarization. Keep system protections enabled. Songs using samples and edited patches require 1.7.
 
 ## Try Studio 1.7
 

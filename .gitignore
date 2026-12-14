@@ -7,6 +7,7 @@ node_modules/
 *.pyc
 # Keep vendor releases, lab images, raw reads and bench records local.
 *.zip
+!docs/downloads/1.7/Volca-Revival-Studio-1.7-portable.zip
 *.dmg
 *.m4a
 *.wav
