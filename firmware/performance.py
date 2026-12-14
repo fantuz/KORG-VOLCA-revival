@@ -55,6 +55,11 @@ class _Receiver:
         cpu.mem_write(SCORE + 4, bytes(1))
 
     @property
+    def deadline(self):
+        """Next virtual expiry in microseconds, if the clock watchdog is armed."""
+        return self._deadline
+
+    @property
     def running(self):
         return bool(self.cpu.mem_read(RAM + 20, 1)[0])
 

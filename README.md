@@ -11,6 +11,10 @@
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
 </p>
 
+**[Listen to Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html)** · [Replay a private MIDI capture](firmware/replay.md) · [Rehearse Bass and Keys archive recovery](recovery/drill.md) · [Check firmware research and sources](recovery/research.md)
+
+The example compares a clock gap on two virtual instruments. The recovery exercise uses generated files. Physical restoration is still unverified.
+
 Arrange a set, rehearse a loop and record a WAV in your browser. Start with the three songs in the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or connect a MIDI instrument.
 
 <p align="center">

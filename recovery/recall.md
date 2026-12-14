@@ -1,5 +1,7 @@
 # When a familiar sequence sounds wrong
 
+See the [updated KORG manual comparison](manufacturer.md) for the SYNC interval setting, Keys tempo ratio and Song Position Pointer. Preserve the manual edition with the actual settings.
+
 **Protect the live performance first.** Keep the current phrase and panel observations separate from saved patterns. A recall, a restart or a change of clock source can lose useful evidence. Use existing private recordings and notes for this comparison. Leave any unobserved state unknown. This is a paper exercise for normal playback, never a procedure for a transfer in progress.
 
 ## Bass and Keys memory

@@ -1,5 +1,15 @@
 # Release notes
 
+## Recovery and replay · 14 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Recovery](recovery/drill.md) | Reconstruct two synthetic archives and locate faults across 136 blocks. [Strict review](recovery/review.md) checks source records and independent evidence for repeated regions. Physical restoration remains unverified. |
+| [Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html) | Hear two virtual clock-loss policies. [Replay private scores offline](firmware/replay.md) and [compare complete transport commands](recovery/tracecompare.md). |
+| [Firmware checks](recovery/research.md) | A [second reader](recovery/second_reader.md) agrees on 475,136 image bytes in six mono releases. Both pre-existing Bass experiments reproduced their published hashes locally. [KORG](recovery/manufacturer.md) and [community evidence](recovery/community.md) inform the next tests. |
+
+This research checkpoint leaves Studio 1.8 and the desktop previews unchanged. No instrument firmware is distributed.
+
 ## [Studio 1.8 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1) · 14 December 2026
 
 - Choose [Stage](workstation/stage.md) when playing a prepared show. The first note is scheduled 100 ms after the transport is ready. Studio queues up to 400 ms of steps. Live and Balanced keep their settings.

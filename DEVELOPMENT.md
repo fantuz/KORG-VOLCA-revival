@@ -2,12 +2,27 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Firmware checks and replay
+
+The [four independent jobs](.github/workflows/recovery.yml) use public fixtures. [Research notes](recovery/research.md) list the optional private verification commands. Generate the Pages example from synthetic inputs only. The offline recovery guide needs Node and marked. The browser test uses Playwright with Chromium.
+
+```console
+python -m recovery.drill
+python -m recovery.tracecompare demo
+python -m firmware.replay demo
+python -m firmware.replay publish-demo
+python -m unittest firmware.test_replay recovery.test_midilog recovery.test_tracecompare recovery.test_drill recovery.test_review recovery.test_second_reader.SecondReaderTests
+node firmware/test_replay_ui.cjs
+node recovery/guide.cjs
+node --test recovery/test_scenarios.cjs
+```
+
 ## Checkpoint results · 14 December 2026
 
 | Check | Result |
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 291 Python tests passed, no skips. |
+| Local suite with the reference packages | 340 Python tests passed, no skips, including the independent mono reader, Bass profiles, strict recovery review and virtual replay. |
 | [Studio 1.8](workstation/results-1.8.md) | 200 Node tests, 48 paired software timing trials across four versions and 12 offline exports of all 23 stems. Stage covered all six delayed callbacks. |
 | [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |

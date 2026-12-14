@@ -15,6 +15,12 @@
 
 **Never route firmware audio to speakers or headphones.** [KORG safety notice](https://www.korg.com/us/support/download/software/0/140/4365/)
 
+## New offline checks
+
+- [Rehearse the loss of a Bass or Keys archive](drill.md) with disposable files. [Check real evidence separately](review.md).
+- [Compare two mono readers](second_reader.md) and [check the existing Bass experiments](research.md#recheck-the-bass-experiments). Review [KORG history](manufacturer.md), [community reports](community.md) and [retrocomputing methods](research.md#what-retrocomputing-contributes).
+- [Read MIDI byte logs](midilog.md), [compare transport as well as notes](tracecompare.md) or listen to the [public synthetic replay](https://fantuz.github.io/KORG-VOLCA-revival/replay.html). Use the [offline instructions](../firmware/replay.md) for private data.
+
 ## Model guides
 
 - [Assess one Bass or Keys service case](assessment.md) · [Start a private draft offline](intake.html)

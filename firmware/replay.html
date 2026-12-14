@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Replay lab · Volca Revival</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#eef1ea;--dim:#a8b0b3;--mint:#84ebc8;--line:#383f43;--hot:#ffab71;--violet:#b9adff;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:#131719;color:var(--paper);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;padding:26px 28px 50px;margin:auto}
+header,section,.row,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,section,footer{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.eyebrow,small,h2{font:700 12px/1.45 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.logo{display:inline-block;color:var(--mint);font:bold 21px var(--mono);margin-right:10px;letter-spacing:-.09em}
+#source{color:var(--hot)}
+h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.05em;margin:0;line-height:1.2}
+h2,small{color:var(--dim)}
+section{margin:24px 0 19px}
+p{color:var(--dim);margin:7px 0 0}
+button,select{cursor:pointer;font:600 14px system-ui;background:#2a3034;color:inherit;border:1px solid #444e54;border-radius:7px;padding:10px 14px;min-height:42px}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}
+#play{background:var(--mint);color:#132821;border-color:transparent;min-width:99px}
+#mode{display:flex;background:#0c0f11;padding:4px;border-radius:9px}
+#mode button{background:none;border:1px solid transparent;color:var(--dim)}
+#mode [aria-pressed=true]{background:#333b3e;color:white;border-color:#566166}
+.panel{background:#1d2225;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.transport,.strip{padding:15px 18px}
+.transport{border-bottom:1px solid var(--line)}
+#timer{margin-left:auto;font:16px var(--mono);color:var(--mint)}
+#lanes{display:grid;grid-template-columns:150px minmax(0,1fr);padding:0 18px 0 0}
+#tracks button{display:block;width:100%;height:60px;background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);text-align:left;padding:0 0 0 19px;color:var(--color)}
+#tracks span{display:block;font:12px var(--mono);color:var(--dim)}
+#tracks button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
+#timeline{position:relative;min-width:0;background:#111517}
+canvas{width:100%;height:300px;display:block;cursor:crosshair;touch-action:pan-y}
+#head{position:absolute;width:2px;height:300px;background:white;pointer-events:none;left:0;top:0;box-shadow:0 0 9px #fff7}
+#seek{display:block;width:100%;accent-color:var(--mint);margin:9px 0 11px;cursor:pointer}
+#tip{font-size:12px;align-self:center;color:var(--dim);text-align:center}
+.strip{gap:8px 24px;font:13px var(--mono);border-top:1px solid var(--line);justify-content:space-between}
+#steps{color:var(--mint)}#motion{color:var(--violet)}
+#events{gap:6px;max-height:170px;overflow:auto}
+#events button{font-size:13px;font-weight:500;text-align:left}
+#events span{display:block;color:var(--dim);font:12px var(--mono);margin-bottom:4px}
+#events button[aria-current=true]{border-color:var(--mint);background:#253c36}
+#events button.expiry{color:var(--hot)}
+#intro{max-width:570px}
+#gap{color:var(--hot);font:14px var(--mono);cursor:pointer;background:transparent}
+h2{margin:0}
+#detail{font:14px var(--mono);margin:12px 0;color:var(--paper)}
+footer{border-top:1px solid var(--line);margin-top:22px;padding-top:10px;font-size:13px}
+footer p{margin:0;max-width:670px}
+a{color:var(--mint)}
+[hidden]{display:none!important}
+@media(max-width:690px){main{padding:16px 12px}section{margin:18px 0 12px}.transport,.strip{padding:11px;gap:8px}#lanes{grid-template-columns:97px minmax(0,1fr);padding-right:10px}#tracks button{font-size:12px;padding-left:8px}#tracks span{font-size:11px}#timer{font-size:13px}.transport button,.transport select{padding:8px}#play{min-width:80px}#mode button{font-size:13px;padding:8px}#tip{font-size:11px}.strip{font-size:12px}#intro{font-size:14px}}
+</style>
+<main>
+<header class="eyebrow"><div><span class="logo">▂▅▇▃</span> Volca Revival / Test firmware 03</div><div id="source"></div></header>
+<section>
+<div><h1>Replay lab</h1><p id="intro"></p></div>
+<div><small>When clocks go quiet</small><div id="mode" role="group" aria-label="Clock loss"><button id="hold">A · Hold</button><button id="expire"></button></div></div>
+</section>
+<div class="panel">
+<div class="row transport">
+<button id="play">▶ Play</button><button id="rewind">Restart</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option></select>
+<output id="timer"></output>
+</div>
+<div id="lanes">
+<div id="tracks"></div>
+<div id="timeline"><canvas aria-label="Five note lanes, with the longest clock interval shaded. Use the slider to seek."></canvas><div id="head"></div></div>
+<div id="tip">Tap to mute</div><input type="range" id="seek" aria-label="Position" min="0" value="0" step="1">
+</div>
+<div class="row strip"><span id="clock"></span><span id="steps"></span><span id="motion"></span></div>
+</div>
+<p id="detail"></p>
+<section><h2>Jump to a transport event</h2><button id="gap"></button></section>
+<div class="row" id="events"></div>
+<p id="integrity"></p>
+<p id="warning" role="status"></p>
+<footer>
+<p>Simple tones preview pitch and duration. The three Bass lanes and Keys come from virtual processors. MIDI OUT stays separate. No MIDI ports, hardware or updater audio.</p>
+<div class="row" id="links"><a download="replay-example.csv" id="download">Example CSV</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/replay.md" rel="noreferrer">Replay guide ↗</a><a href="./">Studio ↗</a></div>
+</footer>
+</main>
+<script type="application/json" id="data">__REPLAY_DATA__</script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const {runs,labels,sample}=JSON.parse($('data').textContent)
+let run=runs[0], position=0, playing=false, rate=1, ctx, startAt, offset, timer, cursor, current
+const voices=new Set(), enabled=[true,true,true,true,true]
+const colors=['#ffab71','#84ebc8','#71d1b7','#60bba8','#b9adff']
+const names=['MIDI OUT','Bass · VCO 1','Bass · VCO 2','Bass · VCO 3','Keys · Flux']
+const {duration,clocks}=run
+const sec=t=>(t/1000000).toFixed(3)+' s'
+let gap=1
+for(let i=2;i<clocks.length;i++) if(clocks[i]-clocks[i-1]>clocks[gap]-clocks[gap-1]) gap=i
+$('source').textContent=sample?'Synthetic session':'Private session'
+$('intro').textContent=sample?'Hear what a missing clock does to a phrase. Switch between A and B during the shaded gap.':'Compare the logged output with two virtual scores. Keep this page private.'
+$('expire').textContent='B · Release at '+runs[1].timeout/1000+' ms'
+$('seek').max=duration
+$('gap').textContent='↦ Longest interval · '+(clocks[gap]-clocks[gap-1])/1000+' ms'
+$('gap').onclick=()=>seek(Math.max(0,clocks[gap-1]-250000))
+if(sample) $('download').href=URL.createObjectURL(new Blob([sample],{type:'text/csv'}))
+else $('links').remove()
+const tracks=names.map((name,i)=>{
+  const b=document.createElement('button')
+  b.style.setProperty('--color', colors[i])
+  b.append(name,document.createElement('span'))
+  b.onclick=()=>{enabled[i]=!enabled[i]; draw(); restart()}
+  $('tracks').append(b)
+  return b
+})
+const canvas=document.querySelector('canvas')
+function draw(){
+  const width=canvas.clientWidth, ratio=window.devicePixelRatio||1
+  canvas.width=width*ratio
+  canvas.height=300*ratio
+  const pen=canvas.getContext('2d'), x=t=>width*t/duration
+  pen.scale(ratio,ratio)
+  pen.fillStyle='#ffab7114'
+  pen.fillRect(x(clocks[gap-1]),0,x(clocks[gap]-clocks[gap-1]),300)
+  clocks.forEach((t,i)=>{
+    if(i%6 && clocks.length>width*.8) return
+    pen.fillStyle=i%6?'#202629':'#333a3e'
+    pen.fillRect(x(t),0,1,300)
+  })
+  tracks.forEach((b,i)=>{
+    const notes=run.spans.filter(n=>n[2]===i)
+    b.setAttribute('aria-pressed',enabled[i])
+    b.lastChild.textContent=enabled[i]?(i?labels[i===4?1:0]:sample?'Invented':'Logged')+' · '+notes.length:'Muted'
+    pen.fillStyle='#353b3d'
+    pen.fillRect(0,60*i+59,width,1)
+    if(!notes.length) return
+    const pitches=notes.map(n=>n[3]), lo=Math.min(...pitches), hi=Math.max(...pitches)
+    pen.fillStyle=colors[i]
+    for(const [start,end,,pitch,velocity,,,] of notes){
+      pen.globalAlpha=enabled[i]?Math.min(.58+velocity/300,1):.18
+      pen.fillRect(x(start),60*i+(hi===lo?27:8+37*(hi-pitch)/(hi-lo)),Math.max(1,x(end-start)-1.4),6)
+    }
+    pen.globalAlpha=1
+  })
+  for(const [t,name] of run.controls){
+    pen.fillStyle=name==='Clock timeout'?'#ffab71':'#d7dfdb80'
+    pen.fillRect(x(t),0,2,300)
+  }
+}
+function last(entries){
+  let a=0,b=entries.length
+  while(a<b){
+    const m=(a+b)>>1
+    if((Array.isArray(entries[m])?entries[m][0]:entries[m])<=position) a=m+1
+    else b=m
+  }
+  return a-1
+}
+function show(){
+  $('timer').textContent=sec(position)+' / '+sec(duration)
+  $('seek').value=position
+  $('seek').setAttribute('aria-valuetext',sec(position))
+  $('head').style.left=(100*position/duration)+'%'
+  $('clock').textContent='IN clocks  '+(last(clocks)+1)+' / '+clocks.length
+  const steps=run.positions[last(run.positions)], motion=run.motion[last(run.motion)]
+  $('steps').textContent='Last VCO steps  '+(steps?steps.slice(1).join(' · '):'—')
+  $('motion').textContent='Keys  tick '+(motion?.[1]??'—')+' / cutoff '+(motion?.[2]??'—')+' / delay '+(motion?.[3]??'—')
+  const i=last(run.controls)
+  if(i!==current){
+    const buttons=$('events').children
+    buttons[current]?.removeAttribute('aria-current')
+    current=i
+    buttons[i]?.setAttribute('aria-current','true')
+    const entry=run.controls[i]
+    $('detail').textContent=entry?entry[1]+' at '+sec(entry[0])+' · then '+(entry[3]?'running':'stopped')+' · next clock index '+entry[2]:'Waiting for transport'
+  }
+}
+function select(i){
+  run=runs[i]
+  $('hold').setAttribute('aria-pressed',i===0)
+  $('expire').setAttribute('aria-pressed',i===1)
+  current=undefined
+  $('events').replaceChildren()
+  for(const [t,name] of run.controls){
+    const b=document.createElement('button'), label=document.createElement('span')
+    label.textContent=sec(t)
+    b.append(label,name)
+    if(name==='Clock timeout') b.className='expiry'
+    b.onclick=()=>seek(t)
+    $('events').append(b)
+  }
+  const open=run.spans.filter(n=>n[6])
+  $('integrity').textContent='At the end · '+open.filter(n=>!n[2]).length+' open OUT notes · '+open.filter(n=>n[2]).length+' open virtual notes · '+run.unmatched.reduce((a,b)=>a+b,0)+' unmatched releases'
+  draw(); restart(); show()
+}
+function stop(){
+  playing=false
+  clearInterval(timer)
+  for(const osc of voices){osc.stop();osc.disconnect()}
+  voices.clear()
+  $('play').textContent='▶ Play'
+}
+function pump(){
+  position=Math.min(duration,offset+Math.round(Math.max(0,ctx.currentTime-startAt)*rate*1e6))
+  show()
+  if(position>=duration){stop();return}
+  while(cursor<run.spans.length && run.spans[cursor][0]<position+rate*180000){
+    const [a,b,i,p,v]=run.spans[cursor++]
+    if(!enabled[i]||b<=position||a===b) continue
+    if(voices.size>=160){stop();$('warning').textContent='Too many simultaneous notes for this preview. Inspect the timeline instead.';return}
+    const when=Math.max(ctx.currentTime,startAt+(a-offset)/1e6/rate)
+    const end=startAt+(b-offset)/1e6/rate
+    if(end<=when) continue
+    const osc=ctx.createOscillator(), gain=ctx.createGain()
+    osc.type=!i||i===4?'sine':'triangle'
+    osc.frequency.value=440*Math.pow(2,(p-69)/12)
+    gain.gain.setValueAtTime(0,when)
+    gain.gain.linearRampToValueAtTime(.059*Math.min(127,v)/127,Math.min(when+.006,(end+when)/2))
+    gain.gain.linearRampToValueAtTime(0,end)
+    osc.connect(gain).connect(ctx.destination)
+    voices.add(osc)
+    osc.onended=()=>voices.delete(osc)
+    osc.start(when);osc.stop(end)
+  }
+}
+function start(){
+  offset=position
+  startAt=ctx.currentTime+.025
+  cursor=0
+  playing=true
+  $('play').textContent='Ⅱ Pause'
+  timer=setInterval(pump,24)
+  pump()
+}
+function restart(){if(playing){stop();start()}}
+function seek(t){position=Math.round(t);restart();show()}
+$('play').onclick=async()=>{
+  if(playing){stop();return}
+  try{
+    ctx??=new AudioContext()
+    await ctx.resume()
+    if(position>=duration) position=0
+    if(!playing) start()
+  }catch{stop();$('warning').textContent='Audio unavailable. You can still inspect the timeline.'}
+}
+$('rewind').onclick=()=>seek(0)
+$('speed').onchange=e=>{rate=Number(e.target.value);restart()}
+$('seek').oninput=e=>seek(Number(e.target.value))
+canvas.onclick=e=>seek(duration*e.offsetX/canvas.clientWidth)
+$('hold').onclick=()=>select(0)
+$('expire').onclick=()=>select(1)
+window.addEventListener('resize',draw)
+window.addEventListener('pagehide',stop)
+select(0)
+</script>
+</html>

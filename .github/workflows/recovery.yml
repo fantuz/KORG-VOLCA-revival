@@ -1,0 +1,57 @@
+name: Recovery and replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'recovery/**'
+      - 'firmware/**'
+      - 'bass/**'
+      - 'keys/**'
+      - 'rhythm/**'
+      - 'librarian/**'
+      - 'docs/replay.html'
+      - '.github/workflows/recovery.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    name: ${{ matrix.track }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        track: [extraction, modification, verification, replay]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install virtual CPU tools
+        if: matrix.track == 'modification' || matrix.track == 'replay'
+        run: python -m pip install -r bass/requirements.txt
+      - name: Check mono signal parsing on generated samples
+        if: matrix.track == 'extraction'
+        run: python -m unittest -v recovery.test_second_reader.SecondReaderTests
+      - name: Test virtual programs and change checks
+        if: matrix.track == 'modification'
+        run: python -m unittest -v firmware.test_lab firmware.test_midi firmware.test_performance recovery.test_labcheck.ProfileChecks.test_transfer_boundaries recovery.test_labcheck.ProfileChecks.test_rejects_wrong_source_and_wrong_profile_before_reading
+      - name: Rehearse archive loss and service review
+        if: matrix.track == 'verification'
+        run: python -m unittest -v recovery.test_drill recovery.test_assessment recovery.test_evidence recovery.test_review
+      - name: Compare synthetic traces and reproduce the public demo
+        if: matrix.track == 'replay'
+        run: python -m unittest -v recovery.test_midilog recovery.test_timing recovery.test_tracecompare firmware.test_replay
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: matrix.track == 'replay'
+        with:
+          node-version: '24'
+      - name: Test the synthetic listening page
+        if: matrix.track == 'replay'
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node firmware/test_replay_ui.cjs

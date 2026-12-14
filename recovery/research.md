@@ -1,0 +1,51 @@
+# Independent firmware research
+
+Review dated 14 December 2026. Start with the [manufacturer record](manufacturer.md), [community reports and source projects](community.md) and [preservation comparisons](../PRESERVATION.md). The public [checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) run independently on synthetic inputs. Each job reports its own result if another fails. Private checks use the local reference archive only. No external tool, forum attachment, user capture or manufacturer file enters these jobs.
+
+## Four questions with separate tests
+
+| Question | Public reproduction | Private evidence and follow-up |
+| --- | --- | --- |
+| Can we extract the contents of a known transfer consistently? | [Second reader](second_reader.md) tests invented mono PCM, framing, bad endings and checksum failures. | Both readers agreed across six catalogued files. The format assumptions and input are shared. [Extend to stereo](https://github.com/fantuz/KORG-VOLCA-revival/issues/76). |
+| What changes when we edit a musical behavior? | [Original virtual code](../firmware/performance.md) runs without a vendor archive. Test a single new behavior against the unchanged program with the same score. | [Bass experiment](../bass/docs/engineering.md) can also be checked separately against saved fingerprints. [Keys motion and seek comparison](https://github.com/fantuz/KORG-VOLCA-revival/issues/77) stays virtual. |
+| What did we actually preserve? | [Rehearse losing an archive](drill.md) and [review incomplete evidence](review.md). | Keep independent device records and verify both controllers. [Public fingerprint corroboration](https://github.com/fantuz/KORG-VOLCA-revival/issues/78) is separate from [same-board recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/9). |
+| Can we reproduce a performance? | [Replay a trace](../firmware/replay.md) and [compare transport](tracecompare.md) without a device. | Preserve the IN and OUT streams on a common timebase. Record missing output and distinguish an independent observation from a model prediction. |
+
+The archive audit matched 27 reference files against the saved inventory. The six mono WAVs are a subset with a common format. The Japanese Monotribe WAV and the US AAC yielded identical decisions over 982,836 aligned signal cells in the [separate comparison](README.md#monotribe-package-comparison). None of these quantities measures readable bytes on an instrument.
+
+## Recheck the Bass experiments
+
+For an authorized local research setup, use the pinned [Python toolchain](../bass/requirements.txt) and original Bass archive in the [catalog](catalog.json). Keep existing licensed files private. The public source contains no firmware payloads. Consult the [project notice](../NOTICE.md) and [KORG terms](https://www.korg.com/us/support/download/software/0/140/4365/) before using manufacturer software.
+
+```console
+python -m recovery.second_reader
+python -m recovery.labcheck
+```
+
+The [experiment checker](labcheck.py) reads the original Bass 1.02 archive and checks the WAV and decoded image against pre-existing SHA-256 values. The existing builder produces Classic and Groove in memory. The checker verifies each complete transfer against its own saved pin, reads the result with the cell decoder, verifies the complete image pin and counts every changed byte by transfer block. The calculation shares the original input and builder. A second maintainer rebuilding in a separate environment would add independent evidence.
+
+| Profile | Changed bytes | Affected 1 KiB transfer blocks | Matched checks |
+| --- | ---: | --- | --- |
+| Classic | 212 | 0, 20, 46 | WAV and image pins, 64 CRCs |
+| Groove | 264 | 0, 20, 31, 32, 46 | WAV and image pins, 64 CRCs |
+
+No command here exports or plays an updater. A changed fingerprint halts the check. Investigate the source revision and toolchain before reviewing an intentional change. Never replace a pin just to clear a failure. These are historical lab experiments. The version in the experimental transfer does not identify a KORG release. No Keys updater was modified.
+
+## What retrocomputing contributes
+
+| Independent reference | Practice applied here |
+| --- | --- |
+| [World of Spectrum tape formats](https://worldofspectrum.org/faq/reference/formats.htm) distinguishes tape blocks and a richer record of tape structure. [ZX Tape Loader](https://github.com/ibancg/zx-tape-loader/blob/master/readme.md) illustrates demodulation with block checksum reports. | Preserve the original permitted recording, its timing and the interpretation separately. Test the parser with broken data even when a checksum survives. Never apply a Spectrum decoder to a KORG file on the strength of the analogy. |
+| [OS/2 Museum on floppy preservation](https://www.os2museum.com/wp/preserving-floppies/) discusses flux transitions and the limits of a sector view. [MAME's submission guidance](https://wiki.mamedev.org/index.php/Submitting_Source_Code) addresses alteration of rewritable media during acquisition. | Record exactly which layer was captured. Keep gaps and source records visible. Mirroring a directory cannot create a second device observation. |
+| [Reproducible Builds planning](https://reproducible-builds.org/docs/plans/) covers byte identity and build environment. | Pin inputs, tool versions and complete output digests. An independent decoder can expose a common encode/decode mistake. An unchanged binary says nothing about a cold start. |
+| [Original Monotribe investigation](https://gravitronic.blogspot.com/2011/12/decoding-korg-monotribe-firmware.html) and [follow-on decoder](https://gist.github.com/Ludo6431/1431500) share a research lineage. | Count citations of a shared result once. Keep 2.01 analysis separate from the 2.11 archive and preserve distinct histories for Monotribe A and B. |
+
+## Refresh the external evidence
+
+Use the [open verification issue](https://github.com/fantuz/KORG-VOLCA-revival/issues/78) for public observations. Recheck a model when its release page, manual revision, author repository, issue discussion or independent result changes. This is a dated review of accessible public evidence. Private groups, deleted posts, unindexed sites and future edits can leave gaps. The test workflow runs on relevant code changes and manual dispatch. It does not crawl websites.
+
+1. Start with the model's regional support pages in the catalog. Check older release notes, global settings, MIDI charts and errata separately. Record the region, exact edition and observation date.
+2. Search by model, firmware version, filename, the specific symptom and any public digest. Check original developer repositories and issues, [forum and community discussions](community.md), retrocomputing archives and independent technical write-ups. Follow references back to their earliest accessible source and look for corrections later in the thread.
+3. Log the author link, claim, artifact type, evidence level, known contradictions, what would disprove it and a small reproducible test. A version label alone is insufficient. A public hash for a ZIP cannot corroborate a hash of a WAV, extracted program or installed memory.
+4. Record whether the finding is **reported**, **reproduced locally**, **independently reproduced** or **unresolved**. Keep a cited report in its own category until someone repeats the measurement. Publish links, observations and original synthetic tests only. Never post unit identifiers, vendor binaries, service reports or raw personal captures.
+5. Route the test to the appropriate job above. A playback match cannot clear a failed extraction, and no automated check promotes an instrument to safe for installation.

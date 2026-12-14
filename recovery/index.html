@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -34,7 +34,490 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
-<article id="assessment"><h1>Independent recovery review for one Bass or Keys</h1>
+<article id="drill"><h1>Rehearse the loss of a Bass or Keys archive</h1>
+<p>This exercise answers a narrow question. If the first archive disappeared and the SYNC updater were unavailable, could the remaining archive reproduce the two original sets of ordinary controller files? The rehearsal uses invented bytes and temporary directories. It accepts no capture paths, sends no signals and leaves the instruments alone.</p>
+<h2 id="run-the-file-rehearsal">Run the file rehearsal</h2>
+<p>From the repository root, use Python 3.10 or later. The standard library is enough.</p>
+<pre><code class="language-console">python -m recovery.drill
+python -m recovery.drill bass
+python -m recovery.drill keys
+python -m unittest -v recovery.test_drill
+</code></pre>
+<p>The first command prints a JSON array of both results. A model name restricts the run to one result. The <a href="drill.py">Python module</a> also exposes <code>run(&quot;bass&quot;)</code> and <code>run(&quot;keys&quot;)</code> for a single result. A missing check, corrupt archive or unexpected fault location stops the run.</p>
+<h2 id="what-the-rehearsal-actually-checks">What the rehearsal actually checks</h2>
+<ol>
+<li>Generate a matching synthetic pair of service exports with distinct capture and session labels, coverage records and addressed block digests. The simulated source records use the service schema solely to exercise validation. All bytes originate in software.</li>
+<li>Pin the pair with <a href="#evidence">the evidence checker</a>. Hold the expected SHA-256 separately in memory. Copy the entire archive to a second temporary directory and validate the copy. Discard the first directory.</li>
+<li>Recheck the surviving archive against the protected digest before creating a new directory. Preserve both sets of capture identities and rebuild the manifest from the copied exports. Its digest must equal the protected value.</li>
+<li>Compare a simulated readback of both ordinary files against the reconstructed archive. Then run a separate trial for each block. Change one bit in the last byte of that block, keeping every other byte unchanged. Recalculate the candidate&#39;s own file and block digests. The protected comparison must identify exactly the affected controller, block ID, file offset and length.</li>
+<li>Reject a readback from a different synthetic unit and a panel export missing one byte. The unit tests also reject a damaged surviving copy and an incorrect protected digest before reconstruction starts.</li>
+</ol>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Synthetic profile</th>
+<th align="right">Main bytes</th>
+<th align="right">Panel bytes</th>
+<th align="right">Ordinary bytes per pass</th>
+<th align="right">Faults localized</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass</td>
+<td align="right">131,072</td>
+<td align="right">8,192</td>
+<td align="right">139,264</td>
+<td align="right">4 main and 64 panel</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td align="right">262,144</td>
+<td align="right">8,192</td>
+<td align="right">270,336</td>
+<td align="right">4 main and 64 panel</td>
+</tr>
+</tbody></table></div>
+<h2 id="where-the-result-stops">Where the result stops</h2>
+<p>The mirror contains copies of both original captures. It contributes no independent observation of a controller. Temporary directories may share one physical disk. The exercise covers loss of a directory, with no evidence about survival of a disk failure. A real case needs separately protected storage and a trusted digest preserved outside the working archive.</p>
+<p>The <a href="#bench">ordinary file profiles</a> exclude unresolved storage, protection, calibration, panel trim and the separate Keys product-information page. No test checks whether either instrument can be read, programmed or booted, or whether saved music survives. The missing SYNC path is an assumption in the exercise. No updater is involved. Both <code>physical_restore</code> and <code>whole_instrument</code> stay <code>unverified</code>. Continue <a href="#assessment">board-specific assessment</a> and <a href="#performance">musical comparison</a> independently.</p>
+</article><article id="review"><h1>Strict service review for Bass and Keys</h1>
+<p>Two matching files can share the same missing or duplicated region. A service report can also describe a successful read while its export log lists cached bytes. The optional <strong>strict review</strong> combines the <a href="#assessment">individual case</a>, <a href="#check-where-the-bytes-came-from">source and block records</a> and <a href="#corroborate-repeated-regions">repeat review</a> into one offline decision.</p>
+<p>Use only existing records. No instrument, connection, write, reboot or failure is needed. Keep each unit’s files, digests, report labels and command output private. Leave an unknown field empty in the <a href="intake.html">intake form</a> or use <code>null</code> in JSON.</p>
+<h2 id="try-it-without-hardware">Try it without hardware</h2>
+<p>From the repository root, run the synthetic tests. They create invented files in temporary folders and leave the source tree and instrument records alone.</p>
+<pre><code class="language-console">python -m unittest -v recovery.test_review
+</code></pre>
+<p>The tests include both models, a plausible but unsupported byte match, a cached readback byte, repeated locations and the reuse of one observation for two different purposes.</p>
+<h2 id="review-one-case">Review one case</h2>
+<p>Begin with an existing <code>case.json</code> from the <a href="#assessment">case guide</a>. Each example below uses a private Bass alias. Use the actual alias and paths for one instrument at a time. The Keys review also retains its separate product-information requirement.</p>
+<pre><code class="language-console">python -m recovery.assessment check recovery/records/bass-1/case.json --strict
+</code></pre>
+<p>The first run lists missing items. Add the export folder and the SHA-256 of the <strong>previously protected baseline</strong> when available. Include your librarian bundle and media folder to check the working phrase and all eight slots. The case must contain the separately preserved library digest.</p>
+<pre><code class="language-console">python -m recovery.assessment check recovery/records/bass-1/case.json --strict --exports recovery/records/bass-1 --sha256 BASELINE_DIGEST --library backups/session/take.vlib --media backups/session/media
+</code></pre>
+<p>Read <code>ordinary_flash</code> and <code>strict_review</code> together. A matched controller can still leave an evidence gap.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>provenance</code></td>
+<td><code>unverified</code> means the source records are absent. <code>ranges_only</code> means the service records lack addressed block hashes. Both leave gaps. <code>addressed_blocks</code> means the records passed the existing version 2 checks for each supplied capture, including device-only byte coverage, distinct session labels and hashes for four main and 64 panel blocks.</td>
+</tr>
+<tr>
+<td><code>repeat_groups</code></td>
+<td>The number of groups of identical aligned regions in each controller’s protected baseline. <code>null</code> means there was no baseline to inspect. A zero count only covers the tested alignment and window size.</td>
+</tr>
+<tr>
+<td><code>witness</code></td>
+<td><code>not_required</code> means the baseline had no flagged groups. <code>unverified</code> means the screen or its supporting review is missing. A supplied witness review returns <code>gaps</code>, <code>conflicts</code> or <code>manual_review</code>.</td>
+</tr>
+</tbody></table></div>
+<p>For flagged regions, consult the <a href="#corroborate-repeated-regions">repeat review guide</a>. If a corroborating pre-intervention observation already exists, append <code>--report-sha256 REVIEW_DIGEST</code> to the second command. This digest covers the original <code>witness/review.json</code> bytes. Keep it separate from the baseline digest. The review checks both complete witness exports, their recorded source and the explanations for each repeated group. An indistinguishable surrounding region leaves a gap. An <code>after</code> readback cannot substitute for a pre-service observation. Without a separate readback the case remains incomplete.</p>
+<h2 id="interpret-the-decision">Interpret the decision</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>conflicts</code>, exit 1</td>
+<td>Review the named failures first. The report also retains gaps.</td>
+</tr>
+<tr>
+<td><code>gaps</code>, exit 1</td>
+<td>Keep the missing evidence explicit. Ask the provider for existing documentation. Never manufacture absent block observations from the finished files.</td>
+</tr>
+<tr>
+<td><code>Stop</code>, exit 2</td>
+<td>The supplied records could not be validated. Check identities, protected digests, source formats and session labels against the originals.</td>
+</tr>
+<tr>
+<td><code>manual_review</code>, exit 0</td>
+<td>Inspect the actual private records, including the evidence for configuration, retained music and both cold starts.</td>
+</tr>
+</tbody></table></div>
+<p>The original lightweight <code>check</code> remains available without <code>--strict</code>. The stricter mode cannot authenticate provider declarations. For example, copied files with changed labels can pass internal consistency checks. Both <code>physical_restore</code> and <code>whole_instrument</code> remain <strong>unverified</strong> in every report. Nothing in this review authorizes an installation or repair.</p>
+</article><article id="research"><h1>Independent firmware research</h1>
+<p>Review dated 14 December 2026. Start with the <a href="#manufacturer">manufacturer record</a>, <a href="#community">community reports and source projects</a> and <a href="../PRESERVATION.md">preservation comparisons</a>. The public <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml">checks</a> run independently on synthetic inputs. Each job reports its own result if another fails. Private checks use the local reference archive only. No external tool, forum attachment, user capture or manufacturer file enters these jobs.</p>
+<h2 id="four-questions-with-separate-tests">Four questions with separate tests</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Public reproduction</th>
+<th>Private evidence and follow-up</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Can we extract the contents of a known transfer consistently?</td>
+<td><a href="#second_reader">Second reader</a> tests invented mono PCM, framing, bad endings and checksum failures.</td>
+<td>Both readers agreed across six catalogued files. The format assumptions and input are shared. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/76">Extend to stereo</a>.</td>
+</tr>
+<tr>
+<td>What changes when we edit a musical behavior?</td>
+<td><a href="../firmware/performance.md">Original virtual code</a> runs without a vendor archive. Test a single new behavior against the unchanged program with the same score.</td>
+<td><a href="../bass/docs/engineering.md">Bass experiment</a> can also be checked separately against saved fingerprints. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/77">Keys motion and seek comparison</a> stays virtual.</td>
+</tr>
+<tr>
+<td>What did we actually preserve?</td>
+<td><a href="#drill">Rehearse losing an archive</a> and <a href="#review">review incomplete evidence</a>.</td>
+<td>Keep independent device records and verify both controllers. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/78">Public fingerprint corroboration</a> is separate from <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/9">same-board recovery</a>.</td>
+</tr>
+<tr>
+<td>Can we reproduce a performance?</td>
+<td><a href="../firmware/replay.md">Replay a trace</a> and <a href="#tracecompare">compare transport</a> without a device.</td>
+<td>Preserve the IN and OUT streams on a common timebase. Record missing output and distinguish an independent observation from a model prediction.</td>
+</tr>
+</tbody></table></div>
+<p>The archive audit matched 27 reference files against the saved inventory. The six mono WAVs are a subset with a common format. The Japanese Monotribe WAV and the US AAC yielded identical decisions over 982,836 aligned signal cells in the <a href="#monotribe-package-comparison">separate comparison</a>. None of these quantities measures readable bytes on an instrument.</p>
+<h2 id="recheck-the-bass-experiments">Recheck the Bass experiments</h2>
+<p>For an authorized local research setup, use the pinned <a href="../bass/requirements.txt">Python toolchain</a> and original Bass archive in the <a href="catalog.json">catalog</a>. Keep existing licensed files private. The public source contains no firmware payloads. Consult the <a href="../NOTICE.md">project notice</a> and <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG terms</a> before using manufacturer software.</p>
+<pre><code class="language-console">python -m recovery.second_reader
+python -m recovery.labcheck
+</code></pre>
+<p>The <a href="labcheck.py">experiment checker</a> reads the original Bass 1.02 archive and checks the WAV and decoded image against pre-existing SHA-256 values. The existing builder produces Classic and Groove in memory. The checker verifies each complete transfer against its own saved pin, reads the result with the cell decoder, verifies the complete image pin and counts every changed byte by transfer block. The calculation shares the original input and builder. A second maintainer rebuilding in a separate environment would add independent evidence.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th align="right">Changed bytes</th>
+<th>Affected 1 KiB transfer blocks</th>
+<th>Matched checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Classic</td>
+<td align="right">212</td>
+<td>0, 20, 46</td>
+<td>WAV and image pins, 64 CRCs</td>
+</tr>
+<tr>
+<td>Groove</td>
+<td align="right">264</td>
+<td>0, 20, 31, 32, 46</td>
+<td>WAV and image pins, 64 CRCs</td>
+</tr>
+</tbody></table></div>
+<p>No command here exports or plays an updater. A changed fingerprint halts the check. Investigate the source revision and toolchain before reviewing an intentional change. Never replace a pin just to clear a failure. These are historical lab experiments. The version in the experimental transfer does not identify a KORG release. No Keys updater was modified.</p>
+<h2 id="what-retrocomputing-contributes">What retrocomputing contributes</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Independent reference</th>
+<th>Practice applied here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://worldofspectrum.org/faq/reference/formats.htm">World of Spectrum tape formats</a> distinguishes tape blocks and a richer record of tape structure. <a href="https://github.com/ibancg/zx-tape-loader/blob/master/readme.md">ZX Tape Loader</a> illustrates demodulation with block checksum reports.</td>
+<td>Preserve the original permitted recording, its timing and the interpretation separately. Test the parser with broken data even when a checksum survives. Never apply a Spectrum decoder to a KORG file on the strength of the analogy.</td>
+</tr>
+<tr>
+<td><a href="https://www.os2museum.com/wp/preserving-floppies/">OS/2 Museum on floppy preservation</a> discusses flux transitions and the limits of a sector view. <a href="https://wiki.mamedev.org/index.php/Submitting_Source_Code">MAME&#39;s submission guidance</a> addresses alteration of rewritable media during acquisition.</td>
+<td>Record exactly which layer was captured. Keep gaps and source records visible. Mirroring a directory cannot create a second device observation.</td>
+</tr>
+<tr>
+<td><a href="https://reproducible-builds.org/docs/plans/">Reproducible Builds planning</a> covers byte identity and build environment.</td>
+<td>Pin inputs, tool versions and complete output digests. An independent decoder can expose a common encode/decode mistake. An unchanged binary says nothing about a cold start.</td>
+</tr>
+<tr>
+<td><a href="https://gravitronic.blogspot.com/2011/12/decoding-korg-monotribe-firmware.html">Original Monotribe investigation</a> and <a href="https://gist.github.com/Ludo6431/1431500">follow-on decoder</a> share a research lineage.</td>
+<td>Count citations of a shared result once. Keep 2.01 analysis separate from the 2.11 archive and preserve distinct histories for Monotribe A and B.</td>
+</tr>
+</tbody></table></div>
+<h2 id="refresh-the-external-evidence">Refresh the external evidence</h2>
+<p>Use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/78">open verification issue</a> for public observations. Recheck a model when its release page, manual revision, author repository, issue discussion or independent result changes. This is a dated review of accessible public evidence. Private groups, deleted posts, unindexed sites and future edits can leave gaps. The test workflow runs on relevant code changes and manual dispatch. It does not crawl websites.</p>
+<ol>
+<li>Start with the model&#39;s regional support pages in the catalog. Check older release notes, global settings, MIDI charts and errata separately. Record the region, exact edition and observation date.</li>
+<li>Search by model, firmware version, filename, the specific symptom and any public digest. Check original developer repositories and issues, <a href="#community">forum and community discussions</a>, retrocomputing archives and independent technical write-ups. Follow references back to their earliest accessible source and look for corrections later in the thread.</li>
+<li>Log the author link, claim, artifact type, evidence level, known contradictions, what would disprove it and a small reproducible test. A version label alone is insufficient. A public hash for a ZIP cannot corroborate a hash of a WAV, extracted program or installed memory.</li>
+<li>Record whether the finding is <strong>reported</strong>, <strong>reproduced locally</strong>, <strong>independently reproduced</strong> or <strong>unresolved</strong>. Keep a cited report in its own category until someone repeats the measurement. Publish links, observations and original synthetic tests only. Never post unit identifiers, vendor binaries, service reports or raw personal captures.</li>
+<li>Route the test to the appropriate job above. A playback match cannot clear a failed extraction, and no automated check promotes an instrument to safe for installation.</li>
+</ol>
+</article><article id="manufacturer"><h1>What KORG’s release notes tell us about replay</h1>
+<p>Public sources reviewed 14 December 2026. Use the release history to interpret existing recordings. A version in the <a href="catalog.json">package catalog</a>, a MIDI chart revision and the installed version of one instrument are separate observations. None of these sources establishes an independent restore path when SYNC fails.</p>
+<h2 id="bass-and-keys">Bass and Keys</h2>
+<p>KORG’s <a href="https://www.korg.com/us/news/2019/0910/">10 September 2019 announcement</a> and the individual <a href="https://www.korg.com/us/support/download/software/0/140/4365/">Bass 1.02</a> and <a href="https://www.korg.com/us/support/download/software/0/138/4366/">Keys 1.03</a> notes describe two changes. Each model gained a global SYNC interval setting and a correction to MIDI Song Position Pointer. KORG does not specify the earlier seek error or the exact first note expected after a seek.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>What to preserve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Analog SYNC runs at half or double the expected rate</td>
+<td>The <a href="https://www.korg.com/us/support/download/manual/0/140/1958/">Bass manual</a> and <a href="https://www.korg.com/us/support/download/manual/0/138/1970/">Keys manual</a> dated 16 March 2026 list global parameter 8. It selects one pulse per step or per two steps, with two steps marked as default. Retain the known interval at each end. Keys also has a separate tempo ratio of 1, ½ or ¼ that applies to MIDI and SYNC.</td>
+</tr>
+<tr>
+<td>A setting seems to be missing</td>
+<td>The <a href="https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1">older Keys manual</a> ends its English global table at 7. The 2026 edition still mentions 1–7 in the instructions, yet the table includes 8. Record the document edition and leave the actual setting unknown without unit evidence.</td>
+</tr>
+<tr>
+<td>Notes work but a seek seems ignored</td>
+<td>Footnote 2 in the <a href="https://cdn.korg.com/us/support/download/files/5b722ac465bb10f1907528e571968f4e.pdf?response-content-disposition=inline%3Bfilename%3Dvolca_bass_MIDI_Chart_E.pdf&response-content-type=application%2Fpdf%3B#page=1">Bass 1.01 chart</a> and <a href="https://cdn.korg.com/us/support/download/files/d9a276cdfce7ff88c32a38ba6f3ba8aa.pdf#page=1">Keys 1.02 chart</a> ties reception of position, clock and transport to Auto clock mode. MIDI RX ShortMessage is a separate setting. Both charts predate the 2019 fix. The stock charts cannot describe an aftermarket MIDI OUT.</td>
+</tr>
+</tbody></table></div>
+<h3>A comparison that can miss a seek</h3>
+<p>In a <a href="#midilog">raw MIDI log</a>, an incoming <code>F2 03 00</code> means position 3, or 18 clocks from the beginning. <code>F2 04 00</code> means 24 clocks. The <a href="https://midi.org/summary-of-midi-1-0-messages">MIDI Association message table</a> defines the low byte first and six clocks per position unit. Both commands disappear from the <a href="#timing">timing CSV</a>. If all clocks and outgoing notes are identical, that comparison reports zero shift for either command.</p>
+<p>For a follow-up, compare the raw position and subsequent Continue in a stopped passage. Keep the first outgoing note, active steps and Keys tempo ratio alongside the <a href="../firmware/replay.py">virtual replay</a>. Treat a difference as a question about the model, capture or settings. A match alone cannot identify the installed firmware.</p>
+<h2 id="other-releases-worth-distinguishing">Other releases worth distinguishing</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>KORG history</th>
+<th>Consequence for preservation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/141/1474/">Beats</a></td>
+<td>The September 2019 announcement lists 1.03. On 3 October, 1.04 corrected a 1.03 defect that prevented enabling MOTION REC SPEED. Preserve motion behavior separately from note timing.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/726/3497/">Kick</a></td>
+<td>External start timing changed in 1.01, swing direction and missing pulse sound in 1.02, and song position in 1.05. Compare first onset, swing and seek separately.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/news/2019/0910/">Original FM</a> and <a href="https://www.korg.com/us/support/download/software/0/892/4964/">FM2</a></td>
+<td>Original FM 1.07 includes the position fix. FM2 1.10 expanded the arpeggiator from three to six notes. KORG warns that 1.01 sequences with four or more notes may sound different with ARP enabled. Preserve the originating version and ARP state. A fitted output jack alone cannot establish the generation.</td>
+</tr>
+<tr>
+<td>Monotribe <a href="https://www.korg.com/jp/support/download/software/0/310/652/">Japan</a> and <a href="https://www.korg.com/us/support/download/software/0/310/1473/">US</a></td>
+<td>Both pages label the release 2.11, dated 22 February 2013 and 1 June 2015 respectively. Japan attributes the 16-step synth and per-part active steps to 2.01 and CV input to 2.11. The <a href="https://www.korg.com/us/products/dj/monotribe/page_1.php">version overview</a> also describes half tempo with external sync and linked playback. Keep those settings separate for A and B. Preserve the region and <a href="#monotribe-package-comparison">actual package identity</a> alongside each observation.</td>
+</tr>
+</tbody></table></div>
+</article><article id="community"><h1>Community evidence for Volca and Monotribe recovery</h1>
+<p>Reviewed 14 December 2026. <strong>None of the sources reviewed demonstrates independent restoration of the original Bass or Keys boards with SYNC unavailable.</strong> The strongest external cross-check we found is a published digest for one stock Beats file. The most useful warning comes from a Drum fix that kept the previous version label.</p>
+<p>This survey covers public author notes, source repositories, issue trackers, Korg Forums and r/volcas discussions. It is a selection of leads, with no claim of exhaustive coverage. No third-party firmware, dumps or executables were downloaded, run or installed for this review. A link documents a claim and grants no permission to reuse the underlying files.</p>
+<h2 id="what-we-can-check">What we can check</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Instrument and source</th>
+<th>Evidence and limit</th>
+<th>Next offline comparison</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass · <a href="https://github.com/mpasserini/volca-bass-custom-firmware">mpasserini’s 2.01 notes</a>, <a href="https://www.reddit.com/r/volcas/comments/eeim2u">author announcement</a> and <a href="https://www.korgforums.com/forum/phpBB3/viewtopic.php?t=120567">Korg Forums thread</a></td>
+<td>The unmaintained project reports velocity and slide changes on modified MIDI OUT over stock 1.02. The forum repeats the announcement. <a href="https://github.com/mpasserini/volca-bass-custom-firmware/issues">Source requests</a> leave reproducibility open. A claimed return to stock assumes a working updater.</td>
+<td>Compare accent on and off, repeated pitches, pitch changes and a slide across the loop boundary in <a href="#midilog">event traces</a>. Keep MIDI IN and modified OUT separate.</td>
+</tr>
+<tr>
+<td>Keys · <a href="https://www.reddit.com/r/volcas/comments/1xnlb6a/keys_firmware_discussion/">community discussion</a>, <a href="https://www.korg.com/us/support/download/product/0/138/">KORG’s product page</a> and <a href="https://github.com/rolodato/volca-keys-editor">rolodato’s Web MIDI editor</a></td>
+<td>The discussion questions whether Keys has firmware. KORG lists system 1.03 and MIDI documentation. The editor provides a way to send patch values. Neither establishes access to all stored state or the feasibility of adding onboard effects.</td>
+<td>Compare saved control values against <a href="#recall">panel and sequence records</a>. Label sent values separately from observed settings.</td>
+</tr>
+<tr>
+<td>Beats · <a href="https://github.com/pauloricca/beatroots#expected-sha-256-values">BEATROOTS expected hashes</a></td>
+<td>We compared the author’s <strong>stock WAV</strong> SHA-256 against the <a href="catalog.json">catalog</a>. All 64 characters match for Beats 1.04. The author lists a separate digest for the generated WAV and describes one tested unit.</td>
+<td>Keep the ZIP, stock WAV and any candidate digests in separate fields. This comparison covers the stock WAV alone. No candidate was tested.</td>
+</tr>
+<tr>
+<td>Kick and the original trio · <a href="https://www.korg.com/us/news/2019/0910/">KORG’s September 2019 release history</a></td>
+<td>KORG identifies Song Position Pointer fixes for Kick 1.05, Keys 1.03, Bass 1.02 and Beats 1.03. A common change description gives no evidence of an interchangeable updater.</td>
+<td>Reuse the <a href="../PRESERVATION.md#midi-positioning-without-another-button">position and Continue examples</a> across the four models. Keep per-model outcomes.</td>
+</tr>
+<tr>
+<td>Monotribe · <a href="https://blog.gg8.se/wordpress/2011/12/04/korg-monotribe-firmware-20-analysis/">firmware 2.0 analysis and comments</a>, <a href="https://gist.github.com/Ludo6431/1431500">Ludo6431’s decoder</a> and <a href="https://github.com/sowbug/TribeDuino">TribeDuino</a></td>
+<td>The early analysis describes packet framing and identifies unresolved fields. The decoder credits earlier work. TribeDuino reports a real-time audio checksum experiment. These results concern the transfer stream. They do not measure installed memory or establish compatibility with every later package.</td>
+<td>Keep the <a href="#monotribe-package-comparison">US and Japanese 2.11 comparison</a> separate from 2.0. Test truncated packets and damaged audio with invented data. Keep each Monotribe’s personal sequence under its own alias.</td>
+</tr>
+<tr>
+<td>Original FM and FM2 · <a href="https://uglyduck.vajn.icu/ep/archive/2018/01/MIDI_Note_Velocity_for_Korg_Volca_FM.html">Emil’s FM study</a>, <a href="https://www.reddit.com/r/volcas/comments/dj7f7v">Pajen’s firmware discussion</a> and <a href="https://github.com/pajen/volcafmpatchdecoder">patch decoder</a></td>
+<td>Emil reports block checks for a two-part FM update. Pajen’s decoder converts recordings of <strong>programs</strong> to SysEx and reports two output files for a 64-program FM2 bank. Firmware stages, programs and sequences have different meanings.</td>
+<td>Keep <a href="#theory">firmware file order</a> and <a href="#digital">music bank coverage</a> separate. Preserve an original personal recording alongside conversions and check program count, order and missing sequences.</td>
+</tr>
+<tr>
+<td>Sample family · <a href="https://github.com/korginc/volcasample">KORG SYRO SDK</a> and <a href="https://github.com/benwiley4000/volca-sampler">Volca Sampler</a></td>
+<td>KORG publishes sample and sequence encoding code. The browser tool archives samples with preprocessing settings and plugins. A reopened computer archive alone cannot establish which sounds are still on a unit.</td>
+<td>Preserve original audio, slot assignments, edits and processor versions. Compare a reopened project’s rendered sounds before treating a migration as successful.</td>
+</tr>
+<tr>
+<td>Drum · <a href="https://github.com/hj-oja/vdcf">hj Firmware notes</a> and <a href="https://www.reddit.com/r/volcas/comments/1w9m298/hj_firmware_v121_bug_fix/">7 September 2026 fix report</a></td>
+<td>The developer reported replacing a faulty 1.21 build under the same label after a combination of filter and clipping settings could cause a hang. The project also documents kit and program extensions that stock 1.14 cannot interpret.</td>
+<td>Index each artifact by digest and date as well as version. Test features in combination. Record the reading software and format with each kit or program export.</td>
+</tr>
+</tbody></table></div>
+<h2 id="what-would-change-the-bass-or-keys-decision">What would change the Bass or Keys decision</h2>
+<ol>
+<li>A service record identifies the exact board revision, both controllers, installed versions and MIDI modification. It accounts for calibration, configuration and protected or inaccessible areas.</li>
+<li>Two independently recorded observations from before service support the <a href="#evidence">baseline</a>. A separate observation resolves suspicious repeats. A later readback on the same unit checks the result of an independently documented repair without a working updater.</li>
+<li>The <a href="#review">strict case review</a> and a human reviewer can reconcile those records with both cold starts, the working phrase, all eight slots and functional checks. A successful <a href="#drill">synthetic archive rehearsal</a> establishes only that we can reconstruct the files used in that exercise.</li>
+</ol>
+<p>For a new public lead, record the primary URL, date, exact model, version, artifact type, public digest if available, and what the author actually tested. Distinguish an independent reproduction from another link to the same report. Keep unit identifiers, service records, private binaries and personal recordings out of public issues.</p>
+</article><article id="second_reader"><h1>Two independent reads of the mono updaters</h1>
+<p>The <a href="second_reader.py">second reader</a> checks whether two different decoding implementations agree on every image byte and every checksum word in six archived mono WAV releases. The comparison runs in memory. It opens no device, plays no audio and exports no firmware.</p>
+<h2 id="reproduce-the-result">Reproduce the result</h2>
+<p>Use Python 3.10 or later from the repository root. The first command needs only the public source. The other commands require the corresponding private archives already listed in the <a href="catalog.json">catalog</a>.</p>
+<pre><code class="language-console">python -m unittest recovery.test_second_reader.SecondReaderTests
+python -m recovery.second_reader bass
+python -m recovery.second_reader
+</code></pre>
+<p>The last command checked all six releases locally. The table reports the bytes and 1 KiB block checksums that matched across the two readers.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Mono release</th>
+<th align="right">Image bytes</th>
+<th align="right">CRC words</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass 1.02</td>
+<td align="right">65,536</td>
+<td align="right">64</td>
+</tr>
+<tr>
+<td>Beats 1.04</td>
+<td align="right">32,768</td>
+<td align="right">32</td>
+</tr>
+<tr>
+<td>Keys 1.03</td>
+<td align="right">131,072</td>
+<td align="right">128</td>
+</tr>
+<tr>
+<td>Monotribe 2.11 Japanese WAV</td>
+<td align="right">32,768</td>
+<td align="right">32</td>
+</tr>
+<tr>
+<td>NuBass 1.07</td>
+<td align="right">114,688</td>
+<td align="right">112</td>
+</tr>
+<tr>
+<td>Modular 1.08</td>
+<td align="right">98,304</td>
+<td align="right">96</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>475,136</strong></td>
+<td align="right"><strong>464</strong></td>
+</tr>
+</tbody></table></div>
+<p>Success prints JSON counts and returns 0. An unavailable archive, failed integrity check, rejected signal or disagreement stops the comparison with exit 1 and no partial result. Stereo releases and the Monotribe AAC package use other formats and remain outside this check.</p>
+<h2 id="what-is-independent">What is independent</h2>
+<p>Both paths share the <a href="check_signals.py">release profiles and catalog-verified input</a>. The first reader recognizes complete encoded cycles. The second reader classifies exact groups of five signed PCM samples, validates their order and derives bits before reading any packet. It checks the WAV chunk lengths, release identity, packet spacing, page footers, additive checksums, fill complements, whole-image word sum and exact end padding. It recalculates each CRC directly with a reflected bit loop and compares it with the little-endian word from the actual trailer.</p>
+<p>The <a href="test_second_reader.py">synthetic tests</a> include malformed PCM, a wrong model, damaged framing, extra or missing data and a swapped pair of trailer bytes that preserves the additive checksum. They also check that the regular stock reader rejects the separate Bass lab identity. The in-memory <code>lab=True</code> option accepts only that Bass identity. It offers no authentication of lab content and is unavailable in the archive CLI.</p>
+<p>The two readers can share a mistaken interpretation of the format. Agreement establishes reproducible decoding of the selected files. It leaves board compatibility, installed firmware, backup completeness, calibration, user data and physical restore <strong>unverified</strong>.</p>
+</article><article id="midilog"><h1>Replay an existing MIDI byte log</h1>
+<p><a href="midilog.py">midilog.py</a> reads a decoded capture offline. It preserves the input bytes for virtual replay and can extract a smaller table of incoming clocks and outgoing notes for <a href="#timing">timing comparisons</a>. The command prints text to standard output. It never opens a MIDI port, plays audio, writes a file or changes an instrument.</p>
+<h2 id="try-an-invented-phrase">Try an invented phrase</h2>
+<p>Run from the repository root with Python 3.10 or later. These examples need no devices or third-party packages.</p>
+<pre><code class="language-console">python -m recovery.midilog demo --raw
+python -m recovery.midilog demo
+python -m unittest recovery.test_midilog recovery.test_timing
+</code></pre>
+<p>The raw demo contains an incoming Start, three clocks and a Stop. The outgoing note uses channel 1, pitch 36 and velocity 100. Its release reuses the previous Note On status and sends velocity zero. An outgoing clock falls between the pitch and velocity. The converted result is</p>
+<pre><code class="language-csv">us,port,event,channel,pitch,velocity
+1000,IN,clock,,,
+1940,OUT,on,1,36,100
+21833,IN,clock,,,
+22773,OUT,off,1,36,0
+42667,IN,clock,,,
+</code></pre>
+<p>The clock inside the outgoing note stays in the raw trace. Only incoming clocks appear in this table.</p>
+<h2 id="prepare-a-copy-of-a-decoded-log">Prepare a copy of a decoded log</h2>
+<p>Preserve the original analyzer export unchanged. Keep derived files private under <code>recovery/records/</code>. Use a different folder per unit, including separate Monotribe A and B records. Record the model, board revision, MIDI modification, timebase, channel assignments, capture settings and any known dropped data privately. This reader expects individual serial MIDI bytes already decoded by your analyzer. It cannot interpret electrical edges, a proprietary analyzer archive, a Standard MIDI File, analog SYNC pulses or an updater recording.</p>
+<p>Use the exact unquoted ASCII header and one byte per row, with LF or CRLF line endings. Here are the first five rows of the demo.</p>
+<pre><code class="language-csv">us,port,byte
+0,IN,FA
+1000,IN,F8
+1300,OUT,90
+1620,OUT,24
+1940,OUT,64
+</code></pre>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Convention</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>us</code></td>
+<td>Nonnegative integer microseconds in ascending order, including ties in their original order. Use one timebase for both ports. Up to 16 decimal digits and at most 9,007,199,254,740,991.</td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td><code>IN</code> means toward the instrument. <code>OUT</code> means from its MIDI output.</td>
+</tr>
+<tr>
+<td><code>byte</code></td>
+<td>Exactly two hexadecimal digits, either case, without a prefix.</td>
+</tr>
+</tbody></table></div>
+<p>Each file holds 1 to 100,000 data rows. Keep blank lines, comments, spaces, unit suffixes and byte-order marks out of the file. If a trace is too long, choose a shorter complete passage with a known starting status on each port. Never silently omit a gap or reconstruct a missing byte.</p>
+<pre><code class="language-console">python -m recovery.midilog convert recovery/records/bass-a/before-bytes.csv
+</code></pre>
+<p>The conversion emits the complete <a href="#timing">timing CSV</a> only after validation. A parse or input error writes a diagnostic to standard error and returns 1. For a private comparison, save each successful conversion as a separate plain text file in UTF-8 and use <code>python -m recovery.timing compare</code> on the two derived files.</p>
+<h2 id="what-survives-conversion">What survives conversion</h2>
+<p>The <a href="https://midi.org/summary-of-midi-1-0-messages">MIDI Association message table</a> describes message lengths and status values. The reader follows <a href="https://midi.org/about-midi-part-3midi-messages">real-time interleaving</a> while tracking channel running status independently on each port. It clears running status at a System Common message. It rejects reserved status bytes, SysEx, data without a known status, interrupted messages and incomplete final messages, even when a message would have been omitted from the projection.</p>
+<ul>
+<li>Each outgoing note is timed at its <strong>last data byte</strong>. A Note On with velocity zero becomes a release. Explicit Note Off messages retain their release velocity. A difference in wire encoding or timestamp convention can change the measured delay.</li>
+<li>Input notes, transport commands, position pointers, controls and output clocks remain in the original byte log. The smaller table contains only incoming clocks and outgoing note events. Do not use it to reconstruct transport or decide that two programs match.</li>
+<li>The small table requires at least two strictly increasing incoming clock times and at least one outgoing note event at or after the first clock. The comparator anchors a tied note to the clock at that timestamp. Preserve the full bytes to inspect same-time ordering.</li>
+<li>Python callers can use <code>rows = recovery.midilog.parse(stream)</code> on a text stream. The returned tuple preserves <code>row.us</code>, <code>row.port</code> and integer <code>row.byte</code>. Iterate <code>recovery.midilog.notes(rows)</code> for outgoing notes even if no clock was observed, or call <code>recovery.midilog.timing_csv(rows)</code> for the validated projection.</li>
+</ul>
+<p>Syntactically valid bytes can still conceal dropped events, clock drift or a changed setup. A modified MIDI output may expose only part of the performance. A trace alone cannot demonstrate backup completeness, firmware identity or a successful hardware restore.</p>
+</article><article id="tracecompare"><h1>Compare transport and notes before and after a change</h1>
+<p><a href="tracecompare.py">tracecompare.py</a> compares two existing <a href="#midilog">MIDI byte logs</a> offline. Use the original three-column <code>us,port,byte</code> format. The smaller <a href="#timing">timing CSV</a> drops transport commands, so a comparison of those files alone cannot catch a changed seek or a missing Continue.</p>
+<h2 id="run-the-synthetic-example">Run the synthetic example</h2>
+<p>From the repository root, use Python 3.10 or later. No third-party packages, devices or private files are needed.</p>
+<pre><code class="language-console">python -m recovery.tracecompare demo
+python -m recovery.tracecompare demo --tolerance-us 80
+python -m unittest recovery.test_tracecompare recovery.test_midilog recovery.test_timing
+</code></pre>
+<p>The invented phrase starts, plays one note, stops, seeks to song position 130, continues and stops again. A clock arrives between the two position bytes. The second capture includes three changes.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Peak absolute difference</th>
+<th align="right">Synthetic result</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IN clock drift</td>
+<td align="right">20 µs</td>
+<td>The fifth clock arrives later relative to the first.</td>
+</tr>
+<tr>
+<td>OUT note error</td>
+<td align="right">60 µs</td>
+<td>The release arrives later relative to the second clock.</td>
+</tr>
+<tr>
+<td>IN transport error</td>
+<td align="right">80 µs</td>
+<td>The seek completes later relative to the fourth clock.</td>
+</tr>
+</tbody></table></div>
+<p>An 80 µs limit passes this example. A 79 µs limit catches the shift in the incoming seek even though the note timing still falls within the limit. This illustrates how an input change can affect a test. These values are synthetic and supply no instrument-specific tolerance.</p>
+<h2 id="compare-existing-logs">Compare existing logs</h2>
+<p>Keep original exports unchanged. Use two separate normalized files from the same unit with matching pattern, settings, MIDI modification, capture method and musical starting point. Both ports must share a timebase within each run. Confirm the first recorded clock represents the same beat subdivision in both runs. Keep private records out of Git.</p>
+<pre><code class="language-console">python -m recovery.tracecompare compare recovery/records/bass-a/before-bytes.csv recovery/records/bass-a/after-bytes.csv
+</code></pre>
+<p>The command reads regular files, checks for aliases of the same file and prints JSON to standard output. It opens no hardware and writes no files. Each log must meet the <a href="#midilog">byte format and size limits</a> and include at least two strictly increasing IN clocks. OUT notes must start at or after the first clock. Each attack needs an explicit release for the same channel and pitch, including repeated attacks. A velocity-zero Note On counts as a release. A controller message such as All Notes Off cannot substitute for individual releases in this check.</p>
+<h2 id="read-the-result">Read the result</h2>
+<ul>
+<li><strong>Transport</strong> compares incoming Start, Continue, Stop, System Reset and Song Position Pointer in order. Each command must follow the same number of incoming clocks in both logs, including when timestamps tie. A seek must have the same 14-bit position. Its final data byte determines when it takes effect for comparison. Other MIDI messages can be present under the <a href="#midilog">decoder rules</a> and are excluded from transport counts.</li>
+<li><strong>Transport timing</strong> measures the shift from the preceding clock in each run. Commands before clock one use the first clock as their reference. A positive shift means later in the second run. Event numbers start at one. If neither log includes these commands, <code>transport</code> is <code>unobserved</code> and the transport peak is <code>null</code>. Check <code>transport_counts</code> for the commands each matched run actually exercised.</li>
+<li><strong>Clock and note timing</strong> follow the <a href="#timing">timing comparison</a>. The command checks clock counts and the ordered OUT note identities including release velocity. It removes the difference in recording start times by aligning the first clocks. Each note keeps its original clock reference even if it moves across a clock boundary.</li>
+</ul>
+<p>Without a limit, exit 0 means the observed sequence matched and timing was measured. Add <code>--tolerance-us N</code> with a nonnegative integer based on repeated captures of the unchanged unit. All observed peaks must be at or below that limit. With no observed transport commands, only clock and note peaks contribute. Exceeding the limit still prints JSON with <code>within_tolerance</code> set to <code>false</code> and returns 1. Invalid files, incomplete notes and sequence mismatches return 1 with a diagnostic on standard error and no partial report. A large tolerance cannot override a changed command or note.</p>
+<p>This comparison covers a selected passage. It cannot establish capture provenance, verify audio or analog SYNC, confirm full memory coverage or demonstrate that a physical restore works. Every comparison reports <code>physical_restore</code> as <code>unverified</code>.</p>
+</article><article id="assessment"><h1>Independent recovery review for one Bass or Keys</h1>
+<p>Use <a href="#review">strict review</a> to require per-block provenance and corroboration of repeated regions. Try <a href="#drill">a disposable archive rehearsal</a> before reviewing personal records.</p>
 <p><strong>13 December 2026 · No hardware verified.</strong> For each of the owner&#39;s instruments, the exact board revisions, non-destructive access to both controllers and independent return to service remain open. A working instrument can stay that way. Never cause a failure, perform a write or restart a unit with unsaved music to fill out this review.</p>
 <h2 id="current-decision-for-each-model">Current decision for each model</h2>
 <div class="wide"><table>
@@ -102,7 +585,7 @@ python -m recovery.assessment check recovery/records/bass-1/bass-1.case.json
 <li><code>--library backups/session/take.vlib --media backups/session/media</code> rechecks the librarian&#39;s index and original files. Set <code>library_sha256</code> to the previously protected <strong>internal</strong> digest from the bundle. For this strict comparison, look for a single score plus a linked audio performance and program without listed gaps for the working state and each of eight memories. A file fingerprint cannot establish that a recording is audible or correct. Multiple scores, unknown slots and missing evidence require review.</li>
 <li><code>--exports recovery/records/bass-1 --sha256 DIGEST</code> uses the separately protected <a href="#evidence">baseline digest</a>. Replace <code>DIGEST</code> with its actual value. Two original exports alone yield <code>baseline_only</code>. If an <code>after</code> directory exists the tool compares each controller separately. Incomplete inputs such as a missing panel cannot satisfy this check. Use the <a href="#independent">partial comparison</a> separately for main-only evidence.</li>
 </ul>
-<p><strong>Interpret results conservatively.</strong> Exit 1 lists gaps or conflicts. Exit 2 means the supplied evidence could not be checked, for example because a file changed or the unit alias differs. Resolve the discrepancy against the original records. Exit 0 for <code>check</code> means the evidence is ready for manual review. Even then, the report leaves physical restoration and whole-instrument recovery unverified. The review cannot approve a write or prove provenance.</p>
+<p><strong>Interpret results conservatively.</strong> Exit 1 lists gaps or conflicts. Exit 2 means the supplied evidence could not be checked, for example because a file changed or the unit alias differs. Resolve the discrepancy against the original records. Exit 0 for <code>check</code> means the evidence is ready for manual review. Include a separate <a href="#review-repeated-regions">review of repeated regions</a> in matching exports. For flagged regions, look for <a href="#corroborate-repeated-regions">independent pre-service evidence</a>. Even then, the report leaves physical restoration and whole-instrument recovery unverified. The review cannot approve a write or prove provenance.</p>
 </article><article id="offers"><h1>Compare two service proposals</h1>
 <p><strong>Bass and Keys · 13 December 2026 · desk study only.</strong> Both exact board revisions, non-destructive access to both controllers and an independent return to service remain undocumented for the owner&#39;s units. No provider has been contacted or qualified. Use existing notes or fictional offers. Never create a SYNC failure to collect evidence.</p>
 <h2 id="which-claim-needs-a-followup">Which claim needs a follow-up?</h2>
@@ -529,7 +1012,7 @@ python -m recovery.snapshots compare recovery/records/bass-A/first recovery/reco
 <pre><code class="language-console">python -m recovery.evidence demo
 python -m unittest -v recovery.test_evidence
 </code></pre>
-<p>The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. A separate example locates a cached interval within an otherwise complete main export. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.</p>
+<p>The demo changes one bit in each of the four main and 64 panel blocks at once. It requires all 68 differences to be detected, then checks a clean simulated readback. Other examples locate a cached interval, a block swap and repeated regions in otherwise complete exports. The demo uses temporary files only. It exercises the comparison, with no programming or acquisition.</p>
 <p>The tests include a changed manifest, identical edits to both originals, a blank block, missing panel data, an unread block, a wrong unit, reused capture IDs and several damaged blocks in one readback.</p>
 <h2 id="preserve-an-authorized-baseline">Preserve an authorized baseline</h2>
 <p>For a future service session, use only exports you may retain. Ask for two separate reads of the same stable, working state. Keep a private service record of who acquired them, how, when and which areas were unavailable. A copied file can pass a hash check.</p>
@@ -628,6 +1111,106 @@ python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DI
 python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST --require-blocks
 </code></pre>
 <p>This flag includes the fresh-source check. Version 2 records activate block checking automatically. All passes must use the same version. A successful review includes <code>addressed_blocks</code> counts under each source result. The existing manifest still pins each original record. A later record that agrees with its own export must also pass the separate baseline comparison. <code>recovery.snapshots compare</code> accepts the flag for main-only evidence, leaving panel coverage missing. These records cannot prove provenance, recover a missing region or verify a physical restore.</p>
+<h2 id="review-repeated-regions">Review repeated regions</h2>
+<p><strong>13 December 2026 · Synthetic Bass and Keys exports.</strong> What if an export contains the same data at two different addresses <em>before</em> the service tool calculates its block digests? In our test the last region held a copy of the first. Both originals and the readback had independent session labels. Their file sizes, source declarations, block hashes and whole-file checks all agreed. None had identical file halves. The extra review found the duplicate locations.</p>
+<p>Run this read-only check on a protected pair, even without a later readback. Use the separately saved digest from <code>pin</code>. The command verifies both originals against the manifest first. It leaves that manifest and the backups untouched.</p>
+<pre><code class="language-console">python -m recovery.evidence repeats recovery/records/bass-A --sha256 PROTECTED_DIGEST
+</code></pre>
+<p>Each controller is split into equal windows starting at file offset zero. Their width is the smallest ordinary block in that controller’s <a href="#reconcile-the-readback-with-the-drawing">existing profile</a>. For a larger main block, several windows have the same block ID. The checker groups byte-for-byte matches within a controller and reports all locations in each group. Offsets and lengths are in decimal bytes.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Synthetic example</th>
+<th>Windows</th>
+<th>First location</th>
+<th>Repeated location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bass main</td>
+<td>8 × 16,384</td>
+<td>Block 2 at 0</td>
+<td>Block 0 at 114,688</td>
+</tr>
+<tr>
+<td>Keys main</td>
+<td>8 × 32,768</td>
+<td>Block 4 at 0</td>
+<td>Block 2 at 229,376</td>
+</tr>
+<tr>
+<td>Either panel</td>
+<td>64 × 128</td>
+<td>Block 0 at 0</td>
+<td>Block 63 at 8,064</td>
+</tr>
+</tbody></table></div>
+<p>The <a href="test_evidence.py">tests</a> tried all 4,088 possible single pairs across the four synthetic files, including repeats within one main block. They also grouped three identical regions together and excluded a fourth differing by one bit.</p>
+<ul>
+<li><code>review_repeats</code> (exit 1) flags a question for the service provider. Preserve the originals. Ask whether the locations are expected to contain identical data and how each address was independently observed. Valid repeated patterns or blank areas may also be flagged. The report cannot identify which copy, if any, is wrong.</li>
+<li><code>no_aligned_repeats</code> (exit 0) only excludes exact duplicates at these boundaries. Smaller, shifted or modified copies can escape this check. A failed input or manifest check prints <code>Stop</code> and exits 1 without a result.</li>
+</ul>
+<p>The usual <code>verify</code> report includes the same inspection of the later files under <code>readback_repeats</code>. A controller with an unexpected file length gets <code>null</code> there if comparison can proceed. Check <code>differences</code> separately. An identical readback can still reproduce the same questionable repetition. The repeat review never changes the equality result.</p>
+<h2 id="corroborate-repeated-regions">Corroborate repeated regions</h2>
+<p><strong>14 December 2026 · Synthetic Bass and Keys records only.</strong> Identical data can be intentional. How could a reviewer tell? Ask for an explanation specific to those offsets and a third observation made <strong>before intervention</strong>, independent of the first two. A later readback could simply reproduce an earlier mistake. If the extra evidence never existed, leave the question open.</p>
+<p>The offline checker requires the pinned pair with <a href="#check-blocks-before-file-assembly">version 2 source records</a> and at least one flagged group. It leaves the original manifest and repeat result unchanged. Run the examples from the repository root. The tests generate their own temporary files.</p>
+<pre><code class="language-console">python -m unittest -v recovery.test_evidence
+python -m recovery.corroborate template recovery/records/bass-A --sha256 PROTECTED_DIGEST
+</code></pre>
+<p>For a private review, keep the third export in <code>witness/</code> alongside <code>first/</code> and <code>second/</code>. Use the same files and version 2 records with distinct capture and controller session aliases. Keep all records offline. Save the template output as UTF-8 <code>witness/review.json</code>. Preserve the format, baseline digest, group order and offsets. Complete these fields from the independent records.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Evidence to retain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pre_intervention</code></td>
+<td>Set to <code>true</code> only with a dated record establishing that this capture predates intervention.</td>
+</tr>
+<tr>
+<td><code>witness_sources_sha256</code></td>
+<td>Lowercase SHA-256 of the original bytes of <code>witness/read-sources.json</code>. This binds the review to its identity, sessions, binary digests and addressed blocks.</td>
+</tr>
+<tr>
+<td><code>independent</code> for each controller</td>
+<td>A private reference such as <code>ref:panel-log</code> explaining how the provider independently observed the addresses and ruled out reuse of the same cached or assembled data.</td>
+</tr>
+<tr>
+<td><code>expected</code> for each group</td>
+<td>A private reference such as <code>ref:map-entry-3</code> explaining why those locations should agree for this unit and revision. A matching file hash alone leaves this unresolved.</td>
+</tr>
+</tbody></table></div>
+<p>For the two reference fields, use <code>null</code> for unknown and <code>false</code> for contrary evidence. Reference labels use the same characters as session aliases after the <code>ref:</code> prefix. Save the completed review&#39;s own SHA-256 separately, alongside the protected baseline digest. Use these preserved values for subsequent checks.</p>
+<pre><code class="language-console">python -m recovery.corroborate check recovery/records/bass-A --sha256 PROTECTED_DIGEST --report-sha256 REVIEW_DIGEST
+</code></pre>
+<p>The check compares <strong>both whole exports</strong>, including all 68 blocks. It also compares each repeated window extended by up to 64 bytes on each side, clipped at the file boundaries. This is a screening heuristic. Identical expanded windows leave those offsets ambiguous. Different surroundings, including different boundary lengths, cannot establish correct addressing. If an <code>after/</code> folder exists, it must have a complete separate record. The checker screens for reuse of that capture, its sessions or linked data files. Run <a href="#check-a-fresh-readback">readback verification</a> separately to evaluate its contents.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>conflicts</code> · exit 1</td>
+<td>An explanation contradicts the assumption or the third export differs, even outside the repeated windows. See <code>differences</code> for affected block IDs.</td>
+</tr>
+<tr>
+<td><code>gaps</code> · exit 1</td>
+<td>A reference is missing or multiple locations still have identical surroundings. Conflicts take precedence.</td>
+</tr>
+<tr>
+<td><code>manual_review</code> · exit 0</td>
+<td>Compare the cited private records against the actual locations and method. The checker cannot authenticate the references or verify their meaning.</td>
+</tr>
+<tr>
+<td><code>Stop</code> · exit 2</td>
+<td>The case is inapplicable or evidence failed validation. Check the saved digests and original records.</td>
+</tr>
+</tbody></table></div>
+<p>The synthetic tests demonstrate a limit. Copying data into new files with fresh session names can produce a consistent report. Only independent service evidence can address that possibility. No result certifies a complete backup, a physical restore or permission to program a device.</p>
 <h2 id="check-a-fresh-readback">Check a fresh readback</h2>
 <p>Put the service readback in <code>after</code> with its own capture ID. Reusing an original binary or HEX file through a hard link fails verification even with a new session alias. A separate copy can still be indistinguishable from a fresh export. When possible, request the readback before first startup. Replace <code>PROTECTED_DIGEST</code> with the previously saved digest.</p>
 <pre><code class="language-console">python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DIGEST
@@ -668,6 +1251,7 @@ python -m recovery.evidence verify recovery/records/bass-A --sha256 PROTECTED_DI
 <p>Where comparable incoming clocks and outgoing notes are available, <a href="#timing">compare the two timing records</a>. This can isolate a moved release from a change in the reference clock. Preserve the unfiltered capture separately, especially when checking Start, Continue and Stop.</p>
 <p>After the <a href="#evidence">service readback</a>, compare the same slots and clock conditions on two cold starts. For each slot record <strong>match</strong>, <strong>changed</strong> or <strong>unknown</strong> separately for recall, step order, phrasing, sound and modified MIDI OUT. Compare timing against the variation between the original passes. A delay tail can sound after Stop without a new attack. Investigate any changed or missing parts before writing anything. Keep these findings separate from the <a href="#bench">hardware recovery verdict</a>.</p>
 </article><article id="recall"><h1>When a familiar sequence sounds wrong</h1>
+<p>See the <a href="#manufacturer">updated KORG manual comparison</a> for the SYNC interval setting, Keys tempo ratio and Song Position Pointer. Preserve the manual edition with the actual settings.</p>
 <p><strong>Protect the live performance first.</strong> Keep the current phrase and panel observations separate from saved patterns. A recall, a restart or a change of clock source can lose useful evidence. Use existing private recordings and notes for this comparison. Leave any unobserved state unknown. This is a paper exercise for normal playback, never a procedure for a transfer in progress.</p>
 <h2 id="bass-and-keys-memory">Bass and Keys memory</h2>
 <div class="wide"><table>
@@ -1078,6 +1662,12 @@ python -m unittest -v recovery.test_timing
 </tr>
 </tbody></table></div>
 <p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
+<h2 id="new-offline-checks">New offline checks</h2>
+<ul>
+<li><a href="#drill">Rehearse the loss of a Bass or Keys archive</a> with disposable files. <a href="#review">Check real evidence separately</a>.</li>
+<li><a href="#second_reader">Compare two mono readers</a> and <a href="#recheck-the-bass-experiments">check the existing Bass experiments</a>. Review <a href="#manufacturer">KORG history</a>, <a href="#community">community reports</a> and <a href="#what-retrocomputing-contributes">retrocomputing methods</a>.</li>
+<li><a href="#midilog">Read MIDI byte logs</a>, <a href="#tracecompare">compare transport as well as notes</a> or listen to the <a href="https://fantuz.github.io/KORG-VOLCA-revival/replay.html">public synthetic replay</a>. Use the <a href="../firmware/replay.md">offline instructions</a> for private data.</li>
+</ul>
 <h2 id="model-guides">Model guides</h2>
 <ul>
 <li><a href="#assessment">Assess one Bass or Keys service case</a> · <a href="intake.html">Start a private draft offline</a></li>
@@ -1086,6 +1676,8 @@ python -m unittest -v recovery.test_timing
 <li><a href="#when-service-supplies-both-hex-and-binary">Check a binary for missing source bytes before pinning a baseline</a></li>
 <li><a href="#check-where-the-bytes-came-from">Review cached ranges and repeated controller sessions</a></li>
 <li><a href="#check-blocks-before-file-assembly">Check for blocks put in the wrong order in both exports</a></li>
+<li><a href="#review-repeated-regions">Find repeated regions even when both exports and block hashes agree</a></li>
+<li><a href="#corroborate-repeated-regions">Compare repeated regions with independent pre-service evidence</a></li>
 <li><a href="#hexcompare">Check overlapping partial exports for contradictions and later changes</a></li>
 <li><a href="#theory">Recovery design and evidence by failure stage</a></li>
 <li><a href="#independent">Bass and Keys independent backup and restore plan</a></li>

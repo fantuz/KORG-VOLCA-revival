@@ -1,5 +1,7 @@
 # Independent recovery review for one Bass or Keys
 
+Use [strict review](review.md) to require per-block provenance and corroboration of repeated regions. Try [a disposable archive rehearsal](drill.md) before reviewing personal records.
+
 **13 December 2026 · No hardware verified.** For each of the owner's instruments, the exact board revisions, non-destructive access to both controllers and independent return to service remain open. A working instrument can stay that way. Never cause a failure, perform a write or restart a unit with unsaved music to fill out this review.
 
 ## Current decision for each model

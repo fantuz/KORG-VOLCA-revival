@@ -7,7 +7,7 @@ import re
 import sys
 
 from librarian import catalog
-from . import evidence
+from . import corroborate, evidence
 
 
 FORMAT = "revival-review/1"
@@ -81,17 +81,53 @@ def _music(case, bundle, media, gaps):
     return result
 
 
-def _flash(case, exports, trusted, gaps, failures):
+def _strict_review(exports, trusted, baseline, report_sha256, gaps, failures):
+    """Check provenance in addition to file equality, including before service."""
+    # pinned() has validated every available record. compare_capture() rejects
+    # a missing source record or a change of source format at readback.
+    records = baseline.get("read_sources", {})
+    if not records:
+        provenance = "unverified"
+        gaps.append("flash.read_sources")
+    elif not all("addressed_blocks" in record for record in records.values()):
+        provenance = "ranges_only"
+        gaps.append("flash.addressed_blocks")
+    else:
+        provenance = "addressed_blocks"
+
+    scan = evidence.repeats(exports, trusted)
+    groups = {part: len(detail["groups"])
+              for part, detail in scan["baseline_repeats"].items()}
+    if not any(groups.values()):
+        if report_sha256 is not None:
+            raise ValueError("Supplied repeat review does not apply to this baseline")
+        witness = "not_required"
+    elif report_sha256 is None:
+        witness = "unverified"
+        gaps.append("flash.repeats.witness")
+    else:
+        result = corroborate.check(exports, trusted, report_sha256)
+        witness = result["status"]
+        gaps.extend("flash.repeats." + field for field in result["gaps"])
+        failures.extend("flash.repeats." + field for field in result["conflicts"])
+    return dict(provenance=provenance, repeat_groups=groups, witness=witness)
+
+
+def _flash(case, exports, trusted, gaps, failures, strict, report_sha256):
     if (exports is None) != (trusted is None):
         raise ValueError("Use --exports and --sha256 together")
     states = dict(main="unknown", panel="unknown")
     if exports is None:
+        if report_sha256 is not None:
+            raise ValueError("A repeat review needs --exports and --sha256")
         gaps.extend(("flash.main", "flash.panel"))
-        return states
-    after = (exports / "after").exists()
-    result = evidence.verify(exports, trusted) if after else evidence.pinned(exports, trusted)
-    if any(case[k] != result["identity"][k] for k in ("model", "unit", "revision")):
+        return states, dict(provenance="unverified", repeat_groups=None, witness="unverified")
+    baseline = evidence.pinned(exports, trusted)
+    if any(case[k] != baseline["identity"][k] for k in ("model", "unit", "revision")):
         raise ValueError("Capture model, alias or revision does not match the case")
+    after = (exports / "after").exists()
+    if after:
+        result = evidence.compare_capture(exports, baseline, exports / "after")
     for part in states:
         if not after:
             states[part] = "baseline_only"
@@ -101,10 +137,15 @@ def _flash(case, exports, trusted, gaps, failures):
             failures.append(f"flash.{part}")
         else:
             states[part] = "matched"
-    return states
+    review = (_strict_review(exports, trusted, baseline, report_sha256, gaps, failures)
+              if strict else None)
+    return states, review
 
 
-def assess(case, *, bundle=None, media=None, exports=None, trusted=None):
+def assess(case, *, bundle=None, media=None, exports=None, trusted=None,
+           strict=False, report_sha256=None):
+    if report_sha256 is not None and not strict:
+        raise ValueError("Use --report-sha256 only with --strict")
     if type(case) is not dict or case.get("format") != FORMAT:
         raise ValueError(f"Expected {FORMAT}")
     blank = template(case.get("model"), case.get("unit"))
@@ -140,12 +181,15 @@ def assess(case, *, bundle=None, media=None, exports=None, trusted=None):
                 raise ValueError("Slots must be match, changed or null")
     if starts[0]["report"] and starts[0]["report"] == starts[1]["report"]:
         raise ValueError("Cold starts require distinct reports")
-    flash = _flash(case, exports, trusted, gaps, failures)
+    flash, review = _flash(case, exports, trusted, gaps, failures, strict, report_sha256)
     music = _music(case, bundle, media, gaps)
     status = "conflicts" if failures else "gaps" if gaps else "manual_review"
-    return dict(model=case["model"], unit=case["unit"], status=status,
-                ordinary_flash=flash, music=music, gaps=gaps, failures=failures,
-                physical_restore="unverified", whole_instrument="unverified")
+    result = dict(model=case["model"], unit=case["unit"], status=status,
+                  ordinary_flash=flash, music=music, gaps=gaps, failures=failures,
+                  physical_restore="unverified", whole_instrument="unverified")
+    if strict:
+        result["strict_review"] = review
+    return result
 
 
 def main(argv=None):
@@ -160,6 +204,9 @@ def main(argv=None):
     for option in ("library", "media", "exports"):
         check.add_argument("--" + option, type=Path)
     check.add_argument("--sha256")
+    check.add_argument("--strict", action="store_true",
+                       help="Require source ranges and addressed blocks, review aligned repeats")
+    check.add_argument("--report-sha256", help="Protected witness review digest for aligned repeats")
     args = parser.parse_args(argv)
     try:
         if args.action == "template":
@@ -175,7 +222,8 @@ def main(argv=None):
         else:
             bundle = catalog.read(args.library) if args.library else None
             result = assess(catalog.read(args.case), bundle=bundle, media=args.media,
-                            exports=args.exports, trusted=args.sha256)
+                            exports=args.exports, trusted=args.sha256,
+                            strict=args.strict, report_sha256=args.report_sha256)
         print(json.dumps(result, indent=2))
         return int(args.action == "check" and result["status"] != "manual_review")
     except (ValueError, OSError) as error:

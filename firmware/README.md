@@ -1,5 +1,7 @@
 # Test firmware 01 · Bass and Keys
 
+**[Replay lab](replay.md)** drives Test firmware 03 from an existing MIDI log and compares two clock-loss policies. [Listen to the public example](https://fantuz.github.io/KORG-VOLCA-revival/replay.html) or create a private offline page.
+
 **[Test firmware 03](performance.md)** adds independent VCO groups, off-grid chords, motion and an optional clock timeout. Try the [interactive listening demo](session.html).
 
 **[Test firmware 02](midi.md)** adds incoming MIDI timing, transport, position and a local [step-by-step viewer](transport.html). This page preserves the original tick-based test and its build fingerprints.

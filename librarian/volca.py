@@ -136,7 +136,7 @@ def keys(events, *, steps=16, divisor=1, cutoff=None, delay_time=None, smooth=Fa
     return score
 
 
-def decode(model, data):
+def decode(model, data, *, timeout_us=None):
     """Reopen a score on a fresh stopped emulator, with external clock enabled."""
     validate(model, data)
     from firmware.performance import Bass, Keys, Lane, Play
@@ -157,7 +157,7 @@ def decode(model, data):
             notes = {e["step"]: Play((e["pitch"],), e["gate"], e["link"], e["velocity"],
                                      step=e["step"], pad=e["pad"]) for e in part["events"]}
             lanes.append(Lane(notes, tuple(part["active"])))
-        player = RecalledBass(*lanes)
+        player = RecalledBass(*lanes, timeout_us=timeout_us)
         player._library_score = deepcopy(data)
         for vco in data["muted"]:
             player.mute(vco)
@@ -166,7 +166,7 @@ def decode(model, data):
                   Play(tuple(e["pitches"]), e["gate"], e["link"], e["velocity"])
                   for e in data["events"]}
         player = Keys(events, steps=data["steps"], divisor=data["divisor"], smooth=data["smooth"],
-                      cutoff=data["cutoff"], delay_time=data["delay_time"])
+                      cutoff=data["cutoff"], delay_time=data["delay_time"], timeout_us=timeout_us)
         player._library_score = deepcopy(data)
     return player
 
