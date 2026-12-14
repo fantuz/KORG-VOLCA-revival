@@ -32,6 +32,11 @@ jobs:
         run: |
           node workstation/test_live_ui.cjs studio.html
           node workstation/test_latency_ui.cjs studio.html
+          node workstation/test_maps_ui.cjs studio.html
+          node workstation/test_multi_ui.cjs studio.html
+          node workstation/test_benchmark_ui.cjs studio.html
+      - name: Check recording gaps in Firefox
+        run: node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=1 --observe
       - name: Check the deployed site
         if: inputs.pages
         run: node workstation/test_stable_web.cjs https://fantuz.github.io/KORG-VOLCA-revival/ --browser=all --require-audio

@@ -58,12 +58,21 @@ function inputFields(){
 }
 function settingsChanged(){
   routeChange++
+  StudioRig.invalidate()
   $('pendingRoute').hidden=!ports.access
   updatePreview()
 }
+function readKnobState(target){
+  if(!recordTone||!write||dialogOpen())return null
+  const lane=p.scenes[scene][part]
+  const pos=playing&&shown&&shown.scene===scene?localPos(part,shown.position):null
+  if(playing&&pos===null)return null
+  const step=pos===null?Math.min(selected,lane.length-1):pos%lane.length
+  const value=lane.locks[step]?.[target]??(target==='cutoff'?lane.steps[step].cutoff:null)??p.mix[part][target]
+  return {lane,step,value}
+}
 function showAssignment(){
-  const k=ports.player?.knob
-  $('assignment').textContent=k?'Channel '+(k.wire+1)+' · CC'+k.n+' → selected part '+k.target:'No assignment'
+  StudioMaps.route()
 }
 $('device').onchange=deviceFields
 $('map').onchange=inputFields
@@ -77,18 +86,6 @@ $('latencyMode').onchange=()=>{
   if(!setTimingMode($('latencyMode').value))$('latencyMode').value=timing.mode
   activity()
 }
-$('learn').onclick=()=>{
-  if(!ports.player||!recordTone){
-    $('assignment').textContent='Apply a MIDI input with Record tone CCs enabled first.'
-    return
-  }
-  ports.player.learn($('learnTarget').value)
-  $('assignment').textContent='Move one knob now. CC64 and channel mode messages are reserved.'
-}
-$('forget').onclick=()=>{
-  if(ports.player){ports.player.learning=null;ports.player.knob=null}
-  showAssignment()
-}
 function resetRouteDisplay(){
   routeChange++
   $('routeState').textContent='MIDI off'
@@ -97,13 +94,17 @@ function resetRouteDisplay(){
   showAssignment()
 }
 function describeRoute(){
-  const d=ports.device
-  const label=MidiDevices.profiles.find(profile=>profile.id===d?.id)?.label
   const input=ports.input?'IN · '+(ports.input.name||'Controller')+' → '+
     ($('map').value==='bridge'?nameOf(+$('bridgeVoice').value):$('map').selectedOptions[0].textContent):''
-  const output=ports.notes?'OUT · '+(d?.track!=null?nameOf(d.track)+' → ':'')+(label||'Studio channels')+
-    (d?.channel?' ch '+d.channel:'')+' / '+(ports.output.name||'MIDI'):''
-  return [input,output,ports.mode==='send'?'Clock → '+(ports.output.name||'MIDI'):ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
+  const outputs=ports.buses.map(bus=>{
+    const parts=bus.rows.map(({config:d})=>{
+      const label=MidiDevices.profiles.find(profile=>profile.id===d?.id)?.label
+      return (d?.track!=null?nameOf(d.track)+' → ':'')+(label||'Studio channels')+(d?.channel?' ch '+d.channel:'')
+    })
+    if(bus.clock)parts.push('clock')
+    return 'OUT · '+(bus.port.name||'MIDI')+' · '+parts.join(' + ')
+  })
+  return [input,...outputs,ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
 }
 async function applyRouting(){
   const free=()=>!playing&&!recorder?.active&&!recordPending&&!$('play').disabled
@@ -116,13 +117,14 @@ async function applyRouting(){
     const receive=$('receiveCC').checked,programs=$('programs').checked
     if((receive||programs)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
     const transmit=$('sendNotes').checked||$('sync').value==='send'
-    if($('midiOut').value&&!transmit&&!$('midiIn').value)
+    const extra=StudioRig.extra()
+    if($('midiOut').value&&!transmit&&!$('midiIn').value&&!extra.length)
       throw Error('Enable Send sequencer and live pad notes or send clock, or turn off the output.')
     const plan=ports.plan($('midiIn').value,transmit?$('midiOut').value:'',$('sync').value,
       $('sendNotes').checked,$('sendCC').checked,remap,{
         player:{mode:$('map').value,channel:+$('inputChannel').value,voice:+$('bridgeVoice').value,
           velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
-        device:$('sendNotes').checked?deviceChoice():null})
+        device:$('sendNotes').checked?deviceChoice():null,extra})
     if(!plan.input&&!plan.output){portsOff();return}
     $('portInfo').textContent='Opening selected ports…'
     await audio()

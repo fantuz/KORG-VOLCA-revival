@@ -37,7 +37,7 @@ jobs:
       - name: Check the page and portable package
         run: python -m unittest workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -46,6 +46,11 @@ jobs:
       - name: Build and launch on a virtual Linux display
         if: runner.os == 'Linux'
         run: xvfb-run -a python desktop/pack.py
+      - name: Compare timing with Chromium on this same machine
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+          node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=4 --observe
       - name: Build portable ZIP and record digest
         run: python -m workstation.package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

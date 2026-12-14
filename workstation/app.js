@@ -43,8 +43,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.4 Preview 1'
-  document.title='Volca Revival Studio 1.4 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.5 Preview 1'
+  document.title='Volca Revival Studio 1.5 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -646,6 +646,7 @@ async function preview(i,n){
 }
 function schedule(firstStamp){
   if(!playing)return
+  timing.wake()
   const now=ctx.currentTime
   while(when<now+timing.horizon){
     if(timing.observeStep(when,now)){

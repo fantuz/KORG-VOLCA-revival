@@ -13,6 +13,7 @@ globalThis.LiveMidi=class LiveMidi {
   constructor(handlers){
     this.handlers=handlers
     this.access=this.input=this.output=null
+    this.buses=[]
     this.sent=new Map()
     this.revision=0
     this.player=this.device=null
@@ -72,7 +73,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.access.onstatechange=()=>{
       if(this.access!==access)return
       const gone=(port,list)=>port&&(port.state==='disconnected'||list.get(port.id)!==port)
-      if(gone(this.input,access.inputs)||gone(this.output,access.outputs))
+      if(gone(this.input,access.inputs)||this.buses.some(bus=>gone(bus.port,access.outputs)))
         this.lost('MIDI port disconnected. Check any held notes on the receiver and select the ports again.')
       this.handlers.ports?.()
     }
@@ -92,7 +93,35 @@ globalThis.LiveMidi=class LiveMidi {
     const player=input&&options.player?new MidiPlayer(options.player,this.handlers):null
     const device=options.device?MidiDevices.prepare(options.device):null
     if(device&&(!notes||controls))throw Error('Instrument profiles send notes only. Enable note output and disable Studio CCs.')
-    return {input:input||null,output:output||null,mode,notes,controls,routes,player,device}
+    const extra=options.extra??[]
+    if(!Array.isArray(extra))throw Error('Check the list of additional outputs.')
+    const rows=[{id:outputId||'',notes,clock:mode==='send',config:device,channels:routes,controls}]
+    for(const row of extra){
+      if(!row||!row.id||typeof row.notes!=='boolean'||typeof row.clock!=='boolean'||!(row.notes||row.clock))
+        throw Error('Choose a port and enable notes or clock on each additional output.')
+      if(row.clock&&mode==='follow')throw Error('Switch to internal timing before sending MIDI clock.')
+      rows.push({id:row.id,notes:row.notes,clock:row.clock,channels:routes,
+        config:row.notes&&row.config?MidiDevices.prepare(row.config):null,controls:false})
+    }
+    if(extra.length){
+      const {issues}=StudioPreflight.inspect(rows)
+      if(issues.length)throw Error(issues.join(' '))
+    }
+    // Share a single scheduled queue and emergency releases across all
+    // non-overlapping rows addressed to one physical output.
+    const grouped=new Map()
+    for(const row of rows){
+      if(!row.id)continue
+      const port=this.access?.outputs.get(row.id)
+      if(!port||port.state==='disconnected')throw Error('A selected port is no longer available.')
+      if(!grouped.has(port))grouped.set(port,{port,rows:[],clock:false,started:false,sent:new Map(),cc:new Map()})
+      const bus=grouped.get(port)
+      if(row.clock)bus.clock=true
+      if(row.notes)bus.rows.push(row)
+    }
+    const buses=[...grouped.values()]
+    return {input:input||null,output:buses[0]?.port||null,buses,mode:buses.some(b=>b.clock)?'send':mode,
+      notes:buses.some(b=>b.rows.length),controls,routes,player,device}
   }
   connect(...args){this.install(this.plan(...args))}
   // Stage explicit port opens before replacing the working route. A disconnect,
@@ -101,15 +130,17 @@ globalThis.LiveMidi=class LiveMidi {
     if(this.opening)throw Error('Wait for the port check to finish.')
     const token=this.revision
     this.opening=true
-    const {input,output}=plan
+    const {input,buses}=plan
+    const outputs=buses.map(b=>b.port)
+    const active=port=>port===this.input||this.buses.some(b=>b.port===port)
     const valid=()=>token===this.revision&&ready()&&
       (!input||this.access?.inputs.get(input.id)===input&&input.state==='connected')&&
-      (!output||this.access?.outputs.get(output.id)===output&&output.state==='connected')
+      outputs.every(output=>this.access?.outputs.get(output.id)===output&&output.state==='connected')
     const staged=[]
     try{
-      for(const port of [input,output]){
+      for(const port of [input,...outputs]){
         if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
-        if(!port||port===this.input||port===this.output)continue
+        if(!port||active(port))continue
         staged.push(port)
         if(port.open){
           let timer
@@ -125,11 +156,14 @@ globalThis.LiveMidi=class LiveMidi {
       this.install(plan)
     }finally{
       this.opening=false
-      for(const port of staged)if(port!==this.input&&port!==this.output)this.closePort(port)
+      for(const port of staged)if(!active(port))this.closePort(port)
     }
   }
-  install({input,output,mode,notes,controls,routes,player,device}){
-    if(!this.disconnect([input,output]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+  install({input,output,buses,mode,notes,controls,routes,player,device}){
+    if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+    this.buses=buses
+    this.sent=buses[0]?.sent??new Map()
+    this.cc=buses[0]?.cc??new Map()
     this.player=player;this.device=device
     this.channels=Object.freeze(routes)
     this.resetClock()
@@ -196,14 +230,14 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.stats.ignored++
   }
-  send(bytes,t){
-    if(!this.output)return false
-    if(this.output.state==='disconnected'){
+  send(bytes,t,bus=this.buses[0]){
+    if(!bus||!this.output)return false
+    if(bus.port.state==='disconnected'){
       this.lost('MIDI output disconnected. Check the receiver for held notes.')
       return false
     }
     try{
-      this.output.send(bytes,t)
+      bus.port.send(bytes,t)
       if(bytes[0]<0xf0)this.lastOut=bytes
       this.stats.tx++
       return true
@@ -221,22 +255,29 @@ globalThis.LiveMidi=class LiveMidi {
   }
   // The output queue is timestamped in performance milliseconds, not context seconds.
   start(resume,time){
-    if(this.mode==='send'){
-      this.started=this.send([resume?0xfb:0xfa],time)
+    for(const bus of this.buses)if(bus.clock){
+      if(!this.send([resume?0xfb:0xfa],time,bus))return
+      bus.started=this.started=true
     }
   }
   tick(at,stepMs){
     if(this.mode==='send'&&this.started)
       for(let j=0;j<6;j++){
         const delta=typeof stepMs==='function'?stepMs(j*4):stepMs*j/6
-        if(!this.send([0xf8],at+delta))break
+        for(const bus of this.buses)if(bus.started&&!this.send([0xf8],at+delta,bus))return
       }
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
+    for(const bus of this.buses)for(const row of bus.rows){
+      if(!this.output)return
+      this.hitRoute(bus,row,i,event,mix,at,tickMs)
+    }
+  }
+  hitRoute(bus,row,i,event,mix,at,tickMs){
     let ch,note,velocity
-    if(this.device){
-      const target=MidiDevices.route(this.device,i,event)
+    if(row.config){
+      const target=MidiDevices.route(row.config,i,event)
       if(!target)return
       ;[ch,note,velocity]=target
     }else{
@@ -245,28 +286,29 @@ globalThis.LiveMidi=class LiveMidi {
     }
     const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
     const t=at+elapsed(event.offset)
-    if(this.controls){
+    if(row.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
         const id=ch*128+number
-        if(this.cc.get(id)!==value){
-          if(!this.send([0xb0|ch,number,value],t))return
-          this.cc.set(id,value)
+        if(bus.cc.get(id)!==value){
+          if(!this.send([0xb0|ch,number,value],t,bus))return
+          bus.cc.set(id,value)
         }
       }
     }
     const end=at+elapsed(event.offset+event.gate)
-    if(!this.send([0x90|ch,note,velocity],t))return
+    if(!this.send([0x90|ch,note,velocity],t,bus))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note
-    this.sent.set(key,Math.max(this.sent.get(key)??0,end))
-    this.send([0x80|ch,note,0],end)
+    bus.sent.set(key,Math.max(bus.sent.get(key)??0,end))
+    this.send([0x80|ch,note,0],end,bus)
   }
   drain(stopClock){
     // Cancel scheduled attacks before issuing immediate releases. Do not clear
     // twice on Stop followed by disconnect or discard the new releases.
-    const out=this.output
     let ok=true
-    if(out&&(this.sent.size||this.cc.size||this.started)){
+    for(const bus of this.buses){
+      const out=bus.port
+      if(!bus.sent.size&&!bus.cc.size&&!bus.started)continue
       try{out.clear()}catch{this.stats.errors++;ok=false}
       const immediate=bytes=>{
         if(out.state==='disconnected'){ok=false;return}
@@ -274,10 +316,11 @@ globalThis.LiveMidi=class LiveMidi {
         catch{this.stats.errors++;ok=false}
       }
       const now=performance.now()
-      for(const [key,end] of this.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
-      if(stopClock&&this.started)immediate([0xfc])
+      for(const [key,end] of bus.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
+      if(stopClock&&bus.started)immediate([0xfc])
+      bus.sent.clear();bus.cc.clear()
+      if(stopClock)bus.started=false
     }
-    this.sent.clear();this.cc.clear()
     if(stopClock)this.started=false
     return ok
   }
@@ -296,14 +339,15 @@ globalThis.LiveMidi=class LiveMidi {
   disconnect(keep=[]){
     this.revision++
     const ok=this.drain(true)
-    const {input,output}=this
+    const {input,buses}=this
     if(input)input.onmidimessage=null
     this.input=this.output=null
+    this.buses=[]
     this.player=this.device=null
     this.lastIn=this.lastOut=null
     this.mode='internal'
     this.notes=this.controls=false
-    for(const port of [input,output])if(!ok||!keep.includes(port))this.closePort(port)
+    for(const port of [input,...buses.map(bus=>bus.port)])if(!ok||!keep.includes(port))this.closePort(port)
     return ok
   }
 }

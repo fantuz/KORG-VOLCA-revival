@@ -1,4 +1,4 @@
-# Volca Revival Studio 1.4 Web
+# Volca Revival Studio 1.5 Web
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -6,11 +6,13 @@ Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download 
 
 [Open Evening set online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty **Set lists** panel offline. Choose **Load** next to a song and confirm before pressing **Play**. The main **Open** button also recognizes saved set files. [Earlier versions and compatibility checks](history.md).
 
-## Live MIDI in 1.4
+## Live MIDI in 1.5
 
 **[Connect a keyboard or OpenTheremin Bridge](live.md)** · [Output profiles](devices.md) · [Timing guide](latency.md) · [Eight open-source comparisons](comparison.md)
 
 Try desktop Chrome or Edge over HTTPS. Choose **MIDI** to see both directions. Before granting access, choose **Volca FM2** and preview the current Keys part. **Files** jumps to project and DAW exports. **Timing** works even with local instruments and no connected ports.
+
+[Save a controller map](maps.md) or choose **+ Add output** and [check every song](preflight.md) before connecting a second instrument. **MIDI → Timing → Compare timing** runs the [same silent phrase](benchmark.md) in a browser and each desktop build. Choose **Save results** to keep a JSON report.
 
 ![MIDI input and output controls with silent FM2 preview](live.png)
 

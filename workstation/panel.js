@@ -332,6 +332,7 @@ function refreshPorts(){
     if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
   $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
+  StudioRig.refresh()
 }
 let recordTone=false,selectProgram=false,lastTone=null
 // A fast controller can send many CCs per frame. Update the score immediately
@@ -369,9 +370,9 @@ const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime
   control:inputControl,
   bridge:bridgeInput,bend:bendChannel,stopChannel,
   knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
-  learned:({wire,n,target})=>{
-    $('assignment').textContent='Channel '+(wire+1)+' · CC'+n+' → selected part '+target
-  },
+  learned:()=>showAssignment(),
+  mapConflict:text=>{$('assignment').textContent=text},
+  knobState:target=>readKnobState(target),
   program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
   lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
 const channels=LiveMidi.defaultChannels().map(ch=>{
@@ -425,12 +426,12 @@ $('grant').onclick=async()=>{
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.4.html'
+    a.download='Volca-Revival-Studio-1.5.html'
     a.click()
   }
 }

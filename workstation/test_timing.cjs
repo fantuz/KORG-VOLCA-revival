@@ -2,7 +2,7 @@
 // node workstation/test_timing.cjs [studio.html] [--cold] [--map] [--live]
 // The browser is muted. Only the internal post-master recorder receives audio.
 'use strict'
-const {chromium}=require('playwright')
+const {chromium,firefox}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
@@ -30,9 +30,10 @@ for(const [step,note,velocity] of phrase)
   Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
 
 async function main(){
-  const browser=await chromium.launch({
-    channel:process.env.STUDIO_BROWSER||'msedge',headless:true,args:['--mute-audio']
-  })
+  const channel=process.env.STUDIO_BROWSER||'msedge'
+  const browser=channel==='firefox'
+    ?await firefox.launch({headless:true,firefoxUserPrefs:{'media.volume_scale':'0.0'}})
+    :await chromium.launch({channel:channel==='chromium'?undefined:channel,headless:true,args:['--mute-audio']})
   try{
     const page=await browser.newPage({offline:true})
     const errors=[]

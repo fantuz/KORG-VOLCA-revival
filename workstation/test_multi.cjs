@@ -1,0 +1,188 @@
+// Every endpoint is a local stub. An outgoing note never leaves this process.
+'use strict'
+const assert=require('node:assert/strict')
+const {test}=require('node:test')
+for(const file of ['project','midi','devices','ports','preflight'])require('./'+file+'.js')
+
+function port(id){
+  return {
+    id,state:'connected',connection:'closed',opens:0,closes:0,clears:0,pending:[],sent:[],
+    async open(){this.opens++;this.connection='open';return this},
+    async close(){this.closes++;this.connection='closed'},
+    clear(){this.clears++;this.pending.length=0},
+    send(bytes,at){
+      if(this.connection!=='open'||this.state!=='connected')throw Error('Port unavailable')
+      if(at===undefined)this.sent.push(bytes)
+      else this.pending.push([bytes,at])
+    }
+  }
+}
+const row=(id,config,clock=false,notes=true)=>({id,config,notes,clock})
+const fm=(channel=4)=>({id:'fm2',track:3,channel})
+const bass=(channel=1)=>({id:'synth',track:0,channel,transpose:-12,velocity:70})
+function rig(){
+  const [a,b,c,input]=['a','b','c','keyboard'].map(port)
+  const lost=[],notes=[]
+  const live=new LiveMidi({lost:(...event)=>lost.push(event),note:(...event)=>notes.push(event)})
+  const access={inputs:new Map([[input.id,input]]),outputs:new Map([a,b,c].map(p=>[p.id,p]))}
+  live.access=access
+  const at=performance.now()+1000
+  const mix=Score.make().mix
+  const hit=(i,note=60)=>live.hit(i,{note,velocity:98,offset:3,gate:6},mix[i],at,5)
+  const plan=(extra,mode='internal')=>live.plan(input.id,a.id,mode,true,false,undefined,{device:fm(),extra})
+  return {a,b,c,input,lost,notes,access,live,at,hit,plan}
+}
+const attacks=p=>p.pending.filter(([[cmd]])=>cmd>>4===9)
+const clocks=p=>p.pending.filter(([[cmd]])=>cmd>=0xf8)
+
+test('split notes, same-port channel sharing and separate clock destinations use one timeline',async()=>{
+  const {live,plan,a,b,c,input,hit,at,notes}=rig()
+  const extra=[row('a',bass()),row('b',{id:'sample2-single',channel:10}),row('c',null,true,false)]
+  const proposal=plan(extra,'send')
+  extra[0].config.channel=4 // Editing a form cannot change the prepared route.
+  await live.arm(proposal)
+  assert.deepEqual([a,b,c,input].map(p=>p.opens),[1,1,1,1])
+  input.onmidimessage({data:[0x90,68,88],timeStamp:7})
+  assert.deepEqual(notes,[[0,68,88,7]])
+  assert.equal(a.pending.length+b.pending.length+c.pending.length,0)
+  live.start(false,at)
+  live.tick(at,t=>t<12?t*2:24+(t-12)*3)
+  hit(3);hit(0,48);hit(12);hit(21);hit(8)
+  assert.deepEqual(clocks(a),clocks(c))
+  assert.deepEqual(clocks(b),[])
+  assert.deepEqual(clocks(a).map(([,t])=>t-at),[0,0,8,16,24,36,48])
+  assert.deepEqual(attacks(a),[[[0x93,60,98],at+15],[[0x90,36,70],at+15]])
+  assert.deepEqual(attacks(b),[[[0x99,48,98],at+15],[[0x99,57,98],at+15]])
+  assert.deepEqual(attacks(c),[])
+  for(const p of [a,b])for(const [[cmd,n]] of attacks(p))
+    assert.ok(p.pending.some(([[status,pitch],t])=>status===cmd-16&&pitch===n&&t===at+45))
+  live.panic()
+  assert.deepEqual(a.sent,[[0x83,60,0],[0x80,36,0],[0xfc]])
+  assert.deepEqual(b.sent,[[0x89,48,0],[0x89,57,0]])
+  assert.deepEqual(c.sent,[[0xfc]])
+  live.disconnect()
+  assert.deepEqual([a,b,c].map(p=>[p.clears,p.closes,p.pending.length]),[[1,1,0],[1,1,0],[1,1,0]])
+})
+
+test('extra outputs can run without a primary destination and keep clock after a scheduling stall',async()=>{
+  const {live,a,b,c,at,hit}=rig()
+  await live.arm(live.plan('','','internal',false,false,undefined,
+    {extra:[row('b',null,true,false),row('c',fm(16))]}))
+  assert.equal(a.opens,0)
+  assert.equal(live.mode,'send')
+  assert.equal(live.notes,true)
+  live.start(true,at);hit(3)
+  assert.deepEqual(b.pending,[[[0xfb],at]])
+  assert.deepEqual(attacks(c),[[[0x9f,60,98],at+15]])
+  live.silence(false)
+  assert.deepEqual(c.sent,[[0x8f,60,0]])
+  assert.deepEqual(b.sent,[])
+  live.tick(at+50,120)
+  assert.equal(clocks(b).length,6)
+  assert.deepEqual(clocks(c),[])
+  live.disconnect()
+  assert.deepEqual(b.sent,[[0xfc]])
+})
+
+test('primary automation stays on its port and distinct receivers can reuse a note channel',async()=>{
+  const {live,hit,a,b,c}=rig()
+  const channels=LiveMidi.defaultChannels().reverse()
+  await live.arm(live.plan('','a','internal',true,true,channels,
+    {extra:[row('b',null),row('c',fm(11))]}))
+  hit(3)
+  for(const p of [a,b,c])assert.equal(attacks(p)[0][0][0],0x9a)
+  assert.ok(a.pending.some(([[status]])=>status===0xba))
+  assert.equal(b.pending.length,2);assert.equal(c.pending.length,2)
+  live.disconnect()
+  for(const p of [a,b,c])assert.deepEqual(p.sent,[[0x8a,60,0]])
+})
+
+test('collisions, invalid routing and clock forwarding fail before touching a working route',async()=>{
+  const {live,plan,hit,a,b}=rig()
+  await live.arm(plan([]));hit(3)
+  const wire=structuredClone(a.pending)
+  assert.throws(()=>plan([row('a',fm())]),/share/)
+  assert.throws(()=>plan([row('a',{id:'drum'})]),/share/)
+  assert.throws(()=>plan([row('a',null,true,false)],'send'),/clock/)
+  assert.throws(()=>plan([row('b',bass(),true)],'follow'),/clock/)
+  for(const extra of [false,[row('',bass())],[row('b',null,false,false)],[row('unknown',null)],
+    [row('b',fm(17))],[row('b',null,'yes')]])assert.throws(()=>plan(extra))
+  assert.equal(b.opens+a.clears+a.closes,0)
+  assert.deepEqual(a.pending,wire)
+  assert.equal(live.output,a)
+})
+
+test('a partial failed open closes staged outputs and preserves the previous connection and queue',async()=>{
+  const {live,plan,input,hit,a,b,c}=rig()
+  await live.arm(plan([]));hit(3)
+  const listener=input.onmidimessage,wire=structuredClone(a.pending)
+  c.open=async()=>{throw Error('Busy')}
+  await assert.rejects(live.arm(plan([row('b',bass()),row('c',null)])),/Busy/)
+  assert.equal(input.onmidimessage,listener)
+  assert.equal(live.output,a)
+  assert.equal(live.opening,false)
+  assert.deepEqual([a,b,c,input].map(p=>p.closes),[0,1,1,0])
+  assert.deepEqual(a.pending,wire)
+  hit(0)
+  assert.deepEqual(a.pending,wire)
+  assert.equal(b.pending.length,0)
+})
+
+test('replacing a port mid-open never arms the substitute or leaves another staged output open',async()=>{
+  const {live,plan,access,input,a,b,c}=rig()
+  const replacement=port('b')
+  c.open=async()=>{access.outputs.set('b',replacement);c.connection='open'}
+  await assert.rejects(live.arm(plan([row('b',bass()),row('c',null)])),/changed/)
+  assert.deepEqual([a,b,c,input].map(p=>p.closes),[1,1,1,1])
+  assert.equal(replacement.opens,0)
+  assert.equal(live.output,null)
+  assert.equal(live.input,null)
+})
+
+test('unplugging a secondary destination releases all surviving ports and ignores stale input',async()=>{
+  const {live,access,plan,hit,input,a,b,c,at,notes,lost}=rig()
+  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator')
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{
+    requestMIDIAccess:async options=>{assert.deepEqual(options,{sysex:false});return access}
+  }})
+  try{
+    await live.enable()
+    await live.arm(plan([row('b',bass()),row('c',fm(9),true)],'send'))
+    const old=input.onmidimessage
+    live.start(false,at);hit(0);hit(3)
+    b.state='disconnected'
+    access.outputs.delete('b')
+    access.onstatechange({port:b})
+    assert.deepEqual(a.sent,[[0x83,60,0],[0xfc]])
+    assert.deepEqual(c.sent,[[0x88,60,0],[0xfc]])
+    assert.deepEqual([a,b,c,input].map(p=>p.closes),[1,1,1,1])
+    old({data:[0x90,66,120],timeStamp:10})
+    assert.deepEqual(notes,[])
+    assert.equal(live.output,null);assert.equal(live.input,null)
+    assert.equal(lost.length,1)
+    const replacement=port('b')
+    access.outputs.set('b',replacement)
+    access.onstatechange({port:replacement});hit(3)
+    assert.equal(replacement.opens,0)
+    assert.equal(live.stats.disconnects,1)
+  }finally{
+    if(original)Object.defineProperty(globalThis,'navigator',original)
+    else delete globalThis.navigator
+  }
+})
+
+test('a failed scheduled release stops transmission to later outputs and drains earlier queues',async()=>{
+  const {live,plan,hit,a,b,c,lost}=rig()
+  await live.arm(plan([row('b',fm(5)),row('c',fm(6))]))
+  const send=b.send.bind(b)
+  b.send=(bytes,time)=>{
+    if(bytes[0]===0x84&&time!==undefined)throw Error('Release failed')
+    send(bytes,time)
+  }
+  hit(3)
+  assert.deepEqual(a.sent,[[0x83,60,0]])
+  assert.deepEqual(b.sent,[[0x84,60,0]])
+  assert.deepEqual([c.sent,c.pending,a.pending,b.pending],[[],[],[],[]])
+  assert.equal(live.output,null)
+  assert.equal(lost.length,1)
+})

@@ -1,0 +1,14 @@
+#learnPanel .mapPickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+#learnPanel label{font-size:13px;min-width:0;gap:8px;margin:5px 0}
+#learnPanel :is(select,input[type=text]){min-width:0;width:100%}
+#learnPanel .actions{margin:5px 0}
+#io #mapHint{font-size:13px;color:#c0c8d1}
+#mapNotice{display:block;font-size:13px;color:var(--mint);overflow-wrap:anywhere}
+#mapRows{padding:0;margin:8px 0 10px}
+#mapRows li{display:grid;grid-template-columns:minmax(55px,.8fr) 1fr 1.2fr;align-items:center;gap:6px;background:var(--bg);padding:7px 9px;margin:3px 0;font-size:13px;border-radius:5px}
+#mapRows strong{text-transform:capitalize;color:var(--mint)}
+#mapRows span:last-child{text-align:right;color:var(--sub)}
+@media(max-width:570px){
+  #learnPanel .mapPickers{grid-template-columns:minmax(0,1fr)}
+  #mapRows li{font-size:12px}
+}

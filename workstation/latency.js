@@ -20,10 +20,38 @@ globalThis.StudioTiming=class StudioTiming {
     this.worstMs=0
     this.restarts=0
     this.delivery=[]
+    this.resetGaps()
+  }
+  resetGaps(){
+    this.gaps=[]
+    this.previousWake=null
+    this.maxGapMs=null
+    this.wakeGuards=0
   }
   begin(){
     this.origin=null
     this.guard=0
+    this.resetGaps()
+  }
+  // Keep the audio clock in charge. A slow JS wake is a reason to queue
+  // further ahead before the next deadline, never to move the playhead.
+  wake(now=performance.now()){
+    const previous=this.previousWake
+    if(!Number.isFinite(now)||now<0)return
+    this.previousWake=now
+    if(previous===null||now<=previous)return
+    const gap=now-previous
+    if(this.gaps.length===128)this.gaps.shift()
+    this.gaps.push(gap)
+    this.maxGapMs=Math.max(this.maxGapMs??0,gap)
+    if(this.mode==='live'&&gap>=24){
+      if(!this.guard)this.wakeGuards++
+      this.guard=Math.max(this.guard,8)
+    }
+  }
+  get p95GapMs(){
+    const recent=this.gaps.slice().sort((x,y)=>x-y)
+    return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -71,6 +99,8 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
+    if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
+      this.wakeGuards+' preventive extensions')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
       rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')

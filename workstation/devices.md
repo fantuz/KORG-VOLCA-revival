@@ -1,5 +1,7 @@
 # Play an external instrument from Studio
 
+Use **+ Add output** for a second profile. [Check the complete arrangement](preflight.md) before applying the proposed routes.
+
 A live output profile selects which Studio notes reach one MIDI destination. The same project can play a different instrument at each rehearsal. Profiles leave the saved music, software sounds and [MIDI file assignments](midi.md) unchanged. The instrument makes its own sound. Studio’s WAVs and live takes contain the local mix only.
 
 ## Try a Keys phrase on a Volca FM

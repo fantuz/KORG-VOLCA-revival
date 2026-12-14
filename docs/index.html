@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.4</title>
+<title>Volca Revival Studio 1.5</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -553,6 +553,50 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 }
 @media(max-width:360px){.xyDense span:nth-child(even){color:transparent}}
 </style>
+<style>
+#learnPanel .mapPickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+#learnPanel label{font-size:13px;min-width:0;gap:8px;margin:5px 0}
+#learnPanel :is(select,input[type=text]){min-width:0;width:100%}
+#learnPanel .actions{margin:5px 0}
+#io #mapHint{font-size:13px;color:#c0c8d1}
+#mapNotice{display:block;font-size:13px;color:var(--mint);overflow-wrap:anywhere}
+#mapRows{padding:0;margin:8px 0 10px}
+#mapRows li{display:grid;grid-template-columns:minmax(55px,.8fr) 1fr 1.2fr;align-items:center;gap:6px;background:var(--bg);padding:7px 9px;margin:3px 0;font-size:13px;border-radius:5px}
+#mapRows strong{text-transform:capitalize;color:var(--mint)}
+#mapRows span:last-child{text-align:right;color:var(--sub)}
+@media(max-width:570px){
+  #learnPanel .mapPickers{grid-template-columns:minmax(0,1fr)}
+  #mapRows li{font-size:12px}
+}
+</style>
+<style>
+#extraOutputs{display:grid;gap:9px}
+.extraOut,.benchPanel,#rigResults{min-width:0;border-radius:9px;border:1px solid #525c68;background:var(--bg);padding:10px 14px;margin:9px 0}
+.extraOut{margin:6px 0 0;border-top:2px solid var(--on)}
+.extraOut legend{font-weight:650;padding:0 7px}
+.extraFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.extraFields label{display:grid;gap:4px;margin:0;color:#cbd2db;font-size:13px}
+.extraFields select,.extraFields input[type=number]{width:100%;background:#252934;color:var(--text)}
+.extraOut .actions{margin-top:8px;gap:16px}
+.extraOut small{display:block;letter-spacing:0;font:13px/1.45 system-ui}
+.extraOut .removeOut{margin:0 0 0 auto;font-size:12px}
+.rigBar{margin-top:12px}
+#addOutput{color:#ffbd90}
+#checkSong,#checkSet{color:var(--mint)}
+#io #scanHint,#io .benchPanel p{font-size:13px;color:#c0c8d1;margin:3px 0 6px}
+#rigResults{max-height:235px;overflow:auto;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#io #rigResults p{font-size:13px;padding:8px 0;margin:0;border-bottom:1px solid var(--line)}
+.routeIssue{color:#ffc083}
+.routeCheck,#benchResult,#rigStatus{color:var(--mint);font-variant-numeric:tabular-nums}
+#benchResult{display:block;white-space:pre-line;line-height:1.65;font-size:13px}
+@media(max-width:610px){
+ .extraFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .extraFields label:nth-child(-n+2){grid-column:1/-1}
+ .extraOut .actions{gap:8px}
+ .extraOut label{gap:4px}
+ .rigBar button{font-size:12px;padding:5px 7px}
+}
+</style>
 </head>
 <body>
 <main>
@@ -660,7 +704,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.4</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.5</span><span id="connections">Local software instruments · MIDI off</span><button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -797,7 +841,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     </div>
    </section>
    <section>
-    <h3>Output <span id="txLamp">OUT</span></h3>
+    <h3>Output 1 <span id="txLamp">OUT</span></h3>
     <label>Port<select id="midiOut" disabled><option value="">Off</option></select></label>
     <label>Send to<select id="device"><option value="">Studio channels</option></select></label>
     <label hidden>Part<select id="outTrack"></select></label>
@@ -810,25 +854,57 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <label><input type="checkbox" id="sendCC"> Include Studio automation CCs</label>
    </section>
   </div>
-  <label>Transport<select id="sync"><option value="internal">Internal only</option><option value="follow">Follow MIDI clock</option><option value="send">Send clock and transport</option></select></label>
+  <label>Transport<select id="sync"><option value="internal">Internal clock</option><option value="follow">Follow input clock</option><option value="send">Send clock to output 1</option></select></label>
   <div class="routeOptions">
    <label><input type="checkbox" id="receiveCC"> Record tone CCs during Overdub</label>
    <label><input type="checkbox" id="programs"> Select scenes A–H with Program Change 0–7</label>
   </div>
   <p id="pendingRoute" hidden>Settings changed. Apply routing above to use them.</p>
+  <div id="extraOutputs"></div>
+  <div class="actions rigBar">
+   <button id="addOutput">+ Add output</button>
+   <button id="checkSong">Check song</button>
+   <button id="checkSet">Check set</button>
+   <button id="cancelScan" hidden>Cancel check</button>
+  </div>
+  <p id="scanHint">Check the proposed notes and clocks before applying. No messages will be sent.</p>
+  <output id="rigStatus" role="status"></output>
+  <div id="rigResults" hidden tabindex="0" aria-label="Routing check"></div>
   <details><summary>Channel routing</summary>
    <p>Assign a distinct channel to each group. These control Studio channel mode and standard tone CCs. Profiles and MIDI files keep their own maps.</p>
    <div id="channelMap"></div><button id="defaults">Reset channels</button>
   </details>
-  <details id="learnPanel"><summary>Learn a knob</summary>
-   <p>Enable tone CCs and apply an input. Choose Learn and turn one knob. Close this panel and enable Overdub to write tone locks on the selected part. A new route clears the assignment.</p>
-   <div class="actions"><label>Control<select id="learnTarget"><option value="cutoff">Cutoff</option><option value="decay">Decay</option><option value="color">Color</option></select></label><button id="learn">Learn</button><button id="forget">Clear</button></div>
+  <details id="learnPanel"><summary>Controller maps · Learn a knob</summary>
+   <p>Apply an input with <b>Record tone CCs</b> enabled. Learn up to three controls. Close MIDI and enable Overdub to write tone locks on the selected part.</p>
+   <div class="mapPickers">
+    <label>Control<select id="learnTarget"><option value="cutoff">Cutoff</option><option value="decay">Decay</option><option value="color">Color</option></select></label>
+    <label>Response<select id="learnKind" aria-describedby="mapHint"><option value="direct">Absolute</option><option value="pickup">Absolute · pickup</option><option value="twos">Relative · 1 / 127</option><option value="offset">Relative · 65 / 63</option></select></label>
+   </div>
+   <p id="mapHint"></p>
+   <div class="actions"><button id="learn" class="light">Learn</button><button id="forget">Clear control</button><button id="forgetAll">Clear all</button></div>
    <output id="assignment" role="status">No assignment</output>
+   <ul id="mapRows" aria-label="Controller assignments"></ul>
+   <p>Saved on this device. Load before connecting to preview the map. Apply the input with tone CCs to use it. Changing the route clears active controls.</p>
+   <div class="mapPickers">
+    <label>Name<input type="text" id="mapName" maxlength="40" placeholder="My controller" autocomplete="off"></label>
+    <label>Saved<select id="mapList"><option value="">Choose a map</option></select></label>
+   </div>
+   <div class="actions"><button id="mapSave">Save map</button><button id="mapLoad">Load map</button><button id="mapDelete">Delete saved</button></div>
+   <output id="mapNotice" role="status"></output>
   </details>
  </div>
  <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
  <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
  <p id="timingStatus"></p>
+ <section class="benchPanel">
+  <div class="actions">
+   <button id="runTiming">Compare timing</button>
+   <button id="cancelTiming" hidden>Cancel</button>
+   <button id="saveTiming" hidden>Save results</button>
+  </div>
+  <p>Silent 7/8 test · Balanced and Live · about six seconds. Measures Studio’s own audio, excluding MIDI hardware and speakers.</p>
+  <output id="benchResult" role="status"></output>
+ </section>
  <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
  <p id="activity"></p><button id="resetStats">Reset counters</button>
  <details id="diagnostic"><summary>Test MIDI loopback</summary>
@@ -2489,6 +2565,7 @@ globalThis.MidiPlayer=class MidiPlayer {
       throw Error('Check input channel, part, touch and transpose settings.')
     this.options=Object.freeze({mode,channel:mode==='bridge'?2:channel,velocity,transpose,bend,voice})
     this.handlers=handlers
+    this.bindings=new Map()
     this.clear()
   }
   clear(){
@@ -2498,10 +2575,88 @@ globalThis.MidiPlayer=class MidiPlayer {
     this.pitch=null
     this.level=0
     this.learning=null
+    this.pickup=new Map()
   }
-  learn(target){
-    if(this.options.mode==='bridge'||!['cutoff','decay','color'].includes(target))throw Error('Choose a keyboard input first.')
+  static binding({wire,n,target,kind}){
+    if(!Number.isInteger(wire)||wire<0||wire>15||!Number.isInteger(n)||n<0||n>119||n===64||
+       !['cutoff','decay','color'].includes(target)||!['direct','pickup','twos','offset'].includes(kind))
+      throw Error('Unsupported controller assignment.')
+    return Object.freeze({wire,n,target,kind})
+  }
+  static validateMap(rows){
+    if(!Array.isArray(rows)||!rows.length||rows.length>3)throw Error('Use one to three controller assignments.')
+    const bindings=new Map(),targets=new Set()
+    for(const row of rows){
+      const binding=MidiPlayer.binding(row)
+      const key=binding.wire*128+binding.n
+      if(bindings.has(key)||targets.has(binding.target))throw Error('Each control and channel/CC pair must be unique.')
+      targets.add(binding.target)
+      bindings.set(key,binding)
+    }
+    return bindings
+  }
+  useMap(rows,channels){
+    const next=MidiPlayer.validateMap(rows)
+    const {mode,channel}=this.options
+    if(mode==='bridge')throw Error('Choose a keyboard input first.')
+    for(const {wire} of next.values()){
+      if((channel&&wire+1!==channel)||(mode==='channels'&&!channels?.includes(wire+1)))
+        throw Error('This map needs input channel '+(wire+1)+'. Check the applied MIDI route.')
+    }
+    this.bindings=next
+    this.pickup.clear()
+    this.learning=null
+  }
+  get knob(){return [...this.bindings.values()].at(-1)}
+  learn(target,kind='direct'){
+    if(this.options.mode==='bridge')throw Error('Choose a keyboard input first.')
+    MidiPlayer.binding({target,kind,wire:0,n:0})
     this.learning=target
+    this.learnKind=kind
+  }
+  forget(target){
+    this.learning=null
+    for(const [id,binding] of this.bindings){
+      if(target&&binding.target!==target)continue
+      this.bindings.delete(id)
+      this.pickup.delete(id)
+    }
+  }
+  handleKnob(ch,wire,n,v,time){
+    const id=wire*128+n,binding=this.bindings.get(id)
+    if(this.learning){
+      const target=this.learning,kind=this.learnKind
+      this.learning=null
+      if(binding&&binding.target!==target){
+        this.handlers.mapConflict?.('Channel '+(wire+1)+' · CC'+n+' already controls '+binding.target+'. Clear that assignment first.')
+        return true
+      }
+      this.forget(target)
+      this.bindings.set(id,MidiPlayer.binding({wire,n,target,kind}))
+      this.handlers.learned?.({wire,n,target})
+      return true
+    }
+    if(!binding)return null
+    const {target,kind}=binding
+    if(kind!=='direct'){
+      const current=this.handlers.knobState?.(target)
+      if(!current){this.pickup.delete(id);return true}
+      const {lane,step,value}=current
+      if(kind==='pickup'){
+        // Each step has its own lock. Re-arm after a lane change or a manual edit.
+        const prior=this.pickup.get(id)
+        const same=prior&&prior.lane===lane&&prior.step===step&&prior.value===value
+        const caught=v===value||!!(same&&(prior.caught||(prior.physical-value)*(v-value)<=0))
+        this.pickup.set(id,{lane,step,value:caught?v:value,physical:v,caught})
+        if(!caught||v===value)return true
+      }else{
+        const delta=kind==='offset'?v-64:v<64?v:v-128
+        v=Math.max(0,Math.min(127,value+delta))
+        if(v===value)return true
+      }
+    }
+    this.handlers.knob?.(ch,n,v,time,target)
+    return true
   }
   pedalUp(ch,time){
     this.sustain.delete(ch)
@@ -2560,18 +2715,7 @@ globalThis.MidiPlayer=class MidiPlayer {
       else this.pedalUp(ch,time)
       return true
     }
-    if(type===11&&n<120){
-      if(this.learning){
-        this.knob={wire,n,target:this.learning}
-        this.learning=null
-        this.handlers.learned?.(this.knob)
-        return true
-      }
-      if(this.knob?.wire===wire&&this.knob.n===n){
-        this.handlers.knob?.(ch,n,v,time,this.knob.target)
-        return true
-      }
-    }
+    if(type===11&&n<120)return this.handleKnob(ch,wire,n,v,time)
     return null
   }
 }
@@ -2592,6 +2736,7 @@ globalThis.LiveMidi=class LiveMidi {
   constructor(handlers){
     this.handlers=handlers
     this.access=this.input=this.output=null
+    this.buses=[]
     this.sent=new Map()
     this.revision=0
     this.player=this.device=null
@@ -2651,7 +2796,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.access.onstatechange=()=>{
       if(this.access!==access)return
       const gone=(port,list)=>port&&(port.state==='disconnected'||list.get(port.id)!==port)
-      if(gone(this.input,access.inputs)||gone(this.output,access.outputs))
+      if(gone(this.input,access.inputs)||this.buses.some(bus=>gone(bus.port,access.outputs)))
         this.lost('MIDI port disconnected. Check any held notes on the receiver and select the ports again.')
       this.handlers.ports?.()
     }
@@ -2671,7 +2816,35 @@ globalThis.LiveMidi=class LiveMidi {
     const player=input&&options.player?new MidiPlayer(options.player,this.handlers):null
     const device=options.device?MidiDevices.prepare(options.device):null
     if(device&&(!notes||controls))throw Error('Instrument profiles send notes only. Enable note output and disable Studio CCs.')
-    return {input:input||null,output:output||null,mode,notes,controls,routes,player,device}
+    const extra=options.extra??[]
+    if(!Array.isArray(extra))throw Error('Check the list of additional outputs.')
+    const rows=[{id:outputId||'',notes,clock:mode==='send',config:device,channels:routes,controls}]
+    for(const row of extra){
+      if(!row||!row.id||typeof row.notes!=='boolean'||typeof row.clock!=='boolean'||!(row.notes||row.clock))
+        throw Error('Choose a port and enable notes or clock on each additional output.')
+      if(row.clock&&mode==='follow')throw Error('Switch to internal timing before sending MIDI clock.')
+      rows.push({id:row.id,notes:row.notes,clock:row.clock,channels:routes,
+        config:row.notes&&row.config?MidiDevices.prepare(row.config):null,controls:false})
+    }
+    if(extra.length){
+      const {issues}=StudioPreflight.inspect(rows)
+      if(issues.length)throw Error(issues.join(' '))
+    }
+    // Share a single scheduled queue and emergency releases across all
+    // non-overlapping rows addressed to one physical output.
+    const grouped=new Map()
+    for(const row of rows){
+      if(!row.id)continue
+      const port=this.access?.outputs.get(row.id)
+      if(!port||port.state==='disconnected')throw Error('A selected port is no longer available.')
+      if(!grouped.has(port))grouped.set(port,{port,rows:[],clock:false,started:false,sent:new Map(),cc:new Map()})
+      const bus=grouped.get(port)
+      if(row.clock)bus.clock=true
+      if(row.notes)bus.rows.push(row)
+    }
+    const buses=[...grouped.values()]
+    return {input:input||null,output:buses[0]?.port||null,buses,mode:buses.some(b=>b.clock)?'send':mode,
+      notes:buses.some(b=>b.rows.length),controls,routes,player,device}
   }
   connect(...args){this.install(this.plan(...args))}
   // Stage explicit port opens before replacing the working route. A disconnect,
@@ -2680,15 +2853,17 @@ globalThis.LiveMidi=class LiveMidi {
     if(this.opening)throw Error('Wait for the port check to finish.')
     const token=this.revision
     this.opening=true
-    const {input,output}=plan
+    const {input,buses}=plan
+    const outputs=buses.map(b=>b.port)
+    const active=port=>port===this.input||this.buses.some(b=>b.port===port)
     const valid=()=>token===this.revision&&ready()&&
       (!input||this.access?.inputs.get(input.id)===input&&input.state==='connected')&&
-      (!output||this.access?.outputs.get(output.id)===output&&output.state==='connected')
+      outputs.every(output=>this.access?.outputs.get(output.id)===output&&output.state==='connected')
     const staged=[]
     try{
-      for(const port of [input,output]){
+      for(const port of [input,...outputs]){
         if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
-        if(!port||port===this.input||port===this.output)continue
+        if(!port||active(port))continue
         staged.push(port)
         if(port.open){
           let timer
@@ -2704,11 +2879,14 @@ globalThis.LiveMidi=class LiveMidi {
       this.install(plan)
     }finally{
       this.opening=false
-      for(const port of staged)if(port!==this.input&&port!==this.output)this.closePort(port)
+      for(const port of staged)if(!active(port))this.closePort(port)
     }
   }
-  install({input,output,mode,notes,controls,routes,player,device}){
-    if(!this.disconnect([input,output]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+  install({input,output,buses,mode,notes,controls,routes,player,device}){
+    if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+    this.buses=buses
+    this.sent=buses[0]?.sent??new Map()
+    this.cc=buses[0]?.cc??new Map()
     this.player=player;this.device=device
     this.channels=Object.freeze(routes)
     this.resetClock()
@@ -2775,14 +2953,14 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.stats.ignored++
   }
-  send(bytes,t){
-    if(!this.output)return false
-    if(this.output.state==='disconnected'){
+  send(bytes,t,bus=this.buses[0]){
+    if(!bus||!this.output)return false
+    if(bus.port.state==='disconnected'){
       this.lost('MIDI output disconnected. Check the receiver for held notes.')
       return false
     }
     try{
-      this.output.send(bytes,t)
+      bus.port.send(bytes,t)
       if(bytes[0]<0xf0)this.lastOut=bytes
       this.stats.tx++
       return true
@@ -2800,22 +2978,29 @@ globalThis.LiveMidi=class LiveMidi {
   }
   // The output queue is timestamped in performance milliseconds, not context seconds.
   start(resume,time){
-    if(this.mode==='send'){
-      this.started=this.send([resume?0xfb:0xfa],time)
+    for(const bus of this.buses)if(bus.clock){
+      if(!this.send([resume?0xfb:0xfa],time,bus))return
+      bus.started=this.started=true
     }
   }
   tick(at,stepMs){
     if(this.mode==='send'&&this.started)
       for(let j=0;j<6;j++){
         const delta=typeof stepMs==='function'?stepMs(j*4):stepMs*j/6
-        if(!this.send([0xf8],at+delta))break
+        for(const bus of this.buses)if(bus.started&&!this.send([0xf8],at+delta,bus))return
       }
   }
   hit(i,event,mix,at,tickMs){
     if(!this.output||!this.notes)return
+    for(const bus of this.buses)for(const row of bus.rows){
+      if(!this.output)return
+      this.hitRoute(bus,row,i,event,mix,at,tickMs)
+    }
+  }
+  hitRoute(bus,row,i,event,mix,at,tickMs){
     let ch,note,velocity
-    if(this.device){
-      const target=MidiDevices.route(this.device,i,event)
+    if(row.config){
+      const target=MidiDevices.route(row.config,i,event)
       if(!target)return
       ;[ch,note,velocity]=target
     }else{
@@ -2824,28 +3009,29 @@ globalThis.LiveMidi=class LiveMidi {
     }
     const elapsed=typeof tickMs==='function'?tickMs:n=>n*tickMs
     const t=at+elapsed(event.offset)
-    if(this.controls){
+    if(row.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
         const id=ch*128+number
-        if(this.cc.get(id)!==value){
-          if(!this.send([0xb0|ch,number,value],t))return
-          this.cc.set(id,value)
+        if(bus.cc.get(id)!==value){
+          if(!this.send([0xb0|ch,number,value],t,bus))return
+          bus.cc.set(id,value)
         }
       }
     }
     const end=at+elapsed(event.offset+event.gate)
-    if(!this.send([0x90|ch,note,velocity],t))return
+    if(!this.send([0x90|ch,note,velocity],t,bus))return
     // Track immediately: even a failing scheduled Note Off needs an emergency release.
     const key=ch*128+note
-    this.sent.set(key,Math.max(this.sent.get(key)??0,end))
-    this.send([0x80|ch,note,0],end)
+    bus.sent.set(key,Math.max(bus.sent.get(key)??0,end))
+    this.send([0x80|ch,note,0],end,bus)
   }
   drain(stopClock){
     // Cancel scheduled attacks before issuing immediate releases. Do not clear
     // twice on Stop followed by disconnect or discard the new releases.
-    const out=this.output
     let ok=true
-    if(out&&(this.sent.size||this.cc.size||this.started)){
+    for(const bus of this.buses){
+      const out=bus.port
+      if(!bus.sent.size&&!bus.cc.size&&!bus.started)continue
       try{out.clear()}catch{this.stats.errors++;ok=false}
       const immediate=bytes=>{
         if(out.state==='disconnected'){ok=false;return}
@@ -2853,10 +3039,11 @@ globalThis.LiveMidi=class LiveMidi {
         catch{this.stats.errors++;ok=false}
       }
       const now=performance.now()
-      for(const [key,end] of this.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
-      if(stopClock&&this.started)immediate([0xfc])
+      for(const [key,end] of bus.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
+      if(stopClock&&bus.started)immediate([0xfc])
+      bus.sent.clear();bus.cc.clear()
+      if(stopClock)bus.started=false
     }
-    this.sent.clear();this.cc.clear()
     if(stopClock)this.started=false
     return ok
   }
@@ -2875,17 +3062,160 @@ globalThis.LiveMidi=class LiveMidi {
   disconnect(keep=[]){
     this.revision++
     const ok=this.drain(true)
-    const {input,output}=this
+    const {input,buses}=this
     if(input)input.onmidimessage=null
     this.input=this.output=null
+    this.buses=[]
     this.player=this.device=null
     this.lastIn=this.lastOut=null
     this.mode='internal'
     this.notes=this.controls=false
-    for(const port of [input,output])if(!ok||!keep.includes(port))this.closePort(port)
+    for(const port of [input,...buses.map(bus=>bus.port)])if(!ok||!keep.includes(port))this.closePort(port)
     return ok
   }
 }
+</script>
+<script>
+// Read-only routing analysis. The caller supplies port availability. No MIDI access here.
+'use strict'
+globalThis.StudioPreflight=(()=>{
+  const sorted=set=>[...set].sort((a,b)=>a-b)
+  const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
+  function plan(routes){
+    if(!Array.isArray(routes))throw Error('Check the proposed MIDI routes.')
+    return Array.from(routes,(r,i)=>{
+      if(typeof r?.id!=='string'||typeof r.notes!=='boolean'||typeof r.clock!=='boolean'||
+         (r.available!==undefined&&typeof r.available!=='boolean'))
+        throw Error('Check MIDI output '+(i+1)+'.')
+      const config=r.notes&&r.config!=null?MidiDevices.prepare(r.config):null
+      const map=r.notes&&!config?LiveMidi.validateChannels(r.channels??LiveMidi.defaultChannels()):null
+      // Reserve the whole profile even when the chosen song happens to be silent.
+      // Probe an in-range pitch so transposition cannot hide a channel collision.
+      const lanes=Score.tracks.map((_,j)=>{
+        if(!r.notes)return null
+        if(!config)return map[MidiFile.route(j,60)[0]]
+        const target=MidiDevices.route(config,j,{note:60,velocity:96})
+        return target?target[0]+1:null
+      })
+      const channels=sorted(new Set(lanes.filter(Boolean)))
+      const missing=(r.notes||r.clock)&&(!r.id||r.available===false)
+      return {id:r.id,config,lanes,info:{index:i+1,channels,notes:r.notes,clock:r.clock,missing}}
+    })
+  }
+  function inspectPlan(rows){
+    const routes=rows.map(row=>row.info),conflicts=[],missing=[],issues=[]
+    for(const [i,{id,info}] of rows.entries()){
+      if(info.missing){
+        missing.push(info.index)
+        issues.push('Output '+info.index+(id?' is unavailable.':' needs a port.'))
+      }
+      if(!id)continue
+      for(let j=0;j<i;j++){
+        if(id!==rows[j].id)continue
+        const prior=routes[j],clock=prior.clock&&info.clock
+        const channels=prior.channels.filter(n=>info.channels.includes(n))
+        if(!clock&&!channels.length)continue
+        const a=prior.index,b=info.index
+        conflicts.push({a,b,channels,clock})
+        const overlap=[channels.length?'Ch '+channels.join(', '):'',clock?'clock':''].filter(Boolean)
+        issues.push('Outputs '+a+' and '+b+' share '+overlap.join(' and ')+' on the same port.')
+      }
+    }
+    return {routes,conflicts,missing,issues}
+  }
+  function inspect(routes){return inspectPlan(plan(routes))}
+
+  // Ties, scene changes, conditions, linked turns, chords and rolls are evaluated
+  // by the transport's event generator. For counting attacks only, the duration
+  // of a gate beyond a scene boundary is immaterial. Accumulate pitches once
+  // per song to avoid expanding the entire arrangement again for every output.
+  function tally(project,bank,step,options){
+    const parts=project.scenes[step.scene]
+    for(let i=0;i<parts.length;i++){
+      const n=Score.timeAt(project,i,step.position)
+      if(n===null)continue
+      for(const event of Score.events(parts[i],i,n,Infinity,options)){
+        bank[i].counts[event.note]++
+        bank[i].attacks++
+      }
+    }
+  }
+  function measure(bank,rows){
+    const parts={filtered:[],muted:[],routed:[],dropped:[]},channels=new Set()
+    const routes=rows.map(({info})=>({index:info.index,notes:0,dropped:0,channels:new Set(),clock:info.clock}))
+    let notes=0,dropped=0
+    for(const [i,{counts,attacks,audible}] of bank.entries()){
+      if(!attacks)continue
+      let eligible=false,sent=false,skipped=false
+      for(const [j,{lanes,config}] of rows.entries()){
+        const ch=lanes[i]
+        if(!ch)continue
+        eligible=true
+        if(!audible)continue
+        const row=routes[j]
+        for(let pitch=0;pitch<counts.length;pitch++){
+          const count=counts[pitch]
+          if(!count)continue
+          if(config&&!MidiDevices.route(config,i,{note:pitch,velocity:96})){
+            skipped=true;dropped+=count;row.dropped+=count
+          }else{
+            sent=true;notes+=count;row.notes+=count
+            channels.add(ch);row.channels.add(ch)
+          }
+        }
+      }
+      if(!eligible)parts.filtered.push(i)
+      else if(!audible)parts.muted.push(i)
+      if(sent)parts.routed.push(i)
+      if(skipped)parts.dropped.push(i)
+    }
+    for(const row of routes)row.channels=sorted(row.channels)
+    return {notes,dropped,parts,channels:sorted(channels),routes,muted:parts.muted.length,filtered:parts.filtered.length}
+  }
+  function describe(row){
+    const fields=[quantity(row.bars,'bar'),quantity(row.notes,'note')]
+    if(row.dropped)fields.push(row.dropped+' out of range')
+    if(row.filtered)fields.push(quantity(row.filtered,'filtered part'))
+    if(row.muted)fields.push(quantity(row.muted,'muted part'))
+    return fields.join(' · ')
+  }
+  function checkAbort(signal){
+    if(signal?.aborted)throw new DOMException('MIDI check cancelled.','AbortError')
+  }
+  async function check(songs,routes,{signal}={}){
+    checkAbort(signal)
+    if(!Array.isArray(songs)||!songs.length||songs.length>32)throw Error('Choose 1–32 songs.')
+    const rows=plan(routes),result=inspectPlan(rows)
+    Object.assign(result,{songs:[],lines:[],bars:0,steps:0,notes:0,filtered:0,muted:0,dropped:0})
+    let start=performance.now()
+    for(const [index,score] of [...songs].entries()){
+      // Hold one private snapshot per scan. Preserve the set order if it changes.
+      const project=Score.clone(score),map=Score.timeline(project)
+      const bank=Score.tracks.map((_,i)=>({
+        counts:new Uint32Array(128),attacks:0,audible:Score.audible(project,i)
+      }))
+      const options={linked:project.linked}
+      for(let j=0;j<map.steps.length;j++){
+        tally(project,bank,map.steps[j],options)
+        if(j%128===0&&performance.now()-start>=8){
+          await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
+          checkAbort(signal)
+          start=performance.now()
+        }
+      }
+      const song={index:index+1,bars:map.bars.length,steps:map.steps.length,...measure(bank,rows)}
+      result.songs.push(song)
+      for(const key of ['bars','steps','notes','filtered','muted','dropped'])result[key]+=song[key]
+      const destinations=song.routes.filter((_,i)=>rows[i].info.notes)
+        .map(r=>'Out '+r.index+' · '+r.notes+(r.channels.length?' on Ch '+r.channels.join(', '):'')+
+          (r.dropped?' ('+r.dropped+' out of range)':''))
+      result.lines.push(['Song '+song.index,describe(song),...destinations].join(' · '))
+    }
+    result.summary=quantity(result.songs.length,'song')+' · '+describe(result)
+    return result
+  }
+  return Object.freeze({inspect,check})
+})()
 </script>
 <script>
 // A bounded diagnostic on a private MessagePort or an explicitly selected pair.
@@ -3270,12 +3600,14 @@ globalThis.TakeRecorder = (() => {
         this.remaining=0
         this.port.postMessage({finished:true})
       }
-      process([input]){
-        if(this.remaining && input.length){
-          const l=input[0],r=input[1]||l
-          for(let i=0;i<l.length;i++){
-            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,l[i]))*32767)
-            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,r[i]))*32767)
+      process([input],outputs){
+        if(this.remaining){
+          // Some engines expose zero input channels between voices. Count
+          // that quantum as silence so rests keep their duration in the WAV.
+          const l=input[0],r=input[1]||l,frames=l?.length??outputs[0][0].length
+          for(let i=0;i<frames;i++){
+            this.chunk[this.index++]=l?Math.round(Math.min(1,Math.max(-1,l[i]))*32767):0
+            this.chunk[this.index++]=r?Math.round(Math.min(1,Math.max(-1,r[i]))*32767):0
             if(this.index===this.chunk.length)this.flush()
             if(!--this.remaining){this.finish();break}
           }
@@ -3881,10 +4213,38 @@ globalThis.StudioTiming=class StudioTiming {
     this.worstMs=0
     this.restarts=0
     this.delivery=[]
+    this.resetGaps()
+  }
+  resetGaps(){
+    this.gaps=[]
+    this.previousWake=null
+    this.maxGapMs=null
+    this.wakeGuards=0
   }
   begin(){
     this.origin=null
     this.guard=0
+    this.resetGaps()
+  }
+  // Keep the audio clock in charge. A slow JS wake is a reason to queue
+  // further ahead before the next deadline, never to move the playhead.
+  wake(now=performance.now()){
+    const previous=this.previousWake
+    if(!Number.isFinite(now)||now<0)return
+    this.previousWake=now
+    if(previous===null||now<=previous)return
+    const gap=now-previous
+    if(this.gaps.length===128)this.gaps.shift()
+    this.gaps.push(gap)
+    this.maxGapMs=Math.max(this.maxGapMs??0,gap)
+    if(this.mode==='live'&&gap>=24){
+      if(!this.guard)this.wakeGuards++
+      this.guard=Math.max(this.guard,8)
+    }
+  }
+  get p95GapMs(){
+    const recent=this.gaps.slice().sort((x,y)=>x-y)
+    return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -3932,6 +4292,8 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
+    if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
+      this.wakeGuards+' preventive extensions')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
       rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')
@@ -3939,6 +4301,188 @@ globalThis.StudioTiming=class StudioTiming {
     return rows.join(' · ')
   }
 }
+</script>
+<script>
+// Same opt-in, silent renderer probe in desktop packages and browsers.
+// Everything is local to the trial, including the score, timing, mixer and recorder.
+'use strict'
+globalThis.StudioBenchmark=(()=>{
+  const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
+  const scoreMs=[0,287.5,737.5,1125,1500,1750]
+  const round=x=>Number.isFinite(x)?Math.round(1000*x)/1000:null
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  let busy=false
+
+  function fixture(){
+    const song=Score.make()
+    song.chaining=true
+    song.chain='AB'
+    song.timing=[{bar:1,tick:0,meter:'7/8'},{bar:1,tick:12,us:600000},
+      {bar:1,tick:132,us:500000},{bar:2,tick:0,meter:'5/8'}]
+    song.mix[0].decay=0
+    for(const [step,note,velocity] of phrase)
+      Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
+    return song
+  }
+
+  // Detect attacks independently at each rate, following test_timing.cjs.
+  async function measure(blob){
+    const view=new DataView(await blob.arrayBuffer())
+    const rate=view.getUint32(24,true),frames=(view.byteLength-44)/4
+    if(view.getUint32(0)!==0x52494646||view.getUint16(22,true)!==2||
+      view.getUint16(34,true)!==16||view.getUint32(40,true)!==frames*4||!rate||!Number.isInteger(frames))
+      throw Error('Expected a stereo 16-bit Studio WAV.')
+    const sample=(i,ch)=>view.getInt16(44+i*4+ch*2,true)/32768
+    const attacks=[]
+    let last=-Infinity
+    for(let i=0;i<frames;i++){
+      if(Math.max(Math.abs(sample(i,0)),Math.abs(sample(i,1)))<.002)continue
+      if(i-last>=rate*.1){
+        const end=Math.min(frames,i+Math.round(rate*.12))
+        let power=0
+        for(let j=i;j<end;j++)power+=sample(j,0)**2+sample(j,1)**2
+        attacks.push({ms:i*1000/rate,db:10*Math.log10(power/(2*(end-i)))})
+      }
+      last=i
+    }
+    return {rate,attacks}
+  }
+
+  function compare(take,reference){
+    const live=take.attacks,offline=reference.attacks
+    const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
+      attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
+    if(live.length!==phrase.length||offline.length!==phrase.length)
+      return {...result,status:'incomplete',reason:'Expected six attacks in each recording.'}
+    const deviations=offline.map((a,i)=>a.ms-scoreMs[i])
+    if(Math.max(...deviations)-Math.min(...deviations)>4)
+      return {...result,status:'incomplete',reason:'Offline reference drifted from the score.'}
+    const offsets=live.map((a,i)=>a.ms-offline[i].ms).sort((a,b)=>a-b)
+    const median=(offsets[2]+offsets[3])/2
+    const maxResidual=Math.max(...offsets.map(v=>Math.abs(v-median)))
+    return {...result,status:'ok',medianOffsetMs:round(median),maxResidualMs:round(maxResidual),
+      maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
+  }
+
+  // Bound pending permissions, suspended audio clocks and worklet flushes.
+  // No signal or recording is retained after this run.
+  async function bounded(task,signal,ms){
+    let timer,cancel
+    const deadline=new Promise((_,reject)=>{
+      cancel=()=>reject(Error('Timing check cancelled.'))
+      if(signal?.aborted)return cancel()
+      signal?.addEventListener('abort',cancel,{once:true})
+      timer=setTimeout(()=>reject(Error('Audio timed out. Keep Studio active and try again.')),ms)
+    })
+    try{return await Promise.race([deadline,task])}
+    finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
+  }
+
+  async function take(song,mode,signal){
+    const timing=new StudioTiming()
+    timing.select(mode)
+    const {lead,warmup,poll}=timing.settings
+    const {steps,secondsAt}=Score.timeline(song,1,1)
+    const started=performance.now()
+    const ctx=new AudioContext({latencyHint:'interactive'})
+    let interval,recorder,closed=false
+    async function capture(){
+      const graph=new StudioMix(ctx,song)
+      // Match Studio's pre-roll through the post-master meter. The monitoring
+      // branch is always at zero gain. The parallel worklet only copies samples.
+      const meter=ctx.createAnalyser(),silence=ctx.createGain()
+      meter.fftSize=1024
+      silence.gain.value=0
+      graph.output.connect(meter).connect(silence).connect(ctx.destination)
+      let finish
+      const done=new Promise(resolve=>{finish=resolve})
+      recorder=new TakeRecorder(ctx,meter,finish)
+      if(ctx.state!=='running')await ctx.resume()
+      while(!closed&&ctx.currentTime<warmup)await delay(poll)
+      if(closed)return
+      await recorder.start()
+      if(closed)return
+      const startupMs=round(performance.now()-started)
+      timing.begin()
+      let when=ctx.currentTime+lead,j=0
+      await new Promise((resolve,reject)=>{
+        function pump(){
+          try{
+            timing.wake()
+            const now=ctx.currentTime
+            while(j<steps.length&&when<now+timing.horizon){
+              if(timing.observeStep(when,now)){
+                graph.voices.stop(now)
+                when=now+lead
+              }
+              const {scene,position}=steps[j]
+              const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
+              for(const [i,part] of song.scenes[scene].entries()){
+                const n=Score.timeAt(song,i,position)
+                if(n===null)continue
+                const mix=Score.params(song,scene,i,n)
+                for(const hit of Score.events(part,i,n,steps.length-j+n,{linked:song.linked}))
+                  graph.hit(song,i,hit,when,mix,elapsed)
+              }
+              when+=elapsed(24)
+              j++
+            }
+            if(j===steps.length&&now>=when+.08)resolve()
+          }catch(e){reject(e)}
+        }
+        interval=setInterval(pump,poll)
+        pump()
+      })
+      clearInterval(interval)
+      recorder.stop()
+      const wav=await done
+      return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
+        wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
+        outputMs:round(ctx.outputLatency*1000)}
+    }
+    try{return await bounded(capture(),signal,6000)}
+    finally{
+      closed=true
+      clearInterval(interval)
+      if(recorder?.active)recorder.stop()
+      await bounded(ctx.close(),null,300).catch(()=>{})
+    }
+  }
+
+  async function run({signal,first='balanced'}={}){
+    if(busy)throw Error('A timing check is already running.')
+    if(!['balanced','live'].includes(first))throw Error('Choose Balanced or Live first.')
+    busy=true
+    const report={format:'studio-timing/1',first}
+    try{
+      const song=fixture()
+      let reference
+      for(const mode of first==='balanced'?['balanced','live']:['live','balanced']){
+        try{
+          if(signal?.aborted)throw Error('Timing check cancelled.')
+          if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
+            throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
+          const {wav,...metrics}=await take(song,mode,signal)
+          reference??=await bounded(StudioMix.render(song,-1,1,1).then(measure),signal,1600)
+          report[mode]={...metrics,...compare(await measure(wav),reference)}
+        }catch(e){report[mode]={status:'unavailable',reason:e.message}}
+      }
+      return report
+    }finally{busy=false}
+  }
+
+  function describe(report){
+    return ['balanced','live'].map(mode=>{
+      const r=report[mode],label=mode==='live'?'Live':'Balanced'
+      if(r.status!=='ok')return label+' · '+r.reason
+      return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+        r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
+        r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
+    }).join('\n')
+  }
+  return Object.freeze({run,describe,measure,compare,fixture})
+})()
 </script>
 <script>
 'use strict'
@@ -3986,8 +4530,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.4 Preview 1'
-  document.title='Volca Revival Studio 1.4 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.5 Preview 1'
+  document.title='Volca Revival Studio 1.5 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -4589,6 +5133,7 @@ async function preview(i,n){
 }
 function schedule(firstStamp){
   if(!playing)return
+  timing.wake()
   const now=ctx.currentTime
   while(when<now+timing.horizon){
     if(timing.observeStep(when,now)){
@@ -5149,6 +5694,7 @@ function refreshPorts(){
     if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
   $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
+  StudioRig.refresh()
 }
 let recordTone=false,selectProgram=false,lastTone=null
 // A fast controller can send many CCs per frame. Update the score immediately
@@ -5186,9 +5732,9 @@ const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime
   control:inputControl,
   bridge:bridgeInput,bend:bendChannel,stopChannel,
   knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
-  learned:({wire,n,target})=>{
-    $('assignment').textContent='Channel '+(wire+1)+' · CC'+n+' → selected part '+target
-  },
+  learned:()=>showAssignment(),
+  mapConflict:text=>{$('assignment').textContent=text},
+  knobState:target=>readKnobState(target),
   program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
   lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
 const channels=LiveMidi.defaultChannels().map(ch=>{
@@ -5242,12 +5788,12 @@ $('grant').onclick=async()=>{
 $('off').onclick=portsOff
 if(location.protocol==='https:'){
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.4.html'
+    a.download='Volca-Revival-Studio-1.5.html'
     a.click()
   }
 }
@@ -5314,12 +5860,21 @@ function inputFields(){
 }
 function settingsChanged(){
   routeChange++
+  StudioRig.invalidate()
   $('pendingRoute').hidden=!ports.access
   updatePreview()
 }
+function readKnobState(target){
+  if(!recordTone||!write||dialogOpen())return null
+  const lane=p.scenes[scene][part]
+  const pos=playing&&shown&&shown.scene===scene?localPos(part,shown.position):null
+  if(playing&&pos===null)return null
+  const step=pos===null?Math.min(selected,lane.length-1):pos%lane.length
+  const value=lane.locks[step]?.[target]??(target==='cutoff'?lane.steps[step].cutoff:null)??p.mix[part][target]
+  return {lane,step,value}
+}
 function showAssignment(){
-  const k=ports.player?.knob
-  $('assignment').textContent=k?'Channel '+(k.wire+1)+' · CC'+k.n+' → selected part '+k.target:'No assignment'
+  StudioMaps.route()
 }
 $('device').onchange=deviceFields
 $('map').onchange=inputFields
@@ -5333,18 +5888,6 @@ $('latencyMode').onchange=()=>{
   if(!setTimingMode($('latencyMode').value))$('latencyMode').value=timing.mode
   activity()
 }
-$('learn').onclick=()=>{
-  if(!ports.player||!recordTone){
-    $('assignment').textContent='Apply a MIDI input with Record tone CCs enabled first.'
-    return
-  }
-  ports.player.learn($('learnTarget').value)
-  $('assignment').textContent='Move one knob now. CC64 and channel mode messages are reserved.'
-}
-$('forget').onclick=()=>{
-  if(ports.player){ports.player.learning=null;ports.player.knob=null}
-  showAssignment()
-}
 function resetRouteDisplay(){
   routeChange++
   $('routeState').textContent='MIDI off'
@@ -5353,13 +5896,17 @@ function resetRouteDisplay(){
   showAssignment()
 }
 function describeRoute(){
-  const d=ports.device
-  const label=MidiDevices.profiles.find(profile=>profile.id===d?.id)?.label
   const input=ports.input?'IN · '+(ports.input.name||'Controller')+' → '+
     ($('map').value==='bridge'?nameOf(+$('bridgeVoice').value):$('map').selectedOptions[0].textContent):''
-  const output=ports.notes?'OUT · '+(d?.track!=null?nameOf(d.track)+' → ':'')+(label||'Studio channels')+
-    (d?.channel?' ch '+d.channel:'')+' / '+(ports.output.name||'MIDI'):''
-  return [input,output,ports.mode==='send'?'Clock → '+(ports.output.name||'MIDI'):ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
+  const outputs=ports.buses.map(bus=>{
+    const parts=bus.rows.map(({config:d})=>{
+      const label=MidiDevices.profiles.find(profile=>profile.id===d?.id)?.label
+      return (d?.track!=null?nameOf(d.track)+' → ':'')+(label||'Studio channels')+(d?.channel?' ch '+d.channel:'')
+    })
+    if(bus.clock)parts.push('clock')
+    return 'OUT · '+(bus.port.name||'MIDI')+' · '+parts.join(' + ')
+  })
+  return [input,...outputs,ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
 }
 async function applyRouting(){
   const free=()=>!playing&&!recorder?.active&&!recordPending&&!$('play').disabled
@@ -5372,13 +5919,14 @@ async function applyRouting(){
     const receive=$('receiveCC').checked,programs=$('programs').checked
     if((receive||programs)&&!$('midiIn').value)throw Error('Select an input for controller or program messages.')
     const transmit=$('sendNotes').checked||$('sync').value==='send'
-    if($('midiOut').value&&!transmit&&!$('midiIn').value)
+    const extra=StudioRig.extra()
+    if($('midiOut').value&&!transmit&&!$('midiIn').value&&!extra.length)
       throw Error('Enable Send sequencer and live pad notes or send clock, or turn off the output.')
     const plan=ports.plan($('midiIn').value,transmit?$('midiOut').value:'',$('sync').value,
       $('sendNotes').checked,$('sendCC').checked,remap,{
         player:{mode:$('map').value,channel:+$('inputChannel').value,voice:+$('bridgeVoice').value,
           velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
-        device:$('sendNotes').checked?deviceChoice():null})
+        device:$('sendNotes').checked?deviceChoice():null,extra})
     if(!plan.input&&!plan.output){portsOff();return}
     $('portInfo').textContent='Opening selected ports…'
     await audio()
@@ -5411,6 +5959,327 @@ function suspendStudio(){
 }
 window.addEventListener('pagehide',suspendStudio)
 document.addEventListener('freeze',suspendStudio)
+</script>
+<script>
+// Local tone controls only. Saved maps do not contain port identities or enable MIDI.
+'use strict'
+globalThis.StudioMaps=(()=>{
+  const key='volca-revival-controller-maps-v1'
+  function checkName(name){
+    if(typeof name!=='string'||!name.trim()||name.length>40||/[\x00-\x1f\x7f]/.test(name))
+      throw Error('Use a map name of 1–40 characters.')
+    return name.trim()
+  }
+  function decode(text){
+    if(text===null)return new Map()
+    const items=JSON.parse(text),saved=new Map()
+    if(!Array.isArray(items))throw Error('Invalid controller map list.')
+    for(const {name,bindings} of items){
+      if(checkName(name)!==name||saved.has(name))throw Error('Invalid or duplicate map name.')
+      saved.set(name,[...MidiPlayer.validateMap(bindings).values()])
+    }
+    return saved
+  }
+  function update(storage,name,rows,confirmChange){
+    name=checkName(name)
+    const raw=storage.getItem(key),saved=decode(raw)
+    if(rows===null&&!saved.has(name))throw Error('Choose a saved map to delete.')
+    if(saved.has(name)&&!confirmChange((rows===null?'Delete':'Replace')+' the saved map “'+name+'”?'))return false
+    if(rows===null)saved.delete(name)
+    else saved.set(name,[...MidiPlayer.validateMap(rows).values()])
+    if(storage.getItem(key)!==raw)throw Error('Another tab changed the maps. Check the list and try again.')
+    storage.setItem(key,JSON.stringify([...saved].map(([name,bindings])=>({name,bindings}))))
+    return true
+  }
+  if(typeof document==='undefined')return {key,decode,update}
+
+  const labels={direct:'Absolute',pickup:'Pickup',twos:'Relative 1 / 127',offset:'Relative 65 / 63'}
+  const hints={
+    direct:'Follow the knob position immediately.',
+    pickup:'Move through the current step value before taking control. Each step has its own pickup point.',
+    twos:'Two’s complement encoder. Value 1 adds one and 127 subtracts one.',
+    offset:'Binary offset encoder. Value 65 adds one and 63 subtracts one.'
+  }
+  const notice=text=>$('mapNotice').textContent=text
+  const announce=text=>$('assignment').textContent=text
+  let prepared=null
+  function refresh(){
+    const current=ports.player
+    $('mapRows').replaceChildren()
+    for(const entry of prepared?.rows??current?.bindings.values()??[]){
+      const item=add($('mapRows'),'li')
+      add(item,'strong',null,entry.target)
+      add(item,'span',null,'Ch '+(entry.wire+1)+' · CC'+entry.n)
+      add(item,'span',null,labels[entry.kind])
+    }
+    const k=current?.knob
+    announce(prepared?'Preview · “'+prepared.name+'” · Apply an input with tone CCs to activate.':
+      k?'Channel '+(k.wire+1)+' · CC'+k.n+' → selected part '+k.target:'No assignment')
+    notice('')
+  }
+  // Only a freshly applied keyboard route can consume a preview. Nothing in
+  // this panel requests MIDI or stores the names or IDs of the chosen ports.
+  function route(){
+    const pending=prepared
+    prepared=null
+    refresh()
+    if(!pending||!ports.player)return
+    try{
+      ready().useMap(pending.rows,ports.channels)
+      refresh()
+      notice('Loaded “'+pending.name+'” · '+pending.rows.length+' active.')
+    }catch(e){
+      notice(e.message)
+      $('portInfo').textContent+=' Map not applied. '+e.message
+    }
+  }
+  function ready(){
+    if(!ports.player||!recordTone||ports.player.options.mode==='bridge')
+      throw Error('Apply a MIDI input with Record tone CCs enabled first.')
+    return ports.player
+  }
+  function readList(name=$('mapList').value){
+    const list=$('mapList')
+    list.replaceChildren()
+    option('mapList','','Choose a map')
+    try{
+      const saved=decode(localStorage.getItem(key))
+      for(const title of saved.keys())option('mapList',title,title)
+      if(saved.has(name))list.value=name
+    }catch{notice('Cannot read saved maps. Check local storage. You can still learn controls.')}
+  }
+  function action(fn){
+    try{fn()}
+    catch(error){
+      if(error instanceof DOMException)notice('Cannot use local storage. Your active controls remain available.')
+      else if(error instanceof SyntaxError||error instanceof TypeError)notice('Invalid map data. Saved maps were left untouched.')
+      else notice(error.message)
+    }
+  }
+  function cancel(){
+    if(ports.player?.learning){ports.player.learning=null;refresh()}
+  }
+  $('learnTarget').onchange=cancel
+  $('learnKind').onchange=()=>{cancel();$('mapHint').textContent=hints[$('learnKind').value]}
+  $('learnKind').onchange()
+  $('learn').onclick=()=>{
+    try{
+      ready().learn($('learnTarget').value,$('learnKind').value)
+      notice('')
+      announce('Move one knob now. CC64 and channel mode messages are reserved.')
+    }catch(error){announce(error.message)}
+  }
+  $('forget').onclick=()=>{
+    const target=$('learnTarget').value
+    ports.player?.forget(target)
+    if(prepared){
+      prepared.rows=prepared.rows.filter(row=>row.target!==target)
+      if(!prepared.rows.length)prepared=null
+    }
+    refresh()
+  }
+  $('forgetAll').onclick=()=>{
+    if(ports.player?.bindings.size&&!confirm('Clear active controls? Saved maps will stay on this device.'))return
+    prepared=null
+    ports.player?.forget()
+    refresh()
+  }
+  $('learnPanel').addEventListener('toggle',()=>{
+    if($('learnPanel').open)readList()
+    else cancel()
+  })
+  $('mapList').onchange=()=>{$('mapName').value=$('mapList').value;notice('')}
+  $('mapSave').onclick=()=>action(()=>{
+    const player=ready(),rows=[...player.bindings.values()]
+    if(!rows.length)throw Error('Learn a control before saving your map.')
+    const name=checkName($('mapName').value)
+    if(!update(localStorage,name,rows,confirm))return
+    readList(name)
+    notice('Saved “'+name+'” on this device.')
+  })
+  $('mapLoad').onclick=()=>action(()=>{
+    const name=$('mapList').value
+    const rows=decode(localStorage.getItem(key)).get(name)
+    if(!rows)throw Error('Choose a saved map to load.')
+    if(!ports.player){
+      prepared={name,rows}
+      refresh()
+      return
+    }
+    const player=ready()
+    if(player.bindings.size&&!confirm('Replace the active controls with “'+name+'”?'))return
+    player.useMap(rows,ports.channels)
+    refresh()
+    notice('Loaded “'+name+'” · '+rows.length+' active.')
+  })
+  $('mapDelete').onclick=()=>action(()=>{
+    const name=$('mapList').value
+    if(!name)throw Error('Choose a saved map to delete.')
+    if(!update(localStorage,name,null,confirm))return
+    if(prepared?.name===name){prepared=null;refresh()}
+    readList('')
+    $('mapName').value=''
+    notice('Deleted “'+name+'”. Active controls are unchanged.')
+  })
+  window.addEventListener('storage',event=>{
+    if((event.key===key||event.key===null)&&$('learnPanel').open){
+      readList('')
+      notice('Saved maps changed in another tab. Choose a map again.')
+    }
+  })
+  return {route}
+})()
+</script>
+<script>
+// Additional destinations are session-only. A check never opens a port.
+'use strict'
+globalThis.StudioRig=(()=>{
+  const rows=[]
+  let scan=null,trial=null,receipt=null
+  function invalidate(){
+    scan?.abort()
+    $('rigStatus').textContent=''
+    $('rigResults').hidden=true
+    $('rigResults').replaceChildren()
+  }
+  function portsFor(select){
+    const previous=select.value
+    select.replaceChildren(new Option('Off',''))
+    if(ports.access)for(const port of ports.access.outputs.values()){
+      if(port.state==='connected')select.add(new Option(port.name||port.id,port.id))
+    }
+    select.disabled=!ports.access
+    select.value=previous
+    if(select.selectedIndex===-1)select.selectedIndex=0
+  }
+  function refresh(){
+    invalidate()
+    for(const row of rows)portsFor(row.port)
+  }
+  function addRow(){
+    const root=add($('extraOutputs'),'fieldset','extraOut')
+    const title=add(root,'legend')
+    const grid=add(root,'div','extraFields')
+    const input=(text,key,tag='select')=>add(add(grid,'label',null,text),tag,key)
+    const port=input('Port','port'),profile=input('Send to','profile'),source=input('Part','sourcePart')
+    const channel=input('Channel','channel'),shift=input('Transpose','shift','input'),fixed=input('Velocity','fixed','input')
+    portsFor(port)
+    for(const d of MidiDevices.profiles)profile.add(new Option(d.label,d.id))
+    for(let ch=1;ch<=16;ch++)channel.add(new Option(ch,ch))
+    Object.assign(shift,{type:'number',value:'0',min:-24,max:24})
+    Object.assign(fixed,{type:'number',value:'0',min:0,max:127,title:'0 follows the pattern'})
+    const bar=add(root,'div','actions')
+    function toggle(label,cls,checked){
+      const el=add(bar,'label')
+      const input=add(el,'input',cls)
+      input.type='checkbox';input.checked=checked;el.append(label)
+      return input
+    }
+    const notes=toggle('Notes','notesOut',true),clock=toggle('Clock','clockOut',false)
+    const remove=add(bar,'button','removeOut','Remove')
+    const hint=add(root,'small')
+    function update(){
+      const d=MidiDevices.profiles.find(d=>d.id===profile.value),before=source.value
+      source.replaceChildren()
+      if(d.tracks){
+        for(const i of d.tracks)source.add(new Option(nameOf(i).replace('Volca ',''),i))
+        source.value=before!==''&&d.tracks.includes(+before)?before:'3'
+      }
+      for(const [field,on] of [[profile,true],[source,d.tracks],[channel,d.channel],[shift,d.transpose],[fixed,d.velocity]])
+        field.parentElement.hidden=field.disabled=!notes.checked||!on
+      hint.textContent=notes.checked?d.hint+(d.velocity?' Velocity 0 follows the part.':''):'Clock and transport only.'
+    }
+    profile.onchange=notes.onchange=update
+    const row={port,title,remove,read(){
+      if(!notes.checked&&!clock.checked)throw Error(title.textContent+' needs Notes or Clock. Remove it to skip it.')
+      const config=notes.checked?MidiDevices.prepare({id:profile.value,track:+source.value,channel:+channel.value,
+        transpose:shift.valueAsNumber,velocity:fixed.valueAsNumber}):null
+      return {id:port.value,config,notes:notes.checked,clock:clock.checked}
+    }}
+    function renumber(){
+      rows.forEach((r,i)=>{
+        r.title.textContent='Output '+(i+2)
+        r.remove.setAttribute('aria-label','Remove output '+(i+2))
+      })
+      settingsChanged()
+    }
+    remove.onclick=()=>{
+      rows.splice(rows.indexOf(row),1);root.remove();renumber()
+      $('addOutput').focus()
+    }
+    rows.push(row)
+    update();renumber()
+    ;(port.disabled?profile:port).focus()
+  }
+  function extra(){return rows.map(r=>r.read())}
+  async function check(set){
+    invalidate()
+    if(playing||recordPending||recorder?.active||$('play').disabled||trial){
+      $('rigStatus').textContent='Stop playback, recording and timing tests before checking a set.'
+      return
+    }
+    const job=scan=new AbortController()
+    $('cancelScan').hidden=false
+    try{
+      const songs=set?StudioSetlist.scores():[p]
+      if(!songs.length)throw Error('Open or create a set list first. Check song works on the editor alone.')
+      const notes=$('sendNotes').checked
+      const proposals=[{id:$('midiOut').value,config:notes?deviceChoice():null,notes,
+        channels:channels.map(el=>+el.value),clock:$('sync').value==='send'},...extra()]
+      if(!proposals.some(r=>r.notes||r.clock))throw Error('Enable notes or clock for a proposed output first. You can check without ports.')
+      for(const r of proposals)r.available=ports.access?.outputs.get(r.id)?.state==='connected'
+      $('rigStatus').textContent='Checking '+songs.length+' song(s)…'
+      const result=await StudioPreflight.check(songs,proposals,{signal:job.signal})
+      if(job.signal.aborted)return
+      if($('sync').value==='follow'&&proposals.some(r=>r.clock))result.issues.push('Switch to internal timing before sending MIDI clock.')
+      if($('sync').value==='follow'&&!$('midiIn').value)result.issues.push('Choose an input to follow its clock.')
+      $('rigStatus').textContent=result.summary+' · '+(result.issues.length?'Review output settings':'No output conflicts')
+      const out=$('rigResults')
+      out.hidden=false
+      for(const issue of result.issues)add(out,'p','routeIssue',issue)
+      for(const row of result.routes)if(row.notes||row.clock)
+        add(out,'div','routeCheck','Output '+row.index+' · '+[row.channels.length?'Ch '+row.channels.join(', '):'',row.clock?'clock':'',row.missing?'no port':''].filter(Boolean).join(' · '))
+      for(const line of result.lines)add(out,'p',null,line)
+      out.scrollTop=0
+    }catch(e){if(!job.signal.aborted)$('rigStatus').textContent=e.message}
+    finally{if(job===scan){scan=null;$('cancelScan').hidden=true}}
+  }
+  $('checkSong').onclick=()=>check(false)
+  $('checkSet').onclick=()=>check(true)
+  $('cancelScan').onclick=invalidate
+  $('addOutput').onclick=addRow
+  $('io').addEventListener('close',()=>{invalidate();trial?.abort()})
+  $('cancelTiming').onclick=()=>trial?.abort()
+  $('saveTiming').onclick=()=>{if(receipt)download('Studio-timing.json',receipt)}
+  $('runTiming').onclick=async()=>{
+    const out=$('benchResult')
+    if(trial)return
+    if(playing||recordPending||recorder?.active||ports.input||ports.output||ports.opening||testController||$('play').disabled){
+      out.textContent='Stop playback and recording, finish loopback and disconnect MIDI first.'
+      return
+    }
+    invalidate()
+    trial=new AbortController()
+    const locks=['grant','connect','probe','runTiming','checkSong','checkSet'].map($)
+    const before=locks.map(el=>el.disabled)
+    for(const el of locks)el.disabled=true
+    $('saveTiming').hidden=true;$('cancelTiming').hidden=false
+    out.textContent='Running two silent takes. Keep Studio in the foreground…'
+    try{
+      const report=await StudioBenchmark.run({signal:trial.signal})
+      if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
+      receipt={edition:$('edition').textContent.trim(),...report}
+      out.textContent=StudioBenchmark.describe(report)
+      $('saveTiming').hidden=false
+    }catch(e){out.textContent=e.message}
+    finally{
+      trial=null
+      locks.forEach((el,i)=>el.disabled=before[i])
+      $('cancelTiming').hidden=true
+    }
+  }
+  return {refresh,invalidate,extra}
+})()
 </script>
 <script>
 // Stage edits locally. Only Apply changes the project, in one undo entry.
@@ -6251,6 +7120,7 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
+  list.scores=()=>items.map(item=>item.score)
   list.dirty=false
   title.oninput=()=>{list.dirty=items.length>0}
   const count=()=>items.length+(items.length===1?' song':' songs')+' · '+

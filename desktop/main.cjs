@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.4 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.5 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -120,11 +120,20 @@ app.whenReady().then(async () => {
     const wire = [], inputPort = {id:'in',state:'connected'}, outputPort = {
       id:'out',state:'connected',send:bytes=>wire.push(bytes),clear:()=>{}
     }
+    const beats = [], drums = {id:'drums',state:'connected',send:bytes=>beats.push(bytes),clear:()=>{}}
     const local = new LiveMidi({})
-    local.access = {inputs:new Map([['in',inputPort]]),outputs:new Map([['out',outputPort]])}
-    const options = {device:{id:'fm2',track:3,channel:16},player:{mode:'bridge'}}
+    local.access = {inputs:new Map([['in',inputPort]]),outputs:new Map([['out',outputPort],['drums',drums]])}
+    const options = {device:{id:'fm2',track:3,channel:16},player:{mode:'bridge'},
+      extra:[{id:'drums',config:{id:'drum'},clock:true,notes:true}]}
     await local.arm(local.plan('in','out','internal',true,false,undefined,options))
+    local.start(false,performance.now())
     local.hit(3,{note:60,velocity:92,gate:6,offset:0},{},performance.now(),5)
+    local.hit(12,{note:36,velocity:92,gate:6,offset:0},{},performance.now(),5)
+    const scan = await StudioPreflight.check(StudioSetlist.evening().projects,options.extra)
+    const controls = MidiPlayer.validateMap([{wire:0,n:74,target:'color',kind:'pickup'}])
+    if (beats.length!==3 || beats[0][0]!==250 || beats[1][0]!==144 || beats[2][0]!==128 ||
+        scan.songs.length!==3 || scan.bars!==23 || scan.notes<1 || controls.size!==1)
+      throw Error('Multi-output or controller check failed')
     inputPort.onmidimessage({data:[177,18,127],timeStamp:performance.now()})
     const profiles = MidiDevices.profiles.length
     if (profiles!==7 || wire.length!==2 || wire[0][0]!==159 || wire[1][0]!==143 ||
@@ -132,12 +141,21 @@ app.whenReady().then(async () => {
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)
       throw Error('Live MIDI profiles or timing failed')
-    return {profiles, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+    return {profiles, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
       rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
       cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
   })()`)
-  const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron }
+  // Same isolated probe and mode order as workstation/test_benchmark.cjs.
+  // Keep missing audio and incomplete results visible on headless hosts.
+  const trials = []
+  for (const first of ['balanced','live','balanced','live']) {
+    const report = await window.webContents.executeJavaScript(
+      'StudioBenchmark.run({first:' + JSON.stringify(first) + '})', true)
+    trials.push(report)
+  }
+  const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
+    chromium: process.versions.chrome, trials }
   if (process.env.STUDIO_SMOKE_RECEIPT) {
     writeFileSync(process.env.STUDIO_SMOKE_RECEIPT, JSON.stringify(receipt), {flag:'wx'})
   }

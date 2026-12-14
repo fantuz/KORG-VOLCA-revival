@@ -8,6 +8,7 @@ globalThis.MidiPlayer=class MidiPlayer {
       throw Error('Check input channel, part, touch and transpose settings.')
     this.options=Object.freeze({mode,channel:mode==='bridge'?2:channel,velocity,transpose,bend,voice})
     this.handlers=handlers
+    this.bindings=new Map()
     this.clear()
   }
   clear(){
@@ -17,10 +18,88 @@ globalThis.MidiPlayer=class MidiPlayer {
     this.pitch=null
     this.level=0
     this.learning=null
+    this.pickup=new Map()
   }
-  learn(target){
-    if(this.options.mode==='bridge'||!['cutoff','decay','color'].includes(target))throw Error('Choose a keyboard input first.')
+  static binding({wire,n,target,kind}){
+    if(!Number.isInteger(wire)||wire<0||wire>15||!Number.isInteger(n)||n<0||n>119||n===64||
+       !['cutoff','decay','color'].includes(target)||!['direct','pickup','twos','offset'].includes(kind))
+      throw Error('Unsupported controller assignment.')
+    return Object.freeze({wire,n,target,kind})
+  }
+  static validateMap(rows){
+    if(!Array.isArray(rows)||!rows.length||rows.length>3)throw Error('Use one to three controller assignments.')
+    const bindings=new Map(),targets=new Set()
+    for(const row of rows){
+      const binding=MidiPlayer.binding(row)
+      const key=binding.wire*128+binding.n
+      if(bindings.has(key)||targets.has(binding.target))throw Error('Each control and channel/CC pair must be unique.')
+      targets.add(binding.target)
+      bindings.set(key,binding)
+    }
+    return bindings
+  }
+  useMap(rows,channels){
+    const next=MidiPlayer.validateMap(rows)
+    const {mode,channel}=this.options
+    if(mode==='bridge')throw Error('Choose a keyboard input first.')
+    for(const {wire} of next.values()){
+      if((channel&&wire+1!==channel)||(mode==='channels'&&!channels?.includes(wire+1)))
+        throw Error('This map needs input channel '+(wire+1)+'. Check the applied MIDI route.')
+    }
+    this.bindings=next
+    this.pickup.clear()
+    this.learning=null
+  }
+  get knob(){return [...this.bindings.values()].at(-1)}
+  learn(target,kind='direct'){
+    if(this.options.mode==='bridge')throw Error('Choose a keyboard input first.')
+    MidiPlayer.binding({target,kind,wire:0,n:0})
     this.learning=target
+    this.learnKind=kind
+  }
+  forget(target){
+    this.learning=null
+    for(const [id,binding] of this.bindings){
+      if(target&&binding.target!==target)continue
+      this.bindings.delete(id)
+      this.pickup.delete(id)
+    }
+  }
+  handleKnob(ch,wire,n,v,time){
+    const id=wire*128+n,binding=this.bindings.get(id)
+    if(this.learning){
+      const target=this.learning,kind=this.learnKind
+      this.learning=null
+      if(binding&&binding.target!==target){
+        this.handlers.mapConflict?.('Channel '+(wire+1)+' · CC'+n+' already controls '+binding.target+'. Clear that assignment first.')
+        return true
+      }
+      this.forget(target)
+      this.bindings.set(id,MidiPlayer.binding({wire,n,target,kind}))
+      this.handlers.learned?.({wire,n,target})
+      return true
+    }
+    if(!binding)return null
+    const {target,kind}=binding
+    if(kind!=='direct'){
+      const current=this.handlers.knobState?.(target)
+      if(!current){this.pickup.delete(id);return true}
+      const {lane,step,value}=current
+      if(kind==='pickup'){
+        // Each step has its own lock. Re-arm after a lane change or a manual edit.
+        const prior=this.pickup.get(id)
+        const same=prior&&prior.lane===lane&&prior.step===step&&prior.value===value
+        const caught=v===value||!!(same&&(prior.caught||(prior.physical-value)*(v-value)<=0))
+        this.pickup.set(id,{lane,step,value:caught?v:value,physical:v,caught})
+        if(!caught||v===value)return true
+      }else{
+        const delta=kind==='offset'?v-64:v<64?v:v-128
+        v=Math.max(0,Math.min(127,value+delta))
+        if(v===value)return true
+      }
+    }
+    this.handlers.knob?.(ch,n,v,time,target)
+    return true
   }
   pedalUp(ch,time){
     this.sustain.delete(ch)
@@ -79,18 +158,7 @@ globalThis.MidiPlayer=class MidiPlayer {
       else this.pedalUp(ch,time)
       return true
     }
-    if(type===11&&n<120){
-      if(this.learning){
-        this.knob={wire,n,target:this.learning}
-        this.learning=null
-        this.handlers.learned?.(this.knob)
-        return true
-      }
-      if(this.knob?.wire===wire&&this.knob.n===n){
-        this.handlers.knob?.(ch,n,v,time,this.knob.target)
-        return true
-      }
-    }
+    if(type===11&&n<120)return this.handleKnob(ch,wire,n,v,time)
     return null
   }
 }

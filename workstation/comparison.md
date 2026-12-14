@@ -29,6 +29,10 @@
 
 **Responsiveness.** The [timing panel](latency.md) distinguishes a shorter scheduling lead, event delivery, clock variation and browser audio estimates. Use the measured results for comparisons within Studio. No same-rig test establishes a speed advantage over another application.
 
+## Studio 1.5 follow-up
+
+The same [controller map](maps.md) can now recall three assignments on a local installation. A [whole-set check](preflight.md) previews multiple outputs. Bidirectional controller feedback and moving maps across computers remain useful comparisons. The new [timing test](benchmark.md) compares the same score in the browser and packaged app before introducing MIDI, cables and external instruments.
+
 ## Next comparison tests
 
 Extend these checks to real controllers, accessible navigation and rehearsals across Pages, the offline file and all three desktop platforms.

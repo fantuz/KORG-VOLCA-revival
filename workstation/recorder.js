@@ -26,12 +26,14 @@ globalThis.TakeRecorder = (() => {
         this.remaining=0
         this.port.postMessage({finished:true})
       }
-      process([input]){
-        if(this.remaining && input.length){
-          const l=input[0],r=input[1]||l
-          for(let i=0;i<l.length;i++){
-            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,l[i]))*32767)
-            this.chunk[this.index++]=Math.round(Math.min(1,Math.max(-1,r[i]))*32767)
+      process([input],outputs){
+        if(this.remaining){
+          // Some engines expose zero input channels between voices. Count
+          // that quantum as silence so rests keep their duration in the WAV.
+          const l=input[0],r=input[1]||l,frames=l?.length??outputs[0][0].length
+          for(let i=0;i<frames;i++){
+            this.chunk[this.index++]=l?Math.round(Math.min(1,Math.max(-1,l[i]))*32767):0
+            this.chunk[this.index++]=r?Math.round(Math.min(1,Math.max(-1,r[i]))*32767):0
             if(this.index===this.chunk.length)this.flush()
             if(!--this.remaining){this.finish();break}
           }

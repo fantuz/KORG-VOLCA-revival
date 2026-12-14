@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "1.4.0-beta.1"
+VERSION = "1.5.0-beta.1"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -69,9 +69,18 @@ def smoke(executable):
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
         path = Path(folder) / "receipt.json"
         print("Testing", executable, flush=True)
-        subprocess.run([executable, "--studio-smoke"], timeout=60, check=True,
+        subprocess.run([executable, "--studio-smoke"], timeout=150, check=True,
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
         result = json.loads(path.read_text(encoding="utf-8"))
+        trials = result.pop("trials")
+        if len(trials) != 4 or result["routes"] != 2 or result["scanned"] != 23:
+            raise ValueError("Incomplete routing or timing receipt")
+        for index, trial in enumerate(trials, 1):
+            if trial.get("format") != "studio-timing/1":
+                raise ValueError("Unexpected timing probe")
+            report = dict(browser="electron", version=result["runtime"], engine=result["chromium"],
+                          platform=result["platform"], arch=result["arch"], run=index, **trial)
+            print(json.dumps(report, separators=(",", ":")), flush=True)
         if (result["parts"] != 23 or result["bars"] != 4 or result["midi"] <= 0 or result["wav"] <= 44
                 or result["loop"] != 32 or result["stems"] < 3000000 or result["sequence"] <= 0
                 or result["rehearsal"] != 26460 or result["cues"] != 4 or result["pitch"] != "C3"

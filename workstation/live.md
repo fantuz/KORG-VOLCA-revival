@@ -13,7 +13,7 @@ Studio’s mobile layout works for editing. For a live rig, use a desktop browse
 3. Choose **Apply routing**, confirm the active route and close the dialog. Select Keys and play. Enable **Overdub** to write notes. **Record set** captures the sound of the local mixer.
 4. Try **Light** for quiet keys or **Firm** to give stronger attacks more headroom. Transpose covers ±24 semitones. Notes outside MIDI 0–127 are dropped. Mapped drum lanes retain their trigger notes. CC64 holds notes. Pitch bend supports ±2 or ±12 semitones on melodic voices. Continuous bends reach an audio take. A pattern preserves the underlying notes.
 
-**Learn a knob** after enabling **Record tone CCs during Overdub** and applying the input. Choose cutoff, color or decay, press **Learn** and move an absolute CC knob. Its channel and CC appear in the panel. CC64, channel mode controls and messages outside the chosen channel are excluded. Close the panel, enable **Overdub** and turn the knob to write tone locks for the selected part. **Clear** removes the assignment. One learned knob takes precedence over its normal Studio assignment until cleared or rerouted.
+**[Map your controls](maps.md)** after enabling **Record tone CCs during Overdub** and applying the input. Choose cutoff, color or decay, press **Learn** and move a knob. Choose absolute, pickup or the appropriate relative encoder setting. Save a named map locally for future sessions. Close the panel and enable **Overdub** to write tone locks on the selected part. CC64 and channel mode controls remain reserved.
 
 ## Use OpenTheremin Bridge
 
@@ -29,7 +29,7 @@ The Bridge owns the serial connection. Studio receives standard MIDI. This workf
 
 [Preview an output profile](devices.md) before enabling devices. The preview counts the first 16 steps of the selected scene using the proposed settings. Select an output, enable **Send sequencer and live pad notes**, then apply. Start Studio playback. To monitor the external synthesizer, listen to its audio output separately. The XY expression pad, incoming keyboard and Bridge do not echo through the output.
 
-Use one input and one output at a time. Note and clock transmission are independently enabled. Never loop the destination back into the source. The active route appears above the controls and in the main footer. The proposed settings take effect only on **Apply routing**. A failed port opening leaves a working route in place if it is still available. Routes and assignments stay out of project files, Project MIDI and set lists.
+Use one input and [multiple destinations](preflight.md). Choose **+ Add output** for each additional destination. Use **Check song** or **Check set** to see projected notes, missing ports and channel conflicts before applying. Note and clock transmission are independently enabled. Never loop the destination back into the source. The active route appears above the controls and in the main footer. The proposed settings take effect only on **Apply routing**. A failed port opening leaves a working route in place if it is still available. Routes and assignments stay out of project files, Project MIDI and set lists.
 
 ## Check a live setup
 

@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 1.5 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) · 14 December 2026
+
+- [Map three tone controls](workstation/maps.md) with conflict checks, pickup, absolute and relative modes. Save named maps locally and activate them deliberately.
+- [Split parts across multiple outputs](workstation/preflight.md). Check the current song or all set snapshots without MIDI access. Studio detects missing ports, clock and channel conflicts. Losing a port disarms the rig.
+- [Compare timing](workstation/benchmark.md) in the app or a browser using a changing-tempo phrase, silent recording, offline reference and downloadable JSON. Live extends its scheduling window after a slow wake. Balanced stays the default.
+- Preserve silent blocks between notes in Firefox recordings. The editor, offline bundle and desktop previews share this fix.
+
 ## [Studio 1.4 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1) · 14 December 2026
 
 - [Instrument output](workstation/devices.md) offers seven profiles and a silent 16-step check. The current song, MIDI files and software timbres remain independent of port selection.

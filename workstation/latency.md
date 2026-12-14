@@ -11,11 +11,16 @@ Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer t
 
 The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. Both profiles request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
 
+## Repeat a controlled test
+
+Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Keep Studio visible for both silent takes. **Save results** downloads JSON. Repeat in the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
+
 ## Read the timing display
 
 | Reading | Interpretation |
 | --- | --- |
-| Lookahead | How far ahead Studio prepares steps. After a late step Live temporarily increases this to 75 ms. After 32 on-time steps the window shrinks again. |
+| Lookahead | How far ahead Studio prepares steps. A timer gap of at least 24 ms widens Live from 36 to 75 ms for at least eight steps. A late step extends protection to 32 steps. The downbeat lead stays at 12 ms. |
+| Timer gap | Time between scheduler calls, including the requested interval. The display tracks the last 128 gaps for p95, the maximum gap and the number of preventive extensions. A wider window means less time to change an upcoming note. |
 | Browser base and output estimate | Values the browser exposes for [audio processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/baseLatency) and [output](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/outputLatency). A missing estimate shows as **n/a**. |
 | Late steps | The internal scheduler reached a step after its audio deadline. The worst delay is the largest miss since reset. Delays above 60 ms cause a fresh start from the next unscheduled step to avoid a burst of catch-up notes. |
 | MIDI note to handler p95 | The 95th percentile of the latest 128 valid delays between a Note On [event timestamp](https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp) and its handling in Studio. Browser time precision can limit this reading. |

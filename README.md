@@ -1,14 +1,14 @@
 # KORG VOLCA Revival
 
-**[Play Studio 1.4 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.4.0-beta.1) · [Handbook](workstation/README.md) · [1.4 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/8)
+**[Play Studio 1.5 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) · [Handbook](workstation/README.md) · [1.5 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/9)
 
-**Play your instruments with Studio 1.4.** Open **MIDI** in desktop Chrome or Edge. Select **Volca FM2** to preview a Keys phrase without opening a port. [Seven live output profiles](workstation/devices.md) cover FM, FM2, Sample, two Sample2 modes, Drum split mode and a general external instrument. The receiver supplies its own sound.
+**Play your instruments with Studio 1.5.** Open **MIDI** in desktop Chrome or Edge. Select **Volca FM2** to preview a Keys phrase without opening a port. [Seven live output profiles](workstation/devices.md) cover FM, FM2, Sample, two Sample2 modes, Drum split mode and a general external instrument. The receiver supplies its own sound.
 
 ![Studio MIDI setup showing OpenTheremin input and Volca FM2 output before connection](workstation/live.png)
 
-**[Connect a keyboard or OpenTheremin Bridge](workstation/live.md)** · Filter input on any of 16 channels, adjust touch and transpose, use sustain and pitch bend, or learn one knob. Bridge can play a continuous voice through an existing MIDI input. Use one input and one output at a time. Physical MIDI tests are [still open](https://github.com/fantuz/KORG-VOLCA-revival/issues/11).
+**[Connect a keyboard or OpenTheremin Bridge](workstation/live.md)** · Filter input on any of 16 channels, adjust touch and transpose, use sustain and pitch bend, or [map three controls](workstation/maps.md). Bridge can play a continuous voice through an existing MIDI input. Split parts across several outputs and [check an entire set](workstation/preflight.md) before connecting anything. Physical MIDI tests are [still open](https://github.com/fantuz/KORG-VOLCA-revival/issues/11).
 
-**[Compare Live and Balanced timing](workstation/latency.md)** · Choose **MIDI → Timing** while stopped. Live schedules the downbeat 12 ms ahead. Balanced uses 35 ms and leaves more room for busy machines. The guide explains how to interpret the software measurements. See [how eight other open-source tools handle MIDI](workstation/comparison.md).
+**[Compare Live and Balanced timing](workstation/latency.md)** · Choose **MIDI → Timing** while stopped. Live schedules the downbeat 12 ms ahead. Balanced uses 35 ms and leaves more room for busy machines. Use **Compare timing** and **Save results** to [repeat the same silent test](workstation/benchmark.md) on the Web and in the desktop app. See [how eight other open-source tools handle MIDI](workstation/comparison.md).
 
 **Keep your projects.** Create, rehearse and record in a [supported desktop browser](workstation/distribution.md#browser-support-and-upgrades). Press **Ctrl+S** or **Cmd+S** to download a project. If another tab changes the draft or Studio cannot read it, [autosave pauses](workstation/README.md#keep-your-work) so you can save both copies. Save set lists and WAV takes separately.
 

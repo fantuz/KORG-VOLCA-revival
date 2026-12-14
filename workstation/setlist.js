@@ -123,6 +123,7 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
+  list.scores=()=>items.map(item=>item.score)
   list.dirty=false
   title.oninput=()=>{list.dirty=items.length>0}
   const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
