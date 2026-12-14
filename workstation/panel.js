@@ -431,6 +431,7 @@ if(location.protocol==='https:'){
   $('projectHub').href=projectURL
   $('stableRelease').href=projectURL+'/releases/latest'
   $('followMe').href='https://github.com/fantuz'
+  $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
   $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1','_blank','noopener,noreferrer')
