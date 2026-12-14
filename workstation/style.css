@@ -145,6 +145,8 @@ h2{font-size:19px;letter-spacing:-.025em;margin:0}
 footer{letter-spacing:.025em;padding:0 4px;flex-wrap:wrap}
 #projectLinks{display:flex;flex-wrap:wrap;gap:6px}
 #projectLinks a{display:flex;align-items:center;font:600 12px system-ui;letter-spacing:normal;padding:6px 8px}
+#projectHub{gap:5px}
+@media(max-width:420px){#projectHub .starTarget{display:none}}
 #stableRelease{color:var(--mint)}
 dialog{padding:24px;max-width:min(540px,93vw);background:var(--card);border:1px solid #646c78;border-radius:12px;line-height:1.65}
 dialog::backdrop{background:#090b10b8}
