@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.7 Preview 1'
-  document.title='Volca Revival Studio 1.7 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.8 Preview 1'
+  document.title='Volca Revival Studio 1.8 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -242,7 +242,7 @@ $('chain').onclick=()=>{
   if(clock){clock.queued=null;clock.index=-1}
   if(!p.chaining)p.scene=scene
   persist();sceneState()
-  message(p.chaining?'One letter per bar. The chain starts on the next downbeat.':'Repeating the current scene.')
+  message(p.chaining?'One letter per bar. The chain starts on the next unscheduled downbeat.':'Repeating the current scene.')
 }
 $('copy').onclick=()=>$('destination').showModal()
 $('cancel').onclick=()=>$('destination').close()
@@ -251,7 +251,7 @@ function selectScene(s){
   p.chaining=false;p.scene=s
   if(playing){
     clock.queued=s
-    message('Scene '+S.letters[s]+' queued for the next bar.')
+    message('Scene '+S.letters[s]+' queued for the next unscheduled bar.')
   }else{
     if(clock)halt(true)
     scene=s;render()

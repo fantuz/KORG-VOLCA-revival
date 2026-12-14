@@ -115,9 +115,28 @@ globalThis.StudioRig=(()=>{
   $('checkSet').onclick=()=>check(true)
   $('cancelScan').onclick=invalidate
   $('addOutput').onclick=addRow
+  function repeatedTiming(reports,alternate){
+    const title=reports[0].workload==='dense'?'Dense':'Reference'
+    const lines=[title+' · '+reports.length+' pairs']
+    for(const mode of ['balanced',alternate]){
+      const takes=reports.map(r=>r[mode])
+      const good=takes.filter(r=>r.status==='ok')
+      const measured=takes.filter(r=>Number.isFinite(r.steps))
+      const sum=key=>measured.reduce((n,r)=>n+r[key],0)
+      const fields=[mode[0].toUpperCase()+mode.slice(1),good.length+'/'+takes.length+' complete']
+      if(good.length)fields.push(Math.max(...good.map(r=>r.maxResidualMs))+' ms worst deviation')
+      if(measured.length)fields.push(sum('late')+'/'+sum('steps')+' late steps',sum('restarts')+' restart'+(sum('restarts')===1?'':'s'))
+      const problems=new Set(takes.filter(r=>r.status!=='ok').map(r=>r.reason))
+      lines.push([...fields,...problems].join(' · '))
+    }
+    return lines.join('\n')
+  }
   $('io').addEventListener('close',()=>{invalidate();trial?.abort()})
+  window.addEventListener('pagehide',()=>trial?.abort())
   $('cancelTiming').onclick=()=>trial?.abort()
-  $('saveTiming').onclick=()=>{if(receipt)download('Studio-timing.json',receipt)}
+  $('saveTiming').onclick=()=>{
+    if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
+  }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
     if(trial)return
@@ -126,17 +145,25 @@ globalThis.StudioRig=(()=>{
       return
     }
     invalidate()
+    receipt=null
     trial=new AbortController()
-    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad'].map($)
+    const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
+    const count=$('timingRuns').value==='3'?3:1
+    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
-    out.textContent='Running two silent takes. Keep Studio in the foreground…'
     try{
-      const report=await StudioBenchmark.run({signal:trial.signal,dense:$('timingLoad').value==='dense'})
-      if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
-      receipt={edition:$('edition').textContent.trim(),...report}
-      out.textContent=StudioBenchmark.describe(report)
+      const edition=$('edition').textContent.trim(),reports=[]
+      for(let i=1;i<=count;i++){
+        const first=i%2?'balanced':alternate
+        out.textContent=(count===1?'Running two silent takes':'Pair '+i+' of '+count)+'. Keep Studio in the foreground…'
+        const report=await StudioBenchmark.run({signal:trial.signal,dense,alternate,first})
+        if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
+        reports.push({edition,...report})
+      }
+      receipt=count===1?reports[0]:reports.map((report,i)=>({run:i+1,...report}))
+      out.textContent=count===1?StudioBenchmark.describe(receipt):repeatedTiming(reports,alternate)
       $('saveTiming').hidden=false
     }catch(e){out.textContent=e.message}
     finally{

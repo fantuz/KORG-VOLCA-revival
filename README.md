@@ -17,10 +17,10 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/11">1.7 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/12">1.8 milestone</a>
 </p>
 
-| Studio 1.7 | Choose your download |
+| Studio 1.7 · previous release | Choose your download |
 | --- | --- |
 | [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/Volca-Revival-Studio-1.7-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
 | Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64.zip) |
@@ -28,6 +28,12 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
 | Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/volca-revival-studio_1.7.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-linux-amd64.tar.gz) |
 
 The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+
+## Rehearse with Studio 1.8
+
+Under **MIDI → Timing**, try [Stage](workstation/stage.md) for a prepared performance. It schedules the first beat 100 ms after the transport is ready and prepares up to 400 ms of steps. Choose Live for last-minute changes or keep Balanced for general use.
+
+[Run three timing comparisons](workstation/repeat.md) and save the JSON. The silent test uses its own score, with an optional 23-part arrangement. [Milestone 1.8](https://github.com/fantuz/KORG-VOLCA-revival/milestone/12) tracks the [packaged builds](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml). See the [1.5–1.8 timing comparison and raw results](workstation/results-1.8.md).
 
 ## Try Studio 1.7
 

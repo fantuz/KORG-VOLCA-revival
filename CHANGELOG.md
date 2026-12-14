@@ -1,5 +1,11 @@
 # Release notes
 
+## [Studio 1.8](https://github.com/fantuz/KORG-VOLCA-revival/milestone/12) · 14 December 2026
+
+- Choose [Stage](workstation/stage.md) when playing a prepared show. The first note is scheduled 100 ms after the transport is ready. Studio queues up to 400 ms of steps. Live and Balanced keep their settings.
+- [Compare three pairs](workstation/repeat.md) under MIDI → Timing. The test alternates the first mode, shows the worst timing deviation, counts restarts and keeps each trial in the JSON export. The original single-pair option remains available.
+- [Compare archived versions](workstation/compare_versions.cjs) with the same changing-tempo phrase and [check offline renders](workstation/render_compare.md) for changes in sample values or note timing. No physical MIDI equipment is needed.
+
 ## [Studio 1.7 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1) · 14 December 2026
 
 - [Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism) combines a portable [three-clip kit](workstation/samples.md) with two [FM patches and a Modular part](workstation/synth.md). Use all ten Beats slots with your own WAVs. Choose whether to include audio in saved projects, sets, Project MIDI and libraries.

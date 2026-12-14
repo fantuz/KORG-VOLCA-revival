@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.7 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.8 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -155,6 +155,7 @@ app.whenReady().then(async () => {
     const profiles = MidiDevices.profiles.length
     if (profiles!==13 || wire.length!==2 || wire[0][0]!==159 || wire[1][0]!==143 ||
         local.player.pitch!==84 || !local.disconnect() || local.input || local.output ||
+        !setTimingMode('stage') || timing.horizon!==.4 || timing.settings.lead!==.1 ||
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)
       throw Error('Live MIDI profiles or timing failed')
@@ -166,9 +167,11 @@ app.whenReady().then(async () => {
   // Same isolated probe and mode order as workstation/test_benchmark.cjs.
   // Keep missing audio and incomplete results visible on headless hosts.
   const trials = []
-  for (const dense of [false,true]) for (const first of (dense?['balanced','live']:['balanced','live','balanced','live'])) {
+  const probes = [[false,'live',4],[true,'live',2],[true,'stage',2]]
+  for (const [dense,alternate,count] of probes) for (let i=0;i<count;i++) {
+    const first = i%2 ? alternate : 'balanced'
     const report = await window.webContents.executeJavaScript(
-      'StudioBenchmark.run(' + JSON.stringify({first,dense}) + ')', true)
+      'StudioBenchmark.run(' + JSON.stringify({first,dense,alternate}) + ')', true)
     trials.push(report)
   }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,

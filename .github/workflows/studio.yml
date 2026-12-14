@@ -52,6 +52,7 @@ jobs:
           node node_modules/playwright/cli.js install --only-shell chromium
           node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=4 --observe
           node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=2 --dense --observe
+          node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=2 --dense --observe --stage
       - name: Build portable ZIP and record digest
         run: python -m workstation.package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

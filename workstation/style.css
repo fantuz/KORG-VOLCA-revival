@@ -294,6 +294,10 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #routeState{color:var(--mint);font-size:14px}
 #portCount,#rxLamp,#txLamp{font:12px var(--mono);color:var(--sub);white-space:nowrap}
 #io p{margin:6px 0 12px}
+.benchChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:8px 12px;margin:0 0 10px}
+.benchChoices label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;font-size:13px;color:var(--sub)}
+.benchChoices select{color:var(--text)}
+#benchResult{overflow-wrap:anywhere}
 #io h2{font-size:18px;margin:18px 0 12px}
 .routeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .routeGrid section,.wireLog output{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}

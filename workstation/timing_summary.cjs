@@ -15,9 +15,9 @@ for(const row of rows){
   const fixture=row.workload??'reference'
   assert.ok(['reference','dense'].includes(fixture),'Unrecognized workload')
   if(workload&&fixture!==workload)continue
-  const label=row.host||row.platform+' '+row.arch
-  const engine=row.browser==='electron'?'Desktop':row.browser
-  const id=label+' | '+engine+(detailed?' | '+fixture:'')
+  const label=row.host||row.edition||[row.platform,row.arch].filter(Boolean).join(' ')||'Studio'
+  const engine=row.browser==='electron'?'Desktop':row.browser||'Local'
+  const id=[label,row.studio&&'v'+row.studio,row.gapMs&&row.gapMs+' ms gap'].filter(Boolean).join(' · ')+' | '+engine+(detailed?' | '+fixture:'')+(row.stage?' vs Stage':'')
   if(!groups.has(id))groups.set(id,[])
   groups.get(id).push(row)
 }
@@ -33,7 +33,7 @@ function metric(rows,key,reduce){
 console.log('| Host | App | '+(detailed?'Workload | ':'')+'Mode | Complete | Attacks | Late steps | Arm | Offset | Worst residual | Timer p95 | Longest gap |'+
   (detailed?' Late setups | Min margin | Pressure guards |':''))
 console.log('| '+'--- | '.repeat(detailed?4:3)+'---: | '.repeat(detailed?11:8).trimEnd())
-for(const [label,pairs] of groups)for(const mode of ['balanced','live']){
+for(const [label,pairs] of groups)for(const mode of ['balanced',pairs[0].stage?'stage':'live']){
   const all=pairs.map(r=>r[mode])
   const good=all.filter(t=>t.status==='ok')
   for(const t of good){

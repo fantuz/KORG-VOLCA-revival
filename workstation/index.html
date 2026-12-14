@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.7</title>
+<title>Volca Revival Studio 1.8</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -126,7 +126,7 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.7</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.8</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -337,16 +337,21 @@
   </details>
  </div>
  <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
- <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
+ <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
+ <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
  <p id="timingStatus"></p>
  <section class="benchPanel">
-  <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+  <div class="benchChoices">
+   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+   <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
+   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
+  </div>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
    <button id="saveTiming" hidden>Save results</button>
   </div>
-  <p>Silent 7/8 test · Balanced and Live · about six seconds. Measures Studio’s own audio, excluding MIDI hardware and speakers.</p>
+  <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
  <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>

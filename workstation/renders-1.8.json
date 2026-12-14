@@ -1,0 +1,592 @@
+{
+  "format": "studio-render/1",
+  "browser": "chromium",
+  "version": "151.0.7922.34",
+  "platform": "win32",
+  "arch": "x64",
+  "rate": 44100,
+  "runs": 3,
+  "editions": [
+    {
+      "name": "1.5",
+      "htmlHash": "0c000f28a44e52e0fee86e25f8facb74947e36e7f557af3c5110a2a99d149dc6",
+      "trials": [
+        {
+          "run": 1,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "208b10282e95acede0f62ffb0eef6fe21f3c0ef36b21d78d6a6367ec91399693"
+        },
+        {
+          "run": 2,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "cf5cf409cdfa9fe9b13f72cdb5fc8e6f80a91dfaff84cfdfa643e8ee06ce3157",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 24,
+                "peak": 1,
+                "rms": 0.0069093,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 7,
+                "peak": 1,
+                "rms": 0.00373145,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 3,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "b03e1c4459d8d4eb077ddb184afb56cf9221f416100e0b4334fbec15a36a57c1",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 15,
+                "peak": 1,
+                "rms": 0.00546228,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 7,
+                "peak": 1,
+                "rms": 0.00373145,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.6",
+      "htmlHash": "6ad72af67493283f1375d6f44c99a8e53a18ed0c5d5d52817d7e42f452720b4e",
+      "trials": [
+        {
+          "run": 1,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "cd89116c974d842777960858feddfb84266c5e72182c335d8d3bd5b1c7e07540",
+          "vsBaseline": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 5,
+                "peak": 1,
+                "rms": 0.00315365,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 6,
+                "peak": 1,
+                "rms": 0.00345465,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 2,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "1c3846106ad054f91df80e1d10cab1724446de6cb3381ed03c973cd1c4776738",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 6,
+                "peak": 1,
+                "rms": 0.00345465,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 15,
+                "peak": 1,
+                "rms": 0.00546228,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 3,
+          "pcmHash": "3644b229b32c0733be369602edefde62d2be21098b99c3b419341a315f050d61",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "720c86c0115279d3a5ec4026c63f46859b73b6234074e848a26bdd337e3ee428",
+          "vsFirst": {
+            "changed": 16,
+            "peak": 1,
+            "rms": 0.0068421,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 4,
+                "peak": 1,
+                "rms": 0.00282071,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 13,
+                "peak": 1,
+                "rms": 0.00508511,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.7",
+      "htmlHash": "e363a0a2435d1eebaea74f4df3a8b18089938a6d7e4fb46511ef90241c031d6a",
+      "trials": [
+        {
+          "run": 1,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "370ba77c947225cd3ec013d32e1ff4b615765dc80e33c71b0ff684c324099aca",
+          "vsBaseline": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 4,
+                "peak": 1,
+                "rms": 0.00282071,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 12,
+                "peak": 1,
+                "rms": 0.00488561,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 2,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "2b6833986073c56042f4eb23b540dc6ab1ae5b109622c32f2d0850185d27c513",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 4,
+                "peak": 1,
+                "rms": 0.00282071,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 6,
+                "peak": 1,
+                "rms": 0.00345465,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 3,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "515e1f0b9f8c3fd21aaa36a9c3b31c8eeadca481b5321319616199894dcc681e",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 3,
+                "peak": 1,
+                "rms": 0.00244281,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 11,
+                "peak": 1,
+                "rms": 0.00467762,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.8",
+      "htmlHash": "e509e842e849c3e1d7e4438457f99ded347c18a321ec17b3f3a9beecbe7dc4ef",
+      "trials": [
+        {
+          "run": 1,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "04ebaae28113871a6a2fd0d1ea77afb8c55704fcdd40d1eabe9c4f65b1a271f1",
+          "vsBaseline": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 5,
+                "peak": 1,
+                "rms": 0.00315365,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 9,
+                "peak": 1,
+                "rms": 0.00423106,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              },
+              {
+                "part": 5,
+                "changed": 2,
+                "peak": 1,
+                "rms": 0.00199454,
+                "firstNonzeroFrames": [
+                  9926,
+                  9926
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 2,
+          "pcmHash": "8b84f0724e5ee6767741716ba5ae3c1d914152d2f383b5b825eed12aaf83a209",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "95610a0fe098ac8d02fe26dd5c88ebf325fa21851f17f8e99aafbca3fe292354",
+          "vsFirst": {
+            "changed": 0,
+            "peak": 0,
+            "rms": 0,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 6,
+                "peak": 1,
+                "rms": 0.00345465,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 10,
+                "peak": 1,
+                "rms": 0.00445993,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "run": 3,
+          "pcmHash": "2ac39fe6b604beefd44c47435b78f5e6d6fe2f56c1b00c5748c39c0280a7bc38",
+          "attackFrames": [
+            296,
+            12963,
+            32806,
+            49895,
+            66427,
+            77462
+          ],
+          "stemsHash": "b1b3cf311dc2969b4a8cd8d67c63818614dae0957ff95c5f1c1b5eb0c94c8ed0",
+          "vsFirst": {
+            "changed": 28,
+            "peak": 1,
+            "rms": 0.00905124,
+            "maxAttackShiftFrames": 0,
+            "changedStems": [
+              {
+                "part": 1,
+                "changed": 4,
+                "peak": 1,
+                "rms": 0.00282071,
+                "firstNonzeroFrames": [
+                  11,
+                  11
+                ]
+              },
+              {
+                "part": 4,
+                "changed": 14,
+                "peak": 1,
+                "rms": 0.00527706,
+                "firstNonzeroFrames": [
+                  835,
+                  835
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "scoreHash": "9e1faf036135d2b84c2d253d722ce3a6624d9a14cc4f5e22764f737b83a3a1f4",
+  "frames": 170888,
+  "framesPerStem": 251370
+}

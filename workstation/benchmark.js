@@ -198,16 +198,17 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced',dense=false}={}){
+  async function run({signal,first='balanced',dense=false,alternate='live'}={}){
     if(busy)throw Error('A timing check is already running.')
-    if(!['balanced','live'].includes(first))throw Error('Choose Balanced or Live first.')
+    if(!['live','stage'].includes(alternate))throw Error('Choose Live or Stage for comparison.')
+    if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
     if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
     busy=true
     const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
     try{
       const song=fixture(),load=dense?denseFixture():null
       let reference
-      for(const mode of first==='balanced'?['balanced','live']:['live','balanced']){
+      for(const mode of first==='balanced'?['balanced',alternate]:[alternate,'balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
@@ -224,15 +225,15 @@ globalThis.StudioBenchmark=(()=>{
   }
 
   function describe(report){
-    return ['balanced','live'].map(mode=>{
-      const r=report[mode],label=(mode==='live'?'Live':'Balanced')+(report.workload==='dense'?' · Dense':'')
+    return ['balanced',report.stage?'stage':'live'].map(mode=>{
+      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+(report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }
   return Object.freeze({run,describe,measure,compare,fixture,denseFixture})

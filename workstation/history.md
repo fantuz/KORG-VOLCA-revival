@@ -1,8 +1,8 @@
 # What changed across Studio's GitHub Pages builds?
 
-14 December 2026 · Releases through [Studio 1.7 and the Star link](https://github.com/fantuz/KORG-VOLCA-revival/tree/34c5278/docs)
+14 December 2026 · Releases through [the complete Studio 1.7 report](https://github.com/fantuz/KORG-VOLCA-revival/tree/8012d10/docs)
 
-Studio 1.7 retains every earlier static control ID. The **Evening** example arrived separately from the editor. Its [publication](https://github.com/fantuz/KORG-VOLCA-revival/commit/31ccf41) added a set list while leaving the Studio HTML unchanged.
+Studio 1.8 retains every earlier static control ID. The **Evening** example arrived separately from the editor. Its [publication](https://github.com/fantuz/KORG-VOLCA-revival/commit/31ccf41) added a set list while leaving the Studio HTML unchanged.
 
 ## Why Evening set failed to open
 
@@ -19,9 +19,9 @@ The [browser regression test](test_source.cjs) compares a 300 BPM, 9/4 file at 4
 
 ## Which versions reached Pages?
 
-Through `34c5278`, [Pages](https://github.com/fantuz/KORG-VOLCA-revival/deployments/github-pages) served `main` from `/docs`. Of 41 build runs, 34 succeeded, four failed and three were cancelled. Checking every deployment's status history, including superseded deployments, confirmed 18 successful revisions across 26 deployment records through `31ccf41`. One 1.1 Beta 2, three 1.2 builds and the 1.3 and 1.4 releases followed. Studio 1.5 and the gallery, timing reports and footer updates added five more successful deployments. Studio 1.6, its timing report and the profile link added three. Studio 1.7 and the Star link added two. [One failed run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159948192) accounts for two failed deployments. RC2 first reached Pages in `1c8dd7a` after the [cancelled build](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166986978).
+Through `8012d10`, [Pages](https://github.com/fantuz/KORG-VOLCA-revival/deployments/github-pages) served `main` from `/docs`. Of 44 build runs, 37 succeeded, four failed and three were cancelled. Checking every deployment's status history, including superseded deployments, confirmed 18 successful revisions across 26 deployment records through `31ccf41`. One 1.1 Beta 2, three 1.2 builds and the 1.3 and 1.4 releases followed. Studio 1.5 and the gallery, timing reports and footer updates added five more successful deployments. Studio 1.6, its timing report and the profile link added three. the complete Studio 1.7 report added two. [One failed run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159948192) accounts for two failed deployments. RC2 first reached Pages in `1c8dd7a` after the [cancelled build](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166986978).
 
-Those 34 successful builds contained twenty distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
+Those 37 successful builds contained twenty distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
 
 | Source | SHA-256 prefix | Control IDs | What changed | Pages builds |
 |---|---|---:|---|---|
@@ -44,7 +44,7 @@ Those 34 successful builds contained twenty distinct Studio files. Each row grou
 | [49488c0](https://github.com/fantuz/KORG-VOLCA-revival/blob/49488c0/docs/index.html) | `6ad72af674` | 177 | Glass Arcade, four voices, MIDI profiles and startup timing | [49488c0](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49299781767) · [6d3a296](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49300997533) |
 | [c9baf6a](https://github.com/fantuz/KORG-VOLCA-revival/blob/c9baf6a/docs/index.html) | `a8b3941533` | 178 | Follow me in the online footer | [c9baf6a](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49303097881) |
 | [70b3a08](https://github.com/fantuz/KORG-VOLCA-revival/blob/70b3a08/docs/index.html) | `e363a0a243` | 185 | Prism Circuit, sample kit, FM editor, Modular and dense timing | [70b3a08](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304717152) |
-| [34c5278](https://github.com/fantuz/KORG-VOLCA-revival/blob/34c5278/docs/index.html) | `b12c90deca` | 185 | Star on GitHub replaces GitHub in the online footer | [34c5278](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49305598952) |
+| [34c5278](https://github.com/fantuz/KORG-VOLCA-revival/blob/34c5278/docs/index.html) | `b12c90deca` | 185 | Star on GitHub replaces GitHub in the online footer | [34c5278](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49305598952) · [656f980](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49309076111) · [89dea80](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49309953186) · [8012d10](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49334421721) |
 
 Two apparent losses have simpler explanations. **Export scene to library** became **Scene sketch**, alongside **Full library**. The rhythm editor was absent on a [parallel 0.9 branch](https://github.com/fantuz/KORG-VOLCA-revival/blob/9d01fc88d70af3f379357c350edaa33e429243e2/workstation/index.html). The [merge](https://github.com/fantuz/KORG-VOLCA-revival/commit/3da5c40bd3c6415320b6c09a38f303627054b41a) brought it back before the next successful publication.
 

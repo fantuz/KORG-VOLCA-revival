@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -35,6 +35,8 @@ DOCS = {
     "workstation/maps.md": "maps.md",
     "workstation/preflight.md": "preflight.md",
     "workstation/benchmark.md": "benchmark.md",
+    "workstation/stage.md": "stage.md",
+    "workstation/repeat.md": "repeat.md",
     "workstation/latency.md": "latency.md",
     "workstation/comparison.md": "comparison.md",
     "workstation/rendering.md": "rendering.md",
@@ -75,9 +77,9 @@ Read lmms.md before opening a session. Try the local check in loopback.md.
 The browser supplies the runtime. No installer or instrument is required.
 MIDI files work offline. Use current desktop Chrome or Edge for live MIDI.
 See live.md for controllers and OpenTheremin Bridge, devices.md for instruments
-and latency.md for the Live and Balanced scheduling choices. Try MIDI > Timing.
+and latency.md for the three scheduling choices. Try MIDI > Timing.
 See maps.md and preflight.md to split MIDI destinations. Use MIDI > Timing >
-Compare timing to measure both scheduling modes. Details in benchmark.md.
+Compare timing to measure a pair. See repeat.md, stage.md and benchmark.md.
 Leave ports disconnected for software-only playback. Project MIDI can contain
 the whole project and its notes. Check personal details before sharing.
 

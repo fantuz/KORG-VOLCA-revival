@@ -6,7 +6,7 @@ require('./project.js')
 require('./mix.js')
 require('./benchmark.js')
 
-test('a long gap or low setup margin widens both modes for four timely steps',()=>{
+test('a long gap or low setup margin widens Live and Balanced for four timely steps',()=>{
   for(const mode of ['balanced','live']){
     const t=new StudioTiming()
     t.select(mode)
@@ -72,6 +72,67 @@ test('consecutive timer gaps miss fewer deadlines while healthy wakes keep their
     assert.equal(simulate(mode,[86],true)[0],first,'a single surprise stall is not predictable')
     assert.deepEqual(simulate(mode,[55,86],false),[before,0,.075])
     assert.deepEqual(simulate(mode,[55,86],true),[after,0,.112])
+  }
+})
+
+test('Stage keeps a fixed window under pressure and leaves other modes available',()=>{
+  const t=new StudioTiming(),clock={}
+  t.select('stage')
+  assert.deepEqual(t.settings,{warmup:.400,coldLead:.100,lead:.100,ahead:.400,poll:20})
+  assert.equal(t.begin(clock),.100)
+  t.wake(0);t.wake(326.8)
+  t.observeVoice(1,.999)
+  t.observeStep(1,1.001)
+  assert.equal(t.horizon,.400)
+  assert.equal(t.wakeGuards,0)
+  assert.equal(t.pressureGuards,0)
+  assert.match(t.report(),/^Stage · 400 ms lookahead/)
+  assert.match(t.report(),/100.0 ms start lead/)
+  assert.doesNotMatch(t.report(),/temporary|extensions/)
+  assert.equal(t.begin(clock),.100)
+  t.select('live')
+  assert.equal(t.begin(clock),.012)
+  t.select('balanced')
+  assert.equal(t.horizon,.075)
+})
+
+// Give all three modes exactly the same gap placements. A 40 ms stride is an
+// integer multiple of both poll intervals. Model a 2 ms setup per step, one
+// voice on its downbeat, four steps per callback, and real transport re-timing.
+function stallSweep(mode,map,gap){
+  const totals={late:0,restarts:0,lateVoices:0}
+  for(let start=0;start<=1600;start+=40){
+    const timing=new StudioTiming()
+    timing.select(mode)
+    let when=timing.begin({}),next=0
+    for(let wake=0;next<32;wake+=wake===start?gap:timing.settings.poll){
+      timing.wake(wake)
+      let now=wake/1000
+      for(let queued=0;queued<4&&next<32&&when<now+timing.horizon;queued++){
+        if(timing.observeStep(when,now))when=now+timing.settings.lead
+        now+=.002
+        timing.observeVoice(when,now)
+        when+=map.loopTime((next+1)*24)-map.loopTime(next*24)
+        next++
+      }
+    }
+    assert.equal(timing.steps,32)
+    assert.ok(Math.abs(timing.maxGapMs-gap)<1e-8)
+    for(const key of Object.keys(totals))totals[key]+=timing[key]
+  }
+  return totals
+}
+
+test('Stage bridges the observed 326.8 ms gap across the tempo map and at 240 BPM',()=>{
+  const fast=Score.make()
+  fast.bpm=240
+  for(const map of [Score.timeline(StudioBenchmark.fixture(),1,1),Score.timeline(fast)]){
+    for(const mode of ['live','balanced']){
+      assert.deepEqual(stallSweep(mode,map,326.8),{late:41,restarts:41,lateVoices:0})
+    }
+    assert.deepEqual(stallSweep('stage',map,326.8),{late:0,restarts:0,lateVoices:0})
+    const longer=stallSweep('stage',map,500)
+    assert.ok(longer.late>0&&longer.restarts>0)
   }
 })
 

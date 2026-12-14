@@ -8,6 +8,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 291 Python tests passed, no skips. |
+| [Studio 1.8](workstation/results-1.8.md) | 200 Node tests, 32 paired software timing trials across four versions and 12 offline exports of all 23 stems. Stage covered all four delayed callbacks. |
 | [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |
 | [Studio 1.5 Web](workstation/preflight.md) | 161 Node tests, 11 historical checks and 24 prior deployments. Three routes on two simulated ports shared clock timestamps. The three-song check covered 23 bars and 549 attacks. Mobile checks covered local maps, pickup, conflicts, disconnection and timing report export. |
@@ -249,6 +250,20 @@ node workstation/timing_lead.cjs
 ```
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
+
+## Studio 1.8 checks
+
+The [release workflow](.github/workflows/studio.yml) checks each packaged launch and Chromium on the same runner. Each app runs four reference and two dense pairs with Live and two dense pairs with Stage. Run the [cross-version checks](workstation/compare_versions.cjs) separately from other audio or performance work. Fetch the complete history first. Use a fresh output folder to protect earlier trials.
+
+```console
+node workstation/compare_versions.cjs --browser=chromium --runs=4 --out=build/versions18
+node workstation/timing_summary.cjs build/versions18/chromium.jsonl
+node workstation/render_compare.cjs --browser=chromium --runs=3 --stems --json=build/renders18.json 1.5=build/versions18/1.5.html 1.6=build/versions18/1.6.html 1.7=build/versions18/1.7.html 1.8=build/versions18/1.8.html
+node workstation/test_latency_ui.cjs studio.html
+node workstation/test_benchmark_ui.cjs studio.html
+```
+
+The real-time driver checks the release and Pages bundles for identical bytes and records their SHA-256. It reverses release order and flips which mode runs first on alternate passes. It skips callbacks only during the final group of dense Stage comparisons and records the observed gaps. Use [the simulation](workstation/stage.md) to sweep gap placement. The [offline test](workstation/render_compare.md) measures separate WAV exports.
 
 ## Studio 1.7 checks
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.7</title>
+<title>Volca Revival Studio 1.8</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -302,6 +302,10 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #routeState{color:var(--mint);font-size:14px}
 #portCount,#rxLamp,#txLamp{font:12px var(--mono);color:var(--sub);white-space:nowrap}
 #io p{margin:6px 0 12px}
+.benchChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:8px 12px;margin:0 0 10px}
+.benchChoices label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;font-size:13px;color:var(--sub)}
+.benchChoices select{color:var(--text)}
+#benchResult{overflow-wrap:anywhere}
 #io h2{font-size:18px;margin:18px 0 12px}
 .routeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .routeGrid section,.wireLog output{padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
@@ -814,7 +818,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.7</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.8</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1025,16 +1029,21 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   </details>
  </div>
  <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
- <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
+ <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
+ <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
  <p id="timingStatus"></p>
  <section class="benchPanel">
-  <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+  <div class="benchChoices">
+   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+   <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
+   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
+  </div>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
    <button id="saveTiming" hidden>Save results</button>
   </div>
-  <p>Silent 7/8 test · Balanced and Live · about six seconds. Measures Studio’s own audio, excluding MIDI hardware and speakers.</p>
+  <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
  <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
@@ -5358,12 +5367,16 @@ globalThis.StudioTiming=class StudioTiming {
     this.select('balanced')
   }
   select(mode){
-    if(!['balanced','live'].includes(mode))throw Error('Select Balanced or Live timing.')
+    if(!['balanced','live','stage'].includes(mode))throw Error('Select Balanced, Live or Stage timing.')
     this.mode=mode
     this.startLead=null
-    this.settings=Object.freeze(mode==='live'
-      ?{warmup:.060,coldLead:.024,lead:.012,ahead:.036,poll:8}
-      :{warmup:.400,coldLead:.035,lead:.035,ahead:.075,poll:20})
+    // Stage trades responsiveness for a prepared arrangement. Even at 240 BPM
+    // the fifth step is due 350 ms after a four-step initial scheduling pass.
+    this.settings=Object.freeze({
+      live:{warmup:.060,coldLead:.024,lead:.012,ahead:.036,poll:8},
+      balanced:{warmup:.400,coldLead:.035,lead:.035,ahead:.075,poll:20},
+      stage:{warmup:.400,coldLead:.100,lead:.100,ahead:.400,poll:20}
+    }[mode])
     this.reset()
     this.begin()
   }
@@ -5414,11 +5427,12 @@ globalThis.StudioTiming=class StudioTiming {
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
-    // A second long wake can exceed the 75 ms window in either mode.
+    // A second long wake can exceed the 75 ms window in Live or Balanced.
     // Cover a short burst, then return to the previous policy.
     if(gap>=50)this.protect()
   }
   protect(){
+    if(this.mode==='stage')return
     if(!this.pressure)this.pressureGuards++
     this.pressure=4
   }
@@ -5438,7 +5452,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(lateMs>0){
       this.late++
       this.worstMs=Math.max(this.worstMs,lateMs)
-      this.guard=32
+      if(this.mode!=='stage')this.guard=32
     }else{
       if(this.guard)this.guard--
       if(this.pressure)this.pressure--
@@ -5482,7 +5496,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   report(ctx){
     const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
-    const label=this.mode==='live'?'Live':'Balanced'
+    const label=this.mode[0].toUpperCase()+this.mode.slice(1)
     const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.horizon>this.settings.ahead?' (temporary)':'')]
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
@@ -5491,8 +5505,10 @@ globalThis.StudioTiming=class StudioTiming {
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
-    if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
-      this.wakeGuards+' Live extensions')
+    if(this.gaps.length){
+      rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms')
+      if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')
+    }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
@@ -5703,16 +5719,17 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced',dense=false}={}){
+  async function run({signal,first='balanced',dense=false,alternate='live'}={}){
     if(busy)throw Error('A timing check is already running.')
-    if(!['balanced','live'].includes(first))throw Error('Choose Balanced or Live first.')
+    if(!['live','stage'].includes(alternate))throw Error('Choose Live or Stage for comparison.')
+    if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
     if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
     busy=true
     const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
     try{
       const song=fixture(),load=dense?denseFixture():null
       let reference
-      for(const mode of first==='balanced'?['balanced','live']:['live','balanced']){
+      for(const mode of first==='balanced'?['balanced',alternate]:[alternate,'balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
@@ -5729,15 +5746,15 @@ globalThis.StudioBenchmark=(()=>{
   }
 
   function describe(report){
-    return ['balanced','live'].map(mode=>{
-      const r=report[mode],label=(mode==='live'?'Live':'Balanced')+(report.workload==='dense'?' · Dense':'')
+    return ['balanced',report.stage?'stage':'live'].map(mode=>{
+      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+(report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }
   return Object.freeze({run,describe,measure,compare,fixture,denseFixture})
@@ -5808,8 +5825,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.7 Preview 1'
-  document.title='Volca Revival Studio 1.7 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.8 Preview 1'
+  document.title='Volca Revival Studio 1.8 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -5988,7 +6005,7 @@ $('chain').onclick=()=>{
   if(clock){clock.queued=null;clock.index=-1}
   if(!p.chaining)p.scene=scene
   persist();sceneState()
-  message(p.chaining?'One letter per bar. The chain starts on the next downbeat.':'Repeating the current scene.')
+  message(p.chaining?'One letter per bar. The chain starts on the next unscheduled downbeat.':'Repeating the current scene.')
 }
 $('copy').onclick=()=>$('destination').showModal()
 $('cancel').onclick=()=>$('destination').close()
@@ -5997,7 +6014,7 @@ function selectScene(s){
   p.chaining=false;p.scene=s
   if(playing){
     clock.queued=s
-    message('Scene '+S.letters[s]+' queued for the next bar.')
+    message('Scene '+S.letters[s]+' queued for the next unscheduled bar.')
   }else{
     if(clock)halt(true)
     scene=s;render()
@@ -7134,12 +7151,12 @@ if(location.protocol==='https:'){
   $('followMe').href='https://github.com/fantuz'
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.7.html'
+    a.download='Volca-Revival-Studio-1.8.html'
     a.click()
   }
 }
@@ -7593,9 +7610,28 @@ globalThis.StudioRig=(()=>{
   $('checkSet').onclick=()=>check(true)
   $('cancelScan').onclick=invalidate
   $('addOutput').onclick=addRow
+  function repeatedTiming(reports,alternate){
+    const title=reports[0].workload==='dense'?'Dense':'Reference'
+    const lines=[title+' · '+reports.length+' pairs']
+    for(const mode of ['balanced',alternate]){
+      const takes=reports.map(r=>r[mode])
+      const good=takes.filter(r=>r.status==='ok')
+      const measured=takes.filter(r=>Number.isFinite(r.steps))
+      const sum=key=>measured.reduce((n,r)=>n+r[key],0)
+      const fields=[mode[0].toUpperCase()+mode.slice(1),good.length+'/'+takes.length+' complete']
+      if(good.length)fields.push(Math.max(...good.map(r=>r.maxResidualMs))+' ms worst deviation')
+      if(measured.length)fields.push(sum('late')+'/'+sum('steps')+' late steps',sum('restarts')+' restart'+(sum('restarts')===1?'':'s'))
+      const problems=new Set(takes.filter(r=>r.status!=='ok').map(r=>r.reason))
+      lines.push([...fields,...problems].join(' · '))
+    }
+    return lines.join('\n')
+  }
   $('io').addEventListener('close',()=>{invalidate();trial?.abort()})
+  window.addEventListener('pagehide',()=>trial?.abort())
   $('cancelTiming').onclick=()=>trial?.abort()
-  $('saveTiming').onclick=()=>{if(receipt)download('Studio-timing.json',receipt)}
+  $('saveTiming').onclick=()=>{
+    if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
+  }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
     if(trial)return
@@ -7604,17 +7640,25 @@ globalThis.StudioRig=(()=>{
       return
     }
     invalidate()
+    receipt=null
     trial=new AbortController()
-    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad'].map($)
+    const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
+    const count=$('timingRuns').value==='3'?3:1
+    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
-    out.textContent='Running two silent takes. Keep Studio in the foreground…'
     try{
-      const report=await StudioBenchmark.run({signal:trial.signal,dense:$('timingLoad').value==='dense'})
-      if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
-      receipt={edition:$('edition').textContent.trim(),...report}
-      out.textContent=StudioBenchmark.describe(report)
+      const edition=$('edition').textContent.trim(),reports=[]
+      for(let i=1;i<=count;i++){
+        const first=i%2?'balanced':alternate
+        out.textContent=(count===1?'Running two silent takes':'Pair '+i+' of '+count)+'. Keep Studio in the foreground…'
+        const report=await StudioBenchmark.run({signal:trial.signal,dense,alternate,first})
+        if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
+        reports.push({edition,...report})
+      }
+      receipt=count===1?reports[0]:reports.map((report,i)=>({run:i+1,...report}))
+      out.textContent=count===1?StudioBenchmark.describe(receipt):repeatedTiming(reports,alternate)
       $('saveTiming').hidden=false
     }catch(e){out.textContent=e.message}
     finally{

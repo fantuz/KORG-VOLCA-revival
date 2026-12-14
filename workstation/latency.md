@@ -1,31 +1,31 @@
 # Timing a performance
 
-Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer to the next step, or **Balanced** to give the scheduler more room when the computer is busy. Timing works with software instruments alone. No MIDI permission is required. The choice applies to this session and leaves the project and file exports unchanged.
+Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer to the next step, or **Balanced** to give the scheduler more room when the computer is busy. Choose [Stage](stage.md) for a prepared set when a longer queue is acceptable. Timing works with software instruments alone. No MIDI permission is required. The choice applies to this session and leaves the project and file exports unchanged.
 
-| Internal transport | Balanced (default) | Live |
-| --- | ---: | ---: |
-| Minimum age of a new audio clock before Play or Record | 400 ms | 60 ms |
-| Lead on the first internal Play or Record with a new audio clock | 35 ms | 24 ms |
-| Lead on later starts with the same clock | 35 ms | 12 ms |
-| Normal scheduling window | 75 ms | 36 ms |
-| Requested scheduler wake interval | 20 ms | 8 ms |
+| Internal transport | Balanced (default) | Live | Stage |
+| --- | ---: | ---: | ---: |
+| Minimum age of a new audio clock before Play or Record | 400 ms | 60 ms | 400 ms |
+| Lead on the first internal Play or Record with a new audio clock | 35 ms | 24 ms | 100 ms |
+| Lead on later starts with the same clock | 35 ms | 12 ms | 100 ms |
+| Normal scheduling window | 75 ms | 36 ms | 400 ms |
+| Requested scheduler wake interval | 20 ms | 8 ms | 20 ms |
 
-The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. Both profiles request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
+The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. All three modes request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
 
 Studio 1.6 gives Live an extra 12 ms to set up the first scheduled notes. In the [1.5 experiment](https://github.com/fantuz/KORG-VOLCA-revival/blob/9efb16e/workstation/results-1.5.md#a-longer-lead-for-the-first-note), two of six Linux Chromium takes at 12 ms completed first-voice setup after the target. At 24 ms, all six finished before the target. The later downbeat is the cost of that extra margin.
 
-The first internal start gets this protection even when previewing a note or arming the recorder has already started the audio clock. Cancelling during warm-up or waiting for external clock does not consume it. Stopping, resetting statistics or changing timing modes keeps the same clock. Live returns to a 12 ms start lead after an internal start in either mode.
+The first internal start gets this protection even when previewing a note or arming the recorder has already started the audio clock. Cancelling during warm-up or waiting for external clock does not consume it. Stopping, resetting statistics or changing timing modes keeps the same clock. Live returns to a 12 ms start lead after an internal start in any mode.
 
 ## Repeat a controlled test
 
-Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Keep Studio visible for both silent takes. **Save results** downloads JSON. Repeat with **Dense** under **Workload**, then compare with the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [earlier release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
+Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Choose [one or three pairs](repeat.md) and keep Studio visible for every silent take. **Save results** downloads JSON. Repeat with **Dense** under **Workload**, then compare with the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [earlier release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
 
 ## What happens during a busy passage?
 
-Studio prepares upcoming steps early. An edit that arrives after a step is prepared may have to wait for the next loop. Normal lookahead stays short so that performers can still change upcoming notes.
+Studio prepares upcoming steps early. An edit that arrives after a step is prepared may have to wait for the next loop. In Live and Balanced, normal lookahead stays short so that performers can still change upcoming notes.
 
 - Live temporarily prepares 75 ms ahead if the timer gap reaches 24 ms. This lasts for eight on-time steps. A missed step raises that protection to 32 steps.
-- In **either** mode, a timer gap of at least 50 ms or less than 6 ms left after preparing a voice temporarily extends lookahead to 112 ms. This lasts for four on-time steps. Another trigger renews the protection. Studio then returns to the previous scheduling window. Neither rule changes tempo or the start lead.
+- In **Live or Balanced**, a timer gap of at least 50 ms or less than 6 ms left after preparing a voice temporarily extends lookahead to 112 ms. This lasts for four on-time steps. Another trigger renews the protection. Studio then returns to the previous scheduling window. Neither rule changes tempo or the start lead.
 - The scheduler reads the audio clock again after preparing each step. It submits up to four steps per callback so that a slow passage can yield to Stop and other controls.
 
 The [deterministic timer tests](test_latency.cjs) move an artificial 55 ms gap followed by an 86 ms gap through every ordinary timer position in the first 1,600 ms of the same changing-tempo phrase. The previous policy uses the same code with the 112 ms extension disabled.
@@ -52,7 +52,7 @@ The first unexpected stall can still cause a miss. With one 86 ms gap both polic
 
 Run the same pattern twice with the tab active. Reset the statistics between passes, then compare late steps and event delivery. If misses recur in Live, return to Balanced. A [software loopback](loopback.md) can help test message handling. To measure actual key-to-sound delay, the input event and audio output would need an independent common time reference. These browser readings cannot establish it.
 
-For a first-start comparison, reload Studio before each run after saving your work. For a warm-start comparison, start and stop once, reset statistics and start again. In either case, check the reported start lead. A large timer gap can still exceed both scheduling windows. A [desktop test on a hosted Mac](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) showed a 271 ms gap during playback. Extra time at the first note cannot prevent later stalls.
+For a first-start comparison, reload Studio before each run after saving your work. For a warm-start comparison, start and stop once, reset statistics and start again. In either case, check the reported start lead. A large timer gap can still exceed any of these scheduling windows. A [desktop test on a hosted Mac](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) showed a 271 ms gap during playback. Extra time at the first note cannot prevent later stalls.
 
 For outgoing notes, Studio shares one [Web MIDI timestamp](https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutput/send) across the downbeat, its first clock pulse and simultaneous attacks. Offsets, gates and later pulses still follow the tempo map. Small clock differences are corrected gradually. A fresh start or major stall establishes a new reference.
 

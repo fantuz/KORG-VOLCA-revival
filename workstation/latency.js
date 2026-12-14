@@ -7,12 +7,16 @@ globalThis.StudioTiming=class StudioTiming {
     this.select('balanced')
   }
   select(mode){
-    if(!['balanced','live'].includes(mode))throw Error('Select Balanced or Live timing.')
+    if(!['balanced','live','stage'].includes(mode))throw Error('Select Balanced, Live or Stage timing.')
     this.mode=mode
     this.startLead=null
-    this.settings=Object.freeze(mode==='live'
-      ?{warmup:.060,coldLead:.024,lead:.012,ahead:.036,poll:8}
-      :{warmup:.400,coldLead:.035,lead:.035,ahead:.075,poll:20})
+    // Stage trades responsiveness for a prepared arrangement. Even at 240 BPM
+    // the fifth step is due 350 ms after a four-step initial scheduling pass.
+    this.settings=Object.freeze({
+      live:{warmup:.060,coldLead:.024,lead:.012,ahead:.036,poll:8},
+      balanced:{warmup:.400,coldLead:.035,lead:.035,ahead:.075,poll:20},
+      stage:{warmup:.400,coldLead:.100,lead:.100,ahead:.400,poll:20}
+    }[mode])
     this.reset()
     this.begin()
   }
@@ -63,11 +67,12 @@ globalThis.StudioTiming=class StudioTiming {
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
-    // A second long wake can exceed the 75 ms window in either mode.
+    // A second long wake can exceed the 75 ms window in Live or Balanced.
     // Cover a short burst, then return to the previous policy.
     if(gap>=50)this.protect()
   }
   protect(){
+    if(this.mode==='stage')return
     if(!this.pressure)this.pressureGuards++
     this.pressure=4
   }
@@ -87,7 +92,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(lateMs>0){
       this.late++
       this.worstMs=Math.max(this.worstMs,lateMs)
-      this.guard=32
+      if(this.mode!=='stage')this.guard=32
     }else{
       if(this.guard)this.guard--
       if(this.pressure)this.pressure--
@@ -131,7 +136,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   report(ctx){
     const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
-    const label=this.mode==='live'?'Live':'Balanced'
+    const label=this.mode[0].toUpperCase()+this.mode.slice(1)
     const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.horizon>this.settings.ahead?' (temporary)':'')]
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
@@ -140,8 +145,10 @@ globalThis.StudioTiming=class StudioTiming {
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
-    if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
-      this.wakeGuards+' Live extensions')
+    if(this.gaps.length){
+      rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms')
+      if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')
+    }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)

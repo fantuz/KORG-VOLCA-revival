@@ -62,6 +62,35 @@ async function main(){
     assert.ok(await page.evaluate(()=>!playing&&!frames.length&&!ports.sent.size&&sent.some(([cmd])=>cmd===0xfc)))
     await page.click('#midi')
     await page.waitForFunction(()=>$('timingStatus').textContent.includes('late steps'))
+    await mode.selectOption('stage')
+    assert.equal(await page.evaluate(()=>timing.mode),'stage')
+    await page.click('#io .close')
+    // Pause before the first scheduled note. Queued MIDI should be cleared,
+    // and resume should cue the unheard first step instead of skipping it.
+    const stage=await page.evaluate(()=>{
+      const out=ports.access.outputs.get('probe')
+      let clears=0
+      out.clear=()=>{clears++}
+      sent.length=0
+      start()
+      const queued=frames.length,lead=timing.startLead
+      const at=sent.find(([cmd])=>cmd===0xfa)[1]
+      const sync=[0xf8,0x90,0x91].every(cmd=>sent.find(([s])=>s===cmd)?.[1]===at)
+      const future=sent.some(([cmd,t])=>cmd===0xf8&&t>at+150)
+      halt(false)
+      const paused=[clock.step,frames.length,ports.sent.size,clears]
+      start()
+      const resumed=[frames[0].step,timing.startLead]
+      halt(true)
+      return {queued,lead,sync,future,paused,resumed,clears,
+        clean:!playing&&!clock&&!frames.length&&!ports.sent.size&&sent.at(-1)[0]===0xfc}
+    })
+    assert.ok(stage.queued>=3&&stage.queued<=4&&stage.sync&&stage.future&&stage.clean)
+    assert.equal(stage.lead,.1)
+    assert.ok(stage.paused[3]>0&&stage.clears>stage.paused[3])
+    assert.deepEqual(stage.paused.slice(0,3),[0,0,0])
+    assert.deepEqual(stage.resumed,[0,.1])
+    await page.click('#midi')
     await mode.selectOption('balanced')
     assert.equal(await page.evaluate(()=>timing.mode),'balanced')
     assert.equal(await page.evaluate(()=>portRequests),0)

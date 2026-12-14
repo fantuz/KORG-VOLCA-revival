@@ -4,7 +4,9 @@ The [browser driver](test_benchmark.cjs) and each packaged app’s [smoke test](
 
 ## Run a comparison
 
-Use the same 1.7 build, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
+[Repeat a timing comparison](repeat.md) with one pair or three. Compare Balanced with either Live or [Stage](stage.md). The default remains a single Balanced and Live pair. For the CLI, add `--stage` to select Balanced and Stage. For archived versions, use [the comparison runner](compare_versions.cjs).
+
+Use the same 1.8 build, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
 
 - **Web and desktop UI.** Open **MIDI → Timing** while stopped. Disconnect MIDI, choose **Reference** under **Workload**, then **Compare timing** and **Save results**. Repeat with **Dense**. Keep each JSON file for comparison. The page must remain active. Review both modes before switching the transport setting.
 - **Browser automation.** In a checkout with Playwright and the requested browser installed, run the following from the project root. The browser uses a fresh, muted page for each pair. Replace `msedge` with `chrome`, `chromium`, `firefox` or `webkit` as needed. Use the published HTTPS URL in place of `studio.html` to test Pages. JSON output uses a new filename to protect previous measurements.
@@ -17,7 +19,7 @@ node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=4 --dens
 
 - **Packaged automation.** The desktop packager launches each app with `--studio-smoke` in an isolated profile. Its receipts use the same `studio-timing/1` schema. Compare its JSON lines with the Chromium lines in the **same runner job**. Match the `workload` field. A hosted runner can have a different virtual audio device, CPU load, sample rate or clock resolution. Do not rank browsers and platforms by comparing different machines.
 
-The CLI alternates Balanced-first and Live-first across pairs to expose initialization effects. A fresh context can still share an already running OS audio service. For strict comparisons, match the order in the `first` field and separate the first launch from later runs.
+The CLI alternates which mode goes first across pairs to expose initialization effects. A fresh context can still share an already running OS audio service. For strict comparisons, match the order in the `first` field and separate the first launch from later runs.
 
 Use `--observe` instead of `--require-audio` to keep incomplete and unsupported trials in a diagnostic report. This still checks the result schema, page errors, project isolation and absence of MIDI requests. Inspect each status and reason before comparing measurements. The default allows unavailable audio APIs but fails on an incomplete recording.
 
@@ -31,7 +33,7 @@ For each mode compare the number of detected attacks, late voice setups, minimum
 
 ## Interpret a result
 
-Each take uses a **new audio clock**. Studio 1.6 and 1.7 should report a 35 ms Balanced lead and a 24 ms Live lead. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
+Each take uses a **new audio clock**. From 1.6 onward expect a 35 ms Balanced lead and a 24 ms Live lead. Stage in 1.8 uses 100 ms. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
 
 | Field | Measurement |
 | --- | --- |

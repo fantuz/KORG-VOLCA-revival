@@ -195,6 +195,11 @@ test('missing audio or cancellation returns clear diagnostics and no fabricated 
   assert.match(describe(cancelled),/cancelled/)
   assert.equal(cancelled.live.attacks,undefined)
   await assert.rejects(run({first:'fastest'}),/Choose/)
+  await assert.rejects(run({alternate:'stage',first:'live'}),/Choose/)
+  await assert.rejects(run({alternate:'balanced'}),/Choose/)
+  const stage=await run({first:'stage',alternate:'stage',signal:AbortSignal.abort()})
+  assert.match(describe(stage),/Stage · Timing check cancelled/)
+  assert.equal(stage.live,undefined)
   await assert.rejects(run({dense:'yes'}),/Choose/)
 })
 
