@@ -1,5 +1,10 @@
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
+// CLI readers need the same patch and audio validation as the browser bundle.
+if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./samples.js')
+  require('./synth.js')
+}
 globalThis.Score = (() => {
   const version = 'volca-revival/project-2'
   const previous = 'volca-revival/project-1'
@@ -124,9 +129,21 @@ globalThis.Score = (() => {
   }
 
   // Sound selection is separate from the lane's sequencing rules and MIDI assignment.
-  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',drum:'Drum Resonator'})
-  const melodic=Object.freeze(['fm','fm2','nubass']),percussion=Object.freeze(['drum'])
+  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',modular:'Modular',drum:'Drum Resonator'})
+  const melodic=Object.freeze(['fm','fm2','nubass','modular']),percussion=Object.freeze(['drum'])
   const voices=i=>tracks[i].drum?percussion:melodic
+  const sampleCount=score=>score.mix.filter(m=>m.sample).length
+  function withoutSamples(score){
+    // For export only. Do not edit or invalidate the draft or set snapshots.
+    return {...score,mix:score.mix.map(({sample,...settings})=>settings)}
+  }
+  function snapshot(score){
+    if(!sampleCount(score))return clone(score)
+    // Strings are immutable. Keep audio out of the JSON copy on every edit.
+    const copy=clone(withoutSamples(score))
+    score.mix.forEach((m,i)=>{if(m.sample)copy.mix[i].sample={...m.sample}})
+    return copy
+  }
   function glass(){
     const p=make()
     Object.assign(p,{name:'Glass Arcade',bpm:112,chain:'ABACABAD',chaining:true,master:76})
@@ -157,6 +174,49 @@ globalThis.Score = (() => {
       for(const at of [3,7,11,15])put(16,at,{velocity:at===7?80:54})
       put(14,8,{velocity:68});put(15,bar%2?16:12,{velocity:73})
       if(bar)put(17,15,{velocity:61})
+    }
+    return validate(p)
+  }
+
+  // An original example. The kit is generated here and never reads a user's files.
+  function prism(){
+    const p=make()
+    Object.assign(p,{name:'Prism Circuit',bpm:118,chain:'ABACABAD',chaining:true,master:76})
+    p.meta.notes='Edit the Modular line on VCO 1, FM Bell on VCO 2 and FM Electric on Chords. Open Sample kit for three synthesized one-shots.'
+    Object.assign(p.fx,{delay:26,feedback:27,drive:8})
+    function instrument(i,voice,preset,level,pan,send){
+      Object.assign(p.mix[i],{voice,patch:StudioSynth.make(voice,preset),level,pan,send,decay:72,cutoff:87})
+    }
+    instrument(0,'modular',2,71,0,5)
+    instrument(1,'fm',0,57,25,43)
+    instrument(3,'fm2',0,64,-15,18)
+    for(const [i,ms] of [[12,340],[13,190],[16,100]]){
+      const pcm=new Float32Array(Math.round(22.05*ms))
+      let seed=3271,prev=0
+      for(let n=0;n<pcm.length;n++){
+        const t=n/22050
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        const noise=seed/2147483648-1,high=(noise-prev)*.5
+        prev=noise
+        const spin=2*Math.PI
+        const signal=i===12?Math.sin(spin*(54*t+2.35*(1-Math.exp(-57*t))))*Math.exp(-14*t):
+          i===13?(.52*noise+.38*Math.sin(spin*187*t))*Math.exp(-26*t):
+          (.6*high+.13*Math.sin(spin*4923*t))*Math.exp(-51*t)
+        pcm[n]=signal*Math.min(1,n/13,(pcm.length-n)/80)
+      }
+      p.mix[i].sample=StudioSamples.slice(pcm,0,pcm.length,i===16?68:88)
+    }
+    for(const [bar,root] of [38,34,36,41].entries()){
+      const lanes=p.scenes[bar]
+      const put=(i,step,values)=>Object.assign(lanes[i].steps[step-1],values)
+      for(const at of [1,4,7,9,12,14])put(0,at,{note:root+12+(at===7?7:at===14?12:0),gate:6,velocity:at===1?120:90})
+      lanes[0].locks[13]={cutoff:116,decay:63,color:89}
+      const melody=[[69,72,76,74],[65,69,72,69],[67,71,74,76],[69,72,77,81]][bar]
+      for(const [k,at] of [3,6,10,15].entries())put(1,at,{note:melody[k],gate:6,velocity:104-k*8})
+      for(const at of [2,11])put(3,at,{note:root+24,chord:bar?'Major':'Minor',gate:43,velocity:79})
+      for(const at of [1,7,9,bar===3?16:12])put(12,at,{velocity:at===1?118:97})
+      for(const at of [5,13])put(13,at,{velocity:99})
+      for(const at of [3,7,11,15])put(16,at,{velocity:at===11?99:68,stutter:at===15&&bar===2?96:0})
     }
     return validate(p)
   }
@@ -193,9 +253,14 @@ globalThis.Score = (() => {
     }
     array(p.mix,partCount)
     for(const [i,m] of p.mix.entries()){
-      if(!legacy&&m&&Object.hasOwn(m,'voice')){
-        shape(m,{...ref.mix[0],voice:''})
+      if(!legacy&&m&&Object.hasOwn(m,'sample')){
+        shape(m,{...ref.mix[0],sample:null})
+        check(i>=12&&i<22&&StudioSamples.validate(m.sample))
+      }else if(!legacy&&m&&Object.hasOwn(m,'voice')){
+        const patched=Object.hasOwn(m,'patch')
+        shape(m,patched?{...ref.mix[0],voice:'',patch:null}:{...ref.mix[0],voice:''})
         check(voices(i).includes(m.voice))
+        if(patched)check(StudioSynth.validate(m.voice,m.patch))
       }else shape(m,legacy?oldMix:ref.mix[0])
       bool(m.solo);bool(m.mute);int(m.level,0,100)
       if(!legacy){int(m.pan,-100,100);int(m.send,0,100)}
@@ -473,6 +538,6 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,glass,sounds,voices,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
     meterSteps,barSteps,timeline}
 })()

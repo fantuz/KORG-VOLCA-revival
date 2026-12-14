@@ -88,9 +88,12 @@ globalThis.StudioSetlist=(()=>{
     }
     return '\uFEFF'+rows.map(row=>row.map(field).join(',')).join('\r\n')+'\r\n'
   }
-  function encode(title,items,privateDetails=false){
+  function encode(title,items,privateDetails=false,includeAudio=true){
     if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
-    const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
+    const projects=items.map(({score})=>{
+      const song=includeAudio?score:Score.withoutSamples(score)
+      return privateDetails?song:{...song,meta:{artist:'',notes:''}}
+    })
     const text=JSON.stringify({format,title:titleOf(title),projects})
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
@@ -290,12 +293,14 @@ if(typeof document!=='undefined'){
   }
   $('setSave').onclick=()=>{
     if(busy)return
-    try{
-      const text=list.encode(title.value,items,$('setPrivate').checked)
-      download(filename()+'.set.json',new Blob([text],{type:'application/json'}))
-      list.dirty=false
-      status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
-    }catch(e){status(e.message)}
+    chooseAudio('This set',list.scores(),include=>{
+      try{
+        const text=list.encode(title.value,items,$('setPrivate').checked,include)
+        download(filename()+(include?'':'-no-audio')+'.set.json',new Blob([text],{type:'application/json'}))
+        if(include)list.dirty=false
+        status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.'+(include?'':' Sample audio omitted.'))
+      }catch(e){status(e.message)}
+    })
   }
   query.oninput=tempo.oninput=()=>{
     draw()
@@ -306,4 +311,5 @@ if(typeof document!=='undefined'){
   $('setDemo').onclick=()=>{if(!busy)openSet(list.evening())}
   if(location.hash==='#evening')list.open(list.evening())
   if(location.hash==='#glass')list.open({format:list.format,title:'Glass Arcade',projects:[Score.glass()]})
+  if(location.hash==='#prism')list.open({format:list.format,title:'Prism Circuit',projects:[Score.prism()]})
 }

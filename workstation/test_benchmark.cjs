@@ -1,4 +1,4 @@
-// node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=3
+// node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=3 [--dense]
 // The same silent probe runs in the packaged desktop renderer.
 'use strict'
 const assert=require('node:assert/strict')
@@ -9,6 +9,7 @@ const fs=require('node:fs')
 
 async function main(){
   const args=process.argv.slice(2)
+  const dense=args.includes('--dense')
   const flag=key=>args.find(arg=>arg.startsWith('--'+key+'='))?.slice(key.length+3)
   const choice=flag('browser')||process.env.STUDIO_BROWSER||'msedge'
   const runs=Number(flag('runs')||1)
@@ -40,11 +41,11 @@ async function main(){
       const response=await page.goto(url)
       if(web)assert.ok(response.ok(),'Studio page unavailable')
       const first=run%2?'balanced':'live'
-      const {report,unchanged}=await page.evaluate(async first=>{
+      const {report,unchanged}=await page.evaluate(async ({first,dense})=>{
         const before=JSON.stringify(p)
-        const report=await StudioBenchmark.run({first})
+        const report=await StudioBenchmark.run({first,dense})
         return {report,unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
-      },first)
+      },{first,dense})
       await page.close()
       assert.deepEqual(errors,[])
       assert.ok(unchanged,'Probe touched the project, main audio context or MIDI')
@@ -53,6 +54,7 @@ async function main(){
       console.log(JSON.stringify(receipt))
       assert.equal(report.format,'studio-timing/1')
       assert.equal(report.first,first)
+      assert.equal(report.workload,dense?'dense':'reference')
       for(const result of [report.balanced,report.live]){
         assert.ok(['ok','unavailable','incomplete'].includes(result.status),'Unknown benchmark status')
         if(result.status!=='ok'){
@@ -63,7 +65,12 @@ async function main(){
         assert.equal(result.steps,14)
         assert.equal(result.attacks,6)
         assert.equal(result.referenceAttacks,6)
-        for(const key of ['rate','startupMs','medianOffsetMs','maxResidualMs','maxLevelDifferenceDb','late','worstMs','restarts'])
+        assert.equal(result.loadVoices,dense?167:0)
+        assert.equal(result.voices,6+result.loadVoices)
+        assert.equal(result.leadMs,result===report.live?24:35)
+        assert.equal(result.loadPeak>0,dense)
+        for(const key of ['rate','startupMs','medianOffsetMs','maxResidualMs','maxLevelDifferenceDb',
+          'late','worstMs','restarts','pressureGuards','firstMarginMs','minMarginMs','lateVoices'])
           assert.ok(Number.isFinite(result[key]),'Invalid timing field '+key)
       }
     }

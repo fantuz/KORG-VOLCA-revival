@@ -96,7 +96,83 @@ globalThis.Voices = class Voices {
       return osc
     }
 
-    if (pitched && (voice === 'fm' || voice === 'fm2')) {
+    if (options.sample) {
+      // The sample player owns the playback envelope and velocity. Use
+      // this hit's bus so stop, scene cuts and cancellation work as usual.
+      bus.gain.value = 1
+      const sample = StudioSamples.play(ctx, bus, t, velocity, options.sample)
+      sources.push(sample.node)
+      end = sample.end
+    } else if (pitched && (voice === 'modular' || (voice === 'fm' || voice === 'fm2') && options.patch)) {
+      const patch = options.patch ?? StudioSynth.make('modular')
+      const release = .055 + decay * .52
+      end = t + seconds + release
+      // Unpatched FM tones below keep their original voicing. An edited
+      // sound uses a four-operator graph or two modulation cords.
+      const lowpass = filter('lowpass', root * (1.3 + cut * 8) + 6400 * cut ** 2, 0)
+      if (voice === 'modular') {
+        const shape = ctx.createWaveShaper()
+        shape.curve = StudioSynth.foldCurve
+        const input = ctx.createGain(), output = ctx.createGain(), amp = ctx.createGain()
+        const osc = pitchedTone(patch.wave, patch.ratio)
+        osc.connect(input).connect(shape).connect(output).connect(amp).connect(lowpass)
+        sources.push(osc)
+        input.gain.value = .20 + patch.fold / 165 + color * .18
+        amp.gain.value = .105
+        const attack = Math.min(seconds * .3, .006)
+        output.gain.setValueAtTime(0, t)
+        output.gain.linearRampToValueAtTime(1, t + attack)
+        output.gain.setValueAtTime(1, t + seconds)
+        output.gain.exponentialRampToValueAtTime(.0001, end)
+        // One LFO and one falling envelope per note, shared by its cords.
+        // The pad moves the pitched oscillator only.
+        const modulators = new Map()
+        for (const {source, target, depth} of patch.routes) {
+          if (!depth) continue
+          if (!modulators.has(source)) {
+            const contour = source === 'envelope'
+            const mod = contour ? ctx.createConstantSource() : ctx.createOscillator()
+            if (contour) {
+              mod.offset.setValueAtTime(1, t)
+              mod.offset.linearRampToValueAtTime(0, t + patch.contour / 1000)
+            } else {
+              mod.type = 'sine'
+              mod.frequency.setValueAtTime(patch.rate, t)
+            }
+            mod.studioLFO = true
+            sources.push(mod)
+            modulators.set(source, mod)
+          }
+          const [param, scale] = {
+            pitch:[osc.detune, 600], fold:[input.gain, .36],
+            filter:[lowpass.detune, 2400], amplitude:[amp.gain, .05]
+          }[target]
+          const amount = ctx.createGain()
+          amount.gain.value = depth / 100 * scale
+          modulators.get(source).connect(amount).connect(param)
+        }
+      } else {
+        const feeds = StudioSynth.graph(patch.algorithm)
+        const carriers = feeds.filter(target => target === -1).length
+        const operators = patch.operators.map(op => pitchedTone('sine', op.ratio))
+        patch.operators.forEach((op, i) => {
+          const next = feeds[i], out = next === -1
+          const target = out ? lowpass : operators[next].frequency
+          const index = (.5 + color * 3) * (.28 + level * .72)
+          const deviation = Math.min(root * op.ratio * index, ctx.sampleRate * .18)
+          const peak = (out ? .16 / Math.sqrt(carriers) : deviation) * op.level / 100
+          const rise = Math.min(op.attack / 1000, seconds * .5)
+          const fall = Math.min(seconds, rise + op.decay / 1000 * (.55 + decay))
+          const env = layer(operators[i], target, peak, rise)
+          // A zero level mutes that operator, including any upstream chain.
+          if (!peak) return
+          const hold = peak * (out ? .38 : .05)
+          env.exponentialRampToValueAtTime(hold, t + fall)
+          if (fall < seconds) env.setValueAtTime(hold, t + seconds)
+          env.exponentialRampToValueAtTime(hold * .0001, end)
+        })
+      }
+    } else if (pitched && (voice === 'fm' || voice === 'fm2')) {
       // FM Bell uses an inharmonic strike and a slower harmonic modulator.
       // Electric has a softer octave tine and a velocity-sensitive bark.
       const bell = voice === 'fm'
@@ -286,8 +362,10 @@ globalThis.Voices = class Voices {
           this.live.delete(note)
         }
       }
-      node.start(t)
-      node.stop(end)
+      if (!options.sample) {
+        node.start(t)
+        node.stop(end)
+      }
     }
   }
 

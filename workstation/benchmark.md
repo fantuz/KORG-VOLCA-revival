@@ -4,25 +4,34 @@ The [browser driver](test_benchmark.cjs) and each packaged app’s [smoke test](
 
 ## Run a comparison
 
-Use the same 1.5 build, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
+Use the same 1.7 build, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
 
-- **Web and desktop UI.** Open **MIDI → Timing** while stopped. Choose **Compare timing**, then **Save results** to keep the JSON. The page must remain active. Review both modes before switching the transport setting.
+- **Web and desktop UI.** Open **MIDI → Timing** while stopped. Disconnect MIDI, choose **Reference** under **Workload**, then **Compare timing** and **Save results**. Repeat with **Dense**. Keep each JSON file for comparison. The page must remain active. Review both modes before switching the transport setting.
 - **Browser automation.** In a checkout with Playwright and the requested browser installed, run the following from the project root. The browser uses a fresh, muted page for each pair. Replace `msedge` with `chrome`, `chromium`, `firefox` or `webkit` as needed. Use the published HTTPS URL in place of `studio.html` to test Pages. JSON output uses a new filename to protect previous measurements.
 
 ```console
 node --test workstation/test_benchmark_units.cjs
 node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=4 --require-audio --json=edge-timing.json
+node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=4 --dense --require-audio --json=edge-dense.json
 ```
 
-- **Packaged automation.** The desktop packager launches each app with `--studio-smoke` in an isolated profile. Its launch receipt includes four `trials` using the same `studio-timing/1` schema. Compare its JSON lines with the Chromium lines in the **same runner job**. A hosted runner can have a different virtual audio device, CPU load, sample rate or clock resolution. Do not rank browsers and platforms by comparing different machines.
+- **Packaged automation.** The desktop packager launches each app with `--studio-smoke` in an isolated profile. Its receipts use the same `studio-timing/1` schema. Compare its JSON lines with the Chromium lines in the **same runner job**. Match the `workload` field. A hosted runner can have a different virtual audio device, CPU load, sample rate or clock resolution. Do not rank browsers and platforms by comparing different machines.
 
 The CLI alternates Balanced-first and Live-first across pairs to expose initialization effects. A fresh context can still share an already running OS audio service. For strict comparisons, match the order in the `first` field and separate the first launch from later runs.
 
 Use `--observe` instead of `--require-audio` to keep incomplete and unsupported trials in a diagnostic report. This still checks the result schema, page errors, project isolation and absence of MIDI requests. Inspect each status and reason before comparing measurements. The default allows unavailable audio APIs but fails on an incomplete recording.
 
+## Compare light and dense arrangements
+
+**Reference** repeats the [1.6 test](https://github.com/fantuz/KORG-VOLCA-revival/blob/6d3a296/workstation/results-1.6.md) using six separated Bass notes. **Dense** keeps those same notes, tempos and deadlines. On the same audio clock, a second mixer schedules 167 additional voices across all 23 parts. It switches scenes after seven steps. The arrangement includes two FM patches, a Modular patch, a generated one-shot sample, Drum voices, chords, stutters and rolls. The heaviest step adds 23 voice setups before the marker track. Neither workload reads saved sounds or imported audio.
+
+The recorder captures only the six markers so overlapping chords cannot hide the attacks. A separate meter samples the dense signal before the silent output. A missing load signal marks the trial incomplete. This verifies activity on the additional bus. It cannot establish that each of the 167 extra notes sounded correctly.
+
+For each mode compare the number of detected attacks, late voice setups, minimum margin and worst residual across workloads. A voice can be scheduled on time while the recorded attack shifts. The result measures the synthesizers and scheduling during this short passage. Also rehearse with the real project, live display, recording and controller activity before a show.
+
 ## Interpret a result
 
-Each take uses a **new audio clock**. Studio 1.6 should report a 35 ms Balanced lead and a 24 ms Live lead. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
+Each take uses a **new audio clock**. Studio 1.6 and 1.7 should report a 35 ms Balanced lead and a 24 ms Live lead. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
 
 | Field | Measurement |
 | --- | --- |
@@ -33,9 +42,11 @@ Each take uses a **new audio clock**. Studio 1.6 should report a 35 ms Balanced 
 | `maxResidualMs` | Largest absolute difference from that median. Prefer low residuals with all attacks present. |
 | `maxLevelDifferenceDb` | Largest absolute RMS difference over the 120 ms following each attack. This helps detect changes in envelope or compressor behavior. |
 | `steps`, `late`, `worstMs`, `restarts` | Scheduled steps, missed audio deadlines, worst miss and how often the transport had to re-time. |
-| `voices`, `lateVoices` | Number of scheduled voice setups and how many finished after their target audio times. The test phrase has six setups. The step check runs before these calls, so it can miss an overrun during setup. |
+| `workload`, `loadVoices`, `loadPeak` | The reference test adds zero voices. Dense adds 167. Peak is the largest absolute sample seen in the extra meter snapshots, on a linear scale. Sampling the meter is separate from the marker recording. Earlier reports without this field used the reference test. |
+| `voices`, `lateVoices` | Number of scheduled voice setups and how many finished after their target audio times. Reference has six setups. Dense has 173, including the six markers. The step check runs before these calls, so it can miss an overrun during setup. |
 | `firstMarginMs`, `minMarginMs` | Time remaining after preparing the first voice and the smallest remaining time over the phrase. A negative value indicates that the target had already passed. The audio clock advances in blocks, which limits precision. |
-| `p95GapMs`, `maxGapMs`, `wakeGuards` | 95th percentile of the latest 128 timer gaps, worst timer gap in the trial and preventive increases in scheduling headroom. Timer gaps include the requested polling interval. |
+| `p95GapMs`, `maxGapMs` | 95th percentile of the latest 128 timer gaps and worst timer gap in the trial. Timer gaps include the requested polling interval. |
+| `wakeGuards`, `pressureGuards` | Number of Live extensions to 75 ms and bursts of extra protection to 112 ms in either mode. A single gap can activate both. Repeated triggers while protection is active extend the duration of the same burst. See [timing policy](latency.md). |
 | `rate`, `baseMs`, `outputMs` | Context sample rate in Hz and browser estimates for processing and output. Missing estimates are null. Avoid adding these estimates to the capture offset. |
 
 ## Method and limits

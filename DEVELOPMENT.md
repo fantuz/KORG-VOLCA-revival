@@ -249,6 +249,19 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 1.7 checks
+
+Use the [native workflow](.github/workflows/studio.yml) for the full Node test list. The [web workflow](.github/workflows/studio-web.yml) covers the editor. Run these after bundling, with Playwright installed.
+
+```console
+node workstation/test_studio17_ui.cjs studio.html
+node workstation/test_samples_ui.cjs studio.html
+node workstation/test_synth_ui.cjs studio.html
+node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=2 --dense --observe
+```
+
+[Prism Circuit](workstation/synth.md) uses generated audio. Tests check the standalone kit against Project MIDI, require eight audible stereo bars and exercise the ten-slot maximum with a 32-song set. [Pages history](workstation/history.md) covers 31 prior deployments and 17 distinct bundles. Keep reference and dense [timing reports](workstation/benchmark.md) separate.
+
 ## Studio 1.6 checks
 
 In addition to the [build matrix](.github/workflows/studio.yml), run these tests with Playwright available. The [voice test](workstation/test_voices_ui.cjs) uses a disposable profile and synthetic MIDI. It opens Glass Arcade through the set list, exercises undo, redo, local audition, instrument defaults, the first and second Live starts, four isolated stereo renders and mobile layout. The full editor recording uses the same changing-tempo test as the [benchmark](workstation/benchmark.md).

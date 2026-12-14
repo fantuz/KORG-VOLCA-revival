@@ -18,14 +18,31 @@ The first internal start gets this protection even when previewing a note or arm
 
 ## Repeat a controlled test
 
-Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Keep Studio visible for both silent takes. **Save results** downloads JSON. Repeat in the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
+Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Keep Studio visible for both silent takes. **Save results** downloads JSON. Repeat with **Dense** under **Workload**, then compare with the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [earlier release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
+
+## What happens during a busy passage?
+
+Studio prepares upcoming steps early. An edit that arrives after a step is prepared may have to wait for the next loop. Normal lookahead stays short so that performers can still change upcoming notes.
+
+- Live temporarily prepares 75 ms ahead if the timer gap reaches 24 ms. This lasts for eight on-time steps. A missed step raises that protection to 32 steps.
+- In **either** mode, a timer gap of at least 50 ms or less than 6 ms left after preparing a voice temporarily extends lookahead to 112 ms. This lasts for four on-time steps. Another trigger renews the protection. Studio then returns to the previous scheduling window. Neither rule changes tempo or the start lead.
+- The scheduler reads the audio clock again after preparing each step. It submits up to four steps per callback so that a slow passage can yield to Stop and other controls.
+
+The [deterministic timer tests](test_latency.cjs) move an artificial 55 ms gap followed by an 86 ms gap through every ordinary timer position in the first 1,600 ms of the same changing-tempo phrase. The previous policy uses the same code with the 112 ms extension disabled.
+
+| Mode | Placements | Late steps with the earlier policy | Late steps with 1.7 |
+| --- | ---: | ---: | ---: |
+| Live | 201 | 42 | 26 |
+| Balanced | 81 | 9 | 0 |
+
+The first unexpected stall can still cause a miss. With one 86 ms gap both policies missed 74 steps across all Live placements and seven across Balanced placements. These are constructed timing traces. Run `node --test workstation/test_latency.cjs` from the repository root to check them. They cannot predict how frequently a machine will stall during a performance.
 
 ## Read the timing display
 
 | Reading | Interpretation |
 | --- | --- |
 | Start lead | The time allowed between the latest internal transport start and its scheduled downbeat. |
-| Lookahead | How far ahead Studio prepares steps. A timer gap of at least 24 ms widens Live from 36 to 75 ms for at least eight steps. A late step extends protection to 32 steps. |
+| Lookahead | How far ahead Studio prepares steps. Temporary extensions are marked in the display. |
 | Timer gap | Time between scheduler calls, including the requested interval. The display tracks the last 128 gaps for p95, the maximum gap and the number of preventive extensions. A wider window means less time to change an upcoming note. |
 | Browser base and output estimate | Values the browser exposes for [audio processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/baseLatency) and [output](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/outputLatency). A missing estimate shows as **n/a**. |
 | Late steps | The internal scheduler reached a step after its audio deadline. The worst delay is the largest miss since reset. Delays above 60 ms cause a fresh start from the next unscheduled step to avoid a burst of catch-up notes. |

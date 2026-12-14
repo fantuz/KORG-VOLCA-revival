@@ -60,11 +60,20 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.6 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.7 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
+    const prism = Score.prism()
+    const restored = MidiFile.decode(MidiFile.encode(prism, {embed:true})).project
+    if (JSON.stringify(prism)!==JSON.stringify(restored) || Score.sampleCount(restored)!==3 ||
+        !StudioSynth.validate('modular',restored.mix[0].patch) || !StudioSynth.validate('fm',restored.mix[1].patch) ||
+        !document.getElementById('kitLoad') || !document.getElementById('editSynth'))
+      throw Error('Portable kit or patch failed')
+    const kitWav = await StudioMix.render(restored,-1,1,1)
+    if (!new Uint8Array(await kitWav.arrayBuffer()).slice(44).some(Boolean))
+      throw Error('Silent Prism Circuit')
     const demo = Score.glass()
     const song = MidiFile.decode(MidiFile.encode(demo, {embed:true})).project
     if (song.mix[0].voice!=='nubass' || song.mix[1].voice!=='fm' || song.mix[3].voice!=='fm2' ||
@@ -157,9 +166,9 @@ app.whenReady().then(async () => {
   // Same isolated probe and mode order as workstation/test_benchmark.cjs.
   // Keep missing audio and incomplete results visible on headless hosts.
   const trials = []
-  for (const first of ['balanced','live','balanced','live']) {
+  for (const dense of [false,true]) for (const first of (dense?['balanced','live']:['balanced','live','balanced','live'])) {
     const report = await window.webContents.executeJavaScript(
-      'StudioBenchmark.run({first:' + JSON.stringify(first) + '})', true)
+      'StudioBenchmark.run(' + JSON.stringify({first,dense}) + ')', true)
     trials.push(report)
   }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,

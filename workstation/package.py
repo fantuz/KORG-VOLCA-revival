@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -24,6 +24,11 @@ DOCS = {
     "workstation/loopback.md": "loopback.md",
     "workstation/live.md": "live.md",
     "workstation/live.png": "live.png",
+    "workstation/samples.md": "samples.md",
+    "workstation/synth.md": "synth.md",
+    "workstation/kit.png": "kit.png",
+    "workstation/fm.png": "fm.png",
+    "workstation/modular.png": "modular.png",
     "workstation/voices.md": "voices.md",
     "workstation/voices.png": "voices.png",
     "workstation/devices.md": "devices.md",
@@ -62,6 +67,7 @@ Change Speed in A/B loop and move the start with Prev beat and Next beat.
 Export CSV in Set lists shares the running order at original project tempos.
 Open Arrange to tap a tempo, change meter or start on a step. See timing.md.
 For a 4/4 WAV and beat markers, see beatgrid.md. See history.md for changes.
+Try Prism Circuit. See samples.md and synth.md before sharing audio.
 Read README.md for the controls and distribution.md for checksums and limits.
 For a DAW choose Sequence only or a DAW ZIP. See midi.md and rendering.md.
 Read lmms.md before opening a session. Try the local check in loopback.md.

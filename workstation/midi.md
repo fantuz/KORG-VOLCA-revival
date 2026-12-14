@@ -1,6 +1,8 @@
-# MIDI exchange · Studio 1.0
+# MIDI exchange · Studio 1.7
 
 Keep the original MIDI file and a separate Studio project. A MIDI file can carry more parts, voices, timing changes and automation than one Studio project can play.
+
+A **Project MIDI** file can contain actual audio. For a song with [sample clips](samples.md), choose **Include audio** to keep them or **Save without audio** to revert the sampled lanes to their built-in sounds in the copy. [Applied synth patches](synth.md) remain in the project. **Sequence only** omits the Studio snapshot. A DAW playing the notes will use its own sounds. Render WAVs or stems to share the sound.
 
 ## Choose an export
 

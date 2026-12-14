@@ -56,12 +56,14 @@ $('renderAudio').onclick=async()=>{
   }catch(err){$('progress').textContent=err.message}
   finally{$('renderAudio').disabled=false;updateStemInfo()}
 }
-function saveMidi(embed){
+function saveMidi(embed,include){
+  if(embed&&include===undefined)return chooseAudio('Project MIDI',[p],choice=>saveMidi(true,choice))
   try{
     const format=+$('smf').value,ppq=+$('ppq').value
     const from=+$('midiFirst').value,to=+$('midiLast').value
-    const bytes=MidiFile.encode(p,embed?{embed}:{embed,format,ppq,from,to})
-    download(safeName()+(embed?'-project.mid':'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
+    const song=embed&&!include?S.withoutSamples(p):p
+    const bytes=MidiFile.encode(song,embed?{embed}:{embed,format,ppq,from,to})
+    download(safeName()+(embed?(include?'-project.mid':'-no-audio-project.mid'):'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
     const bars=StudioMix.bars(p)
     const info=embed?'Project and sequence · '+bars+(bars===1?' bar':' bars'):'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to
     $('midiResult').textContent=info+' · '+bytes.length+' bytes'
@@ -430,12 +432,12 @@ if(location.protocol==='https:'){
   $('stableRelease').href=projectURL+'/releases/latest'
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.6.html'
+    a.download='Volca-Revival-Studio-1.7.html'
     a.click()
   }
 }

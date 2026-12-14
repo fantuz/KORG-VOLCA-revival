@@ -1,25 +1,27 @@
-# Play four new sounds and rehearse a five-Volca set
+# Build a sample kit and shape FM and Modular sounds
 
-**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1)**
+**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1)**
 
-Open [Glass Arcade](https://fantuz.github.io/KORG-VOLCA-revival/#glass), choose **Load** and press **Play**. Try the Sound selector and speaker beside the part name. No device is needed.
+[Play Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism) · [Listen to the WAV](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.wav) · [Project MIDI](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.mid) · [Download the kit](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.kit.json)
+
+Choose **Load**, then **Play**. The eight bars combine three synthesized drum clips, a Modular part and two edited FM sounds. Try muting VCO 1 to hear the FM parts on their own.
 
 ### Stable web edition
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/Volca-Revival-Studio-1.6-portable.zip) | Extract and open **studio.html** |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/Volca-Revival-Studio-1.7-portable.zip) | Extract and open **studio.html** |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.6.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.7.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-### New in 1.6
+### New in 1.7
 
-- [Four software sounds](../workstation/voices.md) add FM Bell, FM Electric, NuBass and Drum Resonator to existing parts. Keep them in songs, sets, Project MIDI and full libraries, or render them to WAV.
-- [Thirteen output profiles](../workstation/devices.md) include dedicated Bass, Keys, Kick, Beats and NuBass destinations. Drum single-channel triggering is experimental. Try the five-Volca setup without opening a port.
-- [Live timing](../workstation/latency.md) reserves 24 ms for the first internal start with a new audio clock and 12 ms thereafter. [Compare timing](../workstation/benchmark.md) reports voice setup delays as well as missed steps. Balanced remains the default.
+- [Sample kit](../workstation/samples.md) puts ten one-shots on the Beats lanes. Trim up to one second per slot, set gain, audition and apply the kit as one undoable change. Share a kit separately or leave the audio out of a saved copy.
+- [Edit patch](../workstation/synth.md) opens four operators on FM Bell or FM Electric, or two modulation connections on the experimental Modular voice. Save local presets, render audio and carry applied patches in Project MIDI.
+- [Compare timing](../workstation/benchmark.md) now includes a dense 23-part arrangement. [Live and Balanced](../workstation/latency.md) temporarily schedule more audio ahead after severe timer delays or tight voice setup margins.
 
-Studio 1.6 opens older songs. Earlier versions can reject new sound assignments. Save an original copy before upgrading. The software voices use original synthesis. [Hardware validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/11) and [long timer gaps](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) remain open.
+Keep originals of your older songs. Samples and edited patches need Studio 1.7. Export **Sequence only** for plain MIDI. The software instruments use original synthesis. Hardware sample transfer, patch dumps and firmware installation are outside this release. [Physical timing](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) remains open.
 
 [Download and rollback guide](../workstation/distribution.md#browser-support-and-upgrades)

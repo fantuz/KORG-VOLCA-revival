@@ -13,10 +13,10 @@ def render():
         return (HERE / name).read_text(encoding="utf-8").rstrip()
 
     page = source("index.html")
-    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig"):
+    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth"):
         page = page.replace(f'<link rel="stylesheet" href="{name}.css">',
                             "<style>\n" + source(name + ".css") + "\n</style>")
-    for name in ("project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
+    for name in ("samples", "synth", "project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
                  "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "rig", "arrange", "beatgrid", "exchange",
                  "rehearsal", "setlist", "pad"):
         marker = f'<script src="{name}.js"></script>'

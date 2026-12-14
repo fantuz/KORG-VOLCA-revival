@@ -6,8 +6,33 @@ require('./project.js')
 require('./latency.js')
 require('./recorder.js')
 require('./benchmark.js')
-const {fixture,measure,compare,run,describe}=StudioBenchmark
+const {fixture,denseFixture,measure,compare,run,describe}=StudioBenchmark
 const score=[0,287.5,737.5,1125,1500,1750]
+
+test('the dense mix exercises all 23 lanes on the unchanged 14-step marker timeline',()=>{
+  const song=denseFixture(),reference=Score.timeline(fixture(),1,1),map=Score.timeline(song)
+  assert.equal(map.steps.length,14)
+  assert.equal(map.seconds,reference.seconds)
+  assert.deepEqual(map.steps.map(s=>s.scene),[...Array(7).fill(0),...Array(7).fill(1)])
+  const lanes=Score.tracks.map(()=>0)
+  for(const [j,{position,scene}] of map.steps.entries()){
+    assert.equal(map.secondsAt(j*24),reference.secondsAt(j*24))
+    for(const [i,part] of song.scenes[scene].entries())
+      lanes[i]+=Score.events(part,i,Score.timeAt(song,i,position),7).length
+  }
+  assert.ok(lanes.every(n=>n>0))
+  assert.equal(lanes.reduce((a,b)=>a+b,0),167)
+  assert.equal(Score.sampleCount(song),1)
+  assert.ok(StudioSamples.validate(song.mix[18].sample))
+  for(const i of [1,2,3]){
+    const {voice,patch}=song.mix[i]
+    assert.ok(StudioSynth.validate(voice,patch))
+  }
+  assert.deepEqual(song.mix.slice(1,4).map(m=>m.voice),['fm','modular','fm2'])
+  song.mix[1].patch.operators[0].level=0
+  assert.notEqual(denseFixture().mix[1].patch.operators[0].level,0)
+  assert.equal(Score.sampleCount(fixture()),0)
+})
 
 test('empty worklet input preserves silent stereo frames across chunk boundaries',async()=>{
   let Writer
@@ -100,18 +125,40 @@ test('fresh probe captures the first voice setup margin independently of the ste
   }
   vm.runInNewContext(require('node:fs').readFileSync(require.resolve('./benchmark.js'),'utf8'),sandbox)
   const pair=await sandbox.StudioBenchmark.run({first:'live'})
+  assert.equal(pair.workload,'reference')
   for(const mode of ['balanced','live']){
     const take=pair[mode]
     assert.equal(take.status,'ok',take.reason)
     assert.equal(take.steps,14)
     assert.equal(take.late,0)
     assert.equal(take.voices,6)
+    assert.equal(take.loadVoices,0)
+    assert.equal(take.loadPeak,0)
     assert.equal(take.leadMs,mode==='live'?24:35)
     assert.equal(take.firstMarginMs,take.leadMs-29)
     assert.equal(take.minMarginMs,take.firstMarginMs)
     assert.equal(take.lateVoices,mode==='live'?1:0)
   }
   assert.match(describe(pair),/1\/6 late voice setups · -5 ms minimum margin/)
+  Object.assign(sandbox,{StudioSynth,StudioSamples,Float32Array})
+  sandbox.StudioMix.prototype.voices={stop(){}}
+  // Silence on the load bus must invalidate an otherwise perfect marker run.
+  node.getFloatTimeDomainData=buffer=>buffer.fill(0)
+  const silent=await sandbox.StudioBenchmark.run({dense:true})
+  assert.equal(silent.workload,'dense')
+  assert.equal(silent.balanced.status,'incomplete')
+  assert.match(silent.balanced.reason,/dense mix/)
+  assert.equal(node.gain.value,0,'both monitors stay at zero gain')
+  node.getFloatTimeDomainData=buffer=>buffer.fill(-.25)
+  const loaded=await sandbox.StudioBenchmark.run({dense:true})
+  for(const result of [loaded.live,loaded.balanced]){
+    assert.equal(result.status,'ok',result.reason)
+    assert.equal(result.attacks,6)
+    assert.equal(result.voices,173)
+    assert.equal(result.loadVoices,167)
+    assert.equal(result.loadPeak,.25)
+  }
+  assert.match(describe(loaded),/Dense .*167 extra voices/)
 })
 
 test('stereo thresholding handles different sample rates and separates onset offset from residuals',async()=>{
@@ -148,4 +195,5 @@ test('missing audio or cancellation returns clear diagnostics and no fabricated 
   assert.match(describe(cancelled),/cancelled/)
   assert.equal(cancelled.live.attacks,undefined)
   await assert.rejects(run({first:'fastest'}),/Choose/)
+  await assert.rejects(run({dense:'yes'}),/Choose/)
 })

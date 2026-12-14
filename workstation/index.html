@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.6</title>
+<title>Volca Revival Studio 1.7</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
 <link rel="stylesheet" href="pad.css">
 <link rel="stylesheet" href="maps.css">
 <link rel="stylesheet" href="rig.css">
+<link rel="stylesheet" href="samples.css">
+<link rel="stylesheet" href="synth.css">
 </head>
 <body>
 <main>
@@ -46,6 +48,7 @@
  <button id="openSets" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11M2 4h1M2 10h1M2 16h1"/></svg>Set lists</button>
  <button id="openLoop" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11V8a3 3 0 0 1 3-3h11m-3-3 3 3-3 3m5 1v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg>A/B loop</button>
  <button id="openPad" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M2 8h7m6 0h3M12 2v3m0 6v7"/><circle cx="12" cy="8" r="2.7"/></svg>XY pad</button>
+ <button id="kit" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8v4m4-8v12m4-14v16m4-13v10m4-7v4"/></svg>Sample kit<span id="kitCount" hidden></span></button>
  <div class="clickGroup">
   <button id="clickOn" aria-pressed="false" title="Monitor the beat during playback and rehearsal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 7 3h4l4 14zM9 14l8-11m-3 2 3 2M4 14h10"/></svg>Metronome</button>
   <input id="clickLevel" type="range" min="0" max="100" value="36" aria-label="Metronome level">
@@ -87,6 +90,7 @@
   <div class="voicePick">
    <label>Sound<select id="voice" title="Software instrument for this part across every scene"></select></label>
    <button id="hearVoice" aria-label="Audition sound locally" title="Hear this sound without sending MIDI"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h4l5-4v14l-5-4H3zM15 6q4 4 0 8"/></svg></button>
+   <button id="editSynth" hidden aria-haspopup="dialog">Edit patch</button>
   </div>
   <label>Length<select id="length"></select></label>
   <label>Cutoff<input id="cutoff" min="0" max="127" type="range"></label>
@@ -122,13 +126,25 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.6</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.7</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button></footer>
 </main>
+<dialog id="kitDialog" class="stageDialog"></dialog>
+<dialog id="synthDialog" class="stageDialog"></dialog>
+<dialog id="shareAudio" aria-labelledby="audioHeading">
+ <h2 id="audioHeading">Include sample audio?</h2>
+ <p id="shareWhat"></p>
+ <p>Include audio to keep the kit playable on another computer. Without audio, sampled lanes use their original Beats sounds. Your current music stays unchanged.</p>
+ <div class="actions">
+  <button id="shareCancel" autofocus>Cancel</button>
+  <button id="shareStrip">Save without audio</button>
+  <button id="shareInclude" class="light">Include audio</button>
+ </div>
+</dialog>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
 <dialog id="rehearsal" class="stageDialog" aria-labelledby="loopHeading">
@@ -320,6 +336,7 @@
  <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
  <p id="timingStatus"></p>
  <section class="benchPanel">
+  <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
@@ -393,12 +410,15 @@
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
- <p><b>Sound</b> changes the local instrument across all scenes. Use the speaker to hear it with no MIDI output. Choose Original for the usual sound. <b>Try Glass Arcade</b> opens an example with all four new sounds.</p>
+ <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>
+ <p><b>Sample kit</b> loads local WAVs into the ten Beats parts. The local draft keeps the trimmed audio. Choose whether to include it in song, set, library and Project MIDI files. <b>Try Prism Circuit</b> demonstrates both editors.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
  <p><b>MIDI</b> opens the file tools and live routing. Preview a bar range before importing a sequence. Project MIDI restores all scenes by default. For external control, enable Web MIDI and apply a route. Tone capture also requires Overdub. Panic stops playback and releases Studio notes.</p>
 </dialog>
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
+<script src="samples.js"></script>
+<script src="synth.js"></script>
 <script src="project.js"></script>
 <script src="library.js"></script>
 <script src="import.js"></script>

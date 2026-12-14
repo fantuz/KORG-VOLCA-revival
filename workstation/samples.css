@@ -1,0 +1,35 @@
+#kitDialog{width:720px;max-width:95vw;max-height:92vh;color:var(--text);--tone:var(--mint)}
+#kitDialog p{font-size:13px;line-height:1.45;color:var(--sub);margin:6px 0}
+#kitDialog #kitStatus{min-height:1.5em;color:var(--text)}
+#kitSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+#kitSlots button{padding:6px;line-height:1.4;min-height:52px;font-size:14px}
+#kitSlots button small{display:block;color:inherit;font:11px var(--mono);opacity:.84}
+#kitSlots button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+#kitDialog .kitTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#kitDialog .kitFiles{margin:16px 0 10px;border-top:1px solid var(--line);padding-top:15px}
+#kitSummary,#kitDuration,#kitName{font:13px var(--mono);color:var(--mint)}
+#kitName{margin-right:auto;font-weight:650}
+#kitApply,#kitSummary{margin-left:auto}
+#kitDialog .kitScope{position:relative;background:var(--bg);border-radius:6px;overflow:hidden;margin:12px 0}
+#kitPreview{display:block;width:100%;height:94px}
+#kitEmpty{position:absolute;inset:0;display:grid;place-content:center;font-size:13px;color:var(--sub)}
+#kitDialog .kitKnobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:12px 0}
+#kitDialog .kitKnobs label{display:block;font-size:13px}
+#kitDialog output{float:right;color:var(--mint);font:13px/1.6 var(--mono)}
+#kitDialog input[type=range]{width:100%;height:26px}
+#kitRemove{color:#ffb8a1}
+#kitApply{color:var(--ink);background:var(--mint)}
+@media(max-width:580px){
+ #kitDialog{padding:14px}
+ #kitSlots{gap:4px;margin:11px 0}
+ #kitSlots button{font-size:12px;padding:3px 1px;line-height:1.2}
+ #kitSlots button small{font-size:10px;margin-top:4px}
+ #kitDialog .kitTools{gap:5px}
+ #kitDialog .kitTools button{padding:5px 8px}
+ #kitDialog .kitKnobs{grid-template-columns:1fr;gap:6px}
+ #kitDialog .kitKnobs label{display:grid;align-items:center;grid-template-columns:40px minmax(0,1fr) 68px;gap:7px}
+ #kitDialog .kitKnobs output{order:1;text-align:right}
+ #kitSummary{width:100%}
+ #kitName{font-size:12px}
+ #kitPreview{height:72px}
+}

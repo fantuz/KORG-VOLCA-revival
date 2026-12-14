@@ -28,6 +28,8 @@ node_modules/
 # Original public listening examples. Keep all other media private.
 !docs/Glass-Arcade.wav
 !docs/Glass-Arcade.mid
+!docs/Prism-Circuit.mid
+!docs/Prism-Circuit.wav
 !docs/Volca-FM-comparison.mid
 recovery/private/
 recovery/records/
@@ -39,3 +41,5 @@ captures/
 *.private.html
 *.case.json
 *.volca.json
+*.kit.json
+!docs/Prism-Circuit.kit.json

@@ -36,7 +36,9 @@ const builds=[
   '5d09467b51f88e1d8efd236afaa3294a9f8b86ce',
   '9efb16e2307a59f5d169d97fce1af4d8d3817812',
   '36789793237113e75a333a16d7b8dddd43f73d4a',
-  '79cf2699d6a7d789d3950252d6a6c81935d17ef3'
+  '79cf2699d6a7d789d3950252d6a6c81935d17ef3',
+  '49488c0136e7e75165d0a9035b513e9c1db9d955',
+  '6d3a296eaa7c19a6eedff7e9b57664466699136e'
 ]
 function source(ref,file){
   return execFileSync('git',['show',ref+':'+file],{cwd:__dirname+'/..',maxBuffer:8000000})

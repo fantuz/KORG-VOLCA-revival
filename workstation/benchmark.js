@@ -20,6 +20,31 @@ globalThis.StudioBenchmark=(()=>{
     return song
   }
 
+  // Independent of the user's song, kit and MIDI settings. A second mixer
+  // plays two seven-step scenes on the same audio clock as the markers.
+  function denseFixture(){
+    const song=Score.make(true)
+    song.chaining=true
+    song.chain='AB'
+    song.timing=[{bar:1,tick:0,meter:'7/16'},{bar:1,tick:12,us:600000},
+      {bar:1,tick:132,us:500000}]
+    song.mix[0].voice='nubass'
+    for(const [i,voice,index] of [[1,'fm',0],[2,'modular',0],[3,'fm2',1]])
+      Object.assign(song.mix[i],{voice,patch:StudioSynth.make(voice,index)})
+    for(let i=14;i<=17;i++)song.mix[i].voice='drum'
+    const pulse=Float32Array.from({length:2205},(_,i)=>Math.sin(i*.32)*Math.exp(-i/470))
+    song.mix[18].sample=StudioSamples.slice(pulse,0,pulse.length,100)
+    for(const parts of song.scenes.slice(0,2)){
+      // Layer pairs of Beats lanes, with triplets on the last two steps.
+      for(let i=12;i<=21;i++){
+        for(const step of [(i-12)%5,5+i%2])
+          Object.assign(parts[i].steps[step],{velocity:68,condition:'always',stutter:step<5?0:48})
+      }
+      parts[22].steps[6].roll='3/1'
+    }
+    return Score.validate(song)
+  }
+
   // Detect attacks independently at each rate, following test_timing.cjs.
   async function measure(blob){
     const view=new DataView(await blob.arrayBuffer())
@@ -73,7 +98,7 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal){
+  async function take(song,mode,signal,load){
     const timing=new StudioTiming()
     timing.select(mode)
     const {warmup,poll}=timing.settings
@@ -89,6 +114,30 @@ globalThis.StudioBenchmark=(()=>{
       meter.fftSize=1024
       silence.gain.value=0
       graph.output.connect(meter).connect(silence).connect(ctx.destination)
+      let band,loadMeter,samples,loadSteps,loadVoices=0,loadPeak=0
+      if(load){
+        band=new StudioMix(ctx,load)
+        loadSteps=Score.timeline(load).steps
+        loadMeter=ctx.createAnalyser()
+        loadMeter.fftSize=2048
+        samples=new Float32Array(loadMeter.fftSize)
+        // Keep only the six markers in the recorder. The second mixer is
+        // independently metered before both signals hit the silent monitor.
+        band.output.connect(loadMeter).connect(silence)
+      }
+      function schedule(target,mixer,step,remaining,elapsed){
+        const {scene,position}=step
+        for(const [i,part] of target.scenes[scene].entries()){
+          const n=Score.timeAt(target,i,position)
+          if(n===null)continue
+          const mix=Score.params(target,scene,i,n)
+          for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
+            mixer.hit(target,i,hit,when,mix,elapsed)
+            timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
+            if(target===load)loadVoices++
+          }
+        }
+      }
       let finish
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
@@ -104,25 +153,24 @@ globalThis.StudioBenchmark=(()=>{
         function pump(){
           try{
             timing.wake()
-            const now=ctx.currentTime
-            while(j<steps.length&&when<now+timing.horizon){
+            let now=ctx.currentTime,budget=4
+            while(j<steps.length&&budget--&&when<now+timing.horizon){
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
+                if(band)band.voices.stop(now)
                 when=now+timing.settings.lead
               }
-              const {scene,position}=steps[j]
               const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
-              for(const [i,part] of song.scenes[scene].entries()){
-                const n=Score.timeAt(song,i,position)
-                if(n===null)continue
-                const mix=Score.params(song,scene,i,n)
-                for(const hit of Score.events(part,i,n,steps.length-j+n,{linked:song.linked})){
-                  graph.hit(song,i,hit,when,mix,elapsed)
-                  timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
-                }
+              if(band){
+                if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
+                schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed)
+                loadMeter.getFloatTimeDomainData(samples)
+                for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
               }
+              schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
               j++
+              now=ctx.currentTime
             }
             if(j===steps.length&&now>=when+.08)resolve()
           }catch(e){reject(e)}
@@ -134,6 +182,7 @@ globalThis.StudioBenchmark=(()=>{
       recorder.stop()
       const wav=await done
       return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
@@ -149,22 +198,25 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced'}={}){
+  async function run({signal,first='balanced',dense=false}={}){
     if(busy)throw Error('A timing check is already running.')
     if(!['balanced','live'].includes(first))throw Error('Choose Balanced or Live first.')
+    if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
     busy=true
-    const report={format:'studio-timing/1',first}
+    const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
     try{
-      const song=fixture()
+      const song=fixture(),load=dense?denseFixture():null
       let reference
       for(const mode of first==='balanced'?['balanced','live']:['live','balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal)
+          const {wav,...metrics}=await take(song,mode,signal,load)
           reference??=await bounded(StudioMix.render(song,-1,1,1).then(measure),signal,1600)
           report[mode]={...metrics,...compare(await measure(wav),reference)}
+          if(dense&&report[mode].status==='ok'&&!(metrics.loadVoices>0&&metrics.loadPeak>0))
+            Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
       }
       return report
@@ -173,14 +225,15 @@ globalThis.StudioBenchmark=(()=>{
 
   function describe(report){
     return ['balanced','live'].map(mode=>{
-      const r=report[mode],label=mode==='live'?'Live':'Balanced'
+      const r=report[mode],label=(mode==='live'?'Live':'Balanced')+(report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+        (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
         r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture})
+  return Object.freeze({run,describe,measure,compare,fixture,denseFixture})
 })()

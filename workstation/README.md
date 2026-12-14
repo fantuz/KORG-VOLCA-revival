@@ -1,4 +1,4 @@
-# Volca Revival Studio 1.6 Web
+# Volca Revival Studio 1.7 Web
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -6,13 +6,21 @@ Try **Night Transit** at 120 BPM in C minor. For offline use, choose **Download 
 
 [Open Evening set online](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or choose **Try Evening set** in an empty **Set lists** panel offline. Choose **Load** next to a song and confirm before pressing **Play**. The main **Open** button also recognizes saved set files. [Earlier versions and compatibility checks](history.md).
 
-## Try the new instruments
+## Play Prism Circuit
+
+[Play Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism) · [Listen to the WAV](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.wav) · [Project MIDI](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.mid) · [Download the kit](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.kit.json)
+
+Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
+
+Studio 1.7 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+
+## More instruments
 
 [Open Glass Arcade](https://fantuz.github.io/KORG-VOLCA-revival/#glass) and choose **Load** and **Play**. Offline, choose **Try Glass Arcade**. Use the [Sound selector](voices.md) to play FM Bell, FM Electric, NuBass and Drum Resonator sounds on existing parts. Use Studio 1.6 or later to reopen projects with these sounds.
 
 ![Glass Arcade showing the local sound selector](voices.png)
 
-## Live MIDI in 1.6
+## Live MIDI
 
 **[Connect a keyboard or OpenTheremin Bridge](live.md)** · [Output profiles](devices.md) · [Timing guide](latency.md) · [Eight open-source comparisons](comparison.md)
 

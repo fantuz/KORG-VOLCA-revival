@@ -30,7 +30,7 @@ globalThis.StudioPad=(()=>{
       move(next){
         if(stopped)return
         const t=context.currentTime
-        for(const osc of note.sources)osc.detune.setTargetAtTime(100*(next.pitch-point.pitch),t,.008)
+        for(const osc of note.sources)if(!osc.studioLFO)osc.detune.setTargetAtTime(100*(next.pitch-point.pitch),t,.008)
         gain.gain.setTargetAtTime(next.level*trim,t,.006)
       },
       stop(){

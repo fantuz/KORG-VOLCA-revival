@@ -403,3 +403,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #grid .gridline:not(.selected) .part[data-sound]::after{color:var(--tone)}
 #glass{border-color:#76dec399;color:#9fefd5}
 @media(max-width:540px){.voicePick select{max-width:125px;font-size:13px}}
+
+.stageTools #kit svg,#editSynth{color:#ffc08a;stroke:#ffc08a}
+#kitCount{border-radius:10px;padding:0 5px;color:#132722;background:var(--mint);font-variant-numeric:tabular-nums}
+#prism{color:#cfb9ff;border-color:#bb9af18c}
+#shareAudio{width:min(460px,94vw)}
+#shareAudio p{line-height:1.5;color:#d3d9df}
+#shareAudio .actions{flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+#editSynth{font-size:13px;padding:6px 9px;height:33px}
+@media(max-width:600px){.voicePick{flex-wrap:wrap}.stageTools #kit{min-width:0}}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.6</title>
+<title>Volca Revival Studio 1.7</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -411,6 +411,15 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #grid .gridline:not(.selected) .part[data-sound]::after{color:var(--tone)}
 #glass{border-color:#76dec399;color:#9fefd5}
 @media(max-width:540px){.voicePick select{max-width:125px;font-size:13px}}
+
+.stageTools #kit svg,#editSynth{color:#ffc08a;stroke:#ffc08a}
+#kitCount{border-radius:10px;padding:0 5px;color:#132722;background:var(--mint);font-variant-numeric:tabular-nums}
+#prism{color:#cfb9ff;border-color:#bb9af18c}
+#shareAudio{width:min(460px,94vw)}
+#shareAudio p{line-height:1.5;color:#d3d9df}
+#shareAudio .actions{flex-wrap:wrap;justify-content:flex-end;margin-top:18px}
+#editSynth{font-size:13px;padding:6px 9px;height:33px}
+@media(max-width:600px){.voicePick{flex-wrap:wrap}.stageTools #kit{min-width:0}}
 </style>
 <style>
 .deck{overflow:hidden;background:#22252b}
@@ -610,6 +619,86 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  .rigBar button{font-size:12px;padding:5px 7px}
 }
 </style>
+<style>
+#kitDialog{width:720px;max-width:95vw;max-height:92vh;color:var(--text);--tone:var(--mint)}
+#kitDialog p{font-size:13px;line-height:1.45;color:var(--sub);margin:6px 0}
+#kitDialog #kitStatus{min-height:1.5em;color:var(--text)}
+#kitSlots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+#kitSlots button{padding:6px;line-height:1.4;min-height:52px;font-size:14px}
+#kitSlots button small{display:block;color:inherit;font:11px var(--mono);opacity:.84}
+#kitSlots button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+#kitDialog .kitTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#kitDialog .kitFiles{margin:16px 0 10px;border-top:1px solid var(--line);padding-top:15px}
+#kitSummary,#kitDuration,#kitName{font:13px var(--mono);color:var(--mint)}
+#kitName{margin-right:auto;font-weight:650}
+#kitApply,#kitSummary{margin-left:auto}
+#kitDialog .kitScope{position:relative;background:var(--bg);border-radius:6px;overflow:hidden;margin:12px 0}
+#kitPreview{display:block;width:100%;height:94px}
+#kitEmpty{position:absolute;inset:0;display:grid;place-content:center;font-size:13px;color:var(--sub)}
+#kitDialog .kitKnobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:12px 0}
+#kitDialog .kitKnobs label{display:block;font-size:13px}
+#kitDialog output{float:right;color:var(--mint);font:13px/1.6 var(--mono)}
+#kitDialog input[type=range]{width:100%;height:26px}
+#kitRemove{color:#ffb8a1}
+#kitApply{color:var(--ink);background:var(--mint)}
+@media(max-width:580px){
+ #kitDialog{padding:14px}
+ #kitSlots{gap:4px;margin:11px 0}
+ #kitSlots button{font-size:12px;padding:3px 1px;line-height:1.2}
+ #kitSlots button small{font-size:10px;margin-top:4px}
+ #kitDialog .kitTools{gap:5px}
+ #kitDialog .kitTools button{padding:5px 8px}
+ #kitDialog .kitKnobs{grid-template-columns:1fr;gap:6px}
+ #kitDialog .kitKnobs label{display:grid;align-items:center;grid-template-columns:40px minmax(0,1fr) 68px;gap:7px}
+ #kitDialog .kitKnobs output{order:1;text-align:right}
+ #kitSummary{width:100%}
+ #kitName{font-size:12px}
+ #kitPreview{height:72px}
+}
+</style>
+<style>
+#synthDialog{width:760px;max-width:96vw;max-height:93vh;padding:19px 22px;overflow:auto;--tone:var(--mint);line-height:1.35}
+#synthDialog h2{margin:3px 0 7px;line-height:1.15}
+#synthDialog .synthHint,#synthStatus{font-size:13px;color:#c3cbd7;line-height:1.45;margin:8px 0 12px}
+#synthStatus{color:var(--mint);overflow-wrap:anywhere}
+#synthDialog label{display:grid;min-width:0;align-items:center;gap:5px;margin:0;color:var(--sub);font-size:12px}
+#synthDialog select,#synthDialog input{width:100%;min-width:0;color:var(--text);font-size:14px}
+#synthDialog input[type=range]{height:24px}
+#synthDialog .synthBank,#synthDialog .synthRow{display:grid;gap:15px;align-items:center}
+#synthDialog .synthBank{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+#synthDialog button{margin:0}
+#synthDialog .synthPanels{border:1px solid #414850;border-radius:9px;background:var(--bg);margin:15px 0 9px}
+#synthDialog .synthTopology{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 15px;background:#273037;border-radius:8px 8px 0 0}
+#synthDialog .synthTopology strong{color:var(--mint);font:14px var(--mono)}
+#synthDialog .synthTopology label{display:flex}
+#synthDialog .synthRow{padding:10px 15px}
+#synthDialog .synthRow+.synthRow{border-top:1px solid var(--line)}
+#synthDialog .synthOp{grid-template-columns:53px 76px repeat(3,minmax(0,1fr))}
+#synthDialog .synthOp small{display:block;color:var(--mint);font:11px/1.65 var(--mono);letter-spacing:normal}
+#synthDialog .synthRow label:has(output){grid-template-columns:minmax(0,1fr) auto}
+#synthDialog output{grid-row:1;grid-column:2;color:var(--text);font:12px var(--mono)}
+#synthDialog .synthRow input[type=range]{grid-column:1/-1}
+#synthDialog .synthSource{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)}
+#synthDialog .synthMods{grid-template-columns:repeat(2,minmax(0,1fr))}
+#synthDialog .synthCord{grid-template-columns:1fr auto 1fr 1.4fr}
+#synthDialog .synthCord b,#synthSave{color:var(--mint)}
+#synthDelete{color:#ffb8a1}
+#synthApply{margin-left:auto!important;background:var(--mint);color:var(--ink);font-weight:700}
+@media(max-width:650px){
+  #synthDialog{padding:14px}
+  #synthDialog .synthBank{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #synthDialog .synthBank .actions{grid-column:1/-1}
+  #synthDialog .synthRow{gap:7px 12px;padding:10px}
+  #synthDialog .synthOp{grid-template-columns:42px 63px minmax(0,1fr)}
+  #synthDialog .synthOp label:nth-last-child(2){grid-column:1/3}
+  #synthDialog .synthSource,#synthDialog .synthMods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #synthDialog .synthCord{grid-template-columns:1fr auto 1fr}
+  #synthDialog .synthSource label:last-child,#synthDialog .synthCord label:last-child{grid-column:1/-1}
+  #synthDialog .synthTopology{padding:10px}
+  #synthDialog .actions button{font-size:12px;padding:6px 8px}
+  #synthDialog>.actions:last-child{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px;background:var(--card);border-top:1px solid var(--line)}
+}
+</style>
 </head>
 <body>
 <main>
@@ -645,6 +734,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <button id="openSets" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4h11M7 10h11M7 16h11M2 4h1M2 10h1M2 16h1"/></svg>Set lists</button>
  <button id="openLoop" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11V8a3 3 0 0 1 3-3h11m-3-3 3 3-3 3m5 1v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/></svg>A/B loop</button>
  <button id="openPad" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M2 8h7m6 0h3M12 2v3m0 6v7"/><circle cx="12" cy="8" r="2.7"/></svg>XY pad</button>
+ <button id="kit" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8v4m4-8v12m4-14v16m4-13v10m4-7v4"/></svg>Sample kit<span id="kitCount" hidden></span></button>
  <div class="clickGroup">
   <button id="clickOn" aria-pressed="false" title="Monitor the beat during playback and rehearsal"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 7 3h4l4 14zM9 14l8-11m-3 2 3 2M4 14h10"/></svg>Metronome</button>
   <input id="clickLevel" type="range" min="0" max="100" value="36" aria-label="Metronome level">
@@ -686,6 +776,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div class="voicePick">
    <label>Sound<select id="voice" title="Software instrument for this part across every scene"></select></label>
    <button id="hearVoice" aria-label="Audition sound locally" title="Hear this sound without sending MIDI"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h4l5-4v14l-5-4H3zM15 6q4 4 0 8"/></svg></button>
+   <button id="editSynth" hidden aria-haspopup="dialog">Edit patch</button>
   </div>
   <label>Length<select id="length"></select></label>
   <label>Cutoff<input id="cutoff" min="0" max="127" type="range"></label>
@@ -721,13 +812,25 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.6</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.7</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button></footer>
 </main>
+<dialog id="kitDialog" class="stageDialog"></dialog>
+<dialog id="synthDialog" class="stageDialog"></dialog>
+<dialog id="shareAudio" aria-labelledby="audioHeading">
+ <h2 id="audioHeading">Include sample audio?</h2>
+ <p id="shareWhat"></p>
+ <p>Include audio to keep the kit playable on another computer. Without audio, sampled lanes use their original Beats sounds. Your current music stays unchanged.</p>
+ <div class="actions">
+  <button id="shareCancel" autofocus>Cancel</button>
+  <button id="shareStrip">Save without audio</button>
+  <button id="shareInclude" class="light">Include audio</button>
+ </div>
+</dialog>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
 <dialog id="rehearsal" class="stageDialog" aria-labelledby="loopHeading">
@@ -919,6 +1022,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <label>Response<select id="latencyMode"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option></select></label>
  <p id="timingStatus"></p>
  <section class="benchPanel">
+  <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
@@ -992,15 +1096,743 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
- <p><b>Sound</b> changes the local instrument across all scenes. Use the speaker to hear it with no MIDI output. Choose Original for the usual sound. <b>Try Glass Arcade</b> opens an example with all four new sounds.</p>
+ <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>
+ <p><b>Sample kit</b> loads local WAVs into the ten Beats parts. The local draft keeps the trimmed audio. Choose whether to include it in song, set, library and Project MIDI files. <b>Try Prism Circuit</b> demonstrates both editors.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
  <p><b>MIDI</b> opens the file tools and live routing. Preview a bar range before importing a sequence. Project MIDI restores all scenes by default. For external control, enable Web MIDI and apply a route. Tone capture also requires Overdub. Panic stops playback and releases Studio notes.</p>
 </dialog>
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
 <script>
+// One-shot sample kits for the ten Beats lanes. File conversion stays on this device.
+'use strict'
+globalThis.StudioSamples=(()=>{
+  const rate=22050,minimum=110,maxFile=8*1024*1024,maxKit=640*1024
+  const format='volca-revival/kit-1'
+  const cache=new WeakMap()
+  const shape=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+    Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+  const gainOK=n=>Number.isInteger(n)&&n>=0&&n<=200
+  function check(ok,message){if(!ok)throw Error(message)}
+  const clamp=v=>Math.max(-1,Math.min(1,v))
+
+  // Decode linear PCM or 32-bit floating point only. Bound channels, rate and
+  // duration before allocating a waveform. Ignore all text and metadata chunks.
+  function fromWave(raw){
+    check(raw instanceof ArrayBuffer&&raw.byteLength<=maxFile,'Choose a WAV up to 8 MiB.')
+    const v=new DataView(raw),size=v.byteLength
+    const u32=i=>v.getUint32(i,true),u16=i=>v.getUint16(i,true)
+    const id=i=>String.fromCharCode(...new Uint8Array(raw,i,4))
+    check(size>=44&&id(0)==='RIFF'&&id(8)==='WAVE'&&u32(4)+8===size,'Expected a complete RIFF WAV file.')
+    let fmt=0,pos=0,bytes=0
+    for(let i=12;i<size;){
+      check(i+8<=size,'Incomplete WAV header.')
+      const tag=id(i),length=u32(i+4)
+      i+=8
+      check(i+length<=size,'Incomplete WAV chunk.')
+      if(tag==='fmt '){
+        check(!fmt&&length>=16,'Invalid WAV format.')
+        fmt=i
+      }else if(tag==='data'){
+        check(!pos&&length>0,'Expected one audio data chunk.')
+        pos=i;bytes=length
+      }
+      i+=length
+      if(i<size)i+=length%2
+    }
+    check(fmt&&pos,'WAV format or audio missing.')
+    const code=u16(fmt),channels=u16(fmt+2),hz=u32(fmt+4),step=u16(fmt+12),bits=u16(fmt+14)
+    check((code===1&&[8,16,24,32].includes(bits))||(code===3&&bits===32),
+      'Use PCM WAV (8, 16, 24 or 32 bits) or 32-bit float WAV.')
+    check((channels===1||channels===2)&&hz>=8000&&hz<=96000,
+      'Choose mono or stereo WAV at 8–96 kHz.')
+    check(step===channels*bits/8&&bytes%step===0&&u32(fmt+8)===step*hz,'Inconsistent WAV frame size.')
+    const frames=bytes/step,count=Math.round(frames*rate/hz)
+    check(frames<=hz*10&&count>=minimum,'Choose a WAV between 5 ms and 10 seconds.')
+    function read(i){
+      if(code===3){
+        const f=v.getFloat32(i,true)
+        check(Number.isFinite(f),'Invalid floating point sample.')
+        return clamp(f)
+      }
+      if(bits===8)return (v.getUint8(i)-128)/128
+      if(bits===16)return v.getInt16(i,true)/32768
+      if(bits===24)return (v.getInt8(i+2)*65536+u16(i))/8388608
+      return v.getInt32(i,true)/2147483648
+    }
+    const mono=new Float32Array(frames)
+    for(let i=0;i<frames;i++,pos+=step)
+      mono[i]=channels===1?read(pos):(read(pos)+read(pos+bits/8))/2
+    if(hz===rate)return mono
+
+    // Windowed sinc resampling with a low-pass cutoff below the lower Nyquist.
+    // Reuse kernels at 128 fractional phases to keep decoding short clips cheap.
+    const samples=new Float32Array(count),cutoff=.93*Math.min(1,rate/hz)
+    const radius=Math.ceil(10/cutoff),weights=[]
+    for(let phase=0;phase<=128;phase++){
+      const taps=[]
+      for(let j=1-radius;j<=radius;j++){
+        const x=j-phase/128,a=Math.PI*x*cutoff
+        taps.push((a?Math.sin(a)/a:1)*(.5+.5*Math.cos(Math.PI*x/radius)))
+      }
+      weights.push(taps)
+    }
+    for(let i=0;i<count;i++){
+      const at=i*hz/rate,base=Math.floor(at),taps=weights[Math.round((at-base)*128)]
+      let sum=0,power=0
+      for(let k=0;k<taps.length;k++){
+        const index=base+1-radius+k
+        if(index<0||index>=mono.length)continue
+        sum+=taps[k]*mono[index];power+=taps[k]
+      }
+      samples[i]=clamp(sum/power)
+    }
+    return samples
+  }
+
+  // Crop before encoding. No original filename, paths, tags or unselected frames.
+  function slice(samples,start,end,gain=100){
+    check(samples instanceof Float32Array&&Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&
+      end<=samples.length&&end-start>=minimum&&end-start<=rate,'Trim to 5–1,000 ms.')
+    check(gainOK(gain),'Gain must be between 0 and 200%.')
+    let binary=''
+    for(let i=start;i<end;i++){
+      const x=samples[i]
+      check(Number.isFinite(x),'Invalid audio data.')
+      const n=Math.min(32767,Math.round(clamp(x)*32768))
+      binary+=String.fromCharCode(n&255,(n>>8)&255)
+    }
+    return {pcm:btoa(binary),gain}
+  }
+  function decode(sample){
+    check(shape(sample,['gain','pcm'])&&gainOK(sample.gain)&&typeof sample.pcm==='string'&&
+      sample.pcm.length<=rate*8/3,'Invalid sample.')
+    const entry=cache.get(sample)
+    if(entry?.pcm===sample.pcm)return entry
+    const raw=atob(sample.pcm)
+    check(raw.length%2===0&&raw.length>=minimum*2&&raw.length<=rate*2&&btoa(raw)===sample.pcm,
+      'Invalid mono sample.')
+    const data=new Float32Array(raw.length/2)
+    for(let i=0;i<data.length;i++){
+      const val=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
+      data[i]=(val>=32768?val-65536:val)/32768
+    }
+    const item={pcm:sample.pcm,data}
+    cache.set(sample,item)
+    return item
+  }
+  function validate(sample){
+    try{decode(sample);return true}catch{return false}
+  }
+  function duration(sample){return decode(sample).data.length/rate}
+  function prepare(ctx,sample){
+    const entry=decode(sample)
+    if(!entry.buffer){
+      const buffer=ctx.createBuffer(1,entry.data.length,rate)
+      buffer.getChannelData(0).set(entry.data)
+      entry.buffer=buffer
+    }
+    return entry.buffer
+  }
+  function play(ctx,destination,when,velocity,sample){
+    check(Number.isFinite(when)&&when>=0&&Number.isFinite(velocity)&&velocity>=0&&velocity<=127,'Invalid hit.')
+    const buffer=prepare(ctx,sample)
+    const node=ctx.createBufferSource(),amp=ctx.createGain()
+    node.buffer=buffer
+    const length=buffer.length/rate,end=when+length
+    const peak=.38*sample.gain/100*velocity/127
+    amp.gain.setValueAtTime(0,when)
+    amp.gain.linearRampToValueAtTime(peak,when+.0004)
+    amp.gain.setValueAtTime(peak,end-Math.min(.003,length/3))
+    amp.gain.linearRampToValueAtTime(0,end)
+    node.connect(amp);amp.connect(destination)
+    node.start(when);node.stop(end)
+    return {node,end}
+  }
+  function copy(sample){
+    if(sample===null)return null
+    check(validate(sample),'Invalid sample in kit. Current sounds unchanged.')
+    return {pcm:sample.pcm,gain:sample.gain}
+  }
+  function pack(score){
+    const slots=Array.from({length:10},(_,n)=>copy(score.mix[12+n].sample??null))
+    check(slots.some(Boolean),'Apply a sample before saving a kit.')
+    return {format,slots}
+  }
+  function unpack(kit){
+    check(shape(kit,['format','slots'])&&kit.format===format&&Array.isArray(kit.slots)&&
+      kit.slots.length===10&&kit.slots.some(Boolean),'Expected a Studio kit with ten slots.')
+    return Array.from(kit.slots,copy)
+  }
+  const waveform=sample=>decode(sample).data.slice()
+  return Object.freeze({rate,maxFile,maxKit,fromWave,slice,validate,duration,prepare,play,pack,unpack,waveform})
+})()
+
+// Wire the editor after the main score, player and draft have initialized.
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',()=>{
+  const samples=StudioSamples,dialog=$('kitDialog')
+  dialog.setAttribute('aria-labelledby','kitHeading')
+  dialog.innerHTML=`
+    <button id="kitClose" class="close">Close</button>
+    <h2 id="kitHeading">Sample kit</h2>
+    <p>Choose a Beats part. Load a WAV and keep up to one second for each hit.</p>
+    <div id="kitSlots" role="group" aria-label="Beats parts"></div>
+    <div class="kitTools">
+      <strong id="kitName"></strong>
+      <button id="kitLoad">Load WAV…</button>
+      <button id="kitRemove">Remove</button>
+      <input hidden id="kitWaveFile" type="file" accept=".wav,audio/wav">
+    </div>
+    <div class="kitScope">
+      <canvas id="kitPreview" width="1280" height="180" aria-hidden="true"></canvas>
+      <span id="kitEmpty">No sample · uses the lane’s synth</span>
+    </div>
+    <div class="kitKnobs">
+      <label>Start <output id="kitIn" for="kitStart"></output><input type="range" id="kitStart" min="0" step="1" aria-label="Start in milliseconds"></label>
+      <label>End <output id="kitOut" for="kitEnd"></output><input type="range" id="kitEnd" min="5" step="1" aria-label="End in milliseconds"></label>
+      <label>Gain <output id="kitLevel" for="kitGain"></output><input type="range" id="kitGain" min="0" max="200" step="1" aria-label="Sample gain in percent"></label>
+    </div>
+    <div class="kitTools">
+      <button id="kitListen">Audition</button><span id="kitDuration"></span>
+      <button id="kitApply" class="light">Apply kit</button>
+    </div>
+    <p id="kitStatus" role="status"></p>
+    <div class="kitTools kitFiles">
+      <button id="kitImport">Open kit…</button>
+      <button id="kitExport">Save kit with audio</button>
+      <input hidden id="kitFile" type="file" accept=".json">
+      <span id="kitSummary"></span>
+    </div>
+    <p>Apply stores only the selected audio in the song and local draft. Save kit includes the applied sounds and gain, without filenames or patterns. WAV input · mono or stereo · up to 8 MiB and 10 seconds.</p>`
+  const buttons=[],status=text=>$('kitStatus').textContent=text
+  const busy=()=>playing||recordPending||recorder?.active||$('play').disabled
+  const controls=['kitStart','kitEnd','kitGain']
+  let index=0,slots=[],pending=false,reading=false,generation=0,preview=null
+  const count=()=>slots.filter(Boolean).length
+  function stop(){
+    generation++
+    if(preview){
+      preview.stop()
+      preview.disconnect()
+      preview=null
+    }
+    $('kitListen').textContent='Audition'
+  }
+  function edit(sample){
+    if(!sample)return null
+    const data=samples.waveform(sample)
+    return {data,start:0,end:Math.ceil(data.length*1000/samples.rate),gain:sample.gain}
+  }
+  function bounds(slot){
+    const start=Math.min(slot.data.length-110,Math.round(slot.start*samples.rate/1000))
+    return [start,Math.min(start+samples.rate,slot.data.length,Math.round(slot.end*samples.rate/1000))]
+  }
+  const cropped=slot=>samples.slice(slot.data,...bounds(slot),slot.gain)
+  function scope(slot){
+    const canvas=$('kitPreview'),g=canvas.getContext('2d')
+    const w=canvas.width,h=canvas.height
+    g.clearRect(0,0,w,h)
+    $('kitEmpty').hidden=!!slot
+    if(!slot)return
+    const [begin,end]=bounds(slot),data=slot.data
+    const x=begin*w/data.length,y=end*w/data.length
+    g.fillStyle='#203b36';g.fillRect(x,0,y-x,h)
+    for(let j=0;j<w;j++){
+      const a=Math.floor(j*data.length/w),b=Math.ceil((j+1)*data.length/w)
+      let low=0,high=0
+      for(let n=a;n<b;n++){low=Math.min(low,data[n]);high=Math.max(high,data[n])}
+      g.fillStyle=j>=x&&j<y?'#79dec3':'#626b78'
+      g.fillRect(j,h*(.5-.47*high),1,Math.max(2,h*.47*(high-low)))
+    }
+    g.fillStyle='#ff9568'
+    g.fillRect(x,0,3,h);g.fillRect(y-3,0,3,h)
+  }
+  function draw(){
+    const slot=slots[index]
+    buttons.forEach((button,n)=>{
+      pressed(button,n===index)
+      button.disabled=reading
+      button.querySelector('small').textContent=slots[n]?'Sample':'Synth'
+    })
+    $('kitName').textContent=fmt(index+1)+' · '+S.tracks[12+index].label
+    $('kitSummary').textContent=count()+' / 10 samples'
+    $('kitApply').disabled=reading||!pending
+    $('kitExport').disabled=reading||pending||!count()
+    $('kitImport').disabled=$('kitLoad').disabled=reading
+    for(const id of [...controls,'kitRemove','kitListen'])$(id).disabled=reading||!slot
+    scope(slot)
+    $('kitIn').textContent=slot?slot.start+' ms':'—'
+    $('kitOut').textContent=slot?slot.end+' ms':'—'
+    $('kitLevel').textContent=slot?slot.gain+'%':'—'
+    $('kitDuration').textContent=slot?(slot.end-slot.start)+' ms':''
+    const total=slot?Math.ceil(slot.data.length*1000/samples.rate):1000
+    $('kitStart').max=total-5;$('kitEnd').max=total
+    $('kitStart').value=slot?.start??0;$('kitEnd').value=slot?.end??total
+    $('kitGain').value=slot?.gain??100
+  }
+  function discard(){
+    return !pending||confirm('Discard the unapplied kit edits?')
+  }
+  function reset(){
+    stop();slots=[];pending=false;reading=false
+    scope(null)
+  }
+  function select(n){
+    stop()
+    index=n
+    status(pending?'Preview the new sounds, then apply to all scenes.':'Audition uses the master level and sends no MIDI.')
+    draw()
+  }
+  for(let n=0;n<10;n++){
+    const b=add($('kitSlots'),'button',null,S.tracks[12+n].label)
+    add(b,'small')
+    b.dataset.slot=n
+    b.onclick=()=>select(n)
+    buttons.push(b)
+  }
+  $('kit').onclick=()=>{
+    if(busy())return message('Stop playback and recording before editing samples.')
+    reset()
+    slots=p.mix.slice(12,22).map(m=>edit(m.sample))
+    select(part>=12&&part<22?part-12:0)
+    dialog.showModal()
+  }
+  $('kitClose').onclick=()=>{if(discard())dialog.close()}
+  dialog.addEventListener('cancel',e=>{if(!discard())e.preventDefault()})
+  dialog.addEventListener('close',reset)
+  $('kitLoad').onclick=()=>$('kitWaveFile').click()
+  $('kitImport').onclick=()=>$('kitFile').click()
+  async function read(input,kit){
+    const file=input.files[0]
+    input.value=''
+    if(!file||reading||!dialog.open)return
+    if(kit&&!discard())return
+    stop()
+    const token=generation
+    reading=true
+    draw();status('Reading file…')
+    try{
+      if(file.size>(kit?samples.maxKit:samples.maxFile))
+        throw Error(kit?'Kit exceeds 640 KiB.':'Choose a WAV up to 8 MiB.')
+      const fileData=kit?await file.text():await file.arrayBuffer()
+      if(token!==generation||!dialog.open)return
+      if(kit){
+        slots=samples.unpack(JSON.parse(fileData)).map(edit)
+        index=slots.findIndex(Boolean)
+        status('Apply to replace the kit. Empty slots remove previous samples.')
+      }else{
+        const data=samples.fromWave(fileData)
+        slots[index]={data,start:0,end:Math.min(1000,Math.ceil(data.length*1000/samples.rate)),gain:100}
+        status('Source · '+Math.ceil(data.length*1000/samples.rate)+' ms. Adjust the range, audition and apply.')
+      }
+      pending=true
+    }catch(e){
+      if(token===generation)status(e instanceof SyntaxError?'Invalid kit JSON. Keep the current sounds.':e.message)
+    }finally{
+      if(token===generation){reading=false;draw()}
+    }
+  }
+  $('kitWaveFile').onchange=e=>read(e.target,false)
+  $('kitFile').onchange=e=>read(e.target,true)
+  for(const id of controls)$(id).oninput=()=>{
+    const slot=slots[index]
+    if(!slot||reading)return
+    stop()
+    const v=+$(id).value
+    if(id==='kitStart'){
+      slot.start=v
+      slot.end=Math.max(v+5,Math.min(v+1000,slot.end))
+    }else if(id==='kitEnd'){
+      slot.end=v
+      slot.start=Math.max(v-1000,Math.min(v-5,slot.start))
+    }else slot.gain=v
+    pending=true
+    status('Apply keeps just the highlighted audio in the project.')
+    draw()
+  }
+  $('kitListen').onclick=async()=>{
+    if(preview)return stop()
+    if(busy())return status('Stop playback and recording before auditioning.')
+    if(!p.master)return status('Raise the master level before auditioning.')
+    const slot=slots[index],token=++generation
+    if(!slot||reading)return
+    try{
+      await audio()
+      if(token!==generation||busy()||!dialog.open)return
+      const master=ctx.createGain()
+      master.gain.value=p.master/100
+      master.connect(ctx.destination)
+      preview=samples.play(ctx,master,ctx.currentTime+.024,100,cropped(slot)).node
+      $('kitListen').textContent='Stop'
+      preview.onended=()=>{
+        master.disconnect()
+        if(token===generation){preview=null;$('kitListen').textContent='Audition'}
+      }
+      status('Local preview · no MIDI or recording.')
+    }catch(e){if(token===generation)status(e.message)}
+  }
+  $('kitRemove').onclick=()=>{
+    stop()
+    slots[index]=null;pending=true
+    status('Apply to restore the lane’s built-in sound.')
+    draw()
+  }
+  $('kitApply').onclick=()=>{
+    if(!pending||reading)return
+    if(busy())return status('Stop playback and recording before applying.')
+    stop()
+    try{
+      const kit=slots.map(slot=>slot?cropped(slot):null)
+      if(ctx)for(const sample of kit)if(sample)samples.prepare(ctx,sample)
+      change(()=>kit.forEach((sample,n)=>{
+        const mix=p.mix[12+n]
+        if(sample){
+          mix.sample=sample
+          delete mix.voice
+          delete mix.patch
+        }else delete mix.sample
+      }))
+      slots=kit.map(edit)
+      pending=false
+      status('Applied to all scenes. Close the kit to use Undo.')
+      draw()
+    }catch(e){status(e.message)}
+  }
+  $('kitExport').onclick=()=>{
+    if(!count()||pending||reading)return
+    download('Studio.kit.json',samples.pack(p))
+    status('Saved the applied clips and gain settings.')
+  }
+})
+</script>
+<script>
+// Software sound patches. No device discovery, MIDI messages or vendor programs.
+'use strict'
+globalThis.StudioSynth=(()=>{
+  const algorithms=Object.freeze({
+    chain:Object.freeze([-1,0,1,2]), pairs:Object.freeze([-1,0,-1,2]),
+    fan:Object.freeze([-1,0,0,0]), parallel:Object.freeze([-1,-1,-1,-1])
+  })
+  const waves=['triangle','sine','sawtooth','square']
+  const sources=['lfo','envelope']
+  const targets=['filter','pitch','fold','amplitude']
+  const routing=key=>algorithms[key]
+  const foldCurve=Float32Array.from({length:513},(_,i)=>Math.sin((i/256-1)*Math.PI*2.5))
+  const operator=(ratio,level,attack,decay)=>({ratio,level,attack,decay})
+  const fm=[
+    ['Silver bell','fan',[1,88,2,490],[3.51,49,1,69],[2,24,1,310],[5,9,2,159]],
+    ['Copper tine','pairs',[1,80,3,601],[1,45,1,168],[2.01,44,5,305],[2,24,4,96]],
+    ['Hollow reed','chain',[1,87,19,652],[2,32,8,350],[1,18,4,710],[3,27,2,140]],
+    ['Soft organ','parallel',[1,78,14,860],[2,57,9,804],[3,38,18,580],[4,24,6,340]]
+  ]
+  const modular=[
+    ['Tidal glass','triangle',1,11,.9,680,'fold',46,'filter',73],
+    ['Wire tremolo','sine',1,31,5.6,280,'amplitude',78,'fold',69],
+    ['Sub sweep','sawtooth',.5,4,2.3,175,'filter',41,'pitch',48],
+    ['Uneven orbit','triangle',1.5,37,3.1,536,'pitch',-18,'filter',-64]
+  ]
+  const family=v=>v==='fm'||v==='fm2'?'fm':v==='modular'?v:null
+  const bank=v=>v==='modular'?modular:v==='fm2'?[fm[1],fm[0],fm[2],fm[3]]:fm
+  function presets(voice){
+    return family(voice)?bank(voice).map(item=>item[0]):[]
+  }
+  function make(voice,index=0){
+    if(!family(voice)||!Number.isInteger(index)||!bank(voice)[index])throw RangeError('Unknown Studio preset.')
+    const row=bank(voice)[index]
+    if(voice==='modular'){
+      const [,wave,ratio,fold,rate,contour,target1,depth1,target2,depth2]=row
+      return {wave,ratio,fold,rate,contour,routes:[
+        {source:'lfo',target:target1,depth:depth1},{source:'envelope',target:target2,depth:depth2}]}
+    }
+    return {algorithm:row[1],operators:row.slice(2).map(args=>operator(...args))}
+  }
+  function shape(x,keys){
+    return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&
+      keys.every(k=>Object.hasOwn(x,k))
+  }
+  const range=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max
+  const integer=(x,min,max)=>Number.isInteger(x)&&range(x,min,max)
+  const ratio=x=>range(x,.25,12)&&Math.round(x*100)/100===x
+  const array=(x,n,fn)=>Array.isArray(x)&&x.length===n&&Array.from(x).every(fn)
+  function validate(voice,patch){
+    if(family(voice)==='fm')return shape(patch,['algorithm','operators'])&&
+      typeof patch.algorithm==='string'&&Object.hasOwn(algorithms,patch.algorithm)&&
+      array(patch.operators,4,op=>shape(op,['ratio','level','attack','decay'])&&
+        ratio(op.ratio)&&integer(op.level,0,100)&&integer(op.attack,1,250)&&integer(op.decay,20,2000))
+    return voice==='modular'&&shape(patch,['wave','ratio','fold','rate','contour','routes'])&&
+      waves.includes(patch.wave)&&ratio(patch.ratio)&&integer(patch.fold,0,100)&&
+      range(patch.rate,.1,16)&&Math.round(patch.rate*10)/10===patch.rate&&integer(patch.contour,20,2000)&&
+      array(patch.routes,2,r=>shape(r,['source','target','depth'])&&
+        sources.includes(r.source)&&targets.includes(r.target)&&integer(r.depth,-100,100))
+  }
+
+  // Only explicitly named presets go in the local bank. Projects contain
+  // the numeric patch, so moving a song never requires the bank or its names.
+  function storageKey(voice){
+    if(!family(voice))throw Error('Choose an FM or Modular sound.')
+    return 'volca-revival-patches-v1-'+family(voice)
+  }
+  function checkName(s){
+    if(typeof s!=='string'||s.trim()!==s||!s.length||s.length>40||/[\x00-\x1f\x7f]/.test(s))
+      throw Error('Enter a preset name of 1–40 characters.')
+  }
+  function library(voice,raw){
+    const list=raw===null?[]:JSON.parse(raw)
+    if(!Array.isArray(list)||list.length>64)throw Error('Invalid preset library.')
+    const entries=new Map()
+    for(const item of list){
+      if(!shape(item,['name','patch'])||!validate(voice,item.patch))throw Error('Invalid saved preset.')
+      checkName(item.name)
+      if(entries.has(item.name))throw Error('Duplicate preset name.')
+      entries.set(item.name,item.patch)
+    }
+    return entries
+  }
+  function save(storage,voice,name,patch,ask){
+    checkName(name)
+    const key=storageKey(voice),before=storage.getItem(key)
+    const presets=library(voice,before)
+    if(patch===null&&!presets.has(name))throw Error('Select a saved preset first.')
+    if(patch!==null&&!validate(voice,patch))throw Error('Check the patch values.')
+    if(presets.has(name)&&!ask((patch===null?'Delete':'Replace')+' “'+name+'” in your local presets?'))return false
+    if(patch===null)presets.delete(name)
+    else presets.set(name,patch)
+    if(presets.size>64)throw Error('The local bank has 64 presets. Delete one to make room.')
+    if(storage.getItem(key)!==before)throw Error('Another tab changed these presets. Reopen the editor.')
+    storage.setItem(key,JSON.stringify([...presets].map(([name,patch])=>({name,patch}))))
+    return true
+  }
+  const api=Object.freeze({validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
+  if(typeof document!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true})
+    else setup()
+  }
+  return api
+
+  function setup(){
+    const dialog=$('synthDialog')
+    if(!dialog||!$('editSynth'))return
+    // The editor holds a private working copy until Apply.
+    let voice,owner,laneIndex,draft,preview,requested=0
+    const notify=text=>{status.textContent=text}
+    function stop(){
+      requested++
+      preview?.stop()
+      preview=null
+    }
+    function action(root,id,label,handler){
+      const el=add(root,'button',null,label)
+      el.type='button'
+      el.id=id
+      el.onclick=handler
+      return el
+    }
+    dialog.setAttribute('aria-labelledby','synthTitle')
+    action(dialog,'synthClose','Cancel',()=>dialog.close()).className='close'
+    const title=add(dialog,'h2')
+    title.id='synthTitle'
+    const hint=add(dialog,'p','synthHint')
+    const bankRow=add(dialog,'div','synthBank')
+    const picker=add(add(bankRow,'label',null,'Preset'),'select')
+    picker.id='synthPreset'
+    const name=add(add(bankRow,'label',null,'Name'),'input')
+    Object.assign(name,{id:'synthName',maxLength:40,placeholder:'My preset',autocomplete:'off'})
+    const tools=add(bankRow,'div','actions')
+    action(tools,'synthSave','Save locally',()=>store(false))
+    const remove=action(tools,'synthDelete','Delete',()=>store(true))
+    const panel=add(dialog,'div','synthPanels')
+    const status=add(dialog,'p',null,'')
+    status.id='synthStatus'
+    status.setAttribute('role','status')
+    const bar=add(dialog,'div','actions')
+    action(bar,'synthAudition','Audition',audition)
+    action(bar,'synthReset','Use original',()=>apply(null))
+    action(bar,'synthApply','Apply patch',()=>apply(draft))
+    dialog.addEventListener('close',stop)
+    function ready(){
+      return dialog.open&&owner===p&&laneIndex===part&&p.mix[part].voice===voice
+    }
+    function apply(patch){
+      if(!ready())return notify('Part changed. Reopen the patch editor.')
+      if(patch!==null&&!valid())return
+      stop()
+      change(()=>{
+        if(patch===null)delete p.mix[part].patch
+        else p.mix[part].patch=S.clone(patch)
+      })
+      dialog.close()
+      message((patch===null?'Original sound restored':'Patch applied')+' · '+nameOf(part)+' in all scenes.')
+    }
+    async function audition(){
+      if(!ready()||!valid())return
+      if(playing||recorder?.active||recordPending||$('play').disabled)return notify('Stop playback and recording before auditioning.')
+      if(!S.audible(p,part)||!p.mix[part].level||!p.master)return notify('Check mute, solo, track and master levels first.')
+      stop()
+      const token=requested
+      try{
+        await audio()
+        if(token!==requested||!ready()||playing||recorder?.active||recordPending)return
+        const t=S.tracks[part],step=p.scenes[scene][part].steps[selected]
+        preview=new Voices(ctx,null,voices.noise)
+        const note=step.note??t.pitch
+        preview.hit(graph.parts[part].input,ctx.currentTime+.024,1.15,note,96,t.type,
+          {...S.params(p,scene,part,selected),patch:draft})
+        notify('Local audition · '+S.note(note)+' · MIDI output stays silent.')
+      }catch(e){notify(e.message)}
+    }
+    function valid(){
+      const field=panel.querySelector(':invalid')
+      if(field||!validate(voice,draft)){
+        notify('Check the patch values before continuing.')
+        field?.focus()
+        return false
+      }
+      return true
+    }
+    function refresh(selectedName){
+      picker.replaceChildren(new Option('Edited patch',''))
+      picker.firstChild.disabled=true
+      const builtIn=add(picker,'optgroup')
+      builtIn.label='Studio'
+      presets(voice).forEach((label,i)=>builtIn.append(new Option(label,'builtin:'+i)))
+      remove.disabled=true
+      try{
+        const map=library(voice,localStorage.getItem(storageKey(voice)))
+        if(!map.size)return
+        const group=add(picker,'optgroup')
+        group.label='On this device'
+        for(const label of map.keys())group.append(new Option(label,'local:'+label))
+        if(map.has(selectedName)){
+          picker.value='local:'+selectedName
+          remove.disabled=false
+        }
+      }catch(e){notify('Local presets unavailable. Apply a patch and save the project to keep it.')}
+    }
+    function store(deleting){
+      const label=deleting?picker.value.slice(6):name.value.trim()
+      if(!deleting&&!valid())return
+      try{
+        if(!save(localStorage,voice,label,deleting?null:draft,q=>confirm(q)))return
+        refresh(deleting?null:label)
+        name.value=deleting?'':label
+        if(deleting)picker.value=''
+        notify(deleting?'Deleted the saved preset. Your current patch is unchanged.':'Preset saved on this device. Use Apply patch to change the song.')
+      }catch(e){notify(e.message)}
+    }
+    picker.onchange=()=>{
+      try{
+        if(picker.value.startsWith('local:')){
+          const label=picker.value.slice(6)
+          const patch=library(voice,localStorage.getItem(storageKey(voice))).get(label)
+          if(!patch)throw Error('Preset no longer available. Reopen the editor.')
+          draft=patch
+          name.value=label
+          remove.disabled=false
+        }else{
+          draft=make(voice,Number(picker.value.slice(8)))
+          name.value=''
+          remove.disabled=true
+        }
+        draw()
+        notify('Preset loaded for preview. Apply patch to change the song.')
+      }catch(e){notify(e.message)}
+    }
+    function edit(){
+      picker.value=''
+      remove.disabled=true
+      notify('Editing a preview. Apply patch to change the song.')
+    }
+    function choose(el,id,label,obj,key,values,updated){
+      const field=add(add(el,'label',null,label),'select')
+      field.id=id
+      for(const [value,text] of Object.entries(values))field.add(new Option(text,value))
+      field.value=obj[key]
+      field.onchange=()=>{obj[key]=field.value;edit();updated?.()}
+    }
+    function dial(el,id,label,obj,key,min,max,step=1,unit=''){
+      const wrap=add(el,'label')
+      add(wrap,'span',null,label)
+      const n=add(wrap,'input')
+      Object.assign(n,{type:step===.01?'number':'range',id,min,max,step,value:obj[key],required:true})
+      const view=n.type==='range'?add(wrap,'output'):null
+      const show=()=>{
+        if(view)view.textContent=n.value+unit
+        n.setAttribute('aria-valuetext',n.value+unit)
+      }
+      n.oninput=()=>{obj[key]=n.valueAsNumber;show();edit()}
+      show()
+    }
+    function draw(){
+      stop()
+      panel.replaceChildren()
+      if(voice==='modular'){
+        const osc=add(panel,'div','synthRow synthSource')
+        choose(osc,'synthWave','Oscillator',draft,'wave',{triangle:'Triangle',sine:'Sine',sawtooth:'Saw',square:'Square'})
+        dial(osc,'synthRatio','Ratio',draft,'ratio',.25,12,.01)
+        dial(osc,'synthFold','Fold',draft,'fold',0,100)
+        const mods=add(panel,'div','synthRow synthMods')
+        dial(mods,'synthRate','LFO rate',draft,'rate',.1,16,.1,' Hz')
+        dial(mods,'synthContour','Envelope',draft,'contour',20,2000,1,' ms')
+        for(const [i,route] of draft.routes.entries()){
+          const cord=add(panel,'div','synthRow synthCord')
+          choose(cord,'synthSource'+i,'Source '+(i+1),route,'source',{lfo:'LFO',envelope:'Envelope'})
+          add(cord,'b',null,'→').setAttribute('aria-hidden','true')
+          choose(cord,i?'synthRoute2':'synthRoute','Target '+(i+1),route,'target',
+            {filter:'Filter',pitch:'Pitch',fold:'Fold',amplitude:'Level'})
+          dial(cord,'synthDepth'+i,'Depth',route,'depth',-100,100,1,'%')
+        }
+      }else{
+        const top=add(panel,'div','synthTopology')
+        const diagram=add(top,'strong')
+        const roles=[]
+        const redraw=()=>{
+          const feeds=routing(draft.algorithm)
+          diagram.textContent={chain:'4 → 3 → 2 → 1 → Out',pairs:'2 → 1 + 4 → 3',fan:'2 + 3 + 4 → 1 → Out',parallel:'1 + 2 + 3 + 4 → Out'}[draft.algorithm]
+          roles.forEach((el,i)=>{el.textContent=feeds[i]<0?'Output':'→ Op '+(feeds[i]+1)})
+        }
+        choose(top,'synthAlgorithm','Algorithm',draft,'algorithm',{chain:'Chain',pairs:'Two pairs',fan:'Three into one',parallel:'Parallel'},redraw)
+        draft.operators.forEach((op,i)=>{
+          const row=add(panel,'div','synthRow synthOp')
+          const heading=add(row,'strong',null,'Op '+(i+1))
+          roles.push(add(heading,'small'))
+          const prefix='synthOp'+(i+1)
+          dial(row,prefix+'Ratio','Ratio',op,'ratio',.25,12,.01)
+          dial(row,prefix+'Level','Level',op,'level',0,100)
+          dial(row,prefix+'Attack','Attack',op,'attack',1,250,1,' ms')
+          dial(row,prefix+'Decay','Decay',op,'decay',20,2000,1,' ms')
+          row.setAttribute('role','group')
+          row.setAttribute('aria-label','Operator '+(i+1))
+        })
+        redraw()
+      }
+    }
+    $('editSynth').onclick=()=>{
+      voice=p.mix[part].voice
+      if(!family(voice))return
+      owner=p
+      laneIndex=part
+      const existing=p.mix[part].patch
+      title.textContent=voice==='modular'?'Modular · Experimental':'FM patch'
+      hint.textContent=nameOf(part)+' · '+(voice==='modular'?'Route a slow wave or falling envelope to two targets. Zero depth disconnects a cord.':'Set each operator’s ratio to the played pitch. Level controls loudness at Output or depth into another operator.')
+      draft=existing?S.clone(existing):make(voice)
+      name.value=''
+      notify(existing?'Editing a copy of the current patch.':'Start from a preset. Cancel keeps the current sound.')
+      refresh()
+      picker.value=existing?'':'builtin:0'
+      draw()
+      dialog.showModal()
+    }
+  }
+})()
+</script>
+<script>
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
+// CLI readers need the same patch and audio validation as the browser bundle.
+if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./samples.js')
+  require('./synth.js')
+}
 globalThis.Score = (() => {
   const version = 'volca-revival/project-2'
   const previous = 'volca-revival/project-1'
@@ -1125,9 +1957,21 @@ globalThis.Score = (() => {
   }
 
   // Sound selection is separate from the lane's sequencing rules and MIDI assignment.
-  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',drum:'Drum Resonator'})
-  const melodic=Object.freeze(['fm','fm2','nubass']),percussion=Object.freeze(['drum'])
+  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',modular:'Modular',drum:'Drum Resonator'})
+  const melodic=Object.freeze(['fm','fm2','nubass','modular']),percussion=Object.freeze(['drum'])
   const voices=i=>tracks[i].drum?percussion:melodic
+  const sampleCount=score=>score.mix.filter(m=>m.sample).length
+  function withoutSamples(score){
+    // For export only. Do not edit or invalidate the draft or set snapshots.
+    return {...score,mix:score.mix.map(({sample,...settings})=>settings)}
+  }
+  function snapshot(score){
+    if(!sampleCount(score))return clone(score)
+    // Strings are immutable. Keep audio out of the JSON copy on every edit.
+    const copy=clone(withoutSamples(score))
+    score.mix.forEach((m,i)=>{if(m.sample)copy.mix[i].sample={...m.sample}})
+    return copy
+  }
   function glass(){
     const p=make()
     Object.assign(p,{name:'Glass Arcade',bpm:112,chain:'ABACABAD',chaining:true,master:76})
@@ -1158,6 +2002,49 @@ globalThis.Score = (() => {
       for(const at of [3,7,11,15])put(16,at,{velocity:at===7?80:54})
       put(14,8,{velocity:68});put(15,bar%2?16:12,{velocity:73})
       if(bar)put(17,15,{velocity:61})
+    }
+    return validate(p)
+  }
+
+  // An original example. The kit is generated here and never reads a user's files.
+  function prism(){
+    const p=make()
+    Object.assign(p,{name:'Prism Circuit',bpm:118,chain:'ABACABAD',chaining:true,master:76})
+    p.meta.notes='Edit the Modular line on VCO 1, FM Bell on VCO 2 and FM Electric on Chords. Open Sample kit for three synthesized one-shots.'
+    Object.assign(p.fx,{delay:26,feedback:27,drive:8})
+    function instrument(i,voice,preset,level,pan,send){
+      Object.assign(p.mix[i],{voice,patch:StudioSynth.make(voice,preset),level,pan,send,decay:72,cutoff:87})
+    }
+    instrument(0,'modular',2,71,0,5)
+    instrument(1,'fm',0,57,25,43)
+    instrument(3,'fm2',0,64,-15,18)
+    for(const [i,ms] of [[12,340],[13,190],[16,100]]){
+      const pcm=new Float32Array(Math.round(22.05*ms))
+      let seed=3271,prev=0
+      for(let n=0;n<pcm.length;n++){
+        const t=n/22050
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        const noise=seed/2147483648-1,high=(noise-prev)*.5
+        prev=noise
+        const spin=2*Math.PI
+        const signal=i===12?Math.sin(spin*(54*t+2.35*(1-Math.exp(-57*t))))*Math.exp(-14*t):
+          i===13?(.52*noise+.38*Math.sin(spin*187*t))*Math.exp(-26*t):
+          (.6*high+.13*Math.sin(spin*4923*t))*Math.exp(-51*t)
+        pcm[n]=signal*Math.min(1,n/13,(pcm.length-n)/80)
+      }
+      p.mix[i].sample=StudioSamples.slice(pcm,0,pcm.length,i===16?68:88)
+    }
+    for(const [bar,root] of [38,34,36,41].entries()){
+      const lanes=p.scenes[bar]
+      const put=(i,step,values)=>Object.assign(lanes[i].steps[step-1],values)
+      for(const at of [1,4,7,9,12,14])put(0,at,{note:root+12+(at===7?7:at===14?12:0),gate:6,velocity:at===1?120:90})
+      lanes[0].locks[13]={cutoff:116,decay:63,color:89}
+      const melody=[[69,72,76,74],[65,69,72,69],[67,71,74,76],[69,72,77,81]][bar]
+      for(const [k,at] of [3,6,10,15].entries())put(1,at,{note:melody[k],gate:6,velocity:104-k*8})
+      for(const at of [2,11])put(3,at,{note:root+24,chord:bar?'Major':'Minor',gate:43,velocity:79})
+      for(const at of [1,7,9,bar===3?16:12])put(12,at,{velocity:at===1?118:97})
+      for(const at of [5,13])put(13,at,{velocity:99})
+      for(const at of [3,7,11,15])put(16,at,{velocity:at===11?99:68,stutter:at===15&&bar===2?96:0})
     }
     return validate(p)
   }
@@ -1194,9 +2081,14 @@ globalThis.Score = (() => {
     }
     array(p.mix,partCount)
     for(const [i,m] of p.mix.entries()){
-      if(!legacy&&m&&Object.hasOwn(m,'voice')){
-        shape(m,{...ref.mix[0],voice:''})
+      if(!legacy&&m&&Object.hasOwn(m,'sample')){
+        shape(m,{...ref.mix[0],sample:null})
+        check(i>=12&&i<22&&StudioSamples.validate(m.sample))
+      }else if(!legacy&&m&&Object.hasOwn(m,'voice')){
+        const patched=Object.hasOwn(m,'patch')
+        shape(m,patched?{...ref.mix[0],voice:'',patch:null}:{...ref.mix[0],voice:''})
         check(voices(i).includes(m.voice))
+        if(patched)check(StudioSynth.validate(m.voice,m.patch))
       }else shape(m,legacy?oldMix:ref.mix[0])
       bool(m.solo);bool(m.mute);int(m.level,0,100)
       if(!legacy){int(m.pan,-100,100);int(m.send,0,100)}
@@ -1474,7 +2366,7 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,glass,sounds,voices,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
     meterSteps,barSteps,timeline}
 })()
 </script>
@@ -3531,7 +4423,83 @@ globalThis.Voices = class Voices {
       return osc
     }
 
-    if (pitched && (voice === 'fm' || voice === 'fm2')) {
+    if (options.sample) {
+      // The sample player owns the playback envelope and velocity. Use
+      // this hit's bus so stop, scene cuts and cancellation work as usual.
+      bus.gain.value = 1
+      const sample = StudioSamples.play(ctx, bus, t, velocity, options.sample)
+      sources.push(sample.node)
+      end = sample.end
+    } else if (pitched && (voice === 'modular' || (voice === 'fm' || voice === 'fm2') && options.patch)) {
+      const patch = options.patch ?? StudioSynth.make('modular')
+      const release = .055 + decay * .52
+      end = t + seconds + release
+      // Unpatched FM tones below keep their original voicing. An edited
+      // sound uses a four-operator graph or two modulation cords.
+      const lowpass = filter('lowpass', root * (1.3 + cut * 8) + 6400 * cut ** 2, 0)
+      if (voice === 'modular') {
+        const shape = ctx.createWaveShaper()
+        shape.curve = StudioSynth.foldCurve
+        const input = ctx.createGain(), output = ctx.createGain(), amp = ctx.createGain()
+        const osc = pitchedTone(patch.wave, patch.ratio)
+        osc.connect(input).connect(shape).connect(output).connect(amp).connect(lowpass)
+        sources.push(osc)
+        input.gain.value = .20 + patch.fold / 165 + color * .18
+        amp.gain.value = .105
+        const attack = Math.min(seconds * .3, .006)
+        output.gain.setValueAtTime(0, t)
+        output.gain.linearRampToValueAtTime(1, t + attack)
+        output.gain.setValueAtTime(1, t + seconds)
+        output.gain.exponentialRampToValueAtTime(.0001, end)
+        // One LFO and one falling envelope per note, shared by its cords.
+        // The pad moves the pitched oscillator only.
+        const modulators = new Map()
+        for (const {source, target, depth} of patch.routes) {
+          if (!depth) continue
+          if (!modulators.has(source)) {
+            const contour = source === 'envelope'
+            const mod = contour ? ctx.createConstantSource() : ctx.createOscillator()
+            if (contour) {
+              mod.offset.setValueAtTime(1, t)
+              mod.offset.linearRampToValueAtTime(0, t + patch.contour / 1000)
+            } else {
+              mod.type = 'sine'
+              mod.frequency.setValueAtTime(patch.rate, t)
+            }
+            mod.studioLFO = true
+            sources.push(mod)
+            modulators.set(source, mod)
+          }
+          const [param, scale] = {
+            pitch:[osc.detune, 600], fold:[input.gain, .36],
+            filter:[lowpass.detune, 2400], amplitude:[amp.gain, .05]
+          }[target]
+          const amount = ctx.createGain()
+          amount.gain.value = depth / 100 * scale
+          modulators.get(source).connect(amount).connect(param)
+        }
+      } else {
+        const feeds = StudioSynth.graph(patch.algorithm)
+        const carriers = feeds.filter(target => target === -1).length
+        const operators = patch.operators.map(op => pitchedTone('sine', op.ratio))
+        patch.operators.forEach((op, i) => {
+          const next = feeds[i], out = next === -1
+          const target = out ? lowpass : operators[next].frequency
+          const index = (.5 + color * 3) * (.28 + level * .72)
+          const deviation = Math.min(root * op.ratio * index, ctx.sampleRate * .18)
+          const peak = (out ? .16 / Math.sqrt(carriers) : deviation) * op.level / 100
+          const rise = Math.min(op.attack / 1000, seconds * .5)
+          const fall = Math.min(seconds, rise + op.decay / 1000 * (.55 + decay))
+          const env = layer(operators[i], target, peak, rise)
+          // A zero level mutes that operator, including any upstream chain.
+          if (!peak) return
+          const hold = peak * (out ? .38 : .05)
+          env.exponentialRampToValueAtTime(hold, t + fall)
+          if (fall < seconds) env.setValueAtTime(hold, t + seconds)
+          env.exponentialRampToValueAtTime(hold * .0001, end)
+        })
+      }
+    } else if (pitched && (voice === 'fm' || voice === 'fm2')) {
       // FM Bell uses an inharmonic strike and a slower harmonic modulator.
       // Electric has a softer octave tine and a velocity-sensitive bark.
       const bell = voice === 'fm'
@@ -3721,8 +4689,10 @@ globalThis.Voices = class Voices {
           this.live.delete(note)
         }
       }
-      node.start(t)
-      node.stop(end)
+      if (!options.sample) {
+        node.start(t)
+        node.stop(end)
+      }
     }
   }
 
@@ -4408,6 +5378,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=null
     this.maxGapMs=null
     this.wakeGuards=0
+    this.pressureGuards=0
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -4415,6 +5386,7 @@ globalThis.StudioTiming=class StudioTiming {
   begin(ctx=null){
     this.origin=null
     this.guard=0
+    this.pressure=0
     this.resetGaps()
     if(!ctx)return this.settings.lead
     this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
@@ -4436,12 +5408,20 @@ globalThis.StudioTiming=class StudioTiming {
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
+    // A second long wake can exceed the 75 ms window in either mode.
+    // Cover a short burst, then return to the previous policy.
+    if(gap>=50)this.protect()
+  }
+  protect(){
+    if(!this.pressure)this.pressureGuards++
+    this.pressure=4
   }
   get p95GapMs(){
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
+    if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
@@ -4453,7 +5433,10 @@ globalThis.StudioTiming=class StudioTiming {
       this.late++
       this.worstMs=Math.max(this.worstMs,lateMs)
       this.guard=32
-    }else if(this.guard)this.guard--
+    }else{
+      if(this.guard)this.guard--
+      if(this.pressure)this.pressure--
+    }
     // At 240 BPM the next sixteenth is only 62.5 ms away. Requeue one
     // step after a major stall instead of firing several missed steps at once.
     if(lateMs>60){
@@ -4469,6 +5452,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
     this.voices++
+    // A chord or a retrigger can use up the budget without a slow timer.
+    if(margin<6)this.protect()
     if(margin<0)this.lateVoices++
     this.firstMarginMs??=margin
     this.minMarginMs=Math.min(this.minMarginMs??margin,margin)
@@ -4492,7 +5477,7 @@ globalThis.StudioTiming=class StudioTiming {
   report(ctx){
     const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
     const label=this.mode==='live'?'Live':'Balanced'
-    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.guard&&this.mode==='live'?' (temporary)':'')]
+    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.horizon>this.settings.ahead?' (temporary)':'')]
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
@@ -4501,7 +5486,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
     if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
-      this.wakeGuards+' preventive extensions')
+      this.wakeGuards+' Live extensions')
+    if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
       rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')
@@ -4531,6 +5517,31 @@ globalThis.StudioBenchmark=(()=>{
     for(const [step,note,velocity] of phrase)
       Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
     return song
+  }
+
+  // Independent of the user's song, kit and MIDI settings. A second mixer
+  // plays two seven-step scenes on the same audio clock as the markers.
+  function denseFixture(){
+    const song=Score.make(true)
+    song.chaining=true
+    song.chain='AB'
+    song.timing=[{bar:1,tick:0,meter:'7/16'},{bar:1,tick:12,us:600000},
+      {bar:1,tick:132,us:500000}]
+    song.mix[0].voice='nubass'
+    for(const [i,voice,index] of [[1,'fm',0],[2,'modular',0],[3,'fm2',1]])
+      Object.assign(song.mix[i],{voice,patch:StudioSynth.make(voice,index)})
+    for(let i=14;i<=17;i++)song.mix[i].voice='drum'
+    const pulse=Float32Array.from({length:2205},(_,i)=>Math.sin(i*.32)*Math.exp(-i/470))
+    song.mix[18].sample=StudioSamples.slice(pulse,0,pulse.length,100)
+    for(const parts of song.scenes.slice(0,2)){
+      // Layer pairs of Beats lanes, with triplets on the last two steps.
+      for(let i=12;i<=21;i++){
+        for(const step of [(i-12)%5,5+i%2])
+          Object.assign(parts[i].steps[step],{velocity:68,condition:'always',stutter:step<5?0:48})
+      }
+      parts[22].steps[6].roll='3/1'
+    }
+    return Score.validate(song)
   }
 
   // Detect attacks independently at each rate, following test_timing.cjs.
@@ -4586,7 +5597,7 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal){
+  async function take(song,mode,signal,load){
     const timing=new StudioTiming()
     timing.select(mode)
     const {warmup,poll}=timing.settings
@@ -4602,6 +5613,30 @@ globalThis.StudioBenchmark=(()=>{
       meter.fftSize=1024
       silence.gain.value=0
       graph.output.connect(meter).connect(silence).connect(ctx.destination)
+      let band,loadMeter,samples,loadSteps,loadVoices=0,loadPeak=0
+      if(load){
+        band=new StudioMix(ctx,load)
+        loadSteps=Score.timeline(load).steps
+        loadMeter=ctx.createAnalyser()
+        loadMeter.fftSize=2048
+        samples=new Float32Array(loadMeter.fftSize)
+        // Keep only the six markers in the recorder. The second mixer is
+        // independently metered before both signals hit the silent monitor.
+        band.output.connect(loadMeter).connect(silence)
+      }
+      function schedule(target,mixer,step,remaining,elapsed){
+        const {scene,position}=step
+        for(const [i,part] of target.scenes[scene].entries()){
+          const n=Score.timeAt(target,i,position)
+          if(n===null)continue
+          const mix=Score.params(target,scene,i,n)
+          for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
+            mixer.hit(target,i,hit,when,mix,elapsed)
+            timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
+            if(target===load)loadVoices++
+          }
+        }
+      }
       let finish
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
@@ -4617,25 +5652,24 @@ globalThis.StudioBenchmark=(()=>{
         function pump(){
           try{
             timing.wake()
-            const now=ctx.currentTime
-            while(j<steps.length&&when<now+timing.horizon){
+            let now=ctx.currentTime,budget=4
+            while(j<steps.length&&budget--&&when<now+timing.horizon){
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
+                if(band)band.voices.stop(now)
                 when=now+timing.settings.lead
               }
-              const {scene,position}=steps[j]
               const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
-              for(const [i,part] of song.scenes[scene].entries()){
-                const n=Score.timeAt(song,i,position)
-                if(n===null)continue
-                const mix=Score.params(song,scene,i,n)
-                for(const hit of Score.events(part,i,n,steps.length-j+n,{linked:song.linked})){
-                  graph.hit(song,i,hit,when,mix,elapsed)
-                  timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
-                }
+              if(band){
+                if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
+                schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed)
+                loadMeter.getFloatTimeDomainData(samples)
+                for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
               }
+              schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
               j++
+              now=ctx.currentTime
             }
             if(j===steps.length&&now>=when+.08)resolve()
           }catch(e){reject(e)}
@@ -4647,6 +5681,7 @@ globalThis.StudioBenchmark=(()=>{
       recorder.stop()
       const wav=await done
       return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
@@ -4662,22 +5697,25 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced'}={}){
+  async function run({signal,first='balanced',dense=false}={}){
     if(busy)throw Error('A timing check is already running.')
     if(!['balanced','live'].includes(first))throw Error('Choose Balanced or Live first.')
+    if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
     busy=true
-    const report={format:'studio-timing/1',first}
+    const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
     try{
-      const song=fixture()
+      const song=fixture(),load=dense?denseFixture():null
       let reference
       for(const mode of first==='balanced'?['balanced','live']:['live','balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal)
+          const {wav,...metrics}=await take(song,mode,signal,load)
           reference??=await bounded(StudioMix.render(song,-1,1,1).then(measure),signal,1600)
           report[mode]={...metrics,...compare(await measure(wav),reference)}
+          if(dense&&report[mode].status==='ok'&&!(metrics.loadVoices>0&&metrics.loadPeak>0))
+            Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
       }
       return report
@@ -4686,16 +5724,17 @@ globalThis.StudioBenchmark=(()=>{
 
   function describe(report){
     return ['balanced','live'].map(mode=>{
-      const r=report[mode],label=mode==='live'?'Live':'Balanced'
+      const r=report[mode],label=(mode==='live'?'Live':'Balanced')+(report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+        (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
         r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture})
+  return Object.freeze({run,describe,measure,compare,fixture,denseFixture})
 })()
 </script>
 <script>
@@ -4730,6 +5769,25 @@ function download(filename,object){
   a.download=filename;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
+// Explicit opt-in on each portable export, including samples in hidden set entries.
+function chooseAudio(kind,scores,save){
+  const n=scores.reduce((total,score)=>total+S.sampleCount(score),0)
+  if(!n)return save(true)
+  const d=$('shareAudio')
+  if(d.open)return
+  $('shareWhat').textContent=kind+' contains '+n+' sampled part'+(n===1?'':'s')+
+    '. Including audio shares the trimmed clips, even on muted lanes.'
+  const clear=()=>{for(const id of ['shareCancel','shareStrip','shareInclude'])$(id).onclick=null}
+  const finish=value=>{
+    clear();d.close()
+    if(value!==null)save(value)
+  }
+  $('shareCancel').onclick=()=>finish(null)
+  $('shareStrip').onclick=()=>finish(false)
+  $('shareInclude').onclick=()=>finish(true)
+  d.oncancel=clear
+  d.showModal()
+}
 function safeName(){
   return p.name.replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,60)||'session'
 }
@@ -4744,8 +5802,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.6 Preview 1'
-  document.title='Volca Revival Studio 1.6 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.7 Preview 1'
+  document.title='Volca Revival Studio 1.7 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -4831,7 +5889,7 @@ window.addEventListener('beforeunload',event=>{
   event.returnValue=true
 })
 function remember(){
-  undo.push(S.clone(p))
+  undo.push(S.snapshot(p))
   if(undo.length>64)undo.shift()
   redo.length=0
 }
@@ -4862,6 +5920,7 @@ function project(next,warnings=[]){
 $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
 $('glass').onclick=()=>project(S.glass())
+$('prism').onclick=()=>project(S.prism())
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
   const file=e.target.files[0]
@@ -4886,11 +5945,15 @@ $('file').onchange=async e=>{
     }
   }catch(error){message('Cannot open this file. '+error.message.slice(0,150))}
 }
-$('save').onclick=()=>{download(safeName()+'.volca.json',p);unsavedProject=false;message('Project exported. Save recordings separately as WAV files.')}
-$('fullDraft').onclick=()=>{
-  download(safeName()+'.revival.json',exportLibrary(p))
-  message('Full library saved with all scenes, settings and project details. Save WAVs separately.')
-}
+$('save').onclick=()=>chooseAudio('This project',[p],include=>{
+  download(safeName()+(include?'':'-no-audio')+'.volca.json',include?p:S.withoutSamples(p))
+  if(include)unsavedProject=false
+  message(include?'Project exported. Save recordings separately as WAV files.':'Exported a copy without sample audio.')
+})
+$('fullDraft').onclick=()=>chooseAudio('This library',[p],include=>{
+  download(safeName()+(include?'':'-no-audio')+'.revival.json',exportLibrary(include?p:S.withoutSamples(p)))
+  message(include?'Full library saved with all scenes, settings and project details. Save WAVs separately.':'Library copy saved without sample audio.')
+})
 $('draft').onclick=()=>{
   download(safeName()+'-'+S.letters[scene]+'.revival.json',exportScene(p,scene))
   message('Library sketch exported. Keep the project for synth, mix and arrangement.')
@@ -5021,9 +6084,10 @@ S.tracks.forEach((t,i)=>{
 function drawLane(i){
   const t=S.tracks[i],l=p.scenes[scene][i],m=p.mix[i]
   const {line,label,mute,solo,gain,pads,summary}=lines[i]
-  if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',drum:'Drum'}[m.voice]
+  if(m.sample)label.dataset.sound='Sample'
+  else if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',modular:'Modular',drum:'Drum'}[m.voice]
   else delete label.dataset.sound
-  label.title='Select '+nameOf(i)+(m.voice?' · '+S.sounds[m.voice]:'')
+  label.title='Select '+nameOf(i)+(m.sample?' · Sample':m.voice?' · '+S.sounds[m.voice]:'')
   label.setAttribute('aria-label',label.title)
   line.classList.toggle('selected',i===part)
   line.classList.toggle('silent',!S.audible(p,i))
@@ -5063,6 +6127,9 @@ function drawPhase(i){
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
 function render(){
+  const clips=S.sampleCount(p)
+  $('kitCount').hidden=!clips
+  $('kitCount').textContent=String(clips)
   $('title').value=p.name;$('order').value=p.chain;$('bpm').value=externalTempo||p.bpm
   showTiming(playing?shown:null)
   $('master').value=p.master
@@ -5086,12 +6153,15 @@ function editor(){
   $('instrument').textContent=S.groups[t.group]
   $('part').textContent=t.label
   const choices=S.voices(part)
-  if($('voice').dataset.group!==choices[0]){
-    $('voice').dataset.group=choices[0]
+  const group=m.sample?'sample':choices[0]
+  if($('voice').dataset.group!==group){
+    $('voice').dataset.group=group
     $('voice').replaceChildren(new Option('Original',''))
     for(const id of choices)option('voice',id,S.sounds[id])
+    if(m.sample)option('voice','sample','Sample kit')
   }
-  $('voice').value=m.voice??''
+  $('voice').value=m.sample?'sample':m.voice??''
+  $('editSynth').hidden=!['fm','fm2','modular'].includes(m.voice)
   $('rhythm').hidden=!t.drum
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
@@ -5360,7 +6430,12 @@ async function preview(i,n){
 $('voice').onchange=()=>{
   const id=$('voice').value
   if(id&&!S.voices(part).includes(id))return
+  if(p.mix[part].sample&&!confirm('Replace this sample on every scene? Undo restores it.')){
+    $('voice').value='sample';return
+  }
   change(()=>{
+    delete p.mix[part].sample
+    delete p.mix[part].patch
     if(id)p.mix[part].voice=id
     else delete p.mix[part].voice
   })
@@ -5382,14 +6457,15 @@ $('hearVoice').onclick=async()=>{
     const mix=S.params(p,bar,i,n),at=ctx.currentTime+.024
     if(!events.length)events.push({note:cell.note??t.pitch,gate:24,velocity:96,offset:0})
     for(const event of events)trigger(i,event,at,mix,false)
-    message((S.sounds[mix.voice]??'Original')+' · local preview only')
+    message((mix.sample?'Sample kit':S.sounds[mix.voice]??'Original')+' · local preview only')
   }catch(err){message(err.message)}
 }
 function schedule(firstStamp){
   if(!playing)return
   timing.wake()
-  const now=ctx.currentTime
-  while(when<now+timing.horizon){
+  let now=ctx.currentTime
+  // Account for voice setup time. Yield to Stop and input even under sustained load.
+  for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
     if(timing.observeStep(when,now)){
       voices.stop(now);ports.silence(false);when=now+timing.settings.lead;frames=[]
       globalThis.StudioRehearsal?.silence()
@@ -5397,6 +6473,7 @@ function schedule(firstStamp){
     }
     when+=scheduleOne(when,firstStamp)
     firstStamp=undefined
+    now=ctx.currentTime
   }
 }
 function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
@@ -5469,6 +6546,7 @@ let transportGeneration=0
 async function readyToPlay(generation){
   await audio()
   if(generation!==transportGeneration)return false
+  for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {warmup,poll}=timing.settings
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
@@ -5673,12 +6751,14 @@ $('renderAudio').onclick=async()=>{
   }catch(err){$('progress').textContent=err.message}
   finally{$('renderAudio').disabled=false;updateStemInfo()}
 }
-function saveMidi(embed){
+function saveMidi(embed,include){
+  if(embed&&include===undefined)return chooseAudio('Project MIDI',[p],choice=>saveMidi(true,choice))
   try{
     const format=+$('smf').value,ppq=+$('ppq').value
     const from=+$('midiFirst').value,to=+$('midiLast').value
-    const bytes=MidiFile.encode(p,embed?{embed}:{embed,format,ppq,from,to})
-    download(safeName()+(embed?'-project.mid':'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
+    const song=embed&&!include?S.withoutSamples(p):p
+    const bytes=MidiFile.encode(song,embed?{embed}:{embed,format,ppq,from,to})
+    download(safeName()+(embed?(include?'-project.mid':'-no-audio-project.mid'):'-sequence.mid'),new Blob([bytes],{type:'audio/midi'}))
     const bars=StudioMix.bars(p)
     const info=embed?'Project and sequence · '+bars+(bars===1?' bar':' bars'):'Type '+format+' · '+ppq+' PPQ · bars '+from+'–'+to
     $('midiResult').textContent=info+' · '+bytes.length+' bytes'
@@ -6047,12 +7127,12 @@ if(location.protocol==='https:'){
   $('stableRelease').href=projectURL+'/releases/latest'
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.6.html'
+    a.download='Volca-Revival-Studio-1.7.html'
     a.click()
   }
 }
@@ -6518,13 +7598,13 @@ globalThis.StudioRig=(()=>{
     }
     invalidate()
     trial=new AbortController()
-    const locks=['grant','connect','probe','runTiming','checkSong','checkSet'].map($)
+    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
     out.textContent='Running two silent takes. Keep Studio in the foreground…'
     try{
-      const report=await StudioBenchmark.run({signal:trial.signal})
+      const report=await StudioBenchmark.run({signal:trial.signal,dense:$('timingLoad').value==='dense'})
       if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
       receipt={edition:$('edition').textContent.trim(),...report}
       out.textContent=StudioBenchmark.describe(report)
@@ -7343,9 +8423,12 @@ globalThis.StudioSetlist=(()=>{
     }
     return '\uFEFF'+rows.map(row=>row.map(field).join(',')).join('\r\n')+'\r\n'
   }
-  function encode(title,items,privateDetails=false){
+  function encode(title,items,privateDetails=false,includeAudio=true){
     if(!items.length||items.length>limit)throw Error('Choose 1–32 projects.')
-    const projects=items.map(({score})=>privateDetails?score:{...score,meta:{artist:'',notes:''}})
+    const projects=items.map(({score})=>{
+      const song=includeAudio?score:Score.withoutSamples(score)
+      return privateDetails?song:{...song,meta:{artist:'',notes:''}}
+    })
     const text=JSON.stringify({format,title:titleOf(title),projects})
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
@@ -7545,12 +8628,14 @@ if(typeof document!=='undefined'){
   }
   $('setSave').onclick=()=>{
     if(busy)return
-    try{
-      const text=list.encode(title.value,items,$('setPrivate').checked)
-      download(filename()+'.set.json',new Blob([text],{type:'application/json'}))
-      list.dirty=false
-      status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.')
-    }catch(e){status(e.message)}
+    chooseAudio('This set',list.scores(),include=>{
+      try{
+        const text=list.encode(title.value,items,$('setPrivate').checked,include)
+        download(filename()+(include?'':'-no-audio')+'.set.json',new Blob([text],{type:'application/json'}))
+        if(include)list.dirty=false
+        status('Saved all '+items.length+' songs '+($('setPrivate').checked?'with':'without')+' artist and project notes.'+(include?'':' Sample audio omitted.'))
+      }catch(e){status(e.message)}
+    })
   }
   query.oninput=tempo.oninput=()=>{
     draw()
@@ -7561,6 +8646,7 @@ if(typeof document!=='undefined'){
   $('setDemo').onclick=()=>{if(!busy)openSet(list.evening())}
   if(location.hash==='#evening')list.open(list.evening())
   if(location.hash==='#glass')list.open({format:list.format,title:'Glass Arcade',projects:[Score.glass()]})
+  if(location.hash==='#prism')list.open({format:list.format,title:'Prism Circuit',projects:[Score.prism()]})
 }
 </script>
 <script>
@@ -7596,7 +8682,7 @@ globalThis.StudioPad=(()=>{
       move(next){
         if(stopped)return
         const t=context.currentTime
-        for(const osc of note.sources)osc.detune.setTargetAtTime(100*(next.pitch-point.pitch),t,.008)
+        for(const osc of note.sources)if(!osc.studioLFO)osc.detune.setTargetAtTime(100*(next.pitch-point.pitch),t,.008)
         gain.gain.setTargetAtTime(next.level*trim,t,.006)
       },
       stop(){

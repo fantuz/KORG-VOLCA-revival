@@ -56,7 +56,8 @@ async function main(){
       schedule()
       return [timing.restarts-before,timing.horizon,sent.filter(([cmd])=>cmd===0xf8).length]
     })
-    assert.deepEqual(after,[1,.075,6])
+    assert.deepEqual([after[0],after[2]],[1,6])
+    assert.ok([.075,.112].includes(after[1]))
     await page.click('#stop')
     assert.ok(await page.evaluate(()=>!playing&&!frames.length&&!ports.sent.size&&sent.some(([cmd])=>cmd===0xfc)))
     await page.click('#midi')

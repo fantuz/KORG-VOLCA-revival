@@ -17,19 +17,29 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/10">1.6 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/11">1.7 milestone</a>
 </p>
 
-| Studio 1.6 | Choose your download |
+| Studio 1.7 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/Volca-Revival-Studio-1.6-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-windows-x64.zip) |
-| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-macos-x64.dmg) |
-| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/volca-revival-studio_1.6.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/Volca-Revival-Studio-1.7-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-windows-x64.zip) |
+| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-macos-x64.dmg) |
+| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/volca-revival-studio_1.7.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/Volca-Revival-Studio-1.7.0-beta.1-linux-amd64.tar.gz) |
 
-The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.7.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+
+## Try Studio 1.7
+
+[Play Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism) · [Listen to the WAV](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.wav) · [Project MIDI](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.mid) · [Download the kit](https://fantuz.github.io/KORG-VOLCA-revival/Prism-Circuit.kit.json)
+
+Choose **Load**, then **Play**. The eight bars pair original drum clips with [four-operator FM and experimental Modular synthesis](workstation/synth.md). Stop playback to build a [ten-slot kit](workstation/samples.md) or edit the patches. Studio keeps audio local and asks whether to embed clips when exporting a project. These sounds run in software. There is no transfer of samples or patches to hardware.
 
 <table>
+  <tr>
+    <td width="50%" align="center"><a href="workstation/kit.png"><img src="workstation/kit.png" alt="Sample waveform and trim selection"></a><br><sub><a href="workstation/samples.md"><b>Sample kit</b></a> · Audition a trim before applying it.</sub></td>
+    <td width="50%" align="center"><a href="workstation/fm.png"><img src="workstation/fm.png" alt="FM operator envelopes and routing"></a><br><sub><a href="workstation/synth.md"><b>Edit patch</b></a> · Shape an FM voice or <a href="workstation/modular.png">patch Modular</a>.</sub></td>
+  </tr>
   <tr>
     <td width="50%" align="center"><a href="workstation/live.png"><img src="workstation/live.png" alt="OpenTheremin input and Volca FM2 preview with MIDI ports off"></a><br><sub><a href="workstation/live.md"><b>Live MIDI</b></a> · Preview a Keys phrase on FM2 before connecting.</sub></td>
     <td width="50%" align="center"><a href="workstation/rehearsal.png"><img src="workstation/rehearsal.png" alt="A/B loop running at half speed across three meters"></a><br><sub><a href="workstation/rehearsal.md"><b>A/B rehearsal</b></a> · Compare two versions across a meter change.</sub></td>

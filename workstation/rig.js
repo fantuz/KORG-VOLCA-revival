@@ -127,13 +127,13 @@ globalThis.StudioRig=(()=>{
     }
     invalidate()
     trial=new AbortController()
-    const locks=['grant','connect','probe','runTiming','checkSong','checkSet'].map($)
+    const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
     out.textContent='Running two silent takes. Keep Studio in the foreground…'
     try{
-      const report=await StudioBenchmark.run({signal:trial.signal})
+      const report=await StudioBenchmark.run({signal:trial.signal,dense:$('timingLoad').value==='dense'})
       if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
       receipt={edition:$('edition').textContent.trim(),...report}
       out.textContent=StudioBenchmark.describe(report)

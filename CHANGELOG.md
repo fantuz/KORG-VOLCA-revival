@@ -1,5 +1,11 @@
 # Release notes
 
+## [Studio 1.7 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.7.0-beta.1) · 14 December 2026
+
+- [Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism) combines a portable [three-clip kit](workstation/samples.md) with two [FM patches and a Modular part](workstation/synth.md). Use all ten Beats slots with your own WAVs. Choose whether to include audio in saved projects, sets, Project MIDI and libraries.
+- [Compare timing](workstation/benchmark.md) now tests a dense 23-part arrangement alongside the six reference notes. [Live and Balanced](workstation/latency.md) temporarily extend scheduling after a large gap or a tight setup margin.
+- Older songs still open. Save new sounds in a separate copy for Studio 1.7. MIDI hardware profiles are unchanged.
+
 ## [Studio 1.6 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1) · 14 December 2026
 
 - [Glass Arcade](https://fantuz.github.io/KORG-VOLCA-revival/#glass) demonstrates four [software instruments](workstation/voices.md). Preview locally, save with the project and render WAVs or stems. New sound assignments require 1.6 for reopening.

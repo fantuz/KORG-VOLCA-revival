@@ -4,6 +4,76 @@ const assert=require('node:assert/strict')
 require('./latency.js')
 require('./project.js')
 require('./mix.js')
+require('./benchmark.js')
+
+test('a long gap or low setup margin widens both modes for four timely steps',()=>{
+  for(const mode of ['balanced','live']){
+    const t=new StudioTiming()
+    t.select(mode)
+    const clock={}
+    const first=t.begin(clock)
+    t.wake(0);t.wake(49)
+    assert.equal(t.horizon,.075)
+    t.wake(99)
+    assert.equal(t.horizon,.112)
+    assert.equal(t.pressureGuards,1)
+    assert.equal(t.startLead,first)
+    for(let i=0;i<3;i++)t.observeStep(1,.999)
+    assert.equal(t.horizon,.112)
+    t.observeStep(1,.999)
+    assert.equal(t.horizon,.075)
+    t.observeVoice(1,.992)
+    assert.equal(t.horizon,.075)
+    t.observeVoice(1,.996)
+    assert.equal(t.horizon,.112)
+    assert.equal(t.pressureGuards,2)
+    t.observeVoice(1,1.001)
+    assert.equal(t.lateVoices,1)
+    assert.equal(t.pressureGuards,2,'multiple voices count as one extension')
+    assert.match(t.report(),/112 ms lookahead \(temporary\)/)
+    t.reset()
+    assert.equal(t.horizon,.112,'resetting statistics does not discard protection')
+    assert.equal(t.begin(clock),mode==='live'?.012:.035)
+    assert.equal(t.horizon,t.settings.ahead)
+    assert.equal(t.pressureGuards,0)
+  }
+})
+
+// Move the first delayed wake across every ordinary timer position between
+// 0 and 1,600 ms. This test is deterministic and never stalls a real timer.
+const {steps,secondsAt}=Score.timeline(StudioBenchmark.fixture(),1,1)
+function simulate(mode,gaps,adaptive){
+  const t=new StudioTiming()
+  t.select(mode)
+  if(!adaptive)t.protect=()=>{} // same trace, 1.6 policy without the 112 ms window
+  let misses=0,restarts=0,peakWindow=0
+  for(let start=0;start<=1600;start+=t.settings.poll){
+    t.reset()
+    const lead=t.begin({})
+    let time=0,next=0,n=0
+    while(next<steps.length){
+      t.wake(time)
+      peakWindow=Math.max(peakWindow,t.horizon)
+      while(next<steps.length&&secondsAt(next*24)+lead<time/1000+t.horizon){
+        t.observeStep(secondsAt(next++*24)+lead,time/1000)
+      }
+      time+=time>=start&&n<gaps.length?gaps[n++]:t.settings.poll
+    }
+    misses+=t.late;restarts+=t.restarts
+  }
+  return [misses,restarts,peakWindow]
+}
+test('consecutive timer gaps miss fewer deadlines while healthy wakes keep their normal window',()=>{
+  for(const [mode,normal,first,before,after] of [
+    ['live',.036,74,42,26],['balanced',.075,7,9,0]
+  ]){
+    assert.deepEqual(simulate(mode,[],true),[0,0,normal])
+    assert.equal(simulate(mode,[86],false)[0],first)
+    assert.equal(simulate(mode,[86],true)[0],first,'a single surprise stall is not predictable')
+    assert.deepEqual(simulate(mode,[55,86],false),[before,0,.075])
+    assert.deepEqual(simulate(mode,[55,86],true),[after,0,.112])
+  }
+})
 
 test('the first internal transport start is protected once per clock, even after recorder warm-up',()=>{
   const t=new StudioTiming(),a={currentTime:2},b={currentTime:0}

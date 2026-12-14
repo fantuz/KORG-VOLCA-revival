@@ -1,4 +1,4 @@
-// Only the three synthetic examples in docs/ are public. No MIDI ports or recordings.
+// Only the synthetic examples in docs/ are public. No MIDI ports or recordings.
 'use strict'
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
@@ -22,13 +22,22 @@ test('Glass Arcade restores the exact public demo without device routes',()=>{
   assert.deepEqual(data,Buffer.from(MidiFile.encode(song,{embed:true})))
 })
 
-test('Glass Arcade has eight audible stereo bars, 44.1 kHz PCM and a two-second tail',()=>{
-  const wav=example('Glass-Arcade.wav')
+test('Prism Circuit preserves the edited patches and the standalone kit',()=>{
+  const song=MidiFile.decode(example('Prism-Circuit.mid')).project
+  assert.deepEqual(song,Score.prism())
+  assert.equal(Score.sampleCount(song),3)
+  const kit=JSON.parse(example('Prism-Circuit.kit.json'))
+  assert.deepEqual(StudioSamples.unpack(kit),StudioSamples.pack(song).slots)
+})
+
+for(const [title,name,song] of [['Glass Arcade','Glass-Arcade',Score.glass()],['Prism Circuit','Prism-Circuit',Score.prism()]])
+test(title+' has eight audible stereo bars, 44.1 kHz PCM and a two-second tail',()=>{
+  const wav=example(name+'.wav')
   const bytes=wav.length-44,rate=44100
   assert.equal(wav.toString('ascii',0,4),'RIFF')
   assert.equal(wav.toString('ascii',8,12),'WAVE')
   assert.deepEqual([wav.readUInt16LE(20),wav.readUInt16LE(22),wav.readUInt32LE(24),wav.readUInt16LE(34),wav.readUInt32LE(40)],[1,2,rate,16,bytes])
-  const song=Score.glass(),duration=Score.timeline(song,1,8).seconds
+  const duration=Score.timeline(song,1,8).seconds
   assert.equal(bytes,Math.ceil((duration+2)*rate)*4)
   for(let bar=0;bar<8;bar++){
     const peaks=[0,0]

@@ -33,6 +33,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=null
     this.maxGapMs=null
     this.wakeGuards=0
+    this.pressureGuards=0
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -40,6 +41,7 @@ globalThis.StudioTiming=class StudioTiming {
   begin(ctx=null){
     this.origin=null
     this.guard=0
+    this.pressure=0
     this.resetGaps()
     if(!ctx)return this.settings.lead
     this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
@@ -61,12 +63,20 @@ globalThis.StudioTiming=class StudioTiming {
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
+    // A second long wake can exceed the 75 ms window in either mode.
+    // Cover a short burst, then return to the previous policy.
+    if(gap>=50)this.protect()
+  }
+  protect(){
+    if(!this.pressure)this.pressureGuards++
+    this.pressure=4
   }
   get p95GapMs(){
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
+    if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
@@ -78,7 +88,10 @@ globalThis.StudioTiming=class StudioTiming {
       this.late++
       this.worstMs=Math.max(this.worstMs,lateMs)
       this.guard=32
-    }else if(this.guard)this.guard--
+    }else{
+      if(this.guard)this.guard--
+      if(this.pressure)this.pressure--
+    }
     // At 240 BPM the next sixteenth is only 62.5 ms away. Requeue one
     // step after a major stall instead of firing several missed steps at once.
     if(lateMs>60){
@@ -94,6 +107,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
     this.voices++
+    // A chord or a retrigger can use up the budget without a slow timer.
+    if(margin<6)this.protect()
     if(margin<0)this.lateVoices++
     this.firstMarginMs??=margin
     this.minMarginMs=Math.min(this.minMarginMs??margin,margin)
@@ -117,7 +132,7 @@ globalThis.StudioTiming=class StudioTiming {
   report(ctx){
     const ms=seconds=>Number.isFinite(seconds)&&seconds>=0?(1000*seconds).toFixed(1)+' ms':'n/a'
     const label=this.mode==='live'?'Live':'Balanced'
-    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.guard&&this.mode==='live'?' (temporary)':'')]
+    const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.horizon>this.settings.ahead?' (temporary)':'')]
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
@@ -126,7 +141,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
     if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
-      this.wakeGuards+' preventive extensions')
+      this.wakeGuards+' Live extensions')
+    if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
       rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')

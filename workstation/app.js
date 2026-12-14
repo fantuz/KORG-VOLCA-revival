@@ -29,6 +29,25 @@ function download(filename,object){
   a.download=filename;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
+// Explicit opt-in on each portable export, including samples in hidden set entries.
+function chooseAudio(kind,scores,save){
+  const n=scores.reduce((total,score)=>total+S.sampleCount(score),0)
+  if(!n)return save(true)
+  const d=$('shareAudio')
+  if(d.open)return
+  $('shareWhat').textContent=kind+' contains '+n+' sampled part'+(n===1?'':'s')+
+    '. Including audio shares the trimmed clips, even on muted lanes.'
+  const clear=()=>{for(const id of ['shareCancel','shareStrip','shareInclude'])$(id).onclick=null}
+  const finish=value=>{
+    clear();d.close()
+    if(value!==null)save(value)
+  }
+  $('shareCancel').onclick=()=>finish(null)
+  $('shareStrip').onclick=()=>finish(false)
+  $('shareInclude').onclick=()=>finish(true)
+  d.oncancel=clear
+  d.showModal()
+}
 function safeName(){
   return p.name.replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,60)||'session'
 }
@@ -43,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.6 Preview 1'
-  document.title='Volca Revival Studio 1.6 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.7 Preview 1'
+  document.title='Volca Revival Studio 1.7 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -130,7 +149,7 @@ window.addEventListener('beforeunload',event=>{
   event.returnValue=true
 })
 function remember(){
-  undo.push(S.clone(p))
+  undo.push(S.snapshot(p))
   if(undo.length>64)undo.shift()
   redo.length=0
 }
@@ -161,6 +180,7 @@ function project(next,warnings=[]){
 $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
 $('glass').onclick=()=>project(S.glass())
+$('prism').onclick=()=>project(S.prism())
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
   const file=e.target.files[0]
@@ -185,11 +205,15 @@ $('file').onchange=async e=>{
     }
   }catch(error){message('Cannot open this file. '+error.message.slice(0,150))}
 }
-$('save').onclick=()=>{download(safeName()+'.volca.json',p);unsavedProject=false;message('Project exported. Save recordings separately as WAV files.')}
-$('fullDraft').onclick=()=>{
-  download(safeName()+'.revival.json',exportLibrary(p))
-  message('Full library saved with all scenes, settings and project details. Save WAVs separately.')
-}
+$('save').onclick=()=>chooseAudio('This project',[p],include=>{
+  download(safeName()+(include?'':'-no-audio')+'.volca.json',include?p:S.withoutSamples(p))
+  if(include)unsavedProject=false
+  message(include?'Project exported. Save recordings separately as WAV files.':'Exported a copy without sample audio.')
+})
+$('fullDraft').onclick=()=>chooseAudio('This library',[p],include=>{
+  download(safeName()+(include?'':'-no-audio')+'.revival.json',exportLibrary(include?p:S.withoutSamples(p)))
+  message(include?'Full library saved with all scenes, settings and project details. Save WAVs separately.':'Library copy saved without sample audio.')
+})
 $('draft').onclick=()=>{
   download(safeName()+'-'+S.letters[scene]+'.revival.json',exportScene(p,scene))
   message('Library sketch exported. Keep the project for synth, mix and arrangement.')
@@ -320,9 +344,10 @@ S.tracks.forEach((t,i)=>{
 function drawLane(i){
   const t=S.tracks[i],l=p.scenes[scene][i],m=p.mix[i]
   const {line,label,mute,solo,gain,pads,summary}=lines[i]
-  if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',drum:'Drum'}[m.voice]
+  if(m.sample)label.dataset.sound='Sample'
+  else if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',modular:'Modular',drum:'Drum'}[m.voice]
   else delete label.dataset.sound
-  label.title='Select '+nameOf(i)+(m.voice?' · '+S.sounds[m.voice]:'')
+  label.title='Select '+nameOf(i)+(m.sample?' · Sample':m.voice?' · '+S.sounds[m.voice]:'')
   label.setAttribute('aria-label',label.title)
   line.classList.toggle('selected',i===part)
   line.classList.toggle('silent',!S.audible(p,i))
@@ -362,6 +387,9 @@ function drawPhase(i){
   lines[i].summary.querySelectorAll('i').forEach((node,j)=>node.classList.toggle('now',j===n))
 }
 function render(){
+  const clips=S.sampleCount(p)
+  $('kitCount').hidden=!clips
+  $('kitCount').textContent=String(clips)
   $('title').value=p.name;$('order').value=p.chain;$('bpm').value=externalTempo||p.bpm
   showTiming(playing?shown:null)
   $('master').value=p.master
@@ -385,12 +413,15 @@ function editor(){
   $('instrument').textContent=S.groups[t.group]
   $('part').textContent=t.label
   const choices=S.voices(part)
-  if($('voice').dataset.group!==choices[0]){
-    $('voice').dataset.group=choices[0]
+  const group=m.sample?'sample':choices[0]
+  if($('voice').dataset.group!==group){
+    $('voice').dataset.group=group
     $('voice').replaceChildren(new Option('Original',''))
     for(const id of choices)option('voice',id,S.sounds[id])
+    if(m.sample)option('voice','sample','Sample kit')
   }
-  $('voice').value=m.voice??''
+  $('voice').value=m.sample?'sample':m.voice??''
+  $('editSynth').hidden=!['fm','fm2','modular'].includes(m.voice)
   $('rhythm').hidden=!t.drum
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
@@ -659,7 +690,12 @@ async function preview(i,n){
 $('voice').onchange=()=>{
   const id=$('voice').value
   if(id&&!S.voices(part).includes(id))return
+  if(p.mix[part].sample&&!confirm('Replace this sample on every scene? Undo restores it.')){
+    $('voice').value='sample';return
+  }
   change(()=>{
+    delete p.mix[part].sample
+    delete p.mix[part].patch
     if(id)p.mix[part].voice=id
     else delete p.mix[part].voice
   })
@@ -681,14 +717,15 @@ $('hearVoice').onclick=async()=>{
     const mix=S.params(p,bar,i,n),at=ctx.currentTime+.024
     if(!events.length)events.push({note:cell.note??t.pitch,gate:24,velocity:96,offset:0})
     for(const event of events)trigger(i,event,at,mix,false)
-    message((S.sounds[mix.voice]??'Original')+' · local preview only')
+    message((mix.sample?'Sample kit':S.sounds[mix.voice]??'Original')+' · local preview only')
   }catch(err){message(err.message)}
 }
 function schedule(firstStamp){
   if(!playing)return
   timing.wake()
-  const now=ctx.currentTime
-  while(when<now+timing.horizon){
+  let now=ctx.currentTime
+  // Account for voice setup time. Yield to Stop and input even under sustained load.
+  for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
     if(timing.observeStep(when,now)){
       voices.stop(now);ports.silence(false);when=now+timing.settings.lead;frames=[]
       globalThis.StudioRehearsal?.silence()
@@ -696,6 +733,7 @@ function schedule(firstStamp){
     }
     when+=scheduleOne(when,firstStamp)
     firstStamp=undefined
+    now=ctx.currentTime
   }
 }
 function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
@@ -768,6 +806,7 @@ let transportGeneration=0
 async function readyToPlay(generation){
   await audio()
   if(generation!==transportGeneration)return false
+  for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {warmup,poll}=timing.settings
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
