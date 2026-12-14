@@ -1,6 +1,6 @@
 # What changed across Studio's GitHub Pages builds?
 
-14 December 2026 · Prior releases through [Studio 1.6 and its timing report](https://github.com/fantuz/KORG-VOLCA-revival/tree/6d3a296/docs)
+14 December 2026 · Prior releases through [Studio 1.6 and the profile link](https://github.com/fantuz/KORG-VOLCA-revival/tree/c9baf6a/docs)
 
 Studio 1.7 retains every earlier static control ID. The **Evening** example arrived separately from the editor. Its [publication](https://github.com/fantuz/KORG-VOLCA-revival/commit/31ccf41) added a set list while leaving the Studio HTML unchanged.
 
@@ -19,9 +19,9 @@ The [browser regression test](test_source.cjs) compares a 300 BPM, 9/4 file at 4
 
 ## Which versions reached Pages?
 
-Through `6d3a296`, [Pages](https://github.com/fantuz/KORG-VOLCA-revival/deployments/github-pages) served `main` from `/docs`. Of 38 build runs, 31 succeeded, four failed and three were cancelled. Checking every deployment's status history, including superseded deployments, confirmed 18 successful revisions across 26 deployment records through `31ccf41`. One 1.1 Beta 2, three 1.2 builds and the 1.3 and 1.4 releases followed. Studio 1.5 and the gallery, timing reports and footer updates added five more successful deployments. Studio 1.6 and its timing report added two. [One failed run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159948192) accounts for two failed deployments. RC2 first reached Pages in `1c8dd7a` after the [cancelled build](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166986978).
+Through `c9baf6a`, [Pages](https://github.com/fantuz/KORG-VOLCA-revival/deployments/github-pages) served `main` from `/docs`. Of 39 build runs, 32 succeeded, four failed and three were cancelled. Checking every deployment's status history, including superseded deployments, confirmed 18 successful revisions across 26 deployment records through `31ccf41`. One 1.1 Beta 2, three 1.2 builds and the 1.3 and 1.4 releases followed. Studio 1.5 and the gallery, timing reports and footer updates added five more successful deployments. Studio 1.6, its timing report and the profile link added three. [One failed run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49159948192) accounts for two failed deployments. RC2 first reached Pages in `1c8dd7a` after the [cancelled build](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166986978).
 
-Those 31 successful builds contained seventeen distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
+Those 32 successful builds contained eighteen distinct Studio files. Each row groups identical `docs/index.html` bytes by SHA-256 prefix. The first column links to the archived file. The last column links to successful runs by revision. Each deployed source file matched its revision's `studio.html` byte for byte.
 
 | Source | SHA-256 prefix | Control IDs | What changed | Pages builds |
 |---|---|---:|---|---|
@@ -42,6 +42,7 @@ Those 31 successful builds contained seventeen distinct Studio files. Each row g
 | [3edeaa4](https://github.com/fantuz/KORG-VOLCA-revival/blob/3edeaa4/docs/index.html) | `0c000f28a4` | 172 | 1.5 · Controller maps, set checks and comparison | [3edeaa4](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49199761054), [5d09467](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49201210116), [9efb16e](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49201385516), [3678979](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49213898129) |
 | [79cf269](https://github.com/fantuz/KORG-VOLCA-revival/blob/79cf269/docs/index.html) | `3c45b6e383` | 174 | GitHub and stable downloads in the online footer | [79cf269](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49217591233) |
 | [49488c0](https://github.com/fantuz/KORG-VOLCA-revival/blob/49488c0/docs/index.html) | `6ad72af674` | 177 | Glass Arcade, four voices, MIDI profiles and startup timing | [49488c0](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49299781767) · [6d3a296](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49300997533) |
+| [c9baf6a](https://github.com/fantuz/KORG-VOLCA-revival/blob/c9baf6a/docs/index.html) | `a8b3941533` | 178 | Follow me in the online footer | [c9baf6a](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49303097881) |
 
 Two apparent losses have simpler explanations. **Export scene to library** became **Scene sketch**, alongside **Full library**. The rhythm editor was absent on a [parallel 0.9 branch](https://github.com/fantuz/KORG-VOLCA-revival/blob/9d01fc88d70af3f379357c350edaa33e429243e2/workstation/index.html). The [merge](https://github.com/fantuz/KORG-VOLCA-revival/commit/3da5c40bd3c6415320b6c09a38f303627054b41a) brought it back before the next successful publication.
 
@@ -49,7 +50,7 @@ Two apparent losses have simpler explanations. **Export scene to library** becam
 
 Use a full Git clone. The browser check also needs Playwright and Edge, or a browser channel set in `STUDIO_BROWSER`.
 
-- [`node workstation/test_pages.cjs`](test_pages.cjs) opens each distinct archived bundle and the local Pages build in isolated browser sessions. The table counts IDs on buttons, inputs, text areas, selects, links and audio elements before scripts run. The test also compares the IDs after startup and 454 labeled controls across the grid, scene bank, copy targets, arrangement buttons and pads. All seventeen archives had 23 parts and 304 step buttons. Shift-click and secondary-click inspected steps without editing them. Group mute, undo, redo and scene recall worked in each version.
+- [`node workstation/test_pages.cjs`](test_pages.cjs) opens each distinct archived bundle and the local Pages build in isolated browser sessions. The table counts IDs on buttons, inputs, text areas, selects, links and audio elements before scripts run. The test also compares the IDs after startup and 454 labeled controls across the grid, scene bank, copy targets, arrangement buttons and pads. All eighteen archives had 23 parts and 304 step buttons. Shift-click and secondary-click inspected steps without editing them. Group mute, undo, redo and scene recall worked in each version.
 - [`node --test workstation/test_history.cjs`](test_history.cjs) exercises ten historical writers, including pre-Pages and parallel development. All ten demo projects and scene sketches reopened. Nine embedded MIDI files and eight full libraries matched their upgraded projects. Nine plain MIDI sequences imported with notes. The earlier librarian example preserved both Monotribe hi-hat lengths.
 
 These checks cover historical source files and selected interactions. They cannot establish identical sound, hardware MIDI behavior or every creative workflow across releases.

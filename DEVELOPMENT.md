@@ -260,7 +260,7 @@ node workstation/test_synth_ui.cjs studio.html
 node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=2 --dense --observe
 ```
 
-[Prism Circuit](workstation/synth.md) uses generated audio. Tests check the standalone kit against Project MIDI, require eight audible stereo bars and exercise the ten-slot maximum with a 32-song set. [Pages history](workstation/history.md) covers 31 prior deployments and 17 distinct bundles. Keep reference and dense [timing reports](workstation/benchmark.md) separate.
+[Prism Circuit](workstation/synth.md) uses generated audio. Tests check the standalone kit against Project MIDI, require eight audible stereo bars and exercise the ten-slot maximum with a 32-song set. [Pages history](workstation/history.md) covers 32 prior deployments and 18 distinct bundles. Keep reference and dense [timing reports](workstation/benchmark.md) separate.
 
 ## Studio 1.6 checks
 
