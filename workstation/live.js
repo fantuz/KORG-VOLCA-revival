@@ -28,11 +28,10 @@ function updatePreview(){
 }
 function deviceFields(){
   const d=MidiDevices.profiles.find(item=>item.id===$('device').value)
-  const before=$('outTrack').value
   $('outTrack').replaceChildren()
   if(d?.tracks){
     for(const i of d.tracks)option('outTrack',i,nameOf(i).replace('Volca ',''))
-    $('outTrack').value=before!==''&&d.tracks.includes(+before)?before:'3'
+    $('outTrack').value=String(d.defaultTrack??3)
   }
   for(const [field,on] of [['outTrack',d?.tracks],['outChannel',d?.channel],['outShift',d?.transpose],['outVelocity',d?.velocity],['sendCC',!d]]){
     $(field).parentElement.hidden=$(field).disabled=!on

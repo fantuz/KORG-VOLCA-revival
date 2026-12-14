@@ -22,6 +22,8 @@ Use `--observe` instead of `--require-audio` to keep incomplete and unsupported 
 
 ## Interpret a result
 
+Each take uses a **new audio clock**. Studio 1.6 should report a 35 ms Balanced lead and a 24 ms Live lead. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
+
 | Field | Measurement |
 | --- | --- |
 | `status`, `attacks`, `referenceAttacks` | A complete pair has six measured attacks per recording. Missing or extra attacks and an inaccurate offline reference give an incomplete result. Unsupported APIs and interrupted or timed-out trials report a reason. |
@@ -31,6 +33,8 @@ Use `--observe` instead of `--require-audio` to keep incomplete and unsupported 
 | `maxResidualMs` | Largest absolute difference from that median. Prefer low residuals with all attacks present. |
 | `maxLevelDifferenceDb` | Largest absolute RMS difference over the 120 ms following each attack. This helps detect changes in envelope or compressor behavior. |
 | `steps`, `late`, `worstMs`, `restarts` | Scheduled steps, missed audio deadlines, worst miss and how often the transport had to re-time. |
+| `voices`, `lateVoices` | Number of scheduled voice setups and how many finished after their target audio times. The test phrase has six setups. The step check runs before these calls, so it can miss an overrun during setup. |
+| `firstMarginMs`, `minMarginMs` | Time remaining after preparing the first voice and the smallest remaining time over the phrase. A negative value indicates that the target had already passed. The audio clock advances in blocks, which limits precision. |
 | `p95GapMs`, `maxGapMs`, `wakeGuards` | 95th percentile of the latest 128 timer gaps, worst timer gap in the trial and preventive increases in scheduling headroom. Timer gaps include the requested polling interval. |
 | `rate`, `baseMs`, `outputMs` | Context sample rate in Hz and browser estimates for processing and output. Missing estimates are null. Avoid adding these estimates to the capture offset. |
 
@@ -39,6 +43,8 @@ Use `--observe` instead of `--require-audio` to keep incomplete and unsupported 
 The fixture matches [the full editor’s cold, changing-tempo test](test_timing.cjs). A 7/8 Bass phrase at 120 BPM changes to 100 BPM at tick 12 and returns at tick 132. At 96 ticks per quarter, steps 1, 3, 6, 9, 12 and 14 begin at 0, 287.5, 737.5, 1125, 1500 and 1750 ms. These independent score times check the offline render’s relative attack spacing within 4 ms.
 
 Each mode schedules 14 steps using [Studio’s timing policy](latency.js), reads all 23 parts and captures the post-master bus through [TakeRecorder](recorder.js). The [offline mix](mix.js) provides a 44.1 kHz stereo reference for the pair. Attack detection uses either channel at 0.002 full scale with a 100 ms quiet interval between attacks. Times come from each WAV’s own sample rate. No samples are retained in the result.
+
+Voice setup measurements were added to `studio-timing/1` in 1.6. Treat missing fields in older reports as unknown. The minimum margin describes when software finished setting up a note. Use the measured WAV attacks to check whether its onset shifted.
 
 The isolated probe excludes editor redraws, a full arrangement, external MIDI delivery, converter delay and speaker travel. For a separate end-to-end software check, repeat the [editor recording tests](latency.md) and [loopback tests](loopback.md). Actual key-to-speaker latency requires a common external reference for the key event and audible output.
 

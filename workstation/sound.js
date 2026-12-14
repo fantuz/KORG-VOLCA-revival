@@ -1,5 +1,22 @@
 // Original Web Audio instruments. The caller owns the track mix and master.
 globalThis.Voices = class Voices {
+  static driveCurve = Float32Array.from({length:513}, (_, i) => .175 * Math.tanh((i / 256 - 1) * 2.85))
+  // Drum Resonator. Fundamental ratio, ring time in seconds, two mode ratios
+  // and noise balance. Monotribe and Beats can share a drum articulation.
+  static resonators = Object.freeze({
+    kick:       [.82, .37, 2.18, 4.85, .11],
+    snare:      [2.8, .19, 1.61, 3.31, .63],
+    low_tom:    [1.4, .34, 1.54, 2.32, .13],
+    high_tom:   [1.8, .24, 1.62, 2.50, .15],
+    closed_hat: [23,  .06, 1.47, 2.31, .76],
+    open_hat:   [17,  .27, 1.53, 2.53, .74],
+    clap:       [8.1, .15, 1.44, 2.73, .80],
+    claves:     [5.7, .10, 2.13, 3.62, .10],
+    agogo:      [1.8, .38, 1.45, 2.37, .08],
+    crash:      [8.3, .47, 1.63, 2.92, .72],
+    hat:        [20,  .16, 1.49, 2.28, .75]
+  })
+
   constructor(ctx, masterNode, sharedNoise) {
     this.ctx = ctx
     this.live = new Set()
@@ -29,12 +46,12 @@ globalThis.Voices = class Voices {
     const sources = []
     let end
 
-    function filter(type, frequency, q) {
+    function filter(type, frequency, q, target = bus) {
       const node = ctx.createBiquadFilter()
       node.type = type
       node.frequency.setValueAtTime(hz(frequency), t)
       node.Q.value = q
-      node.connect(bus)
+      node.connect(target)
       return node
     }
 
@@ -68,7 +85,88 @@ globalThis.Voices = class Voices {
       return node
     }
 
-    if (timbre === 'kick') {
+    const voice = options.voice
+    const pitched = timbre === 'bass' || timbre === 'keys' || timbre === 'synth' || timbre === 'kick_bass'
+    function pitchedTone(type, ratio) {
+      const glide = Number.isFinite(options.slideFrom)
+      const osc = tone(type, ratio * (glide ? pitch(options.slideFrom) : root))
+      if (glide) {
+        osc.frequency.exponentialRampToValueAtTime(hz(root * ratio), t + Math.min(.075, seconds * .7))
+      }
+      return osc
+    }
+
+    if (pitched && (voice === 'fm' || voice === 'fm2')) {
+      // FM Bell uses an inharmonic strike and a slower harmonic modulator.
+      // Electric has a softer octave tine and a velocity-sensitive bark.
+      const bell = voice === 'fm'
+      const release = (bell ? .13 : .065) + decay * (bell ? .65 : .29)
+      end = t + seconds + release
+      const attack = Math.min(seconds * .25, bell ? .0015 : .004)
+      const sustain = Math.min(seconds, (bell ? .11 : .18) + decay * .68)
+      const lowpass = filter('lowpass', root * (1.2 + cut * 10) + 8100 * cut ** 2, 0)
+      const carrier = pitchedTone('sine', 1)
+      const gain = layer(carrier, lowpass, bell ? .145 : .115, attack)
+      gain.exponentialRampToValueAtTime(bell ? .035 : .068, t + sustain)
+      if (sustain < seconds) gain.setValueAtTime(bell ? .035 : .068, t + seconds)
+      gain.exponentialRampToValueAtTime(.00005, end)
+
+      function modulate(ratio, index, fall) {
+        // Oscillator frequency takes modulation in Hz. Reduce the available
+        // deviation near Nyquist to keep bright upper notes intelligible.
+        const modHz = ratio * root
+        const depth = Math.min(modHz * index, (ctx.sampleRate * .45 - root - modHz) / 2)
+        if (depth <= 0) return
+        const env = layer(pitchedTone('sine', ratio), carrier.frequency, depth, attack)
+        const finish = Math.min(seconds + release, fall)
+        env.exponentialRampToValueAtTime(depth * .012, t + finish)
+      }
+      const emphasis = (.16 + color * 1.45) * (.20 + .80 * level ** 2)
+      modulate(bell ? 3.51 : 1, emphasis, .035 + .21 * decay)
+      modulate(2, emphasis * (bell ? .53 : .77), .12 + .56 * decay)
+      if (!bell && 2.003 * root < ctx.sampleRate * .45) {
+        const tine = layer(pitchedTone('sine', 2.003), lowpass, .018 + .025 * color, attack)
+        tine.exponentialRampToValueAtTime(.004, t + sustain)
+        tine.exponentialRampToValueAtTime(.00001, end)
+      }
+    } else if (pitched && voice === 'nubass') {
+      // A sliding saw and octave-down triangle drive a swept resonant filter.
+      // Apply soft saturation after filtering, leaving room for a clean fundamental.
+      const attack = Math.min(seconds * .25, .002)
+      const fall = Math.min(seconds, .035 + .33 * decay)
+      end = t + seconds + .028 + .12 * decay
+      const base = root * (.83 + 8 * cut ** 2)
+      const drive = ctx.createWaveShaper()
+      drive.curve = Voices.driveCurve
+      drive.connect(bus)
+      const sweep = filter('lowpass', base * (1.5 + 3.7 * level), 3 + 10 * color, drive)
+      sweep.frequency.exponentialRampToValueAtTime(hz(base), t + fall)
+      for (const [type, ratio, peak] of [['sawtooth', 1, .19 + .45 * color], ['triangle', .5, .17]]) {
+        const env = layer(pitchedTone(type, ratio), sweep, peak, attack)
+        env.exponentialRampToValueAtTime(peak * .55, t + fall)
+        if (fall < seconds) env.setValueAtTime(peak * .55, t + seconds)
+        env.exponentialRampToValueAtTime(.0001, end)
+      }
+      const body = layer(pitchedTone('sine', 1), bus, .075, attack)
+      body.setValueAtTime(.075, t + seconds)
+      body.exponentialRampToValueAtTime(.00005, end)
+    } else if (voice === 'drum' && Object.hasOwn(Voices.resonators, timbre)) {
+      // Independent decaying modes approximate a struck metal surface.
+      const [ratio, ring, second, third, noise] = Voices.resonators[timbre]
+      const length = damping * ring * (.58 + 1.1 * decay)
+      end = t + length
+      const base = root * ratio
+      const body = filter('lowpass', base * (1.55 + 4.3 * cut), 1.8)
+      const drumHead = tone('sine', base * (1.06 + (timbre === 'kick' ? 2.8 : .38) * color))
+      drumHead.frequency.exponentialRampToValueAtTime(hz(base), t + Math.min(.035, length * .27))
+      drum(drumHead, body, .225 * (1 - noise), length, .0009)
+      for (const [mode, level, tail] of [[second, .08, .78], [third, .05, .46]]) {
+        const f = base * mode * (.94 + .12 * color)
+        if (f < ctx.sampleRate * .45) drum(tone('sine', f), body, level * (.5 + color), length * tail, .0006)
+      }
+      const strike = filter('bandpass', 950 + cut * 3700 + base, 1.1)
+      drum(burst(), strike, .048 + .22 * noise, length * (.18 + .72 * noise), .0004)
+    } else if (timbre === 'kick') {
       const length = damping * (.17 + .40 * decay)
       end = t + length
       const low = root * .75
@@ -152,11 +250,7 @@ globalThis.Voices = class Voices {
       lowpass.frequency.exponentialRampToValueAtTime(hz(base), t + fall)
 
       function voice(type, ratio, peak, sustain) {
-        const glide = Number.isFinite(options.slideFrom)
-        const osc = tone(type, ratio * (glide ? pitch(options.slideFrom) : root))
-        if (glide) {
-          osc.frequency.exponentialRampToValueAtTime(hz(root * ratio), t + Math.min(.075, seconds * .7))
-        }
+        const osc = pitchedTone(type, ratio)
         const gain = layer(osc, lowpass, peak, attack)
         gain.exponentialRampToValueAtTime(peak * sustain, t + fall)
         gain.setValueAtTime(peak * sustain, t + seconds)

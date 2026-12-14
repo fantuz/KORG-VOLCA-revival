@@ -123,6 +123,44 @@ globalThis.Score = (() => {
     return p
   }
 
+  // Sound selection is separate from the lane's sequencing rules and MIDI assignment.
+  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',drum:'Drum Resonator'})
+  const melodic=Object.freeze(['fm','fm2','nubass']),percussion=Object.freeze(['drum'])
+  const voices=i=>tracks[i].drum?percussion:melodic
+  function glass(){
+    const p=make()
+    Object.assign(p,{name:'Glass Arcade',bpm:112,chain:'ABACABAD',chaining:true,master:76})
+    p.meta.notes='Solo VCO 1 for NuBass, VCO 2 for FM Bell or Keys for FM Electric. The Beats toms and hats use Drum Resonator.'
+    Object.assign(p.fx,{delay:24,feedback:31,drive:7})
+    function sound(i,voice,level,cutoff,decay,color,pan,send){
+      Object.assign(p.mix[i],{voice,level,cutoff,decay,color,pan,send})
+    }
+    sound(0,'nubass',74,74,55,74,0,0)
+    sound(1,'fm',47,98,69,68,26,47)
+    sound(3,'fm2',61,84,63,44,-12,22)
+    for(const i of [14,15,16,17])sound(i,'drum',i<16?45:35,86,i===17?73:39,74,i%2?38:-38,14)
+    p.mix[12].level=70;p.mix[13].level=46
+    for(const [bar,root] of [38,34,36,33].entries()){
+      const lanes=p.scenes[bar]
+      const put=(i,at,values)=>Object.assign(lanes[i].steps[at-1],values)
+      const chord=bar===0?'Minor':'Major'
+      for(const at of [1,4,7,9,12,15]){
+        const pitch=root+(at===7?7:at===12?12:0)
+        put(0,at,{note:pitch,gate:at===1?6:4,velocity:at===9?118:96})
+      }
+      lanes[0].locks[11]={cutoff:110,color:91,decay:43}
+      for(const at of [1,10])put(3,at,{note:root+24,gate:at===1?42:30,chord,velocity:at===1?80:64})
+      const melody=[[69,72,76,74],[65,69,72,69],[67,71,74,76],[64,69,73,76]][bar]
+      for(const [n,at] of [3,6,11,14].entries())put(1,at,{note:melody[n],velocity:98-n*8,gate:5})
+      for(const at of [1,5,9,13])put(12,at,{velocity:at===1?108:96})
+      for(const at of [5,13])put(13,at,{velocity:85})
+      for(const at of [3,7,11,15])put(16,at,{velocity:at===7?80:54})
+      put(14,8,{velocity:68});put(15,bar%2?16:12,{velocity:73})
+      if(bar)put(17,15,{velocity:61})
+    }
+    return validate(p)
+  }
+
   // Validate the original shape before migration, including every shortened lane.
   const ref=make()
   function inspect(p,legacy) {
@@ -154,8 +192,12 @@ globalThis.Score = (() => {
       for(const key of Object.keys(fx))int(p.fx[key],0,100)
     }
     array(p.mix,partCount)
-    for(const m of p.mix){
-      shape(m,legacy?oldMix:ref.mix[0]);bool(m.solo);bool(m.mute);int(m.level,0,100)
+    for(const [i,m] of p.mix.entries()){
+      if(!legacy&&m&&Object.hasOwn(m,'voice')){
+        shape(m,{...ref.mix[0],voice:''})
+        check(voices(i).includes(m.voice))
+      }else shape(m,legacy?oldMix:ref.mix[0])
+      bool(m.solo);bool(m.mute);int(m.level,0,100)
       if(!legacy){int(m.pan,-100,100);int(m.send,0,100)}
       for(const key of ['cutoff','decay','color'])int(m[key],0,127)
     }
@@ -431,6 +473,6 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
-    make,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    make,glass,sounds,voices,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
     meterSteps,barSteps,timeline}
 })()

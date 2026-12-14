@@ -38,6 +38,42 @@ test('both FM profiles send the selected chord and only FM2 offers fixed dynamic
   }
 })
 
+test('Bass, NuBass and Kick offer one melodic lane and select sensible defaults',()=>{
+  for(const id of ['bass','nubass','kick']){
+    const track=id==='kick'?22:0
+    const output=prepare({id,channel:16,transpose:-12,velocity:65})
+    assert.equal(output.track,track)
+    assert.deepEqual(route(output,track,hit),[15,51,65])
+    assert.equal(route(output,track,{...hit,note:10}),null)
+    assert.equal(route(output,track===0?22:0,hit),null)
+    for(const source of [0,1,2,4,8,22])
+      assert.deepEqual(route(prepare({id,track:source}),source,hit),[0,63,92])
+    for(const source of [3,5,12,21])
+      assert.throws(()=>prepare({id,track:source}),/source part/)
+  }
+})
+
+test('Keys starts on Chords, preserves each triad attack and excludes percussion',()=>{
+  const config=prepare({id:'keys',channel:5})
+  const chord=Score.events(Score.make(true).scenes[0][3],3,0)
+  assert.equal(config.track,3)
+  assert.deepEqual(chord.map(e=>route(config,3,e)),[[4,60,83],[4,63,83],[4,67,83]])
+  assert.throws(()=>prepare({id:'keys',track:12}),/source part/)
+})
+
+test('Beats and experimental Drum single reserve one channel with distinct trigger notes',()=>{
+  for(const [id,pitches] of [['beats',[36,38,43,50,42,46,39,75,67,49]],['drum-single',[60,62,64,65,67,69]]]){
+    const output=prepare({id,channel:16,track:3,transpose:24,velocity:71})
+    assert.equal(output.track,null)
+    assert.equal(output.transpose,0)
+    assert.deepEqual(route(prepare({id}),12,hit),[0,pitches[0],92])
+    for(let i=0;i<Score.tracks.length;i++){
+      const pitch=pitches[i-12]
+      assert.deepEqual(route(output,i,hit),pitch===undefined?null:[15,pitch,71],id+' part '+i)
+    }
+  }
+})
+
 test('transpose skips out-of-range pitches without clipping, wrapping or retriggering rests',()=>{
   const up=prepare({id:'fm2',transpose:24,velocity:127})
   const down=prepare({id:'fm2',transpose:-24})
@@ -119,7 +155,7 @@ test('every profile preview agrees with a mock live output and its timestamped r
     const sent=[],live=new LiveMidi({})
     const port={state:'connected',send:(bytes,time)=>sent.push({bytes,time}),clear(){}}
     live.access={outputs:new Map([['mock',port]])}
-    const device={id,track:3,channel:16,velocity:73,transpose:12}
+    const device={id,channel:16,velocity:73,transpose:12}
     live.connect('','mock','internal',true,false,undefined,{device})
     const summary=MidiDevices.preview(live.device,song)
     assert.equal(sent.length,0)

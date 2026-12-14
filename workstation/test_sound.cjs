@@ -1,5 +1,6 @@
 // Test graph routing and scheduling without opening an audio device.
 const assert = require('node:assert/strict')
+const test = require('node:test')
 require('./sound.js')
 require('./project.js')
 
@@ -34,6 +35,7 @@ const ctx = {
   createBuffer: (_, n) => ({ getChannelData: () => new Float32Array(n) }),
   createOscillator: () => Object.assign(new Node(), {frequency:new Param()}),
   createBufferSource: () => new Node(),
+  createWaveShaper: () => new Node(),
   createBiquadFilter: () => Object.assign(new Node(), {frequency:new Param(), Q:new Param()}),
   createGain: () => Object.assign(new Node(), {gain:new Param()})
 }
@@ -98,3 +100,82 @@ assert.deepEqual(active.bus.gain.events.at(-1), {value:0, at:active.end})
 for (const node of active.sources) node.onended()
 assert.equal(voices.live.size, 0)
 console.log(timbres.size+' timbres passed routing, envelope, glide, cancellation and cleanup checks')
+
+function alternate(voice, type, pitch, controls={}, velocity=100, seconds=.12) {
+  const engine = new Voices(ctx, master, voices.noise)
+  engine.hit(track, .1, seconds, pitch, velocity, type, {voice, ...controls})
+  const [note] = engine.live
+  return {...note,engine}
+}
+
+test('additional timbres schedule finite envelopes and clean up at both MIDI limits', () => {
+  for (const {type,drum} of Score.tracks) {
+    for (const voice of drum ? ['drum'] : ['fm','fm2','nubass']) {
+      for (const n of [0,127]) {
+        const {sources,bus,engine,end} = alternate(voice,type,n,
+          {cutoff:n,color:n,decay:n,slideFrom:127-n},127,.002)
+        assert.ok(sources.length > 0)
+        assert.equal(bus.target,track)
+        assert.ok(end > .102 && end < 1.102,'Voices fit in the dry-block tail')
+        for (const source of sources) {
+          assert.equal(source.startAt,.1)
+          assert.equal(source.endAt,end)
+          assert.ok((source.frequency?.events||[]).every(e=>e.value>0 && e.value<=ctx.sampleRate*.46))
+          source.onended()
+        }
+        assert.equal(bus.target,null)
+        assert.equal(engine.live.size,0)
+      }
+    }
+  }
+})
+
+test('FM operators respond to velocity and glide with the carrier', () => {
+  for (const voice of ['fm','fm2']) {
+    const operators = velocity => alternate(voice,'bass',60,{slideFrom:48},velocity).sources
+    const soft = operators(36), hard = operators(120)
+    const [carrier,...others] = hard
+    const modulators = others.filter(node=>node.target.target===carrier.frequency)
+    assert.equal(modulators.length,2)
+    assert.equal(hard.length,voice==='fm'?3:4)
+    for (const osc of hard) {
+      const [from,to]=osc.frequency.events
+      assert.equal(to.value,2*from.value)
+    }
+    for (const mod of modulators) {
+      const [zero,depth,tail]=mod.target.gain.events
+      assert.equal(zero.value,0)
+      assert.ok(depth.value>soft[hard.indexOf(mod)].target.gain.events[1].value)
+      assert.ok(depth.value>tail.value && tail.value>0)
+    }
+  }
+})
+
+test('NuBass filter, saturation and suboscillator follow the tone controls', () => {
+  const a=alternate('nubass','synth',45,{cutoff:25,color:0,decay:0})
+  const b=alternate('nubass','synth',45,{cutoff:90,color:127,decay:127})
+  const sweep=a.sources[0].target.target, bright=b.sources[0].target.target
+  assert.equal(sweep.type,'lowpass')
+  assert.ok(sweep.frequency.events[0].value>sweep.frequency.events[1].value)
+  assert.ok(sweep.frequency.events[0].value<bright.frequency.events[0].value)
+  assert.ok(sweep.Q.value<bright.Q.value && a.end<b.end)
+  assert.equal(sweep.target.target,a.bus)
+  const curve=sweep.target.curve
+  assert.ok(curve[0]===-curve.at(-1) && curve[256]===0 && curve.at(-1)<.2)
+  assert.equal(a.sources[0].frequency.events[0].value,2*a.sources[1].frequency.events[0].value)
+})
+
+test('Drum resonance varies with lane and queued voices release every source on Stop', () => {
+  const roots=new Set()
+  for (const {type,pitch} of Score.tracks.slice(12,22)) {
+    const {sources,bus,engine}=alternate('drum',type,pitch)
+    assert.equal(sources.length,4)
+    roots.add(sources[0].frequency.events.at(-1).value)
+    assert.equal(sources[3].buffer,voices.noise)
+    engine.stop()
+    assert.equal(engine.live.size,0)
+    assert.ok(sources.every(source=>!source.target && !source.onended))
+    assert.equal(bus.target,null)
+  }
+  assert.equal(roots.size,10)
+})

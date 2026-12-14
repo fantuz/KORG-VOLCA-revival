@@ -43,8 +43,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.5 Preview 1'
-  document.title='Volca Revival Studio 1.5 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.6 Preview 1'
+  document.title='Volca Revival Studio 1.6 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,6 +160,7 @@ function project(next,warnings=[]){
 }
 $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
+$('glass').onclick=()=>project(S.glass())
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
   const file=e.target.files[0]
@@ -319,6 +320,10 @@ S.tracks.forEach((t,i)=>{
 function drawLane(i){
   const t=S.tracks[i],l=p.scenes[scene][i],m=p.mix[i]
   const {line,label,mute,solo,gain,pads,summary}=lines[i]
+  if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',drum:'Drum'}[m.voice]
+  else delete label.dataset.sound
+  label.title='Select '+nameOf(i)+(m.voice?' · '+S.sounds[m.voice]:'')
+  label.setAttribute('aria-label',label.title)
   line.classList.toggle('selected',i===part)
   line.classList.toggle('silent',!S.audible(p,i))
   pressed(label,part===i);pressed(mute,m.mute);pressed(solo,m.solo)
@@ -379,6 +384,13 @@ function editor(){
   document.querySelector('.editor').style.setProperty('--tone',colors[t.group])
   $('instrument').textContent=S.groups[t.group]
   $('part').textContent=t.label
+  const choices=S.voices(part)
+  if($('voice').dataset.group!==choices[0]){
+    $('voice').dataset.group=choices[0]
+    $('voice').replaceChildren(new Option('Original',''))
+    for(const id of choices)option('voice',id,S.sounds[id])
+  }
+  $('voice').value=m.voice??''
   $('rhythm').hidden=!t.drum
   $('length').textContent=''
   for(let n=1;n<=t.size;n++)option('length',n,n)
@@ -644,6 +656,34 @@ async function preview(i,n){
   const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
   try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime,S.params(p,scene,i,n),false))}catch(err){message(err.message)}
 }
+$('voice').onchange=()=>{
+  const id=$('voice').value
+  if(id&&!S.voices(part).includes(id))return
+  change(()=>{
+    if(id)p.mix[part].voice=id
+    else delete p.mix[part].voice
+  })
+  message((S.sounds[id]??'Original')+' · '+nameOf(part)+' in all scenes. MIDI routing unchanged.')
+}
+$('hearVoice').onclick=async()=>{
+  if(recordPending||recorder?.active||playing||$('play').disabled){
+    message('Stop playback and recording before auditioning a sound.');return
+  }
+  const i=part,n=selected,score=p,bar=scene
+  if(!S.audible(p,i)||!p.mix[i].level||!p.master){
+    message('Check the mute, solo, part and master levels before auditioning.');return
+  }
+  try{
+    await audio()
+    if(p!==score||scene!==bar||part!==i||playing||recordPending||recorder?.active)return
+    const cell=p.scenes[bar][i].steps[n],t=S.tracks[i]
+    const events=S.events(p.scenes[bar][i],i,n,n+1,{recording:true})
+    const mix=S.params(p,bar,i,n),at=ctx.currentTime+.024
+    if(!events.length)events.push({note:cell.note??t.pitch,gate:24,velocity:96,offset:0})
+    for(const event of events)trigger(i,event,at,mix,false)
+    message((S.sounds[mix.voice]??'Original')+' · local preview only')
+  }catch(err){message(err.message)}
+}
 function schedule(firstStamp){
   if(!playing)return
   timing.wake()
@@ -703,6 +743,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const mix=S.params(p,c.scene,i,n)
       for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
         trigger(i,event,when,mix,true,elapsed,stamp)
+        if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
     frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
@@ -745,9 +786,9 @@ function start(){
   if(playing)return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  timing.begin()
+  const lead=timing.begin(ports.mode==='follow'?null:ctx)
   const now=ctx.currentTime
-  playing=true;when=now+timing.settings.lead
+  playing=true;when=now+lead
   if(ports.mode==='follow'){
     message('Waiting for MIDI clock.')
     armTimeout()

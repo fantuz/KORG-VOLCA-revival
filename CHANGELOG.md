@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 1.6 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1) · 14 December 2026
+
+- [Glass Arcade](https://fantuz.github.io/KORG-VOLCA-revival/#glass) demonstrates four [software instruments](workstation/voices.md). Preview locally, save with the project and render WAVs or stems. New sound assignments require 1.6 for reopening.
+- [Six additional MIDI profiles](workstation/devices.md) cover Bass, Keys, Kick, Beats, NuBass and experimental single-channel Drum. Rehearse the five-Volca example before connecting.
+- [Live timing](workstation/latency.md) gives the first internal start on a new clock 24 ms and subsequent starts 12 ms. Reports include the actual lead and voice setup margins.
+- The downloads gallery, online GitHub link, release links and all earlier static control IDs remain available.
+
 ## [Studio 1.5 Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) and [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) · 14 December 2026
 
 - [Map three tone controls](workstation/maps.md) with conflict checks, pickup, absolute and relative modes. Save named maps locally and activate them deliberately.

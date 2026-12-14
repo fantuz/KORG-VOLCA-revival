@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "1.5.0-beta.1"
+VERSION = "1.6.0-beta.1"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -78,13 +78,18 @@ def smoke(executable):
         for index, trial in enumerate(trials, 1):
             if trial.get("format") != "studio-timing/1":
                 raise ValueError("Unexpected timing probe")
+            for mode, lead in (("live", 24), ("balanced", 35)):
+                sample = trial[mode]
+                if sample["status"] == "ok" and (sample["leadMs"] != lead
+                        or sample["voices"] != 6 or sample["minMarginMs"] is None):
+                    raise ValueError("Unexpected first start or missing voice measurements")
             report = dict(browser="electron", version=result["runtime"], engine=result["chromium"],
                           platform=result["platform"], arch=result["arch"], run=index, **trial)
             print(json.dumps(report, separators=(",", ":")), flush=True)
         if (result["parts"] != 23 or result["bars"] != 4 or result["midi"] <= 0 or result["wav"] <= 44
                 or result["loop"] != 32 or result["stems"] < 3000000 or result["sequence"] <= 0
                 or result["rehearsal"] != 26460 or result["cues"] != 4 or result["pitch"] != "C3"
-                or result["halfSpeed"] != 52920 or result["csvRows"] != 3 or result["profiles"] != 7
+                or result["halfSpeed"] != 52920 or result["csvRows"] != 3 or result["profiles"] != 13
                 or result["songs"] != 3 or result["runtime"] != ELECTRON or result["platform"] != sys.platform
                 or result["arch"] != ("arm64" if platform.machine().lower() == "arm64" else "x64")):
             raise ValueError(f"Unexpected Studio receipt {result}")

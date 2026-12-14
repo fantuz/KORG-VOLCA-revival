@@ -3,12 +3,31 @@
 globalThis.MidiDevices=(()=>{
   const all=Object.freeze(Score.tracks.map((_,i)=>i))
   const pitched=Object.freeze(all.filter(i=>!Score.tracks[i].drum))
+  // A single melodic lane avoids sending the Keys chord stack to a mono synth.
+  const mono=Object.freeze(pitched.filter(i=>Score.tracks[i].type!=='keys'))
+  // In single-channel mode the pitch, rather than the channel, selects the part.
+  // Drum single is a field-reported mapping. See devices.md for the sources.
+  const kits={
+    beats:[36,38,43,50,42,46,39,75,67,49],
+    'drum-single':[60,62,64,65,67,69],
+    'sample2-single':[48,49,50,51,52,53,54,55,56,57]
+  }
   const profiles=Object.freeze([
-    {id:'synth',label:'External instrument',tracks:all,channel:true,transpose:true,velocity:true,
+    {id:'synth',label:'External instrument',tracks:all,defaultTrack:3,channel:true,transpose:true,velocity:true,
       hint:'Send one Studio part to the receiving channel. Drum lanes use their Studio MIDI pitch.'},
-    {id:'fm',label:'Volca FM · original',tracks:pitched,channel:true,transpose:true,velocity:false,
+    {id:'bass',label:'Volca Bass',tracks:mono,defaultTrack:0,channel:true,transpose:true,velocity:true,
+      hint:'Send one melodic line to Bass. Choosing a VCO selects the Studio source. The hardware oscillators share the receive channel.'},
+    {id:'keys',label:'Volca Keys',tracks:pitched,defaultTrack:3,channel:true,transpose:true,velocity:true,
+      hint:'Try Keys Chords with POLY on the receiver. The instrument has three voices.'},
+    {id:'beats',label:'Volca Beats',tracks:null,channel:true,transpose:false,velocity:true,
+      hint:'Send all ten Beats lanes to one channel using the original Beats note map, from kick to crash.'},
+    {id:'kick',label:'Volca Kick',tracks:mono,defaultTrack:22,channel:true,transpose:true,velocity:true,
+      hint:'Send one pitched line to Kick. Try the Kick Bass drum part and adjust the pitch on the instrument.'},
+    {id:'nubass',label:'Volca NuBass',tracks:mono,defaultTrack:0,channel:true,transpose:true,velocity:true,
+      hint:'Try Bass VCO 1 for a single-note line. Set the tube oscillator and filter on NuBass.'},
+    {id:'fm',label:'Volca FM · original',tracks:pitched,defaultTrack:3,channel:true,transpose:true,velocity:false,
       hint:'Send one pitched part. Try Keys for chords. Set dynamics on the original FM.'},
-    {id:'fm2',label:'Volca FM2',tracks:pitched,channel:true,transpose:true,velocity:true,
+    {id:'fm2',label:'Volca FM2',tracks:pitched,defaultTrack:3,channel:true,transpose:true,velocity:true,
       hint:'Send one pitched part with note velocity. Try Keys for chords.'},
     {id:'sample',label:'Volca Sample · original',tracks:null,channel:false,transpose:false,velocity:false,
       hint:'Beats lanes 1–10 trigger parts 1–10 on channels 1–10. Set levels on the Sample.'},
@@ -17,15 +36,18 @@ globalThis.MidiDevices=(()=>{
     {id:'sample2-single',label:'Volca Sample2 · single',tracks:null,channel:true,transpose:false,velocity:true,
       hint:'Use single-channel mode. Beats lanes 1–10 send notes 48–57 on your chosen channel.'},
     {id:'drum',label:'Volca Drum · split',tracks:null,channel:false,transpose:false,velocity:true,
-      hint:'Use split channels. Kick, snare, low tom, high tom, closed and open hat use channels 1–6.'}
+      hint:'Use split channels. Kick, snare, low tom, high tom, closed and open hat use channels 1–6.'},
+    {id:'drum-single',label:'Volca Drum · single (experimental)',tracks:null,channel:true,transpose:false,velocity:true,
+      hint:'Select single-channel mode on Drum. Check parts 1–6 with notes 60, 62, 64, 65, 67 and 69. Experimental map from user reports.'}
   ].map(Object.freeze))
 
   function inRange(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
-  function prepare({id,track=3,channel=1,transpose=0,velocity=0}={}){
+  function prepare({id,track,channel=1,transpose=0,velocity=0}={}){
     const profile=profiles.find(p=>p.id===id)
     if(!profile)throw Error('Choose a MIDI output profile.')
     // Ignore disabled controls, including settings left by a previous profile.
     if(!profile.tracks)track=null
+    else if(track===undefined)track=profile.defaultTrack
     else if(!profile.tracks.includes(track))throw Error('Choose a source part for this instrument.')
     if(!profile.channel)channel=null
     else if(!inRange(channel,1,16))throw Error('Choose MIDI output channel 1–16.')
@@ -49,8 +71,9 @@ globalThis.MidiDevices=(()=>{
       return inRange(note,0,127)?[config.channel-1,note,velocity]:null
     }
     const lane=i-12 // Beats kick through crash, in the order shown in the editor.
+    const kit=kits[config.id]
+    if(kit)return lane>=0&&lane<kit.length?[config.channel-1,kit[lane],velocity]:null
     if(lane<0||lane>=(config.id==='drum'?6:10))return null
-    if(config.id==='sample2-single')return [config.channel-1,48+lane,velocity]
     return [lane,48,velocity]
   }
 

@@ -45,12 +45,12 @@ globalThis.StudioRig=(()=>{
     const notes=toggle('Notes','notesOut',true),clock=toggle('Clock','clockOut',false)
     const remove=add(bar,'button','removeOut','Remove')
     const hint=add(root,'small')
-    function update(){
-      const d=MidiDevices.profiles.find(d=>d.id===profile.value),before=source.value
+    function update(e){
+      const d=MidiDevices.profiles.find(d=>d.id===profile.value),before=e?.target===profile?'':source.value
       source.replaceChildren()
       if(d.tracks){
         for(const i of d.tracks)source.add(new Option(nameOf(i).replace('Volca ',''),i))
-        source.value=before!==''&&d.tracks.includes(+before)?before:'3'
+        source.value=before!==''&&d.tracks.includes(+before)?before:String(d.defaultTrack??3)
       }
       for(const [field,on] of [[profile,true],[source,d.tracks],[channel,d.channel],[shift,d.transpose],[fixed,d.velocity]])
         field.parentElement.hidden=field.disabled=!notes.checked||!on

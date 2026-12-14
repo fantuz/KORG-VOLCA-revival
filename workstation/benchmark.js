@@ -76,7 +76,7 @@ globalThis.StudioBenchmark=(()=>{
   async function take(song,mode,signal){
     const timing=new StudioTiming()
     timing.select(mode)
-    const {lead,warmup,poll}=timing.settings
+    const {warmup,poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
@@ -98,7 +98,7 @@ globalThis.StudioBenchmark=(()=>{
       await recorder.start()
       if(closed)return
       const startupMs=round(performance.now()-started)
-      timing.begin()
+      const lead=timing.begin(ctx)
       let when=ctx.currentTime+lead,j=0
       await new Promise((resolve,reject)=>{
         function pump(){
@@ -108,7 +108,7 @@ globalThis.StudioBenchmark=(()=>{
             while(j<steps.length&&when<now+timing.horizon){
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
-                when=now+lead
+                when=now+timing.settings.lead
               }
               const {scene,position}=steps[j]
               const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
@@ -116,8 +116,10 @@ globalThis.StudioBenchmark=(()=>{
                 const n=Score.timeAt(song,i,position)
                 if(n===null)continue
                 const mix=Score.params(song,scene,i,n)
-                for(const hit of Score.events(part,i,n,steps.length-j+n,{linked:song.linked}))
+                for(const hit of Score.events(part,i,n,steps.length-j+n,{linked:song.linked})){
                   graph.hit(song,i,hit,when,mix,elapsed)
+                  timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
+                }
               }
               when+=elapsed(24)
               j++
@@ -132,6 +134,8 @@ globalThis.StudioBenchmark=(()=>{
       recorder.stop()
       const wav=await done
       return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
+        minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
@@ -172,7 +176,9 @@ globalThis.StudioBenchmark=(()=>{
       const r=report[mode],label=mode==='live'?'Live':'Balanced'
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+        r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
+        r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
         r.late+'/'+r.steps+' late steps · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }

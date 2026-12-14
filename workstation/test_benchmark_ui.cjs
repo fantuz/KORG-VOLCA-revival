@@ -38,6 +38,9 @@ async function main(){
     for(const mode of ['balanced','live']){
       assert.equal(report[mode].status,'ok')
       assert.equal(report[mode].steps,14)
+      assert.equal(report[mode].leadMs,mode==='live'?24:35)
+      assert.equal(report[mode].voices,6)
+      assert.ok(Number.isFinite(report[mode].minMarginMs))
     }
     assert.deepEqual(await snapshot(),before)
     assert.deepEqual(errors,[])

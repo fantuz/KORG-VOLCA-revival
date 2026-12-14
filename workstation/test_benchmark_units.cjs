@@ -3,6 +3,7 @@ const {test}=require('node:test')
 const vm=require('node:vm')
 const assert=require('node:assert/strict')
 require('./project.js')
+require('./latency.js')
 require('./recorder.js')
 require('./benchmark.js')
 const {fixture,measure,compare,run,describe}=StudioBenchmark
@@ -65,6 +66,53 @@ function recording(rate,onsets){
   }
   return TakeRecorder.wav(rate,[samples])
 }
+
+test('fresh probe captures the first voice setup margin independently of the step clock',async()=>{
+  // Simulate first-voice construction advancing the audio clock by 29 ms.
+  // No browser timer, audio device or live transport is needed.
+  let clock
+  const wav=recording(48000,score)
+  const node={connect:()=>node,gain:{}}
+  const sandbox={
+    Score,StudioTiming,performance,setTimeout,clearTimeout,clearInterval:clearImmediate,
+    setInterval(fn,poll){
+      return setImmediate(()=>{
+        for(let ms=0;ms<2100;ms+=poll){clock.currentTime+=poll/1000;fn()}
+      })
+    },
+    AudioWorkletNode:class{},OfflineAudioContext:class{},
+    AudioContext:class{
+      constructor(){clock=this;this.state='running';this.currentTime=1}
+      createGain(){return node}
+      createAnalyser(){return node}
+      async close(){}
+    },
+    StudioMix:class{
+      constructor(){this.output=node}
+      hit(){if(!this.ready){clock.currentTime+=.029;this.ready=true}}
+      static async render(){return wav}
+    },
+    TakeRecorder:class{
+      constructor(ctx,meter,finish){this.finish=finish}
+      async start(){}
+      stop(){this.finish(wav)}
+    }
+  }
+  vm.runInNewContext(require('node:fs').readFileSync(require.resolve('./benchmark.js'),'utf8'),sandbox)
+  const pair=await sandbox.StudioBenchmark.run({first:'live'})
+  for(const mode of ['balanced','live']){
+    const take=pair[mode]
+    assert.equal(take.status,'ok',take.reason)
+    assert.equal(take.steps,14)
+    assert.equal(take.late,0)
+    assert.equal(take.voices,6)
+    assert.equal(take.leadMs,mode==='live'?24:35)
+    assert.equal(take.firstMarginMs,take.leadMs-29)
+    assert.equal(take.minMarginMs,take.firstMarginMs)
+    assert.equal(take.lateVoices,mode==='live'?1:0)
+  }
+  assert.match(describe(pair),/1\/6 late voice setups · -5 ms minimum margin/)
+})
 
 test('stereo thresholding handles different sample rates and separates onset offset from residuals',async()=>{
   const take=await measure(recording(48000,score.map((t,i)=>t+12+(i===1?2:0))))

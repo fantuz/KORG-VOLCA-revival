@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -24,6 +24,8 @@ DOCS = {
     "workstation/loopback.md": "loopback.md",
     "workstation/live.md": "live.md",
     "workstation/live.png": "live.png",
+    "workstation/voices.md": "voices.md",
+    "workstation/voices.png": "voices.png",
     "workstation/devices.md": "devices.md",
     "workstation/maps.md": "maps.md",
     "workstation/preflight.md": "preflight.md",

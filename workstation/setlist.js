@@ -95,7 +95,7 @@ globalThis.StudioSetlist=(()=>{
     if(new TextEncoder().encode(text).length>maxBytes)throw Error('Set exceeds 32 MiB. Split it into shorter sets.')
     return text
   }
-  return {limit,maxBytes,entry,matches,encode,decode,time,isSet,evening,csv}
+  return {format,limit,maxBytes,entry,matches,encode,decode,time,isSet,evening,csv}
 })()
 
 if(typeof document!=='undefined'){
@@ -305,4 +305,5 @@ if(typeof document!=='undefined'){
   $('openSets').onclick=()=>show('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
   $('setDemo').onclick=()=>{if(!busy)openSet(list.evening())}
   if(location.hash==='#evening')list.open(list.evening())
+  if(location.hash==='#glass')list.open({format:list.format,title:'Glass Arcade',projects:[Score.glass()]})
 }

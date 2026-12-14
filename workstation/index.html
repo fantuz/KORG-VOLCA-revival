@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.5</title>
+<title>Volca Revival Studio 1.6</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -84,6 +84,10 @@
 <section class="editor box">
  <div class="controls">
   <div class="selected"><small id="instrument"></small><h2 id="part"></h2></div>
+  <div class="voicePick">
+   <label>Sound<select id="voice" title="Software instrument for this part across every scene"></select></label>
+   <button id="hearVoice" aria-label="Audition sound locally" title="Hear this sound without sending MIDI"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h4l5-4v14l-5-4H3zM15 6q4 4 0 8"/></svg></button>
+  </div>
   <label>Length<select id="length"></select></label>
   <label>Cutoff<input id="cutoff" min="0" max="127" type="range"></label>
   <label>Decay<input id="decay" min="0" max="127" type="range"></label>
@@ -118,12 +122,12 @@
   <div id="pads"></div>
  </div>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.5</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.6</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button></footer>
 </main>
 <dialog id="sets" class="stageDialog"></dialog>
 <dialog id="expression" class="stageDialog"></dialog>
@@ -389,6 +393,7 @@
  <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
+ <p><b>Sound</b> changes the local instrument across all scenes. Use the speaker to hear it with no MIDI output. Choose Original for the usual sound. <b>Try Glass Arcade</b> opens an example with all four new sounds.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
  <p><b>MIDI</b> opens the file tools and live routing. Preview a bar range before importing a sequence. Project MIDI restores all scenes by default. For external control, enable Web MIDI and apply a route. Tone capture also requires Overdub. Panic stops playback and releases Studio notes.</p>

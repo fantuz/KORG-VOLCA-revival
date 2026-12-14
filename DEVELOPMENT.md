@@ -8,6 +8,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 291 Python tests passed, no skips. |
+| [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |
 | [Studio 1.5 Web](workstation/preflight.md) | 161 Node tests, 11 historical checks and 24 prior deployments. Three routes on two simulated ports shared clock timestamps. The three-song check covered 23 bars and 549 attacks. Mobile checks covered local maps, pickup, conflicts, disconnection and timing report export. |
 | [1.5 timing](workstation/benchmark.md) | The isolated Windows retest captured all 48 attacks with zero late steps across Edge, Chrome, Chromium and Firefox. One earlier Chrome Balanced run during concurrent tests had one late step and a 174.758 ms worst residual. Windows Playwright WebKit lacked Web Audio. [Comparison and limits](workstation/results-1.5.md). |
 | [Studio 1.4 Web](workstation/live.md) | 132 Node tests, 11 historical checks and 23 prior deployments. Mocked ports exercised 16 channels, seven profiles, sustain, knob learning, Bridge control, failed opens, interruption and unplugging. A 91-message sweep produced one undo entry and the expected final stored value. |
@@ -247,3 +248,16 @@ node workstation/timing_lead.cjs
 ```
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
+
+## Studio 1.6 checks
+
+In addition to the [build matrix](.github/workflows/studio.yml), run these tests with Playwright available. The [voice test](workstation/test_voices_ui.cjs) uses a disposable profile and synthetic MIDI. It opens Glass Arcade through the set list, exercises undo, redo, local audition, instrument defaults, the first and second Live starts, four isolated stereo renders and mobile layout. The full editor recording uses the same changing-tempo test as the [benchmark](workstation/benchmark.md).
+
+```console
+node --test workstation/test_voices.cjs workstation/test_devices.cjs workstation/test_preflight.cjs
+node workstation/test_voices_ui.cjs studio.html
+node workstation/test_timing.cjs studio.html --live --cold --map
+node workstation/test_benchmark_ui.cjs studio.html
+```
+
+The hosted desktop checks render Glass Arcade after a Project MIDI round trip. See [release comparison](https://github.com/fantuz/KORG-VOLCA-revival/issues/61) for the fresh audio clock tests. These checks do not establish hardware timing.

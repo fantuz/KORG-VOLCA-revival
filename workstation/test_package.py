@@ -21,7 +21,7 @@ class PackageTests(unittest.TestCase):
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
                     "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt",
-                    "maps.md", "preflight.md", "benchmark.md", "live.md", "live.png", "latency.md", "devices.md", "comparison.md",
+                    "maps.md", "preflight.md", "benchmark.md", "live.md", "live.png", "latency.md", "devices.md", "voices.md", "voices.png", "comparison.md",
                     "loopback.md", "midi.md", "rendering.md", "lmms.md", "timing.md",
                     "rehearsal.md", "rehearsal.png", "setlist.md", "setlist.png", "pad.md", "pad.png",
                     "timing-editor.png", "reaper-7.86.txt", "hosts.md", "history.md", "beatgrid.md")))

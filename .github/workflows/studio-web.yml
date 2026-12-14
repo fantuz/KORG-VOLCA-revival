@@ -34,6 +34,7 @@ jobs:
           node workstation/test_latency_ui.cjs studio.html
           node workstation/test_maps_ui.cjs studio.html
           node workstation/test_multi_ui.cjs studio.html
+          node workstation/test_voices_ui.cjs studio.html
           node workstation/test_benchmark_ui.cjs studio.html
       - name: Check recording gaps in Firefox
         run: node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=1 --observe

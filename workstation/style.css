@@ -393,3 +393,13 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   .controls input[type=range]{width:65px}
   #order{width:57px}
 }
+
+.voicePick{display:flex;align-items:flex-end;gap:5px}
+.voicePick select{max-width:145px}
+#hearVoice{display:grid;place-items:center;padding:6px;width:34px;height:33px}
+#hearVoice svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#grid .part[data-sound]{line-height:1.04;padding-top:2px;padding-bottom:2px}
+#grid .part[data-sound]::after{display:block;content:attr(data-sound);font-size:10px;font-weight:600;line-height:1.14;letter-spacing:.01em}
+#grid .gridline:not(.selected) .part[data-sound]::after{color:var(--tone)}
+#glass{border-color:#76dec399;color:#9fefd5}
+@media(max-width:540px){.voicePick select{max-width:125px;font-size:13px}}

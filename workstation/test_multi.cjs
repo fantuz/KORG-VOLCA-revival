@@ -35,6 +35,23 @@ function rig(){
 const attacks=p=>p.pending.filter(([[cmd]])=>cmd>>4===9)
 const clocks=p=>p.pending.filter(([[cmd]])=>cmd>=0xf8)
 
+test('new Volca destinations send notes and releases on their assigned ports only',async()=>{
+  const {a,b,c,live,hit,plan}=rig()
+  await live.arm(plan([row('b',{id:'nubass',track:0,channel:2}),row('b',{id:'kick',track:22,channel:3}),
+    row('b',{id:'bass',track:1,channel:4}),row('c',{id:'keys',track:3,channel:6}),
+    row('c',{id:'beats',channel:9}),row('c',{id:'drum-single',channel:10})]))
+  for(const [i,n] of [[0,36],[1,41],[22,43],[3,65],[12,36],[15,50],[21,49]])hit(i,n)
+  const notes=p=>attacks(p).map(([[s,n]])=>[(s&15)+1,n])
+  assert.deepEqual(notes(a),[[4,65]])
+  assert.deepEqual(notes(b),[[2,36],[4,41],[3,43]])
+  assert.deepEqual(notes(c),[[6,65],[9,36],[10,60],[9,50],[10,65],[9,49]])
+  for(const port of [a,b,c]){
+    const releases=port.pending.filter(([[cmd]])=>cmd>>4===8)
+    assert.deepEqual(releases.map(([[cmd,n]])=>[(cmd&15)+1,n]),notes(port))
+  }
+  live.disconnect()
+})
+
 test('split notes, same-port channel sharing and separate clock destinations use one timeline',async()=>{
   const {live,plan,a,b,c,input,hit,at,notes}=rig()
   const extra=[row('a',bass()),row('b',{id:'sample2-single',channel:10}),row('c',null,true,false)]

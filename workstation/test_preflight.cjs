@@ -23,6 +23,23 @@ test('same destination reserves complete channel maps even for silent parts',()=
   assert.equal(inspect([map,route('port',fm(2))]).conflicts.length,0)
 })
 
+test('a shared Volca rig reserves each single-channel map and detects a split Drum conflict',async()=>{
+  const rigs=['bass','keys','beats','kick','nubass','drum-single'].map((id,i)=>route('port',{id,channel:i+1}))
+  assert.deepEqual(inspect(rigs).conflicts,[])
+  const song=Score.make()
+  song.scenes[0][0].steps[0].note=36
+  song.scenes[0][3].steps[2].note=60
+  for(let i=12;i<=21;i++)song.scenes[0][i].steps[0].velocity=96
+  song.scenes[0][22].steps[0].note=35
+  const report=await check([song],rigs)
+  assert.deepEqual(report.songs[0].routes.map(r=>r.notes),[1,3,10,1,1,6])
+  assert.deepEqual(report.songs[0].channels,[1,2,3,4,5,6])
+  const collision=inspect([...rigs,route('port',{id:'drum'})])
+  assert.deepEqual(collision.conflicts,rigs.map((_,i)=>({a:i+1,b:7,channels:[i+1],clock:false})))
+  assert.deepEqual(inspect([rigs[2],route('port',{id:'drum-single',channel:3})]).conflicts,
+    [{a:1,b:2,channels:[3],clock:false}])
+})
+
 test('clock-only and note routes are independent and disabled routes reserve nothing',()=>{
   const clock=route('port',null,{notes:false,clock:true})
   const split=inspect([clock,route('port',fm(1))])
@@ -111,10 +128,21 @@ test('Evening set counts one pass per song and preserves order and partial assig
   assert.match(result.lines[1],/Song 2.*Out 3 · 9 on Ch 16/)
 })
 
+test('the five-Volca rehearsal in devices.md works offline and predicts the two silent Kick songs',async()=>{
+  const rig=['bass','keys','beats','kick','fm'].map((id,i)=>
+    route('',{id,channel:i+1,track:id==='fm'?1:undefined}))
+  const result=await check(StudioSetlist.evening().projects,rig)
+  assert.deepEqual(result.missing,[1,2,3,4,5])
+  assert.deepEqual(result.songs.map(song=>song.routes.map(output=>output.notes)),[
+    [64,95,75,0,28],[22,33,18,0,0],[96,142,151,63,0]
+  ])
+  assert.equal(result.notes,787)
+})
+
 test('a full mixed-meter forecast matches timestamped mock output on every profile and Studio channels',async()=>{
   const p=StudioSetlist.evening().projects[2]
   p.timing=[{bar:1,tick:0,meter:'5/4'},{bar:2,tick:8,us:500000},{bar:7,tick:0,meter:'5/8'}]
-  const routes=MidiDevices.profiles.map(({id})=>route(id,{id,track:3,channel:15,transpose:12}))
+  const routes=MidiDevices.profiles.map(({id})=>route(id,{id,channel:15,transpose:12}))
   routes.push(route('studio',null,{channels:reversed}))
   const forecast=await check([p],routes)
   const map=Score.timeline(p)

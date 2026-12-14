@@ -60,11 +60,19 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.5 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.6 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
+    const demo = Score.glass()
+    const song = MidiFile.decode(MidiFile.encode(demo, {embed:true})).project
+    if (song.mix[0].voice!=='nubass' || song.mix[1].voice!=='fm' || song.mix[3].voice!=='fm2' ||
+        song.mix[14].voice!=='drum' || !document.getElementById('voice'))
+      throw Error('Glass Arcade Project MIDI failed')
+    const demoWav = await StudioMix.render(song,-1,1,1)
+    if (!new Uint8Array(await demoWav.arrayBuffer()).slice(44).some(Boolean))
+      throw Error('Silent Glass Arcade')
     const project = Score.make(true)
     project.chaining = true
     project.timing = [{bar:1,tick:0,meter:'3/4'},{bar:1,tick:12,us:600000},{bar:2,tick:0,meter:'7/8'}]
@@ -136,7 +144,7 @@ app.whenReady().then(async () => {
       throw Error('Multi-output or controller check failed')
     inputPort.onmidimessage({data:[177,18,127],timeStamp:performance.now()})
     const profiles = MidiDevices.profiles.length
-    if (profiles!==7 || wire.length!==2 || wire[0][0]!==159 || wire[1][0]!==143 ||
+    if (profiles!==13 || wire.length!==2 || wire[0][0]!==159 || wire[1][0]!==143 ||
         local.player.pitch!==84 || !local.disconnect() || local.input || local.output ||
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)

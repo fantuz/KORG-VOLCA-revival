@@ -28,7 +28,8 @@ async function main(){
         // The first and second probe slots use the two experimental leads.
         StudioTiming.prototype.select=function(mode){
           select.call(this,'live')
-          this.settings=Object.freeze({...this.settings,lead:leads[mode==='balanced'?0:1]/1000})
+          const lead=leads[mode==='balanced'?0:1]/1000
+          this.settings=Object.freeze({...this.settings,lead,coldLead:lead})
         }
         StudioMix.prototype.hit=function(...args){
           const ctx=this.ctx

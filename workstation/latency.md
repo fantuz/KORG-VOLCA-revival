@@ -5,11 +5,16 @@ Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer t
 | Internal transport | Balanced (default) | Live |
 | --- | ---: | ---: |
 | Minimum age of a new audio clock before Play or Record | 400 ms | 60 ms |
-| Lead before the scheduled downbeat | 35 ms | 12 ms |
+| Lead on the first internal Play or Record with a new audio clock | 35 ms | 24 ms |
+| Lead on later starts with the same clock | 35 ms | 12 ms |
 | Normal scheduling window | 75 ms | 36 ms |
 | Requested scheduler wake interval | 20 ms | 8 ms |
 
 The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. Both profiles request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
+
+Studio 1.6 gives Live an extra 12 ms to set up the first scheduled notes. In the [1.5 experiment](https://github.com/fantuz/KORG-VOLCA-revival/blob/9efb16e/workstation/results-1.5.md#a-longer-lead-for-the-first-note), two of six Linux Chromium takes at 12 ms completed first-voice setup after the target. At 24 ms, all six finished before the target. The later downbeat is the cost of that extra margin.
+
+The first internal start gets this protection even when previewing a note or arming the recorder has already started the audio clock. Cancelling during warm-up or waiting for external clock does not consume it. Stopping, resetting statistics or changing timing modes keeps the same clock. Live returns to a 12 ms start lead after an internal start in either mode.
 
 ## Repeat a controlled test
 
@@ -19,13 +24,18 @@ Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Keep Studio v
 
 | Reading | Interpretation |
 | --- | --- |
-| Lookahead | How far ahead Studio prepares steps. A timer gap of at least 24 ms widens Live from 36 to 75 ms for at least eight steps. A late step extends protection to 32 steps. The downbeat lead stays at 12 ms. |
+| Start lead | The time allowed between the latest internal transport start and its scheduled downbeat. |
+| Lookahead | How far ahead Studio prepares steps. A timer gap of at least 24 ms widens Live from 36 to 75 ms for at least eight steps. A late step extends protection to 32 steps. |
 | Timer gap | Time between scheduler calls, including the requested interval. The display tracks the last 128 gaps for p95, the maximum gap and the number of preventive extensions. A wider window means less time to change an upcoming note. |
 | Browser base and output estimate | Values the browser exposes for [audio processing](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/baseLatency) and [output](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext/outputLatency). A missing estimate shows as **n/a**. |
 | Late steps | The internal scheduler reached a step after its audio deadline. The worst delay is the largest miss since reset. Delays above 60 ms cause a fresh start from the next unscheduled step to avoid a burst of catch-up notes. |
+| Late voice setups | Sequenced notes whose setup finished after their individual start times. A chord can have several voices. Each uses its own timing offset. This check can catch a busy first step that began on time. |
+| Minimum margin | Smallest time left before a scheduled voice should start, measured immediately after preparing it. A negative number means its target time had passed. Audio clocks advance in blocks, so this is an estimate. |
 | MIDI note to handler p95 | The 95th percentile of the latest 128 valid delays between a Note On [event timestamp](https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp) and its handling in Studio. Browser time precision can limit this reading. |
 
 Run the same pattern twice with the tab active. Reset the statistics between passes, then compare late steps and event delivery. If misses recur in Live, return to Balanced. A [software loopback](loopback.md) can help test message handling. To measure actual key-to-sound delay, the input event and audio output would need an independent common time reference. These browser readings cannot establish it.
+
+For a first-start comparison, reload Studio before each run after saving your work. For a warm-start comparison, start and stop once, reset statistics and start again. In either case, check the reported start lead. A large timer gap can still exceed both scheduling windows. A [desktop test on a hosted Mac](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) showed a 271 ms gap during playback. Extra time at the first note cannot prevent later stalls.
 
 For outgoing notes, Studio shares one [Web MIDI timestamp](https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutput/send) across the downbeat, its first clock pulse and simultaneous attacks. Offsets, gates and later pulses still follow the tempo map. Small clock differences are corrected gradually. A fresh start or major stall establishes a new reference.
 
@@ -38,7 +48,9 @@ node workstation/test_timing.cjs workstation/index.html --map --cold
 node workstation/test_timing.cjs workstation/index.html --map --cold --live
 ```
 
-In three muted Windows Edge 159.0.4402.55 runs per mode, all six attacks appeared once per take. Each run compared the 7/8 phrase against its offline render with tempo changes at ticks 12 and 132.
+### Earlier 12 ms baseline
+
+These results predate the 24 ms Live first start. In three muted Windows Edge 159.0.4402.55 runs per mode, all six attacks appeared once per take. Each run compared the 7/8 phrase against its offline render with tempo changes at ticks 12 and 132.
 
 | Measurement across three runs | Balanced | Live |
 | --- | ---: | ---: |

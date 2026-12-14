@@ -17,17 +17,17 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/9">1.5 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/10">1.6 milestone</a>
 </p>
 
-| Studio 1.5 | Choose your download |
+| Studio 1.6 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0/Volca-Revival-Studio-1.5-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-windows-x64.zip) |
-| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-macos-x64.dmg) |
-| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/volca-revival-studio_1.5.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/Volca-Revival-Studio-1.6-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-windows-x64.zip) |
+| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-macos-x64.dmg) |
+| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/volca-revival-studio_1.6.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/Volca-Revival-Studio-1.6.0-beta.1-linux-amd64.tar.gz) |
 
-The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.6.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.6.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
 
 <table>
   <tr>
@@ -40,11 +40,13 @@ The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag
   </tr>
 </table>
 
-**Play your instruments with Studio 1.5.** Open **MIDI** in desktop Chrome or Edge. Select **Volca FM2** to preview a Keys phrase without opening a port. [Seven live output profiles](workstation/devices.md) cover FM, FM2, Sample, two Sample2 modes, Drum split mode and a general external instrument. The receiver supplies its own sound.
+**[Try Glass Arcade](https://fantuz.github.io/KORG-VOLCA-revival/#glass)** · Choose **Load**, then **Play**. [Four new software sounds](workstation/voices.md) bring FM Bell, FM Electric, NuBass and Drum Resonator to existing parts. Choose **Sound** in the part editor and use the speaker for a local preview.
+
+**[Rehearse five Volcas](workstation/devices.md#rehearse-five-volcas-without-connecting-them)** · Open **MIDI** in desktop Chrome or Edge. The [13 output profiles](workstation/devices.md) include Bass, Keys, Kick, Beats, NuBass, FM, FM2, Sample, Sample2, Drum and an external instrument. Single-channel Drum triggering is experimental. The receiver supplies its own sound.
 
 **[Connect a keyboard or OpenTheremin Bridge](workstation/live.md)** · Filter input on any of 16 channels, adjust touch and transpose, use sustain and pitch bend, or [map three controls](workstation/maps.md). Bridge can play a continuous voice through an existing MIDI input. Split parts across several outputs and [check an entire set](workstation/preflight.md) before connecting anything. Physical MIDI tests are [still open](https://github.com/fantuz/KORG-VOLCA-revival/issues/11).
 
-**[Compare Live and Balanced timing](workstation/latency.md)** · Choose **MIDI → Timing** while stopped. Live schedules the downbeat 12 ms ahead. Balanced uses 35 ms and leaves more room for busy machines. Use **Compare timing** and **Save results** to [repeat the same silent test](workstation/benchmark.md) on the Web and in the desktop app. See [browser and desktop measurements](workstation/results-1.5.md) and [how eight other open-source tools handle MIDI](workstation/comparison.md).
+**[Compare Live and Balanced timing](workstation/latency.md)** · Choose **MIDI → Timing** while stopped. Live schedules the first internal start 24 ms ahead and later starts 12 ms ahead. The timing display includes the remaining margin after voice setup. Balanced uses 35 ms and leaves more room for busy machines. Use **Compare timing** and **Save results** to [repeat the same silent test](workstation/benchmark.md) on the Web and in the desktop app. See [browser and desktop measurements](workstation/results-1.5.md) and [how eight other open-source tools handle MIDI](workstation/comparison.md).
 
 **Keep your projects.** Create, rehearse and record in a [supported desktop browser](workstation/distribution.md#browser-support-and-upgrades). Press **Ctrl+S** or **Cmd+S** to download a project. If another tab changes the draft or Studio cannot read it, [autosave pauses](workstation/README.md#keep-your-work) so you can save both copies. Save set lists and WAV takes separately.
 

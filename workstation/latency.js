@@ -3,14 +3,16 @@
 'use strict'
 globalThis.StudioTiming=class StudioTiming {
   constructor(){
+    this.startedClocks=new WeakSet()
     this.select('balanced')
   }
   select(mode){
     if(!['balanced','live'].includes(mode))throw Error('Select Balanced or Live timing.')
     this.mode=mode
+    this.startLead=null
     this.settings=Object.freeze(mode==='live'
-      ?{warmup:.060,lead:.012,ahead:.036,poll:8}
-      :{warmup:.400,lead:.035,ahead:.075,poll:20})
+      ?{warmup:.060,coldLead:.024,lead:.012,ahead:.036,poll:8}
+      :{warmup:.400,coldLead:.035,lead:.035,ahead:.075,poll:20})
     this.reset()
     this.begin()
   }
@@ -19,6 +21,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.late=0
     this.worstMs=0
     this.restarts=0
+    this.voices=0
+    this.lateVoices=0
+    this.minMarginMs=null
+    this.firstMarginMs=null
     this.delivery=[]
     this.resetGaps()
   }
@@ -28,10 +34,17 @@ globalThis.StudioTiming=class StudioTiming {
     this.maxGapMs=null
     this.wakeGuards=0
   }
-  begin(){
+  // The context may have been running for a while before Record finishes
+  // arming. Its age alone cannot tell us if the transport has started yet.
+  // Only an internal start passes a clock. Following MIDI leaves it unused.
+  begin(ctx=null){
     this.origin=null
     this.guard=0
     this.resetGaps()
+    if(!ctx)return this.settings.lead
+    this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.startedClocks.add(ctx)
+    return this.startLead
   }
   // Keep the audio clock in charge. A slow JS wake is a reason to queue
   // further ahead before the next deadline, never to move the playhead.
@@ -75,6 +88,16 @@ globalThis.StudioTiming=class StudioTiming {
     }
     return false
   }
+  // A step can be on time even if building a voice runs past its start.
+  // Read the audio clock after the voice call, using the event's own offset.
+  observeVoice(when,now){
+    if(!Number.isFinite(when)||!Number.isFinite(now))return
+    const margin=(when-now)*1000
+    this.voices++
+    if(margin<0)this.lateVoices++
+    this.firstMarginMs??=margin
+    this.minMarginMs=Math.min(this.minMarginMs??margin,margin)
+  }
   // Sample one origin per step for transport, all MIDI clock pulses, notes
   // and tone CCs together. Slew small corrections to avoid injecting audio
   // quantum jitter into every step. Re-anchor after suspension or clock jumps.
@@ -97,8 +120,11 @@ globalThis.StudioTiming=class StudioTiming {
     const rows=[label+' · '+Math.round(this.horizon*1000)+' ms lookahead'+(this.guard&&this.mode==='live'?' (temporary)':'')]
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
+    if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
+    if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
+      'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
     if(this.gaps.length)rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms',
       this.wakeGuards+' preventive extensions')
     if(this.delivery.length){
