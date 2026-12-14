@@ -2,7 +2,7 @@
 
 [Release source](https://github.com/fantuz/KORG-VOLCA-revival/commit/70b3a0870461c8bd50f41e1f654f47bbfbd0164d) · [Packaged apps and Chromium](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513) · [Web checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304822898) · [Raw results](results-1.7.jsonl) · [Method](benchmark.md)
 
-Studio detected **696 of 696 timing markers in 116 recordings**. Live missed 0 of 812 step deadlines and Balanced missed 1 of 812. The largest deviation from the median within any Live take was 0.345 ms. One local Chrome recording in Balanced had a large delay. It is included below.
+Studio detected **984 of 984 timing markers in 164 recordings**. Live missed 0 of 1,148 step deadlines and Balanced missed 1 of 1,148. The largest deviation from the median within any Live take was 0.345 ms. All 120 hosted takes on Windows, Linux, Intel Mac and Apple silicon finished without a late step, late voice or restart. One local Chrome recording in Balanced had a large delay. It is included below.
 
 **Try it on your own computer.** Stop playback and disconnect MIDI. In **MIDI → Timing** choose **Reference**, then **Compare timing** and **Save results**. Repeat with **Dense**. Check the number of attacks, late steps, restarts and setup margins before comparing deviation. Use the same audio output for both editions.
 
@@ -12,7 +12,7 @@ Studio detected **696 of 696 timing markers in 116 recordings**. Live missed 0 o
 
 In a [controlled replay](test_latency.cjs) of two successive timer gaps of 55 and 86 ms, Live missed 26 steps across 201 gap placements, down from 42 with this extension disabled. Balanced missed zero across 81 placements, down from nine. With a single unexpected 86 ms gap the extension made no difference in either mode.
 
-Both workloads use the same 14 steps and six isolated reference attacks. A second mixer in each of the 52 dense recordings prepared 167 additional voices over 23 parts on the same audio clock. The arrangement includes a sample with stutters, FM, Modular and a scene change. The load mixer produced a signal in all dense runs, with 8,684 extra voice starts in total. Only the isolated notes contribute to attack timing.
+Both workloads use the same 14 steps and six isolated reference attacks. A second mixer in each of the 68 dense recordings prepared 167 additional voices over 23 parts on the same audio clock. The arrangement includes a sample with stutters, FM, Modular and a scene change. The load mixer produced a signal in all dense runs, with 11,356 extra voice starts in total. Only the isolated notes contribute to attack timing.
 
 ## Deadlines and margins
 
@@ -20,10 +20,10 @@ The minimum setup margin and worst deviation are in milliseconds. A pressure gua
 
 | Test | Workload | Mode | Takes | Markers | Late steps | Late setups | Guards | Restarts | Min margin | Worst deviation |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Hosted | Reference | Live | 24 | 144 | 0/336 | 0/144 | 11 | 0 | 3.683 | 0.227 |
-| Hosted | Reference | Balanced | 24 | 144 | 0/336 | 0/144 | 0 | 0 | 14.683 | 0.227 |
-| Hosted | Dense | Live | 12 | 72 | 0/168 | 0/2,076 | 12 | 0 | 3.683 | 0.227 |
-| Hosted | Dense | Balanced | 12 | 72 | 0/168 | 0/2,076 | 0 | 0 | 14.683 | 0.227 |
+| Hosted | Reference | Live | 40 | 240 | 0/560 | 0/240 | 16 | 0 | 3.683 | 0.249 |
+| Hosted | Reference | Balanced | 40 | 240 | 0/560 | 0/240 | 19 | 0 | 14.683 | 0.276 |
+| Hosted | Dense | Live | 20 | 120 | 0/280 | 0/3,460 | 14 | 0 | 3.683 | 0.249 |
+| Hosted | Dense | Balanced | 20 | 120 | 0/280 | 0/3,460 | 10 | 0 | 14.683 | 0.276 |
 | Local | Reference | Live | 8 | 48 | 0/112 | 0/48 | 0 | 0 | 22.833 | 0.345 |
 | Local | Reference | Balanced | 8 | 48 | 0/112 | 0/48 | 0 | 0 | 35.000 | 0.418 |
 | Local | Dense | Live | 14 | 84 | 0/196 | 0/2,422 | 0 | 0 | 19.000 | 0.345 |
@@ -31,7 +31,7 @@ The minimum setup margin and worst deviation are in milliseconds. A pressure gua
 
 ## Browser and packaged app on each host
 
-Each row shows the **largest deviation in milliseconds** from an individual recording’s median attack offset. The Windows and Linux jobs each launched two desktop packages, followed by Playwright Chromium on the same runner. The two Mac jobs were still waiting for runners at this checkpoint. Each launch and hosted browser ran four reference pairs and two dense pairs. Local Windows browsers ran two pairs per workload, followed by a separate Chrome retest. The starting mode alternates. Every probe uses a new audio clock.
+Each row shows the **largest deviation in milliseconds** from an individual recording’s median attack offset. Each hosted job tested the desktop app and Playwright Chromium on the same runner. Windows and Linux each launched two packages, and each Mac launched one. Each launch and hosted browser ran four reference pairs and two dense pairs. Local Windows browsers ran two pairs per workload, followed by a separate Chrome retest. The starting mode alternates. Every probe uses a new audio clock.
 
 | Host | App | Live reference | Live dense | Balanced reference | Balanced dense |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -39,6 +39,10 @@ Each row shows the **largest deviation in milliseconds** from an individual reco
 | [Ubuntu 22.04 x64](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151706000201) | Chromium 151 | 0.227 | 0.227 | 0.227 | 0.227 |
 | [Windows Server 2025 x64](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151705999968) | Desktop 45 | 0.227 | 0.227 | 0.227 | 0.227 |
 | [Windows Server 2025 x64](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151705999968) | Chromium 151 | 0.227 | 0.227 | 0.227 | 0.227 |
+| [macOS 15 Intel](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151705999663) | Desktop 45 | 0.249 | 0.249 | 0.227 | 0.227 |
+| [macOS 15 Intel](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151705999663) | Chromium 151 | 0.249 | 0.249 | 0.227 | 0.227 |
+| [macOS 26 Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151706000402) | Desktop 45 | 0.053 | 0.053 | 0.276 | 0.268 |
+| [macOS 26 Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49304718513/job/151706000402) | Chromium 151 | 0.053 | 0.056 | 0.276 | 0.276 |
 | Windows local | Edge 159 | 0.056 | 0.053 | 0.268 | 0.276 |
 | Windows local | Chrome 159 | 0.053 | 0.053 | 0.276 | 164.091 |
 | Windows local | Chromium 151 | 0.056 | 0.056 | 0.268 | 0.268 |
