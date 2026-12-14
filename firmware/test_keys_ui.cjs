@@ -29,6 +29,8 @@ async function test(){
     await page.goto(url)
     assert.equal(await page.textContent('#aCut'),'A 72')
     assert.equal(await page.textContent('#bCut'),'B 108')
+    assert.equal(await page.textContent('#cCut'),'C 75')
+    assert.equal(await page.textContent('#cDelay'),'C 45')
     assert.equal(await page.evaluate(()=>window.audit.notes),0)
     if(process.env.KEYS_SCREENSHOT) await page.screenshot({path:'build/keys-motion.png',fullPage:true})
     await page.selectOption('#speed','.25')
@@ -37,19 +39,28 @@ async function test(){
     const a=await page.evaluate(()=>window.audit)
     await page.click('[data-mode=hold]')
     const b=await page.evaluate(()=>window.audit)
+    await page.click('[data-mode=glide]')
+    const c=await page.evaluate(()=>window.audit)
     assert.equal(b.notes,a.notes*2)
+    assert.equal(c.notes,a.notes*3)
     for(const key of ['filter','echo']){
       assert.equal(a[key].length,192)
       assert.equal(b[key].length,384)
       assert.notDeepEqual(a[key],b[key].slice(192))
+      assert.equal(c[key].length,576)
+      assert.equal(c[key][384+11],c[key][384+12])
+      assert.notDeepEqual(a[key],c[key].slice(384))
+      assert.notDeepEqual(b[key].slice(192),c[key].slice(384))
     }
     await page.click('#play')
-    assert.match(await page.textContent('#play'),/Play B/)
-    for(const [ratio,count,size] of [[1,12,192],[2,12,96],[4,18,48]]){
+    assert.match(await page.textContent('#play'),/Play C/)
+    for(const [ratio,count,size,glide,jumps] of [[1,12,192,11,[3,72,4]],[2,12,96,12,[4,96,10]],[4,18,48,18,[4,90,6]]]){
       await page.click('[data-ratio="'+ratio+'"]')
-      assert.equal(await page.textContent('#diff'),count+' / '+size+' motion values differ')
+      assert.equal(await page.textContent('#diff'),'Samples differing from A · B '+count+' / '+size+' · C '+glide+' / '+size)
+      assert.deepEqual(await page.locator('#jumps span').allTextContents(),jumps.map((v,i)=>'ABC'[i]+' · '+v))
       await page.click('#boundary')
       assert.equal((await page.textContent('#aCut')).slice(2),(await page.textContent('#bCut')).slice(2))
+      assert.equal((await page.textContent('#aCut')).slice(2),(await page.textContent('#cCut')).slice(2))
       await page.click('#jump')
       assert.match(await page.textContent('#read'),/Clock 3 ·/)
       await page.locator('#cursor').press('Home')
@@ -60,6 +71,11 @@ async function test(){
       const run=JSON.parse(fs.readFileSync(await file.path(),'utf8'))
       assert.equal(run.divisor,ratio)
       assert.deepEqual(run.phase.notes,run.hold.notes)
+      assert.deepEqual(run.phase.notes,run.glide.notes)
+      assert.equal(run.glide_changed.length,glide)
+      const [first,last]=run.resume_window
+      assert.deepEqual(run.glide.motion[first].slice(3),run.glide.motion[first-1].slice(3))
+      assert.deepEqual(run.glide.motion[last],run.phase.motion[last])
       assert.equal(run.changed.length,count)
     }
     for(const width of [320,390,820,1120]){
@@ -70,7 +86,7 @@ async function test(){
     }
     await page.selectOption('#speed','1')
     await page.click('#play')
-    await page.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play B') &&
+    await page.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play C') &&
       document.querySelector('#cursor').value==='47',{},{timeout:6000})
     assert.equal(await page.textContent('#warning'),'')
     assert.deepEqual(network,[])

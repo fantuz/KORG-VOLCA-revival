@@ -24,6 +24,8 @@ Hold each indicated combination while switching on from off. Check the model mar
 
 ## Original FM
 
+[Compare the two WAV fingerprints locally](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) or review [both decoded stages](fm_reader.md) and [what remains outside the transfer](fm_evidence.md). The updater and a personal bank export serve different purposes.
+
 [KORG FM 1.07](https://www.korg.com/us/support/download/software/0/558/3012/) includes `volca_fm_firmware_update_EN_0107.pdf`, pages 2–4. Keep both files from the same archive.
 
 **Preserve sounds and sequences separately.** The [original FM manual, page 3](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3) distinguishes the 32-program bank, 16-sequence bank and combined export. [Pajen's decoder](https://github.com/pajen/volcafmpatchdecoder) is a community option for converting compatible program recordings to MIDI SysEx. Keep your original recording and label the conversion separately. A successful conversion does not establish sequence, combined-export or OS recovery. This project has not tested that decoder.

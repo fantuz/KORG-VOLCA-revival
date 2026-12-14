@@ -20,6 +20,7 @@ section{margin:23px 0 20px}
 section p{margin-top:9px;max-width:600px}
 a,.phase{color:var(--a)}
 .hold{color:var(--b)}
+.glide{color:#b9a8ff}
 a{text-underline-offset:4px}
 p{color:var(--muted)}
 .row{justify-content:flex-start}
@@ -37,6 +38,9 @@ button:hover,select:hover{border-color:var(--ink)}
 #policy [aria-pressed=true]{border-color:currentColor}
 #status{font:14px var(--mono);padding:12px 20px;background:#272e33;border-block:1px solid var(--line)}
 #status b{color:#f6f3ff}
+#jumps{padding:13px 20px;border-top:1px solid var(--rule);font:14px var(--mono)}
+#jumps h2{margin-right:auto}
+#jumps span{font-weight:700}
 #scope{padding:14px 22px 12px;background:#0e1214}
 .plothead{margin-bottom:5px;gap:18px;font:14px var(--mono)}
 .plothead h2{margin-right:auto}
@@ -60,9 +64,10 @@ footer p{max-width:605px}
  .toolbar{gap:8px}
  button,select{font-size:13px;padding:8px}
  #policy{margin-left:0}
- #policy button{flex:1}
+ #policy button{flex:1;padding:8px 3px}
  #policy{width:100%;flex-wrap:nowrap}
- .plothead{gap:8px;font-size:13px}
+ .plothead,#jumps{gap:8px;font-size:12px}
+ #jumps h2{width:100%}
  .plothead h2{font-size:11px}
  #read{font-size:13px}
  #status{font-size:12px}
@@ -72,10 +77,10 @@ footer p{max-width:605px}
 <main>
 <header>
 <div class="kicker"><span class="logo">▂▅▇▃</span>Volca Revival / Virtual Keys</div>
-<div class="row"><a href="replay.html">Replay Lab</a><a href="./">Studio</a></div>
+<div class="row"><a href="fm.html">FM check</a><a href="replay.html">Replay Lab</a><a href="./">Studio</a></div>
 </header>
 <section>
-<div><h1>Keys motion</h1><p>When a phrase resumes mid-step, should the controls jump to the current point on the curve or hold the step’s starting values? Listen to the same chords both ways.</p></div>
+<div><h1>Keys motion</h1><p>Listen to the same phrase three ways. Glide picks up the last cutoff and delay values before Stop and eases them toward the next step.</p></div>
 <div><h2 class="kicker">Keys tempo ratio</h2>
 <div class="options" id="ratios" role="group" aria-label="Tempo ratio">
 <button data-ratio="1">1 / 1</button><button data-ratio="2">1 / 2</button><button data-ratio="4">1 / 4</button>
@@ -86,29 +91,31 @@ footer p{max-width:605px}
 <button id="play">▶ Play A</button>
 <select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">1× speed</option></select>
 <div class="options" id="policy" role="group" aria-label="Motion on Continue">
-<button class="phase" data-mode="phase">A · Follow phase</button>
-<button class="hold" data-mode="hold">B · Hold step</button>
+<button class="phase" data-mode="phase">A · Phase</button>
+<button class="hold" data-mode="hold">B · Hold</button>
+<button class="glide" data-mode="glide">C · Glide</button>
 </div>
 </div>
 <div id="status" class="row"><b id="diff"></b><span id="notes"></span></div>
 <div id="scope">
-<div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span></div>
+<div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span><span class="glide" id="cCut"></span></div>
 <canvas id="cut" aria-label="Filter cutoff, values 0 to 127. Move the slider to read either value."></canvas>
-<div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span></div>
+<div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span><span class="glide" id="cDelay"></span></div>
 <canvas id="delay" aria-label="Delay time, values 0 to 127. Move the slider to read either value."></canvas>
 <div id="tickbar" class="row"><span>0 clocks</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
 <input type="range" id="cursor" aria-label="Inspect motion sample" min="0" value="0" step="1">
 </div>
+<div id="jumps" class="row"><h2>Largest control jump on return</h2><span id="jumpA" class="phase"></span><span id="jumpB" class="hold"></span><span id="jumpC" class="glide"></span></div>
 <div class="row readout">
 <button id="jump">Stop + Continue</button>
 <button id="boundary">Next step</button>
 <output id="read"></output>
 </div>
 </div>
-<p id="hint">The shaded interval marks the change. The vertical line near the start marks Stop and Continue after three clocks. Tap a plot to inspect values. Switching A/B while listening restarts the phrase.</p>
+<p id="hint">The line at clock 3 marks Stop and Continue. The jump is the largest change in either control between consecutive samples, from the last value before Stop through the next step. Tap the shaded differences to read the values. Switching modes restarts playback.</p>
 <p id="warning" role="status"></p>
 <footer>
-<p>Two virtual processors ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
+<p>Three virtual programs ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
 <div class="row"><a id="trace">Download trace</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/keys_variant.md" rel="noreferrer">Experiment notes ↗</a></div>
 </footer>
 </main>
@@ -117,7 +124,8 @@ footer p{max-width:605px}
 'use strict'
 const $=id=>document.getElementById(id)
 const runs=JSON.parse($('data').textContent)
-const colors={phase:'#81edc8',hold:'#ffad77'}
+const colors={phase:'#81edc8',hold:'#ffad77',glide:'#b9a8ff'}
+const modes=Object.keys(colors),letters={phase:'A',hold:'B',glide:'C'}
 let run,mode='phase',index=0,ctx,active,traceUrl
 const clocks=48
 const at=row=>row[0]+row[1]/4
@@ -133,18 +141,18 @@ function chart(id,col){
   p.clearRect(0,0,w,h)
   const x=i=>i*w/phase().length,y=value=>h-7-(h-14)*value/127
   p.fillStyle='#ffad771c'
-  for(const i of run.changed) p.fillRect(x(i),0,x(i+1)-x(i),h)
+  for(const i of new Set([...run.changed,...run.glide_changed])) p.fillRect(x(i),0,x(i+1)-x(i),h)
   p.fillStyle='#2d3438'
   for(let t=0;t<=48;t+=3) p.fillRect(w*t/clocks,0,1,h)
   for(const v of [0,64,127]) p.fillRect(0,y(v),w,1)
   p.fillStyle='#b0bbc1'
   p.fillRect(w*3/clocks,0,1.3,h)
-  for(const k of ['phase','hold']){
+  for(const k of modes){
     const rows=run[k].motion
     p.beginPath()
     p.strokeStyle=colors[k]
-    p.lineWidth=2
-    p.setLineDash(k==='phase'?[]:[5,4])
+    p.lineWidth=k===mode?2.6:1.7
+    p.setLineDash(k==='phase'?[]:k==='hold'?[6,5]:[2,4])
     for(let i=0;i<rows.length;i++){
       const v=y(rows[i][col])
       p.lineTo(x(i),v)
@@ -156,7 +164,7 @@ function chart(id,col){
   const cx=x(index+.5)
   p.fillStyle='#fafafa'
   p.fillRect(cx-1,0,2,h)
-  for(const k of ['phase','hold']){
+  for(const k of modes){
     p.fillStyle=colors[k];p.beginPath()
     p.arc(cx,y(run[k].motion[index][col]),4,0,2*Math.PI);p.fill()
   }
@@ -168,13 +176,14 @@ function inspect(i){
   for(const [name,col] of [['Cut',3],['Delay',4]]){
     $('a'+name).textContent='A '+a[col]
     $('b'+name).textContent='B '+b[col]
+    $('c'+name).textContent='C '+run.glide.motion[index][col]
   }
   $('read').textContent='Clock '+at(a)+' · step '+(1+Math.floor(a[2]/24))+' · tick '+a[2]
   $('cursor').setAttribute('aria-valuetext',$('read').textContent)
   chart('cut',3);chart('delay',4)
 }
 function label(){
-  $('play').textContent=active?'■ Stop':'▶ Play '+(mode==='phase'?'A':'B')
+  $('play').textContent=active?'■ Stop':'▶ Play '+letters[mode]
 }
 function stop(){
   if(active){
@@ -189,7 +198,8 @@ function choose(d){
   stop()
   run=runs.find(r=>r.divisor===d)
   $('cursor').max=phase().length-1
-  $('diff').textContent=run.changed.length+' / '+phase().length+' motion values differ'
+  $('diff').textContent='Samples differing from A · B '+run.changed.length+' / '+phase().length+' · C '+run.glide_changed.length+' / '+phase().length
+  for(const k of modes) $('jump'+letters[k]).textContent=letters[k]+' · '+run[k].peak_jump
   $('notes').textContent=run.phase.notes.length+' identical note events · 48 clocks'
   for(const b of $('ratios').children) b.setAttribute('aria-pressed',Number(b.dataset.ratio)===d)
   if(traceUrl) URL.revokeObjectURL(traceUrl)
@@ -256,13 +266,14 @@ function policy(name){
   mode=name
   for(const b of $('policy').children) b.setAttribute('aria-pressed',b.dataset.mode===mode)
   if(active) play()
+  inspect(index)
   label()
 }
 for(const b of $('policy').children) b.onclick=()=>policy(b.dataset.mode)
 $('speed').onchange=()=>{if(active) play()}
 $('cursor').oninput=e=>{stop();inspect(Number(e.target.value))}
 $('jump').onclick=()=>{stop();inspect(rowAt(3))}
-$('boundary').onclick=()=>{stop();inspect(run.changed.at(-1)+1)}
+$('boundary').onclick=()=>{stop();inspect(run.resume_window[1])}
 for(const el of document.querySelectorAll('canvas')) el.onclick=e=>{
   stop();inspect(Math.floor(phase().length*e.offsetX/el.clientWidth))
 }

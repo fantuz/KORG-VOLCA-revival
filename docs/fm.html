@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Original FM · Volca Revival</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f5ee;--a:#81edc8;--b:#ffad77;--muted:#b0bbc2;--rule:#394248;--mono:ui-monospace,Consolas,monospace}
+body{background:#121619;color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1060px;margin:auto;padding:24px 28px 42px}
+header,footer,.row,aside,nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+header,footer{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+small,.caption{font:700 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.11em}
+.logo{font:700 20px var(--mono);letter-spacing:-.07em;vertical-align:middle;color:var(--a);margin-right:10px}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.05em;margin:22px 0 6px;line-height:1.18}
+h2{font-size:22px;letter-spacing:-.03em;margin:0}
+p{margin:0;color:var(--muted)}
+a{color:var(--a);text-underline-offset:4px}
+strong{color:var(--b)}
+aside{background:#222a2e;padding:16px 20px;border-radius:12px;margin:18px 0;border:1px solid #424e54}
+aside div:first-child{flex:1;min-width:220px}
+#verdict{font-size:18px;font-weight:650}
+#detail{font-size:14px}
+#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{border:1px solid var(--rule);border-radius:14px;background:#1c2226;padding:19px;min-width:0}
+[data-state=match]{color:var(--a)}
+[data-state=error]{color:var(--b)}
+article[data-state=match]{border-color:var(--a)}
+article[data-state=error]{border-color:var(--b)}
+button,input{font:600 14px system-ui;min-height:43px;border-radius:7px;cursor:pointer;padding:10px 13px;border:1px solid #526168;background:#293338;color:var(--ink)}
+button:hover{border-color:var(--a)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pick{width:100%;background:var(--a);color:#10261e;border:none}
+input[type=text]{font:14px var(--mono);background:#0e1214;width:100%;cursor:text}
+label{display:block;font-weight:500;font-size:13px;margin:12px 0 5px;color:var(--muted)}
+code{font:13px/1.55 var(--mono);overflow-wrap:anywhere}
+.expected{display:block;margin:9px 0 14px;color:var(--muted)}
+.state{font:600 12px var(--mono)}
+.explain{font-size:14px;margin-top:10px;min-height:42px}
+details{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px;color:var(--muted);font-size:13px}
+summary{cursor:pointer}
+details code{display:block;margin-top:6px}
+#research{margin-top:24px}
+#research p{max-width:810px;margin:5px 0 12px;font-size:14px}
+.bands{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.strip{height:10px;border-radius:3px;overflow:hidden;background:#5c6870;margin:6px 0}
+.strip div{height:100%;background:#b2a5f0}
+.bands span{font:13px var(--mono);color:var(--muted)}
+footer{border-top:1px solid var(--rule);border-bottom:0;margin-top:20px;padding-top:14px;font-size:13px}
+@media(max-width:740px){main{padding:16px 12px}#slots,.bands{grid-template-columns:1fr}article,aside{padding:14px}.explain{min-height:0}nav{font-size:14px}.bands{gap:12px}}
+</style>
+<main>
+<header><div class="caption"><span class="logo">▂▅▇▃</span>Volca Revival / Recovery</div><nav><a href="keys.html">Keys motion</a><a href="replay.html">Replay Lab</a><a href="./">Studio</a></nav></header>
+<h1>Original FM file check</h1>
+<p>Check the two WAVs for the original volca FM 1.07. Choose one file per stage or paste its SHA-256.</p>
+<p>Files stay in this tab. <strong>Never listen to updater audio.</strong> This page cannot play it or connect to an instrument.</p>
+<aside><div role="status"><div id="verdict"></div><p id="detail"></p></div><div class="row"><button id="swap">Swap slots</button><button id="clear">Clear both</button></div></aside>
+<div id="slots"></div>
+<template id="slot">
+<article>
+<div class="row"><h2></h2><span class="state"></span></div>
+<code class="expected"></code>
+<button class="pick"></button><input type="file" hidden>
+<label>Or paste the 64-digit SHA-256</label>
+<input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="SHA-256">
+<p class="explain"></p>
+<details><summary>Show reference digest</summary><code></code></details>
+</article>
+</template>
+<section id="research">
+<h2>Inside the reference pair</h2>
+<p>Two independent readers agreed on 262,144 decoded bytes. Each stage represents 512 pages of 256 bytes. The bars show proportions of data and repeated-byte fills in the reference, not locations on a board.</p>
+<div class="bands">
+<div><small>Stage 1</small><div class="strip"><div style="width:85.7421875%"></div></div><span>439 data · 73 fill</span></div>
+<div><small>Stage 2</small><div class="strip"><div style="width:71.484375%"></div></div><span>366 data · 146 fill</span></div>
+</div>
+</section>
+<footer>
+<p id="snapshot"></p>
+<nav><a href="https://www.korg.com/us/support/download/software/0/558/3012/">KORG release</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/fm_reader.md">Reader tests</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/fm_evidence.md">Recovery evidence</a></nav>
+</footer>
+</main>
+<script id="data" type="application/json">{"expected":[{"name":"volca_fm_sys_1_0107.wav","sha256":"3fd0b76a5725cee2358b1d0cb27fd039326eb52b2b12e6f641403850df05b5ac","size":6237964},{"name":"volca_fm_sys_2_0107.wav","sha256":"0f9cc1c1b9c9c1ddf63c43ce73b6d6bf1a7679fc0a8b5f9a708f2a13a18f3c34","size":5429708}],"hashes":{"6084b74b621682557748420e8c7fb42f649932d7d180e18ccd359ab26dfc53d2":{"model":"fm","version":"1.07","stage":0,"size":3013104},"3fd0b76a5725cee2358b1d0cb27fd039326eb52b2b12e6f641403850df05b5ac":{"model":"fm","version":"1.07","stage":1,"size":6237964},"0f9cc1c1b9c9c1ddf63c43ce73b6d6bf1a7679fc0a8b5f9a708f2a13a18f3c34":{"model":"fm","version":"1.07","stage":2,"size":5429708},"171652eb75e666507f5fcf84dc533a56e5e236d2f6e218b4b78f02ccf295df8c":{"model":"fm","version":"1.03","stage":0,"size":3043045},"37f7dd62e37ee83fcca4d4ddbe04e0b52be3983b66a29b2d46ec6bcabc4efb3a":{"model":"fm","version":"1.03","stage":1,"size":6226892},"d2d2a120e3026802214ec3d25ac359879d2857d30ca4ded150661b8135af4b5e":{"model":"fm","version":"1.03","stage":2,"size":5429708},"e30c69d496c6367dea79a95c3c630b9535eb2307f464588acd522fa445cc32e2":{"model":"fm","version":"1.02","stage":0,"size":3039217},"f63ca56f10bbff032eed4a0d09924c72d79cfc1289cfe046498622ec7ddcfbd8":{"model":"fm","version":"1.02","stage":1,"size":6226892},"d58b4b38ad92b2e3a95cd604a0f063067a4ae8f0e985222e148b5e3cea4c65aa":{"model":"fm","version":"1.02","stage":2,"size":5429708},"9c8af9bec9eff309ef309642f3dfe80a67eed7ddf193389eb8e7999eda15cd2d":{"model":"fm2","version":"1.12","stage":0,"size":3677303},"8e80e7bc2e2c24f8fef9962492b381a95e394204bfc3ba02e05114a9e403fc9d":{"model":"fm2","version":"1.12","stage":1,"size":44980204},"56282bde32841c6b9cc60d316d3aa25df35e99a3c28b6b7ac5ed4e988fea6fc8":{"model":"fm2","version":"1.10","stage":0,"size":3604738},"55e68ce41beafe44df075861a9684e01870028a0d112348d05e543e329a56cb0":{"model":"fm2","version":"1.10","stage":1,"size":44986004}},"snapshot":"2026-12-12"}</script>
+<script>
+'use strict'
+const {expected,hashes,snapshot}=JSON.parse(document.getElementById('data').textContent)
+const $=id=>document.getElementById(id)
+$('snapshot').textContent='Local catalog · '+snapshot+' · No install or backup assessment'
+const slots=expected.map((item,i)=>{
+  const card=$('slot').content.firstElementChild.cloneNode(true)
+  const get=q=>card.querySelector(q)
+  const file=get('[type=file]'),input=get('[type=text]'),button=get('.pick')
+  get('h2').textContent='Stage '+(i+1)
+  get('.expected').textContent=item.name+' · '+item.size.toLocaleString('en-US')+' bytes'
+  get('details code').textContent=item.sha256
+  input.id='hash'+i
+  get('label').htmlFor=input.id
+  input.setAttribute('aria-label','Stage '+(i+1)+' SHA-256')
+  button.textContent='Choose stage '+(i+1)+' file'
+  button.onclick=()=>file.click()
+  const slot={card,file,input,serial:0,kind:'',error:''}
+  input.oninput=()=>{reset(slot);slot.kind='digest';update()}
+  file.onchange=async()=>{
+    const f=file.files[0]
+    if(!f) return
+    reset(slot)
+    input.value=''
+    const serial=slot.serial
+    slot.kind='pending'
+    update()
+    try{
+      if(f.size>64*1024*1024) throw Error('large')
+      if(!globalThis.crypto?.subtle) throw Error('unavailable')
+      const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))
+      if(serial!==slot.serial) return
+      input.value=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
+      slot.kind='file'
+    }catch(error){
+      if(serial!==slot.serial) return
+      slot.kind='error'
+      slot.error=error.message==='large'?'Over 64 MiB. Check the source file.':'Cannot hash here. Supply a SHA-256 instead.'
+    }
+    update()
+  }
+  $('slots').append(card)
+  return slot
+})
+function reset(s){
+  s.serial++
+  s.kind=''
+  s.error=''
+  s.file.value=''
+}
+function describe(s,i){
+  if(s.kind==='pending') return ['pending','Reading','Computing SHA-256 locally…']
+  if(s.error) return ['error','Unreadable',s.error]
+  const h=s.input.value.trim().toLowerCase()
+  if(!h) return ['empty','Empty','Waiting for a file or digest.']
+  if(!/^[0-9a-f]{64}$/.test(h)) return ['error','Invalid','Use exactly 64 hexadecimal characters.']
+  const r=hashes[h]
+  if(!r) return ['error','Unknown','This digest is absent from the FM reference list.']
+  if(r.model!=='fm') return ['error','FM2','Different model. FM2 '+r.version+' cannot fill this slot.']
+  if(!r.stage) return ['error','ZIP','The archive digest does not identify an individual stage.']
+  if(r.version!=='1.07') return ['error','Other release','Original FM '+r.version+', stage '+r.stage+'. Keep releases separate.']
+  if(r.stage!==i+1) return ['error','Other stage','This belongs in stage '+r.stage+'.']
+  return ['match',s.kind==='file'?'File matches':'Digest matches','Matches the catalog entry for FM 1.07 stage '+r.stage+'.']
+}
+function update(){
+  const states=slots.map((slot,i)=>{
+    const [state,title,note]=describe(slot,i)
+    slot.card.dataset.state=state
+    slot.card.querySelector('.state').textContent=title
+    slot.card.querySelector('.explain').textContent=note
+    return state
+  })
+  const [a,b]=slots.map(s=>s.input.value.trim().toLowerCase())
+  const allFiles=slots.every(s=>s.kind==='file')
+  function message(kind,title,note){
+    $('verdict').dataset.state=kind
+    $('verdict').textContent=title
+    $('detail').textContent=note
+  }
+  $('swap').disabled=states.includes('pending')||!(a||b)
+  if(states.includes('pending')) return message('pending','Checking locally','Wait for both results.')
+  if(states.every(s=>s==='match')) return message('match',allFiles?'Both files match in order':'Both digests match in order',
+    allFiles?'File identity only. Installed version, user data and physical recovery remain unknown.':'Pasted values cannot verify the files on disk.')
+  if(a===expected[1].sha256&&b===expected[0].sha256) return message('error','Stages reversed','Swap the slots to inspect them in the expected order.')
+  if(a===b&&hashes[a]?.model==='fm'&&hashes[a].stage) return message('error','Duplicate stage','The same stage appears twice. Check the original pair.')
+  if(states.includes('error')) return message('error','Check the highlighted slot','A file is unknown, misplaced or from a different release.')
+  message('empty',a||b?'One stage missing':'Waiting for both stages','The pair needs both original 1.07 WAVs in order.')
+}
+$('clear').onclick=()=>{
+  for(const s of slots){reset(s);s.input.value='';s.card.querySelector('details').open=false}
+  update()
+}
+$('swap').onclick=()=>{
+  const prior=slots.map(s=>({value:s.input.value,kind:s.kind,error:s.error})).reverse()
+  slots.forEach((s,i)=>{reset(s);s.input.value=prior[i].value;s.kind=prior[i].kind;s.error=prior[i].error})
+  update()
+}
+for(const event of ['dragover','drop']) window.addEventListener(event,e=>e.preventDefault())
+window.addEventListener('pagehide',()=>$('clear').click())
+update()
+</script>
+</html>

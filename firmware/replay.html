@@ -23,7 +23,7 @@ button,select{cursor:pointer;font:600 14px system-ui;background:#2a3034;color:in
 button:hover,select:hover{border-color:var(--mint)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:2px}
 #play{background:var(--mint);color:#132821;border-color:transparent;min-width:99px}
-#mode{display:flex;background:#0c0f11;padding:4px;border-radius:9px}
+#mode{display:flex;flex-wrap:wrap;background:#0c0f11;padding:4px;border-radius:9px}
 #mode button{background:none;border:1px solid transparent;color:var(--dim)}
 #mode [aria-pressed=true]{background:#333b3e;color:white;border-color:#566166}
 .panel{background:#1d2225;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -82,7 +82,7 @@ a{color:var(--mint)}
 <p id="warning" role="status"></p>
 <footer>
 <p>Simple tones preview pitch and duration. The three Bass lanes and Keys come from virtual processors. MIDI OUT stays separate. No MIDI ports, hardware or updater audio.</p>
-<div class="row" id="links"><a download="replay-example.csv" id="download">Example CSV</a><a href="keys.html">Keys motion ↗</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/replay.md" rel="noreferrer">Replay guide ↗</a><a href="./">Studio ↗</a></div>
+<div class="row" id="links"><a download="replay-example.csv" id="download">Example CSV</a><a href="keys.html">Keys motion ↗</a><a href="fm.html">FM check ↗</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/replay.md" rel="noreferrer">Replay guide ↗</a><a href="./">Studio ↗</a></div>
 </footer>
 </main>
 <script type="application/json" id="data">__REPLAY_DATA__</script>
@@ -105,11 +105,21 @@ $('seek').max=duration
 $('gap').textContent='↦ Longest interval · '+(clocks[gap]-clocks[gap-1])/1000+' ms'
 $('gap').onclick=()=>seek(Math.max(0,clocks[gap-1]-250000))
 if(runs[1].keys_resume==='hold'){
-  const changes=runs[1].motion.filter((m,i)=>m[2]!==run.motion[i][2]||m[3]!==run.motion[i][3])
+  const changes=run.motion.filter((m,i)=>runs.slice(1).some(
+    other=>m[2]!==other.motion[i][2]||m[3]!==other.motion[i][3]))
   $('comparison').textContent='Keys motion on Continue'
   $('mode').setAttribute('aria-label','Keys motion on Continue')
   $('hold').textContent='A · Follow phase'
   $('expire').textContent='B · Hold step'
+  if(runs.length===3){
+    $('hold').textContent='A · Phase'
+    $('expire').textContent='B · Hold'
+    const glide=document.createElement('button')
+    glide.id='glide'
+    glide.textContent='C · Glide'
+    glide.onclick=()=>select(2)
+    $('mode').append(glide)
+  }
   $('intro').textContent=changes.length+' of '+run.motion.length+' motion samples differ. Compare cutoff and delay below. Preview tones use only the shared notes. Keep this page private.'
   if(changes.length){
     $('gap').textContent='↦ First change · '+sec(changes[0][0])
@@ -190,8 +200,7 @@ function show(){
 }
 function select(i){
   run=runs[i]
-  $('hold').setAttribute('aria-pressed',i===0)
-  $('expire').setAttribute('aria-pressed',i===1)
+  Array.from($('mode').children).forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
   current=undefined
   $('events').replaceChildren()
   for(const [t,name] of run.controls){

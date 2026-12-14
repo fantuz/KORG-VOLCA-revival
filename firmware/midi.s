@@ -94,9 +94,17 @@ cmp r0, #0xfa
 beq start
 cmp r0, #0xfb
 bne consume
+.if GLIDE_RESUME
+@ Arm only on a stopped Continue. Phase is known on the next tick.
+movs r2, #255
+strb r2, [r5, #23]
+.endif
 b arm_clock
 start:
 str r1, [r5, #16]
+.if GLIDE_RESUME
+bl init_voices       @ Start also forgets any previously rendered controls.
+.endif
 arm_clock:
 movs r1, #1
 strb r1, [r5, #20]

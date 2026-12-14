@@ -24,7 +24,7 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 @media print{body{font-size:11pt;padding:0}aside,nav{display:none}article+article{break-before:page}tr,h2{break-inside:avoid}h2{break-after:avoid}.wide{overflow:visible}table{font-size:9pt}td,th{padding:5px;overflow-wrap:anywhere}td:first-child{min-width:0}}
 </style>
 <header><b>VOLCA REVIVAL &nbsp; / &nbsp; RECOVERY</b><span>OFFLINE &nbsp; · &nbsp; 13 DEC 2026</span></header>
-<nav><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#field_notes">Service evidence</a><a href="#kick_reader">Kick stereo reader</a><a href="#fingerprints">Public fingerprints</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
+<nav><a href="#fm_reader">Original FM pair</a><a href="#fm_evidence">FM recovery evidence</a><a href="#drill">Archive rehearsal</a><a href="#review">Strict service review</a><a href="#field_notes">Service evidence</a><a href="#kick_reader">Kick stereo reader</a><a href="#fingerprints">Public fingerprints</a><a href="#research">Independent research</a><a href="#manufacturer">KORG release history</a><a href="#community">Community reports</a><a href="#second_reader">Second mono reader</a><a href="#midilog">MIDI byte logs</a><a href="#tracecompare">Compare transport</a><a href="#assessment">Review a case</a><a href="#offers">Compare offers</a><a href="#hexcheck">HEX file coverage</a><a href="#hexcompare">Compare HEX passes</a><a href="#independent">Bass &amp; Keys backup</a><a href="#bench">Equipment</a><a href="#feasibility">Service tools</a><a href="#evidence">Readback verification</a><a href="#performance">Personal music</a><a href="#recall">Missing patterns</a><a href="#timing">MIDI timing</a><a href="#theory">Recovery design</a><a href="#hardware">Board evidence</a><a href="#README">Triage</a><a href="#analog">Bass · Beats · Keys · Kick · Monotribe</a><a href="#digital">FM · Sample · Drum</a><a href="#other">Modular · NuBass · Mix · OK GO</a><a href="#bass-rollback-rehearsal">Bass rehearsal</a></nav>
 <section class="plan"><h1>What can be recovered?</h1>
 <div class="inputs"><label>Instrument<select id="model">
 <option value="bass">Bass</option><option value="keys">Keys</option><option value="beats">Beats</option><option value="kick">Kick</option><option value="fm">FM · original</option><option value="monotribe">Monotribe</option><option value="drum">Drum</option><option value="fm2">FM2</option><option value="sample">Sample · original / OK GO</option><option value="sample2">Sample2 · USB</option><option value="modular">Modular</option><option value="nubass">NuBass</option><option value="mix">Mix</option></select></label>
@@ -34,7 +34,167 @@ details summary{cursor:pointer;font-weight:650}#specific{font-weight:600}
 <a href="#analog" id="specific">Read this model’s recovery notes</a></section>
 <aside><details><summary>Check an updater file for this instrument</summary><p>Never listen to firmware audio. This check reads the package or update file locally. No upload, playback or connection to your instrument.</p>
 <input type="file" aria-label="Local package or update file"><output aria-live="polite"></output></details></aside>
-<article id="drill"><h1>Rehearse the loss of a Bass or Keys archive</h1>
+<article id="fm_reader"><h1>Original Volca FM 1.07 stereo verification</h1>
+<p><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">Open the local file checker</a> · <a href="../docs/fm.html">Standalone page</a> · <a href="#fm_evidence">Recovery evidence and bank order</a></p>
+<h2 id="check-an-existing-pair-privately">Check an existing pair privately</h2>
+<p>Select one existing WAV per slot or paste a full SHA-256. The checker hashes the selected file in browser memory. It has no upload, playback, connection to an instrument or persistent file store. Use <strong>Clear both</strong> to remove the results. Save the standalone page locally to work disconnected. A browser without Web Crypto can still compare digests.</p>
+<p>Both digests must match the original FM 1.07 catalog in order. The checker flags duplicates, reversed order, a known older release, FM2, ZIP digests and unknown files. <strong>Swap slots</strong> changes only the displayed order. Pasted digests establish no fact about files on disk. Two matching files prove neither installation eligibility nor the contents of an individual instrument.</p>
+<p>The bars summarize measured page counts for this release. They do not depict physical locations. The browser checks file identity. The following Python comparison separately tests the decoding algorithms.</p>
+<p><a href="fm_reader.py">The FM reader</a> checks the two WAVs of the original Volca FM 1.07 as one ordered release. Both files must come from the same <a href="catalog.json">cataloged package</a>. The <a href="#fm2">FM2 updater</a> uses a different format and is excluded.</p>
+<p>The two decoding paths agreed on all <strong>364,612 stereo symbols</strong>. The private test also compared <strong>262,144 image bytes</strong> directly, in stage order, in memory.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th align="right">Matched symbols</th>
+<th align="right">Data pages</th>
+<th align="right">Fill pages</th>
+<th align="right">Image bytes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td align="right">194,935</td>
+<td align="right">439</td>
+<td align="right">73</td>
+<td align="right">131,072</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">169,677</td>
+<td align="right">366</td>
+<td align="right">146</td>
+<td align="right">131,072</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>364,612</strong></td>
+<td align="right"><strong>805</strong></td>
+<td align="right"><strong>219</strong></td>
+<td align="right"><strong>262,144</strong></td>
+</tr>
+</tbody></table></div>
+<p>The SHA-256 fingerprints below cover the decoded images. The catalog records separate hashes for the original package and WAVs.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Image</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stage 1</td>
+<td><code>8a9741def4357b6fb4175b7cd591edda1af563889f5eec6ab729d4a6e8417ea4</code></td>
+</tr>
+<tr>
+<td>Stage 2</td>
+<td><code>73419396a28426885f229e3e6f374f0ff4c8511e5ffae4e8f9b7cc943a02960d</code></td>
+</tr>
+<tr>
+<td>Stage 1 followed by stage 2</td>
+<td><code>7f56f89b61ca4cc20b01e71a6f7dd70b00d7a5fc8a8063de978bd8c29f6a3243</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="reproduce-the-fm-checks">Reproduce the FM checks</h2>
+<p>Run the public tests from the repository root with Python 3.10 or later. They need only the standard library. The FM tests use synthetic packet streams. The shared signal tests exercise short tones for all 64 stereo symbols.</p>
+<pre><code class="language-console">python -m unittest recovery.test_fm_reader.FMReaderTests recovery.test_kick_reader.KickReaderTests
+</code></pre>
+<p>The archive check also requires NumPy from the <a href="requirements.txt">recovery requirements</a> and the existing private FM 1.07 package.</p>
+<pre><code class="language-console">python -m recovery.fm_reader
+python -m unittest -v recovery.test_fm_reader
+</code></pre>
+<p>The command checks the ZIP and both WAVs, then compares page counts, symbol sequences and image fingerprints with the <a href="stereo.py">original stereo reader</a>. It prints aggregate JSON after success. A failed check returns 1 without partial JSON. The private test also collects the original reader&#39;s validated page bodies for the direct byte comparison. Confirm that this test ran before reporting a byte match. It skips if NumPy or the private archive directory is absent.</p>
+<h2 id="why-both-stages-matter">Why both stages matter</h2>
+<p>The reader validates both waveform fingerprints in their expected positions before decoding. It reuses the <a href="#kick_reader">independent Kick signal and packet checks</a> with the FM stage identities and 35-symbol inter-page spacing. Each stage has 512 pages. The reader verifies the packet CRCs, data-page ECC, fill complements, exact ending and ordered image digest for each stage.</p>
+<p>The 16-bit word sum spans both stages. An additive sum cannot detect a reversal of the files. The stage headers and pinned fingerprints protect the order separately. <a href="test_fm_reader.py">Synthetic tests</a> exercise nonzero stage sums that cancel, missing and repeated files, the wrong order, FM2 identity, corrupted packets, bad spacing, truncation, extra symbols, fingerprint mismatches and a failed combined sum.</p>
+<p>No file is exported and no audio or hardware interface is opened. The readers share a format interpretation. Their agreement supports reproducible extraction of this archived release. The check cannot determine installed firmware, backup coverage, calibration, user data or whether a particular instrument can accept either stage. Physical recovery remains <strong>unverified</strong>.</p>
+</article><article id="fm_evidence"><h1>What the two original Volca FM files can establish</h1>
+<p><strong>14 December 2026 · offline review.</strong> The original FM 1.07 transfer carries 256 KiB of decoded data across two WAVs. That matches the MainFlash capacity of one documented controller. It leaves a separate 32 KiB WorkFlash area, the touch controller and the owner’s music unaccounted for. No public report reviewed here establishes a complete return to the original boards after loss of the SYNC updater.</p>
+<h2 id="identify-the-release-before-comparing-files">Identify the release before comparing files</h2>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Instrument</th>
+<th>Manufacturer record</th>
+<th>Project evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original FM 1.07</td>
+<td><a href="https://www.korg.com/us/support/download/product/0/558/">KORG US</a> and <a href="https://www.korg.com/jp/support/download/software/0/558/3011/">KORG Japan</a>, 10 September 2019. Japan names the same ZIP and lists a Song Position Pointer fix.</td>
+<td>The <a href="catalog.json">catalog</a> records two different WAVs. The <a href="stereo.py">stereo reader</a> checks 512 × 256-byte pages per stage, including expanded fill pages. The two stages contribute 128 KiB each.</td>
+</tr>
+<tr>
+<td>FM2 1.12</td>
+<td><a href="https://www.korg.com/us/support/download/software/0/892/4964/">KORG US</a> and <a href="https://www.korg.com/jp/support/download/software/0/892/4963/">KORG Japan</a>, 10 July 2023. KORG describes power and factory-initialization fixes.</td>
+<td>One WAV. The <a href="remaining.py">FM2 reader</a> checks 384 × 512-byte pages, totalling 192 KiB. The <a href="#theory">recorded result</a> distinguishes 301 data pages from 83 fill pages.</td>
+</tr>
+</tbody></table></div>
+<p>The second original FM file belongs to <strong>the same instrument and release</strong> as the first. “Part 2” has no connection to the name FM2. An added MIDI OUT connector also cannot identify the generation.</p>
+<h3>Read an existing incident log</h3>
+<p>KORG&#39;s <a href="https://uglyduck.vajn.icu/Korg_Volca_FM/fw/docs/volca_fm_firmware_update_EN_0107.pdf#page=2">original 1.07 guide, pp. 2–4</a> is a third-party mirror of the English document identified on the <a href="https://www.korg.com/us/support/download/software/0/558/3012/">US release page</a>. These observations clarify the <a href="#original-fm">digital recovery guide</a>. No live transfer is needed for this review.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Recorded observation on original FM</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Progress through the first file followed by automatic power-off</td>
+<td>Consistent with the documented midpoint. Power loss of unknown timing alone cannot establish that the first stage finished.</td>
+</tr>
+<tr>
+<td>Knobs blinking during the transfer</td>
+<td>Documented failure indication. Preserve the last known stage, display, timing and source identity. The indicator alone cannot locate changed bytes.</td>
+</tr>
+<tr>
+<td>No updater display, uncertain interruption, or no reliable second-stage record</td>
+<td>Outcome unknown. The guide also mentions depleted batteries as a reason the updater may be unavailable. No inference about permanent damage or a safe resume point follows.</td>
+</tr>
+<tr>
+<td><code>End</code> after the second file</td>
+<td>Documented completion indication. A later version record, startup behavior and personal content still need separate evidence. The guide says an already updated system cannot repeat the same update.</td>
+</tr>
+</tbody></table></div>
+<p>An <a href="https://www.korgforums.com/forum/phpBB3/viewtopic.php?t=106628">October 2016 owner report</a> describes a decode error as the second WAV began on <strong>1.02</strong>. Retain the exact release and last observed message with any similar report. The thread cannot establish how 1.07 handles an interruption.</p>
+<h2 id="check-the-archive-independently-of-the-incident">Check the archive independently of the incident</h2>
+<ol>
+<li>Match the package and each named WAV against its own <a href="catalog.json">catalog entry</a>. The two original FM members are <code>volca_fm_sys_1_0107.wav</code> (6,237,964 bytes) and <code>volca_fm_sys_2_0107.wav</code> (5,429,708 bytes). Equal <strong>decoded</strong> lengths are compatible with different encoded file sizes. A matching name in two regions does not establish matching bytes. A search for the stock names and full SHA-256 values found no independent published match for either WAV or the ZIP.</li>
+<li>Keep the order, per-stage identity and per-stage decoded hashes alongside the combined checksum. A sum across the pair cannot detect an order reversal. The <a href="test_stereo.py">existing tests</a> distinguish missing, duplicated and reversed stages. A <a href="#fm_reader">second reader</a> corroborated both stages on the same two inputs. It cannot supply independent provenance for those inputs.</li>
+<li>Keep all transfer checks separate from device evidence. <a href="https://uglyduck.vajn.icu/ep/archive/2018/01/MIDI_Note_Velocity_for_Korg_Volca_FM.html">Emil’s board account</a>, dated 4 January 2018, identifies an MB9BF164L and a CY8C20636A. The article’s worked example concerns <strong>1.09RC</strong>. Its description of the contents of each stage cannot be assigned to stock 1.07 without separate evidence.</li>
+</ol>
+<h3>Why a 256 KiB match leaves gaps</h3>
+<p><a href="https://www.infineon.com/assets/row/public/documents/30/49/infineon-cy9b160l-series-32-bit-arm-cortex--m4f-fm4-microcontroller-datasheet-ja.pdf#page=43">Cypress’s MB9B160L memory map, Japanese edition, p. 43</a> distinguishes 256 KiB MainFlash and 32 KiB WorkFlash on the MB9BF164L. The <a href="https://www.infineon.com/assets/row/public/documents/30/49/infineon-cy8c20xx6a-s-1.8-v-programmable-capsense-controller-with-smartsense-auto-tuning-1-33-buttons-0-6-sliders-datasheet-en.pdf#page=42">CY8C20636A datasheet, p. 42</a> lists 8 KiB of panel flash. These capacities apply to the reported parts. No location for saved programs, patterns, globals or calibration follows from the numbers. The map also distinguishes security and trim information. An updater file cannot demonstrate what an individual instrument held before service.</p>
+<p>For a future service record, establish the exact board revisions first. Account separately for MainFlash, WorkFlash, panel, configuration and any other storage, including what was retained untouched or inaccessible. Look for independently recorded evidence from before and after a repair without a working SYNC receiver, on both original boards. <a href="https://www.korg.com/jp/support/repair/list.php">KORG Japan lists both FM generations for repair</a>, with <a href="#field_notes">data-retention limits at inspection</a>. The project’s Bass and Keys file profiles do not apply to FM.</p>
+<h2 id="protect-the-link-between-sound-and-sequence">Protect the link between sound and sequence</h2>
+<p>Both <a href="https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3">original FM</a> and <a href="https://cdn.korg.com/us/support/download/files/fd37180c39c87b20df510643347ee119.pdf#page=3">FM2</a> manuals describe saving a <strong>program number with each sequence</strong>. The same notes can recall the wrong sound if a bank has been reordered. Both manuals warn that factory restoration erases saved programs and sequences.</p>
+<div class="wide"><table>
+<thead>
+<tr>
+<th>Check on existing personal material</th>
+<th>Evidence to preserve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bank and slot coverage</td>
+<td>Original FM has 32 programs and 16 sequences. FM2 has 64 programs and 16 sequences. Keep the current program and phrase distinct from saved slots. For every sequence, compare its referenced program number against the <strong>same dated bank</strong>, including the sound occupying that slot.</td>
+</tr>
+<tr>
+<td>Export scope</td>
+<td>The manuals list current and bank exports and a combined <code>CLOnE</code> option for those items. Keep the original recording with its export type. <a href="https://github.com/pajen/volcafmpatchdecoder">Pajen’s program converter</a> describes two SysEx files for a 64-program FM2 bank. Those two files are program data. They establish neither sequence coverage nor system recovery.</td>
+</tr>
+<tr>
+<td>Global and performance context</td>
+<td>Preserve MIDI channel and clock source, short-message setting, sync polarity and pulse unit, tempo range and any model-specific settings separately. The export list gives no assurance of global coverage. Compare motion, active steps, clock division, velocity, arpeggiator and a reference recording for the same phrase.</td>
+</tr>
+<tr>
+<td>Version differences</td>
+<td><a href="https://www.korg.com/jp/support/faq/558/">KORG Japan’s original FM FAQ</a> dates selectable program save destinations to 1.02. <a href="https://www.korg.com/us/support/download/software/0/892/4964/">FM2 release history</a> warns that older 1.01 sequences with four or more notes can sound different with ARP enabled after the 1.10 change. Preserve the originating version when interpreting a mismatch.</td>
+</tr>
+</tbody></table></div>
+<p>These are checks on existing records. The survey involved no firmware downloads, device tests, writes or attempted restoration.</p>
+</article><article id="drill"><h1>Rehearse the loss of a Bass or Keys archive</h1>
 <p>This exercise answers a narrow question. If the first archive disappeared and the SYNC updater were unavailable, could the remaining archive reproduce the two original sets of ordinary controller files? The rehearsal uses invented bytes and temporary directories. It accepts no capture paths, sends no signals and leaves the instruments alone.</p>
 <h2 id="run-the-file-rehearsal">Run the file rehearsal</h2>
 <p>From the repository root, use Python 3.10 or later. The standard library is enough.</p>
@@ -262,8 +422,20 @@ python -m unittest -v recovery.test_kick_reader
 <td><code>volcabeats_sys_0104.wav</code></td>
 <td>The full 64-digit value in the <a href="https://github.com/pauloricca/beatroots/blob/78847a3a15f2d6d281e884aaea1b1c5f92fc3fcb/README.md#expected-sha-256-values">pinned BEATROOTS README</a> matches. Its second digest describes a modified file.</td>
 </tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/558/3012/">Original FM 1.07, stage 1</a></td>
+<td>10 September 2019</td>
+<td><code>volca_fm_sys_1_0107.wav</code></td>
+<td>Unresolved. <a href="https://www.korg.com/jp/support/download/software/0/558/3011/">Japanese release notes</a> corroborate the package identity by name and version.</td>
+</tr>
+<tr>
+<td><a href="https://www.korg.com/us/support/download/software/0/558/3012/">Original FM 1.07, stage 2</a></td>
+<td>10 September 2019</td>
+<td><code>volca_fm_sys_2_0107.wav</code></td>
+<td>Unresolved. <a href="#fm_reader">Two readers</a> agree on both stages but share the same inputs.</td>
+</tr>
 </tbody></table></div>
-<p>The search covered release pages, exact filenames, full digests, public author repositories, issues and indexed community discussions. No separately published matching stock digest surfaced for the first three files. Absence in a search does not imply a defect in the archive or prove that a digest was never posted. The <a href="https://www.reddit.com/r/volcas/comments/1w9m298/hj_firmware_v121_bug_fix/">developer&#39;s Drum correction under an existing version number</a> is a reason to retain the actual digest and observation date.</p>
+<p>The search covered release pages, exact filenames, full digests, public author repositories, issues and indexed community discussions. No separately published matching stock digest surfaced for Bass, Keys, Kick or either original FM stage. Absence in a search does not imply a defect in the archive or prove that a digest was never posted. The <a href="https://www.reddit.com/r/volcas/comments/1w9m298/hj_firmware_v121_bug_fix/">developer&#39;s Drum correction under an existing version number</a> is a reason to retain the actual digest and observation date.</p>
 <h2 id="reproduce-a-comparison-without-vendor-files">Reproduce a comparison without vendor files</h2>
 <p>From the repository root, use Python 3.10 or later. The first command compares the saved observations with catalog values. The second checks a single digest copied from the cited public source. Neither command uses the network, downloads files or opens a path supplied as an argument.</p>
 <pre><code class="language-console">python -m recovery.fingerprints report
@@ -294,12 +466,12 @@ python -m unittest recovery.test_fingerprints
 <tbody><tr>
 <td>Can we extract the contents of a known transfer consistently?</td>
 <td><a href="#second_reader">Second reader</a> tests invented mono PCM, framing, bad endings and checksum failures.</td>
-<td>Both readers agreed across six catalogued files. The format assumptions and input are shared. <a href="#kick_reader">Kick stereo</a> now adds a direct 131,072-byte comparison.</td>
+<td>Both readers agreed across six catalogued files. The format assumptions and input are shared. <a href="#kick_reader">Kick stereo</a> adds a direct 131,072-byte comparison and <a href="#fm_reader">original FM</a> adds 262,144 bytes across two ordered stages.</td>
 </tr>
 <tr>
 <td>What changes when we edit a musical behavior?</td>
 <td><a href="../firmware/performance.md">Original virtual code</a> runs without a vendor archive. Test a single new behavior against the unchanged program with the same score.</td>
-<td><a href="../bass/docs/engineering.md">Bass experiment</a> can also be checked separately against saved fingerprints. <a href="../firmware/keys_variant.md">Keys motion and seek comparison</a> now runs at all three tempo ratios on two virtual programs.</td>
+<td><a href="../bass/docs/engineering.md">Bass experiment</a> can also be checked separately against saved fingerprints. <a href="../firmware/keys_variant.md">Keys motion and seek comparison</a> now runs at all three tempo ratios on three virtual programs.</td>
 </tr>
 <tr>
 <td>What did we actually preserve?</td>
@@ -1801,6 +1973,7 @@ python -m unittest -v recovery.test_timing
 </tbody></table></div>
 <p><strong>Never route firmware audio to speakers or headphones.</strong> <a href="https://www.korg.com/us/support/download/software/0/140/4365/">KORG safety notice</a></p>
 <h2 id="new-offline-checks">New offline checks</h2>
+<p><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">Check both original FM 1.07 WAVs locally</a> · <a href="#fm_reader">Independent two-stage extraction</a> · <a href="#fm_evidence">FM recovery and music preservation</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Compare Keys Glide</a></p>
 <p><a href="#kick_reader">Kick stereo verification</a> · <a href="#fingerprints">Public stock WAV fingerprints</a> · <a href="#field_notes">Bass and Keys service findings</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion comparison</a></p>
 <ul>
 <li><a href="#drill">Rehearse the loss of a Bass or Keys archive</a> with disposable files. <a href="#review">Check real evidence separately</a>.</li>
@@ -2051,6 +2224,7 @@ python -m unittest discover -s recovery -t . -v
 <li>After a <strong>documented failure</strong> only, check cable seating, audio processing and output level. Increase a weak level or reduce an excessively hot one. Try a different player if necessary. Re-enter the model&#39;s update mode and restart the documented procedure from its first step. Never seek into a file. Record repeated errors for service.</li>
 </ol>
 <h2 id="original-fm">Original FM</h2>
+<p><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">Compare the two WAV fingerprints locally</a> or review <a href="#fm_reader">both decoded stages</a> and <a href="#fm_evidence">what remains outside the transfer</a>. The updater and a personal bank export serve different purposes.</p>
 <p><a href="https://www.korg.com/us/support/download/software/0/558/3012/">KORG FM 1.07</a> includes <code>volca_fm_firmware_update_EN_0107.pdf</code>, pages 2–4. Keep both files from the same archive.</p>
 <p><strong>Preserve sounds and sequences separately.</strong> The <a href="https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=3">original FM manual, page 3</a> distinguishes the 32-program bank, 16-sequence bank and combined export. <a href="https://github.com/pajen/volcafmpatchdecoder">Pajen&#39;s decoder</a> is a community option for converting compatible program recordings to MIDI SysEx. Keep your original recording and label the conversion separately. A successful conversion does not establish sequence, combined-export or OS recovery. This project has not tested that decoder.</p>
 <ol>

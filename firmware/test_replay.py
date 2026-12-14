@@ -192,6 +192,20 @@ class PrivateReplayTests(unittest.TestCase):
         self.assertIsNone(report["motion"]["first_change_us"])
         self.assertEqual(report["motion"]["changed_samples"], 0)
 
+    def test_glide_private_comparison_with_shared_timeout(self):
+        self.log.write_bytes((replay.HERE / "test_continue.csv").read_bytes())
+        result = self.command("--compare-glide", "--timeout-us", 500, "--page", self.page)
+        runs = payload(self.page.read_text(encoding="utf-8"))["runs"]
+        self.assertEqual([r["keys_resume"] for r in runs], ["phase", "hold", "glide"])
+        self.assertEqual([r["timeout"] for r in runs], [500] * 3)
+        self.assertEqual(result["runs"], list(map(replay.summary, runs)))
+        self.assertEqual(result["motion"]["hold"]["first_change_us"], 200)
+        self.assertEqual(result["motion"]["glide"]["first_change_us"], 200)
+        phase, hold, glide = runs
+        self.assertEqual(glide["spans"], phase["spans"])
+        self.assertEqual(glide["motion"][4][2:], glide["motion"][3][2:])
+        self.assertNotEqual(hold["motion"][4][2:], glide["motion"][4][2:])
+
     def test_selected_scores_and_private_output(self):
         result = self.command("--library", self.library, "--bass", "secret-b", "--keys", "secret-k",
                               "--page", self.page, "--timeout-us", 250)

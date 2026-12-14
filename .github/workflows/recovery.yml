@@ -12,6 +12,7 @@ on:
       - 'librarian/**'
       - 'docs/replay.html'
       - 'docs/keys.html'
+      - 'docs/fm.html'
       - '.github/workflows/recovery.yml'
 permissions:
   contents: read
@@ -34,9 +35,9 @@ jobs:
       - name: Install virtual CPU tools
         if: matrix.track == 'modification' || matrix.track == 'replay'
         run: python -m pip install -r bass/requirements.txt
-      - name: Check mono and Kick stereo signal parsing on generated samples
+      - name: Check mono, Kick and two-stage FM releases on generated samples
         if: matrix.track == 'extraction'
-        run: python -m unittest -v recovery.test_second_reader.SecondReaderTests recovery.test_kick_reader.KickReaderTests
+        run: python -m unittest -v recovery.test_second_reader.SecondReaderTests recovery.test_kick_reader.KickReaderTests recovery.test_fm_reader.FMReaderTests recovery.test_fm_page
       - name: Test virtual programs and change checks
         if: matrix.track == 'modification'
         run: python -m unittest -v firmware.test_lab firmware.test_midi firmware.test_performance firmware.test_keys_variant firmware.test_keys_page recovery.test_labcheck.ProfileChecks.test_transfer_boundaries recovery.test_labcheck.ProfileChecks.test_rejects_wrong_source_and_wrong_profile_before_reading
@@ -57,6 +58,7 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps chromium
-          python -m firmware.replay run firmware/test_continue.csv --compare-keys --page "$RUNNER_TEMP/keys.private.html"
+          python -m firmware.replay run firmware/test_continue.csv --compare-glide --page "$RUNNER_TEMP/keys.private.html"
           TEST_KEYS_REPLAY="$RUNNER_TEMP/keys.private.html" node firmware/test_replay_ui.cjs
           node firmware/test_keys_ui.cjs
+          node recovery/test_fm_ui.cjs

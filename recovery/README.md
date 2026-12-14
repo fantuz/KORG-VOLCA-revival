@@ -17,6 +17,8 @@
 
 ## New offline checks
 
+[Check both original FM 1.07 WAVs locally](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) · [Independent two-stage extraction](fm_reader.md) · [FM recovery and music preservation](fm_evidence.md) · [Compare Keys Glide](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
+
 [Kick stereo verification](kick_reader.md) · [Public stock WAV fingerprints](fingerprints.md) · [Bass and Keys service findings](field_notes.md) · [Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
 
 - [Rehearse the loss of a Bass or Keys archive](drill.md) with disposable files. [Check real evidence separately](review.md).

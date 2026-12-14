@@ -29,10 +29,10 @@ class Play:
 def assemble(model, *, midi=False, performance=False, resume="phase"):
     if model not in ("bass", "keys"):
         raise ValueError("Expected bass or keys")
-    if resume not in ("phase", "hold"):
-        raise ValueError("Choose phase or hold for motion on resume")
-    if resume == "hold" and (model != "keys" or not performance):
-        raise ValueError("Only Keys performance supports the optional hold resume mode")
+    if resume not in ("phase", "hold", "glide"):
+        raise ValueError("Choose phase, hold or glide for motion on resume")
+    if resume != "phase" and (model != "keys" or not performance):
+        raise ValueError("Only Keys performance supports alternate motion on resume")
     paths = [HERE / ("midi.s" if midi or performance else "engine.s"), HERE / "release.s"]
     if performance:
         paths.append(HERE / ("lanes.s" if model == "bass" else "flux.s"))
@@ -42,7 +42,8 @@ def assemble(model, *, midi=False, performance=False, resume="phase"):
     lines = (line.partition("@")[0] for path in paths
              for line in path.read_text(encoding="utf-8").splitlines())
     source = (f".equ PERFORMANCE, {int(performance)}\n"
-              f".equ HOLD_RESUME, {int(resume == 'hold')}\n" + "\n".join(lines))
+              f".equ HOLD_RESUME, {int(resume == 'hold')}\n"
+              f".equ GLIDE_RESUME, {int(resume == 'glide')}\n" + "\n".join(lines))
     code, _ = Ks(KS_ARCH_ARM, KS_MODE_THUMB).asm(source, CODE)
     if not code or len(code) >= END - CODE:
         raise ValueError("Unexpected code size")

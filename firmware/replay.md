@@ -40,13 +40,13 @@ By default both models use the example scores. A [sealed librarian index](../lib
 
 ## Compare motion on your own phrase
 
-The [Keys motion example](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) illustrates both behaviors with synthetic sound. To inspect your own score, include a stopped seek or a Stop and Continue inside a step with smooth cutoff or delay motion.
+The [Keys motion example](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) illustrates all three behaviors with synthetic sound. To inspect your own score, include a stopped seek or a Stop and Continue inside a step with smooth cutoff or delay motion.
 
 ```console
-python -m firmware.replay run recovery/records/take.csv --library recovery/records/show.vlib --keys keys-a --compare-keys --page recovery/records/motion.private.html
+python -m firmware.replay run recovery/records/take.csv --library recovery/records/show.vlib --keys keys-a --compare-glide --page recovery/records/motion.private.html
 ```
 
-This option compares the original Keys phase behavior with [Hold](keys_variant.md). It disables the clock timeout for both runs unless you supply the same explicit `--timeout-us` for both. The command checks shared note spans, transport, Bass steps and motion timing and reports the changed sample count and first changed time. Use **First change** if available, then toggle A and B to read cutoff and delay values at the same instant. No change is expected for uninterrupted playback from Start. Private replay uses simple tones for the shared notes. Only the public Keys example applies its illustrative filter and echo.
+Use `--compare-glide` for [Phase, Hold and Glide](keys_variant.md) or the existing `--compare-keys` for Phase and Hold only. The three-run JSON groups changes under `motion.hold` and `motion.glide`, both relative to Phase. Each run uses the same clock policy, with the timeout disabled unless you supply `--timeout-us`. The command checks shared note spans, transport, Bass steps and motion timing and reports the changed sample count and first changed time. Use **First change** if available, then switch between the available modes to read cutoff and delay values at the same instant. No change is expected for uninterrupted playback from Start. Private replay uses simple tones for the shared notes. Only the public Keys example applies its illustrative filter and echo.
 
 ## Reading the evidence
 

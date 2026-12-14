@@ -1,4 +1,4 @@
-"""Compare the two virtual Keys motion programs on the same score and MIDI bytes."""
+"""Compare virtual Keys motion programs on the same score and MIDI bytes."""
 
 import argparse
 from hashlib import sha256
@@ -10,6 +10,7 @@ from .performance import Keys, Play
 
 CUTOFF = (18, 114, 24, 120, 12, 108, 36, 84)
 DELAY = (96, 24, 108, 36, 120, 12, 84, 48)
+MODES = ("phase", "hold", "glide")
 # Seek once while stopped, play three clocks, stop and resume at the next clock.
 POSITION = 5
 SEEK = pointer(POSITION)
@@ -27,29 +28,35 @@ def score():
 
 
 def compare(divisor):
-    """Run both CPUs in lockstep. Return zero-based clock, sub and tick indices."""
+    """Run all CPUs in lockstep. Return zero-based clock, sub and tick indices."""
     events = score()
     players = {mode: Keys(events, steps=len(CUTOFF), smooth=True, divisor=divisor,
                           cutoff=CUTOFF, delay_time=DELAY, resume=mode)
-               for mode in ("phase", "hold")}
+               for mode in MODES}
     traces = {mode: dict(bytes=len(p.code), sha256=sha256(p.code).hexdigest(),
                          notes=[], motion=[]) for mode, p in players.items()}
-    controls, changed = [], []
+    controls = []
+    changes = {"hold": [], "glide": []}
     clock = 0
-    phase, hold = players["phase"], players["hold"]
+    phase = players["phase"]
     for i, byte in enumerate(TRANSPORT):
-        a, b = phase.receive(byte), hold.receive(byte)
-        if (a.notes != b.notes or phase.held != hold.held or phase.running != hold.running
-                or phase.next_clock != hold.next_clock or len(a.motion) != len(b.motion)):
-            raise RuntimeError(f"Keys transport, timing or voices differ at byte {i}")
-        for left, right in zip(a.motion, b.motion, strict=True):
-            if (left.sub, left.tick) != (right.sub, right.tick):
-                raise RuntimeError(f"Keys motion tick differs at byte {i}")
-            if left != right:
-                changed.append(len(traces["phase"]["motion"]))
-            for trace, row in ((traces["phase"], left), (traces["hold"], right)):
-                trace["motion"].append([clock, row.sub, row.tick, row.cutoff, row.delay_time])
-        for trace, result in ((traces["phase"], a), (traces["hold"], b)):
+        results = {mode: p.receive(byte) for mode, p in players.items()}
+        original = results["phase"]
+        for mode, indices in changes.items():
+            other, result = players[mode], results[mode]
+            if (original.notes != result.notes or phase.held != other.held
+                    or phase.running != other.running or phase.next_clock != other.next_clock
+                    or len(original.motion) != len(result.motion)):
+                raise RuntimeError(f"Keys {mode} transport, timing or voices differ at byte {i}")
+            offset = len(traces[mode]["motion"])
+            for j, (left, right) in enumerate(zip(original.motion, result.motion, strict=True)):
+                if (left.sub, left.tick) != (right.sub, right.tick):
+                    raise RuntimeError(f"Keys {mode} motion tick differs at byte {i}")
+                if left != right:
+                    indices.append(offset + j)
+        for mode, result in results.items():
+            trace = traces[mode]
+            trace["motion"].extend([clock, m.sub, m.tick, m.cutoff, m.delay_time] for m in result.motion)
             trace["notes"].extend([clock, n.sub, n.pitch, n.velocity] for n in result.notes)
         if i == len(SEEK) - 1:
             controls.append([clock, f"Position {POSITION}", phase.next_clock])
@@ -58,7 +65,21 @@ def compare(divisor):
         if byte == CLOCK:
             clock += 1
     return dict(divisor=divisor, anchors=dict(cutoff=list(CUTOFF), delay_time=list(DELAY)),
-                controls=controls, changed=changed, **traces)
+                controls=controls, changed=changes["hold"], glide_changed=changes["glide"], **traces)
+
+
+def resume_window(motion):
+    """Locate the demo's mid-phrase Continue and following printed step."""
+    resume = next(i for i, row in enumerate(motion) if row[0] == 3)
+    boundary = next(i for i in range(resume+1, len(motion)) if motion[i][2] % 24 == 0)
+    return resume, boundary
+
+
+def peak_change(motion):
+    """Largest cutoff or delay jump from before clock 3 through the next anchor."""
+    resume, boundary = resume_window(motion)
+    return max(abs(motion[i][lane] - motion[i - 1][lane])
+               for i in range(resume, boundary + 1) for lane in (3, 4))
 
 
 def main(argv=None):
@@ -70,13 +91,16 @@ def main(argv=None):
         print(json.dumps(runs, separators=(",", ":")))
         return
     print("Virtual Keys only. Identical notes, held pitches, ticks and transport required.")
-    for mode in ("phase", "hold"):
+    for mode in MODES:
         row = runs[0][mode]
         print(f"{mode}  {row['bytes']} bytes  SHA-256 {row['sha256']}")
     for run in runs:
         reference = run["phase"]
+        peaks = "/".join(str(peak_change(run[mode]["motion"])) for mode in MODES)
         print(f"1/{run['divisor']}  {len(reference['notes'])} note events  "
-              f"{len(run['changed'])}/{len(reference['motion'])} motion samples changed")
+              f"{len(reference['motion'])} motion samples  changes vs Phase "
+              f"Hold {len(run['changed'])}  Glide {len(run['glide_changed'])}  "
+              f"peak change Phase/Hold/Glide {peaks}")
 
 
 if __name__ == "__main__":

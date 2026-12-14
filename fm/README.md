@@ -1,5 +1,7 @@
 # Volca FM and FM2 listening reference
 
+For preservation, use the [original FM 1.07 pair checker](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) and [FM service evidence](../recovery/fm_evidence.md). Keep updater files separate from musical examples. Never listen to updater audio.
+
 This offline study for [issue 15](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) asks two separate questions. Does changing the incoming velocity change an individual note? How many notes in a chord remain audible together?
 
 | Model | Published behavior | What to listen for |

@@ -71,6 +71,11 @@ async function check(){
       const before=await local.textContent('#motion')
       await local.click('#expire')
       assert.notEqual(await local.textContent('#motion'),before)
+      const held=await local.textContent('#motion')
+      await local.click('#glide')
+      assert.equal(await local.getAttribute('#glide','aria-pressed'),'true')
+      assert.notEqual(await local.textContent('#motion'),held)
+      assert.notEqual(await local.textContent('#motion'),before)
       assert.equal(await local.inputValue('#seek'),'200')
       await local.close()
     }

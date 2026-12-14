@@ -181,18 +181,25 @@ def simulate(parsed, patterns, timeout_us=None, *, keys_resume="phase"):
                 code={m: sha256(p.code).hexdigest() for m, p in zip(MODELS, players)})
 
 
-def compare_keys(rows, patterns, timeout_us=None):
-    """Vary just the virtual motion program for an existing performance."""
-    runs = [simulate(rows, patterns, timeout_us, keys_resume=name) for name in ("phase", "hold")]
-    a, b = runs
+def _motion_changes(a, b):
     for key in ("spans", "unmatched", "controls", "positions", "next_clock", "running"):
         if a[key] != b[key]:
             raise RuntimeError(f"Unexpected difference between Keys runs in {key}")
     if [m[:2] for m in a["motion"]] != [m[:2] for m in b["motion"]]:
         raise RuntimeError("Unexpected difference between Keys motion times")
     changed = [p[0] for p, q in zip(a["motion"], b["motion"]) if p != q]
-    return runs, dict(changed_samples=len(changed), total_samples=len(a["motion"]),
-                      first_change_us=changed[0] if changed else None)
+    return dict(changed_samples=len(changed), total_samples=len(a["motion"]),
+                first_change_us=changed[0] if changed else None)
+
+
+def compare_keys(rows, patterns, timeout_us=None, *, include_glide=False):
+    """Vary only motion on Continue. Preserve the original two-run report by default."""
+    modes = ("phase", "hold", "glide") if include_glide else ("phase", "hold")
+    runs = [simulate(rows, patterns, timeout_us, keys_resume=name) for name in modes]
+    changes = _motion_changes(runs[0], runs[1])
+    if include_glide:
+        changes = dict(hold=changes, glide=_motion_changes(runs[0], runs[2]))
+    return runs, changes
 
 
 def summary(run):
@@ -230,13 +237,16 @@ def main(argv=None):
     run.add_argument("log", type=Path)
     run.add_argument("--page", type=Path, help="New local file ending .private.html")
     run.add_argument("--library", type=Path)
-    run.add_argument("--compare-keys", action="store_true",
-                     help="Compare phase and held motion, using the same optional timeout")
+    comparison = run.add_mutually_exclusive_group()
+    comparison.add_argument("--compare-keys", action="store_true",
+                            help="Compare Phase and Hold motion")
+    comparison.add_argument("--compare-glide", action="store_true",
+                            help="Compare Phase, Hold and Glide motion on the same phrase")
     for model in MODELS:
         run.add_argument("--" + model, help="Librarian pattern ID")
     for cmd in (demo, run):
         cmd.add_argument("--timeout-us", type=int,
-                         help="Timeout in both Keys runs, otherwise in pass B only (default 80000)")
+                         help="Timeout in all Keys runs, otherwise in pass B only (default 80000)")
     args = cli.parse_args(argv)
     try:
         if args.action == "publish-demo":
@@ -257,8 +267,9 @@ def main(argv=None):
                 rows = midilog.parse(stream)
             selected = scores(args.library, args.bass, args.keys)
         report = dict(order=["OUT", "VCO1", "VCO2", "VCO3", "Keys"])
-        if args.action == "run" and args.compare_keys:
-            runs, report["motion"] = compare_keys(rows, selected, args.timeout_us)
+        if args.action == "run" and (args.compare_keys or args.compare_glide):
+            runs, report["motion"] = compare_keys(rows, selected, args.timeout_us,
+                                                   include_glide=args.compare_glide)
         else:
             limit = 80000 if args.timeout_us is None else args.timeout_us
             runs = [simulate(rows, selected, t) for t in (None, limit)]

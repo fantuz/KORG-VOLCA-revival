@@ -1,5 +1,13 @@
 # Release notes
 
+## [Original FM and Keys Glide](https://github.com/fantuz/KORG-VOLCA-revival/milestone/17) · 14 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Original FM checker](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) | Hash both FM 1.07 WAVs locally and catch mismatched releases or stage order. [Two independent readers](recovery/fm_reader.md) agreed on 364,612 symbols and 262,144 decoded bytes. |
+| [Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) | Glide carries the previous control values across a mid-step Continue. Compare three virtual programs at three ratios or [open a private comparison](firmware/replay.md#compare-motion-on-your-own-phrase). Phase remains the default. |
+| [FM recovery evidence](recovery/fm_evidence.md) | Preserve bank order and linked sequences separately. The update files leave board-level restore unverified. |
+
 ## [Kick, Keys and source verification](https://github.com/fantuz/KORG-VOLCA-revival/milestone/16) · 14 December 2026
 
 | Area | What changed |

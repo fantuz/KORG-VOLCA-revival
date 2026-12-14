@@ -1,6 +1,15 @@
 @ A single Keys lane. Render four virtual subdivisions of each incoming
 @ clock. r7 tags events with the subdivision. No physical timer assumed.
 init_voices:
+.if GLIDE_RESUME
+@ Byte 23 is 0 for Phase, 255 when armed, then 1..23 for the ramp origin.
+@ Bytes 28..29 are the last emitted values and 30..31 the frozen pair.
+movs r0, #0
+strb r0, [r5, #23]
+movw r0, #65535
+strh r0, [r5, #28]
+strh r0, [r5, #30]
+.endif
 apply_mutes:
 bx lr
 stop_voices:
@@ -42,6 +51,21 @@ it ne
 movne.w r9, #0
 .endif
 
+.if GLIDE_RESUME
+@ At a printed boundary return to Phase. Otherwise a fresh Continue
+@ freezes the last rendered pair, including a partially completed glide.
+cmp r9, #0
+beq set_origin
+ldrb r0, [r5, #23]
+cmp r0, #255
+bne sample_controls
+ldrh r0, [r5, #28]
+strh r0, [r5, #30]
+set_origin:
+strb.w r9, [r5, #23]
+sample_controls:
+.endif
+
 @ Recompute motion from absolute phase, including on the first clock
 @ after a seek. Host supplies the first anchor again after the last.
 ldr r4, [r5, #24]
@@ -49,11 +73,21 @@ strh r7, [r4]
 strh.w r10, [r4, #2]
 add.w r1, r11, r8
 adds r1, #8
+.if GLIDE_RESUME
+ldrb.w r12, [r5, #30]
+.endif
 bl value_at
 strh r0, [r4, #4]
+.if GLIDE_RESUME
+strb r0, [r5, #28]
+ldrb.w r12, [r5, #31]
+.endif
 adds r1, #17
 bl value_at
 strh r0, [r4, #6]
+.if GLIDE_RESUME
+strb r0, [r5, #29]
+.endif
 adds r4, #8
 str r4, [r5, #24]
 
@@ -92,6 +126,25 @@ ldrb r0, [r1]
 ldrb.w r2, [r11, #5]
 cmp r2, #0
 beq value_ready
+.if GLIDE_RESUME
+@ A cold seek has no previous sample. Retain this step's own anchor
+@ in that case. Disabled lanes interpolate 255 to 255 throughout.
+ldrb r3, [r5, #23]
+cmp r3, #0
+beq step_curve
+cmp r12, #255
+it ne
+movne r0, r12
+step_curve:
+sub.w r12, r9, r3       @ Elapsed since the first resumed sample.
+rsb.w r3, r3, #24       @ Duration through the next printed boundary.
+rsb.w r2, r9, #24
+muls r0, r2
+ldrb r2, [r1, #1]
+mla r0, r2, r12, r0
+add.w r0, r0, r3, lsr #1
+udiv r0, r0, r3
+.else
 ldrb r2, [r1, #1]
 rsb.w r3, r9, #24
 muls r0, r3
@@ -99,5 +152,6 @@ mla r0, r2, r9, r0
 adds r0, #12
 movs r2, #24
 udiv r0, r0, r2
+.endif
 value_ready:
 bx lr

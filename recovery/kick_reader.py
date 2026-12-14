@@ -23,7 +23,7 @@ def _channel(samples):
     sine = (c - g + (b + d - f - h) * _DIAGONAL) / 4
     cosine = (a - e + (b - d - f + h) * _DIAGONAL) / 4
     power = sine * sine + cosine * cosine
-    # Conservative acceptance windows for this exact digital release.
+    # Acceptance windows checked on the archived Kick and original FM WAVs.
     if not (2500**2 <= power <= 7000**2 or 17000**2 <= power <= 25000**2):
         raise ValueError("Unexpected channel amplitude")
     if abs(abs(sine) - abs(cosine)) < 200:
@@ -99,24 +99,30 @@ def _packet(stream, lead, *, header=False):
     return body, False
 
 
-def _image(symbols):
+def _stage(symbols, *, identity, gap):
+    """Decode one 512-page stereo stage. The caller checks the release as a whole."""
     stream = BytesIO(symbols)
     header, _ = _packet(stream, 10000, header=True)
-    if header != _HEADER:
-        raise ValueError("Expected Kick 1.05 identity")
+    if header != identity:
+        raise ValueError("Unexpected model, release or stage identity")
     image = bytearray()
     fills = 0
     for page in range(512):
-        body, fill = _packet(stream, 30 if page else 8000)
+        body, fill = _packet(stream, gap if page else 8000)
         image.extend(body)
         fills += fill
-    if stream.read() != b"\x09" * 4030:
+    if stream.read() != b"\x09" * (4000 + gap):
         raise ValueError("Missing ending or unexpected trailing symbols")
+    return bytes(image), fills
+
+
+def _image(symbols):
+    image, fills = _stage(symbols, identity=_HEADER, gap=30)
     if sum(word for word, in struct.iter_unpack("<H", image)) % 65536:
         raise ValueError("Image word sum mismatch")
     if sha256(image).hexdigest() != _IMAGE_SHA256:
         raise ValueError("Image digest mismatch")
-    return bytes(image), fills
+    return image, fills
 
 
 def _extract(wav):

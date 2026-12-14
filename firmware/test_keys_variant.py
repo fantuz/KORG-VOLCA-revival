@@ -18,20 +18,28 @@ def interpolate(anchors, tick):
     return (first * (24 - phase) + last * phase + 12) // 24
 
 
+def glide_value(start, end, elapsed, duration):
+    return int(start + (end - start) * elapsed / duration + 0.5)
+
+
 class KeysVariantTests(unittest.TestCase):
-    def test_default_unchanged_and_hold_is_separate_code(self):
+    def test_default_and_hold_unchanged_and_glide_is_separate_code(self):
         phase = Keys({}).code
         hold = Keys({}, resume="hold").code
+        glide = Keys({}, resume="glide").code
         self.assertEqual(phase, Keys({}, resume="phase").code)
-        self.assertEqual((len(phase), len(hold)), (786, 808))
+        self.assertEqual((len(phase), len(hold), len(glide)), (786, 808, 860))
         self.assertEqual(sha256(phase).hexdigest(),
                          "5e15aa365ec01ee03e611566df40c4ac0ccf4baaaddc83eee1166fe43e9d91b5")
         self.assertEqual(sha256(hold).hexdigest(),
                          "45d3fd2404fd1b28d09a995c3c27e8699282390fea340ba2b255550c417d24d8")
+        self.assertEqual(sha256(glide).hexdigest(),
+                         "1a538eee07ca7710afe2dae96fdb1e75563fed88a3a1a244e0ab3bfbcbb7efdd")
         for model, options in (("bass", dict(performance=True)), ("keys", dict(midi=True)),
                                ("keys", {})):
-            with self.assertRaises(ValueError):
-                assemble(model, resume="hold", **options)
+            for mode in ("hold", "glide"):
+                with self.assertRaises(ValueError):
+                    assemble(model, resume=mode, **options)
         with self.assertRaises(ValueError):
             Keys({}, resume="other")
         with self.assertRaises(ValueError):
@@ -50,6 +58,7 @@ class KeysVariantTests(unittest.TestCase):
                                                    [48, "Stop", 78]])
                 phase, hold = run["phase"], run["hold"]
                 self.assertEqual(phase["notes"], hold["notes"])
+                self.assertEqual(phase["notes"], run["glide"]["notes"])
                 # A tie after Stop starts all voices again, even common pitch 48.
                 # At clock 6 the same chord links through its previous gate expiry.
                 expected = []
@@ -62,35 +71,53 @@ class KeysVariantTests(unittest.TestCase):
                 self.assertEqual(len(phase["notes"]), 32 if divisor == 1 else 22)
                 changed = {1: range(12, 24), 2: range(12), 4: range(18)}[divisor]
                 self.assertEqual(run["changed"], list(changed))
+                self.assertEqual(run["glide_changed"], list(range(12, 23) if divisor == 1 else changed))
+                peaks = [keys_variant.peak_change(run[mode]["motion"]) for mode in keys_variant.MODES]
+                self.assertEqual(peaks, {1: [3, 72, 4], 2: [4, 96, 10], 4: [4, 90, 6]}[divisor])
                 self.assertEqual(len(phase["motion"]), 192 // divisor)
                 anchors = [run["anchors"][name] for name in ("cutoff", "delay_time")]
-                for index, (left, right) in enumerate(zip(phase["motion"], hold["motion"], strict=True)):
+                values = None
+                rows = zip(phase["motion"], hold["motion"], run["glide"]["motion"], strict=True)
+                for index, (left, right, glide) in enumerate(rows):
                     clock, sub = divmod(index * divisor, 4)
                     tick = (120 // divisor + index) % 192
                     self.assertEqual(left, [clock, sub, tick, *(interpolate(a, tick) for a in anchors)])
                     sample = tick - tick % 24 if index in changed else tick
                     self.assertEqual(right, [clock, sub, tick, *(interpolate(a, sample) for a in anchors)])
+                    step, within = divmod(tick, 24)
+                    if within == 0 or index in (0, 12 // divisor):
+                        origin = values if within and values else [a[step] for a in anchors]
+                        target = [a[(step + 1) % 8] for a in anchors]
+                        start, duration = index, 24 - within
+                    values = [glide_value(x, y, index - start, duration) for x, y in zip(origin, target)]
+                    self.assertEqual(glide, [clock, sub, tick, *values])
 
-    def test_every_resume_phase_releases_hold_on_loop_wrap(self):
+    def test_every_resume_phase_rejoins_normal_motion_on_loop_wrap(self):
         anchors = (5, 60, 125)
         for divisor in (1, 2, 4):
-            player = Keys({}, steps=3, divisor=divisor, smooth=True, cutoff=anchors, resume="hold")
+            pair = [Keys({}, steps=3, divisor=divisor, smooth=True, cutoff=anchors, resume=mode)
+                    for mode in ("hold", "glide")]
             for pause in range(6 * divisor):
                 with self.subTest(divisor=divisor, pause=pause):
                     # High and low position bytes select the last step in this loop.
-                    for byte in pointer(3002 * divisor) + bytes([CONTINUE] + [CLOCK] * pause):
-                        player.receive(byte)
-                    player.receive(STOP)
-                    player.receive(CONTINUE)
+                    data = pointer(3002 * divisor) + bytes([CONTINUE] + [CLOCK] * pause + [STOP, CONTINUE])
+                    for player in pair:
+                        for byte in data:
+                            player.receive(byte)
                     start = 48 + pause * 4 // divisor
                     for clock in range(6 * divisor + 1):
-                        result = player.receive(CLOCK)
-                        for sub, sample in zip(range(0, 4, divisor), result.motion, strict=True):
+                        hold, glide = [p.receive(CLOCK).motion for p in pair]
+                        for sub, fixed, ramp in zip(range(0, 4, divisor), hold, glide, strict=True):
                             elapsed = (4 * clock + sub) // divisor
                             tick = (start + elapsed) % 72
-                            expected = 125 if pause and tick >= 48 else interpolate(anchors, tick)
-                            self.assertEqual(sample, Motion(sub, tick, expected, None))
-                    player.receive(STOP)
+                            a = b = interpolate(anchors, tick)
+                            if pause and tick >= 48:
+                                a = 125
+                                b = glide_value(interpolate(anchors, start - 1), 5, elapsed, 72 - start)
+                            self.assertEqual(fixed, Motion(sub, tick, a, None))
+                            self.assertEqual(ramp, Motion(sub, tick, b, None))
+                    for player in pair:
+                        player.receive(STOP)
 
     def test_timeout_and_ignored_commands_preserve_clock_and_gates(self):
         player = Keys({0: Play((60,), 24)}, steps=2, smooth=True, delay_time=(0, 120),
@@ -113,13 +140,63 @@ class KeysVariantTests(unittest.TestCase):
 
     def test_stepped_motion_late_attack_and_rest_are_unchanged(self):
         for divisor in (1, 2, 4):
-            config = dict(steps=2, cutoff=(12, 120), divisor=divisor)
             events = {13: Play((44, 49), 24), 15: "rest"}
-            a, b = Keys(events, **config), Keys(events, **config, resume="hold")
-            trace = pointer(1) + bytes([CONTINUE] + [CLOCK] * 48 + [STOP])
-            for byte in trace:
-                self.assertEqual(a.receive(byte), b.receive(byte))
-                self.assertEqual(a.held, b.held)
+            for config in (dict(cutoff=(12, 120)), dict(smooth=True)):
+                players = [Keys(events, steps=2, divisor=divisor, resume=mode, **config)
+                           for mode in ("phase", "hold", "glide")]
+                trace = pointer(1) + bytes([CONTINUE, CLOCK, STOP, CONTINUE] + [CLOCK] * 48 + [STOP])
+                for byte in trace:
+                    a, b, c = [p.receive(byte) for p in players]
+                    self.assertEqual(a, b)
+                    self.assertEqual(a, c)
+                    self.assertEqual(len({p.held for p in players}), 1)
+
+    def test_glide_warm_seek_repeated_stop_timeout_and_ties(self):
+        events = {0: Play((48,), 24)}
+        events.update({tick: Play((55,), 2, link=True) for tick in (36, 38, 40, 42)})
+        player = Keys(events, steps=3, divisor=2, smooth=True, cutoff=(10, 100, 34),
+                      delay_time=(110, 4, 101), resume="glide", timeout_us=100)
+
+        def send(t, *data):
+            for byte in data:
+                result = player.receive(byte, at_us=t)
+            return result
+
+        def notes(result):
+            return [(n.pitch, n.velocity) for n in result.notes]
+
+        first = send(0, START, CLOCK)
+        self.assertEqual(first.motion[-1], Motion(2, 1, 14, 106))
+        self.assertEqual(notes(send(1, STOP)), [(48, 0)])
+        # Seek into a different step. Start at the previous output, not its new anchor.
+        moved = send(10, *pointer(3), CONTINUE, CLOCK)
+        self.assertEqual(moved.motion, (Motion(0, 36, 14, 106), Motion(2, 37, 16, 106)))
+        self.assertEqual(notes(moved), [(55, 100)])
+        self.assertEqual(notes(send(11, STOP)), [(55, 0)])
+        resumed = send(20, CONTINUE, CLOCK)
+        self.assertEqual(resumed.motion, (Motion(0, 38, 16, 106), Motion(2, 39, 18, 106)))
+        self.assertEqual(notes(resumed), [(55, 100)])
+        # Redundant Continue while playing cannot restart either the ramp or the tie.
+        linked = send(30, CONTINUE, CLOCK)
+        self.assertEqual(linked.motion, (Motion(0, 40, 20, 105), Motion(2, 41, 21, 105)))
+        self.assertFalse(linked.notes)
+        expired = send(130, CONTINUE)
+        self.assertTrue(expired.timed_out)
+        self.assertEqual(notes(expired), [(55, 0)])
+        restart = send(140, CLOCK)
+        self.assertEqual(restart.motion[0], Motion(0, 42, 21, 105))
+        self.assertEqual(notes(restart), [(55, 100)])
+        self.assertEqual(notes(send(150, CLOCK)), [(55, 0)])
+        # A Start with no intervening clock must forget every old sample.
+        cold = send(160, STOP, START, STOP, *pointer(3), CONTINUE, CLOCK)
+        self.assertEqual(cold.motion[0], Motion(0, 36, 100, 4))
+
+    def test_glide_uses_zero_as_a_real_value_and_keeps_absent_lane_empty(self):
+        player = Keys({}, steps=3, divisor=4, smooth=True, delay_time=(0, 127, 51), resume="glide")
+        for byte in bytes([START, CLOCK, STOP]) + pointer(5) + bytes([CONTINUE]):
+            player.receive(byte)
+        self.assertEqual(player.receive(CLOCK).motion, (Motion(0, 30, None, 0),))
+        self.assertEqual(player.receive(CLOCK).motion, (Motion(0, 31, None, 3),))
 
     def test_holding_motion_never_rewinds_a_flux_gate(self):
         for divisor in (1, 2, 4):
