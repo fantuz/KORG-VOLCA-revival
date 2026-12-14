@@ -1,10 +1,46 @@
 # KORG VOLCA Revival
 
-**[Play Studio 1.5 Web](https://fantuz.github.io/KORG-VOLCA-revival/)** · [Stable offline ZIP and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) · [Handbook](workstation/README.md) · [1.5 milestone](https://github.com/fantuz/KORG-VOLCA-revival/milestone/9)
+<p align="center">
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-web.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/fantuz/KORG-VOLCA-revival/studio-web.yml?branch=main&amp;label=Studio%20web" alt="Studio web compatibility" height="20"></a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/interchange.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/fantuz/KORG-VOLCA-revival/interchange.yml?branch=main&amp;label=Interchange" alt="Studio interoperability" height="20"></a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-timing.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/fantuz/KORG-VOLCA-revival/studio-timing.yml?branch=main&amp;label=MIDI%20timing" alt="Studio initial lead experiment" height="20"></a>
+  <br>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/latest"><img src="https://img.shields.io/github/v/release/fantuz/KORG-VOLCA-revival?label=stable&amp;sort=date" alt="Latest stable release" height="20"></a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/github/downloads/fantuz/KORG-VOLCA-revival/total?label=downloads" alt="GitHub release downloads" height="20"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-507269" alt="MIT license" height="20"></a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
+</p>
+
+Arrange a set, rehearse a loop and record a WAV in your browser. Start with the three songs in the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or connect a MIDI instrument.
+
+<p align="center">
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
+  <br>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/9">1.5 milestone</a>
+</p>
+
+| Studio 1.5 | Choose your download |
+| --- | --- |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0/Volca-Revival-Studio-1.5-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-windows-x64.zip) |
+| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-macos-x64.dmg) |
+| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/volca-revival-studio_1.5.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/Volca-Revival-Studio-1.5.0-beta.1-linux-amd64.tar.gz) |
+
+The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.5.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.5.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="workstation/live.png"><img src="workstation/live.png" alt="OpenTheremin input and Volca FM2 preview with MIDI ports off"></a><br><sub><a href="workstation/live.md"><b>Live MIDI</b></a> · Preview a Keys phrase on FM2 before connecting.</sub></td>
+    <td width="50%" align="center"><a href="workstation/rehearsal.png"><img src="workstation/rehearsal.png" alt="A/B loop running at half speed across three meters"></a><br><sub><a href="workstation/rehearsal.md"><b>A/B rehearsal</b></a> · Compare two versions across a meter change.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="workstation/pad.png"><img src="workstation/pad.png" alt="Monotribe A playing in glide mode on the XY pad"></a><br><sub><a href="workstation/pad.md"><b>XY pad</b></a> · Drag to change pitch and level.</sub></td>
+    <td width="50%" align="center"><a href="workstation/setlist.png"><img src="workstation/setlist.png" alt="Three songs with the bar cues for Cloud Atlas expanded"></a><br><sub><a href="workstation/setlist.md"><b>Set list</b></a> · Plan the running order and inspect cues.</sub></td>
+  </tr>
+</table>
 
 **Play your instruments with Studio 1.5.** Open **MIDI** in desktop Chrome or Edge. Select **Volca FM2** to preview a Keys phrase without opening a port. [Seven live output profiles](workstation/devices.md) cover FM, FM2, Sample, two Sample2 modes, Drum split mode and a general external instrument. The receiver supplies its own sound.
-
-![Studio MIDI setup showing OpenTheremin input and Volca FM2 output before connection](workstation/live.png)
 
 **[Connect a keyboard or OpenTheremin Bridge](workstation/live.md)** · Filter input on any of 16 channels, adjust touch and transpose, use sustain and pitch bend, or [map three controls](workstation/maps.md). Bridge can play a continuous voice through an existing MIDI input. Split parts across several outputs and [check an entire set](workstation/preflight.md) before connecting anything. Physical MIDI tests are [still open](https://github.com/fantuz/KORG-VOLCA-revival/issues/11).
 
@@ -20,13 +56,9 @@
 
 For offline use, choose **Try Evening set** in an empty **Set lists** panel or save the [sample file](https://fantuz.github.io/KORG-VOLCA-revival/Evening.set.json). Both **Open** and **Set lists → Open set** accept it. [See what changed across Pages builds](workstation/history.md).
 
-![Studio's A/B loop crossing three meters](workstation/rehearsal.png)
-
 **Arrange and exchange** · [Tap a tempo and play from a step](workstation/timing.md#find-a-beat-and-start-there), compare original MIDI timing with the Studio preview, or [open a WAV with beat markers in Beatgrid Studio](workstation/beatgrid.md). The [Pages history](workstation/history.md) traces changes across 23 previous deployments.
 
 [Bass and Keys recovery](recovery/evidence.md#corroborate-repeated-regions) remains theoretical. A new offline check compares suspicious repeats with a third, independently documented pre-service capture. Synthetic data can reveal contradictions or ambiguous evidence. Physical restoration remains unverified.
-
-Desktop previews lack publisher signatures and Apple notarization. Keep system protections enabled. The [portable browser edition](studio.html) works offline. See [packages and checksum verification](workstation/distribution.md).
 
 Press **Play** for *Night Transit*. Choose **Beats + Kick** for the ten drum parts and pitched kick, or switch to **Monotribes** to alternate the two units. Create up to eight scenes across 23 parts. **Arrange** builds songs up to 256 bars. [Change tempo and meter](workstation/timing.md) on a bar or change tempo within a step. Choose a bar to start there. Record a live set or render separate WAV files under **Mix & WAV**.
 
