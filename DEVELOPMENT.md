@@ -9,7 +9,7 @@ This is an offline research project. Use a local checkout. The musical models ne
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
 | Local suite with the reference packages | 291 Python tests passed, no skips. |
 | [Studio 1.5 Web](workstation/preflight.md) | 161 Node tests, 11 historical checks and 24 prior deployments. Three routes on two simulated ports shared clock timestamps. The three-song check covered 23 bars and 549 attacks. Mobile checks covered local maps, pickup, conflicts, disconnection and timing report export. |
-| [1.5 timing](workstation/benchmark.md) | The isolated Windows retest captured all 48 attacks with zero late steps across Edge, Chrome, Chromium and Firefox. One earlier Chrome Balanced run during concurrent tests had one late step and a 174.758 ms worst residual. Windows Playwright WebKit lacked Web Audio. [Comparison and limits](https://github.com/fantuz/KORG-VOLCA-revival/issues/54). |
+| [1.5 timing](workstation/benchmark.md) | The isolated Windows retest captured all 48 attacks with zero late steps across Edge, Chrome, Chromium and Firefox. One earlier Chrome Balanced run during concurrent tests had one late step and a 174.758 ms worst residual. Windows Playwright WebKit lacked Web Audio. [Comparison and limits](workstation/results-1.5.md). |
 | [Studio 1.4 Web](workstation/live.md) | 132 Node tests, 11 historical checks and 23 prior deployments. Mocked ports exercised 16 channels, seven profiles, sustain, knob learning, Bridge control, failed opens, interruption and unplugging. A 91-message sweep produced one undo entry and the expected final stored value. |
 | [Live timing](workstation/latency.md) | Six muted Edge runs. All 36 attacks present. Live reduced the measured internal offset, with greater level variation. The UI test simulates a timer stall and checks Stop during warm-up. |
 | [Studio 1.3 Web](workstation/distribution.md) | 112 Node tests and 11 historical checks. The Pages audit covered 22 prior deployments, 12 distinct bundles and 454 controls. Chrome, Edge, Chromium and Firefox each rendered a non-silent stereo WAV of 295,470 frames. The Windows WebKit runtime passed file checks with the missing-audio notice. |
@@ -235,3 +235,15 @@ node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=4 --ob
 ```
 
 The [web workflow](.github/workflows/studio-web.yml) exercises the release file and optionally Pages. Desktop packaging runs four pairs in each launched application. Compare with the four browser pairs on that job’s runner. Retain incomplete measurements and separate operating systems, first launches and scheduling modes. These tests use synthetic MIDI or no devices.
+
+### Reproduce the timing comparison
+
+[Studio 1.5 timing results](workstation/results-1.5.md) include the staged desktop builds, Playwright Chromium on the same runners, and local desktop and browser trials on Windows. Rebuild the summary and run the two experiments from the root.
+
+```console
+node workstation/timing_summary.cjs
+node workstation/timing_sweep.cjs
+node workstation/timing_lead.cjs
+```
+
+The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
