@@ -1,5 +1,7 @@
 # Independent firmware research
 
+The [seven-unit review](restore_evidence.md) compares manufacturer manuals and MIDI documentation with community firmware notes. The [restore rehearsal](rehearsal.md) tests archive identity and sound references separately. The [extended Keys experiment](../firmware/keys_variant.md#five-ways-to-resume) measures control changes after clock loss, repeated stops and long seeks.
+
 Review dated 14 December 2026. Start with the [manufacturer record](manufacturer.md), [community reports and source projects](community.md) and [preservation comparisons](../PRESERVATION.md). The public [checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) run independently on synthetic inputs. Each job reports its own result if another fails. Private checks use the local reference archive only. No external tool, forum attachment, user capture or manufacturer file enters these jobs.
 
 ## Four questions with separate tests

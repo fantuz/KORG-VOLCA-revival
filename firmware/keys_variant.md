@@ -2,7 +2,7 @@
 
 The [Hold experiment](https://github.com/fantuz/KORG-VOLCA-revival/issues/77) and [Glide follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/82) compare three original Thumb programs on emulated Cortex-M3 CPUs. All three use the same eight-step score. No KORG software, instrument or MIDI port is needed. No hardware image is produced.
 
-[Listen to the Keys comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html). The web page illustrates cutoff with a low-pass filter and delay with one quiet delayed copy. It synthesizes the sound locally without recording audio.
+[Listen to the Keys comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html). Choose a **Passage** and a tempo ratio. Play A, B or C to hear the same MIDI events on each virtual program. The web page illustrates cutoff with a low-pass filter and delay with one quiet delayed copy. It synthesizes the sound locally without recording audio.
 
 When a song resumes halfway through a step, where should the cutoff and delay time begin?
 
@@ -42,6 +42,39 @@ Phase has the smallest peak in this passage. Glide keeps the very first resumed 
 
 For your own score and recorded transport, use [private replay with `--compare-glide`](replay.md#compare-motion-on-your-own-phrase). Keep the records and any generated private page local.
 
+## Five ways to resume
+
+The [extended comparison](https://github.com/fantuz/KORG-VOLCA-revival/issues/86) measures the final Continue in each passage. **On Continue** compares each program’s last output before the interruption with its first output after it. **Peak afterward** measures the largest single change from that first output through the step anchor. Each number uses the larger absolute change in the two controls, in units on the 0–127 scale.
+
+Try **Two long seeks** at **1 / 4**. Press **Last Continue**, then **Later peak C** with Glide selected. The first change is zero and the largest later change is three. Switch to **1 / 1**. The same seek now lands on a step boundary, so all three programs jump 58 units immediately. A dash means there was no interval left to measure. The **Later peak** button is unavailable in that case. Otherwise it jumps to the first occurrence of the largest later change for the selected mode.
+
+Each table cell shows **first change → later peak**. The tick count is the number of intervals remaining at the last Continue.
+
+| Passage | Ratio | Ticks left | Phase | Hold | Glide |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single stop | 1/1 | 12 | 3 → 3 | 33 → 72 | 0 → 4 |
+| | 1/2 | 6 | 4 → 4 | 0 → 96 | 0 → 10 |
+| | 1/4 | 15 | 4 → 4 | 0 → 90 | 0 → 6 |
+| Repeated stops | 1/1 | 12 | 3 → 3 | 0 → 72 | 0 → 4 |
+| | 1/2 | 6 | 4 → 4 | 0 → 96 | 0 → 12 |
+| | 1/4 | 15 | 4 → 4 | 0 → 90 | 0 → 6 |
+| Two long seeks | 1/1 | 0 | 58 → — | 58 → — | 58 → — |
+| | 1/2 | 12 | 35 → 4 | 60 → 96 | 0 → 7 |
+| | 1/4 | 18 | 63 → 4 | 30 → 90 | 0 → 3 |
+| Clock loss | 1/1 | 12 | 3 → 3 | 33 → 72 | 0 → 4 |
+| | 1/2 | 6 | 4 → 4 | 0 → 96 | 0 → 10 |
+| | 1/4 | 15 | 4 → 4 | 0 → 90 | 0 → 6 |
+| One clock left | 1/1 | 4 | 3 → 3 | 52 → 66 | 0 → 4 |
+| | 1/2 | 2 | 5 → 5 | 94 → 108 | 0 → 7 |
+| | 1/4 | 1 | 4 → 4 | 0 → 90 | 0 → 10 |
+
+Glide preserved the last output on all 14 mid-step returns in this set. That does not guarantee the smallest change later. At quarter speed with one tick left, Glide moves ten units in the only remaining interval. Phase moves four on entry and four more to reach the anchor. Phase stays the default.
+
+- **Repeated stops** interrupts playback after one, two and three played clocks. A new Glide starts from the previous ramp’s most recent rounded output.
+- **Two long seeks** jumps to Song Position Pointer 16,383 after three clocks, then back to 8,197 after six. These positions address absolute clocks 98,298 and 49,182. Both wrap into the same eight-step score.
+- **Clock loss** omits the Stop byte. A simulated 250 ms watchdog releases the chord. One stray clock is ignored before Continue. Notes and motion match Single stop on the played clock axis. The audio illustrates the longer hold and gap at the chosen playback speed. No device timeout has been measured.
+- **One clock left** resumes after 17 played clocks, at absolute clock 47. The score adds a chord at ticks 47, 94 and 188 to make the return audible at each ratio. All three programs receive the same additional notes.
+
 ## Reproduce the comparison
 
 From the repository root with Python 3.12 and the [lab dependencies](../bass/requirements.txt) installed, run
@@ -49,10 +82,16 @@ From the repository root with Python 3.12 and the [lab dependencies](../bass/req
 ```console
 python -m firmware.keys_variant
 python -m firmware.keys_variant --trace
+python -m firmware.keys_variant --case all
+python -m firmware.keys_variant --case seek --trace
 python -m unittest -v firmware.test_keys_variant firmware.test_performance
 ```
 
-The first command prints a summary. The second prints JSON for all three ratios. Each motion row gives the elapsed clock index, subdivision, loop tick, cutoff and delay. Note rows give the clock index, subdivision, pitch and velocity, with zero for release. Indices start at zero. A Stop release precedes an attack at the same clock index. `changed` lists the Hold rows where one or both controls differ from Phase. `glide_changed` does the same for Glide. No timing is inferred from the host computer.
+The default passage is `single`. Use `--case repeat`, `seek`, `loss`, `last` or `all` for the other comparisons. The summary gives first and later peaks in Phase, Hold and Glide order. With `--trace` each run includes all three programs. **Download trace** on the page saves the selected passage and ratio.
+
+Each motion row gives the played clock index, subdivision, loop tick, cutoff and delay. Note rows give the clock index, subdivision, pitch and velocity, with zero for release. Indices start at zero. A Stop release precedes an attack at the same clock index. `changed` lists the Hold rows where one or both controls differ from Phase. `glide_changed` does the same for Glide.
+
+`resume_window` gives the inclusive motion indices at the last Continue and its step anchor. Each mode includes `entry_jump`, `later_jump`, `later_index` and `peak_jump`. Both later fields are null on an aligned return. In the clock-loss passage `gap` maps played clock 3 onto the simulated timeline. At 120 BPM there are 48 clocks per second. The last clock before the gap is 2, timeout releases the notes at interval 14, the stray clock arrives at 15, and Continue and the next accepted clock arrive at 16. Timing comes from this script alone.
 
 To regenerate the [public page](../docs/keys.html) from the synthetic score and check its controls, run
 

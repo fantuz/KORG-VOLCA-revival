@@ -23,6 +23,82 @@ def glide_value(start, end, elapsed, duration):
 
 
 class KeysVariantTests(unittest.TestCase):
+    def test_all_passages_transport_and_interrupted_motion_against_reference(self):
+        # Destinations in absolute MIDI clocks, independent of the receiver state.
+        paths = {"single": {3: 33}, "repeat": {1: 31, 2: 32, 3: 33},
+                 "seek": {3: 98298, 6: 49182}, "last": {17: 47}, "loss": {3: 33}}
+        with redirect_stdout(StringIO()) as output:
+            keys_variant.main(["--case", "all", "--trace"])
+        runs = json.loads(output.getvalue())
+        self.assertEqual(len(runs), 15)
+        self.assertEqual({(r["case"], r["divisor"]) for r in runs},
+                         {(name, d) for name in paths for d in (1, 2, 4)})
+        for run in runs:
+            case, divisor = run["case"], run["divisor"]
+            with self.subTest(case=case, divisor=divisor):
+                path = {0: 30, **paths[case]}
+                self.assertEqual([(c, pos) for c, action, pos in run["controls"] if action == "Continue"],
+                                 list(path.items()))
+                self.assertEqual(run["phase"]["notes"], run["glide"]["notes"])
+                self.assertEqual(run["phase"]["notes"], run["hold"]["notes"])
+                lanes = [keys_variant.CUTOFF, keys_variant.DELAY]
+                emitted = None
+                for i, row in enumerate(run["glide"]["motion"]):
+                    clock, sub = divmod(i * divisor, 4)
+                    if clock in path and sub == 0:
+                        position, origin = path[clock], clock
+                    tick = ((position + clock - origin) * 4 + sub) // divisor % 192
+                    step, within = divmod(tick, 24)
+                    if not within or (clock in path and sub == 0):
+                        start = emitted if within and emitted else [a[step] for a in lanes]
+                        target = [a[(step + 1) % 8] for a in lanes]
+                        begin, duration = i, 24 - within
+                    emitted = [glide_value(x, y, i-begin, duration) for x, y in zip(start, target)]
+                    self.assertEqual(row, [clock, sub, tick, *emitted])
+                    if clock == max(path) and not sub:
+                        expected = [i, i + (-tick % 24)]
+                        self.assertEqual(run["resume_window"], expected)
+                first, last = run["resume_window"]
+                for mode in keys_variant.MODES:
+                    trace = run[mode]
+                    rows = trace["motion"][first-1:last+1]
+                    jumps = [max(abs(a[3]-b[3]), abs(a[4]-b[4])) for a, b in zip(rows, rows[1:])]
+                    self.assertEqual(trace["entry_jump"], jumps[0])
+                    self.assertEqual(trace["peak_jump"], max(jumps))
+                    self.assertEqual(trace["later_jump"], max(jumps[1:], default=None))
+                    index = first + 1 + jumps[1:].index(max(jumps[1:])) if last > first else None
+                    self.assertEqual(trace["later_index"], index)
+                if last > first:
+                    self.assertEqual(run["glide"]["entry_jump"], 0)
+
+    def test_one_interval_vs_seek_onto_boundary_and_long_seek_inside_step(self):
+        last = keys_variant.compare(4, "last")
+        self.assertEqual(last["resume_window"], [17, 18])
+        self.assertEqual(last["glide"]["later_index"], 18)
+        self.assertEqual((last["glide"]["entry_jump"], last["glide"]["later_jump"]), (0, 10))
+        self.assertEqual(last["hold"]["later_jump"], 90)
+        aligned = keys_variant.compare(1, "seek")
+        self.assertEqual(aligned["resume_window"], [24, 24])
+        for mode in keys_variant.MODES:
+            self.assertEqual(aligned[mode]["entry_jump"], 58)
+            self.assertIsNone(aligned[mode]["later_jump"])
+            self.assertIsNone(aligned[mode]["later_index"])
+        seek = keys_variant.compare(4, "seek")
+        self.assertEqual([(seek[m]["entry_jump"], seek[m]["later_jump"]) for m in keys_variant.MODES],
+                         [(63, 4), (30, 90), (0, 3)])
+        with self.assertRaises(ValueError):
+            keys_variant.compare(1, "unknown")
+
+    def test_timeout_releases_at_deadline_and_stray_clock_does_not_advance(self):
+        for d in (1, 2, 4):
+            loss, single = keys_variant.compare(d, "loss"), keys_variant.compare(d)
+            self.assertEqual(loss["gap"], dict(clock=3, expiry=14, stray=15, resume=16))
+            self.assertEqual(loss["controls"][2:5],
+                             [[3, "Timeout", 33], [3, "Ignored clock", 33], [3, "Continue", 33]])
+            for mode in keys_variant.MODES:
+                self.assertEqual(loss[mode], single[mode])
+                self.assertEqual(loss[mode]["notes"][3:6], [[3, 0, p, 0] for p in (48, 52, 55)])
+
     def test_default_and_hold_unchanged_and_glide_is_separate_code(self):
         phase = Keys({}).code
         hold = Keys({}, resume="hold").code

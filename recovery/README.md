@@ -1,5 +1,7 @@
 # Volca and Monotribe recovery
 
+[Rehearse a seven-unit restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) with an invented set or include your own Studio project. [Run the full offline exercise](rehearsal.md), [compare FM slot records](fm_slots.md) and [check the model-specific limits](restore_evidence.md).
+
 **Keep the original operating system on working instruments.** The reference archive used for these results stays private. A fresh checkout contains a catalog and instructions. No physical recovery, rollback or flash programming has been tested.
 
 ## Start with the symptom

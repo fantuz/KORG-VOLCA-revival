@@ -1,5 +1,14 @@
 # Release notes
 
+## [Virtual rig, FM sequences and Keys Glide](https://github.com/fantuz/KORG-VOLCA-revival/milestone/18) · 14 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) | Save seven virtual instruments and a Studio project. Reopen a private backup using a separate SHA-256, compare a clean restore and 12 fault trials, then download the recovered song. [Offline commands](recovery/rehearsal.md) |
+| [Original FM preservation](recovery/fm_slots.md) | Follow each of 16 saved sequences into its own 32-program bank. Separate the phrase, program number and sound. Identify missing slots and changed numbers even when the same voice is found. |
+| [Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) | Compare five interruptions at three tempo ratios. Jump to the last Continue or the largest later change. [Trace results](firmware/keys_variant.md#five-ways-to-resume) include one boundary where all three modes jump 58 units. |
+| [Recovery research](recovery/restore_evidence.md) | Account for 58 saved sequences, seven working phrases and separate settings across the set. [Controller rehearsal](recovery/drill.md) localized 136 generated faults. Physical restore remains unverified. |
+
 ## [Original FM and Keys Glide](https://github.com/fantuz/KORG-VOLCA-revival/milestone/17) · 14 December 2026
 
 | Area | What changed |

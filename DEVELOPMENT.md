@@ -8,6 +8,12 @@ The [four independent jobs](.github/workflows/recovery.yml) use public fixtures.
 
 ```console
 python -m recovery.drill
+python -m recovery.restore_page
+python -m recovery.rehearsal demo
+python -m recovery.fm_slots demo
+python -m unittest recovery.test_rehearsal recovery.test_fm_slots
+node recovery/test_restore_ui.cjs
+python -m firmware.keys_variant --case all
 python -m recovery.tracecompare demo
 python -m firmware.replay demo
 python -m firmware.replay publish-demo
@@ -25,6 +31,8 @@ node recovery/guide.cjs
 node --test recovery/test_scenarios.cjs
 ```
 
+The [virtual restore](recovery/rehearsal.md) uses Python 3.10+ and Node.js 22+ with built-in Web Crypto. CI uses Node 24. Regenerate the standalone restore page after changing the local Studio sample, synth or project codecs. The [browser test](recovery/test_restore_ui.cjs) uses only generated data, including a project with embedded audio. Keep any personal backup and its separate receipt private.
+
 The [Keys comparison page](firmware/keys_variant.md) and the [Kick tests](recovery/kick_reader.md) use generated inputs in public CI. To include the private-page UI check, run `python -m firmware.replay run firmware/test_continue.csv --compare-glide --page build/keys.private.html` with a new filename in an existing directory and set `TEST_KEYS_REPLAY` to that path before the replay UI test. Use only the invented test fixture. To verify the actual Kick release locally, run `python -m recovery.kick_reader` and `python -m unittest recovery.test_kick_reader` with the private catalog entry and NumPy available. For [both original FM stages](recovery/fm_reader.md), use `python -m recovery.fm_reader` and `python -m unittest recovery.test_fm_reader`. The byte-for-byte test needs the local 1.07 package. Confirm that the archive test ran before reporting a match.
 
 ## Checkpoint results · 14 December 2026
@@ -32,7 +40,7 @@ The [Keys comparison page](firmware/keys_variant.md) and the [Kick tests](recove
 | Check | Result |
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 378 Python tests passed, no skips, including both original FM stages, Kick, virtual Keys Glide, private replay and strict recovery review. |
+| Local suite with the reference packages | 405 Python tests passed, no skips, including seven-unit restore, original FM slot references, five Keys passages, private replay and strict recovery review. |
 | [Studio 1.8](workstation/results-1.8.md) | 200 Node tests, 48 paired software timing trials across four versions and 12 offline exports of all 23 stems. Stage covered all six delayed callbacks. |
 | [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |

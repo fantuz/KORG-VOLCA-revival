@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Restore rehearsal · Volca Revival</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#1b2e36;background:#f5f2eb;--dark:#182e39;--orange:#ff9253;--teal:#08665c}
+body{max-width:1172px;padding:0 4%;margin:auto}
+header,footer,.row,.badge,.title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header,footer{padding:19px 0;border-bottom:1px solid #c7c8bf}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+a{color:var(--teal);font-weight:650;font-size:.91rem;text-underline-offset:4px}
+.brand,small,.tag,legend,.kicker{font:700 .76rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.09em}
+.brand{letter-spacing:.15em}.brand:before{content:"";background:#bc4a20;box-shadow:6px 0 #bc4a20,12px 0 #bc4a20;display:inline-block;margin-right:21px;vertical-align:-2px;width:3px;height:14px;transform:skew(-16deg)}
+h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.055em;line-height:1.1;margin:27px 0 10px}
+h2{font-size:1.2rem;letter-spacing:-.025em;margin:0}
+p{margin:.45rem 0 .9rem;color:#435962;font-size:.95rem}
+main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:18px;align-items:start;margin:22px 0}
+.box{background:#fffefa;border:1px solid #cfd1c9;padding:21px;border-radius:15px;min-width:0}
+button,select,input,.file{max-width:100%;min-width:0;font:inherit;font-size:.9rem;color:inherit;padding:10px 13px;border-radius:8px;border:1px solid #acb9b9;background:#fff;cursor:pointer}
+button,.file{font-weight:650}
+button:disabled,select:disabled{opacity:.53;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.file:focus-within,a:focus-visible{outline:3px solid #118ebb;outline-offset:3px}
+button:not(:disabled):hover,.file:hover{box-shadow:0 0 0 2px #469d95}
+.file{position:relative;display:inline-block;color:var(--teal)}
+.file input{cursor:pointer;position:absolute;inset:0;width:100%;opacity:0}
+[hidden]{display:none!important}
+.dark{background:var(--dark);border:0;color:white}
+.dark small,.dark p{color:#c1d4d8}
+.dark select{background:#263e4a;border-color:#627781;color:white}
+.tag{background:#dff3e7;color:#155e49;padding:5px 9px;border-radius:5px}
+#rack{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:16px 0 19px}
+#rack button{border:1px solid #48616c;background:#243e4a;padding:9px;text-align:left;color:white;font-size:.84rem}
+#rack span{display:block;font: .76rem/1.5 ui-monospace,Consolas,monospace;color:#b6d4d4}
+#rack [aria-pressed=true]{color:#152832;background:var(--orange);border-color:var(--orange)}
+#rack [aria-pressed=true] span{color:#432f24}
+#rack button{grid-column:span 3}
+#rack button:nth-child(n+5){grid-column:span 4}
+@media(max-width:520px){#rack button:nth-child(n){grid-column:span 1}}
+select{width:100%;text-overflow:ellipsis}
+label{display:block;font-size:.83rem;font-weight:600}
+label select{display:block;margin-top:5px}
+.flex{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px}
+.flex label{flex:1 1 94px}
+#steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:17px 0 9px}
+#steps button{border-radius:4px;position:relative;overflow:hidden;height:84px;background:#314c58;color:#e6f0f1;font:600 .74rem ui-monospace,monospace;padding:0;border:0}
+#steps button:before{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:#90d6c3}
+#steps button[aria-pressed=false]:before{background:#46616b}
+#steps button span{position:absolute;inset:5px 0 auto}
+#steps button[aria-pressed=true] span{color:white}
+#steps button:nth-child(4n+1):before{border-bottom:4px solid var(--orange)}
+.dark p{font-size:.87rem;margin-bottom:0}
+#studioName{font-weight:700;overflow-wrap:anywhere}
+#projectBox,details{margin-top:15px}
+details{border-top:1px solid #cfd1c9;padding-top:14px}
+summary{cursor:pointer;font-weight:650}
+.primary{background:var(--teal);color:white;border:0;width:100%;padding:12px}
+#command{margin-top:14px}
+#bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
+#bar span{padding-top:7px;border-top:4px solid #ced7da;font-weight:650;font-size:.85rem;color:#53666c}
+#bar .done{border-color:#258672;color:var(--teal)}
+#bar .now{border-color:#db6331;color:#933812}
+#status{background:#edf2f2;padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:.94rem;overflow-wrap:anywhere}
+#status.good{color:#104a3f;background:#e3f4e9}
+#status.bad,#error:not(:empty){background:#fff0dc;color:#873712;padding:12px;border-radius:9px}
+#error{margin:12px 0 0;overflow-wrap:anywhere}
+#links{font-weight:650}
+#trial{margin-top:15px}
+#pin,code{font: .82rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere;display:block;padding:8px 10px;background:#eef2f0;border-radius:6px}
+#digest{width:100%;cursor:text;margin:6px 0}
+#save,#before,#after,#download{font-size:.84rem}
+footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;font-size:.85rem}
+@media(max-width:860px){main{grid-template-columns:1fr}#steps button{height:66px}header{padding-bottom:12px}}
+@media(max-width:520px){.box{padding:15px}#steps{grid-template-columns:repeat(8,1fr)}#rack{grid-template-columns:repeat(2,minmax(0,1fr))}#rack button:last-child{grid-column:span 2}.flex label{flex-basis:100px}nav{gap:10px}h1{margin-top:20px}#bar span{font-size:.79rem}}
+</style>
+<header><div class="brand">Volca Revival</div><nav><a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">FM checker</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion</a></nav></header>
+<h1>Restore rehearsal</h1>
+<p>Back up seven virtual instruments, clear the working copy and rebuild the set. Try a fault to see what changes.</p>
+<main>
+<section>
+<div class="box dark">
+<div class="title"><small>Virtual instruments</small><span class="tag" id="badge">Editable</span></div>
+<div id="rack" aria-label="Choose a unit"></div>
+<div id="editor">
+<div class="flex">
+<label>Sequence<select id="slot"></select></label>
+<label id="voiceField">FM program<select id="voice"></select></label>
+<label>Clock<select id="clock"><option value="internal">Internal</option><option value="external">External</option></select></label>
+<label><span id="settingName"></span><select id="setting"></select></label>
+</div>
+<div id="steps" aria-label="Note steps"></div>
+<p id="hint"></p>
+</div>
+<p id="empty" hidden>The working copy is empty. Your backup is still in memory.</p>
+</div>
+<div id="projectBox" class="box">
+<div class="row"><h2>Studio project</h2><label class="file" id="choose">Choose project<input id="project" type="file" accept=".json" aria-label="Choose a Studio project"></label></div>
+<p><span id="studioName"></span></p>
+<p>Use the included song or a saved <b>.volca.json</b> project. This file stays separate from the virtual patterns above. Both travel in one backup.</p>
+<button id="download" hidden>Save restored project</button>
+</div>
+</section>
+<section class="box">
+<div class="title"><h2>Backup and restore</h2><span class="kicker">Local only</span></div>
+<div id="bar"><span>1 · Back up</span><span>2 · Clear</span><span>3 · Restore</span></div>
+<div role="status" id="status"></div>
+<label id="trial">Restore trial<select id="fault"></select></label>
+<button id="command" class="primary">Create backup</button>
+<div id="error" role="alert"></div>
+<div id="receipt" hidden>
+<details open><summary>Backup receipt</summary>
+<p>Keep this SHA-256 separately so you can check the saved file later.</p>
+<code id="pin"></code>
+<div class="flex" style="margin-top:12px"><button id="save">Save backup</button><button id="before">FM inventory</button><button id="after" hidden>Trial inventory</button></div>
+</details>
+</div>
+<details id="existing">
+<summary>Reopen a saved backup</summary>
+<p>Use a backup from this tool and its original SHA-256. A successful check loads a separate backup for the next trial. Keep any edits by saving them first.</p>
+<label>Original SHA-256<input id="digest" autocomplete="off" spellcheck="false" maxlength="64"></label>
+<label class="file">Check and load backup<input id="archive" type="file" accept=".json" aria-label="Load saved backup"></label>
+</details>
+<details><summary>What does a match prove?</summary><p>All 58 saved sequences, seven working phrases, 32 FM programs, the working voice, settings, firmware references and the Studio project survived this virtual trial. The sequences are simplified examples. Physical restoration remains unverified.</p><p>No MIDI connection, file upload or updater. The page forgets everything when closed. Private project data can include names, notes and samples.</p></details>
+</section>
+</main>
+<footer><span>Virtual instruments only · No hardware access</span><nav><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/rehearsal.md">Guide</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/restore_evidence.md">Recovery evidence</a></nav></footer>
+<script>
+// One-shot sample kits for the ten Beats lanes. File conversion stays on this device.
+'use strict'
+globalThis.StudioSamples=(()=>{
+  const rate=22050,minimum=110,maxFile=8*1024*1024,maxKit=640*1024
+  const format='volca-revival/kit-1'
+  const cache=new WeakMap()
+  const shape=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+    Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+  const gainOK=n=>Number.isInteger(n)&&n>=0&&n<=200
+  function check(ok,message){if(!ok)throw Error(message)}
+  const clamp=v=>Math.max(-1,Math.min(1,v))
+
+  // Decode linear PCM or 32-bit floating point only. Bound channels, rate and
+  // duration before allocating a waveform. Ignore all text and metadata chunks.
+  function fromWave(raw){
+    check(raw instanceof ArrayBuffer&&raw.byteLength<=maxFile,'Choose a WAV up to 8 MiB.')
+    const v=new DataView(raw),size=v.byteLength
+    const u32=i=>v.getUint32(i,true),u16=i=>v.getUint16(i,true)
+    const id=i=>String.fromCharCode(...new Uint8Array(raw,i,4))
+    check(size>=44&&id(0)==='RIFF'&&id(8)==='WAVE'&&u32(4)+8===size,'Expected a complete RIFF WAV file.')
+    let fmt=0,pos=0,bytes=0
+    for(let i=12;i<size;){
+      check(i+8<=size,'Incomplete WAV header.')
+      const tag=id(i),length=u32(i+4)
+      i+=8
+      check(i+length<=size,'Incomplete WAV chunk.')
+      if(tag==='fmt '){
+        check(!fmt&&length>=16,'Invalid WAV format.')
+        fmt=i
+      }else if(tag==='data'){
+        check(!pos&&length>0,'Expected one audio data chunk.')
+        pos=i;bytes=length
+      }
+      i+=length
+      if(i<size)i+=length%2
+    }
+    check(fmt&&pos,'WAV format or audio missing.')
+    const code=u16(fmt),channels=u16(fmt+2),hz=u32(fmt+4),step=u16(fmt+12),bits=u16(fmt+14)
+    check((code===1&&[8,16,24,32].includes(bits))||(code===3&&bits===32),
+      'Use PCM WAV (8, 16, 24 or 32 bits) or 32-bit float WAV.')
+    check((channels===1||channels===2)&&hz>=8000&&hz<=96000,
+      'Choose mono or stereo WAV at 8–96 kHz.')
+    check(step===channels*bits/8&&bytes%step===0&&u32(fmt+8)===step*hz,'Inconsistent WAV frame size.')
+    const frames=bytes/step,count=Math.round(frames*rate/hz)
+    check(frames<=hz*10&&count>=minimum,'Choose a WAV between 5 ms and 10 seconds.')
+    function read(i){
+      if(code===3){
+        const f=v.getFloat32(i,true)
+        check(Number.isFinite(f),'Invalid floating point sample.')
+        return clamp(f)
+      }
+      if(bits===8)return (v.getUint8(i)-128)/128
+      if(bits===16)return v.getInt16(i,true)/32768
+      if(bits===24)return (v.getInt8(i+2)*65536+u16(i))/8388608
+      return v.getInt32(i,true)/2147483648
+    }
+    const mono=new Float32Array(frames)
+    for(let i=0;i<frames;i++,pos+=step)
+      mono[i]=channels===1?read(pos):(read(pos)+read(pos+bits/8))/2
+    if(hz===rate)return mono
+
+    // Windowed sinc resampling with a low-pass cutoff below the lower Nyquist.
+    // Reuse kernels at 128 fractional phases to keep decoding short clips cheap.
+    const samples=new Float32Array(count),cutoff=.93*Math.min(1,rate/hz)
+    const radius=Math.ceil(10/cutoff),weights=[]
+    for(let phase=0;phase<=128;phase++){
+      const taps=[]
+      for(let j=1-radius;j<=radius;j++){
+        const x=j-phase/128,a=Math.PI*x*cutoff
+        taps.push((a?Math.sin(a)/a:1)*(.5+.5*Math.cos(Math.PI*x/radius)))
+      }
+      weights.push(taps)
+    }
+    for(let i=0;i<count;i++){
+      const at=i*hz/rate,base=Math.floor(at),taps=weights[Math.round((at-base)*128)]
+      let sum=0,power=0
+      for(let k=0;k<taps.length;k++){
+        const index=base+1-radius+k
+        if(index<0||index>=mono.length)continue
+        sum+=taps[k]*mono[index];power+=taps[k]
+      }
+      samples[i]=clamp(sum/power)
+    }
+    return samples
+  }
+
+  // Crop before encoding. No original filename, paths, tags or unselected frames.
+  function slice(samples,start,end,gain=100){
+    check(samples instanceof Float32Array&&Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&
+      end<=samples.length&&end-start>=minimum&&end-start<=rate,'Trim to 5–1,000 ms.')
+    check(gainOK(gain),'Gain must be between 0 and 200%.')
+    let binary=''
+    for(let i=start;i<end;i++){
+      const x=samples[i]
+      check(Number.isFinite(x),'Invalid audio data.')
+      const n=Math.min(32767,Math.round(clamp(x)*32768))
+      binary+=String.fromCharCode(n&255,(n>>8)&255)
+    }
+    return {pcm:btoa(binary),gain}
+  }
+  function decode(sample){
+    check(shape(sample,['gain','pcm'])&&gainOK(sample.gain)&&typeof sample.pcm==='string'&&
+      sample.pcm.length<=rate*8/3,'Invalid sample.')
+    const entry=cache.get(sample)
+    if(entry?.pcm===sample.pcm)return entry
+    const raw=atob(sample.pcm)
+    check(raw.length%2===0&&raw.length>=minimum*2&&raw.length<=rate*2&&btoa(raw)===sample.pcm,
+      'Invalid mono sample.')
+    const data=new Float32Array(raw.length/2)
+    for(let i=0;i<data.length;i++){
+      const val=raw.charCodeAt(2*i)+raw.charCodeAt(2*i+1)*256
+      data[i]=(val>=32768?val-65536:val)/32768
+    }
+    const item={pcm:sample.pcm,data}
+    cache.set(sample,item)
+    return item
+  }
+  function validate(sample){
+    try{decode(sample);return true}catch{return false}
+  }
+  function duration(sample){return decode(sample).data.length/rate}
+  function prepare(ctx,sample){
+    const entry=decode(sample)
+    if(!entry.buffer){
+      const buffer=ctx.createBuffer(1,entry.data.length,rate)
+      buffer.getChannelData(0).set(entry.data)
+      entry.buffer=buffer
+    }
+    return entry.buffer
+  }
+  function play(ctx,destination,when,velocity,sample){
+    check(Number.isFinite(when)&&when>=0&&Number.isFinite(velocity)&&velocity>=0&&velocity<=127,'Invalid hit.')
+    const buffer=prepare(ctx,sample)
+    const node=ctx.createBufferSource(),amp=ctx.createGain()
+    node.buffer=buffer
+    const length=buffer.length/rate,end=when+length
+    const peak=.38*sample.gain/100*velocity/127
+    amp.gain.setValueAtTime(0,when)
+    amp.gain.linearRampToValueAtTime(peak,when+.0004)
+    amp.gain.setValueAtTime(peak,end-Math.min(.003,length/3))
+    amp.gain.linearRampToValueAtTime(0,end)
+    node.connect(amp);amp.connect(destination)
+    node.start(when);node.stop(end)
+    return {node,end}
+  }
+  function copy(sample){
+    if(sample===null)return null
+    check(validate(sample),'Invalid sample in kit. Current sounds unchanged.')
+    return {pcm:sample.pcm,gain:sample.gain}
+  }
+  function pack(score){
+    const slots=Array.from({length:10},(_,n)=>copy(score.mix[12+n].sample??null))
+    check(slots.some(Boolean),'Apply a sample before saving a kit.')
+    return {format,slots}
+  }
+  function unpack(kit){
+    check(shape(kit,['format','slots'])&&kit.format===format&&Array.isArray(kit.slots)&&
+      kit.slots.length===10&&kit.slots.some(Boolean),'Expected a Studio kit with ten slots.')
+    return Array.from(kit.slots,copy)
+  }
+  const waveform=sample=>decode(sample).data.slice()
+  return Object.freeze({rate,maxFile,maxKit,fromWave,slice,validate,duration,prepare,play,pack,unpack,waveform})
+})()
+
+
+;
+// Software sound patches. No device discovery, MIDI messages or vendor programs.
+'use strict'
+globalThis.StudioSynth=(()=>{
+  const algorithms=Object.freeze({
+    chain:Object.freeze([-1,0,1,2]), pairs:Object.freeze([-1,0,-1,2]),
+    fan:Object.freeze([-1,0,0,0]), parallel:Object.freeze([-1,-1,-1,-1])
+  })
+  const waves=['triangle','sine','sawtooth','square']
+  const sources=['lfo','envelope']
+  const targets=['filter','pitch','fold','amplitude']
+  const routing=key=>algorithms[key]
+  const foldCurve=Float32Array.from({length:513},(_,i)=>Math.sin((i/256-1)*Math.PI*2.5))
+  const operator=(ratio,level,attack,decay)=>({ratio,level,attack,decay})
+  const fm=[
+    ['Silver bell','fan',[1,88,2,490],[3.51,49,1,69],[2,24,1,310],[5,9,2,159]],
+    ['Copper tine','pairs',[1,80,3,601],[1,45,1,168],[2.01,44,5,305],[2,24,4,96]],
+    ['Hollow reed','chain',[1,87,19,652],[2,32,8,350],[1,18,4,710],[3,27,2,140]],
+    ['Soft organ','parallel',[1,78,14,860],[2,57,9,804],[3,38,18,580],[4,24,6,340]]
+  ]
+  const modular=[
+    ['Tidal glass','triangle',1,11,.9,680,'fold',46,'filter',73],
+    ['Wire tremolo','sine',1,31,5.6,280,'amplitude',78,'fold',69],
+    ['Sub sweep','sawtooth',.5,4,2.3,175,'filter',41,'pitch',48],
+    ['Uneven orbit','triangle',1.5,37,3.1,536,'pitch',-18,'filter',-64]
+  ]
+  const family=v=>v==='fm'||v==='fm2'?'fm':v==='modular'?v:null
+  const bank=v=>v==='modular'?modular:v==='fm2'?[fm[1],fm[0],fm[2],fm[3]]:fm
+  function presets(voice){
+    return family(voice)?bank(voice).map(item=>item[0]):[]
+  }
+  function make(voice,index=0){
+    if(!family(voice)||!Number.isInteger(index)||!bank(voice)[index])throw RangeError('Unknown Studio preset.')
+    const row=bank(voice)[index]
+    if(voice==='modular'){
+      const [,wave,ratio,fold,rate,contour,target1,depth1,target2,depth2]=row
+      return {wave,ratio,fold,rate,contour,routes:[
+        {source:'lfo',target:target1,depth:depth1},{source:'envelope',target:target2,depth:depth2}]}
+    }
+    return {algorithm:row[1],operators:row.slice(2).map(args=>operator(...args))}
+  }
+  function shape(x,keys){
+    return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&
+      keys.every(k=>Object.hasOwn(x,k))
+  }
+  const range=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max
+  const integer=(x,min,max)=>Number.isInteger(x)&&range(x,min,max)
+  const ratio=x=>range(x,.25,12)&&Math.round(x*100)/100===x
+  const array=(x,n,fn)=>Array.isArray(x)&&x.length===n&&Array.from(x).every(fn)
+  function validate(voice,patch){
+    if(family(voice)==='fm')return shape(patch,['algorithm','operators'])&&
+      typeof patch.algorithm==='string'&&Object.hasOwn(algorithms,patch.algorithm)&&
+      array(patch.operators,4,op=>shape(op,['ratio','level','attack','decay'])&&
+        ratio(op.ratio)&&integer(op.level,0,100)&&integer(op.attack,1,250)&&integer(op.decay,20,2000))
+    return voice==='modular'&&shape(patch,['wave','ratio','fold','rate','contour','routes'])&&
+      waves.includes(patch.wave)&&ratio(patch.ratio)&&integer(patch.fold,0,100)&&
+      range(patch.rate,.1,16)&&Math.round(patch.rate*10)/10===patch.rate&&integer(patch.contour,20,2000)&&
+      array(patch.routes,2,r=>shape(r,['source','target','depth'])&&
+        sources.includes(r.source)&&targets.includes(r.target)&&integer(r.depth,-100,100))
+  }
+
+  // Only explicitly named presets go in the local bank. Projects contain
+  // the numeric patch, so moving a song never requires the bank or its names.
+  function storageKey(voice){
+    if(!family(voice))throw Error('Choose an FM or Modular sound.')
+    return 'volca-revival-patches-v1-'+family(voice)
+  }
+  function checkName(s){
+    if(typeof s!=='string'||s.trim()!==s||!s.length||s.length>40||/[\x00-\x1f\x7f]/.test(s))
+      throw Error('Enter a preset name of 1–40 characters.')
+  }
+  function library(voice,raw){
+    const list=raw===null?[]:JSON.parse(raw)
+    if(!Array.isArray(list)||list.length>64)throw Error('Invalid preset library.')
+    const entries=new Map()
+    for(const item of list){
+      if(!shape(item,['name','patch'])||!validate(voice,item.patch))throw Error('Invalid saved preset.')
+      checkName(item.name)
+      if(entries.has(item.name))throw Error('Duplicate preset name.')
+      entries.set(item.name,item.patch)
+    }
+    return entries
+  }
+  function save(storage,voice,name,patch,ask){
+    checkName(name)
+    const key=storageKey(voice),before=storage.getItem(key)
+    const presets=library(voice,before)
+    if(patch===null&&!presets.has(name))throw Error('Select a saved preset first.')
+    if(patch!==null&&!validate(voice,patch))throw Error('Check the patch values.')
+    if(presets.has(name)&&!ask((patch===null?'Delete':'Replace')+' “'+name+'” in your local presets?'))return false
+    if(patch===null)presets.delete(name)
+    else presets.set(name,patch)
+    if(presets.size>64)throw Error('The local bank has 64 presets. Delete one to make room.')
+    if(storage.getItem(key)!==before)throw Error('Another tab changed these presets. Reopen the editor.')
+    storage.setItem(key,JSON.stringify([...presets].map(([name,patch])=>({name,patch}))))
+    return true
+  }
+  const api=Object.freeze({validate,make,presets,graph:routing,foldCurve,storageKey,library,save})
+  return api
+})()
+;
+// Musical data and clock arithmetic. Shared by the browser and the offline tests.
+'use strict'
+// CLI readers need the same patch and audio validation as the browser bundle.
+if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./samples.js')
+  require('./synth.js')
+}
+globalThis.Score = (() => {
+  const version = 'volca-revival/project-2'
+  const previous = 'volca-revival/project-1'
+  const groups = ['Volca Bass', 'Volca Keys', 'Monotribe A', 'Monotribe B', 'Volca Beats', 'Volca Kick']
+  const tribe = ['synth','kick','snare','hat']
+  const beats = ['kick','snare','low_tom','high_tom','closed_hat','open_hat','clap','claves','agogo','crash']
+  const types = ['bass','bass','bass','keys',...tribe,...tribe,...beats,'kick_bass']
+  const labels = ['Synth','Kick','Snare','Hat']
+  const names = ['VCO 1','VCO 2','VCO 3','Chords',...labels,...labels,
+    'Kick','Snare','Low tom','High tom','Closed hat','Open hat','Clap','Claves','Agogo','Crash','Bass drum']
+  // The ten drum pitches mirror beats.conditions.NOTES.
+  const roots = [36,43,48,60,72,36,38,42,60,36,38,42,36,38,43,50,42,46,39,75,67,49,36]
+  const tracks = types.map((type,i) => ({
+    group: i<3 ? 0 : i===3 ? 1 : i<8 ? 2 : i<12 ? 3 : i<22 ? 4 : 5,
+    type, label:names[i], drum:beats.includes(type)||type==='hat',
+    pitch:roots[i], size:i>=4&&i<12 ? 8 : 16
+  }))
+  const chords = {Single:[0], Minor:[0,3,7], Major:[0,4,7], Fifth:[0,7], Sus4:[0,5,7]}
+  const letters = 'ABCDEFGH'
+  const conditions = ['always','odd','even','fourth']
+  const rolls = [null,'2/1','3/1']
+  const duration = p => 60/p.bpm/4
+  const clone = x => JSON.parse(JSON.stringify(x))
+  function note(n) {
+    return n===null ? '–' : ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+  }
+  function cell(i) {
+    const type=types[i]
+    if(type==='synth') return {note:null, gate:14, tie:false, half:null}
+    if(type==='bass') return {note:null, gate:4, velocity:100, slide:false}
+    if(type==='keys') return {note:null, gate:72, velocity:83, chord:'Minor', offset:0, cutoff:null}
+    if(type==='kick_bass') return {note:null, velocity:100, gate:12, accent:false, condition:'always', roll:null}
+    if(i>=12) return {velocity:0, condition:'always', stutter:0, depth:92}
+    return {velocity:0}
+  }
+  function empty(i) {
+    const length=tracks[i].size
+    return {length,steps:Array.from({length},()=>cell(i)),locks:Array(length).fill(null)}
+  }
+  function active(step,i) {
+    return tracks[i].drum ? step.velocity>0 : step.note!==null || (types[i]==='synth' && step.half!==null)
+  }
+  // A pulse at zero, then an even distribution of the remaining hits.
+  // Only return velocities inside the loop. Locks and hidden cells stay in place.
+  function rhythm(row,hits,shift,velocity,layer) {
+    const n=row.length
+    if(![hits,shift,velocity].every(Number.isInteger) || hits<1 || hits>n ||
+      shift<0 || shift>=n || velocity<1 || velocity>127)throw RangeError('Invalid rhythm')
+    return row.steps.slice(0,n).map((cell,i)=>{
+      const pulse=(i+n-shift)*hits%n<hits
+      if(pulse)return cell.velocity || velocity
+      return layer?cell.velocity:0
+    })
+  }
+  function make(demo=false) {
+    const p={format:version,name:demo?'Night Transit':'Untitled',bpm:120,master:80,
+      scene:0,chain:'AABC',chaining:false,
+      meta:{artist:'',notes:''},linked:false,fx:{delay:0,feedback:30,drive:0},
+      mix:tracks.map((t,i)=>({level:demo?[80,53,47,68,54,92,70,60,44,70,43,56,46,55,54,51,51,48,51,46,45,41,57][i]:72,
+        mute:false,solo:false,cutoff:[68,85,75,60,80,92,83,99,65,76,88,103][i]??84,
+        decay:58,color:44,pan:0,send:0})),
+      scenes:Array.from({length:letters.length},()=>tracks.map((_,i)=>empty(i)))}
+    if(!demo)return p
+    p.scenes.forEach((parts,s)=>{
+      const notes=(i,list)=>list.forEach(([at,n,options])=>Object.assign(parts[i].steps[at-1],{note:n},options))
+      const line=(i,levels)=>{
+        parts[i].length=levels.length
+        levels.forEach((v,j)=>parts[i].steps[j].velocity=v)
+      }
+      const root=[36,32,34,36,39,29,31,36][s]
+      const third=root+(s===4?4:3)
+      notes(0,[[1,root,{gate:6,velocity:121}],[2,third,{slide:true,gate:3}],[4,root],
+        [7,root+7],[9,root,{gate:5}],[11,third],[12,root+7],[15,root+10]])
+      if(s!==3)notes(1,[[3,root+12],[6,root+7],[8,root+10],[14,root+7]])
+      notes(2,[[1,root+12],[5,root+19],[10,root+15],[16,root+12]])
+      notes(3,[[1,60,{offset:3,cutoff:35}],[5,63,{chord:'Major',cutoff:82,offset:2}],
+        [9,56,{chord:'Major',cutoff:102,gate:80}],[13,58,{chord:'Sus4',cutoff:54,offset:4}]])
+      parts[4].length=5
+      notes(4,[[1,72,{gate:24}],[2,72,{gate:8,tie:true}],[3,null,{gate:9,half:67}],
+        [4,70,{gate:8,half:75}],[5,null,{gate:12}]])
+      line(5,s===3?[0,0,0,0,0,0,0,0]:[114,0,0,0,104,0,0,0])
+      line(6,[0,0,0,0,106,0,0,35])
+      line(7,[68,0,108,34,0,54,94,0])
+      notes(8,s===2?[[2,63],[4,65],[6,67],[8,70]]:[[6,60,{gate:8}],[8,63,{gate:7}]])
+      line(9,s===1?[0,0,0,84,0,0,80,0]:[0,0,0,0,0,0,72,0])
+      line(10,s===2?[0,54,0,0,0,81,57,97]:[0,0,0,45,0,0,0,0])
+      line(11,[68,0,108,34,0,54,94])
+      // E–H move from a brighter chord answer to a sparse break and a final fill.
+      if(s>=4){
+        const change=[
+          [[63,'Major'],[68,'Major'],[60,'Minor'],[58,'Sus4']],
+          [[65,'Minor'],[60,'Minor'],[56,'Major'],[63,'Major']],
+          [[55,'Minor'],[58,'Major'],[62,'Fifth'],[55,'Sus4']],
+          [[60,'Minor'],[63,'Major'],[65,'Minor'],[67,'Sus4']]
+        ][s-4]
+        change.forEach(([note,chord],k)=>Object.assign(parts[3].steps[k*4],{note,chord}))
+        parts[0].locks[6]={cutoff:103,decay:35,color:84}
+        parts[3].locks[8]={cutoff:27+s*7,decay:86,color:62}
+        if(s===5)parts[1]=empty(1)
+        if(s===6)parts[4].length=7
+        if(s===7)parts[2].length=11
+      }
+      const hit=(i,steps,velocity,condition='always',stutter=0)=>{
+        for(const step of steps) Object.assign(parts[i].steps[step-1],{velocity,condition,stutter})
+      }
+      hit(12,s===5?[1,11]:[1,9],82)
+      hit(13,[5,13],s===6?109:73)
+      hit(13,[16],99,'fourth',48)
+      hit(14,s%2?[10,15]:[10],88,'even')
+      hit(15,[12],79,s>=4?'always':'even')
+      hit(16,[3,7,11,15],72)
+      hit(16,[8],48,'even',96)
+      hit(17,[11],78,'odd')
+      hit(18,[13],97,'even')
+      hit(19,s>=4?[2,7,10]:[4,12],58)
+      hit(20,[6,14],s===7?78:53,'even')
+      hit(21,[1],79,s===7?'always':'fourth')
+      notes(22,[[1,root,{accent:true,gate:20}],[7,root+7,{gate:6}],[12,root,{gate:8}],
+        [16,root+12,{roll:s%2?'2/1':'3/1',condition:s===7?'always':'fourth',gate:6}]])
+    })
+    return p
+  }
+
+  // Sound selection is separate from the lane's sequencing rules and MIDI assignment.
+  const sounds=Object.freeze({fm:'FM Bell',fm2:'FM Electric',nubass:'NuBass',modular:'Modular',drum:'Drum Resonator'})
+  const melodic=Object.freeze(['fm','fm2','nubass','modular']),percussion=Object.freeze(['drum'])
+  const voices=i=>tracks[i].drum?percussion:melodic
+  const sampleCount=score=>score.mix.filter(m=>m.sample).length
+  function withoutSamples(score){
+    // For export only. Do not edit or invalidate the draft or set snapshots.
+    return {...score,mix:score.mix.map(({sample,...settings})=>settings)}
+  }
+  function snapshot(score){
+    if(!sampleCount(score))return clone(score)
+    // Strings are immutable. Keep audio out of the JSON copy on every edit.
+    const copy=clone(withoutSamples(score))
+    score.mix.forEach((m,i)=>{if(m.sample)copy.mix[i].sample={...m.sample}})
+    return copy
+  }
+  function glass(){
+    const p=make()
+    Object.assign(p,{name:'Glass Arcade',bpm:112,chain:'ABACABAD',chaining:true,master:76})
+    p.meta.notes='Solo VCO 1 for NuBass, VCO 2 for FM Bell or Keys for FM Electric. The Beats toms and hats use Drum Resonator.'
+    Object.assign(p.fx,{delay:24,feedback:31,drive:7})
+    function sound(i,voice,level,cutoff,decay,color,pan,send){
+      Object.assign(p.mix[i],{voice,level,cutoff,decay,color,pan,send})
+    }
+    sound(0,'nubass',74,74,55,74,0,0)
+    sound(1,'fm',47,98,69,68,26,47)
+    sound(3,'fm2',61,84,63,44,-12,22)
+    for(const i of [14,15,16,17])sound(i,'drum',i<16?45:35,86,i===17?73:39,74,i%2?38:-38,14)
+    p.mix[12].level=70;p.mix[13].level=46
+    for(const [bar,root] of [38,34,36,33].entries()){
+      const lanes=p.scenes[bar]
+      const put=(i,at,values)=>Object.assign(lanes[i].steps[at-1],values)
+      const chord=bar===0?'Minor':'Major'
+      for(const at of [1,4,7,9,12,15]){
+        const pitch=root+(at===7?7:at===12?12:0)
+        put(0,at,{note:pitch,gate:at===1?6:4,velocity:at===9?118:96})
+      }
+      lanes[0].locks[11]={cutoff:110,color:91,decay:43}
+      for(const at of [1,10])put(3,at,{note:root+24,gate:at===1?42:30,chord,velocity:at===1?80:64})
+      const melody=[[69,72,76,74],[65,69,72,69],[67,71,74,76],[64,69,73,76]][bar]
+      for(const [n,at] of [3,6,11,14].entries())put(1,at,{note:melody[n],velocity:98-n*8,gate:5})
+      for(const at of [1,5,9,13])put(12,at,{velocity:at===1?108:96})
+      for(const at of [5,13])put(13,at,{velocity:85})
+      for(const at of [3,7,11,15])put(16,at,{velocity:at===7?80:54})
+      put(14,8,{velocity:68});put(15,bar%2?16:12,{velocity:73})
+      if(bar)put(17,15,{velocity:61})
+    }
+    return validate(p)
+  }
+
+  // An original example. The kit is generated here and never reads a user's files.
+  function prism(){
+    const p=make()
+    Object.assign(p,{name:'Prism Circuit',bpm:118,chain:'ABACABAD',chaining:true,master:76})
+    p.meta.notes='Edit the Modular line on VCO 1, FM Bell on VCO 2 and FM Electric on Chords. Open Sample kit for three synthesized one-shots.'
+    Object.assign(p.fx,{delay:26,feedback:27,drive:8})
+    function instrument(i,voice,preset,level,pan,send){
+      Object.assign(p.mix[i],{voice,patch:StudioSynth.make(voice,preset),level,pan,send,decay:72,cutoff:87})
+    }
+    instrument(0,'modular',2,71,0,5)
+    instrument(1,'fm',0,57,25,43)
+    instrument(3,'fm2',0,64,-15,18)
+    for(const [i,ms] of [[12,340],[13,190],[16,100]]){
+      const pcm=new Float32Array(Math.round(22.05*ms))
+      let seed=3271,prev=0
+      for(let n=0;n<pcm.length;n++){
+        const t=n/22050
+        seed=(Math.imul(1664525,seed)+1013904223)>>>0
+        const noise=seed/2147483648-1,high=(noise-prev)*.5
+        prev=noise
+        const spin=2*Math.PI
+        const signal=i===12?Math.sin(spin*(54*t+2.35*(1-Math.exp(-57*t))))*Math.exp(-14*t):
+          i===13?(.52*noise+.38*Math.sin(spin*187*t))*Math.exp(-26*t):
+          (.6*high+.13*Math.sin(spin*4923*t))*Math.exp(-51*t)
+        pcm[n]=signal*Math.min(1,n/13,(pcm.length-n)/80)
+      }
+      p.mix[i].sample=StudioSamples.slice(pcm,0,pcm.length,i===16?68:88)
+    }
+    for(const [bar,root] of [38,34,36,41].entries()){
+      const lanes=p.scenes[bar]
+      const put=(i,step,values)=>Object.assign(lanes[i].steps[step-1],values)
+      for(const at of [1,4,7,9,12,14])put(0,at,{note:root+12+(at===7?7:at===14?12:0),gate:6,velocity:at===1?120:90})
+      lanes[0].locks[13]={cutoff:116,decay:63,color:89}
+      const melody=[[69,72,76,74],[65,69,72,69],[67,71,74,76],[69,72,77,81]][bar]
+      for(const [k,at] of [3,6,10,15].entries())put(1,at,{note:melody[k],gate:6,velocity:104-k*8})
+      for(const at of [2,11])put(3,at,{note:root+24,chord:bar?'Major':'Minor',gate:43,velocity:79})
+      for(const at of [1,7,9,bar===3?16:12])put(12,at,{velocity:at===1?118:97})
+      for(const at of [5,13])put(13,at,{velocity:99})
+      for(const at of [3,7,11,15])put(16,at,{velocity:at===11?99:68,stutter:at===15&&bar===2?96:0})
+    }
+    return validate(p)
+  }
+
+  // Validate the original shape before migration, including every shortened lane.
+  const ref=make()
+  function inspect(p,legacy) {
+    function check(ok) {if(!ok)throw new Error('Invalid or unsupported project. Your current project is unchanged.')}
+    function shape(o,ref) {
+      check(o && typeof o==='object' && !Array.isArray(o))
+      check(Object.keys(o).length===Object.keys(ref).length && Object.keys(ref).every(k=>Object.hasOwn(o,k)))
+    }
+    function array(a,n) {check(Array.isArray(a)&&a.length===n)}
+    function int(x,lo,hi) {check(Number.isInteger(x)&&x>=lo&&x<=hi)}
+    function bool(x){check(typeof x==='boolean')}
+    const {meta,linked,fx,...oldProject}=ref
+    const {pan,send,...oldMix}=ref.mix[0]
+    const {locks,...oldPart}=ref.scenes[0][0]
+    const timed=!legacy && p && Object.hasOwn(p,'timing')
+    shape(p,legacy?oldProject:timed?{...ref,timing:[]}:ref)
+    if(timed)checkTiming(p.timing,check)
+    check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
+      !/[\x00-\x1f\x7f]/.test(p.name))
+    const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
+    int(p.bpm,40,240);int(p.master,0,100);int(p.scene,0,sceneCount-1)
+    check(typeof p.chain==='string' && (legacy?/^[A-D]{1,32}$/:/^[A-H]{1,256}$/).test(p.chain))
+    bool(p.chaining)
+    if(!legacy){
+      bool(p.linked)
+      shape(p.meta,meta);shape(p.fx,fx)
+      check(typeof p.meta.artist==='string' && p.meta.artist.length<=96 && !/[\x00-\x1f\x7f]/.test(p.meta.artist))
+      check(typeof p.meta.notes==='string' && p.meta.notes.length<=4096 && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(p.meta.notes))
+      for(const key of Object.keys(fx))int(p.fx[key],0,100)
+    }
+    array(p.mix,partCount)
+    for(const [i,m] of p.mix.entries()){
+      if(!legacy&&m&&Object.hasOwn(m,'sample')){
+        shape(m,{...ref.mix[0],sample:null})
+        check(i>=12&&i<22&&StudioSamples.validate(m.sample))
+      }else if(!legacy&&m&&Object.hasOwn(m,'voice')){
+        const patched=Object.hasOwn(m,'patch')
+        shape(m,patched?{...ref.mix[0],voice:'',patch:null}:{...ref.mix[0],voice:''})
+        check(voices(i).includes(m.voice))
+        if(patched)check(StudioSynth.validate(m.voice,m.patch))
+      }else shape(m,legacy?oldMix:ref.mix[0])
+      bool(m.solo);bool(m.mute);int(m.level,0,100)
+      if(!legacy){int(m.pan,-100,100);int(m.send,0,100)}
+      for(const key of ['cutoff','decay','color'])int(m[key],0,127)
+    }
+    array(p.scenes,sceneCount)
+    for(const scene of p.scenes){
+      array(scene,partCount)
+      for(const [i,part] of scene.entries()){
+        shape(part,legacy?oldPart:ref.scenes[0][i])
+        int(part.length,1,tracks[i].size)
+        array(part.steps,tracks[i].size)
+        if(!legacy){
+          array(part.locks,tracks[i].size)
+          for(const lock of part.locks){
+            if(lock===null)continue
+            shape(lock,{cutoff:0,color:0,decay:0})
+            for(const key of ['cutoff','decay','color'])int(lock[key],0,127)
+          }
+        }
+        for(const s of part.steps){
+          shape(s,cell(i))
+          if(i>=12)check(conditions.includes(s.condition))
+          if(tracks[i].group===4){
+            check([0,48,96].includes(s.stutter))
+            int(s.depth,0,127)
+          }
+          if(tracks[i].drum){int(s.velocity,0,127);continue}
+          if(s.note!==null)int(s.note,0,127)
+          if(i<4||i===22)int(s.velocity,1,127)
+          if(i<3){int(s.gate,1,6);bool(s.slide)}
+          else if(i===3){
+            int(s.gate,1,96);int(s.offset,0,23)
+            if(s.cutoff!==null)int(s.cutoff,0,127)
+            check(typeof s.chord==='string' && Object.hasOwn(chords,s.chord))
+            if(s.note!==null)check(s.note+chords[s.chord].at(-1)<=127)
+          }else if(i===22){
+            int(s.gate,1,24);bool(s.accent);check(rolls.includes(s.roll))
+          }else{
+            int(s.gate,1,24);bool(s.tie)
+            if(s.half!==null)int(s.half,0,127)
+          }
+        }
+      }
+    }
+    return p
+  }
+  const validate=p=>inspect(p,false)
+  function upgrade(p){
+    if(p?.format!==previous)return validate(p)
+    const old=clone(inspect(p,true))
+    const next=make()
+    for(const key of ['name','bpm','master','scene','chain','chaining'])next[key]=old[key]
+    old.mix.forEach((mix,i)=>Object.assign(next.mix[i],mix))
+    old.scenes.forEach((scene,j)=>scene.forEach((part,i)=>Object.assign(next.scenes[j][i],part)))
+    return validate(next)
+  }
+  function timeAt(p,i,n){
+    if(!p.linked||i<4||i>=12)return n
+    const phase=n%16
+    if((i<8)!==(phase<8))return null
+    return Math.floor(n/16)*8+phase%8
+  }
+  // n is already a track-local position from timeAt, so a paused unit never drifts.
+  function params(p,scene,i,n){
+    const part=p.scenes[scene][i]
+    return {...p.mix[i],...part.locks[n%part.length]}
+  }
+  function pitches(s){return chords[s.chord].map(d=>s.note+d)}
+  const at=(part,n)=>part.steps[n%part.length]
+  // A tie can join an intermediate strike to the following downbeat.
+  function synth(part,n,limit,period) {
+    const s=at(part,n), notes=[]
+    function extend(pitch,gate) {
+      let length=gate
+      for(let k=n+1;gate===24 && k<limit && k%period!==0;k++){
+        const next=at(part,k)
+        if(!next.tie||next.note!==pitch)break
+        gate=next.half===null?next.gate:Math.min(next.gate,12)
+        length+=gate
+      }
+      return length
+    }
+    const previous=n>0?at(part,n-1):null
+    const linked=s.tie && n%period!==0 && previous && (previous.half!==null ?
+      previous.half===s.note && previous.gate>=12 : previous.note===s.note && previous.gate===24)
+    if(!linked && s.note!==null){
+      const gate=s.half===null?s.gate:Math.min(12,s.gate)
+      notes.push({note:s.note,offset:0,gate:extend(s.note,gate),velocity:96})
+    }
+    if(s.half!==null){
+      const gate=s.gate<12?s.gate:extend(s.half,24)-12
+      notes.push({note:s.half,offset:12,gate,velocity:86})
+    }
+    return notes
+  }
+  // Conditions count completed passes of this lane, independent of the bar.
+  // Beats suppresses the entire hit. Volca Kick always preserves the main note.
+  function pulses(t,s,pass,{recording=false,touchRoll=null}){
+    const rule=s.condition
+    const admit=recording || rule==='always' || (rule==='fourth' ? pass%4===0 : pass%2===(rule==='odd'?1:0))
+    if(t.drum&&!admit)return []
+    const roll=touchRoll??(admit?s.roll:null)
+    const interval=t.drum ? (s.stutter===48?8:s.stutter===96?12:24) :
+      (roll==='3/1'?8:roll==='2/1'?12:24)
+    const note=t.drum?t.pitch:s.note
+    const gate=Math.min(interval,t.drum?12:s.gate)
+    const level=Math.min(127,s.velocity+(s.accent?20:0))
+    const hits=[]
+    for(let offset=0;offset<24;offset+=interval){
+      if(offset&&t.drum&&!s.depth)break
+      const gain=t.drum?(s.depth/127)**(offset/interval):1
+      hits.push({note,gate,offset,velocity:Math.max(1,Math.round(level*gain))})
+    }
+    return hits
+  }
+  function events(part,i,n,limit=Infinity,options={}) {
+    if(n===null||n>=limit)return []
+    const t=tracks[i],s=at(part,n)
+    if(!active(s,i))return []
+    if(i>=12)return pulses(t,s,Math.floor(n/part.length)+1,options)
+    if(t.type==='synth')return synth(part,n,limit,options.linked?8:64)
+    const base={velocity:s.velocity,offset:0}
+    if(t.drum)return [{...base,note:t.pitch,gate:12}]
+    if(i<3){
+      const prev=n>0?at(part,n-1):null
+      return [{...base,note:s.note,gate:s.gate*4,slideFrom:s.slide&&prev?.gate===6?prev.note:null}]
+    }
+    let gate=Math.min(s.gate,(limit-n)*24-s.offset)
+    for(let k=1;k<=4;k++){
+      const next=at(part,n+k)
+      if(next.note!==null){gate=Math.min(gate,24*k+next.offset-s.offset);break}
+    }
+    const cutoff=part.locks[n%part.length]?.cutoff??s.cutoff
+    return pitches(s).map(note=>({...base,note,gate,offset:s.offset,cutoff}))
+  }
+  function audible(p,i){
+    const m=p.mix[i]
+    return !m.mute && (m.solo||!p.mix.some(x=>x.solo))
+  }
+  function cursor(p) {
+    return {scene:p.chaining?letters.indexOf(p.chain[0]):p.scene,bar:0,step:0,position:0,index:0,queued:null}
+  }
+  // Carry the accumulated position through repeated letters and linked turns.
+  function cue(map,index,step){
+    const bar=map.bars[index]
+    if(!Number.isInteger(index)||!bar||!Number.isInteger(step)||step<0||step>=bar.steps)
+      throw RangeError('Choose a step within the selected measure.')
+    const {scene,position}=map.steps[bar.tick/24+step]
+    return {scene,bar:bar.bar-1,step,position,index,queued:null}
+  }
+  function attacks(p,scene,position){
+    const levels=groups.map(()=>0)
+    for(const [i,row] of p.scenes[scene].entries()){
+      if(!audible(p,i)||!p.mix[i].level)continue
+      const n=timeAt(p,i,position),g=tracks[i].group
+      for(const hit of events(row,i,n,Infinity,{linked:p.linked}))
+        levels[g]=Math.max(levels[g],hit.velocity)
+    }
+    return levels
+  }
+  // Use the median of recent quarter-note intervals to resist a stray tap.
+  function tapTempo(previous,time){
+    const interval=time-previous.at(-1)
+    const taps=interval>0&&interval<=2000?[...previous.slice(-7),time]:[time]
+    if(taps.length<3)return {taps,bpm:null}
+    const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b)
+    const k=gaps.length>>1
+    const pulse=gaps.length%2?gaps[k]:(gaps[k-1]+gaps[k])/2
+    const bpm=Math.round(60000/pulse)
+    return {taps,bpm:bpm>=40&&bpm<=240?bpm:null}
+  }
+  function meterSteps(meter){
+    if(typeof meter!=='string'||!/^(?:[1-9]|[12]\d|3[0-2])\/(?:2|4|8|16)$/.test(meter))return 0
+    const [n,d]=meter.split('/').map(Number)
+    return n*16/d<=32?n*16/d:0
+  }
+  // Changes belong to arrangement bars, never to the pattern occupying a bar.
+  // Keep unused changes through chain edits so shortening a song is reversible.
+  function checkTiming(rows,check){
+    check(Array.isArray(rows)&&rows.length<=4096)
+    let bar=0,tick=-1,span=384
+    for(const row of rows){
+      check(row&&typeof row==='object'&&!Array.isArray(row)&&
+        Object.keys(row).every(k=>['bar','tick','meter','us'].includes(k)))
+      check(Number.isInteger(row.bar)&&row.bar>=1&&row.bar<=256&&
+        (row.bar>bar||row.bar===bar&&row.tick>tick))
+      const tempo=Object.hasOwn(row,'us'),meter=Object.hasOwn(row,'meter')
+      check(tempo||meter)
+      if(tempo)check(Number.isInteger(row.us)&&row.us>=250000&&row.us<=1500000)
+      if(meter){
+        span=meterSteps(row.meter)*24
+        check(row.tick===0&&span>0)
+      }
+      check(Number.isInteger(row.tick)&&row.tick>=0&&row.tick<span)
+      bar=row.bar;tick=row.tick
+    }
+  }
+  function barSteps(p,index){
+    return meterSteps(p.timing?.findLast(r=>r.meter&&r.bar<=index+1)?.meter??'4/4')
+  }
+  function advance(c,p,length=barSteps(p,c.index)) {
+    c.position++
+    if(++c.step<length)return
+    c.step=0;c.bar++
+    let target=c.queued
+    if(target===null && p.chaining){
+      c.index=(c.index+1)%p.chain.length
+      target=letters.indexOf(p.chain[c.index])
+    }
+    if(target!==null && target!==c.scene){c.position=0;c.scene=target}
+    c.queued=null
+  }
+  // All times are measured from the selected downbeat. Integrate each tempo
+  // segment once, without rounding to milliseconds, samples or MIDI clocks.
+  function timeline(p,from=1,to=p.chaining?p.chain.length:1){
+    validate(p)
+    if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||
+       to>(p.chaining?p.chain.length:1))throw Error('Choose a valid range within the arrangement.')
+    const c=cursor(p),steps=[],bars=[],events=[],rows=p.timing??[]
+    let meter='4/4',us=60000000/p.bpm,at=0,ticks=0
+    for(let bar=1;bar<=to;bar++){
+      const row=rows[at]?.bar===bar&&rows[at].tick===0?rows[at++]:null
+      meter=row?.meter??meter
+      us=row?.us??us
+      const length=meterSteps(meter)
+      if(bar>=from){
+        bars.push({bar,tick:ticks,scene:c.scene,steps:length,meter,us})
+        if(bar===from)events.push({tick:0,us,meter})
+        else if(row){
+          const change={tick:ticks}
+          if(row.us)change.us=us
+          if(row.meter)change.meter=meter
+          events.push(change)
+        }
+      }
+      while(rows[at]?.bar===bar){
+        const r=rows[at++]
+        us=r.us
+        if(bar>=from)events.push({tick:ticks+r.tick,us})
+      }
+      for(let j=0;j<length;j++){
+        if(bar>=from)steps.push({scene:c.scene,position:c.position})
+        advance(c,p,length)
+      }
+      if(bar>=from)ticks+=length*24
+    }
+    const segments=[]
+    for(const e of events){
+      if(!e.us)continue
+      const last=segments.at(-1)
+      const elapsed=last?last.elapsed+(e.tick-last.tick)*last.us:0
+      segments.push({tick:e.tick,us:e.us,elapsed})
+    }
+    function segment(value,key='tick'){
+      let l=0,r=segments.length
+      while(r-l>1){
+        const mid=(l+r)>>1
+        if(segments[mid][key]<=value)l=mid
+        else r=mid
+      }
+      return segments[l]
+    }
+    function secondsAt(tick){
+      const s=segment(tick)
+      return (s.elapsed+(tick-s.tick)*s.us)/96000000
+    }
+    const seconds=secondsAt(ticks)
+    const loopTime=t=>Math.floor(t/ticks)*seconds+secondsAt(t%ticks)
+    function tickAt(time){
+      const pass=Math.floor(time/seconds),unit=(time-pass*seconds)*96000000
+      const s=segment(unit,'elapsed')
+      return pass*ticks+s.tick+(unit-s.elapsed)/s.us
+    }
+    return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
+  }
+  return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
+    make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
+    meterSteps,barSteps,timeline}
+})()
+
+;
+// One offline codec for the browser rehearsal and the Node verification run.
+'use strict'
+globalThis.RecoveryRig=(()=>{
+  const format='revival-virtual-rig/1', limit=4*1024*1024
+  const profiles=[
+    ['bass','Bass',8],['keys','Keys',8],['beats','Beats',8],['kick','Kick',16],
+    ['fm','Original FM',16],['monotribe-a','Monotribe A',1],['monotribe-b','Monotribe B',1]
+  ]
+  // One extra observation per model. These labels are for a human transcription.
+  const settings={
+    bass:['vcoGroup','VCO grouping',['1+2+3','1+2 / 3','1 / 2 / 3']],
+    keys:['ratio','Tempo ratio',['1/1','1/2','1/4']],
+    beats:['stutterMotion','Stutter motion',['Recorded','Absent']],
+    kick:['chain','Chain',['1','1–4','1–8','1–16']],
+    fm:['chain','Chain',['1','1–4','1–8','1–16']],
+    monotribe:['startup','Startup',['Saved','Initial','Demo']]
+  }
+  const faults={
+    exact:'Clean copy', swapped:'Exchange FM voices 1 and 32', missing:'Lose FM voice 1',
+    bank:'Reverse the entire FM bank', relinked:'Exchange voices and follow their new slots',
+    edit:'Lose the live Keys phrase', config:'Change the Bass clock',
+    pair:'Exchange Monotribe patterns', release:'Reverse the FM transfer order',
+    beat:'Lose the eighth Beats sequence', kick:'Change the last Kick step',
+    studio:'Change the Studio tempo', corrupt:'Damage the backup file'
+  }
+  const bytes=text=>new TextEncoder().encode(text)
+  const decode=buf=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buf)
+  const encode=JSON.stringify, copy=Score.clone
+  const same=(a,b)=>encode(a)===encode(b)
+  const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+  const int=(x,max,min=0)=>Number.isInteger(x)&&x>=min&&x<=max
+  const list=(x,n)=>Array.isArray(x)&&x.length===n
+  const shape=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&
+    same(Object.keys(x).sort(),keys.split(' ').sort())
+  function check(ok,message){if(!ok)throw Error(message)}
+  async function hash(data){
+    check(globalThis.crypto?.subtle,'Open the saved page locally or use HTTPS for SHA-256.')
+    const raw=await crypto.subtle.digest('SHA-256',data)
+    return Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('')
+  }
+  function project(raw){
+    check(typeof raw==='string'&&bytes(raw).length<=limit,'Choose a Studio project up to 4 MiB.')
+    const parsed=JSON.parse(raw.replace(/^\uFEFF/,''))
+    // JSON.parse keeps the last value for a repeated key. Check object keys in
+    // the original, already syntax-checked text, including escaped spellings.
+    const stack=[]
+    for(let i=0;i<raw.length;i++){
+      if(raw[i]==='{')stack.push(new Set())
+      if(raw[i]==='}')stack.pop()
+      if(raw[i]!=='"')continue
+      const start=i++
+      while(raw[i]!=='"')i+=raw[i]==='\\'?2:1
+      let j=i+1
+      while(j<raw.length&&/\s/.test(raw[j]))j++
+      if(raw[j]!==':')continue
+      const key=JSON.parse(raw.slice(start,i+1))
+      check(!stack.at(-1).has(key),'Duplicate key in Studio project.')
+      stack.at(-1).add(key)
+    }
+    return Score.validate(parsed)
+  }
+  function voice(i){
+    const patch=StudioSynth.make('fm')
+    patch.operators[0].level=50+i
+    patch.operators[1].decay=80+13*i
+    return patch
+  }
+  function fixture(refs){
+    const units={}
+    profiles.forEach(([id,,count],i)=>{
+      const model=id.split('-')[0], fm=model==='fm'
+      const patterns=series(count,j=>({
+        steps:series(model==='monotribe'?8:16,k=>(k+i+j)%3===0?0:36+(i*7+j+k)%28),
+        motion:series(model==='monotribe'?8:16,k=>(7*i+11*j+5*k)%128),
+        ...(fm?{program:j===15?32:j+1}:{})
+      }))
+      const live=copy(patterns[0])
+      live.steps[0]=72+i
+      const [key,,choices]=settings[model]
+      units[id]={model,firmware:copy(refs[model]),config:{clock:i?'external':'internal',
+        channel:i+1,tempo:110+i,[key]:choices[id==='monotribe-b'?1:0]},patterns,live,
+        ...(fm?{programs:series(32,voice),currentVoice:voice(32)}:{})}
+    })
+    return {format,units,studio:encode(Score.make(true))}
+  }
+  function validate(rig,refs){
+    check(shape(rig,'format units studio')&&rig.format===format,'Unsupported virtual backup.')
+    check(shape(rig.units,profiles.map(p=>p[0]).join(' ')),'Expected all seven unit aliases.')
+    for(const [id,label,n] of profiles){
+      const u=rig.units[id], model=id.split('-')[0], fm=model==='fm'
+      check(shape(u,'model firmware config patterns live'+(fm?' programs currentVoice':''))&&
+        u.model===model&&same(u.firmware,refs[model]),label+' identity or firmware mismatch.')
+      const {config:c}=u
+      const [key,,choices]=settings[model]
+      check(shape(c,'clock channel tempo '+key)&&choices.includes(c[key])&&int(c.channel,16,1)&&int(c.tempo,240,40)&&
+        ['internal','external'].includes(c.clock),label+' configuration is incomplete.')
+      const m=model==='monotribe'?8:16
+      check(list(u.patterns,n)&&[...u.patterns,u.live].every(p=>
+        shape(p,fm?'steps motion program':'steps motion')&&(!fm||int(p.program,32,1))&&
+        ['steps','motion'].every(key=>list(p[key],m)&&p[key].every(x=>int(x,127)))),
+        label+' has an invalid saved or working sequence.')
+      if(fm)check(list(u.programs,32)&&[...u.programs,u.currentVoice].every(p=>
+        p&&StudioSynth.validate('fm',p)),'FM requires 32 voices and a working voice.')
+    }
+    project(rig.studio)
+  }
+  async function backup(rig,refs){
+    validate(rig,refs)
+    const data=bytes(encode(rig))
+    check(data.length<=limit,'Backup exceeds 4 MiB. Try a smaller Studio project.')
+    return {data,pin:await hash(data)}
+  }
+  // Verify the separately kept digest before parsing anything from the file.
+  async function open(data,pin,refs){
+    check(data instanceof Uint8Array&&data.length<=limit,'Choose a virtual backup up to 4 MiB.')
+    check(typeof pin==='string'&&/^[0-9a-f]{64}$/i.test(pin),'Enter the separate 64-digit SHA-256.')
+    const frozen=data.slice()
+    check(await hash(frozen)===pin.toLowerCase(),'SHA-256 mismatch. Check the file and the separate digest.')
+    const raw=decode(frozen), state=JSON.parse(raw)
+    check(encode(state)===raw,'Use an unedited backup with unique keys.')
+    validate(state,refs)
+    return state
+  }
+  // Only plain ASCII names and numeric values occur in the virtual FM objects.
+  // Match the Python librarian's compact, sorted UTF-8 convention.
+  function canonical(v){
+    if(Array.isArray(v))return v.map(canonical)
+    if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
+    return v
+  }
+  const digest=v=>hash(bytes(encode(canonical(v))))
+  async function inventory(u){
+    const programs=await Promise.all(u.programs.map(v=>v?digest(v):null))
+    const sequences=await Promise.all(u.patterns.map(async ({program,...phrase})=>({
+      program,sha256:await digest(phrase)})))
+    return {format:'revival-fm-slots/1',unit:'fm-a',model:'fm',programs,sequences}
+  }
+  function inject(candidate,fault){
+    const {fm,keys,bass,beats,kick}=candidate.units
+    const a=candidate.units['monotribe-a'], b=candidate.units['monotribe-b']
+    switch(fault){
+      case 'exact':break
+      case 'swapped':case 'relinked':
+        [fm.programs[0],fm.programs[31]]=[fm.programs[31],fm.programs[0]]
+        if(fault==='relinked')for(const seq of fm.patterns){
+          if(seq.program===1)seq.program=32
+          else if(seq.program===32)seq.program=1
+        }
+        break
+      case 'missing':fm.programs[0]=null;break
+      case 'bank':fm.programs.reverse();break
+      case 'config':bass.config.clock=bass.config.clock==='internal'?'external':'internal';break
+      case 'pair':[a.patterns,b.patterns]=[b.patterns,a.patterns];break
+      case 'release':fm.firmware.transfers.reverse();break
+      case 'edit':keys.live=copy(keys.patterns[0]);break
+      case 'beat':beats.patterns.pop();break
+      case 'kick':kick.patterns[15].steps[15]^=1;break
+      case 'studio':{
+        const p=project(candidate.studio)
+        p.bpm=p.bpm===240?239:p.bpm+1
+        candidate.studio=encode(p);break
+      }
+      default:throw Error('Unknown restore trial.')
+    }
+  }
+  async function restore(data,pin,refs,fault='exact'){
+    const input=new Uint8Array(data)
+    if(fault==='corrupt')input[0]^=1
+    const baseline=await open(input,pin,refs)
+    // Deserialize independently into an empty destination, including the project.
+    const candidate=JSON.parse(decode(input))
+    inject(candidate,fault)
+    const changes=[]
+    for(const [id,label] of profiles){
+      const a=baseline.units[id], b=candidate.units[id]
+      for(const [k,what] of Object.entries({config:'settings',firmware:'firmware identity',
+        live:'working sequence',currentVoice:'working voice'})){
+        if(!same(a[k],b[k]))changes.push(label+' · '+what)
+      }
+      for(const k of ['patterns','programs']){
+        const changed=[]
+        a[k]?.forEach((v,i)=>{if(!same(v,b[k][i]))changed.push(i+1)})
+        if(changed.length)changes.push(label+' · '+k+' '+changed.join(', '))
+      }
+    }
+    if(candidate.studio!==baseline.studio)changes.push('Studio project')
+    const before=await inventory(baseline.units.fm),after=await inventory(candidate.units.fm)
+    const links=[]
+    before.sequences.forEach(({program},i)=>{
+      const next=after.sequences[i].program
+      if(before.programs[program-1]!==after.programs[next-1])links.push(i+1)
+    })
+    const readback=await hash(bytes(encode(candidate)))
+    const ok=readback===pin.toLowerCase()&&!changes.length&&!links.length
+    if(ok)validate(candidate,refs)
+    return {ok,readback,changes,links,before,after,restored:ok?candidate:null,physical_restore:'unverified'}
+  }
+  return {fixture,profiles,settings,faults,limit,backup,restore,open,hash,bytes,decode,project,inventory}
+})()
+
+;
+const refs={"bass":{"version":"1.02","package":"854a37975a5a720c73c5da5e36d40f59042b418de093d7437421a1d124abaddd","transfers":["a2bea4d82ec7d65d585e9fcc8d9f3df4445f9a3b68cad91a718b8462ef35610f"]},"keys":{"version":"1.03","package":"e9e4d3055a7b293cc34f1f9980b2206bde5143223e8d574135ff1e03a0a8a441","transfers":["68f9037b24f43759348c029efaaf26b4d27eaecd6adb84947b9167eb00214988"]},"beats":{"version":"1.04","package":"f24245bb056a1d4236956eb87359d62b905783b55a82ccdf392fdc9e767b7b65","transfers":["20b965026f95ca8781254489bd5e9de1c41385862c8ffd58bed3bedb9b716e44"]},"kick":{"version":"1.05","package":"1469224a76fa0ab50bd32cf3e6330258ddca5fbe2d0394696dae35b3289c1075","transfers":["8808860abb83fde20890653b8a5f1aa38338500edad9e9d0844a6bb738e51256"]},"fm":{"version":"1.07","package":"6084b74b621682557748420e8c7fb42f649932d7d180e18ccd359ab26dfc53d2","transfers":["3fd0b76a5725cee2358b1d0cb27fd039326eb52b2b12e6f641403850df05b5ac","0f9cc1c1b9c9c1ddf63c43ce73b6d6bf1a7679fc0a8b5f9a708f2a13a18f3c34"]},"monotribe":{"version":"2.11","package":"09f3fbd13e9643cc6d1e300cceabdd4ffe9e8ea8a1abcc475d2acf86f8937d80","transfers":["bcf1ddd772b500e69c97cb0b5f6fc07a794ccf92e5c6d137adbd0242c514e4c4"]}}
+;
+// Mutable working state, a sealed archive and a separate comparison receipt.
+;(()=>{
+  const $=id=>document.getElementById(id),R=RecoveryRig
+  const labels=Object.fromEntries(R.profiles.map(([id,name])=>[id,name]))
+  let current=R.fixture(refs),selected='fm',slot=0,stage=0,busy=false
+  let archive,pin,baseline,trial
+  const options=(select,entries)=>select.replaceChildren(...entries.map(([key,name])=>new Option(name,key)))
+  const show=(id,condition)=>{$(id).hidden=!condition}
+  const message=(text,kind='')=>{
+    $('status').className=kind
+    $('status').textContent=text
+  }
+  options($('fault'),Object.entries(R.faults))
+  options($('voice'),Array.from({length:32},(_,i)=>[i+1,'Voice '+(i+1)]))
+  function download(name,content){
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.href=url;a.download=name;a.click()
+    setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }
+  async function run(task){
+    if(busy)return
+    busy=true
+    $('error').textContent=''
+    const active=document.activeElement
+    const controls=[...document.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled)')]
+    controls.forEach(el=>el.disabled=true)
+    try{await task()}
+    catch(e){$('error').textContent=(e instanceof SyntaxError?'Invalid JSON.':e.message)+' No changes applied.'}
+    finally{
+      controls.forEach(el=>el.disabled=false)
+      busy=false
+      draw()
+      if(active?.isConnected&&!active.disabled)active.focus()
+    }
+  }
+  async function read(file){
+    if(file.size>R.limit)throw Error('Choose a file up to 4 MiB.')
+    return new Uint8Array(await file.arrayBuffer())
+  }
+  function choice(id,work){
+    $(id).onchange=e=>{
+      const file=e.target.files[0]
+      e.target.value=''
+      if(file)run(()=>work(file))
+    }
+  }
+  function draw(){
+    const editing=stage===0
+    $('badge').textContent=['Editable','Backed up','Cleared','Restored'][stage]
+    $('command').textContent=['Create backup','Clear virtual rig','Restore and verify','Edit restored copy'][stage]
+    $('pin').textContent=pin||''
+    show('receipt',!!archive)
+    show('editor',!!current)
+    show('empty',!current)
+    show('choose',editing)
+    show('download',stage===3)
+    show('after',!!trial)
+    show('existing',editing)
+    show('trial',stage===2)
+    show('rack',!!current)
+    Array.from($('bar').children).forEach((node,i)=>node.className=i<stage?'done':i===stage?'now':'')
+    if(!current){
+      $('rack').replaceChildren()
+      $('steps').replaceChildren()
+      $('studioName').textContent='Waiting for restore'
+      return
+    }
+    const p=R.project(current.studio)
+    $('studioName').textContent=p.name+' · '+p.scenes.length+' scenes · '+p.bpm+' BPM'
+    const unit=current.units[selected],fm=selected==='fm'
+    $('rack').replaceChildren(...R.profiles.map(([id,name,count])=>{
+      const button=document.createElement('button'),info=document.createElement('span')
+      button.textContent=name
+      button.setAttribute('aria-pressed',String(id===selected))
+      info.textContent=count+(count===1?' slot':' slots')+' · '+current.units[id].firmware.version
+      button.append(info)
+      button.onclick=()=>{selected=id;slot=0;draw();$('rack').querySelector('[aria-pressed=true]').focus()}
+      return button
+    }))
+    options($('slot'),[...unit.patterns.map((_,i)=>[i,'Slot '+(i+1)]),[-1,'Live edit']])
+    $('slot').value=slot
+    show('voiceField',fm)
+    const pattern=slot===-1?unit.live:unit.patterns[slot]
+    if(fm)$('voice').value=pattern.program
+    $('voice').disabled=$('clock').disabled=!editing
+    $('clock').value=unit.config.clock
+    const [key,label,choices]=R.settings[unit.model]
+    $('settingName').textContent=label
+    options($('setting'),choices.map(x=>[x,x]))
+    $('setting').value=unit.config[key]
+    $('setting').disabled=!editing
+    $('hint').textContent=labels[selected]+' · Channel '+unit.config.channel+' · '+unit.config.tempo+' BPM. '+
+      (editing?'Toggle notes on this phrase. The bars show motion.':'Explore the saved slots and the separate live edit.')
+    $('steps').style.gridTemplateColumns=pattern.steps.length===8?'repeat(8,minmax(0,1fr))':''
+    $('steps').replaceChildren(...pattern.steps.map((note,i)=>{
+      const b=document.createElement('button'),n=document.createElement('span')
+      b.disabled=!editing
+      b.title='Step '+(i+1)+(note?' · Note '+note:' · Rest')+' · Motion '+pattern.motion[i]
+      b.setAttribute('aria-label',b.title)
+      b.setAttribute('aria-pressed',String(!!note))
+      b.style.setProperty('--h',8+pattern.motion[i]*.46+'%')
+      n.textContent=i+1
+      b.append(n)
+      b.onclick=()=>{pattern.steps[i]=note?0:60;draw();$('steps').children[i].focus()}
+      return b
+    }))
+  }
+  $('slot').onchange=()=>{slot=Number($('slot').value);draw()}
+  $('voice').onchange=()=>{
+    const u=current.units.fm
+    ;(slot===-1?u.live:u.patterns[slot]).program=Number($('voice').value)
+    draw()
+  }
+  $('clock').onchange=()=>{current.units[selected].config.clock=$('clock').value;draw()}
+  $('setting').onchange=()=>{
+    const u=current.units[selected]
+    u.config[R.settings[u.model][0]]=$('setting').value
+    draw()
+  }
+  choice('project',async file=>{
+    const raw=R.decode(await read(file))
+    await R.backup({...current,studio:raw},refs)
+    current.studio=raw
+    message('Studio project checked. Create a backup to include the original file.')
+  })
+  async function seal(data,expected,state){
+    const slots=await R.inventory(state.units.fm)
+    current=state
+    archive=data;pin=expected;baseline=slots;trial=null
+    stage=1
+    $('existing').open=false
+    $('digest').value=''
+    message('Backup checked. Save it and keep its SHA-256 separately. Clear only the virtual copy to continue.','good')
+  }
+  choice('archive',async file=>{
+    const expected=$('digest').value.trim().toLowerCase(),data=await read(file)
+    const state=await R.open(data,expected,refs)
+    await seal(data,expected,state)
+  })
+  $('save').onclick=()=>download('rig.private.json',archive)
+  $('download').onclick=()=>download('restored.volca.json',R.bytes(current.studio))
+  $('before').onclick=()=>download('fm-before.case.json',JSON.stringify(baseline,null,2))
+  $('after').onclick=()=>download('fm-trial.case.json',JSON.stringify(trial,null,2))
+  $('command').onclick=()=>run(async()=>{
+    if(stage===0){
+      const saved=await R.backup(current,refs)
+      await seal(saved.data,saved.pin,current)
+    }else if(stage===1){
+      current=null
+      stage=2
+      $('fault').value='exact'
+      message('Working copy cleared. Restore the clean backup or introduce a fault in a disposable copy.')
+    }else if(stage===2){
+      const fault=$('fault').value
+      let result
+      try{result=await R.restore(archive,pin,refs,fault)}
+      catch(e){
+        if(fault!=='corrupt'||!e.message.startsWith('SHA-256 mismatch'))throw e
+        trial=null
+        message('Damaged file rejected before opening. The backup is intact. Try Clean copy.','bad')
+        return
+      }
+      trial=result.after
+      if(!result.ok){
+        const links=result.links.length?'Wrong or missing FM sound in sequence '+result.links.join(', ')+'.':
+          'All 16 FM sound links match.'
+        message('Restore rejected. '+result.changes.join(' / ')+'. '+links+' Try Clean copy.','bad')
+        return
+      }
+      current=result.restored
+      stage=3
+      message('Verified byte for byte. Seven units, 58 saved sequences, seven working phrases, 32 FM programs, the working voice and Studio project match.','good')
+    }else{
+      stage=0
+      archive=pin=baseline=trial=null
+      message('Editing a restored copy. Save a fresh backup after making changes.')
+    }
+  })
+  message('Seven units · 58 saved sequences · 32 FM programs. Start with the demo or add your own Studio project.')
+  draw()
+})()
+
+</script>
+</html>

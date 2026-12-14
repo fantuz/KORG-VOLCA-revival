@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Restore rehearsal · Volca Revival</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#1b2e36;background:#f5f2eb;--dark:#182e39;--orange:#ff9253;--teal:#08665c}
+body{max-width:1172px;padding:0 4%;margin:auto}
+header,footer,.row,.badge,.title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header,footer{padding:19px 0;border-bottom:1px solid #c7c8bf}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+a{color:var(--teal);font-weight:650;font-size:.91rem;text-underline-offset:4px}
+.brand,small,.tag,legend,.kicker{font:700 .76rem/1.5 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.09em}
+.brand{letter-spacing:.15em}.brand:before{content:"";background:#bc4a20;box-shadow:6px 0 #bc4a20,12px 0 #bc4a20;display:inline-block;margin-right:21px;vertical-align:-2px;width:3px;height:14px;transform:skew(-16deg)}
+h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.055em;line-height:1.1;margin:27px 0 10px}
+h2{font-size:1.2rem;letter-spacing:-.025em;margin:0}
+p{margin:.45rem 0 .9rem;color:#435962;font-size:.95rem}
+main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:18px;align-items:start;margin:22px 0}
+.box{background:#fffefa;border:1px solid #cfd1c9;padding:21px;border-radius:15px;min-width:0}
+button,select,input,.file{max-width:100%;min-width:0;font:inherit;font-size:.9rem;color:inherit;padding:10px 13px;border-radius:8px;border:1px solid #acb9b9;background:#fff;cursor:pointer}
+button,.file{font-weight:650}
+button:disabled,select:disabled{opacity:.53;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.file:focus-within,a:focus-visible{outline:3px solid #118ebb;outline-offset:3px}
+button:not(:disabled):hover,.file:hover{box-shadow:0 0 0 2px #469d95}
+.file{position:relative;display:inline-block;color:var(--teal)}
+.file input{cursor:pointer;position:absolute;inset:0;width:100%;opacity:0}
+[hidden]{display:none!important}
+.dark{background:var(--dark);border:0;color:white}
+.dark small,.dark p{color:#c1d4d8}
+.dark select{background:#263e4a;border-color:#627781;color:white}
+.tag{background:#dff3e7;color:#155e49;padding:5px 9px;border-radius:5px}
+#rack{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:16px 0 19px}
+#rack button{border:1px solid #48616c;background:#243e4a;padding:9px;text-align:left;color:white;font-size:.84rem}
+#rack span{display:block;font: .76rem/1.5 ui-monospace,Consolas,monospace;color:#b6d4d4}
+#rack [aria-pressed=true]{color:#152832;background:var(--orange);border-color:var(--orange)}
+#rack [aria-pressed=true] span{color:#432f24}
+#rack button{grid-column:span 3}
+#rack button:nth-child(n+5){grid-column:span 4}
+@media(max-width:520px){#rack button:nth-child(n){grid-column:span 1}}
+select{width:100%;text-overflow:ellipsis}
+label{display:block;font-size:.83rem;font-weight:600}
+label select{display:block;margin-top:5px}
+.flex{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px}
+.flex label{flex:1 1 94px}
+#steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:17px 0 9px}
+#steps button{border-radius:4px;position:relative;overflow:hidden;height:84px;background:#314c58;color:#e6f0f1;font:600 .74rem ui-monospace,monospace;padding:0;border:0}
+#steps button:before{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:#90d6c3}
+#steps button[aria-pressed=false]:before{background:#46616b}
+#steps button span{position:absolute;inset:5px 0 auto}
+#steps button[aria-pressed=true] span{color:white}
+#steps button:nth-child(4n+1):before{border-bottom:4px solid var(--orange)}
+.dark p{font-size:.87rem;margin-bottom:0}
+#studioName{font-weight:700;overflow-wrap:anywhere}
+#projectBox,details{margin-top:15px}
+details{border-top:1px solid #cfd1c9;padding-top:14px}
+summary{cursor:pointer;font-weight:650}
+.primary{background:var(--teal);color:white;border:0;width:100%;padding:12px}
+#command{margin-top:14px}
+#bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
+#bar span{padding-top:7px;border-top:4px solid #ced7da;font-weight:650;font-size:.85rem;color:#53666c}
+#bar .done{border-color:#258672;color:var(--teal)}
+#bar .now{border-color:#db6331;color:#933812}
+#status{background:#edf2f2;padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:.94rem;overflow-wrap:anywhere}
+#status.good{color:#104a3f;background:#e3f4e9}
+#status.bad,#error:not(:empty){background:#fff0dc;color:#873712;padding:12px;border-radius:9px}
+#error{margin:12px 0 0;overflow-wrap:anywhere}
+#links{font-weight:650}
+#trial{margin-top:15px}
+#pin,code{font: .82rem/1.6 ui-monospace,monospace;overflow-wrap:anywhere;display:block;padding:8px 10px;background:#eef2f0;border-radius:6px}
+#digest{width:100%;cursor:text;margin:6px 0}
+#save,#before,#after,#download{font-size:.84rem}
+footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;font-size:.85rem}
+@media(max-width:860px){main{grid-template-columns:1fr}#steps button{height:66px}header{padding-bottom:12px}}
+@media(max-width:520px){.box{padding:15px}#steps{grid-template-columns:repeat(8,1fr)}#rack{grid-template-columns:repeat(2,minmax(0,1fr))}#rack button:last-child{grid-column:span 2}.flex label{flex-basis:100px}nav{gap:10px}h1{margin-top:20px}#bar span{font-size:.79rem}}
+</style>
+<header><div class="brand">Volca Revival</div><nav><a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/fm.html">FM checker</a><a href="https://fantuz.github.io/KORG-VOLCA-revival/keys.html">Keys motion</a></nav></header>
+<h1>Restore rehearsal</h1>
+<p>Back up seven virtual instruments, clear the working copy and rebuild the set. Try a fault to see what changes.</p>
+<main>
+<section>
+<div class="box dark">
+<div class="title"><small>Virtual instruments</small><span class="tag" id="badge">Editable</span></div>
+<div id="rack" aria-label="Choose a unit"></div>
+<div id="editor">
+<div class="flex">
+<label>Sequence<select id="slot"></select></label>
+<label id="voiceField">FM program<select id="voice"></select></label>
+<label>Clock<select id="clock"><option value="internal">Internal</option><option value="external">External</option></select></label>
+<label><span id="settingName"></span><select id="setting"></select></label>
+</div>
+<div id="steps" aria-label="Note steps"></div>
+<p id="hint"></p>
+</div>
+<p id="empty" hidden>The working copy is empty. Your backup is still in memory.</p>
+</div>
+<div id="projectBox" class="box">
+<div class="row"><h2>Studio project</h2><label class="file" id="choose">Choose project<input id="project" type="file" accept=".json" aria-label="Choose a Studio project"></label></div>
+<p><span id="studioName"></span></p>
+<p>Use the included song or a saved <b>.volca.json</b> project. This file stays separate from the virtual patterns above. Both travel in one backup.</p>
+<button id="download" hidden>Save restored project</button>
+</div>
+</section>
+<section class="box">
+<div class="title"><h2>Backup and restore</h2><span class="kicker">Local only</span></div>
+<div id="bar"><span>1 · Back up</span><span>2 · Clear</span><span>3 · Restore</span></div>
+<div role="status" id="status"></div>
+<label id="trial">Restore trial<select id="fault"></select></label>
+<button id="command" class="primary">Create backup</button>
+<div id="error" role="alert"></div>
+<div id="receipt" hidden>
+<details open><summary>Backup receipt</summary>
+<p>Keep this SHA-256 separately so you can check the saved file later.</p>
+<code id="pin"></code>
+<div class="flex" style="margin-top:12px"><button id="save">Save backup</button><button id="before">FM inventory</button><button id="after" hidden>Trial inventory</button></div>
+</details>
+</div>
+<details id="existing">
+<summary>Reopen a saved backup</summary>
+<p>Use a backup from this tool and its original SHA-256. A successful check loads a separate backup for the next trial. Keep any edits by saving them first.</p>
+<label>Original SHA-256<input id="digest" autocomplete="off" spellcheck="false" maxlength="64"></label>
+<label class="file">Check and load backup<input id="archive" type="file" accept=".json" aria-label="Load saved backup"></label>
+</details>
+<details><summary>What does a match prove?</summary><p>All 58 saved sequences, seven working phrases, 32 FM programs, the working voice, settings, firmware references and the Studio project survived this virtual trial. The sequences are simplified examples. Physical restoration remains unverified.</p><p>No MIDI connection, file upload or updater. The page forgets everything when closed. Private project data can include names, notes and samples.</p></details>
+</section>
+</main>
+<footer><span>Virtual instruments only · No hardware access</span><nav><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/rehearsal.md">Guide</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/restore_evidence.md">Recovery evidence</a></nav></footer>
+<script>
+__BUNDLE__
+</script>
+</html>

@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Try a full virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html). Reopen a private Studio project byte for byte and compare 58 example sequences, seven live edits and a separate FM voice bank. [What survives](recovery/restore_evidence.md) explains where the simulation ends. [Check the FM links](recovery/fm_slots.md) using private fingerprints.
+
 [Independent research](recovery/research.md) covers KORG release histories, author notes, forums, retrocomputing references and repeatable checks. [Replay lab](firmware/replay.md) now separates the recorded MIDI output from two virtual scores.
 
 Research notes, 13 December 2026. The aim is to make a musical result reproducible years later, even if a particular instrument or editor stops working. A firmware version alone cannot tell us how a phrase sounded.

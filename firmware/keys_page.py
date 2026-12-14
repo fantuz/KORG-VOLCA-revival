@@ -1,25 +1,20 @@
-"""Generate the public Keys comparison from two virtual programs and invented inputs."""
+"""Generate the public Keys comparison from three virtual programs and invented inputs."""
 
 import json
 from pathlib import Path
 
-from .keys_variant import MODES, compare, peak_change, resume_window
+from .keys_variant import CASES, compare
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "docs" / "keys.html"
 
 
-def session(divisor):
-    """Measure the Stop/Continue boundary through the next printed step inclusive."""
-    run = compare(divisor)
-    run["resume_window"] = list(resume_window(run["phase"]["motion"]))
-    for mode in MODES:
-        run[mode]["peak_jump"] = peak_change(run[mode]["motion"])
-    return run
+def session(divisor, case="single"):
+    return compare(divisor, case)
 
 
 def page():
-    runs = [session(d) for d in (1, 2, 4)]
+    runs = [session(d, case) for case in CASES for d in (1, 2, 4)]
     text = (HERE / "keys.html").read_text(encoding="utf-8")
     token = "__KEYS_DATA__"
     if text.count(token) != 1:

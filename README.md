@@ -11,13 +11,15 @@
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
 </p>
 
+**[Rehearse a virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html)** · [Save and reopen a Studio project](recovery/rehearsal.md) · [Preserve FM sound links](recovery/fm_slots.md) · [What each instrument saves](recovery/restore_evidence.md)
+
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 
 **[Listen to Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html)** · [Replay a private MIDI capture](firmware/replay.md) · [Rehearse Bass and Keys archive recovery](recovery/drill.md) · [Check firmware research and sources](recovery/research.md)
 
-The example compares a clock gap on two virtual instruments. The recovery exercise uses generated files. Physical restoration is still unverified.
+The recovery exercises use generated instrument data. Restore rehearsal can also keep your own Studio project locally. Physical restoration is still unverified.
 
 Arrange a set, rehearse a loop and record a WAV in your browser. Start with the three songs in the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) or connect a MIDI instrument.
 

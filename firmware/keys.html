@@ -36,11 +36,16 @@ button:hover,select:hover{border-color:var(--ink)}
 #play{color:#14251f;background:var(--a);border:0;min-width:124px}
 #policy{margin-left:auto}
 #policy [aria-pressed=true]{border-color:currentColor}
+.passage{padding:14px 20px 0}
+#caseNote{flex:1 1 300px;font-size:14px}
 #status{font:14px var(--mono);padding:12px 20px;background:#272e33;border-block:1px solid var(--line)}
 #status b{color:#f6f3ff}
-#jumps{padding:13px 20px;border-top:1px solid var(--rule);font:14px var(--mono)}
-#jumps h2{margin-right:auto}
-#jumps span{font-weight:700}
+.metrics{width:100%;border-collapse:collapse;border-top:1px solid var(--line);font:14px var(--mono);text-align:right}
+.metrics th,.metrics td{padding:5px 20px}
+.metrics th{text-align:left;color:var(--muted);font-weight:400}
+.metrics tr:first-child>*{padding-top:13px}
+.metrics td{width:16%;white-space:nowrap}
+#jumps,#jumps th{font-weight:700;color:var(--ink)}
 #scope{padding:14px 22px 12px;background:#0e1214}
 .plothead{margin-bottom:5px;gap:18px;font:14px var(--mono)}
 .plothead h2{margin-right:auto}
@@ -49,9 +54,11 @@ canvas{width:100%;height:112px;display:block;cursor:crosshair;touch-action:pan-y
 #tickbar,footer{color:var(--muted);font:12px var(--mono)}
 #tickbar{justify-content:space-between;margin-top:5px}
 #cursor{width:100%;display:block;accent-color:var(--a);margin:12px 0 0;cursor:pointer}
-#read{font:14px var(--mono);color:#e5eae9}
+#read{font:14px var(--mono);color:#e5eae9;margin-left:auto}
 .readout{padding:15px 20px}
 #jump{color:var(--b)}
+#peak:disabled{opacity:.5;cursor:default}
+#window{font-size:14px;padding:10px 20px 12px;border-bottom:1px solid var(--line)}
 #hint{margin:13px 0}
 footer{padding-top:17px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;gap:14px}
 footer p{max-width:605px}
@@ -60,16 +67,21 @@ footer p{max-width:605px}
  main{padding:14px 12px 32px}
  header{gap:6px;font-size:13px}
  section{margin:16px 0}
- .toolbar,#status,.readout,#scope{padding:12px}
+ .toolbar,#status,.readout,#scope,#window{padding:12px}
+ .passage{padding:12px 12px 0}
+ .passage select{flex-grow:1}
  .toolbar{gap:8px}
  button,select{font-size:13px;padding:8px}
  #policy{margin-left:0}
  #policy button{flex:1;padding:8px 3px}
  #policy{width:100%;flex-wrap:nowrap}
- .plothead,#jumps{gap:8px;font-size:12px}
- #jumps h2{width:100%}
+ .plothead{gap:8px;font-size:12px}
+ .metrics{font-size:12px}
+ .metrics th,.metrics td{padding:4px 6px}
+ .metrics th{padding-left:12px}
+ .metrics td:last-child{padding-right:12px}
  .plothead h2{font-size:11px}
- #read{font-size:13px}
+ #read{font-size:13px;margin-left:0}
  #status{font-size:12px}
  #tickbar{font-size:10px}
 }
@@ -77,16 +89,27 @@ footer p{max-width:605px}
 <main>
 <header>
 <div class="kicker"><span class="logo">▂▅▇▃</span>Volca Revival / Virtual Keys</div>
-<div class="row"><a href="fm.html">FM check</a><a href="replay.html">Replay Lab</a><a href="./">Studio</a></div>
+<div class="row"><a href="fm.html">FM check</a><a href="replay.html">Replay Lab</a><a href="restore.html">Restore rehearsal</a><a href="./">Studio</a></div>
 </header>
 <section>
-<div><h1>Keys motion</h1><p>Listen to the same phrase three ways. Glide picks up the last cutoff and delay values before Stop and eases them toward the next step.</p></div>
+<div><h1>Keys motion</h1><p>Listen to a phrase three ways. When playback resumes inside a step, Glide starts from the last cutoff and delay values and moves toward the next step.</p></div>
 <div><h2 class="kicker">Keys tempo ratio</h2>
 <div class="options" id="ratios" role="group" aria-label="Tempo ratio">
 <button data-ratio="1">1 / 1</button><button data-ratio="2">1 / 2</button><button data-ratio="4">1 / 4</button>
 </div></div>
 </section>
 <div class="panel">
+<div class="row passage">
+<label class="kicker" for="passage">Passage</label>
+<select id="passage" aria-describedby="caseNote">
+<option value="single">Single stop</option>
+<option value="repeat">Repeated stops</option>
+<option value="seek">Two long seeks</option>
+<option value="loss">Clock loss</option>
+<option value="last">One clock left</option>
+</select>
+<p id="caseNote"></p>
+</div>
 <div class="row toolbar">
 <button id="play">▶ Play A</button>
 <select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">1× speed</option></select>
@@ -99,20 +122,26 @@ footer p{max-width:605px}
 <div id="status" class="row"><b id="diff"></b><span id="notes"></span></div>
 <div id="scope">
 <div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span><span class="glide" id="cCut"></span></div>
-<canvas id="cut" aria-label="Filter cutoff, values 0 to 127. Move the slider to read either value."></canvas>
+<canvas id="cut" aria-label="Filter cutoff, values 0 to 127. Move the slider to read each value."></canvas>
 <div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span><span class="glide" id="cDelay"></span></div>
-<canvas id="delay" aria-label="Delay time, values 0 to 127. Move the slider to read either value."></canvas>
+<canvas id="delay" aria-label="Delay time, values 0 to 127. Move the slider to read each value."></canvas>
 <div id="tickbar" class="row"><span>0 clocks</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
 <input type="range" id="cursor" aria-label="Inspect motion sample" min="0" value="0" step="1">
 </div>
-<div id="jumps" class="row"><h2>Largest control jump on return</h2><span id="jumpA" class="phase"></span><span id="jumpB" class="hold"></span><span id="jumpC" class="glide"></span></div>
 <div class="row readout">
-<button id="jump">Stop + Continue</button>
-<button id="boundary">Next step</button>
+<button id="jump">Last Continue</button>
+<button id="peak">Later peak A</button>
+<button id="boundary">Step anchor</button>
 <output id="read"></output>
 </div>
+<table class="metrics" aria-label="Largest changes in cutoff or delay at the last return">
+<tr id="entry"><th scope="row">On Continue</th><td class="phase"></td><td class="hold"></td><td class="glide"></td></tr>
+<tr id="later"><th scope="row">Peak afterward</th><td class="phase"></td><td class="hold"></td><td class="glide"></td></tr>
+<tr id="jumps"><th scope="row">Overall peak</th><td><span id="jumpA" class="phase"></span></td><td><span id="jumpB" class="hold"></span></td><td><span id="jumpC" class="glide"></span></td></tr>
+</table>
+<p id="window" role="status"></p>
 </div>
-<p id="hint">The line at clock 3 marks Stop and Continue. The jump is the largest change in either control between consecutive samples, from the last value before Stop through the next step. Tap the shaded differences to read the values. Switching modes restarts playback.</p>
+<p id="hint">Vertical markers show each return. Tap a plot or move the slider to inspect the samples. The table measures the larger change in cutoff or delay on a 0–127 scale, first from each mode’s last sample to its resumed value, then between adjacent samples through the step anchor. Switching modes restarts playback.</p>
 <p id="warning" role="status"></p>
 <footer>
 <p>Three virtual programs ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
@@ -126,6 +155,13 @@ const $=id=>document.getElementById(id)
 const runs=JSON.parse($('data').textContent)
 const colors={phase:'#81edc8',hold:'#ffad77',glide:'#b9a8ff'}
 const modes=Object.keys(colors),letters={phase:'A',hold:'B',glide:'C'}
+const passages={
+  single:'Stop after three clocks, then resume at the same position.',
+  repeat:'Stop and resume after clocks 1, 2 and 3. Each interruption can catch Glide partway through a ramp.',
+  seek:'Seek to song position 16,383, then back to 8,197. Try 1/4 and compare the first change with the next few ticks.',
+  loss:'A 250 ms timeout releases the chord. A stray clock is ignored until Continue. Audio includes the gap at playback speed. The plots count played clocks only.',
+  last:'Resume one clock before the step ends. An extra chord makes the return audible. Try 1/4 to leave just one tick.'
+}
 let run,mode='phase',index=0,ctx,active,traceUrl
 const clocks=48
 const at=row=>row[0]+row[1]/4
@@ -145,8 +181,12 @@ function chart(id,col){
   p.fillStyle='#2d3438'
   for(let t=0;t<=48;t+=3) p.fillRect(w*t/clocks,0,1,h)
   for(const v of [0,64,127]) p.fillRect(0,y(v),w,1)
-  p.fillStyle='#b0bbc1'
-  p.fillRect(w*3/clocks,0,1.3,h)
+  for(const [t,command] of run.controls){
+    if(t && command==='Continue'){
+      p.fillStyle=t===phase()[run.resume_window[0]][0]?'#e4eded':'#7f9099'
+      p.fillRect(w*t/clocks,0,1.3,h)
+    }
+  }
   for(const k of modes){
     const rows=run[k].motion
     p.beginPath()
@@ -179,11 +219,13 @@ function inspect(i){
     $('c'+name).textContent='C '+run.glide.motion[index][col]
   }
   $('read').textContent='Clock '+at(a)+' · step '+(1+Math.floor(a[2]/24))+' · tick '+a[2]
-  $('cursor').setAttribute('aria-valuetext',$('read').textContent)
+  $('cursor').setAttribute('aria-valuetext',$('read').textContent+modes.map(k=>
+    ' · '+k+' cutoff '+run[k].motion[index][3]+' delay '+run[k].motion[index][4]).join(''))
   chart('cut',3);chart('delay',4)
 }
 function label(){
   $('play').textContent=active?'■ Stop':'▶ Play '+letters[mode]
+  $('peak').textContent='Later peak '+letters[mode]
 }
 function stop(){
   if(active){
@@ -196,22 +238,39 @@ function stop(){
 }
 function choose(d){
   stop()
-  run=runs.find(r=>r.divisor===d)
+  run=runs.find(r=>r.divisor===d && r.case===$('passage').value)
+  $('caseNote').textContent=passages[run.case]
+  const [first,last]=run.resume_window,remaining=last-first
+  $('peak').disabled=remaining===0
+  const note=remaining===0?'The seek lands on a step anchor. All modes take its value immediately. There is no later interval to measure.':
+    remaining===1?'Only one tick remains. Glide repeats its last value, then takes the entire change in a single tick.':
+    remaining+' ticks remain until the anchor. Glide spreads the remaining change across those ticks.'
+  $('window').textContent='Return at clock '+phase()[first][0]+' · '+note
   $('cursor').max=phase().length-1
   $('diff').textContent='Samples differing from A · B '+run.changed.length+' / '+phase().length+' · C '+run.glide_changed.length+' / '+phase().length
-  for(const k of modes) $('jump'+letters[k]).textContent=letters[k]+' · '+run[k].peak_jump
+  for(const k of modes){
+    const prefix=letters[k]+' · '
+    $('entry').querySelector('.'+k).textContent=prefix+run[k].entry_jump
+    $('later').querySelector('.'+k).textContent=prefix+(run[k].later_jump??'—')
+    $('jump'+letters[k]).textContent=prefix+run[k].peak_jump
+  }
   $('notes').textContent=run.phase.notes.length+' identical note events · 48 clocks'
   for(const b of $('ratios').children) b.setAttribute('aria-pressed',Number(b.dataset.ratio)===d)
   if(traceUrl) URL.revokeObjectURL(traceUrl)
   traceUrl=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}))
   $('trace').href=traceUrl
-  $('trace').download='virtual-keys-1-'+d+'.json'
-  inspect(rowAt(3))
+  $('trace').download='virtual-keys-'+(run.case==='single'?'':run.case+'-')+'1-'+d+'.json'
+  inspect(first)
 }
 function play(){
   stop()
   const track=run[mode],period=60/(120*24*Number($('speed').value))
-  const start=ctx.currentTime+.05, time=row=>start+at(row)*period
+  const start=ctx.currentTime+.05,gap=run.gap,extra=gap?gap.resume-gap.clock:0
+  const time=(row,release=false)=>{
+    let t=at(row)
+    if(gap && t>=gap.clock) t=release && t===gap.clock ? gap.expiry : t+extra
+    return start+t*period
+  }
   const output=ctx.createGain(),filter=ctx.createBiquadFilter(),delay=ctx.createDelay(.25),echo=ctx.createGain()
   const state=active={output,voices:[]}
   output.gain.value=.17;output.connect(ctx.destination)
@@ -223,7 +282,7 @@ function play(){
   }
   const held=new Map()
   for(const row of track.notes){
-    const [, ,pitch,velocity]=row,t=time(row)
+    const [, ,pitch,velocity]=row,t=time(row,velocity===0)
     if(velocity){
       const osc=ctx.createOscillator(),gain=ctx.createGain()
       osc.type='sawtooth'
@@ -243,9 +302,11 @@ function play(){
   const frame=()=>{
     if(state!==active) return
     const elapsed=ctx.currentTime-start
-    const row=rowAt(elapsed/period)
+    let t=elapsed/period
+    if(gap && t>=gap.clock) t=t<gap.resume?gap.clock-run.divisor/4:t-extra
+    const row=rowAt(t)
     if(row!==index) inspect(row)
-    if(elapsed>=clocks*period+.2){stop();return}
+    if(elapsed>=(clocks+extra)*period+.2){stop();return}
     state.frame=requestAnimationFrame(frame)
   }
   frame()
@@ -262,6 +323,7 @@ $('play').onclick=async()=>{
   }
 }
 for(const b of $('ratios').children) b.onclick=()=>choose(Number(b.dataset.ratio))
+$('passage').onchange=()=>choose(run.divisor)
 function policy(name){
   mode=name
   for(const b of $('policy').children) b.setAttribute('aria-pressed',b.dataset.mode===mode)
@@ -272,7 +334,8 @@ function policy(name){
 for(const b of $('policy').children) b.onclick=()=>policy(b.dataset.mode)
 $('speed').onchange=()=>{if(active) play()}
 $('cursor').oninput=e=>{stop();inspect(Number(e.target.value))}
-$('jump').onclick=()=>{stop();inspect(rowAt(3))}
+$('jump').onclick=()=>{stop();inspect(run.resume_window[0])}
+$('peak').onclick=()=>{stop();inspect(run[mode].later_index)}
 $('boundary').onclick=()=>{stop();inspect(run.resume_window[1])}
 for(const el of document.querySelectorAll('canvas')) el.onclick=e=>{
   stop();inspect(Math.floor(phase().length*e.offsetX/el.clientWidth))

@@ -13,15 +13,24 @@ async function test(){
     page.on('pageerror',e=>errors.push(e.message))
     page.on('request',r=>{if(r.url()!==url) network.push(r.url())})
     await page.addInitScript(()=>{
-      window.audit={notes:0,filter:[],echo:[]}
+      window.audit={notes:0,filter:[],echo:[],cutTimes:[],releases:[]}
       navigator.requestMIDIAccess=()=>{throw Error('Unexpected MIDI access')}
       const start=OscillatorNode.prototype.start
       OscillatorNode.prototype.start=function(...a){window.audit.notes++;return start.apply(this,a)}
+      const release=AudioParam.prototype.setTargetAtTime
+      AudioParam.prototype.setTargetAtTime=function(v,t,...args){
+        if(v===0) window.audit.releases.push(t)
+        return release.call(this,v,t,...args)
+      }
       for(const [method,attr,key] of [['createBiquadFilter','frequency','filter'],['createDelay','delayTime','echo']]){
         const create=AudioContext.prototype[method]
         AudioContext.prototype[method]=function(...args){
           const node=create.apply(this,args),p=node[attr],set=p.setValueAtTime
-          p.setValueAtTime=function(v,t){window.audit[key].push(v);return set.call(this,v,t)}
+          p.setValueAtTime=function(v,t){
+            window.audit[key].push(v)
+            if(key==='filter') window.audit.cutTimes.push(t)
+            return set.call(this,v,t)
+          }
           return node
         }
       }
@@ -78,20 +87,56 @@ async function test(){
       assert.deepEqual(run.glide.motion[last],run.phase.motion[last])
       assert.equal(run.changed.length,count)
     }
+    await page.selectOption('#passage','seek')
+    assert.match(await page.textContent('#caseNote'),/16,383/)
+    assert.deepEqual(await page.locator('#entry td').allTextContents(),['A · 63','B · 30','C · 0'])
+    assert.deepEqual(await page.locator('#later td').allTextContents(),['A · 4','B · 90','C · 3'])
+    await page.click('[data-ratio="1"]')
+    assert.match(await page.textContent('#window'),/no later interval/)
+    assert.equal(await page.isDisabled('#peak'),true)
+    assert.equal(await page.textContent('#later .glide'),'C · —')
+    await page.click('[data-ratio="2"]')
+    await page.selectOption('#passage','repeat')
+    assert.equal(await page.textContent('#later .glide'),'C · 12')
+    await page.click('[data-ratio="4"]')
+    await page.selectOption('#passage','last')
+    assert.match(await page.textContent('#window'),/one tick remains/)
+    assert.match(await page.getAttribute('#cursor','aria-valuetext'),/glide cutoff \d+ delay \d+/)
+    assert.equal(await page.inputValue('#cursor'),'17')
+    await page.click('#peak')
+    assert.equal(await page.inputValue('#cursor'),'18')
+    const saved=page.waitForEvent('download')
+    await page.click('#trace')
+    const file=await saved
+    assert.equal(file.suggestedFilename(),'virtual-keys-last-1-4.json')
+    const last=JSON.parse(fs.readFileSync(await file.path(),'utf8'))
+    assert.equal(last.case,'last')
+    assert.equal(last.glide.later_index,18)
+    assert.equal(last.glide.later_jump,10)
     for(const width of [320,390,820,1120]){
       await page.setViewportSize({width,height:800})
-      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+      for(const key of ['single','repeat','seek','last','loss']){
+        await page.selectOption('#passage',key)
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+            document.querySelector('.metrics').scrollWidth<=document.querySelector('.panel').clientWidth))
+      }
       await page.click('#cut')
       assert.ok(Number(await page.inputValue('#cursor'))>0)
     }
     await page.selectOption('#speed','1')
+    await page.evaluate(()=>{window.audit.cutTimes=[];window.audit.releases=[]})
     await page.click('#play')
     await page.waitForFunction(()=>document.querySelector('#play').textContent.includes('Play C') &&
       document.querySelector('#cursor').value==='47',{},{timeout:6000})
     assert.equal(await page.textContent('#warning'),'')
+    const loss=await page.evaluate(()=>window.audit)
+    assert.equal(loss.cutTimes.length,48)
+    // 120 BPM, a 250 ms deadline from clock 2, then one stray and one resumed clock.
+    assert.ok(Math.abs(loss.releases[0]-loss.cutTimes[2]-.25)<1e-6)
+    assert.ok(Math.abs(loss.cutTimes[3]-loss.cutTimes[2]-14/48)<1e-6)
     assert.deepEqual(network,[])
     assert.deepEqual(errors,[])
-    console.log('PASS · playback and motion differ, matching notes, 3 ratios, trace downloads, 4 widths, no subrequests')
+    console.log('PASS · 5 passages, 3 ratios, matching notes, gap timing, jump navigation, trace downloads, 4 widths, no subrequests')
   }finally{await browser.close()}
 }
 test().catch(err=>{console.error(err);process.exitCode=1})
