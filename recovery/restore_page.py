@@ -29,6 +29,7 @@ def page():
         scripts.append(code)
     scripts.extend([(ROOT / "preservation.js").read_text(encoding="utf8"),
                     (ROOT / "rig.js").read_text(encoding="utf8"),
+                    (ROOT / "preview.js").read_text(encoding="utf8"),
                     reference_script(), "const refs=RigReferences",
                     (ROOT / "restore.js").read_text(encoding="utf8")])
     template = (ROOT / "restore.html").read_text(encoding="utf8")

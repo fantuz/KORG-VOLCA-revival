@@ -12,7 +12,11 @@ from .performance import Keys, Play
 CUTOFF = (18, 114, 24, 120, 12, 108, 36, 84)
 DELAY = (96, 24, 108, 36, 120, 12, 84, 48)
 ORIGINAL_MODES = ("phase", "hold", "glide")
-MODES = (*ORIGINAL_MODES, "ramp")
+MODES = (*ORIGINAL_MODES, "ramp", "adaptive")
+# At quarter speed the previous sample is 0 in both lanes. Cutoff rises
+# from 5 to 125 at the destination, while delay levels off at 4.
+STEEP_CUTOFF = (18, 0, 0, 5, 125, 86, 11, 18)
+STEEP_DELAY = (48, 0, 0, 4, 4, 61, 108, 12)
 # Seek once while stopped, play three clocks, stop and resume at the next clock.
 POSITION = 5
 SEEK = pointer(POSITION)
@@ -34,6 +38,7 @@ CASES = {
     "loss": (Return(3, timeout=True),),
     "last": (Return(17),),
     "aligned": (Return(3, 4),),
+    "steep": (Return(3, 12),),
 }
 # At 120 BPM there are 48 MIDI clocks per second. Poll at the exact deadline,
 # then deliver a stray clock and an explicit Continue one interval apart.
@@ -62,11 +67,13 @@ def compare(divisor, case="single"):
         # Sound the return even though the original phrase is silent at these ticks.
         for tick in (47, 94, 188):
             events[tick] = Play((48, 53, 57), 12)
-    if case == "aligned":
-        # Position 4 is a step boundary at every supported ratio.
-        events[96 // divisor] = Play((48, 53, 57), 12)
+    if case in ("aligned", "steep"):
+        # Positions 4 and 12 reach a step at every supported ratio.
+        tick = CASES[case][0].position * 24 // divisor % 192
+        events[tick] = Play((48, 53, 57), 12)
+    cutoff, delay = (STEEP_CUTOFF, STEEP_DELAY) if case == "steep" else (CUTOFF, DELAY)
     players = {mode: Keys(events, steps=len(CUTOFF), smooth=True, divisor=divisor,
-                          cutoff=CUTOFF, delay_time=DELAY, resume=mode, timeout_us=TIMEOUT_US)
+                          cutoff=cutoff, delay_time=delay, resume=mode, timeout_us=TIMEOUT_US)
                for mode in MODES}
     traces = {mode: dict(bytes=len(p.code), sha256=sha256(p.code).hexdigest(),
                          notes=[], motion=[]) for mode, p in players.items()}
@@ -130,9 +137,9 @@ def compare(divisor, case="single"):
             command(clock, "Continue", [CONTINUE], at)
         send(clock, CLOCK, at)
     command(CLOCKS, "Stop", [STOP], CLOCKS + offset_clocks)
-    run = dict(case=case, divisor=divisor, anchors=dict(cutoff=list(CUTOFF), delay_time=list(DELAY)),
+    run = dict(case=case, divisor=divisor, anchors=dict(cutoff=list(cutoff), delay_time=list(delay)),
                controls=controls, gap=gap, changed=changes["hold"], glide_changed=changes["glide"],
-               ramp_changed=changes["ramp"], **traces)
+               ramp_changed=changes["ramp"], adaptive_changed=changes["adaptive"], **traces)
     first, last = resume_window(run["phase"]["motion"], CASES[case][-1].clock)
     # Preserve the original three traces and their through-anchor measurements.
     # For an aligned seek also compare everyone through Ramp's return to Phase.
@@ -142,10 +149,36 @@ def compare(divisor, case="single"):
     join = first + 8 // divisor if first == last and CASES[case][-1].position is not None else last
     run["comparison_window"] = [first, join]
     run["comparison"] = {mode: measure(run[mode]["motion"], first, join) for mode in MODES}
-    run["ramp"].update(run["comparison"]["ramp"])
-    if run["ramp"]["motion"][join:] != run["phase"]["motion"][join:]:
-        raise RuntimeError("Ramp did not rejoin Phase at the expected tick")
+    for mode in ("ramp", "adaptive"):
+        run[mode].update(run["comparison"][mode])
+        if run[mode]["motion"][join:] != run["phase"]["motion"][join:]:
+            raise RuntimeError(f"{mode} did not rejoin Phase at the expected tick")
+    run["adaptive_lanes"] = {}
+    if first == last and join > first:
+        for k, name in ((3, "cutoff"), (4, "delay_time")):
+            run["adaptive_lanes"][name] = audit_lane(run, k)
     return run
+
+
+def audit_lane(run, column):
+    """Cross-check the closed-form Thumb decision by enumerating both candidate curves."""
+    first, end = run["comparison_window"]
+    ticks = end - first
+    trace = run["adaptive"]["motion"]
+    before = trace[first - 1][column]
+    phase = [row[column] for row in run["phase"]["motion"][first:end+1]]
+    ramp = [(before * (ticks - i) + phase[-1] * i + ticks // 2) // ticks for i in range(ticks+1)]
+
+    def peak(curve):
+        return max(abs(b-a) for a, b in zip([before] + curve, curve))
+
+    normal, blended = peak(phase), peak(ramp)
+    expected = ramp if blended < normal else phase
+    if [row[column] for row in trace[first:end+1]] != expected:
+        raise RuntimeError("Adaptive motion differs from the lower-peak candidate")
+    return dict(previous=before, phase_peak=normal, ramp_peak=blended,
+                selected="ramp" if blended < normal else "phase",
+                rejoin_tick=max((i + 1 for i in range(ticks) if expected[i] != phase[i]), default=0))
 
 
 def resume_window(motion, clock=3):
@@ -176,7 +209,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trace", action="store_true", help="Include every note and control sample")
     parser.add_argument("--case", choices=[*CASES, "all"], default="single",
-                        help="Choose a passage or compare all six")
+                        help="Choose a passage or compare all seven")
     args = parser.parse_args(argv)
     passages = CASES if args.case == "all" else (args.case,)
     runs = [compare(d, case) for case in passages for d in (1, 2, 4)]
@@ -198,8 +231,9 @@ def main(argv=None):
         print(f"{run['case']} 1/{run['divisor']}  {len(reference['notes'])} note events  "
               f"{len(reference['motion'])} motion samples  changes vs Phase "
               f"Hold {len(run['changed'])}  Glide {len(run['glide_changed'])}  "
-              f"Ramp {len(run['ramp_changed'])}  {last - first} intervals  "
-              f"entry->later peak Phase/Hold/Glide/Ramp {' / '.join(jumps)}")
+              f"Ramp {len(run['ramp_changed'])}  Adaptive {len(run['adaptive_changed'])}  "
+              f"{last - first} intervals  "
+              f"entry->later peak Phase/Hold/Glide/Ramp/Adaptive {' / '.join(jumps)}")
 
 
 if __name__ == "__main__":

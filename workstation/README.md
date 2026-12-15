@@ -1,6 +1,6 @@
-# Volca Revival Studio 1.8 Web
+# Volca Revival Studio 1.9 Web
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available in the current Pages and portable source builds. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Previously released 1.8 downloads predate this update.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 1.9 desktop previews. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
 [Play on GitHub Pages](https://fantuz.github.io/KORG-VOLCA-revival/) · [Portable HTML](../studio.html) · [Downloads and checksums](distribution.md) · [Source page](index.html)
 
@@ -20,7 +20,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 1.8 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 1.9 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

@@ -22,6 +22,8 @@ a,.phase{color:var(--a)}
 .hold{color:var(--b)}
 .glide{color:#b9a8ff}
 .ramp{color:#88d6ff}
+.adaptive{color:#ffdb72}
+#decision{margin-top:5px;display:block}
 a{text-underline-offset:4px}
 p{color:var(--muted)}
 .row{justify-content:flex-start}
@@ -45,7 +47,7 @@ button:hover,select:hover{border-color:var(--ink)}
 .metrics th,.metrics td{padding:5px 20px}
 .metrics th{text-align:left;color:var(--muted);font-weight:400}
 .metrics tr:first-child>*{padding-top:13px}
-.metrics td{width:16%;white-space:nowrap}
+.metrics td{width:14%;white-space:nowrap}
 #jumps,#jumps th{font-weight:700;color:var(--ink)}
 #scope{padding:14px 22px 12px;background:#0e1214}
 .plothead{margin-bottom:5px;gap:18px;font:14px var(--mono)}
@@ -76,7 +78,7 @@ footer p{max-width:605px}
  button,select{font-size:13px;padding:8px}
  #policy{margin-left:0}
  #policy button{flex:1;padding:8px 3px}
- #policy{width:100%;flex-wrap:nowrap}
+ #policy{width:100%;flex-wrap:wrap}
  .plothead{gap:8px;font-size:12px}
  .metrics{font-size:12px}
  .metrics th,.metrics td{padding:4px 6px}
@@ -89,10 +91,11 @@ footer p{max-width:605px}
 }
 @media(max-width:430px){
  #policy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .metrics{font-size:11px}
- .metrics th,.metrics td{padding:4px 3px}
+ #policy button:last-child{grid-column:1/-1}
+ .metrics{font-size:10.5px}
+ .metrics th,.metrics td{padding:4px 2px}
  .metrics th{padding-left:8px}
- .metrics td:last-child{padding-right:8px}
+ .metrics td:last-child{padding-right:4px}
  .plothead{gap:5px}
  .plothead h2{flex-basis:100%}
 }
@@ -103,7 +106,7 @@ footer p{max-width:605px}
 <div class="row"><a href="fm.html">FM check</a><a href="replay.html">Replay Lab</a><a href="restore.html">Restore rehearsal</a><a href="./">Studio</a></div>
 </header>
 <section>
-<div><h1>Keys motion</h1><p>Compare four virtual programs. Glide smooths a mid-step return. Ramp also softens a seek that lands exactly on a step.</p></div>
+<div><h1>Keys motion</h1><p>Compare five virtual programs. On a seek to a step, Adaptive chooses the smaller peak change for each control separately.</p></div>
 <div><h2 class="kicker">Keys tempo ratio</h2>
 <div class="options" id="ratios" role="group" aria-label="Tempo ratio">
 <button data-ratio="1">1 / 1</button><button data-ratio="2">1 / 2</button><button data-ratio="4">1 / 4</button>
@@ -117,10 +120,12 @@ footer p{max-width:605px}
 <option value="repeat">Repeated stops</option>
 <option value="seek">Two long seeks</option>
 <option value="aligned">Seek to a step</option>
+<option value="steep">Steep rise</option>
 <option value="loss">Clock loss</option>
 <option value="last">One clock left</option>
 </select>
 <button id="tryRamp" class="ramp">Try Ramp</button>
+<button id="tryAdaptive" class="adaptive">Try Adaptive</button>
 <p id="caseNote"></p>
 </div>
 <div class="row toolbar">
@@ -131,13 +136,14 @@ footer p{max-width:605px}
 <button class="hold" data-mode="hold">B · Hold</button>
 <button class="glide" data-mode="glide">C · Glide</button>
 <button class="ramp" data-mode="ramp">D · Ramp</button>
+<button class="adaptive" data-mode="adaptive">E · Adaptive</button>
 </div>
 </div>
 <div id="status" class="row"><b id="diff"></b><span id="notes"></span></div>
 <div id="scope">
-<div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span><span class="glide" id="cCut"></span><span class="ramp" id="dCut"></span></div>
+<div class="row plothead"><h2>Filter cutoff</h2><span class="phase" id="aCut"></span><span class="hold" id="bCut"></span><span class="glide" id="cCut"></span><span class="ramp" id="dCut"></span><span class="adaptive" id="eCut"></span></div>
 <canvas id="cut" aria-label="Filter cutoff, values 0 to 127. Move the slider to read each value."></canvas>
-<div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span><span class="glide" id="cDelay"></span><span class="ramp" id="dDelay"></span></div>
+<div class="row plothead"><h2>Delay time</h2><span class="phase" id="aDelay"></span><span class="hold" id="bDelay"></span><span class="glide" id="cDelay"></span><span class="ramp" id="dDelay"></span><span class="adaptive" id="eDelay"></span></div>
 <canvas id="delay" aria-label="Delay time, values 0 to 127. Move the slider to read each value."></canvas>
 <div id="tickbar" class="row"><span>0 clocks</span><span>12</span><span>24</span><span>36</span><span>48</span></div>
 <input type="range" id="cursor" aria-label="Inspect motion sample" min="0" value="0" step="1">
@@ -149,16 +155,16 @@ footer p{max-width:605px}
 <output id="read"></output>
 </div>
 <table class="metrics" aria-label="Largest changes in cutoff or delay at the last return">
-<tr id="entry"><th scope="row">On Continue</th><td class="phase"></td><td class="hold"></td><td class="glide"></td><td class="ramp"></td></tr>
-<tr id="later"><th scope="row">Peak afterward</th><td class="phase"></td><td class="hold"></td><td class="glide"></td><td class="ramp"></td></tr>
-<tr id="jumps"><th scope="row">Overall peak</th><td><span id="jumpA" class="phase"></span></td><td><span id="jumpB" class="hold"></span></td><td><span id="jumpC" class="glide"></span></td><td><span id="jumpD" class="ramp"></span></td></tr>
+<tr id="entry"><th scope="row">On Continue</th><td class="phase"></td><td class="hold"></td><td class="glide"></td><td class="ramp"></td><td class="adaptive"></td></tr>
+<tr id="later"><th scope="row">Peak afterward</th><td class="phase"></td><td class="hold"></td><td class="glide"></td><td class="ramp"></td><td class="adaptive"></td></tr>
+<tr id="jumps"><th scope="row">Overall peak</th><td><span id="jumpA" class="phase"></span></td><td><span id="jumpB" class="hold"></span></td><td><span id="jumpC" class="glide"></span></td><td><span id="jumpD" class="ramp"></span></td><td><span id="jumpE" class="adaptive"></span></td></tr>
 </table>
 <p id="window" role="status"></p>
 </div>
 <p id="hint">Vertical markers show each return. The blue band marks the comparison interval after the last Continue. Tap a plot or move the slider to inspect samples. The table shows the largest adjacent change in cutoff or delay on a 0–127 scale. Switching modes restarts playback.</p>
 <p id="warning" role="status"></p>
 <footer>
-<p>Four virtual programs ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
+<p>Five virtual programs ran the same 48 clocks from song position 5. Web Audio uses simple tones, a low-pass filter and a single echo to illustrate the difference. No hardware, MIDI ports or KORG firmware.</p>
 <div class="row"><a id="trace">Download trace</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/firmware/keys_variant.md" rel="noreferrer">Experiment notes ↗</a></div>
 </footer>
 </main>
@@ -167,13 +173,14 @@ footer p{max-width:605px}
 'use strict'
 const $=id=>document.getElementById(id)
 const runs=JSON.parse($('data').textContent)
-const colors={phase:'#81edc8',hold:'#ffad77',glide:'#b9a8ff',ramp:'#88d6ff'}
-const modes=Object.keys(colors),letters={phase:'A',hold:'B',glide:'C',ramp:'D'}
+const colors={phase:'#81edc8',hold:'#ffad77',glide:'#b9a8ff',ramp:'#88d6ff',adaptive:'#ffdb72'}
+const modes=Object.keys(colors),letters={phase:'A',hold:'B',glide:'C',ramp:'D',adaptive:'E'}
 const passages={
   single:'Stop after three clocks, then resume at the same position.',
   repeat:'Stop and resume after clocks 1, 2 and 3. Each interruption can catch Glide partway through a ramp.',
   seek:'Seek to song position 16,383, then back to 8,197. At 1/1 the return lands on a step. At slower ratios it lands inside the step.',
   aligned:'Seek to song position 4 after three clocks. Try A and D at each ratio. The chord starts on time in every mode.',
+  steep:'Seek to position 12. At 1/4, cutoff rises from 5 to 125 and delay stays at 4. Check which control needs a ramp.',
   loss:'A 250 ms timeout releases the chord. A stray clock is ignored until Continue. Audio includes the gap at playback speed. The plots count played clocks only.',
   last:'Resume one clock before the step ends. An extra chord makes the return audible. Try 1/4 to leave just one tick.'
 }
@@ -235,6 +242,7 @@ function inspect(i){
     $('b'+name).textContent='B '+b[col]
     $('c'+name).textContent='C '+run.glide.motion[index][col]
     $('d'+name).textContent='D '+run.ramp.motion[index][col]
+    $('e'+name).textContent='E '+run.adaptive.motion[index][col]
   }
   $('read').textContent='Clock '+at(a)+' · step '+(1+Math.floor(a[2]/24))+' · tick '+a[2]
   $('cursor').setAttribute('aria-valuetext',$('read').textContent+modes.map(k=>
@@ -262,11 +270,22 @@ function choose(d){
   $('peak').disabled=remaining===0
   $('boundary').textContent=aligned?'Ramp rejoins Phase':'Step anchor'
   const note=aligned?'A, B and C take the step immediately. D keeps the last values and rejoins Phase after two MIDI clocks ('+remaining+' ticks). All peaks cover those same two clocks.':
-    remaining===1?'Only one tick remains. Glide and Ramp repeat the last value, then take the entire change in a single tick.':
-    remaining+' ticks remain until the anchor. Glide and Ramp spread the remaining change across those ticks.'
+    remaining===1?'Only one tick remains. C, D and E repeat the last value, then take the entire change in a single tick.':
+    remaining+' ticks remain until the anchor. C, D and E spread the remaining change across those ticks.'
   $('window').textContent='Return at clock '+phase()[first][0]+' · '+note
+  if(aligned){
+    const explanation=document.createElement('span')
+    explanation.className='adaptive'
+    explanation.id='decision'
+    const summary=(name,lane)=>name+' uses '+(lane.selected==='ramp'?'Ramp':'Phase')+
+      ' (Phase '+lane.phase_peak+', Ramp '+lane.ramp_peak+')'
+    const {cutoff,delay_time}=run.adaptive_lanes
+    explanation.textContent='E · '+summary('Cutoff',cutoff)+'. '+summary('Delay',delay_time)+
+      '. Both peaks use E’s own last output. Ties keep Phase.'
+    $('window').append(explanation)
+  }
   $('cursor').max=phase().length-1
-  $('diff').textContent='Samples differing from A · B '+run.changed.length+' · C '+run.glide_changed.length+' · D '+run.ramp_changed.length+' of '+phase().length
+  $('diff').textContent='Samples differing from A · B '+run.changed.length+' · C '+run.glide_changed.length+' · D '+run.ramp_changed.length+' · E '+run.adaptive_changed.length+' of '+phase().length
   for(const k of modes){
     const prefix=letters[k]+' · '
     const metrics=run.comparison[k]
@@ -353,6 +372,7 @@ function policy(name){
 }
 for(const b of $('policy').children) b.onclick=()=>policy(b.dataset.mode)
 $('tryRamp').onclick=()=>{$('passage').value='aligned';choose(run.divisor);policy('ramp')}
+$('tryAdaptive').onclick=()=>{$('passage').value='steep';choose(4);policy('adaptive')}
 $('speed').onchange=()=>{if(active) play()}
 $('cursor').oninput=e=>{stop();inspect(Number(e.target.value))}
 $('jump').onclick=()=>{stop();inspect(run.resume_window[0])}

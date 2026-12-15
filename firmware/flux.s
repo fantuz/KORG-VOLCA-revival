@@ -175,6 +175,42 @@ mla r0, r2, r3, r0
 adds r0, #12
 movs r2, #24
 udiv r0, r0, r2
+.if ADAPTIVE_RESUME
+@ Choose independently per lane. r0 is the rounded future Phase value,
+@ r3 the window length and r12 the frozen previous value. The peak
+@ integer increment along a rounded line is ceil(abs(delta) / length).
+@ Phase also includes the entry jump from r12 to this step's anchor.
+@ Reuse the frozen inputs for every tick so the choice cannot drift.
+push {r4, r6}
+ldrb r4, [r1]
+subs r2, r0, r4
+it mi
+rsbmi.w r2, r2, #0
+subs.w r6, r4, r12
+it mi
+rsbmi.w r6, r6, #0
+mul r6, r6, r3
+cmp r2, r6
+it lo
+movlo r2, r6
+adds r2, r3
+subs r2, #1
+udiv r2, r2, r3
+subs.w r6, r0, r12
+it mi
+rsbmi.w r6, r6, #0
+adds r6, r3
+subs r6, #1
+udiv r6, r6, r3
+cmp r6, r2
+pop {r4, r6}
+blo use_ramp
+@ Preserve the written curve on a tie, or if it has a lower peak.
+ldrb r0, [r1]
+movs r3, #0
+b step_curve
+use_ramp:
+.endif
 @ Interpolate from the last actual output to that future sample.
 mul r0, r9, r0
 sub.w r2, r3, r9

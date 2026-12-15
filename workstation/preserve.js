@@ -209,12 +209,63 @@ globalThis.StudioPreservation=(()=>{
     book.comparison=source;mark()
     report('Compared the phrase, saved number and recalled sound separately.')
   })
+  function beforeRestore(state){
+    const diff=RestorePreview.compare({song:p,units:rig.units,records:book},state)
+    const caption=diff.count===0?'No changes to the current workspace':
+      diff.count+' change'+(diff.count===1?'':'s')+' before restore'
+    $('prPreviewTitle').textContent=caption
+    const target=$('prPreviewRows')
+    target.replaceChildren()
+    for(const section of diff.sections){
+      const keep=section.name==='Private records'&&diff.keepsRecords
+      const card=add(target,'section','prComparison')
+      const heading=add(card,'h4','',section.name)
+      let content=card
+      if(section.rows.length>5){
+        content=add(card,'article','prList')
+        content.hidden=true
+        const show=add(heading,'button','', 'Show '+section.rows.length+' changes')
+        show.setAttribute('aria-expanded','false')
+        show.onclick=()=>{
+          content.hidden=!content.hidden
+          show.textContent=(content.hidden?'Show ':'Hide ')+section.rows.length+' changes'
+          show.setAttribute('aria-expanded',String(!content.hidden))
+        }
+      }
+      if(keep)add(card,'div','','Kept · Original backups have no personal records.')
+      else if(!section.rows.length)add(card,'div','','Unchanged')
+      for(const row of section.rows){
+        const line=add(content,'div')
+        add(line,'strong','',row.title)
+        add(line,'span','',row.text)
+      }
+    }
+    return caption
+  }
+  function showTrials(h){
+    $('prTrials').hidden=!h.trials
+    const target=$('prTrialRows')
+    target.replaceChildren()
+    if(!h.trials)return
+    for(const [id,text] of h.trials){
+      const line=add(target,'div')
+      add(line,'strong','',R.faults[id])
+      add(line,'span','',text)
+    }
+  }
+  function resetDetails(){
+    $('prPreview').open=false
+    $('prTrials').open=false
+  }
   function backups(){
     $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
     $('prHistoryBox').hidden=!history.length
     if(!history.length){
       $('prPin').textContent=$('prEntry').textContent=$('prResult').textContent=''
       $('prHistory').replaceChildren()
+      $('prPreviewRows').replaceChildren()
+      $('prTrialRows').replaceChildren()
+      resetDetails()
       return
     }
     setOptions($('prHistory'),history.map((x,i)=>[i,x.time+' · '+x.name+' · '+x.pin.slice(0,8)]))
@@ -224,6 +275,9 @@ globalThis.StudioPreservation=(()=>{
     $('prEntry').textContent=h.name+' · '+(h.v2?'With records':'Original format')
     $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
     $('prResult').textContent=h.result
+    // This buffer passed independent readback before entering history. Recheck on restore.
+    beforeRestore(JSON.parse(R.decode(h.data)))
+    showTrials(h)
     $('prRecover').disabled=$('prProject').disabled=!h.checked
   }
   async function readback(h,fault='exact'){
@@ -242,10 +296,10 @@ globalThis.StudioPreservation=(()=>{
     history.unshift({data,pin,revision:rev,time:new Date().toLocaleTimeString(),checked:true,
       name:score.name,v2:!!state.preservation,result:'Exact readback · 7 units · 58 slots · 16 FM links · '+S.sampleCount(score)+' sampled parts'})
     history.length=Math.min(5,history.length)
-    current=0
+    current=0;resetDetails()
     report('Verified in memory. Save the file and keep the digest separately. Your song is unchanged.')
   }
-  $('prHistory').onchange=()=>{current=Number($('prHistory').value);backups();report()}
+  $('prHistory').onchange=()=>{current=Number($('prHistory').value);resetDetails();backups();report()}
   $('prCapture').onclick=()=>{
     try{guard()}catch(e){return report(e.message,true)}
     const snapshot=S.snapshot(p)
@@ -276,6 +330,8 @@ globalThis.StudioPreservation=(()=>{
     guard()
     const h=history[current]
     h.checked=false;h.result='Trial incomplete. Check the original file and digest.'
+    h.trials=null
+    const trials=[['exact','All archived bytes and FM links matched.']]
     let rejected=0
     for(const [id,title] of Object.entries(R.faults)){
       report('Checking · '+title)
@@ -283,6 +339,7 @@ globalThis.StudioPreservation=(()=>{
       if(id==='corrupt'){
         try{await readback(h,id)}catch(e){
           if(!e.message.startsWith('SHA-256 mismatch'))throw e
+          trials.push([id,'Rejected by the separate SHA-256 before decoding.'])
           rejected++;continue
         }
         throw Error('Damaged file passed verification.')
@@ -290,9 +347,14 @@ globalThis.StudioPreservation=(()=>{
       const result=await readback(h,id)
       if(id==='exact')continue
       if(result.ok)throw Error('No difference detected for “'+title+'”. Check for identical source values.')
+      let line=result.changes.join(' · ')
+      if(['swapped','relinked','missing','bank'].includes(id)){
+        line=RestorePreview.explainFM(result.before,result.after)
+      }
+      trials.push([id,line])
       rejected++
     }
-    h.checked=true
+    h.checked=true;h.trials=trials
     h.result='13 trials passed · exact restore and '+rejected+' detected faults.'
     report('The virtual set and Studio song match. Personal coverage remains a separate observation.')
   })
@@ -313,7 +375,8 @@ globalThis.StudioPreservation=(()=>{
     const warning=restored.preservation?
       'This also replaces the virtual set, notes, report view and FM inventories. Save current records first.':
       'This original backup replaces the virtual set and keeps your current personal records.'
-    if(!project(next,[warning]))return report('Restore cancelled. Current draft and records kept.')
+    const changes=beforeRestore(restored)
+    if(!project(next,[changes,warning]))return report('Restore cancelled. Current draft and records kept.')
     if(restored.preservation){
       book=restored.preservation;notesDirty=false
     }
@@ -326,7 +389,7 @@ globalThis.StudioPreservation=(()=>{
   })
   $('prForget').onclick=()=>{
     if(!confirm('Forget this in-memory copy? Keep its file and digest before continuing.'))return
-    history.splice(current,1);current=0
+    history.splice(current,1);current=0;resetDetails()
     backups();report('Copy removed from this tab. Files on disk are unchanged.')
   }
   function renderPage(){

@@ -32,7 +32,7 @@ node firmware/test_keys_ui.cjs
 python -m unittest firmware.test_replay recovery.test_midilog recovery.test_tracecompare recovery.test_drill recovery.test_review recovery.test_second_reader.SecondReaderTests
 node firmware/test_replay_ui.cjs
 node recovery/guide.cjs
-node --test recovery/test_scenarios.cjs
+node --test recovery/test_scenarios.cjs recovery/test_preview.cjs
 ```
 
 The [virtual restore](recovery/rehearsal.md) uses Python 3.10+ and Node.js 22+ with built-in Web Crypto. CI uses Node 24. Run `python -m recovery.restore_page` to refresh the shared reference script and standalone restore page, then `python -m workstation.bundle` to refresh both Studio copies. Repeat after changing the catalog, rig codec, preservation model or Studio validators. The Librarian tests use generated records only. Set `PYTHON` to a Python executable if `python` is unavailable. The [browser test](recovery/test_restore_ui.cjs) uses only generated data, including a project with embedded audio. Keep any personal backup and its separate receipt private.
@@ -44,7 +44,7 @@ The [Keys comparison page](firmware/keys_variant.md) and the [Kick tests](recove
 | Check | Result |
 | --- | --- |
 | Earlier public first run without private archives | 160 Python tests passed, one stock-dependent test skipped. Another 46 passed with the emulator packages. |
-| Local suite with the reference packages | 431 Python tests passed, no skips, including archive interchange, private coverage, original FM slots, six Keys passages, private replay and strict recovery review. |
+| Local suite with the reference packages | 437 Python tests passed, no skips, including archive interchange, private coverage, original FM slots, seven Keys passages, private replay and strict recovery review. |
 | [Studio 1.8](workstation/results-1.8.md) | 200 Node tests, 48 paired software timing trials across four versions and 12 offline exports of all 23 stems. Stage covered all six delayed callbacks. |
 | [Studio 1.7 Web](workstation/synth.md) | 197 Node tests at release and 198 with the timing report check, 11 historical checks, 34 deployments and 20 distinct bundles. A ten-clip kit survived Project MIDI and a 32-song set. See the [timing runs](workstation/results-1.7.md) and [sample editor](workstation/samples.md). |
 | [Studio 1.6 Web](workstation/voices.md) | 178 Node tests, 11 historical checks and 29 previous deployments across 16 bundles. Four voices rendered distinct stereo WAVs. The 23-bar five-Volca preflight counted 787 projected attacks. No hardware needed. |

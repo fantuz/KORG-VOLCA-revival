@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 1.9 · Restore previews and adaptive Keys motion](https://github.com/fantuz/KORG-VOLCA-revival/milestone/20) · 15 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0) | [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) or extract the portable ZIP. Studio and its four companion tools work offline. |
+| [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0-beta.1) | The Windows, macOS and Linux builds include the integrated Librarian. [Downloads and checksums](workstation/distribution.md) document signing limitations. |
+| [Restore previews](recovery/restore_previews.md) | See song, sample, virtual set and private record differences before confirming. Inspect the results of 13 trials, including the separate effects of moving a voice and changing its saved number. |
+| [Keys Adaptive](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) | Try a fifth virtual program. Cutoff and delay follow whichever of the two paths produces a smaller jump over the next two clocks. [Steep-rise results](firmware/keys_variant.md#adaptive-on-a-step-boundary) |
+| [Original FM preservation](recovery/preservation_review.md) | Review active steps, Warp, tempo ratio and expression separately when saved slots agree but the performance differs. Physical restoration remains unverified. |
+
 ## [Studio Librarian and Keys transitions](https://github.com/fantuz/KORG-VOLCA-revival/milestone/19) · 15 December 2026
 
 | Area | What changed |

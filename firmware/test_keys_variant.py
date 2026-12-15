@@ -3,6 +3,7 @@
 from contextlib import redirect_stdout
 from hashlib import sha256
 from io import StringIO
+from random import Random
 import json
 import unittest
 
@@ -27,11 +28,11 @@ class KeysVariantTests(unittest.TestCase):
         # Destinations in absolute MIDI clocks, independent of the receiver state.
         paths = {"single": {3: 33}, "repeat": {1: 31, 2: 32, 3: 33},
                  "seek": {3: 98298, 6: 49182}, "last": {17: 47}, "loss": {3: 33},
-                 "aligned": {3: 24}}
+                 "aligned": {3: 24}, "steep": {3: 72}}
         with redirect_stdout(StringIO()) as output:
             keys_variant.main(["--case", "all", "--trace"])
         runs = json.loads(output.getvalue())
-        self.assertEqual(len(runs), 18)
+        self.assertEqual(len(runs), 21)
         self.assertEqual({(r["case"], r["divisor"]) for r in runs},
                          {(name, d) for name in paths for d in (1, 2, 4)})
         for run in runs:
@@ -43,7 +44,9 @@ class KeysVariantTests(unittest.TestCase):
                 self.assertEqual(run["phase"]["notes"], run["glide"]["notes"])
                 self.assertEqual(run["phase"]["notes"], run["hold"]["notes"])
                 self.assertEqual(run["phase"]["notes"], run["ramp"]["notes"])
-                lanes = [keys_variant.CUTOFF, keys_variant.DELAY]
+                self.assertEqual(run["phase"]["notes"], run["adaptive"]["notes"])
+                lanes = ([keys_variant.STEEP_CUTOFF, keys_variant.STEEP_DELAY] if case == "steep" else
+                         [keys_variant.CUTOFF, keys_variant.DELAY])
                 emitted = None
                 for i, row in enumerate(run["glide"]["motion"]):
                     clock, sub = divmod(i * divisor, 4)
@@ -73,6 +76,8 @@ class KeysVariantTests(unittest.TestCase):
                 if last > first:
                     self.assertEqual(run["glide"]["entry_jump"], 0)
                     self.assertEqual(run["ramp"]["motion"], run["glide"]["motion"])
+                    self.assertEqual(run["adaptive"]["motion"], run["glide"]["motion"])
+                    self.assertEqual(run["adaptive_lanes"], {})
                 else:
                     end = first + 8 // divisor
                     self.assertEqual(run["comparison_window"], [first, end])
@@ -129,9 +134,13 @@ class KeysVariantTests(unittest.TestCase):
         self.assertEqual(len(ramp), 978)
         self.assertEqual(sha256(ramp).hexdigest(),
                          "2d3ca61fa5959a38c8591a305fa75dfd22c62f54f1d168308043fd7c001a0251")
+        adaptive = Keys({}, resume="adaptive").code
+        self.assertEqual(len(adaptive), 1052)
+        self.assertEqual(sha256(adaptive).hexdigest(),
+                         "1c36cf02edda7096d3c9f6dba8fbd9c2c5dbe3f7ef59f8c2971c219abbd1246a")
         for model, options in (("bass", dict(performance=True)), ("keys", dict(midi=True)),
                                ("keys", {})):
-            for mode in ("hold", "glide", "ramp"):
+            for mode in ("hold", "glide", "ramp", "adaptive"):
                 with self.assertRaises(ValueError):
                     assemble(model, resume=mode, **options)
         with self.assertRaises(ValueError):
@@ -279,7 +288,7 @@ class KeysVariantTests(unittest.TestCase):
         run = keys_variant.compare(1, "seek")
         self.assertEqual(run["comparison_window"], [24, 32])
         self.assertEqual([run["comparison"][mode]["peak_jump"] for mode in keys_variant.MODES],
-                         [58, 58, 58, 5])
+                         [58, 58, 58, 5, 5])
         self.assertEqual(run["ramp"]["motion"][24][3:], [54, 70])
         self.assertEqual(run["ramp"]["motion"][32][3:], [84, 36])
         self.assertEqual(run["ramp_changed"], list(range(12, 20)) + list(range(24, 32)))
@@ -293,9 +302,81 @@ class KeysVariantTests(unittest.TestCase):
         # At quarter speed, only two ticks remain to reach 15 from a prior zero.
         # Keeping zero on entry forces a larger later increment than following Phase.
         stream = bytes([START, CLOCK, STOP]) + pointer(4) + bytes([CONTINUE, CLOCK, CLOCK, CLOCK])
-        for mode, expected in (("glide", [0, 5, 10, 15]), ("ramp", [0, 0, 8, 15])):
+        for mode, expected in (("glide", [0, 5, 10, 15]), ("ramp", [0, 0, 8, 15]),
+                               ("adaptive", [0, 5, 10, 15])):
             p = Keys({}, steps=3, divisor=4, smooth=True, cutoff=(0, 5, 125), resume=mode)
             self.assertEqual([m.cutoff for b in stream for m in p.receive(b).motion], expected)
+
+    def test_adaptive_splits_lanes_and_rejoins_on_time(self):
+        run = keys_variant.compare(4, "steep")
+        self.assertEqual(run["adaptive_lanes"], {
+            "cutoff": dict(previous=0, phase_peak=5, ramp_peak=8, selected="phase", rejoin_tick=0),
+            "delay_time": dict(previous=0, phase_peak=4, ramp_peak=2, selected="ramp", rejoin_tick=2)})
+        self.assertEqual([row[3:] for row in run["adaptive"]["motion"][2:6]],
+                         [[0, 0], [5, 0], [10, 2], [15, 4]])
+        self.assertEqual(run["adaptive"]["motion"][5:], run["phase"]["motion"][5:])
+        self.assertEqual(run["adaptive"]["peak_jump"], 5)
+        self.assertEqual(run["ramp"]["peak_jump"], 8)
+
+    def test_adaptive_tie_keeps_the_written_step_even_when_ramp_would_start_lower(self):
+        # The next two Phase values after the anchor are 1, 1.
+        # Both peaks are one, while only Phase honors the first sample.
+        p = Keys({}, steps=3, divisor=4, smooth=True, cutoff=(0, 1, 1), resume="adaptive")
+        for b in bytes([START, CLOCK, STOP]) + pointer(4) + bytes([CONTINUE]):
+            p.receive(b)
+        self.assertEqual(p.receive(CLOCK).motion, (Motion(0, 24, 1, None),))
+
+    def test_adaptive_uses_frozen_previous_values_after_partial_transitions(self):
+        # Independently enumerate the two rounded curves for 720 seeks.
+        # Some stop after just one clock. The next choice must then use the
+        # output actually heard, including the last tick of an unfinished ramp.
+        rng = Random(77201)
+        counts = {"phase": 0, "ramp": 0, "tie": 0}
+        for d in (1, 2, 4):
+            window = 8 // d
+            for _ in range(8):
+                n = rng.randint(3, 16)
+                lanes = [tuple(rng.randrange(128) for _ in range(n)) for _ in range(2)]
+                p = Keys({}, steps=n, divisor=d, smooth=True, cutoff=lanes[0], delay_time=lanes[1],
+                         resume="adaptive")
+                p.receive(START)
+                last = p.receive(CLOCK).motion[-1]
+                for _ in range(30):
+                    pos = rng.randrange(16384 // d) * d
+                    for b in bytes([STOP]) + pointer(pos) + bytes([CONTINUE]):
+                        p.receive(b)
+                    samples = [m for _ in range(rng.randint(1, 5)) for m in p.receive(CLOCK).motion]
+                    tick = (pos // d % n) * 24
+                    self.assertEqual([m.tick for m in samples], list(range(tick, tick + len(samples))))
+                    for field, anchors in zip(("cutoff", "delay_time"), lanes):
+                        prior = getattr(last, field)
+                        phase = [interpolate(anchors, tick + t) for t in range(window + 1)]
+                        ramp = [glide_value(prior, phase[-1], t, window) for t in range(window + 1)]
+
+                        def peak(samples):
+                            return max(abs(a - b) for a, b in zip([prior] + samples, samples))
+
+                        pick = "ramp" if peak(ramp) < peak(phase) else "phase"
+                        counts["tie" if peak(ramp) == peak(phase) else pick] += 1
+                        expected = [ramp[i] if pick == "ramp" and i < window else interpolate(anchors, tick + i)
+                                    for i in range(len(samples))]
+                        self.assertEqual([getattr(m, field) for m in samples], expected)
+                    last = samples[-1]
+        self.assertTrue(all(counts.values()))
+
+    def test_adaptive_leaves_cold_seeks_stepped_motion_and_disabled_lanes_alone(self):
+        for d in (1, 2, 4):
+            for smooth in (True, False):
+                p = Keys({}, steps=2, divisor=d, delay_time=(0, 127), smooth=smooth, resume="adaptive")
+                for b in pointer(d) + bytes([CONTINUE]):
+                    p.receive(b)
+                cold = p.receive(CLOCK)
+                self.assertEqual(cold.motion[0], Motion(0, 24, None, 127))
+                for b in bytes([STOP]) + pointer(0) + bytes([CONTINUE]):
+                    p.receive(b)
+                warm = p.receive(CLOCK).motion
+                self.assertIsNone(warm[0].cutoff)
+                self.assertEqual(warm[0].delay_time, cold.motion[-1].delay_time if smooth else 0)
 
     def test_timeout_and_ignored_commands_preserve_clock_and_gates(self):
         player = Keys({0: Play((60,), 24)}, steps=2, smooth=True, delay_time=(0, 120),

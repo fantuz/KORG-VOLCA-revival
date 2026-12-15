@@ -31,7 +31,7 @@ function openStudio() {
     if (smoke || dialog.showMessageBoxSync(window, {
       type: 'warning', buttons: ['Keep editing', 'Close without saving'],
       cancelId: 0, defaultId: 0, message: 'Close Studio with unsaved work?',
-      detail: 'Save your project, set list and any recording separately before closing.'
+      detail: 'Save the project, Librarian backup and digest, set list and any recording separately before closing.'
     }) === 1) event.preventDefault()
   })
   window.on('closed', () => { window = null })
@@ -60,11 +60,40 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.8 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.9 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
+    // Exercise the actual packaged dialog, including file integrity and
+    // failure detection. No dialogs requiring a person, downloads or device I/O.
+    const beforeLibrary = JSON.stringify(p)
+    const control = id => document.getElementById(id)
+    const libraryAction = async id => {
+      control(id).click()
+      for(let i=0;i<300 && control('prClose').disabled;i++)
+        await new Promise(resolve=>setTimeout(resolve,50))
+      if(control('prClose').disabled || control('prStatus').classList.contains('prBad'))
+        throw Error('Librarian check failed at '+id+': '+control('prStatus').textContent)
+    }
+    control('openPreserve').click()
+    if(!control('preserve').open || document.querySelectorAll('#prUnits button').length!==7)
+      throw Error('Librarian inventory failed')
+    control('prTabBackup').click()
+    await libraryAction('prCapture')
+    if(!/^[a-f0-9]{64}$/.test(control('prPin').textContent))throw Error('Missing backup digest')
+    if(document.querySelectorAll('#prPreviewRows section').length!==3)
+      throw Error('Missing song, virtual set or private records comparison')
+    await libraryAction('prCheck')
+    const restoreTrials=Number.parseInt(control('prResult').textContent,10)
+    if(restoreTrials!==13 || !control('prResult').textContent.includes('13 trials passed') ||
+       JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Virtual restore rehearsal failed')
+    control('prClose').click()
+    const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
+    const bank=await RecoveryRig.inventory(fmUnit)
+    fmUnit.programs.reverse()
+    const fmReferences=Preservation.compare(bank,await RecoveryRig.inventory(fmUnit)).links.length
+    if(fmReferences!==16)throw Error('FM reference check failed')
     const prism = Score.prism()
     const restored = MidiFile.decode(MidiFile.encode(prism, {embed:true})).project
     if (JSON.stringify(prism)!==JSON.stringify(restored) || Score.sampleCount(restored)!==3 ||
@@ -159,7 +188,7 @@ app.whenReady().then(async () => {
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)
       throw Error('Live MIDI profiles or timing failed')
-    return {profiles, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+    return {profiles, restoreTrials, fmReferences, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
       rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
       cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}

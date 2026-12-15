@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.8</title>
+<title>Volca Revival Studio 1.9</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -788,6 +788,19 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   #preserve #prClose{min-height:27px}
   #preserve .prLine{gap:6px}
 }
+
+#preserve details{background:#20252c;border:1px solid #424955;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
+#preserve details summary{font-weight:650;color:var(--mint);cursor:pointer;line-height:1.6;padding:9px 12px}
+#preserve details summary:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#prPreviewTitle{display:inline-block;margin-left:7px;color:#ccd5e1;font-size:12px;font-weight:500}
+#preserve details p,#prPreviewRows{margin:0 12px 10px}
+#prTrialRows,#prPreviewRows{max-height:min(40vh,330px);overflow:auto;overscroll-behavior:contain}
+#prTrialRows{padding:0 12px 8px}
+.prComparison h4{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:10px 0 4px;color:var(--on)}
+#preserve .prComparison h4 button{color:#e2e8f0;font-size:12px;min-height:28px;padding:4px 10px}
+.prComparison>div,.prList>div{display:grid;grid-template-columns:minmax(105px,35%) 1fr;border-top:1px solid var(--line);padding:6px 0;gap:5px;color:#cbd4df;font-size:13px}
+.prComparison strong{font-weight:600;color:var(--text)}
+@media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}
 </style>
 </head>
 <body>
@@ -913,7 +926,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.8</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.9</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -969,6 +982,15 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <code id="prPin"></code>
     <div class="actions"><button id="prSave">Save backup</button><button id="prReceipt">Save digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
+    <details id="prTrials" hidden>
+     <summary>Trial results · FM links and other faults</summary>
+     <div class="prComparison" id="prTrialRows"></div>
+    </details>
+    <details id="prPreview">
+     <summary>Preview changes <span id="prPreviewTitle"></span></summary>
+     <p>Current workspace → selected backup. Numbers refer to saved positions. Private notes and fingerprint values stay hidden.</p>
+     <div id="prPreviewRows"></div>
+    </details>
     <div class="actions"><button id="prRecover" class="prPrimary">Restore in Studio</button><button id="prProject">Save verified song</button><button id="prForget">Forget copy</button></div>
    </div>
   </div>
@@ -5975,8 +5997,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.8 Preview 1'
-  document.title='Volca Revival Studio 1.8 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.9 Preview 1'
+  document.title='Volca Revival Studio 1.9 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -7304,12 +7326,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-1.8.html'
+    a.download='Volca-Revival-Studio-1.9.html'
     a.click()
   }
 }
@@ -9357,6 +9379,145 @@ globalThis.RecoveryRig=(()=>{
 })()
 </script>
 <script>
+// Local, read-only comparison of validated Studio data. No song, note, alias,
+// fingerprint or sample content is included in the returned report.
+'use strict'
+globalThis.RestorePreview=(()=>{
+  function same(a,b){
+    if(a===b)return true
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+    const keys=Object.keys(a)
+    return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
+  }
+  const changed=(a,b)=>a.flatMap((v,i)=>same(v,b[i])?[]:[i+1])
+  const numbers=xs=>xs.join(', ')
+  const lane=i=>Score.groups[Score.tracks[i].group]+' '+Score.tracks[i].label
+  const phrase=p=>p&&[p.steps,p.motion]
+  const presence=(x,y)=>!x?'added':!y?'removed':'changed'
+  function project(a,b,add){
+    const fields={name:'Title',meta:'Artist or notes',master:'Master level',scene:'Selected scene',
+      chain:'Scene order',chaining:'Chain switch',linked:'Linked playback',fx:'Effects',timing:'Tempo or meter map'}
+    if(a.bpm!==b.bpm)add('Tempo',a.bpm+' → '+b.bpm+' BPM')
+    for(const [key,name] of Object.entries(fields))if(!same(a[key],b[key]))add(name,'Changed')
+    a.mix.forEach((left,i)=>{
+      const right=b.mix[i]
+      if(same(left,right))return
+      const {sample:x,patch:patchA,voice:voiceA,...mixA}=left
+      const {sample:y,patch:patchB,voice:voiceB,...mixB}=right
+      const parts=[]
+      if(x?.pcm!==y?.pcm)parts.push('Sample audio '+presence(x,y))
+      if(x&&y&&x.gain!==y.gain)parts.push('Sample gain changed')
+      if(voiceA!==voiceB||!same(patchA,patchB))parts.push('Sound or patch changed')
+      if(!same(mixA,mixB))parts.push('Mixer changed')
+      add(lane(i),parts.join(' · ')||'Part settings changed')
+    })
+    a.scenes.forEach((parts,s)=>parts.forEach((left,i)=>{
+      const right=b.scenes[s][i]
+      if(same(left,right))return
+      const changes=[]
+      if(left.length!==right.length)changes.push('Length '+left.length+' → '+right.length)
+      for(const [name,k] of [['Steps','steps'],['Locks','locks']]){
+        const slots=changed(left[k],right[k])
+        if(slots.length)changes.push(name+' '+numbers(slots))
+      }
+      add('Scene '+Score.letters[s]+' · '+lane(i),changes.join(' · ')||'Pattern changed')
+    }))
+  }
+  // The selected number, the phrase, and the resulting sound are independent.
+  // An unresolved link is never a sound match, even if both sides lack the voice.
+  function sounds(before,after){
+    const diff=Preservation.compare(before,after)
+    const slots=filter=>diff.rows.filter(filter).map(r=>r.slot)
+    return {programs:diff.programs,phrases:slots(r=>r.phrase!=='same'),
+      references:slots(r=>r.prior!==r.next),links:diff.links,
+      unresolved:slots(r=>r.voice==='unknown')}
+  }
+  function virtual(a,b,add){
+    for(const [id,label] of RecoveryRig.profiles){
+      const x=a[id],y=b[id]
+      if(!same(x.firmware,y.firmware))add(label,'Firmware identity changed')
+      const settings=Object.keys(x.config).filter(k=>x.config[k]!==y.config[k])
+      if(settings.length)add(label,'Settings · '+settings.join(', '))
+      if(!same(x.live,y.live))add(label,'Working phrase changed')
+      const patterns=changed(x.patterns.map(phrase),y.patterns.map(phrase))
+      if(patterns.length)add(label,'Saved phrases '+numbers(patterns))
+    }
+    const x=a.fm,y=b.fm
+    if(!same(x.currentVoice,y.currentVoice))add('Original FM','Working voice changed')
+    const programs=changed(x.programs,y.programs)
+    if(programs.length)add('Original FM','Program locations '+numbers(programs))
+    x.patterns.forEach(({program:m},i)=>{
+      const n=y.patterns[i].program,old=x.programs[m-1],next=y.programs[n-1]
+      const matched=same(old,next)
+      if(m===n&&matched)return
+      const found=matched?[]:y.programs.flatMap((v,j)=>same(old,v)?[j+1]:[])
+      add('FM sequence '+(i+1),'P'+m+' → P'+n+' · '+(matched?'Same voice':'Different voice')+
+        (found.length?' · Old voice at '+numbers(found):''))
+    })
+  }
+  function observations(before,after,add){
+    if(!after)return // A version 1 restore keeps the current private records.
+    if(!before)before=Preservation.empty()
+    function slots(x,y,scope){
+      for(const [id,name] of RecoveryRig.profiles){
+        const a=x[id],b=y[id],label=scope+' · '+name
+        if(a.alias!==b.alias)add(label,'Different unit alias')
+        const positions=changed(a.slots,b.slots)
+        if(positions.length)add(label,'Slot status '+numbers(positions))
+        if(a.working!==b.working)add(label,'Working status '+a.working+' → '+b.working)
+        if(a.note!==b.note)add(label,'Private note '+presence(a.note,b.note))
+      }
+    }
+    slots(before.manual,after.manual,'My notes')
+    const a=before.report,b=after.report
+    if(a&&b){
+      slots(a.units,b.units,'Report')
+      for(const [key,name] of [['programs','FM program status'],['references','FM links']]){
+        const locations=changed(a[key],b[key])
+        if(locations.length)add('Report',name+' '+numbers(locations))
+      }
+    }else if(a||b)add('Imported report',a?'Removed':'Added')
+    for(const [k,name] of [['bank','FM original'],['comparison','FM copy']]){
+      const u=before[k],v=after[k]
+      if(same(u,v))continue
+      if(!u||!v){add(name,u?'Removed':'Added');continue}
+      if(u.unit!==v.unit){add(name,'Different unit alias · inventories kept distinct');continue}
+      const programs=changed(u.programs,v.programs)
+      if(programs.length)add(name,'Changed program records '+numbers(programs))
+      const diff=Preservation.compare(u,v)
+      for(const row of diff.rows){
+        const i=row.slot-1,from=u.sequences[i],to=v.sequences[i]
+        if(same(from,to)&&(!from||same(u.programs[from.program-1],v.programs[to.program-1])))continue
+        add(name+' · S'+row.slot,'P'+(row.prior??'?')+' → P'+(row.next??'?')+
+          ' · Phrase '+row.phrase+' · Voice '+row.voice)
+      }
+    }
+  }
+  function compare({song,units,records},saved){
+    const sections=[],next=RecoveryRig.project(saved.studio)
+    const group=(name,compare)=>{
+      const rows=[]
+      compare((title,text)=>rows.push({title,text}))
+      sections.push({name,rows})
+    }
+    group('Studio song',add=>project(song,next,add))
+    group('Virtual set',add=>virtual(units,saved.units,add))
+    group('Private records',add=>observations(records,saved.preservation,add))
+    return {sections,keepsRecords:!saved.preservation,
+      count:sections.reduce((n,group)=>n+group.rows.length,0)}
+  }
+  function explainFM(before,after){
+    const d=sounds(before,after)
+    return ['Programs '+(numbers(d.programs)||'unchanged'),
+      d.phrases.length?'Phrases changed or missing at '+numbers(d.phrases):'Phrases unchanged',
+      d.references.length?'Numbers changed in sequences '+numbers(d.references):'Numbers unchanged',
+      d.links.length?'Wrong or missing sound in sequences '+numbers(d.links):'All 16 FM sound links match',
+      d.unresolved.length?'Unresolved at '+numbers(d.unresolved):''].filter(Boolean).join(' · ')
+  }
+  return {compare,sounds,explainFM}
+})()
+</script>
+<script>
 // All history lives in this tab. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
@@ -9568,12 +9729,63 @@ globalThis.StudioPreservation=(()=>{
     book.comparison=source;mark()
     report('Compared the phrase, saved number and recalled sound separately.')
   })
+  function beforeRestore(state){
+    const diff=RestorePreview.compare({song:p,units:rig.units,records:book},state)
+    const caption=diff.count===0?'No changes to the current workspace':
+      diff.count+' change'+(diff.count===1?'':'s')+' before restore'
+    $('prPreviewTitle').textContent=caption
+    const target=$('prPreviewRows')
+    target.replaceChildren()
+    for(const section of diff.sections){
+      const keep=section.name==='Private records'&&diff.keepsRecords
+      const card=add(target,'section','prComparison')
+      const heading=add(card,'h4','',section.name)
+      let content=card
+      if(section.rows.length>5){
+        content=add(card,'article','prList')
+        content.hidden=true
+        const show=add(heading,'button','', 'Show '+section.rows.length+' changes')
+        show.setAttribute('aria-expanded','false')
+        show.onclick=()=>{
+          content.hidden=!content.hidden
+          show.textContent=(content.hidden?'Show ':'Hide ')+section.rows.length+' changes'
+          show.setAttribute('aria-expanded',String(!content.hidden))
+        }
+      }
+      if(keep)add(card,'div','','Kept · Original backups have no personal records.')
+      else if(!section.rows.length)add(card,'div','','Unchanged')
+      for(const row of section.rows){
+        const line=add(content,'div')
+        add(line,'strong','',row.title)
+        add(line,'span','',row.text)
+      }
+    }
+    return caption
+  }
+  function showTrials(h){
+    $('prTrials').hidden=!h.trials
+    const target=$('prTrialRows')
+    target.replaceChildren()
+    if(!h.trials)return
+    for(const [id,text] of h.trials){
+      const line=add(target,'div')
+      add(line,'strong','',R.faults[id])
+      add(line,'span','',text)
+    }
+  }
+  function resetDetails(){
+    $('prPreview').open=false
+    $('prTrials').open=false
+  }
   function backups(){
     $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
     $('prHistoryBox').hidden=!history.length
     if(!history.length){
       $('prPin').textContent=$('prEntry').textContent=$('prResult').textContent=''
       $('prHistory').replaceChildren()
+      $('prPreviewRows').replaceChildren()
+      $('prTrialRows').replaceChildren()
+      resetDetails()
       return
     }
     setOptions($('prHistory'),history.map((x,i)=>[i,x.time+' · '+x.name+' · '+x.pin.slice(0,8)]))
@@ -9583,6 +9795,9 @@ globalThis.StudioPreservation=(()=>{
     $('prEntry').textContent=h.name+' · '+(h.v2?'With records':'Original format')
     $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
     $('prResult').textContent=h.result
+    // This buffer passed independent readback before entering history. Recheck on restore.
+    beforeRestore(JSON.parse(R.decode(h.data)))
+    showTrials(h)
     $('prRecover').disabled=$('prProject').disabled=!h.checked
   }
   async function readback(h,fault='exact'){
@@ -9601,10 +9816,10 @@ globalThis.StudioPreservation=(()=>{
     history.unshift({data,pin,revision:rev,time:new Date().toLocaleTimeString(),checked:true,
       name:score.name,v2:!!state.preservation,result:'Exact readback · 7 units · 58 slots · 16 FM links · '+S.sampleCount(score)+' sampled parts'})
     history.length=Math.min(5,history.length)
-    current=0
+    current=0;resetDetails()
     report('Verified in memory. Save the file and keep the digest separately. Your song is unchanged.')
   }
-  $('prHistory').onchange=()=>{current=Number($('prHistory').value);backups();report()}
+  $('prHistory').onchange=()=>{current=Number($('prHistory').value);resetDetails();backups();report()}
   $('prCapture').onclick=()=>{
     try{guard()}catch(e){return report(e.message,true)}
     const snapshot=S.snapshot(p)
@@ -9635,6 +9850,8 @@ globalThis.StudioPreservation=(()=>{
     guard()
     const h=history[current]
     h.checked=false;h.result='Trial incomplete. Check the original file and digest.'
+    h.trials=null
+    const trials=[['exact','All archived bytes and FM links matched.']]
     let rejected=0
     for(const [id,title] of Object.entries(R.faults)){
       report('Checking · '+title)
@@ -9642,6 +9859,7 @@ globalThis.StudioPreservation=(()=>{
       if(id==='corrupt'){
         try{await readback(h,id)}catch(e){
           if(!e.message.startsWith('SHA-256 mismatch'))throw e
+          trials.push([id,'Rejected by the separate SHA-256 before decoding.'])
           rejected++;continue
         }
         throw Error('Damaged file passed verification.')
@@ -9649,9 +9867,14 @@ globalThis.StudioPreservation=(()=>{
       const result=await readback(h,id)
       if(id==='exact')continue
       if(result.ok)throw Error('No difference detected for “'+title+'”. Check for identical source values.')
+      let line=result.changes.join(' · ')
+      if(['swapped','relinked','missing','bank'].includes(id)){
+        line=RestorePreview.explainFM(result.before,result.after)
+      }
+      trials.push([id,line])
       rejected++
     }
-    h.checked=true
+    h.checked=true;h.trials=trials
     h.result='13 trials passed · exact restore and '+rejected+' detected faults.'
     report('The virtual set and Studio song match. Personal coverage remains a separate observation.')
   })
@@ -9672,7 +9895,8 @@ globalThis.StudioPreservation=(()=>{
     const warning=restored.preservation?
       'This also replaces the virtual set, notes, report view and FM inventories. Save current records first.':
       'This original backup replaces the virtual set and keeps your current personal records.'
-    if(!project(next,[warning]))return report('Restore cancelled. Current draft and records kept.')
+    const changes=beforeRestore(restored)
+    if(!project(next,[changes,warning]))return report('Restore cancelled. Current draft and records kept.')
     if(restored.preservation){
       book=restored.preservation;notesDirty=false
     }
@@ -9685,7 +9909,7 @@ globalThis.StudioPreservation=(()=>{
   })
   $('prForget').onclick=()=>{
     if(!confirm('Forget this in-memory copy? Keep its file and digest before continuing.'))return
-    history.splice(current,1);current=0
+    history.splice(current,1);current=0;resetDetails()
     backups();report('Copy removed from this tab. Files on disk are unchanged.')
   }
   function renderPage(){

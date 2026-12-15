@@ -12,12 +12,22 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
 SOURCE = f"https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v{VERSION}/"
+SITE = "https://fantuz.github.io/KORG-VOLCA-revival/"
+COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html")
 DOCS = {
+    **{"docs/" + name: name for name in COMPANIONS},
+    "recovery/librarian.md": "librarian.md",
+    "recovery/coverage_map.md": "coverage_map.md",
+    "recovery/restore_previews.md": "restore_previews.md",
+    "recovery/fm_slots.md": "fm_slots.md",
+    "recovery/rehearsal.md": "virtual-restore.md",
+    "recovery/restore_evidence.md": "restore_evidence.md",
+    "firmware/keys_variant.md": "keys_variant.md",
     "workstation/README.md": "README.md",
     "workstation/distribution.md": "distribution.md",
     "workstation/midi.md": "midi.md",
@@ -61,6 +71,15 @@ START = f"""Volca Revival Studio {PUBLIC} Web
 Extract this entire folder. Open studio.html in a current desktop browser.
 Press Play to hear Night Transit. Use Save project to keep an editable copy.
 If autosave pauses, download the stored draft too before replacing it.
+Stop playback and choose Librarian. See librarian.md for private backups,
+coverage_map.md for missing records and fm_slots.md for FM sound links.
+See restore_previews.md before restoring. Save the backup and its SHA-256
+separately. Recent backups stay in this tab only.
+
+Open restore.html for a virtual rehearsal, fm.html to check stock file
+identities, keys.html to compare motion and replay.html to inspect timing.
+These separate examples work offline. No instrument is accessed.
+
 Choose Set lists > Try Evening set to see all three songs. Load one and play.
 Use Open to reopen a saved set. Save your draft before loading a song.
 Try A/B loop and Metronome with rehearsal.md, prepare a show with setlist.md
@@ -100,12 +119,23 @@ def document(source):
     if source.endswith(".png"):
         return (ROOT / source).read_bytes()
     text = (ROOT / source).read_text(encoding="utf-8")
+    local = {**DOCS, "studio.html": "studio.html", "workstation/index.html": "studio.html"}
+    site_links = {SITE + name: name for name in COMPANIONS}
+    site_links[SITE + "#librarian"] = "studio.html#librarian"
+    if source.endswith(".html"):
+        # The Pages root is the editor. Point the companion navigation there
+        # explicitly so these links still work after extracting the ZIP.
+        site_links.update({SITE: "studio.html", "./": "studio.html", "./#librarian": "studio.html#librarian"})
+        for path, target in local.items():
+            site_links["https://github.com/fantuz/KORG-VOLCA-revival/blob/main/" + path] = target
+        return re.sub(r'href="([^"]+)"', lambda m: 'href="' + site_links.get(m[1], m[1]) + '"', text).encode()
     if not source.endswith(".md"):
         return text.encode()
-    local = {**DOCS, "studio.html": "studio.html", "workstation/index.html": "studio.html"}
 
     def link(match):
         href = match[1]
+        if href in site_links:
+            return "](" + site_links[href] + ")"
         if href.startswith(("#", "https://", "http://", "mailto:")):
             return match[0]
         name, sep, anchor = href.partition("#")
@@ -117,7 +147,9 @@ def document(source):
 
 def payload():
     page = bundle.PAGE.read_text(encoding="utf-8")
-    if page != bundle.render() or "volca-revival/project-2" not in page:
+    if (page != bundle.render() or "volca-revival/project-2" not in page
+            or f"<title>Volca Revival Studio {PUBLIC}</title>" not in page
+            or 'id="openPreserve"' not in page):
         raise ValueError("Regenerate studio.html with python -m workstation.bundle")
     files = {name: document(source) for source, name in DOCS.items()}
     files["studio.html"] = page.encode()
@@ -140,7 +172,7 @@ def archive(files):
     stream = BytesIO()
     with ZipFile(stream, "w") as out:
         for name, raw in sorted(files.items()):
-            entry = ZipInfo(f"{NAME}/{name}", (2026, 12, 14, 0, 0, 0))
+            entry = ZipInfo(f"{NAME}/{name}", (2026, 12, 15, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             out.writestr(entry, raw, compress_type=ZIP_STORED)

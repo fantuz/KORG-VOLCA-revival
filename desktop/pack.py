@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "1.8.0-beta.1"
+VERSION = "1.9.0-beta.1"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -73,6 +73,8 @@ def smoke(executable):
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
         result = json.loads(path.read_text(encoding="utf-8"))
         trials = result.pop("trials")
+        if result.get("restoreTrials") != 13 or result.get("fmReferences") != 16:
+            raise ValueError("Incomplete virtual restore or FM comparison receipt")
         if len(trials) != 8 or result["routes"] != 2 or result["scanned"] != 23:
             raise ValueError("Incomplete routing or timing receipt")
         for index, trial in enumerate(trials, 1):

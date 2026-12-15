@@ -1,6 +1,6 @@
 # Test firmware 01 · Bass and Keys
 
-**[Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** compares six passages, four virtual programs and three tempo ratios. Choose **Try Ramp** to see a two-clock transition after a seek onto a step. [Read the trade-off](keys_variant.md#ramp-on-a-step-boundary). Try the [offline comparison](replay.md#compare-motion-on-your-own-phrase) with your own saved phrase.
+**[Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** compares seven passages, five virtual programs and three tempo ratios. Choose **Try Adaptive** for a steep rise where cutoff and delay take different paths. [Read the measurements](keys_variant.md#adaptive-on-a-step-boundary). Try the [offline comparison](replay.md#compare-motion-on-your-own-phrase) with your own saved phrase.
 
 **[Replay lab](replay.md)** drives Test firmware 03 from an existing MIDI log and compares two clock-loss policies. [Listen to the public example](https://fantuz.github.io/KORG-VOLCA-revival/replay.html) or create a private offline page.
 

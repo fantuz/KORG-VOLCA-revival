@@ -70,3 +70,17 @@ class ReleaseTests(unittest.TestCase):
         for bad in ("", old + old, release.END + release.START):
             with self.assertRaises(ValueError):
                 release.update_table(bad, "New")
+
+    def test_downloads_and_preservation_notes_use_the_same_release(self):
+        for web, version, tag in ((True, package.VERSION, release.WEB_TAG),
+                                  (False, release.VERSION, release.TAG)):
+            files = {d.name: 1_200_000 for d in release.downloads(version) if bool(d.runner) != web}
+            files[release.CHECKSUMS] = 400
+            title, body = release.render(files, web=web)
+            self.assertIn(package.PUBLIC, title)
+            for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md"):
+                self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
+            self.assertIn(f"/releases/tag/{release.TAG if web else release.WEB_TAG}", body)
+            self.assertIn("keys.html", body)
+            if not web:
+                self.assertIn("lack publisher signatures", body)

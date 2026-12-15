@@ -65,3 +65,16 @@
   #preserve #prClose{min-height:27px}
   #preserve .prLine{gap:6px}
 }
+
+#preserve details{background:#20252c;border:1px solid #424955;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
+#preserve details summary{font-weight:650;color:var(--mint);cursor:pointer;line-height:1.6;padding:9px 12px}
+#preserve details summary:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#prPreviewTitle{display:inline-block;margin-left:7px;color:#ccd5e1;font-size:12px;font-weight:500}
+#preserve details p,#prPreviewRows{margin:0 12px 10px}
+#prTrialRows,#prPreviewRows{max-height:min(40vh,330px);overflow:auto;overscroll-behavior:contain}
+#prTrialRows{padding:0 12px 8px}
+.prComparison h4{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:10px 0 4px;color:var(--on)}
+#preserve .prComparison h4 button{color:#e2e8f0;font-size:12px;min-height:28px;padding:4px 10px}
+.prComparison>div,.prList>div{display:grid;grid-template-columns:minmax(105px,35%) 1fr;border-top:1px solid var(--line);padding:6px 0;gap:5px;color:#cbd4df;font-size:13px}
+.prComparison strong{font-weight:600;color:var(--text)}
+@media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}

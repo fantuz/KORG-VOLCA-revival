@@ -1,4 +1,4 @@
-"""Generate the public Keys comparison from four virtual programs and invented inputs."""
+"""Generate the public Keys comparison from five virtual programs and invented inputs."""
 
 import json
 from pathlib import Path

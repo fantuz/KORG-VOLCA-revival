@@ -8,7 +8,7 @@ Stop playback and finish recording. In the current Studio build, choose **Librar
 
 1. Open a project in Studio. Choose **Librarian → Backups → Create backup**. For sampled parts, choose whether to include the audio. Excluding clips creates a copy without those samples. The current song stays intact.
 2. Read the song name and sampled-part count. Creation includes an immediate restore to an empty virtual destination and a SHA-256 comparison. **Save backup** downloads a private file. **Save digest** downloads its SHA-256. Put the digest in a different trusted location and retain another independent copy of the backup.
-3. Choose **Run all 13 trials** for one clean restore and twelve [fault checks](rehearsal.md#which-copy-failed). A mutation must actually change the selected example. Identical input values can make a particular test inconclusive. The command then stops and names that test. No trial changes the source song.
+3. Expand [Preview changes](restore_previews.md) to see the effect on the song, virtual set and private records. Expand any longer list to see all rows. Choose **Run all 13 trials** for one clean restore and twelve [fault checks](rehearsal.md#which-copy-failed). A mutation must actually change the selected example. Identical input values can make a particular test inconclusive. The command then stops and names that test. No trial changes the source song.
 4. In a new tab, paste the 64 digits into **Original SHA-256**, then choose **Open backup**. An invalid file, unsupported version or incorrect digest cannot replace the active project. Changing the file and its expected digest together defeats a comparison with the trusted original.
 5. Choose **Save verified song** to export just the recovered Studio project. **Restore in Studio** asks before replacing the active song and its undo history. An original v1 archive carries the virtual units and song and keeps the current private records. A v2 archive also restores its own notes, report view and FM inventories. Save current work first.
 
@@ -35,7 +35,7 @@ Recent backups lists the five most recent distinct copies in this tab. Reopening
 
 Choose **Save virtual inventory** to produce a fingerprint example. Change sequence 1 from program 1 to 32 and save a second inventory. Under **Compare private inventories**, open the first as the original, then choose the second as the copy. The same notes and motion now select another sound. The report shows the sequence, both numbers, the phrase comparison and possible locations of the old voice. If the voice itself moved, a correct sound can still have a different saved number.
 
-For actual evidence, use two independently prepared [original FM inventories](fm_slots.md) for the same alias. Missing programs and phrases stay unknown even when both files have the same gap. Never use virtual inventory exports as proof of personal slot coverage. The fingerprints cannot recreate missing audio, program data or a hardware bank.
+Review [original FM timing and expression](preservation_review.md) if the links agree but the performance sounds different. For actual evidence, use two independently prepared [original FM inventories](fm_slots.md) for the same alias. Missing programs and phrases stay unknown even when both files have the same gap. Never use virtual inventory exports as proof of personal slot coverage. The fingerprints cannot recreate missing audio, program data or a hardware bank.
 
 ## Portable files and privacy
 

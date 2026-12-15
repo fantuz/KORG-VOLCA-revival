@@ -66,7 +66,7 @@ async function test(){
     await layout()
     await command('Working copy cleared')
     assert.equal(await page.locator('#steps button').count(),0)
-    for(const [fault,expected] of Object.entries({swapped:'sequence 1, 16',missing:'missing FM sound',
+    for(const [fault,expected] of Object.entries({swapped:'sequences 1, 16',missing:'Unresolved at 1',
       bank:'15, 16',relinked:'All 16 FM sound links match',edit:'Keys · working sequence',
       config:'Bass · settings',pair:'Monotribe B',release:'firmware identity',beat:'Beats · patterns 8',
       kick:'Kick · patterns 16',studio:'Studio project',corrupt:'rejected before opening'})){

@@ -20,6 +20,9 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(archive.namelist(), sorted(
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
+                    "restore.html", "keys.html", "fm.html", "replay.html",
+                    "librarian.md", "coverage_map.md", "fm_slots.md", "virtual-restore.md",
+                    "restore_evidence.md", "keys_variant.md", "restore_previews.md",
                     "LICENSE.txt", "NOTICE.md", "manifest.json", "SHA256SUMS.txt",
                     "maps.md", "preflight.md", "benchmark.md", "stage.md", "repeat.md", "live.md", "live.png", "latency.md", "devices.md", "voices.md", "voices.png",
                     "kit.png", "fm.png", "modular.png", "samples.md", "synth.md", "comparison.md",
@@ -32,6 +35,21 @@ class PackageTests(unittest.TestCase):
             for url in re.findall(r"\]\(([^)]+)\)", payload[name].decode()):
                 if not url.startswith(("https://", "#")):
                     self.assertIn(url.partition("#")[0], payload)
+
+    def test_companion_navigation_works_after_extraction(self):
+        payload = package.payload()
+        for name in package.COMPANIONS:
+            with self.subTest(name=name):
+                links = re.findall(r'href="([^"]+)"', payload[name].decode())
+                self.assertIn("studio.html", links)
+                for link in links:
+                    if not link.startswith(("https://", "#")):
+                        self.assertIn(link.partition("#")[0], payload)
+        self.assertIn(b'href="studio.html#librarian"', payload["fm.html"])
+        self.assertIn(b'href="virtual-restore.md"', payload["restore.html"])
+        self.assertIn(b"](coverage_map.md)", payload["librarian.md"])
+        self.assertIn(b"](virtual-restore.md#which-copy-failed)", payload["librarian.md"])
+        self.assertNotEqual(payload["rehearsal.md"], payload["virtual-restore.md"])
 
     def test_manifest_and_internal_checksums(self):
         payload = package.payload()

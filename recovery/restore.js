@@ -165,7 +165,9 @@
       if(!result.ok){
         const links=result.links.length?'Wrong or missing FM sound in sequence '+result.links.join(', ')+'.':
           'All 16 FM sound links match.'
-        message('Restore rejected. '+result.changes.join(' / ')+'. '+links+' Try Clean copy.','bad')
+        const fm=['swapped','missing','bank','relinked'].includes(fault)
+        const detail=fm?RestorePreview.explainFM(result.before,result.after):result.changes.join(' / ')+'. '+links
+        message('Restore rejected. '+detail+'. Try Clean copy.','bad')
         return
       }
       current=result.restored

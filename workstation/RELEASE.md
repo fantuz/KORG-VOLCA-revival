@@ -1,23 +1,29 @@
-# Rehearse a prepared set and compare timing under load
+# Compare backups and preserve FM sequence links
 
-**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1)**
+**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0-beta.1)**
 
 ### Stable web edition
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0/Volca-Revival-Studio-1.8-portable.zip) | Extract and open **studio.html** |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/Volca-Revival-Studio-1.9-portable.zip) | Extract and open **studio.html** |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.8.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v1.9.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-### What to try
+### Try Librarian
 
-- [Play Prism Circuit](https://fantuz.github.io/KORG-VOLCA-revival/#prism). Choose **Load**, open **MIDI → Timing** and select [Stage](../workstation/stage.md). Its 100 ms start lead and 400 ms scheduling window give prepared arrangements more room when the browser timer stalls. Already queued notes can delay live edits.
-- Keep Balanced for general use or Live for short edit response. Their timing settings are unchanged. Session timing leaves saved projects and MIDI sequences unchanged.
-- [Compare modes](../workstation/repeat.md) using one pair or three. Choose the dense 23-part workload for a busy passage. Every take remains available in the downloaded JSON, including incomplete measurements.
+1. [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) or extract the ZIP, open **studio.html** and choose **Librarian**. The [inventory](../recovery/coverage_map.md) keeps 58 saved sequence positions and seven working phrases separate across the seven virtual instruments.
+2. In **FM bank**, compare [two original FM inventories](../recovery/fm_slots.md). Check the phrase, saved program number and voice before moving sounds between the 32 program positions.
+3. In **Backups**, create a [private backup](../recovery/librarian.md) and keep the file and SHA-256 separately. [Preview what would change](../recovery/restore_previews.md) before restoring. The virtual rehearsal runs a clean readback and twelve fault checks without touching your instrument.
 
-[Timing method](../workstation/benchmark.md) · [Cross-version study](../workstation/results-1.8.md) · [Installation and rollback](../workstation/distribution.md#browser-support-and-upgrades)
+### Also in the portable ZIP
 
-The software test excludes physical MIDI and speakers. Longer stalls can still interrupt playback. Save your projects and takes before upgrading.
+[Compare Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html) or open **keys.html** offline. This separate virtual experiment adds an adaptive transition for seeks that land on a step boundary. [Review the comparison](../firmware/keys_variant.md) before choosing a mode. The ZIP also includes [Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html), [FM file checker](https://fantuz.github.io/KORG-VOLCA-revival/fm.html) and [Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html).
+
+### Keep your music
+
+Save projects, set lists, recordings and Librarian files before upgrading. Recent backups stay in this tab only. Personal backups are unencrypted and may contain samples and notes. [Installation and rollback](../workstation/distribution.md#browser-support-and-upgrades) · [Limits of virtual recovery](../recovery/restore_evidence.md)
+
+No firmware or hardware updater is included. Physical recovery remains unverified.

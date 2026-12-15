@@ -11,7 +11,7 @@
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues"><img src="https://img.shields.io/github/issues/fantuz/KORG-VOLCA-revival" alt="Open issues" height="20"></a>
 </p>
 
-**[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** · [Save and restore backups](recovery/librarian.md) · [Check personal slot coverage](recovery/coverage_map.md) · [Keys boundary experiment](firmware/keys_variant.md#ramp-on-a-step-boundary) · [Board continuity](recovery/continuity.md)
+**[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** · [Save and restore backups](recovery/librarian.md) · [Check personal slot coverage](recovery/coverage_map.md) · [Adaptive Keys experiment](firmware/keys_variant.md#adaptive-on-a-step-boundary) · [Board continuity](recovery/continuity.md)
 
 **[Rehearse a virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html)** · [Save and reopen a Studio project](recovery/rehearsal.md) · [Preserve FM sound links](recovery/fm_slots.md) · [What each instrument saves](recovery/restore_evidence.md)
 
@@ -29,19 +29,21 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/12">1.8 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/20">1.9 milestone</a>
 </p>
 
-| Studio 1.8 | Choose your download |
+| Studio 1.9 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0/Volca-Revival-Studio-1.8-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/Volca-Revival-Studio-1.8.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/Volca-Revival-Studio-1.8.0-beta.1-windows-x64.zip) |
-| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/Volca-Revival-Studio-1.8.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/Volca-Revival-Studio-1.8.0-beta.1-macos-x64.dmg) |
-| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/volca-revival-studio_1.8.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/Volca-Revival-Studio-1.8.0-beta.1-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/Volca-Revival-Studio-1.9-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-windows-x64.zip) |
+| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-macos-x64.dmg) |
+| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/volca-revival-studio_1.9.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-linux-amd64.tar.gz) |
 
-The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.8.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.8.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
 
-## Rehearse with Studio 1.8
+## Rehearse with Studio 1.9
+
+Open [Librarian → Backups](https://fantuz.github.io/KORG-VOLCA-revival/#librarian). Create a backup, save it and keep the SHA-256 separately. [Preview changes](recovery/restore_previews.md) compares the song, virtual instruments and private records before you restore. See [original FM performance checks](recovery/preservation_review.md) and [try Adaptive Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys.html).
 
 Under **MIDI → Timing**, try [Stage](workstation/stage.md) for a prepared performance. It schedules the first beat 100 ms after the transport is ready and prepares up to 400 ms of steps. Choose Live for last-minute changes or keep Balanced for general use.
 
