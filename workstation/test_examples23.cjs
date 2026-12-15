@@ -5,6 +5,13 @@ const fs=require('node:fs')
 const path=require('node:path')
 for(const name of ['project','midi','automation','benchmark','timing_compare'])require('./'+name+'.js')
 
+test('The complete desktop launch check compiles in the renderer',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../desktop/main.cjs'),'utf8')
+  const scripts=source.split('`').filter(code=>code.startsWith('(async () => {'))
+  assert.equal(scripts.length,1)
+  new (require('node:vm').Script)(scripts[0],{filename:'desktop launch check'})
+})
+
 test('The public DAW example adds two complete controller lanes without notes',()=>{
   const bytes=fs.readFileSync(path.join(__dirname,'../docs/Controller-study.mid'))
   const source=MidiFile.readAutomation(bytes),project=Score.make()

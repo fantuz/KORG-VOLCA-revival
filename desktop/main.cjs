@@ -104,10 +104,10 @@ app.whenReady().then(async () => {
     const changed=await StudioArchive.migrate(sealed.data,'practice music only','second practice phrase',sealed.pin)
     if(changed.receipt.plainPin!==probe.pin || !control('prMigrate') || !control('prVerifyCopy'))
       throw Error('Passphrase migration failed')
-    const controls=MidiFile.readAutomation(new Uint8Array([
+    const importedCC=MidiFile.readAutomation(new Uint8Array([
       77,84,104,100, 0,0,0,6, 0,0,0,1,0,96, 77,84,114,107, 0,0,0,8, 0,176,74,33, 0,255,47,0]))
-    const plan=CCAutomation.planImport(Score.make(),controls,[{channel:1,action:'keep'}])
-    if(!control('ccImport') || plan.automation?.[0]?.points[0][1]!==33)
+    const importedPlan=CCAutomation.planImport(Score.make(),importedCC,[{channel:1,action:'keep'}])
+    if(!control('ccImport') || importedPlan.automation?.[0]?.points[0][1]!==33)
       throw Error('MIDI controller import failed')
     for(const model of ['bass','keys']){
       const record=Preservation.instrumentRecord(model,model+'-1')
