@@ -12,6 +12,8 @@ globalThis.TakeRecorder = (() => {
             this.remaining=sampleRate*600
             this.index=0
             this.chunk=new Int16Array(8192)
+            this.clock={firstFrame:null,frames:0,emptyFrames:0,jumps:0,jumpFrames:0,driftFrames:0}
+            this.nextFrame=null
           }else if(this.remaining)this.finish()
         }
       }
@@ -24,14 +26,28 @@ globalThis.TakeRecorder = (() => {
       finish(){
         if(this.index)this.flush()
         this.remaining=0
-        this.port.postMessage({finished:true})
+        this.port.postMessage({finished:true,continuity:this.clock})
       }
       process([input],outputs){
         if(this.remaining){
           // Some engines expose zero input channels between voices. Count
           // that quantum as silence so rests keep their duration in the WAV.
           const l=input[0],r=input[1]||l,frames=l?.length??outputs[0][0].length
-          for(let i=0;i<frames;i++){
+          // Count the worklet's actual frames independently of the WAV
+          // chunks. A silent quantum is valid. A clock jump is different.
+          const count=Math.min(frames,this.remaining),clock=this.clock
+          if(typeof currentFrame==='number'){
+            clock.firstFrame??=currentFrame
+            if(this.nextFrame!==null&&currentFrame!==this.nextFrame){
+              clock.jumps++
+              clock.jumpFrames+=Math.abs(currentFrame-this.nextFrame)
+              clock.driftFrames+=currentFrame-this.nextFrame
+            }
+            this.nextFrame=currentFrame+count
+          }
+          clock.frames+=count
+          if(!l)clock.emptyFrames+=count
+          for(let i=0;i<count;i++){
             this.chunk[this.index++]=l?Math.round(Math.min(1,Math.max(-1,l[i]))*32767):0
             this.chunk[this.index++]=r?Math.round(Math.min(1,Math.max(-1,r[i]))*32767):0
             if(this.index===this.chunk.length)this.flush()
@@ -70,6 +86,7 @@ globalThis.TakeRecorder = (() => {
         node.port.onmessage=({data})=>{
           if(data.finished){
             const take=wav(this.ctx.sampleRate,this.chunks)
+            this.continuity=data.continuity
             this.chunks=[]
             this.active=false
             this.finish(take)
@@ -79,6 +96,7 @@ globalThis.TakeRecorder = (() => {
         node.connect(this.ctx.destination) // silent output keeps the parallel tap running
       }
       this.chunks=[]
+      this.continuity=null
       this.active=true
       this.began=this.ctx.currentTime
       this.node.port.postMessage('record')

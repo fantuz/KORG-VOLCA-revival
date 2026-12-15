@@ -188,6 +188,15 @@ globalThis.LiveMidi=class LiveMidi {
     const three=data.length===3&&valid(n)&&valid(v)
     const channel=this.channels.indexOf((cmd&15)+1)
     if(cmd>=0x80&&cmd<0xf0&&(three||data.length===2&&valid(n)))this.lastIn=[...data]
+    // A dedicated recording arm owns its selected lane only. Respect the
+    // active keyboard filter and keep Bridge expression on its existing path.
+    const filter=this.player?.options
+    if(three&&cmd>=0xb0&&cmd<0xc0&&channel>=0&&filter?.mode!=='bridge'&&
+        (!filter?.channel||filter.channel===(cmd&15)+1)&&
+        this.handlers.automation?.(channel+1,n,v,time)){
+      this.stats.controlChanges++
+      return
+    }
     if(this.player&&cmd>=0x80&&cmd<0xf0&&(three||cmd>>4===12&&data.length===2&&valid(n))){
       const consumed=this.player.play(cmd,n,v,time,channel)
       if(consumed!==null){
@@ -288,6 +297,7 @@ globalThis.LiveMidi=class LiveMidi {
     const t=at+elapsed(event.offset)
     if(row.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
+        if(this.handlers.automated?.(ch+1,number))continue
         const id=ch*128+number
         if(bus.cc.get(id)!==value){
           if(!this.send([0xb0|ch,number,value],t,bus))return
@@ -329,6 +339,7 @@ globalThis.LiveMidi=class LiveMidi {
   }
   panic(){
     this.stats.panics++
+    this.handlers.disarm?.()
     this.player?.clear()
     this.silence()
   }
@@ -337,6 +348,7 @@ globalThis.LiveMidi=class LiveMidi {
     catch{this.stats.errors++}
   }
   disconnect(keep=[]){
+    this.handlers.disarm?.()
     this.revision++
     const ok=this.drain(true)
     const {input,buses}=this

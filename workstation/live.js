@@ -144,6 +144,7 @@ async function applyRouting(){
     $('portInfo').textContent=err.message
   }finally{
     $('connect').disabled=$('probe').disabled=false
+    globalThis.StudioAutomation?.refresh()
     activity()
   }
 }

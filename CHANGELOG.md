@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.2 · MIDI automation and protected recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/23) · 15 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0) and [desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0-beta.1) | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) or [choose a download](workstation/distribution.md). |
+| [MIDI automation](workstation/automation.md) | Draw and record controller lanes, play through an armed output and export timed changes. |
+| [Archive protection](recovery/protected.md) | Protect exported backups with a passphrase. Verify independently with the [offline reader](recovery/open_backup.py). Local checkpoints remain unencrypted. |
+| [Selective restore](recovery/restore_previews.md) | Preview the combined song, instruments, private records or report. Confirm and undo from Backups. |
+| [Bass and Keys](recovery/bass_keys_records.md) | Record VCO steps, chords and motion for 18 saved and live positions. Preserve unknowns and original evidence. |
+| [Intel Mac timing](workstation/intel.md) | Capture late attacks and record preparation time for each marker. Repeat sustained comparisons in both orders. [Follow the measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/110). |
+
 ## [Studio 2.1 · Checkpoints, FM timelines and sustained playback](https://github.com/fantuz/KORG-VOLCA-revival/milestone/22) · 15 December 2026
 
 | Area | What changed |

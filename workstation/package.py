@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -21,6 +21,11 @@ SITE = "https://fantuz.github.io/KORG-VOLCA-revival/"
 COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html")
 DOCS = {
     **{"docs/" + name: name for name in COMPANIONS},
+    "recovery/protected.md": "protected.md",
+    "recovery/open_backup.py": "open_backup.py",
+    "recovery/bass_keys_records.md": "bass_keys_records.md",
+    "workstation/automation.md": "automation.md",
+    "workstation/intel.md": "intel.md",
     "recovery/crash.md": "crash.md",
     "recovery/instrument_records.md": "instrument_records.md",
     "workstation/load.md": "load.md",
@@ -85,6 +90,10 @@ See restore_previews.md before restoring. Save the backup and its SHA-256
 separately. Recent backups and the single undo point stay in this tab only.
 See transaction.md for Test rollback, fm_takes.md for private performance
 notes and stall-recovery.md for timing during dense passages.
+See protected.md for encrypted backups, independent verification with
+open_backup.py and selective restore. Save the passphrase separately.
+See automation.md for recording and editing MIDI controller lanes.
+See intel.md for sustained timing checks and bass_keys_records.md for patterns.
 See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.

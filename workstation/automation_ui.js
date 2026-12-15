@@ -1,0 +1,290 @@
+// The lane data travels with the song. Recording and sending are local arms
+// that expire on Stop, Pause, Panic, route replacement or project changes.
+'use strict'
+globalThis.StudioAutomation=(()=>{
+  const A=CCAutomation,root=$('ccEditor')
+  root.innerHTML=`
+    <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+    <div class="actions">
+      <label>Studio channel <select id="ccChannel"></select></label>
+      <label>Controller <select id="ccNumber"></select></label>
+      <label>Saved lanes <select id="ccLanes"></select></label>
+    </div>
+    <div class="actions">
+      <label>View <select id="ccView"></select></label>
+      <span id="ccSummary"></span>
+    </div>
+    <div class="ccTimeline">
+      <canvas id="ccPlot" tabindex="0" aria-label="Controller lane" aria-describedby="ccHelp"></canvas>
+      <i id="ccHeadLine" hidden></i>
+    </div>
+    <div class="actions">
+      <button id="ccBack" aria-label="Previous point">‹</button>
+      <button id="ccNext" aria-label="Next point">›</button>
+      <label>Tick <input id="ccTick" type="number" min="0" step="0.001" value="0"></label>
+      <label>Value <input id="ccValue" type="number" min="0" max="127" value="64"></label>
+      <button id="ccAdd">Add / replace</button><button id="ccMove">Move</button>
+      <button id="ccDelete">Delete</button><button id="ccClear">Clear lane</button>
+    </div>
+    <p id="ccHelp">Tap to add or drag to move. On the graph, use ← → to select, ↑ ↓ to adjust, Delete to remove. One quarter note is 96 ticks. Stop to edit.</p>
+    <div class="actions">
+      <button id="ccArm" aria-pressed="false">Record lane</button>
+      <button id="ccSend" aria-pressed="false">Send all lanes</button>
+      <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
+    </div>
+    <p id="ccRoute"></p>
+    <p id="ccInfo" role="status"></p>`
+  const graph=$('ccPlot'),g=graph.getContext('2d')
+  const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
+  for(let n=1;n<=14;n++)option('ccChannel',n,n+' · '+(n===10?'Beats':nameOf(MidiFile.inverse(n-1,36)).replace('Volca ','')))
+  for(let n=1;n<=119;n++)if(S.automation.accepts(n))option('ccNumber',n,n+(names[n]?' · '+names[n]:''))
+  $('ccNumber').value='74'
+  const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
+  const points=()=>A.find(p,channel(),cc())?.points??[]
+  const info=text=>$('ccInfo').textContent=text
+  let selected=null,capture,playback,timer,entry,drag
+  const armed=()=>!!(capture||playback)
+  const locked=()=>playing||armed()
+  function bounds(){
+    const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
+    return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
+  }
+  function draw(){
+    const w=graph.clientWidth,h=graph.clientHeight
+    if(!w||!h)return
+    const d=window.devicePixelRatio||1
+    graph.width=Math.round(w*d);graph.height=Math.round(h*d)
+    g.scale(d,d)
+    const [left,right]=bounds(),data=points()
+    const x=t=>28+(w-40)*(t-left)/(right-left)
+    const y=v=>10+(h-34)*(127-v)/127
+    g.font='11px monospace'
+    g.fillStyle='#a8b1bd';g.strokeStyle='#343e48'
+    for(const v of [0,32,64,96,127]){
+      g.fillText(v,3,y(v)+4)
+      g.beginPath();g.moveTo(x(left),y(v));g.lineTo(x(right),y(v));g.stroke()
+    }
+    const bars=arrangementMap().bars
+    const inBar=+$('ccView').value||bars.length===1
+    const marks=inBar?Array.from({length:(right-left)/24000},(_,i)=>(left+i*24000)/1000):bars.map(b=>b.tick)
+    const stride=2**Math.max(0,Math.ceil(Math.log2(marks.length*53/(w-40))))
+    for(let i=0;i<marks.length;i+=inBar?1:stride){
+      const px=x(marks[i]*1000)
+      g.strokeStyle=inBar&&i%4?'#232b32':'#404950'
+      g.beginPath();g.moveTo(px,y(127));g.lineTo(px,y(0));g.stroke()
+      if(!(i%stride))g.fillText(inBar?marks[i]:'Bar '+(i+1),px,h-6)
+    }
+    const first=A.lower(data,left),end=A.lower(data,right)
+    let v=data[first-1]?.[1]
+    g.beginPath()
+    if(v!=null)g.moveTo(x(left),y(v))
+    for(let i=first;i<end;i++){
+      const [at,next]=data[i]
+      if(v!=null)g.lineTo(x(at),y(v))
+      else g.moveTo(x(at),y(next))
+      g.lineTo(x(at),y(next))
+      v=next
+    }
+    if(v!=null)g.lineTo(x(right),y(v))
+    g.strokeStyle='#79dec3';g.lineWidth=1.6;g.stroke()
+    g.fillStyle='#79dec3'
+    for(let i=first;i<end;i++){
+      const [at,value]=data[i]
+      g.fillRect(x(at)-2.5,y(value)-2.5,5,5)
+    }
+    const focus=drag?.next??data[A.lower(data,selected)]
+    if(focus&&(drag||focus[0]===selected)&&focus[0]>=left&&focus[0]<right){
+      g.fillStyle='#ff8554';g.beginPath();g.arc(x(focus[0]),y(focus[1]),6,0,Math.PI*2);g.fill()
+    }
+    playhead(shown?.tick)
+  }
+  function playhead(tick){
+    const head=$('ccHeadLine')
+    if(!playing||tick==null){head.hidden=true;return}
+    const [a,b]=bounds(),t=tick*1000
+    head.hidden=t<a||t>=b
+    if(!head.hidden)head.style.left=28+(graph.clientWidth-40)*(t-a)/(b-a)+'px'
+  }
+  function transport(){
+    const filter=ports.player?.options,wire=ports.channels[channel()-1]
+    const input=ports.input&&filter?.mode!=='bridge'&&(!filter?.channel||filter.channel===wire)
+    const send=ports.output&&ports.controls&&!ports.device
+    const data=points(),index=A.lower(data,selected)
+    const chosen=selected!=null&&data[index]?.[0]===selected
+    for(const key of ['Channel','Number','Lanes','Add','Tick','Value'])$('cc'+key).disabled=locked()
+    $('ccBack').disabled=locked()||!chosen||!index
+    $('ccNext').disabled=locked()||!chosen||index===data.length-1
+    $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
+    $('ccClear').disabled=locked()||!data.length
+    $('ccArm').disabled=playing||!!playback||!input
+    $('ccSend').disabled=playing||!!capture||!send||!p.automation?.length
+    $('ccArm').textContent=capture?'Record armed':'Record lane'
+    $('ccSend').textContent=playback?'Send armed':'Send all lanes'
+    pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
+    $('ccPlay').textContent=playing?'Pause':'Play'
+    $('ccPlay').disabled=!playing&&ports.mode==='follow'
+    if(!playing)$('ccHeadLine').hidden=true
+    $('ccRoute').textContent=(input?'Record CC '+cc()+' from input channel '+wire+'. ':'Apply a keyboard input accepting channel '+wire+' to record. ')+
+      (send?'Send uses the primary output and the applied Studio channel map. ':'Enable note output and Studio CCs to send. ')+
+      (ports.mode==='follow'?'Arm before external Start. ':'Arm before Play. ')+
+      'Stop or Pause disarms both. These lanes affect MIDI only.'
+    $('ccSummary').textContent=(chosen?'Point '+(index+1)+' of '+data.length:data.length+' points')+
+      ' · '+A.count(p)+' / 8,192 total'
+  }
+  function select(t){
+    const data=points()
+    const pair=data[Math.min(A.lower(data,t),data.length-1)]
+    selected=pair?.[0]??null
+    $('ccTick').value=(selected??bounds()[0])/1000
+    $('ccTick').max=(arrangementMap().ticks*1000-1)/1000
+    $('ccValue').value=pair?.[1]??64
+    if(selected!=null&&+$('ccView').value){
+      const [lo,hi]=bounds()
+      if(selected<lo||selected>=hi)$('ccView').value=0
+    }
+    transport();draw()
+  }
+  function refresh(){
+    const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
+    lanes.replaceChildren();option('ccLanes','','Choose lane')
+    for(const {channel,cc,points} of p.automation??[])
+      option('ccLanes',channel+'-'+cc,'Ch '+channel+' · CC '+cc+' ('+points.length+')')
+    lanes.value=A.find(p,channel(),cc())?channel()+'-'+cc():''
+    view.replaceChildren();option('ccView',0,'Whole song')
+    for(const b of arrangementMap().bars)option('ccView',b.bar,'Bar '+b.bar+' · '+b.meter)
+    view.value=bar<view.length?bar:0
+    select(selected)
+    if(!armed())info('Edits are saved with the project. MIDI files include all audible lanes.')
+  }
+  $('toAutomation').onclick=()=>{
+    refresh()
+    $('ccHead').focus({preventScroll:true})
+    $('ccHead').scrollIntoView({block:'start'})
+  }
+  $('ccChannel').onchange=$('ccNumber').onchange=()=>{selected=null;refresh()}
+  $('ccLanes').onchange=()=>{
+    if(!$('ccLanes').value)return
+    const [ch,n]=$('ccLanes').value.split('-')
+    $('ccChannel').value=ch;$('ccNumber').value=n
+    selected=null;refresh()
+  }
+  $('ccView').onchange=()=>{
+    const [lo,hi]=bounds()
+    const point=points()[A.lower(points(),lo)]
+    if(point&&point[0]<hi)select(point[0])
+    else{selected=null;$('ccTick').value=lo/1000;transport();draw()}
+  }
+  function put(t,value,previous){
+    if(locked())return
+    try{
+      if(t>=arrangementMap().ticks*1000)throw Error('Choose a tick inside the song.')
+      A.put(p,channel(),cc(),t,value,previous,remember)
+      selected=t;persist();render();refresh()
+    }catch(error){info(error.message);draw()}
+  }
+  function enter(move){
+    const t=$('ccTick').valueAsNumber
+    put(Math.round(t*1000),$('ccValue').valueAsNumber,move?selected:null)
+  }
+  $('ccAdd').onclick=()=>enter(false)
+  $('ccMove').onclick=()=>enter(true)
+  function remove(all){
+    if(locked()||all&&!confirm('Clear this controller lane? You can undo this change.'))return
+    change(()=>A.remove(p,channel(),cc(),all?null:selected))
+    refresh()
+  }
+  $('ccDelete').onclick=()=>remove(false)
+  $('ccClear').onclick=()=>remove(true)
+  for(const [id,dir] of [['ccNext',1],['ccBack',-1]])
+    $(id).onclick=()=>select(points()[A.lower(points(),selected)+dir][0])
+  graph.onkeydown=e=>{
+    if(locked())return
+    if(e.key==='ArrowLeft')$('ccBack').click()
+    else if(e.key==='ArrowRight')$('ccNext').click()
+    else if(e.key==='Delete')$('ccDelete').click()
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      const pair=points()[A.lower(points(),selected)]
+      if(pair&&selected!=null)put(selected,Math.max(0,Math.min(127,pair[1]+(e.key==='ArrowUp'?1:-1))))
+    }else return
+    e.preventDefault()
+  }
+  function pointer(e){
+    const {left,top,width,height}=graph.getBoundingClientRect(),[a,b]=bounds()
+    const t=Math.round(a+(e.clientX-left-28)*(b-a)/(width-40))
+    const v=Math.round(127-127*(e.clientY-top-10)/(height-34))
+    return [Math.max(a,Math.min(b-1,t)),Math.max(0,Math.min(127,v))]
+  }
+  graph.onpointerdown=e=>{
+    if(locked()||e.button||drag)return
+    const [t,v]=pointer(e),[a,b]=bounds(),data=points()
+    let previous=null,best=12
+    for(let i=A.lower(data,a);i<data.length&&data[i][0]<b;i++){
+      const [at,value]=data[i]
+      const distance=Math.hypot((at-t)*(graph.clientWidth-40)/(b-a),(value-v)*(graph.clientHeight-34)/127)
+      if(distance<best){best=distance;previous=at}
+    }
+    graph.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,previous,next:previous==null?[t,v]:data[A.lower(data,previous)]}
+    draw()
+  }
+  graph.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return
+    drag.next=pointer(e);draw()
+  }
+  graph.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return
+    const {previous,next}=drag
+    drag=null;put(...next,previous)
+  }
+  graph.onpointercancel=graph.onlostpointercapture=()=>{drag=null;draw()}
+  new ResizeObserver(draw).observe(graph)
+
+  function flush(){
+    if(timer==null)return
+    clearTimeout(timer);timer=null
+    persist()
+    if($('io').open){transport();draw()}
+  }
+  function stop(){
+    const active=armed()
+    capture=playback=entry=null
+    flush()
+    if(active){
+      if($('io').open)refresh()
+      $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
+      info('Automation disarmed.')
+    }
+  }
+  window.addEventListener('beforeunload',flush,{capture:true})
+  $('ccPlay').onclick=()=>$('play').click()
+  $('ccStop').onclick=()=>$('stop').click()
+  $('ccArm').onclick=()=>{
+    if(armed())return stop()
+    capture=new A.Capture()
+    transport();info('Ready. Press Play, then turn CC '+cc()+'. Existing points are kept unless their times match.')
+  }
+  $('ccSend').onclick=()=>{
+    if(armed())return stop()
+    playback=new A.Playback()
+    transport();info('Ready. Play will send all audible lanes to the primary output.')
+  }
+  function receive(ch,n,value,time){
+    if(!capture||!playing||ch!==channel()||n!==cc())return false
+    const t=capture.position(time)
+    if(t==null)return true
+    try{
+      A.put(p,ch,n,t,value,null,()=>{
+        if(!entry||entry!==undo.at(-1)){remember();entry=undo.at(-1)}
+      })
+      selected=t
+      if(timer==null)timer=setTimeout(flush,120)
+    }catch(error){stop();info(error.message)}
+    return true
+  }
+  function step(tick,stamp,elapsed,ticks){
+    capture?.step(tick,stamp,elapsed)
+    playback?.step(p,ports,tick,stamp,elapsed,ticks)
+  }
+  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},
+    owns:(wire,n)=>playback?.owns(wire,n)}
+})()

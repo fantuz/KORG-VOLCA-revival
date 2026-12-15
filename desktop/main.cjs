@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.1 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.2 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -96,6 +96,11 @@ app.whenReady().then(async () => {
     if(!control('prTakes').querySelector('details summary'))throw Error('Missing FM performance editor')
     await StudioCheckpoints.drill()
     const interruptionVerified=true
+    const probe=await RecoveryRig.backup(RecoveryRig.fixture(RigReferences),RigReferences)
+    const sealed=await StudioArchive.seal(probe,'practice music only')
+    const verified=await StudioArchive.unseal(sealed.data,'practice music only',sealed.pin)
+    if(verified.pin!==probe.pin || control('prSections').querySelectorAll('input').length!==16 ||
+        !control('toAutomation') || !control('ccEditor'))throw Error('Archive or automation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -211,8 +216,12 @@ app.whenReady().then(async () => {
       'StudioBenchmark.run(' + JSON.stringify({first,dense,alternate}) + ')', true)
     trials.push(report)
   }
-  trials.push(await window.webContents.executeJavaScript(
-    "StudioBenchmark.run({first:'balanced',sustained:true})", true))
+  const sustainedPairs = process.platform==='darwin' && process.arch==='x64' ? 4 : 1
+  for(let i=0;i<sustainedPairs;i++){
+    const first=i%2?'live':'balanced'
+    trials.push(await window.webContents.executeJavaScript(
+      'StudioBenchmark.run(' + JSON.stringify({first,sustained:true}) + ')', true))
+  }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }
   if (process.env.STUDIO_SMOKE_RECEIPT) {

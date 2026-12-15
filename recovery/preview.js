@@ -15,7 +15,7 @@ globalThis.RestorePreview=(()=>{
   const presence=(x,y)=>!x?'added':!y?'removed':'changed'
   function project(a,b,add){
     const fields={name:'Title',meta:'Artist or notes',master:'Master level',scene:'Selected scene',
-      chain:'Scene order',chaining:'Chain switch',linked:'Linked playback',fx:'Effects',timing:'Tempo or meter map'}
+      chain:'Scene order',chaining:'Chain switch',linked:'Linked playback',fx:'Effects',timing:'Tempo or meter map',automation:'MIDI automation'}
     if(a.bpm!==b.bpm)add('Tempo',a.bpm+' → '+b.bpm+' BPM')
     for(const [key,name] of Object.entries(fields))if(!same(a[key],b[key]))add(name,'Changed')
     a.mix.forEach((left,i)=>{
@@ -98,17 +98,21 @@ globalThis.RestorePreview=(()=>{
         const lanes=Object.keys(x.masks).filter(k=>!same(x.masks[k],y.masks[k])).length
         const changes=[]
         if(lanes)changes.push(lanes+' step '+(lanes===1?'lane':'lanes')+' changed')
-        if(Object.keys(x).some(k=>k!=='masks'&&x[k]!==y[k]))changes.push('Private observations changed')
+        if(!same(x.annotations,y.annotations))changes.push('Step transcription changed')
+        if(Object.keys(x).some(k=>k!=='masks'&&k!=='annotations'&&x[k]!==y[k]))changes.push('Private observations changed')
         add(title,changes.join(' · '))
       }
     }
+    let takesChanged=false
     for(let slot=1;slot<=16;slot++){
       const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
       const x=takes(before),y=takes(after)
       if(same(x,y))continue
+      takesChanged=true
       const count=x.length+' → '+y.length
       add('FM takes · S'+slot,x.length===y.length?count+' · Performance records changed':count+' private takes')
     }
+    if(!takesChanged&&!same(before.fmTakes||[],after.fmTakes||[]))add('FM takes','Order changed')
     const a=before.report,b=after.report
     if(a&&b){
       slots(a.units,b.units,'Report')
@@ -121,7 +125,7 @@ globalThis.RestorePreview=(()=>{
       const u=before[k],v=after[k]
       if(same(u,v))continue
       if(!u||!v){add(name,u?'Removed':'Added');continue}
-      if(u.unit!==v.unit){add(name,'Different unit alias · inventories kept distinct');continue}
+      if(u.unit!==v.unit){add(name,'Different unit alias · current inventory will be replaced');continue}
       const programs=changed(u.programs,v.programs)
       if(programs.length)add(name,'Changed program records '+numbers(programs))
       const diff=Preservation.compare(u,v)

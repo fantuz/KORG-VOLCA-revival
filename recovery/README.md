@@ -1,10 +1,12 @@
 # Volca and Monotribe recovery
 
+[Studio 2.2 backups](protected.md) support passphrase protection and selective restore. [Bass and Keys records](bass_keys_records.md) preserve separate step observations and Live edits. [Research notes](research.md) distinguish archive verification from physical recovery.
+
 [Studio 2.1 crash recovery](crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](instrument_records.md) separately.
 
 [Rehearse interruptions and roll back](transaction.md) · [What counts as independent evidence](rollback_evidence.md) · [Save original FM performance takes](fm_takes.md)
 
-[Preview an archive in Studio 2.1](restore_previews.md) before restoring. Check changes to virtual FM sequences separately from [what a performance recording can establish](preservation_review.md).
+[Preview an archive in Studio 2.2](restore_previews.md) before restoring. Check changes to virtual FM sequences separately from [what a performance recording can establish](preservation_review.md).
 
 [Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) to save a private snapshot, compare FM inventories and review coverage. Read [the backup guide](librarian.md), [coverage instructions](coverage_map.md) and [service identification limits](continuity.md).
 

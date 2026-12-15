@@ -31,10 +31,13 @@ globalThis.Voices = class Voices {
     }
   }
 
-  hit(destination, when, seconds, midi, velocity, timbre, options = {}) {
+  hit(destination, when, seconds, midi, velocity, timbre, options = {}, retry = true) {
     if (![when, seconds, midi, velocity].every(Number.isFinite) || seconds <= 0 || velocity <= 0) return
     const ctx = this.ctx
-    const t = Math.max(0, when)
+    // A short gate can have *finished* while another part was being built.
+    // Move only an overdue voice's envelope and sources together. The score,
+    // the following beat and the scheduler's original deadline stay put.
+    const t = Math.max(0, when, ctx.currentTime ?? 0)
     const knob = value => Number.isFinite(value) ? Math.max(0, Math.min(127, value)) / 127 : .5
     const cut = knob(options.cutoff), decay = knob(options.decay), color = knob(options.color)
     const level = knob(velocity)
@@ -348,6 +351,13 @@ globalThis.Voices = class Voices {
       throw new RangeError('Unknown instrument')
     }
 
+    // A stall inside the first graph build can also consume its attack.
+    // At this point synthesized nodes have neither started nor reached the
+    // output. Rebuild at most once, using the same 6 ms budget as StudioTiming.
+    // The sample player has already started its source, so never replay it.
+    if (retry && !options.sample && ctx.currentTime > t + .006)
+      return this.hit(destination, when, seconds, midi, velocity, timbre, options, false)
+
     // One output per hit keeps a transport stop separate from the track gain.
     bus.connect(destination)
     const note = {t, end, sources, bus, level:bus.gain.value}
@@ -367,6 +377,7 @@ globalThis.Voices = class Voices {
         node.stop(end)
       }
     }
+    return t
   }
 
   stop(when = this.ctx.currentTime) {

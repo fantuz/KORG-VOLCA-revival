@@ -222,6 +222,13 @@ globalThis.Score = (() => {
   }
 
   // Validate the original shape before migration, including every shortened lane.
+  // Optional continuous CC lanes. Keep validation self-contained for the
+  // standalone recovery tool, which has no sequencer or MIDI module.
+  const automation=Object.freeze({
+    lanes:32,points:8192,end:256*32*24*1000,
+    accepts:cc=>Number.isInteger(cc)&&cc>=1&&cc<120&&
+      ![6,32,38,64,65,66,67,68,69,96,97,98,99,100,101].includes(cc)
+  })
   const ref=make()
   function inspect(p,legacy) {
     function check(ok) {if(!ok)throw new Error('Invalid or unsupported project. Your current project is unchanged.')}
@@ -236,8 +243,31 @@ globalThis.Score = (() => {
     const {pan,send,...oldMix}=ref.mix[0]
     const {locks,...oldPart}=ref.scenes[0][0]
     const timed=!legacy && p && Object.hasOwn(p,'timing')
-    shape(p,legacy?oldProject:timed?{...ref,timing:[]}:ref)
+    const automated=!legacy && p && Object.hasOwn(p,'automation')
+    shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{})})
     if(timed)checkTiming(p.timing,check)
+    if(automated){
+      check(Array.isArray(p.automation)&&p.automation.length<=automation.lanes)
+      const seen=new Set()
+      let count=0
+      for(const lane of p.automation){
+        shape(lane,{channel:0,cc:0,points:[]})
+        int(lane.channel,1,14)
+        const id=lane.channel*128+lane.cc
+        check(automation.accepts(lane.cc)&&!seen.has(id))
+        seen.add(id)
+        check(Array.isArray(lane.points)&&lane.points.length>0)
+        count+=lane.points.length
+        check(count<=automation.points)
+        let last=-1
+        for(const point of lane.points){
+          array(point,2)
+          int(point[0],last+1,automation.end-1)
+          int(point[1],0,127)
+          last=point[0]
+        }
+      }
+    }
     check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
       !/[\x00-\x1f\x7f]/.test(p.name))
     const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
@@ -539,5 +569,5 @@ globalThis.Score = (() => {
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline}
+    meterSteps,barSteps,timeline,automation}
 })()

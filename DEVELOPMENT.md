@@ -288,6 +288,23 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.2 checks
+
+With Node 24, Playwright Chromium and the optional Python cryptography package, rebuild the Studio page and the standalone restore page before testing. Use invented records and no physical ports.
+
+```text
+python -m workstation.bundle
+python -m recovery.restore_page
+python -m unittest recovery.test_open_backup workstation.test_package workstation.test_release
+node --test workstation/test_automation.cjs workstation/test_archive_tools.cjs recovery/test_instrument_records.cjs
+node workstation/test_automation_ui.cjs studio.html
+node workstation/test_protected_ui.cjs studio.html
+node workstation/test_instrument_records_ui.cjs studio.html
+node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=4 --sustained --observe
+```
+
+See the [Intel comparison](workstation/intel.md) for controlled fault injection. Keep diagnostic delays separate from normal workload figures. Verify the [independent reader](recovery/protected.md) from the portable archive.
+
 ## Studio 2.1 checks
 
 Use the Studio 2.0 build steps below first. With the same Python, Node and Playwright dependencies, run the following additional tests from the repository root.

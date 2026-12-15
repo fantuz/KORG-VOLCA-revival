@@ -4,11 +4,15 @@
 
 Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved edits, recent in-memory backups and the one-step undo point.
 
+## Protect a file or restore selected sections
+
+Choose [Save encrypted](protected.md) for an authenticated backup. Keep the passphrase and encrypted file digest separately. In **Choose what to restore**, review the song, each virtual unit, each private record group and the imported coverage report independently. Test and verify the combination before keeping it.
+
 ## Reopen a checkpoint
 
 Choose [Backups → Crash recovery](crash.md) to save the full song, samples, virtual rig and private records in this profile. Checkpoints are opt-in and unencrypted. Review a saved copy before restoring. Keep separate file backups and trusted digests.
 
-[Compare FM takes](fm_takes.md) or record [Kick, Beats and each Monotribe](instrument_records.md) from Inventory. Studio 2.1 accepts all three private record layouts. Earlier editors cannot read the new instrument records. The outer archive remains version 2.
+[Compare FM takes](fm_takes.md) or record [Kick, Beats and each Monotribe](instrument_records.md) from Inventory. Studio 2.2 accepts all four private record layouts, including [Bass and Keys](bass_keys_records.md). Earlier editors cannot read the new instrument records. The outer archive remains version 2.
 
 ## Back up a song and bring it back
 
@@ -55,7 +59,7 @@ Review [original FM timing and expression](preservation_review.md) if the links 
 | `preservation.private.json` | Private notes, optional coverage view and up to two original FM fingerprint inventories |
 | `virtual-fm.case.json` | Virtual program and sequence fingerprints with one-based references |
 
-These files are unencrypted. Keep names, notes, fingerprints and embedded audio private. An active project snapshot stores the current Studio data. It cannot preserve original file formatting from before an edit. The standalone rehearsal can carry an existing project file byte for byte. Set lists, audio takes, local patch presets, port permissions, service exports and actual device contents remain outside the archive.
+Plain exports are unencrypted. Choose [Save encrypted](protected.md) for a passphrase-protected copy. Keep names, notes, fingerprints and embedded audio private. An active project snapshot stores the current Studio data. It cannot preserve original file formatting from before an edit. The standalone rehearsal can carry an existing project file byte for byte. Set lists, audio takes, local patch presets, port permissions, service exports and actual device contents remain outside the archive.
 
 The [offline CLI](rehearsal.py) accepts versions 1 and 2. A v2 restore checks ten files in a fresh directory, including the records. Replace the sample paths and `DIGEST` with your own. Use the second command to package an existing song and records with a new example rig. Keep the first archive to retain its virtual assignments.
 

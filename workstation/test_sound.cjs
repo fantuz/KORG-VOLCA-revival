@@ -179,3 +179,43 @@ test('Drum resonance varies with lane and queued voices release every source on 
   }
   assert.equal(roots.size,10)
 })
+
+test('an overdue gate keeps its attack and duration without moving the following beat',()=>{
+  const audio={...ctx,currentTime:1.072}
+  const engine=new Voices(audio,master,voices.noise)
+  const play=when=>engine.hit(track,when,.01,36,122,'bass',{decay:0})
+  assert.equal(play(1),audio.currentTime)
+  assert.equal(play(1.125),1.125)
+  const [late,next]=engine.live
+  assert.ok(Math.abs(late.end-late.t-.035)<1e-9)
+  for(const source of late.sources){
+    assert.equal(source.startAt,late.t)
+    assert.equal(source.target.gain.events[0].at,late.t)
+    assert.equal(source.endAt,late.end)
+  }
+  audio.currentTime+=.002
+  engine.stop()
+  assert.equal(next.bus.target,null)
+  assert.ok(late.end<1.080)
+  for(const source of late.sources)source.onended()
+  assert.equal(engine.live.size,0)
+})
+
+test('a cold build crossing the gate gets at most one retry and Stop sees only one graph',()=>{
+  const oscillators=[]
+  const audio={...ctx,currentTime:1,createOscillator(){
+    if(oscillators.length===0||oscillators.length===2)this.currentTime+=.081
+    const osc=ctx.createOscillator()
+    oscillators.push(osc)
+    return osc
+  }}
+  const engine=new Voices(audio,master,voices.noise)
+  const start=engine.hit(track,1.024,.01,36,122,'bass',{decay:0})
+  assert.equal(start,1.081)
+  assert.equal(oscillators.length,4)
+  assert.ok(oscillators.slice(0,2).every(osc=>osc.startAt===undefined))
+  assert.ok(oscillators.slice(2).every(osc=>osc.startAt===start))
+  assert.equal(engine.live.size,1)
+  for(const osc of oscillators.slice(2))osc.onended()
+  assert.equal(engine.live.size,0)
+})

@@ -59,7 +59,7 @@ globalThis.StudioBenchmark=(()=>{
   }
 
   // Detect attacks independently at each rate, following test_timing.cjs.
-  async function measure(blob){
+  async function measure(blob,markers=[],continuity=null){
     const view=new DataView(await blob.arrayBuffer())
     const rate=view.getUint32(24,true),frames=(view.byteLength-44)/4
     if(view.getUint32(0)!==0x52494646||view.getUint16(22,true)!==2||
@@ -78,7 +78,17 @@ globalThis.StudioBenchmark=(()=>{
       }
       last=i
     }
-    return {rate,attacks}
+    // Look for signal even below the detector threshold. Windows begin at
+    // the scheduled source time, including any overdue envelope correction.
+    const trace=markers.map(row=>{
+      const start=Math.round((row.dueMs+row.shiftMs)*rate/1000)
+      const end=Math.min(frames,start+Math.round(rate*.06))
+      let peak=0
+      for(let i=Math.max(0,start);i<end;i++)
+        peak=Math.max(peak,Math.abs(sample(i,0)),Math.abs(sample(i,1)))
+      return {...row,peak:Math.round(peak*1e6)/1e6}
+    })
+    return {rate,frames,attacks,trace,continuity}
   }
 
   function compare(take,reference,sustained=false){
@@ -86,6 +96,31 @@ globalThis.StudioBenchmark=(()=>{
     const expected=sustained?longScoreMs:scoreMs
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
+    // Attribute missing detections without sliding later markers into empty
+    // slots. This trace never changes the measurements or their acceptance.
+    if(take.trace?.length){
+      const used=new Set()
+      result.unmatchedMarkers=[]
+      result.markerTrace=take.trace.map((row,i)=>{
+        const onset=offline.length===expected.length?offline[i].ms-expected[i]:0
+        const target=row.dueMs+row.shiftMs+onset
+        let found=null
+        for(const attack of live){
+          const distance=Math.abs(attack.ms-target)
+          if(!used.has(attack)&&distance<=60&&(!found||distance<Math.abs(found.ms-target)))found=attack
+        }
+        if(found)used.add(found)
+        else result.unmatchedMarkers.push(i+1)
+        return {...row,attackMs:round(found?.ms)}
+      })
+    }
+    if(take.continuity){
+      result.continuity={...take.continuity,wavFrames:take.frames}
+      // currentFrame can advance unevenly even in a complete 20/20 take.
+      // Keep that evidence separate from actual losses in the WAV transfer.
+      if(take.frames!==take.continuity.frames)
+        return {...result,status:'incomplete',reason:'Recorded frame count differs from the WAV length.'}
+    }
     if(live.length!==expected.length||offline.length!==expected.length)
       return {...result,status:'incomplete',reason:'Expected '+expected.length+' attacks in each recording.'}
     const deviations=offline.map((a,i)=>a.ms-expected[i])
@@ -139,6 +174,8 @@ globalThis.StudioBenchmark=(()=>{
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
+      const markers=[]
+      let wakeMs,stepMs
       function schedule(target,mixer,step,remaining,elapsed){
         const {scene,position}=step
         for(const [i,part] of target.scenes[scene].entries()){
@@ -146,9 +183,13 @@ globalThis.StudioBenchmark=(()=>{
           if(n===null)continue
           const mix=Score.params(target,scene,i,n)
           for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
-            mixer.hit(target,i,hit,when,mix,elapsed)
-            timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
+            const entry=target===song?ctx.currentTime:null
+            const start=mixer.hit(target,i,hit,when,mix,elapsed)
+            const due=when+elapsed(hit.offset),ready=ctx.currentTime
+            timing.observeVoice(due,ready)
             if(target===load)loadVoices++
+            else markers.push({step:j+1,due,wakeMs,stepMs,entryMs:round((due-entry)*1000),
+              readyMs:round((due-ready)*1000),shiftMs:round(((start??due)-due)*1000)})
           }
         }
       }
@@ -167,8 +208,11 @@ globalThis.StudioBenchmark=(()=>{
         function pump(){
           try{
             let now=ctx.currentTime,budget=4
-            timing.wake(performance.now(),j<steps.length?when:null,now)
+            const stamp=performance.now()
+            wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
+            timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
+              stepMs=round((when-now)*1000)
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
                 if(band)band.voices.stop(now)
@@ -195,7 +239,10 @@ globalThis.StudioBenchmark=(()=>{
       clearInterval(interval)
       recorder.stop()
       const wav=await done
-      return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      const continuity=recorder.continuity
+      const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
+      const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
+      return {wav,trace,continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
         pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -228,9 +275,9 @@ globalThis.StudioBenchmark=(()=>{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal,load,sustained)
+          const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,sustained)
           reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
-          report[mode]={...metrics,...compare(await measure(wav),reference,sustained)}
+          report[mode]={...metrics,...compare(await measure(wav,trace,continuity),reference,sustained)}
           if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
@@ -243,7 +290,8 @@ globalThis.StudioBenchmark=(()=>{
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
-      if(r.status!=='ok')return label+' · '+r.reason
+      if(r.status!=='ok')return label+' · '+r.reason+
+        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
       return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+

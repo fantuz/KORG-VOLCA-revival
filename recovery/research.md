@@ -1,5 +1,18 @@
 # Independent firmware research
 
+## 15 December 2026 · Verify the copy and the meaning separately
+
+The [Bass manual](https://www.korg.com/us/support/download/manual/0/140/1958/) and [Keys manual](https://www.korg.com/us/support/download/manual/0/138/1970/) describe eight saved sequences and returning sequence data to factory defaults. A factory reset can replace user work. It cannot establish that an archived performance can be reconstructed. Do not use a reset as a recovery test.
+
+| Question | Evidence available | What would still be needed |
+| --- | --- | --- |
+| Is the protected copy readable without the original browser? | The [independent reader](protected.md) checks authentication and reproduces the plain digest. | A second operator should test a duplicate on a separate computer and confirm access to the passphrase. |
+| Does a partial restore preserve later edits? | The browser rehearsal restores Keys while retaining newer Bass observations and compares the result. | Use non-sensitive duplicates with a known reference for each saved position. |
+| Could the sound be reconstructed? | [Bass and Keys transcriptions](bass_keys_records.md) distinguish observed steps, timing, control settings and unknowns. | Retain original recordings, reference clock, routing and unobserved settings. Compare any future performance against the same reference. |
+| Would a unit recover without SYNC? | Neither successful decryption nor factory setup establishes independent recovery. | [Revision-specific service evidence](assessment.md), preservation of calibration and verification of all nonvolatile regions on a separate matching unit remain outstanding. |
+
+No device access, reset, firmware write or service operation was performed.
+
 [Studio 2.1 crash recovery](crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](instrument_records.md) separately.
 
 [Studio 2.0 recovery review](rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.

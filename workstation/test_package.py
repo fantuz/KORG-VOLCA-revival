@@ -21,6 +21,7 @@ class PackageTests(unittest.TestCase):
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
                     "restore.html", "keys.html", "fm.html", "replay.html",
+                    "protected.md", "open_backup.py", "automation.md", "intel.md", "bass_keys_records.md",
                     "crash.md", "instrument_records.md", "load.md",
                     "transaction.md", "fm_takes.md", "preservation_review.md", "rollback_evidence.md", "stall-recovery.md",
                     "librarian.md", "coverage_map.md", "fm_slots.md", "virtual-restore.md",

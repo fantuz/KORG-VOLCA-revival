@@ -2,7 +2,7 @@
 
 [Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Compare FM fingerprints](fm_slots.md) · [Research and sources](preservation_review.md)
 
-Two takes can recall the same voice and phrase yet sound different. Studio 2.1 shows the steps and CC41 values of each private observation. Unknowns stay visible even if a virtual assignment or a matching fingerprint suggests a likely value.
+Two takes can recall the same voice and phrase yet sound different. Studio shows the steps and CC41 values of each private observation. Unknowns stay visible even if a virtual assignment or a matching fingerprint suggests a likely value.
 
 ## Record a take
 
@@ -11,7 +11,7 @@ Two takes can recall the same voice and phrase yet sound different. Studio 2.1 s
 3. Record the observed program, evidence reference and firmware version, including any modifications. Use a local recording or log ID that you can match to the original later. Leave unobserved settings unknown. Keep the underlying audio, photos, MIDI logs and full automation separately.
 4. Enter the clock source, tempo ratio, Warp state and transport at the relevant point. Record the tempo history, chain range and observed downbeat. Each step cycles from unknown to active to inactive. **All active** provides a starting point when the whole mask is known. **Clear mask** returns all 16 steps to unknown.
 5. Record motion playback, smoothing and short-message reception independently. Enter **CC41** values in event order, including those before the first note. Preserve repeats and zeros. For example, `0, 1, 1, 127` keeps four entries. A blank field means unknown, while `none` means you checked and observed no CC41. Studio accepts up to 128 values per take from 0 to 127. Invalid input reverts to the previous list when you leave the field. Keep timestamps in the original log.
-6. Use **Inventory → Save records** to download the observations alone, or **Backups → Create backup → Save backup** for the song, virtual set and records together. Save the digest separately. Files are unencrypted. Reopen a records file using **Open records** and confirm the replacement only after saving your current work.
+6. Use **Inventory → Save records** to download the observations alone as plain JSON. For the song, virtual set and records together, choose **Backups → Create backup** and then **Save encrypted** or **Save plain backup**. Save the matching digest separately. Reopen a records file using **Open records** and confirm the replacement only after saving your current work.
 
 **Remove** asks before deleting the selected take. Earlier downloaded copies keep it. A take never changes the virtual program, marks a coverage slot as recorded or sends MIDI. A standalone Studio song export omits the private take records.
 
@@ -36,6 +36,6 @@ The [KORG original FM manual, page 3](https://cdn.korg.com/us/support/download/f
 ## Archive compatibility
 
 - The `fmTakes` array holds up to 128 observations across all sequences. Each entry has a unit alias, a one-based sequence number, an optional observed program, a 16-position mask and the independent settings above. Unknown options, mask positions and unobserved CC41 data use `null`. Free text starts blank.
-- With FM takes, private records use `revival-preservation/2`. Removing the last take returns the records to `revival-preservation/1`. If Kick, Beats or Monotribe observations are present, the records stay on `revival-preservation/3` in either case. Studio 2.1 reads all three layouts. The timeline display itself adds no fields.
-- A `revival-virtual-rig/2` backup contains the records and replaces them on restore. Compare the per-sequence take counts and changes in **Preview changes** before confirming. The preview omits take names, values and notes. A version 1 rig keeps current records.
+- FM takes require at least `revival-preservation/2`. [Kick, Beats or Monotribe observations](instrument_records.md) require version 3, and [Bass or Keys records](bass_keys_records.md) require version 4. Studio 2.2 reads all four layouts. The timeline display itself adds no fields.
+- A `revival-virtual-rig/2` backup includes private records. Restoring the FM records replaces current takes. Compare the per-sequence take counts and changes in **Preview changes** before confirming. The preview omits take names, values and notes. A version 1 rig keeps current records.
 - The virtual checks can verify that archived observations survived. They cannot establish whether the instrument received a message or whether a physical recovery would succeed.

@@ -85,6 +85,7 @@ async function test(){
     assert.ok(await page.isDisabled('#prState'))
     assert.ok(await page.isDisabled('#prAlias'))
     assert.ok(await page.isHidden('#prNote'))
+    assert.ok(await page.isHidden('#prInstrument'))
     await unit(/fm/i)
     await page.locator('#prSlots button').first().click()
     assert.equal(await value('#prState'),'partial')

@@ -47,6 +47,7 @@ globalThis.InstrumentRecords=(()=>{
     })
     remove.id='prInstRemove'
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
+    if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){
       const field=add(add(row,'label','prWide',title),k==='notes'?'textarea':'input')
       field.id=fieldId(k)
@@ -110,6 +111,36 @@ globalThis.InstrumentRecords=(()=>{
     }
     lane.onchange=describe
     describe()
+    if(profile.annotations){
+      const row=line()
+      const step=add(add(row,'label','','Transcription'),'select')
+      step.id='prInstStep'
+      const fields={}
+      for(const [k,title] of Object.entries(profile.annotations)){
+        const input=fields[k]=add(add(row,'label','prWide',title),'input')
+        input.id=fieldId('step'+k[0].toUpperCase()+k.slice(1))
+        input.autocomplete='off'
+        input.placeholder='Unknown'
+        input.maxLength=160
+        input.oninput=()=>{
+          record.annotations[k][step.selectedIndex]=input.value
+          updateLabel(step.selectedIndex)
+          mark()
+        }
+      }
+      function updateLabel(i){
+        const entered=Object.values(record.annotations).some(lane=>lane[i])
+        step.options[i].textContent='Step '+fmt(i+1)+(entered?' · noted':'')
+      }
+      for(let i=0;i<profile.steps;i++){
+        step.add(new Option('',i+1))
+        updateLabel(i)
+      }
+      step.onchange=()=>{
+        for(const [k,input] of Object.entries(fields))input.value=record.annotations[k][step.selectedIndex]
+      }
+      step.onchange()
+    }
     text(line(),'notes','Notes for this position','What changed, or what still needs checking?')
     add(body,'p','','This private record leaves the virtual pattern and coverage status unchanged.')
   }

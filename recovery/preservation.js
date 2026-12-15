@@ -88,8 +88,10 @@ globalThis.Preservation=(()=>{
   // A take records observations, independently of both virtual and imported assignments.
   // Never fill in unknown settings from a different take or the currently selected voice.
   const maxTakes=128
+  const synthRecords=records=>Object.keys(records).some(key=>key.startsWith('bass/')||key.startsWith('keys/'))
   function setFormat(book){
-    book.format='revival-preservation/'+(book.instrumentRecords?3:book.fmTakes?2:1)
+    const records=book.instrumentRecords
+    book.format='revival-preservation/'+(records?(synthRecords(records)?4:3):book.fmTakes?2:1)
   }
   const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
   const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
@@ -135,7 +137,40 @@ globalThis.Preservation=(()=>{
       syncIn:['SYNC IN edge',['Rising','Falling']],syncOut:['SYNC OUT edge',['Rising','Falling']]},
     text:{partner:'Link partner and handoff',substeps:'Between-step notes and rolls'}
   }
+  const onOff=['On','Off']
+  const synthClock={
+    clock:['Clock source',takeChoices.clock],syncUnit:['SYNC interval',['1 step','2 steps']],
+    shortMessages:['RX short MIDI',onOff]
+  }
+  const bass={
+    steps:16,lanes:{},
+    choices:{...synthClock,vcoGroup:['VCO grouping',['1+2+3','1+2 / 3','1 / 2 / 3']]},
+    text:{knobs:'Panel and pitch offsets',controls:'MIDI controls and timing'},
+    annotations:{},
+    hint:'Grouped oscillators share sequence data. Enter only the parts you observed. Mark a slide on the step it leaves.'
+  }
+  for(let i=1;i<=3;i++){
+    const part='VCO '+i
+    bass.choices['mute'+i]=[part+' mute',onOff]
+    bass.choices['wave'+i]=[part+' wave',['Sawtooth','Square']]
+    bass.lanes['active'+i]=part+' active'
+    bass.lanes['note'+i]=part+' note'
+    bass.lanes['slide'+i]=part+' slide'
+    bass.annotations['pitch'+i]=part+' pitch and gate'
+  }
   const instruments={
+    bass,
+    keys:{
+      steps:16,
+      lanes:{active:'Active step',note:'Note or chord',motion:'Knob motion'},
+      choices:{...synthClock,voice:['Voice',['Poly','Unison','Octave','Fifth','Unison ring','Poly ring']],
+        ratio:['Tempo ratio',takeChoices.ratio],flux:['Flux',onOff],stepTrigger:['Step trigger',onOff],
+        motion:['Motion',onOff],smooth:['Smooth',onOff],tempoDelay:['Tempo delay',onOff]},
+      text:{knobs:'Panel including PEAK',controls:'MIDI controls and timing',
+        fluxNotes:'Flux notes and timing reference',motionSource:'Motion recording reference'},
+      annotations:{chord:'Notes and offsets',motion:'Knobs and offsets'},
+      hint:'With Flux on, step numbers are only landmarks. Keep the continuous recording separately. Step trigger applies only with Flux off.'
+    },
     kick:{
       steps:16,
       lanes:{trigger:'Trigger',active:'Active step',accent:'Accent',slide:'Slide',reverse:'Bend reverse'},
@@ -159,7 +194,16 @@ globalThis.Preservation=(()=>{
     for(const k of Object.keys({...observationFields,...profile.text}))row[k]=''
     for(const k of Object.keys(profile.choices))row[k]=null
     for(const k of Object.keys(profile.lanes))row.masks[k]=Array(profile.steps).fill(null)
+    if(profile.annotations){
+      row.annotations={}
+      for(const k of Object.keys(profile.annotations))row.annotations[k]=Array(profile.steps).fill('')
+    }
     return row
+  }
+  function validObservation(v,multiline=false){
+    return typeof v==='string'&&v.length<=(multiline?400:160)&&
+      !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
+      (multiline||!/[\n\r]/.test(v))
   }
   function verifyInstrumentRecords(records){
     check(records&&typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length>0,
@@ -177,23 +221,26 @@ globalThis.Preservation=(()=>{
         'Invalid instrument record or step mask.')
       for(const [name,[,values]] of Object.entries(profile.choices))
         check(row[name]===null||values.includes(row[name]),'Unknown instrument setting.')
-      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)]){
-        const v=row[name]
-        check(typeof v==='string'&&v.length<=(name==='notes'?400:160)&&
-          !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
-          (name==='notes'||!/[\n\r]/.test(v)),'Invalid instrument record text.')
-      }
+      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)])
+        check(validObservation(row[name],name==='notes'),'Invalid instrument record text.')
+      if(profile.annotations)check(fields(row.annotations,Object.keys(profile.annotations))&&
+        Object.values(row.annotations).every(v=>list(v,profile.steps,s=>validObservation(s))),
+        'Invalid step transcription.')
     }
   }
   function validate(book){
     const keys=['format','manual','report','bank','comparison']
-    const withRecords=book?.format==='revival-preservation/3'
+    const withSynth=book?.format==='revival-preservation/4'
+    const withRecords=book?.format==='revival-preservation/3'||withSynth
     const withTakes=book?.format==='revival-preservation/2'||(withRecords&&Object.hasOwn(book,'fmTakes'))
     if(withRecords)keys.push('instrumentRecords')
     if(withTakes)keys.push('fmTakes')
     check(fields(book,keys)&&(withRecords||withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
-    if(withRecords)verifyInstrumentRecords(book.instrumentRecords)
+    if(withRecords){
+      verifyInstrumentRecords(book.instrumentRecords)
+      check(withSynth===synthRecords(book.instrumentRecords),'Instrument records do not match the file version.')
+    }
     if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)

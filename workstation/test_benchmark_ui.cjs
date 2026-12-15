@@ -65,6 +65,15 @@ async function main(){
       assert.equal(long[mode].loadVoices,668)
       assert.equal(long[mode].voices,688)
       assert.ok(Number.isInteger(long[mode].burstGuards))
+      const {continuity,markerTrace}=long[mode]
+      assert.ok(Number.isInteger(continuity.firstFrame))
+      assert.equal(continuity.frames,continuity.wavFrames)
+      assert.equal(markerTrace.length,20)
+      assert.equal(markerTrace[0].step,1)
+      assert.equal(markerTrace[0].wakeMs,null)
+      for(const row of markerTrace)
+        for(const key of ['stepMs','dueMs','entryMs','readyMs','shiftMs','peak'])
+          assert.ok(Number.isFinite(row[key]),'Missing marker field '+key)
     }
     assert.deepEqual(await snapshot(),before)
     assert.ok(await fits())

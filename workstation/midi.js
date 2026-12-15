@@ -72,9 +72,16 @@ globalThis.MidiFile = (() => {
   // then controller changes, ahead of attacks even across parts in format 0.
   const routeName='Volca Revival Studio'
   const priority={8:0,11:1,9:2}
-  function channelEvents(p,i,song,buckets) {
+  // A lane belongs to a Studio channel. Channel 10 follows all Beats parts.
+  // Give that controller one writer even when the chosen mix has step locks.
+  function audibleLanes(p,ticks) {
+    return (p.automation??[]).filter(lane=>lane.points[0][0]<ticks*1000&&
+      channels.some((ch,i)=>ch===lane.channel-1&&S.audible(p,i)))
+  }
+  function channelEvents(p,i,song,buckets,lanes) {
     if (!S.audible(p,i)) return
     const last=new Map(), ch=channels[i]
+    const owned=new Set(lanes.filter(l=>l.channel===ch+1).map(l=>l.cc))
     function add(tick,status,a,b) {
       const bucket=buckets[tick]??=[]
       bucket.push(((status|ch)<<16)|(a<<8)|b)
@@ -87,7 +94,7 @@ globalThis.MidiFile = (() => {
       const mix=S.params(p,scene,i,n)
       if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
       for (const [cc,value] of controls(i,mix)) {
-        if (last.get(cc)===value) continue
+        if (owned.has(cc)||last.get(cc)===value) continue
         add(k*STEP,0xb0,cc,value)
         last.set(cc,value)
       }
@@ -111,7 +118,7 @@ globalThis.MidiFile = (() => {
       meta(out,88,[beats,Math.log2(denominator),24,8],delta)
     }
   }
-  function track(p,map,scale,parts,conductor) {
+  function track(p,map,scale,parts,conductor,lanes,start) {
     const data=conductor??[]
     if (!conductor) {
       const i=parts[0], t=S.tracks[i]
@@ -119,23 +126,54 @@ globalThis.MidiFile = (() => {
       meta(data,3,utf.encode(name))
     }
     const length=map.ticks, buckets=[]
-    for (const i of parts) channelEvents(p,i,map.steps,buckets)
+    for (const i of parts) channelEvents(p,i,map.steps,buckets,lanes)
+    // Keep sub-tick timing up to the selected export PPQ. Write shared Beats
+    // CCs just once and chase the last earlier value into an excerpt.
+    const changes=[]
+    for (const {channel,cc,points} of lanes) {
+      if(!parts.includes(channels.indexOf(channel-1)))continue
+      let prior
+      for (const [at,value] of points) {
+        if(at<start){prior=value;continue}
+        if(at>=start+length*1000)break
+        if(at===start)prior=undefined
+        const tick=Math.min(length*scale-1,Math.round((at-start)*scale/1000))
+        changes.push({tick,channel,cc,value})
+      }
+      if(prior!==undefined)changes.unshift({tick:0,channel,cc,value:prior})
+    }
+    changes.sort((a,b)=>a.tick-b.tick)
     // The conductor already contains the tempo and meter at the selection start.
-    let previous=0, bar=0, change=1
+    let previous=0, bar=0, change=1, point=0
     function delta(tick) {
-      const d=(tick-previous)*scale
-      previous=tick
+      const d=tick*scale-previous
+      previous=tick*scale
       return d
     }
+    function writeCC(end){
+      while(point<changes.length&&changes[point].tick<=end){
+        const {tick,channel,cc,value}=changes[point++]
+        data.push(...vlq(tick-previous),0xb0|(channel-1),cc,value)
+        previous=tick
+      }
+    }
     for (let tick=0; tick<=length; tick++) {
+      if(point<changes.length)writeCC(tick*scale-1)
       if (conductor) {
         if (map.events[change]?.tick===tick) timing(data,map.events[change++],delta(tick))
         if (map.bars[bar]?.tick===tick)
           meta(data,6,utf.encode('Scene '+S.letters[map.bars[bar++].scene]),delta(tick))
       }
       const events=buckets[tick]
-      if (!events) continue
-      events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      if(events)events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      if(point<changes.length&&changes[point].tick===tick*scale){
+        while(events?.length&&events[0]>>>20===8){
+          const event=events.shift()
+          data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
+        }
+        writeCC(tick*scale)
+      }
+      if(!events)continue
       for (const event of events)
         data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
     }
@@ -171,8 +209,11 @@ globalThis.MidiFile = (() => {
     // without carrying a Studio project or personal notes in the sequence.
     if (!format) meta(conductor,4,utf.encode(routeName))
     const ids=S.tracks.map((_,i)=>i), scale=ppq/PPQ
-    const tracks=[track(p,map,scale,format ? [] : ids,conductor)]
-    if (format) for (const i of ids) tracks.push(track(p,map,scale,[i]))
+    let start=0
+    if(p.automation?.length)for(let i=0;i<from-1;i++)start+=S.barSteps(p,i)*STEP*1000
+    const lanes=audibleLanes(p,start/1000+map.ticks)
+    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start)]
+    if (format) for (const i of ids) tracks.push(track(p,map,scale,[i],null,lanes,start))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
     bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
@@ -730,5 +771,5 @@ globalThis.MidiFile = (() => {
     if (preferEmbedded && file.snapshot) return {project:file.snapshot,embedded:true,warnings:[]}
     return fallback(file,startBar,barCount)
   }
-  return {encode,inspect,decode,route,inverse,controls}
+  return {encode,inspect,decode,route,inverse,controls,audibleLanes}
 })()

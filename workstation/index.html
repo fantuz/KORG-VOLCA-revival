@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.1</title>
+<title>Volca Revival Studio 2.2</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="samples.css">
 <link rel="stylesheet" href="synth.css">
 <link rel="stylesheet" href="preserve.css">
+<link rel="stylesheet" href="automation.css">
 <link rel="stylesheet" href="fm_timeline.css">
 </head>
 <body>
@@ -139,7 +140,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.1</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.2</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -188,8 +189,8 @@
  </div>
  <div id="prBackup" hidden>
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
-  <p>Includes your current song, personal records and the separate virtual set. Keep a copy of the file and its SHA-256 in different places.</p>
-  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste the saved digest to check a file"></label><button id="prOpen">Open backup</button></div>
+  <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
+  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
   <details id="prStorage">
    <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
    <div class="prLocal">
@@ -207,8 +208,12 @@
    <label>Recent backups · last five in this tab<select id="prHistory"></select></label>
    <div class="prBox">
     <div class="prLine"><h3 id="prEntry"></h3><span id="prSize"></span></div>
-    <code id="prPin"></code>
-    <div class="actions"><button id="prSave">Save backup</button><button id="prReceipt">Save digest</button><button id="prCheck">Run all 13 trials</button></div>
+    <span class="prHash">Plain archive SHA-256</span><code id="prPin"></code>
+    <div id="prCipher" hidden>
+     <span class="prHash">Encrypted file SHA-256</span><code id="prCipherPin"></code>
+     <button id="prCipherReceipt">Save encrypted digest</button>
+    </div>
+    <div class="actions"><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
     <div class="prLine prDrill">
      <button id="prDrill">Test rollback</button>
@@ -218,9 +223,19 @@
      <summary>Trial results · FM links and other faults</summary>
      <div class="prComparison" id="prTrialRows"></div>
     </details>
+    <details id="prSelect">
+     <summary>Choose what to restore <span id="prScopeLabel"></span></summary>
+     <div class="prLocal">
+      <div class="actions"><button id="prAll">Everything</button><button id="prOnlySong">Song only</button><button id="prOnlyNotes">Records only</button><button id="prNone">Clear</button></div>
+      <p>Checked sections replace current data, including empty slots. Unchecked sections stay as they are. Each virtual instrument includes settings and live edits.</p>
+      <div id="prSections"></div>
+      <p>FM records include takes and both comparison inventories. The coverage report stays together. Trials, file downloads and Save verified song always use the original backup.</p>
+     </div>
+    </details>
+    <p id="prScopeError" role="alert" hidden></p>
     <details id="prPreview">
      <summary>Preview changes <span id="prPreviewTitle"></span></summary>
-     <p>Current workspace → selected backup. Numbers refer to saved positions. Private notes and fingerprint values stay hidden.</p>
+     <p>Current workspace → selected restore result. Numbers refer to saved positions. Private notes and fingerprint values stay hidden.</p>
      <div id="prPreviewRows"></div>
     </details>
     <div class="actions"><button id="prRecover" class="prPrimary">Restore in Studio</button><button id="prProject">Save verified song</button><button id="prForget">Forget copy</button></div>
@@ -236,6 +251,16 @@
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
  <input type="file" accept=".json" id="prFile" hidden>
+</dialog>
+<dialog id="prLock" aria-labelledby="prLockTitle">
+ <form id="prLockForm" autocomplete="off">
+  <h2 id="prLockTitle">Save encrypted backup</h2>
+  <p id="prLockHint"></p>
+  <label>Passphrase<input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
+  <label id="prRepeat">Repeat passphrase<input id="prConfirm" type="password" autocomplete="new-password" spellcheck="false"></label>
+  <p id="prLockError" role="alert"></p>
+  <div class="actions"><button type="button" id="prLockCancel">Cancel</button><button type="submit" id="prLockOK" class="light">Encrypt and save</button></div>
+ </form>
 </dialog>
 <dialog id="kitDialog" class="stageDialog"></dialog>
 <dialog id="synthDialog" class="stageDialog"></dialog>
@@ -354,7 +379,7 @@
 <dialog id="io" aria-label="MIDI">
  <div class="midiNav">
   <button data-close class="close">Close</button>
-  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
+  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toAutomation">Automation</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
  </div>
  <div id="liveHead" tabindex="-1">
   <strong id="routeState">MIDI off</strong>
@@ -436,6 +461,7 @@
    <output id="mapNotice" role="status"></output>
   </details>
  </div>
+ <div id="ccEditor"></div>
  <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
  <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
  <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
@@ -529,6 +555,7 @@
 <dialog id="destination"><h2>Copy scene to…</h2><p>Replaces the destination. Undo is available.</p><div class="actions" id="targets"></div><button id="cancel">Cancel</button></dialog>
 <script src="samples.js"></script>
 <script src="synth.js"></script>
+<script src="automation.js"></script>
 <script src="project.js"></script>
 <script src="library.js"></script>
 <script src="import.js"></script>
@@ -550,6 +577,7 @@
 <script src="panel.js"></script>
 <script src="live.js"></script>
 <script src="maps.js"></script>
+<script src="automation_ui.js"></script>
 <script src="rig.js"></script>
 <script src="arrange.js"></script>
 <script src="beatgrid.js"></script>
@@ -566,6 +594,7 @@
 <script src="fm_takes.js"></script>
 <script src="instrument_records.js"></script>
 <script src="checkpoints.js"></script>
+<script src="archive.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

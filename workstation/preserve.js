@@ -2,6 +2,7 @@
 'use strict'
 globalThis.StudioPreservation=(()=>{
   const T=RecoveryTransaction,R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
+  const A=StudioArchive
   const history=[],panels=['Inventory','FM','Backup']
   let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
   let checkpoint=null,safety
@@ -52,14 +53,15 @@ globalThis.StudioPreservation=(()=>{
   function file(id,action,raw=false){
     $(id).onclick=()=>{
       const f=$('prFile')
+      f.accept=raw?'.json,.vrs':'.json'
       f.onchange=()=>{
         const source=f.files[0]
         f.value=''
         if(!source)return
         run(async()=>{
-          if(source.size>R.limit)throw Error('Choose a file of 4 MiB or less.')
+          if(source.size>(raw?A.limit:R.limit))throw Error('Choose a backup with at most 4 MiB of content.')
           const data=new Uint8Array(await source.arrayBuffer())
-          await action(raw?data:R.parse(R.decode(data)))
+          await action(raw?data:R.parse(R.decode(data)),source.name)
         })
       }
       f.click()
@@ -257,7 +259,70 @@ globalThis.StudioPreservation=(()=>{
       add(line,'span','',text)
     }
   }
+  const snapshot=()=>({format:'revival-virtual-rig/2',studio:JSON.stringify(p),
+    units:S.clone(rig.units),preservation:S.clone(book)})
+  const chosen=()=>[...$('prSections').querySelectorAll('input:checked')].map(el=>el.value)
+  function describe(keys){
+    const names=R.profiles.filter(([id])=>keys.includes(id)).map(([,name])=>name)
+    const records=R.profiles.filter(([id])=>keys.includes('record/'+id)).map(([,name])=>name)
+    return [keys.includes('song')?'Studio song':'',names.length?'virtual set ('+names.join(', ')+')':'',
+      records.length?'private records ('+records.join(', ')+')':'',keys.includes('report')?'coverage report':''].filter(Boolean).join(' · ')
+  }
+  function scope(h){
+    if($('prSections').childElementCount)return
+    const grid=$('prSections')
+    function item(key,label){
+      const row=add(grid,'label'),box=add(row,'input')
+      box.type='checkbox'
+      box.value=key
+      box.checked=true
+      box.onchange=()=>updatePreview(history[current])
+      add(row,'span','',label)
+    }
+    item('song','Studio song')
+    if(h.v2)item('report','Coverage report')
+    else add(grid,'small','','Original file · records kept')
+    add(grid,'h4','','Virtual instruments')
+    add(grid,'h4','',h.v2?'Private records':'')
+    for(const [id,name] of R.profiles){
+      item(id,name)
+      grid.lastChild.firstChild.setAttribute('aria-label','Virtual '+name)
+      if(h.v2){
+        item('record/'+id,name)
+        grid.lastChild.firstChild.setAttribute('aria-label',name+' records')
+      }else add(grid,'span')
+    }
+    $('prOnlyNotes').disabled=!h.v2
+  }
+  function updatePreview(h){
+    const keys=chosen(),all=keys.length===A.options(h.v2).length
+    $('prScopeLabel').textContent=all?'Everything':keys.length+' selected'
+    $('prRecover').textContent=all?'Restore in Studio':'Restore selection'
+    $('prScopeError').hidden=true
+    $('prRecover').disabled=!h.checked
+    try{
+      const saved=JSON.parse(R.decode(h.data))
+      const result=all?saved:A.select(snapshot(),saved,keys)
+      if(!h.v2)delete result.preservation
+      beforeRestore(result)
+    }catch(e){
+      $('prRecover').disabled=true
+      $('prScopeError').textContent=e.message
+      $('prScopeError').hidden=false
+      $('prPreviewRows').replaceChildren()
+      $('prPreviewTitle').textContent='Check selection'
+    }
+  }
+  for(const id of ['prAll','prOnlySong','prOnlyNotes','prNone'])$(id).onclick=()=>{
+    for(const box of $('prSections').querySelectorAll('input')){
+      box.checked=id==='prAll'||(id==='prOnlySong'&&box.value==='song')||
+        (id==='prOnlyNotes'&&(box.value==='report'||box.value.startsWith('record/')))
+    }
+    updatePreview(history[current])
+  }
   function resetDetails(){
+    $('prSections').replaceChildren()
+    $('prSelect').open=false
     $('prPreview').open=false
     $('prTrials').open=false
   }
@@ -282,10 +347,12 @@ globalThis.StudioPreservation=(()=>{
     $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
     $('prResult').textContent=h.result
     $('prDrillResult').textContent=h.drill||'Interrupt a test restore at each step and verify the previous set.'
-    // This buffer passed independent readback before entering history. Recheck on restore.
-    beforeRestore(JSON.parse(R.decode(h.data)))
+    $('prCipher').hidden=!h.sealedPin
+    $('prCipherPin').textContent=h.sealedPin||''
+    scope(h)
+    updatePreview(h)
     showTrials(h)
-    $('prRecover').disabled=$('prProject').disabled=$('prDrill').disabled=!h.checked
+    $('prProject').disabled=$('prDrill').disabled=!h.checked
   }
   async function readback(h,fault='exact'){
     const result=await R.restore(h.data,h.pin,refs,fault)
@@ -318,9 +385,67 @@ globalThis.StudioPreservation=(()=>{
       await rememberCopy(saved.data,saved.pin,revision)
     }))
   }
-  file('prOpen',async data=>{
+  function askKey(create){
+    const box=$('prLock'),form=$('prLockForm')
+    const secret=$('prSecret'),again=$('prConfirm'),error=$('prLockError')
+    error.textContent=''
+    $('prLockTitle').textContent=create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=create?
+      'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
+      'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
+    $('prLockOK').textContent=create?'Encrypt and save':'Unlock'
+    $('prRepeat').hidden=again.disabled=!create
+    again.required=create
+    return new Promise(resolve=>{
+      function finish(value){
+        secret.value=again.value=''
+        form.onsubmit=box.oncancel=$('prLockCancel').onclick=null
+        box.close()
+        resolve(value)
+      }
+      $('prLockCancel').onclick=()=>finish(null)
+      box.oncancel=e=>{e.preventDefault();finish(null)}
+      form.onsubmit=e=>{
+        e.preventDefault()
+        try{
+          A.password(secret.value).fill(0)
+          if(create&&secret.value!==again.value)throw Error('Passphrases do not match.')
+          finish(secret.value)
+        }catch(err){error.textContent=err.message}
+      }
+      box.showModal()
+      secret.focus()
+    })
+  }
+  $('prEncrypt').onclick=()=>run(async()=>{
+    const h=history[current],pass=await askKey(true)
+    if(pass===null)return report('Encryption cancelled.')
+    report('Encrypting and verifying the exported file…')
+    const sealed=await A.seal(h,pass)
+    const checked=await A.unseal(sealed.data,pass,sealed.pin)
+    if(checked.pin!==h.pin)throw Error('Encrypted readback failed.')
+    download('studio-'+sealed.pin.slice(0,12)+'.vrs',new Blob([sealed.data],{type:'application/octet-stream'}))
+    h.sealedPin=sealed.pin
+    if(h.revision===revision)notesDirty=bankDirty=false
+    report('Encrypted backup verified. Keep the encrypted digest and passphrase separately.')
+  })
+  $('prCipherReceipt').onclick=()=>{
+    const pin=history[current].sealedPin
+    download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+  }
+  file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()
-    await rememberCopy(data,pin,null)
+    if(A.encrypted(data)||/\.vrs$/i.test(name)){
+      if(!A.encrypted(data))throw Error('Unsupported or damaged encrypted backup.')
+      const pass=await askKey(false)
+      if(pass===null)return report('Unlock cancelled.')
+      report('Checking encrypted backup…')
+      const opened=await A.unseal(data,pass,pin)
+      if(await rememberCopy(opened.data,opened.pin,null)){
+        history[current].sealedPin=opened.sealedPin
+        report('Encrypted backup verified. Review the decrypted copy in this tab before restoring.')
+      }
+    }else await rememberCopy(data,pin,null)
     $('prDigest').value=''
   },true)
   $('prSave').onclick=()=>{
@@ -387,10 +512,13 @@ globalThis.StudioPreservation=(()=>{
   const workspace=()=>({song:p,units:rig.units,records:book})
   async function applyRestore(target,undoing){
     guard()
-    const state=await T.stage(target,refs)
+    const keys=undoing?A.options(true):chosen()
+    const whole=undoing||keys.length===A.options(target.v2).length
+    const original=await T.stage(target,refs)
+    const previous=snapshot()
+    const state=whole?original:A.select(previous,original,keys)
+    if(!whole)await T.verify(state,await R.backup(state,refs),refs)
     const next=R.project(state.studio)
-    const previous={format:'revival-virtual-rig/2',studio:JSON.stringify(p),
-      units:S.clone(rig.units),preservation:S.clone(book)}
     // Keep the safety copy private and separate from the five exportable backups.
     let prior=null
     if(!undoing){
@@ -404,11 +532,11 @@ globalThis.StudioPreservation=(()=>{
     guard()
     T.assertWorkspace(workspace(),previous,previous.preservation)
     const warning=undoing?'Undo the last restore? This discards later song, virtual set and private record edits.':
-      (state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
+      (!whole?'Replace only '+describe(keys)+'?':state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
         'This original backup replaces the virtual set and keeps your current personal records.')+
       (checkpoint?' This replaces your previous restore point.':' Undo is available in Backups until the next restore or tab close.')
-    const changes=RestorePreview.compare(workspace(),state).count
-    const ok=project(next,[changes+' workspace changes',warning],()=>{
+    const {count:changes,sections}=RestorePreview.compare(workspace(),state)
+    const install=()=>{
       const oldRig=rig,oldBook=book
       try{
         rig={units:S.clone(state.units)}
@@ -418,14 +546,26 @@ globalThis.StudioPreservation=(()=>{
         rig=oldRig;book=oldBook
         throw Error('Loaded workspace failed verification. Previous draft and records kept. '+error.message)
       }
-    })
+    }
+    const summary=changes+' workspace changes'
+    let ok
+    if(keys.includes('song'))ok=project(next,[summary,warning],install)
+    else if(confirm(summary+'\n'+warning)){
+      install()
+      safety.edited()
+      ok=true
+    }
     if(!ok)return report('Restore cancelled. Current draft and records kept.')
-    if(state.preservation)notesDirty=undoing?target.notesDirty:false
-    bankDirty=undoing?target.bankDirty:false
+    if(whole&&state.preservation)notesDirty=undoing?target.notesDirty:false
+    if(whole)bankDirty=undoing?target.bankDirty:false
+    else{
+      if(sections[1].rows.length)bankDirty=true
+      if(sections[2].rows.length)notesDirty=true
+    }
     revision++
     checkpoint=prior
     $('prView').value='manual'
-    const result=(undoing?'Rolled back to ':'Restored ')+p.name+' · Workspace verified.'
+    const result=whole?(undoing?'Rolled back to ':'Restored ')+p.name+' · Workspace verified.':'Selection restored · Workspace verified.'
     report(result)
     message(result+(undoing?'':' Undo in Librarian → Backups.'))
     dlg.close()
@@ -458,8 +598,7 @@ globalThis.StudioPreservation=(()=>{
     snapshot:()=>{
       guard()
       rig??=R.fixture(refs)
-      return {format:'revival-virtual-rig/2',studio:JSON.stringify(p),
-        units:S.clone(rig.units),preservation:S.clone(book)}
+      return snapshot()
     },
     busy:()=>!!(pending||playing||recordPending||recorder?.active),
     review:copy=>run(async()=>{

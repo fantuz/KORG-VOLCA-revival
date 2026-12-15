@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.1 Preview 1'
-  document.title='Volca Revival Studio 2.1 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.2 Preview 1'
+  document.title='Volca Revival Studio 2.2 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,6 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
+  if(globalThis.StudioAutomation?.armed)halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -765,6 +766,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     ports.tick(stamp,t=>elapsed(t)*1000)
+    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
@@ -803,6 +805,7 @@ function showTiming(frame){
   $('timeBadge').hidden=!first
 }
 function playState(){
+  if($('io').open)globalThis.StudioAutomation?.transport()
   const b=$('play')
   b.classList.toggle('running',playing)
   b.lastChild.nodeValue=playing?'Pause':'Play'
@@ -848,6 +851,7 @@ function start(){
 }
 function halt(reset){
   globalThis.StudioPad?.release?.()
+  globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
@@ -919,6 +923,7 @@ function update(){
   globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
+    if($('io').open)globalThis.StudioAutomation?.playhead(shown.tick)
     showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)

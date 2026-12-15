@@ -57,7 +57,7 @@ globalThis.StudioMix = class StudioMix {
   }
   hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
     const offset=elapsed(event.offset)
-    this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
+    return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}

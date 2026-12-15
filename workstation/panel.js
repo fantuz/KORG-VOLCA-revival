@@ -70,6 +70,7 @@ function saveMidi(embed,include){
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  globalThis.StudioAutomation?.refresh()
   updatePreview()
   $('midiFirst').value=1
   $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
@@ -318,6 +319,7 @@ function portsOff(){
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
   ports.disconnect()
+  globalThis.StudioAutomation?.transport()
   resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
   $('bpm').disabled=false;$('bpm').value=p.bpm
@@ -369,6 +371,9 @@ function inputControl(channel,number,value,time,i,key){
   $('undo').disabled=false;$('redo').disabled=true
 }
 const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
+  automation:(...args)=>globalThis.StudioAutomation?.receive(...args),
+  automated:(wire,cc)=>globalThis.StudioAutomation?.owns(wire,cc),
+  disarm:()=>globalThis.StudioAutomation?.stop(),
   control:inputControl,
   bridge:bridgeInput,bend:bendChannel,stopChannel,
   knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
@@ -434,12 +439,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.1.html'
+    a.download='Volca-Revival-Studio-2.2.html'
     a.click()
   }
 }

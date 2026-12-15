@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Studio 2.2 backups](recovery/protected.md) support passphrase protection and selective restore. [Bass and Keys records](recovery/bass_keys_records.md) preserve separate step observations and Live edits. [Research notes](recovery/research.md) distinguish archive verification from physical recovery.
+
 [Studio 2.1 crash recovery](recovery/crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](recovery/instrument_records.md) separately.
 
 [Studio 2.0 recovery review](recovery/rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.

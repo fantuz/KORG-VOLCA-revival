@@ -65,11 +65,11 @@ test('the dense mix exercises all 23 lanes on the unchanged 14-step marker timel
 
 test('empty worklet input preserves silent stereo frames across chunk boundaries',async()=>{
   let Writer
+  const worklet={currentFrame:256,
+    AudioWorkletProcessor:class{constructor(){this.port={}}},sampleRate:48000,
+    registerProcessor:(name,source)=>{assert.equal(name,'set-writer');Writer=source}}
   const ctx={sampleRate:48000,audioWorklet:{addModule:async url=>{
-    vm.runInNewContext(decodeURIComponent(url.slice(url.indexOf(',')+1)),{
-      AudioWorkletProcessor:class{constructor(){this.port={}}},sampleRate:48000,
-      registerProcessor:(name,source)=>{assert.equal(name,'set-writer');Writer=source}
-    })
+    vm.runInNewContext(decodeURIComponent(url.slice(url.indexOf(',')+1)),worklet)
   }}}
   const chunks=[]
   class Node{
@@ -87,17 +87,28 @@ test('empty worklet input preserves silent stereo frames across chunk boundaries
   const run=(input,n)=>{
     const output=new Float32Array(n)
     processor.process([input],[[output]])
+    worklet.currentFrame+=n
     assert.ok(output.every(v=>v===0),'monitor output must remain silent')
   }
   run([Float32Array.of(1)],1)
   run([],4099)
+  worklet.currentFrame+=128
   run([Float32Array.of(.25),Float32Array.of(-1)],1)
   recorder.stop()
+  assert.deepEqual({...recorder.continuity},{firstFrame:256,frames:4101,emptyFrames:4099,
+    jumps:1,jumpFrames:128,driftFrames:128})
   const data=new Int16Array(await chunks[0].arrayBuffer(),44)
   assert.equal(data.length,4101*2)
   assert.deepEqual([...data.slice(0,2)],[32767,32767])
   assert.ok(data.slice(2,-2).every(v=>v===0))
   assert.deepEqual([...data.slice(-2)],[8192,-32767])
+  await recorder.start()
+  assert.equal(recorder.continuity,null)
+  run([],128)
+  run([],128)
+  recorder.stop()
+  assert.deepEqual({...recorder.continuity},{firstFrame:4485,frames:256,emptyFrames:256,
+    jumps:0,jumpFrames:0,driftFrames:0})
 })
 
 test('the benchmark owns a fresh score and the 7/8 phrase has the expected attacks',()=>{
@@ -168,6 +179,15 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(take.firstMarginMs,take.leadMs-29)
     assert.equal(take.minMarginMs,take.firstMarginMs)
     assert.equal(take.lateVoices,mode==='live'?1:0)
+    assert.equal(take.markerTrace.length,6)
+    const first=take.markerTrace[0]
+    assert.equal(first.step,1)
+    assert.equal(first.wakeMs,null)
+    assert.equal(first.stepMs,take.leadMs)
+    assert.equal(first.entryMs,take.leadMs)
+    assert.equal(first.readyMs,take.leadMs-29)
+    assert.equal(first.shiftMs,0)
+    assert.ok(take.markerTrace[1].wakeMs>0)
   }
   assert.match(describe(pair),/1\/6 late voice setups · -5 ms minimum margin/)
   Object.assign(sandbox,{StudioSynth,StudioSamples,Float32Array})
@@ -215,6 +235,41 @@ test('dropouts, extra attacks or a drifting reference cannot produce a convincin
     assert.equal(result.medianOffsetMs,undefined)
   }
   await assert.rejects(measure(new Blob([new Uint8Array(48)])),/WAV/)
+})
+
+test('the Intel Live capture retains its unmatched first, third and tenth markers',()=>{
+  // Sustained web trace in job 152944398357. Approximate due times from
+  // the original 24 ms cold lead. No per-marker margins existed in 2.1.
+  const offline=[6.712,293.946,743.9,1131.406,1506.281,1881.723,2168.934,2618.889,3006.395,
+    3381.293,3756.667,4043.946,4493.9,4881.406,5256.281,5631.655,5918.957,6368.912,6756.395,7131.293]
+  const live=[317.891,1155.397,1530.295,1905.42,2192.902,2642.88,3030.408,3780.431,4067.891,
+    4517.891,4905.397,5280.295,5655.42,5942.902,6392.88,6780.408,7155.283]
+  const trace=offline.map((_,i)=>({dueMs:24+Math.floor(i/5)*1875+score[i%5],shiftMs:0}))
+  const result=compare({rate:44100,trace,attacks:live.map(ms=>({ms}))},
+    {attacks:offline.map(ms=>({ms}))},true)
+  assert.equal(result.status,'incomplete')
+  assert.equal(result.medianOffsetMs,undefined)
+  assert.deepEqual(result.unmatchedMarkers,[1,3,10])
+  assert.deepEqual(result.markerTrace.map(m=>m.attackMs).filter(t=>t!==null),live)
+  assert.match(describe({balanced:result,live:result}),/Unmatched markers 1, 3, 10/)
+})
+
+test('a shifted attack remains late and a short WAV cannot pass on attack count alone',async()=>{
+  const reference=await measure(recording(48000,score))
+  const rows=score.map((dueMs,i)=>({dueMs:dueMs+24,shiftMs:i===0?72:0}))
+  const clock={frames:96000,jumps:2,jumpFrames:256,driftFrames:0}
+  const measured=await measure(recording(48000,rows.map(r=>r.dueMs+r.shiftMs)),rows,clock)
+  const result=compare(measured,reference)
+  assert.deepEqual(result.unmatchedMarkers,[])
+  assert.equal(result.markerTrace[0].peak,.5)
+  assert.equal(result.markerTrace[0].attackMs,96)
+  assert.equal(result.maxResidualMs,72)
+  assert.equal(result.continuity.wavFrames,96000)
+  clock.frames+=128
+  const lost=compare(measured,reference)
+  assert.equal(lost.status,'incomplete')
+  assert.equal(lost.maxResidualMs,undefined)
+  assert.match(lost.reason,/frame count/)
 })
 
 test('missing audio or cancellation returns clear diagnostics and no fabricated numbers',async()=>{

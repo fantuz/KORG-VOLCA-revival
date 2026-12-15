@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.1</title>
+<title>Volca Revival Studio 2.2</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -721,6 +721,21 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 }
 </style>
 <style>
+#prLock label{display:grid;gap:4px;font-size:14px;margin:12px 0}
+#prLock input{width:100%;min-width:0;font-size:16px}
+#prLockError,#preserve #prScopeError{color:#ffb6ac}
+#prLockError:empty{display:none}
+#prLock .actions{justify-content:flex-end}
+#preserve .prHash{color:var(--sub);font-size:12px}
+#prCipher{margin:6px 0 12px}
+#prCipherPin{display:block;overflow-wrap:anywhere;color:var(--mint);font-size:12px}
+#prScopeLabel{font-size:12px;font-weight:500;color:var(--sub);margin-left:5px}
+#prSections{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:8px 0}
+#prSections label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 4px;border-radius:6px}
+#prSections label:hover{background:#2b373c}
+#prSections input{width:17px;min-height:17px;margin:0;accent-color:var(--mint)}
+#prSections h4{margin:0;font-size:13px;color:var(--mint)}
+@media(max-width:510px){#prSections{column-gap:4px}#prSections label{padding-left:0;font-size:12px}}
 #openPreserve svg{stroke:#9bbdff}
 #preserve{width:805px;max-width:96vw;max-height:94dvh;padding:20px 24px;line-height:1.45;overflow-y:auto}
 #preserve h2,#preserve h3,#preserve p,#preserve button,#preserve label{margin:0}
@@ -819,6 +834,29 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 .prComparison>div,.prList>div{display:grid;grid-template-columns:minmax(105px,35%) 1fr;border-top:1px solid var(--line);padding:6px 0;gap:5px;color:#cbd4df;font-size:13px}
 .prComparison strong{font-weight:600;color:var(--text)}
 @media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}
+</style>
+<style>
+#ccEditor{border-top:1px solid var(--line);margin-top:18px}
+#ccEditor .actions{flex-wrap:wrap;gap:8px 10px;margin:10px 0}
+#ccEditor label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+#ccEditor .ccTimeline{position:relative}
+#ccHeadLine{position:absolute;top:10px;bottom:24px;width:2px;background:#f6ce72;pointer-events:none}
+#ccEditor select{max-width:210px}
+#ccEditor #ccTick{width:116px}
+#ccPlot{display:block;background:#161a20;border-radius:8px;width:100%;height:175px;cursor:crosshair;touch-action:none}
+#ccPlot:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#ccEditor #ccSummary{color:var(--mint);font-size:13px}
+#ccEditor #ccHelp,#ccEditor #ccRoute{color:#c0c8d1;font-size:13px}
+#ccEditor #ccInfo{color:#f6ce72}
+#ccEditor #ccArm[aria-pressed=true]{background:#b33544;border-color:var(--red)}
+#ccEditor #ccSend[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+#ccEditor #ccBack,#ccEditor #ccNext{min-width:38px}
+@media(max-width:540px){
+  #ccEditor #ccHead{scroll-margin-top:44px}
+  #ccEditor label{font-size:13px}
+  #ccEditor .actions{gap:6px}
+  #ccEditor button{font-size:13px;padding:5px 9px}
+}
 </style>
 <style>
 #preserve #prTimelineToggle[aria-expanded=true]{background:#1c3937;color:var(--mint);border-color:#437769}
@@ -981,7 +1019,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.1</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.2</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1030,8 +1068,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  </div>
  <div id="prBackup" hidden>
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
-  <p>Includes your current song, personal records and the separate virtual set. Keep a copy of the file and its SHA-256 in different places.</p>
-  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste the saved digest to check a file"></label><button id="prOpen">Open backup</button></div>
+  <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
+  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
   <details id="prStorage">
    <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
    <div class="prLocal">
@@ -1049,8 +1087,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <label>Recent backups · last five in this tab<select id="prHistory"></select></label>
    <div class="prBox">
     <div class="prLine"><h3 id="prEntry"></h3><span id="prSize"></span></div>
-    <code id="prPin"></code>
-    <div class="actions"><button id="prSave">Save backup</button><button id="prReceipt">Save digest</button><button id="prCheck">Run all 13 trials</button></div>
+    <span class="prHash">Plain archive SHA-256</span><code id="prPin"></code>
+    <div id="prCipher" hidden>
+     <span class="prHash">Encrypted file SHA-256</span><code id="prCipherPin"></code>
+     <button id="prCipherReceipt">Save encrypted digest</button>
+    </div>
+    <div class="actions"><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
     <div class="prLine prDrill">
      <button id="prDrill">Test rollback</button>
@@ -1060,9 +1102,19 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
      <summary>Trial results · FM links and other faults</summary>
      <div class="prComparison" id="prTrialRows"></div>
     </details>
+    <details id="prSelect">
+     <summary>Choose what to restore <span id="prScopeLabel"></span></summary>
+     <div class="prLocal">
+      <div class="actions"><button id="prAll">Everything</button><button id="prOnlySong">Song only</button><button id="prOnlyNotes">Records only</button><button id="prNone">Clear</button></div>
+      <p>Checked sections replace current data, including empty slots. Unchecked sections stay as they are. Each virtual instrument includes settings and live edits.</p>
+      <div id="prSections"></div>
+      <p>FM records include takes and both comparison inventories. The coverage report stays together. Trials, file downloads and Save verified song always use the original backup.</p>
+     </div>
+    </details>
+    <p id="prScopeError" role="alert" hidden></p>
     <details id="prPreview">
      <summary>Preview changes <span id="prPreviewTitle"></span></summary>
-     <p>Current workspace → selected backup. Numbers refer to saved positions. Private notes and fingerprint values stay hidden.</p>
+     <p>Current workspace → selected restore result. Numbers refer to saved positions. Private notes and fingerprint values stay hidden.</p>
      <div id="prPreviewRows"></div>
     </details>
     <div class="actions"><button id="prRecover" class="prPrimary">Restore in Studio</button><button id="prProject">Save verified song</button><button id="prForget">Forget copy</button></div>
@@ -1078,6 +1130,16 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
  <input type="file" accept=".json" id="prFile" hidden>
+</dialog>
+<dialog id="prLock" aria-labelledby="prLockTitle">
+ <form id="prLockForm" autocomplete="off">
+  <h2 id="prLockTitle">Save encrypted backup</h2>
+  <p id="prLockHint"></p>
+  <label>Passphrase<input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
+  <label id="prRepeat">Repeat passphrase<input id="prConfirm" type="password" autocomplete="new-password" spellcheck="false"></label>
+  <p id="prLockError" role="alert"></p>
+  <div class="actions"><button type="button" id="prLockCancel">Cancel</button><button type="submit" id="prLockOK" class="light">Encrypt and save</button></div>
+ </form>
 </dialog>
 <dialog id="kitDialog" class="stageDialog"></dialog>
 <dialog id="synthDialog" class="stageDialog"></dialog>
@@ -1196,7 +1258,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 <dialog id="io" aria-label="MIDI">
  <div class="midiNav">
   <button data-close class="close">Close</button>
-  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
+  <div class="actions"><button id="toLive">Live MIDI</button><button id="toFiles">Files</button><button id="toAutomation">Automation</button><button id="toTest">Timing</button><button id="panic" hidden>Panic</button></div>
  </div>
  <div id="liveHead" tabindex="-1">
   <strong id="routeState">MIDI off</strong>
@@ -1278,6 +1340,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <output id="mapNotice" role="status"></output>
   </details>
  </div>
+ <div id="ccEditor"></div>
  <h2 id="timingHead" tabindex="-1">Timing &amp; activity</h2>
  <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
  <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
@@ -2092,6 +2155,112 @@ globalThis.StudioSynth=(()=>{
 })()
 </script>
 <script>
+// Absolute arrangement time, in thousandths of a 96 PPQ tick.
+// No port discovery, DOM or wall-clock reads in the data model.
+'use strict'
+globalThis.CCAutomation=(()=>{
+  function find(p,channel,cc){
+    return p.automation?.find(l=>l.channel===channel&&l.cc===cc)
+  }
+  function lower(points,t){
+    let lo=0,hi=points.length
+    while(lo<hi){
+      const mid=(lo+hi)>>>1
+      if(points[mid][0]<t)lo=mid+1
+      else hi=mid
+    }
+    return lo
+  }
+  function count(p){
+    return (p.automation??[]).reduce((n,l)=>n+l.points.length,0)
+  }
+  function put(p,channel,cc,t,value,previous,before){
+    const limits=Score.automation
+    if(!Number.isInteger(channel)||channel<1||channel>14||!limits.accepts(cc)||
+        !Number.isInteger(t)||t<0||t>=limits.end||!Number.isInteger(value)||value<0||value>127)
+      throw Error('Check the channel, controller, tick and value.')
+    let lane=find(p,channel,cc)
+    if(!lane&&p.automation?.length>=limits.lanes)throw Error('All 32 lanes are in use.')
+    const points=lane?.points??[],index=lower(points,t)
+    const old=previous==null?-1:lower(points,previous)
+    if(old>=0&&points[old]?.[0]!==previous)throw Error('Select a point again.')
+    const replace=points[index]?.[0]===t
+    if(!replace&&old<0&&count(p)>=limits.points)throw Error('The project has reached 8,192 points.')
+    if(replace&&old>=0&&old!==index)throw Error('A point already exists at this tick.')
+    if(replace&&points[index][1]===value)return
+    before?.()
+    if(!lane)(p.automation??=[]).push({channel,cc,points})
+    if(old>=0&&!replace)points.splice(old,1)
+    points.splice(lower(points,t),replace?1:0,[t,value])
+  }
+  function remove(p,channel,cc,t){
+    const lane=find(p,channel,cc)
+    if(!lane)return
+    if(t!=null){
+      const i=lower(lane.points,t)
+      if(lane.points[i]?.[0]!==t)return
+      lane.points.splice(i,1)
+      if(lane.points.length)return
+    }
+    p.automation.splice(p.automation.indexOf(lane),1)
+    if(!p.automation.length)delete p.automation
+  }
+
+  // The sequencer may be several steps ahead of the performer. Match the
+  // original MIDI timestamp to its scheduled step, including loop boundaries.
+  // Invert the exact within-step tempo map instead of using the latest BPM.
+  class Capture {
+    frames=[]
+    step(tick,stamp,elapsed){
+      this.frames.push({tick,stamp,elapsed})
+      if(this.frames.length>32)this.frames.shift()
+    }
+    position(time){
+      if(!Number.isFinite(time))return null
+      const frame=this.frames.findLast(f=>f.stamp<=time)
+      if(!frame)return null
+      const {tick,stamp,elapsed}=frame
+      const seconds=(time-stamp)/1000
+      if(seconds>=elapsed(24))return null
+      let lo=0,hi=23999
+      while(lo<hi){
+        const mid=(lo+hi)>>>1
+        if(elapsed((mid+.5)/1000)<=seconds)lo=mid+1
+        else hi=mid
+      }
+      return tick*1000+lo
+    }
+  }
+
+  // Schedule only the current sixteenth. On a seek or loop jump, chase the
+  // preceding value once. Port.clear() in LiveMidi drains pending CCs too.
+  class Playback {
+    active=new Set()
+    owns(wire,cc){return this.active.has((wire-1)*128+cc)}
+    step(p,ports,tick,stamp,elapsed,ticks){
+      if(!ports.controls||!ports.output||ports.device)return
+      const previous=this.active
+      this.active=new Set()
+      const start=tick*1000,end=start+24000
+      for(const {channel,cc,points} of MidiFile.audibleLanes(p,ticks)){
+        const ch=ports.channels[channel-1]-1,id=ch*128+cc
+        this.active.add(id)
+        let i=lower(points,start)
+        if(i&&points[i]?.[0]!==start&&(!previous.has(id)||this.next!==tick))i--
+        for(;i<points.length&&points[i][0]<end;i++){
+          const [at,value]=points[i]
+          const t=stamp+elapsed(Math.max(0,at-start)/1000)*1000
+          if(!ports.send([0xb0|ch,cc,value],t))return
+          ports.cc.set(id,value)
+        }
+      }
+      this.next=tick+24
+    }
+  }
+  return {find,lower,count,put,remove,Capture,Playback}
+})()
+</script>
+<script>
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
 // CLI readers need the same patch and audio validation as the browser bundle.
@@ -2316,6 +2485,13 @@ globalThis.Score = (() => {
   }
 
   // Validate the original shape before migration, including every shortened lane.
+  // Optional continuous CC lanes. Keep validation self-contained for the
+  // standalone recovery tool, which has no sequencer or MIDI module.
+  const automation=Object.freeze({
+    lanes:32,points:8192,end:256*32*24*1000,
+    accepts:cc=>Number.isInteger(cc)&&cc>=1&&cc<120&&
+      ![6,32,38,64,65,66,67,68,69,96,97,98,99,100,101].includes(cc)
+  })
   const ref=make()
   function inspect(p,legacy) {
     function check(ok) {if(!ok)throw new Error('Invalid or unsupported project. Your current project is unchanged.')}
@@ -2330,8 +2506,31 @@ globalThis.Score = (() => {
     const {pan,send,...oldMix}=ref.mix[0]
     const {locks,...oldPart}=ref.scenes[0][0]
     const timed=!legacy && p && Object.hasOwn(p,'timing')
-    shape(p,legacy?oldProject:timed?{...ref,timing:[]}:ref)
+    const automated=!legacy && p && Object.hasOwn(p,'automation')
+    shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{})})
     if(timed)checkTiming(p.timing,check)
+    if(automated){
+      check(Array.isArray(p.automation)&&p.automation.length<=automation.lanes)
+      const seen=new Set()
+      let count=0
+      for(const lane of p.automation){
+        shape(lane,{channel:0,cc:0,points:[]})
+        int(lane.channel,1,14)
+        const id=lane.channel*128+lane.cc
+        check(automation.accepts(lane.cc)&&!seen.has(id))
+        seen.add(id)
+        check(Array.isArray(lane.points)&&lane.points.length>0)
+        count+=lane.points.length
+        check(count<=automation.points)
+        let last=-1
+        for(const point of lane.points){
+          array(point,2)
+          int(point[0],last+1,automation.end-1)
+          int(point[1],0,127)
+          last=point[0]
+        }
+      }
+    }
     check(p.format===(legacy?previous:version) && typeof p.name==='string' && p.name.trim() && p.name.length<=64 &&
       !/[\x00-\x1f\x7f]/.test(p.name))
     const sceneCount=legacy?4:letters.length, partCount=legacy?12:tracks.length
@@ -2633,7 +2832,7 @@ globalThis.Score = (() => {
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline}
+    meterSteps,barSteps,timeline,automation}
 })()
 </script>
 <script>
@@ -3019,9 +3218,16 @@ globalThis.MidiFile = (() => {
   // then controller changes, ahead of attacks even across parts in format 0.
   const routeName='Volca Revival Studio'
   const priority={8:0,11:1,9:2}
-  function channelEvents(p,i,song,buckets) {
+  // A lane belongs to a Studio channel. Channel 10 follows all Beats parts.
+  // Give that controller one writer even when the chosen mix has step locks.
+  function audibleLanes(p,ticks) {
+    return (p.automation??[]).filter(lane=>lane.points[0][0]<ticks*1000&&
+      channels.some((ch,i)=>ch===lane.channel-1&&S.audible(p,i)))
+  }
+  function channelEvents(p,i,song,buckets,lanes) {
     if (!S.audible(p,i)) return
     const last=new Map(), ch=channels[i]
+    const owned=new Set(lanes.filter(l=>l.channel===ch+1).map(l=>l.cc))
     function add(tick,status,a,b) {
       const bucket=buckets[tick]??=[]
       bucket.push(((status|ch)<<16)|(a<<8)|b)
@@ -3034,7 +3240,7 @@ globalThis.MidiFile = (() => {
       const mix=S.params(p,scene,i,n)
       if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
       for (const [cc,value] of controls(i,mix)) {
-        if (last.get(cc)===value) continue
+        if (owned.has(cc)||last.get(cc)===value) continue
         add(k*STEP,0xb0,cc,value)
         last.set(cc,value)
       }
@@ -3058,7 +3264,7 @@ globalThis.MidiFile = (() => {
       meta(out,88,[beats,Math.log2(denominator),24,8],delta)
     }
   }
-  function track(p,map,scale,parts,conductor) {
+  function track(p,map,scale,parts,conductor,lanes,start) {
     const data=conductor??[]
     if (!conductor) {
       const i=parts[0], t=S.tracks[i]
@@ -3066,23 +3272,54 @@ globalThis.MidiFile = (() => {
       meta(data,3,utf.encode(name))
     }
     const length=map.ticks, buckets=[]
-    for (const i of parts) channelEvents(p,i,map.steps,buckets)
+    for (const i of parts) channelEvents(p,i,map.steps,buckets,lanes)
+    // Keep sub-tick timing up to the selected export PPQ. Write shared Beats
+    // CCs just once and chase the last earlier value into an excerpt.
+    const changes=[]
+    for (const {channel,cc,points} of lanes) {
+      if(!parts.includes(channels.indexOf(channel-1)))continue
+      let prior
+      for (const [at,value] of points) {
+        if(at<start){prior=value;continue}
+        if(at>=start+length*1000)break
+        if(at===start)prior=undefined
+        const tick=Math.min(length*scale-1,Math.round((at-start)*scale/1000))
+        changes.push({tick,channel,cc,value})
+      }
+      if(prior!==undefined)changes.unshift({tick:0,channel,cc,value:prior})
+    }
+    changes.sort((a,b)=>a.tick-b.tick)
     // The conductor already contains the tempo and meter at the selection start.
-    let previous=0, bar=0, change=1
+    let previous=0, bar=0, change=1, point=0
     function delta(tick) {
-      const d=(tick-previous)*scale
-      previous=tick
+      const d=tick*scale-previous
+      previous=tick*scale
       return d
     }
+    function writeCC(end){
+      while(point<changes.length&&changes[point].tick<=end){
+        const {tick,channel,cc,value}=changes[point++]
+        data.push(...vlq(tick-previous),0xb0|(channel-1),cc,value)
+        previous=tick
+      }
+    }
     for (let tick=0; tick<=length; tick++) {
+      if(point<changes.length)writeCC(tick*scale-1)
       if (conductor) {
         if (map.events[change]?.tick===tick) timing(data,map.events[change++],delta(tick))
         if (map.bars[bar]?.tick===tick)
           meta(data,6,utf.encode('Scene '+S.letters[map.bars[bar++].scene]),delta(tick))
       }
       const events=buckets[tick]
-      if (!events) continue
-      events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      if(events)events.sort((x,y)=>priority[x>>>20]-priority[y>>>20])
+      if(point<changes.length&&changes[point].tick===tick*scale){
+        while(events?.length&&events[0]>>>20===8){
+          const event=events.shift()
+          data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
+        }
+        writeCC(tick*scale)
+      }
+      if(!events)continue
       for (const event of events)
         data.push(...vlq(delta(tick)),event>>>16,(event>>>8)&127,event&127)
     }
@@ -3118,8 +3355,11 @@ globalThis.MidiFile = (() => {
     // without carrying a Studio project or personal notes in the sequence.
     if (!format) meta(conductor,4,utf.encode(routeName))
     const ids=S.tracks.map((_,i)=>i), scale=ppq/PPQ
-    const tracks=[track(p,map,scale,format ? [] : ids,conductor)]
-    if (format) for (const i of ids) tracks.push(track(p,map,scale,[i]))
+    let start=0
+    if(p.automation?.length)for(let i=0;i<from-1;i++)start+=S.barSteps(p,i)*STEP*1000
+    const lanes=audibleLanes(p,start/1000+map.ticks)
+    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start)]
+    if (format) for (const i of ids) tracks.push(track(p,map,scale,[i],null,lanes,start))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
     bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
@@ -3677,7 +3917,7 @@ globalThis.MidiFile = (() => {
     if (preferEmbedded && file.snapshot) return {project:file.snapshot,embedded:true,warnings:[]}
     return fallback(file,startBar,barCount)
   }
-  return {encode,inspect,decode,route,inverse,controls}
+  return {encode,inspect,decode,route,inverse,controls,audibleLanes}
 })()
 </script>
 <script>
@@ -4157,6 +4397,15 @@ globalThis.LiveMidi=class LiveMidi {
     const three=data.length===3&&valid(n)&&valid(v)
     const channel=this.channels.indexOf((cmd&15)+1)
     if(cmd>=0x80&&cmd<0xf0&&(three||data.length===2&&valid(n)))this.lastIn=[...data]
+    // A dedicated recording arm owns its selected lane only. Respect the
+    // active keyboard filter and keep Bridge expression on its existing path.
+    const filter=this.player?.options
+    if(three&&cmd>=0xb0&&cmd<0xc0&&channel>=0&&filter?.mode!=='bridge'&&
+        (!filter?.channel||filter.channel===(cmd&15)+1)&&
+        this.handlers.automation?.(channel+1,n,v,time)){
+      this.stats.controlChanges++
+      return
+    }
     if(this.player&&cmd>=0x80&&cmd<0xf0&&(three||cmd>>4===12&&data.length===2&&valid(n))){
       const consumed=this.player.play(cmd,n,v,time,channel)
       if(consumed!==null){
@@ -4257,6 +4506,7 @@ globalThis.LiveMidi=class LiveMidi {
     const t=at+elapsed(event.offset)
     if(row.controls){
       for(const [number,value] of MidiFile.controls(i,{...mix,cutoff:event.cutoff??mix.cutoff})){
+        if(this.handlers.automated?.(ch+1,number))continue
         const id=ch*128+number
         if(bus.cc.get(id)!==value){
           if(!this.send([0xb0|ch,number,value],t,bus))return
@@ -4298,6 +4548,7 @@ globalThis.LiveMidi=class LiveMidi {
   }
   panic(){
     this.stats.panics++
+    this.handlers.disarm?.()
     this.player?.clear()
     this.silence()
   }
@@ -4306,6 +4557,7 @@ globalThis.LiveMidi=class LiveMidi {
     catch{this.stats.errors++}
   }
   disconnect(keep=[]){
+    this.handlers.disarm?.()
     this.revision++
     const ok=this.drain(true)
     const {input,buses}=this
@@ -4624,10 +4876,13 @@ globalThis.Voices = class Voices {
     }
   }
 
-  hit(destination, when, seconds, midi, velocity, timbre, options = {}) {
+  hit(destination, when, seconds, midi, velocity, timbre, options = {}, retry = true) {
     if (![when, seconds, midi, velocity].every(Number.isFinite) || seconds <= 0 || velocity <= 0) return
     const ctx = this.ctx
-    const t = Math.max(0, when)
+    // A short gate can have *finished* while another part was being built.
+    // Move only an overdue voice's envelope and sources together. The score,
+    // the following beat and the scheduler's original deadline stay put.
+    const t = Math.max(0, when, ctx.currentTime ?? 0)
     const knob = value => Number.isFinite(value) ? Math.max(0, Math.min(127, value)) / 127 : .5
     const cut = knob(options.cutoff), decay = knob(options.decay), color = knob(options.color)
     const level = knob(velocity)
@@ -4941,6 +5196,13 @@ globalThis.Voices = class Voices {
       throw new RangeError('Unknown instrument')
     }
 
+    // A stall inside the first graph build can also consume its attack.
+    // At this point synthesized nodes have neither started nor reached the
+    // output. Rebuild at most once, using the same 6 ms budget as StudioTiming.
+    // The sample player has already started its source, so never replay it.
+    if (retry && !options.sample && ctx.currentTime > t + .006)
+      return this.hit(destination, when, seconds, midi, velocity, timbre, options, false)
+
     // One output per hit keeps a transport stop separate from the track gain.
     bus.connect(destination)
     const note = {t, end, sources, bus, level:bus.gain.value}
@@ -4960,6 +5222,7 @@ globalThis.Voices = class Voices {
         node.stop(end)
       }
     }
+    return t
   }
 
   stop(when = this.ctx.currentTime) {
@@ -5004,6 +5267,8 @@ globalThis.TakeRecorder = (() => {
             this.remaining=sampleRate*600
             this.index=0
             this.chunk=new Int16Array(8192)
+            this.clock={firstFrame:null,frames:0,emptyFrames:0,jumps:0,jumpFrames:0,driftFrames:0}
+            this.nextFrame=null
           }else if(this.remaining)this.finish()
         }
       }
@@ -5016,14 +5281,28 @@ globalThis.TakeRecorder = (() => {
       finish(){
         if(this.index)this.flush()
         this.remaining=0
-        this.port.postMessage({finished:true})
+        this.port.postMessage({finished:true,continuity:this.clock})
       }
       process([input],outputs){
         if(this.remaining){
           // Some engines expose zero input channels between voices. Count
           // that quantum as silence so rests keep their duration in the WAV.
           const l=input[0],r=input[1]||l,frames=l?.length??outputs[0][0].length
-          for(let i=0;i<frames;i++){
+          // Count the worklet's actual frames independently of the WAV
+          // chunks. A silent quantum is valid. A clock jump is different.
+          const count=Math.min(frames,this.remaining),clock=this.clock
+          if(typeof currentFrame==='number'){
+            clock.firstFrame??=currentFrame
+            if(this.nextFrame!==null&&currentFrame!==this.nextFrame){
+              clock.jumps++
+              clock.jumpFrames+=Math.abs(currentFrame-this.nextFrame)
+              clock.driftFrames+=currentFrame-this.nextFrame
+            }
+            this.nextFrame=currentFrame+count
+          }
+          clock.frames+=count
+          if(!l)clock.emptyFrames+=count
+          for(let i=0;i<count;i++){
             this.chunk[this.index++]=l?Math.round(Math.min(1,Math.max(-1,l[i]))*32767):0
             this.chunk[this.index++]=r?Math.round(Math.min(1,Math.max(-1,r[i]))*32767):0
             if(this.index===this.chunk.length)this.flush()
@@ -5062,6 +5341,7 @@ globalThis.TakeRecorder = (() => {
         node.port.onmessage=({data})=>{
           if(data.finished){
             const take=wav(this.ctx.sampleRate,this.chunks)
+            this.continuity=data.continuity
             this.chunks=[]
             this.active=false
             this.finish(take)
@@ -5071,6 +5351,7 @@ globalThis.TakeRecorder = (() => {
         node.connect(this.ctx.destination) // silent output keeps the parallel tap running
       }
       this.chunks=[]
+      this.continuity=null
       this.active=true
       this.began=this.ctx.currentTime
       this.node.port.postMessage('record')
@@ -5141,7 +5422,7 @@ globalThis.StudioMix = class StudioMix {
   }
   hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
     const offset=elapsed(event.offset)
-    this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
+    return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
   }
   static bars(p){return p.chaining?p.chain.length:1}
@@ -5873,7 +6154,7 @@ globalThis.StudioBenchmark=(()=>{
   }
 
   // Detect attacks independently at each rate, following test_timing.cjs.
-  async function measure(blob){
+  async function measure(blob,markers=[],continuity=null){
     const view=new DataView(await blob.arrayBuffer())
     const rate=view.getUint32(24,true),frames=(view.byteLength-44)/4
     if(view.getUint32(0)!==0x52494646||view.getUint16(22,true)!==2||
@@ -5892,7 +6173,17 @@ globalThis.StudioBenchmark=(()=>{
       }
       last=i
     }
-    return {rate,attacks}
+    // Look for signal even below the detector threshold. Windows begin at
+    // the scheduled source time, including any overdue envelope correction.
+    const trace=markers.map(row=>{
+      const start=Math.round((row.dueMs+row.shiftMs)*rate/1000)
+      const end=Math.min(frames,start+Math.round(rate*.06))
+      let peak=0
+      for(let i=Math.max(0,start);i<end;i++)
+        peak=Math.max(peak,Math.abs(sample(i,0)),Math.abs(sample(i,1)))
+      return {...row,peak:Math.round(peak*1e6)/1e6}
+    })
+    return {rate,frames,attacks,trace,continuity}
   }
 
   function compare(take,reference,sustained=false){
@@ -5900,6 +6191,31 @@ globalThis.StudioBenchmark=(()=>{
     const expected=sustained?longScoreMs:scoreMs
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
+    // Attribute missing detections without sliding later markers into empty
+    // slots. This trace never changes the measurements or their acceptance.
+    if(take.trace?.length){
+      const used=new Set()
+      result.unmatchedMarkers=[]
+      result.markerTrace=take.trace.map((row,i)=>{
+        const onset=offline.length===expected.length?offline[i].ms-expected[i]:0
+        const target=row.dueMs+row.shiftMs+onset
+        let found=null
+        for(const attack of live){
+          const distance=Math.abs(attack.ms-target)
+          if(!used.has(attack)&&distance<=60&&(!found||distance<Math.abs(found.ms-target)))found=attack
+        }
+        if(found)used.add(found)
+        else result.unmatchedMarkers.push(i+1)
+        return {...row,attackMs:round(found?.ms)}
+      })
+    }
+    if(take.continuity){
+      result.continuity={...take.continuity,wavFrames:take.frames}
+      // currentFrame can advance unevenly even in a complete 20/20 take.
+      // Keep that evidence separate from actual losses in the WAV transfer.
+      if(take.frames!==take.continuity.frames)
+        return {...result,status:'incomplete',reason:'Recorded frame count differs from the WAV length.'}
+    }
     if(live.length!==expected.length||offline.length!==expected.length)
       return {...result,status:'incomplete',reason:'Expected '+expected.length+' attacks in each recording.'}
     const deviations=offline.map((a,i)=>a.ms-expected[i])
@@ -5953,6 +6269,8 @@ globalThis.StudioBenchmark=(()=>{
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
+      const markers=[]
+      let wakeMs,stepMs
       function schedule(target,mixer,step,remaining,elapsed){
         const {scene,position}=step
         for(const [i,part] of target.scenes[scene].entries()){
@@ -5960,9 +6278,13 @@ globalThis.StudioBenchmark=(()=>{
           if(n===null)continue
           const mix=Score.params(target,scene,i,n)
           for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
-            mixer.hit(target,i,hit,when,mix,elapsed)
-            timing.observeVoice(when+elapsed(hit.offset),ctx.currentTime)
+            const entry=target===song?ctx.currentTime:null
+            const start=mixer.hit(target,i,hit,when,mix,elapsed)
+            const due=when+elapsed(hit.offset),ready=ctx.currentTime
+            timing.observeVoice(due,ready)
             if(target===load)loadVoices++
+            else markers.push({step:j+1,due,wakeMs,stepMs,entryMs:round((due-entry)*1000),
+              readyMs:round((due-ready)*1000),shiftMs:round(((start??due)-due)*1000)})
           }
         }
       }
@@ -5981,8 +6303,11 @@ globalThis.StudioBenchmark=(()=>{
         function pump(){
           try{
             let now=ctx.currentTime,budget=4
-            timing.wake(performance.now(),j<steps.length?when:null,now)
+            const stamp=performance.now()
+            wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
+            timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
+              stepMs=round((when-now)*1000)
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
                 if(band)band.voices.stop(now)
@@ -6009,7 +6334,10 @@ globalThis.StudioBenchmark=(()=>{
       clearInterval(interval)
       recorder.stop()
       const wav=await done
-      return {wav,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      const continuity=recorder.continuity
+      const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
+      const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
+      return {wav,trace,continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
         pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -6042,9 +6370,9 @@ globalThis.StudioBenchmark=(()=>{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal,load,sustained)
+          const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,sustained)
           reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
-          report[mode]={...metrics,...compare(await measure(wav),reference,sustained)}
+          report[mode]={...metrics,...compare(await measure(wav,trace,continuity),reference,sustained)}
           if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
@@ -6057,7 +6385,8 @@ globalThis.StudioBenchmark=(()=>{
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
-      if(r.status!=='ok')return label+' · '+r.reason
+      if(r.status!=='ok')return label+' · '+r.reason+
+        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
       return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
@@ -6136,8 +6465,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.1 Preview 1'
-  document.title='Volca Revival Studio 2.1 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.2 Preview 1'
+  document.title='Volca Revival Studio 2.2 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -6234,6 +6563,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
+  if(globalThis.StudioAutomation?.armed)halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -6839,6 +7169,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:t=>map.loopTime(tick+t)-base
     ports.tick(stamp,t=>elapsed(t)*1000)
+    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
@@ -6877,6 +7208,7 @@ function showTiming(frame){
   $('timeBadge').hidden=!first
 }
 function playState(){
+  if($('io').open)globalThis.StudioAutomation?.transport()
   const b=$('play')
   b.classList.toggle('running',playing)
   b.lastChild.nodeValue=playing?'Pause':'Play'
@@ -6922,6 +7254,7 @@ function start(){
 }
 function halt(reset){
   globalThis.StudioPad?.release?.()
+  globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
@@ -6993,6 +7326,7 @@ function update(){
   globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
     shown=frames.shift()
+    if($('io').open)globalThis.StudioAutomation?.playhead(shown.tick)
     showTiming(shown)
     if(scene!==shown.scene){scene=shown.scene;render()}
     $('position').textContent=fmt(shown.bar+1)+'.'+fmt(shown.step+1)
@@ -7107,6 +7441,7 @@ function saveMidi(embed,include){
   }catch(err){$('midiResult').textContent=err.message}
 }
 $('midi').onclick=()=>{
+  globalThis.StudioAutomation?.refresh()
   updatePreview()
   $('midiFirst').value=1
   $('midiLast').value=$('midiFirst').max=$('midiLast').max=StudioMix.bars(p)
@@ -7355,6 +7690,7 @@ function portsOff(){
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
   ports.disconnect()
+  globalThis.StudioAutomation?.transport()
   resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
   $('bpm').disabled=false;$('bpm').value=p.bpm
@@ -7406,6 +7742,9 @@ function inputControl(channel,number,value,time,i,key){
   $('undo').disabled=false;$('redo').disabled=true
 }
 const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
+  automation:(...args)=>globalThis.StudioAutomation?.receive(...args),
+  automated:(wire,cc)=>globalThis.StudioAutomation?.owns(wire,cc),
+  disarm:()=>globalThis.StudioAutomation?.stop(),
   control:inputControl,
   bridge:bridgeInput,bend:bendChannel,stopChannel,
   knob:(ch,n,v,time,target)=>inputControl(ch,n,v,time,part,target),
@@ -7471,12 +7810,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.1.html'
+    a.download='Volca-Revival-Studio-2.2.html'
     a.click()
   }
 }
@@ -7629,6 +7968,7 @@ async function applyRouting(){
     $('portInfo').textContent=err.message
   }finally{
     $('connect').disabled=$('probe').disabled=false
+    globalThis.StudioAutomation?.refresh()
     activity()
   }
 }
@@ -7810,6 +8150,298 @@ globalThis.StudioMaps=(()=>{
     }
   })
   return {route}
+})()
+</script>
+<script>
+// The lane data travels with the song. Recording and sending are local arms
+// that expire on Stop, Pause, Panic, route replacement or project changes.
+'use strict'
+globalThis.StudioAutomation=(()=>{
+  const A=CCAutomation,root=$('ccEditor')
+  root.innerHTML=`
+    <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+    <div class="actions">
+      <label>Studio channel <select id="ccChannel"></select></label>
+      <label>Controller <select id="ccNumber"></select></label>
+      <label>Saved lanes <select id="ccLanes"></select></label>
+    </div>
+    <div class="actions">
+      <label>View <select id="ccView"></select></label>
+      <span id="ccSummary"></span>
+    </div>
+    <div class="ccTimeline">
+      <canvas id="ccPlot" tabindex="0" aria-label="Controller lane" aria-describedby="ccHelp"></canvas>
+      <i id="ccHeadLine" hidden></i>
+    </div>
+    <div class="actions">
+      <button id="ccBack" aria-label="Previous point">‹</button>
+      <button id="ccNext" aria-label="Next point">›</button>
+      <label>Tick <input id="ccTick" type="number" min="0" step="0.001" value="0"></label>
+      <label>Value <input id="ccValue" type="number" min="0" max="127" value="64"></label>
+      <button id="ccAdd">Add / replace</button><button id="ccMove">Move</button>
+      <button id="ccDelete">Delete</button><button id="ccClear">Clear lane</button>
+    </div>
+    <p id="ccHelp">Tap to add or drag to move. On the graph, use ← → to select, ↑ ↓ to adjust, Delete to remove. One quarter note is 96 ticks. Stop to edit.</p>
+    <div class="actions">
+      <button id="ccArm" aria-pressed="false">Record lane</button>
+      <button id="ccSend" aria-pressed="false">Send all lanes</button>
+      <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
+    </div>
+    <p id="ccRoute"></p>
+    <p id="ccInfo" role="status"></p>`
+  const graph=$('ccPlot'),g=graph.getContext('2d')
+  const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
+  for(let n=1;n<=14;n++)option('ccChannel',n,n+' · '+(n===10?'Beats':nameOf(MidiFile.inverse(n-1,36)).replace('Volca ','')))
+  for(let n=1;n<=119;n++)if(S.automation.accepts(n))option('ccNumber',n,n+(names[n]?' · '+names[n]:''))
+  $('ccNumber').value='74'
+  const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
+  const points=()=>A.find(p,channel(),cc())?.points??[]
+  const info=text=>$('ccInfo').textContent=text
+  let selected=null,capture,playback,timer,entry,drag
+  const armed=()=>!!(capture||playback)
+  const locked=()=>playing||armed()
+  function bounds(){
+    const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
+    return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
+  }
+  function draw(){
+    const w=graph.clientWidth,h=graph.clientHeight
+    if(!w||!h)return
+    const d=window.devicePixelRatio||1
+    graph.width=Math.round(w*d);graph.height=Math.round(h*d)
+    g.scale(d,d)
+    const [left,right]=bounds(),data=points()
+    const x=t=>28+(w-40)*(t-left)/(right-left)
+    const y=v=>10+(h-34)*(127-v)/127
+    g.font='11px monospace'
+    g.fillStyle='#a8b1bd';g.strokeStyle='#343e48'
+    for(const v of [0,32,64,96,127]){
+      g.fillText(v,3,y(v)+4)
+      g.beginPath();g.moveTo(x(left),y(v));g.lineTo(x(right),y(v));g.stroke()
+    }
+    const bars=arrangementMap().bars
+    const inBar=+$('ccView').value||bars.length===1
+    const marks=inBar?Array.from({length:(right-left)/24000},(_,i)=>(left+i*24000)/1000):bars.map(b=>b.tick)
+    const stride=2**Math.max(0,Math.ceil(Math.log2(marks.length*53/(w-40))))
+    for(let i=0;i<marks.length;i+=inBar?1:stride){
+      const px=x(marks[i]*1000)
+      g.strokeStyle=inBar&&i%4?'#232b32':'#404950'
+      g.beginPath();g.moveTo(px,y(127));g.lineTo(px,y(0));g.stroke()
+      if(!(i%stride))g.fillText(inBar?marks[i]:'Bar '+(i+1),px,h-6)
+    }
+    const first=A.lower(data,left),end=A.lower(data,right)
+    let v=data[first-1]?.[1]
+    g.beginPath()
+    if(v!=null)g.moveTo(x(left),y(v))
+    for(let i=first;i<end;i++){
+      const [at,next]=data[i]
+      if(v!=null)g.lineTo(x(at),y(v))
+      else g.moveTo(x(at),y(next))
+      g.lineTo(x(at),y(next))
+      v=next
+    }
+    if(v!=null)g.lineTo(x(right),y(v))
+    g.strokeStyle='#79dec3';g.lineWidth=1.6;g.stroke()
+    g.fillStyle='#79dec3'
+    for(let i=first;i<end;i++){
+      const [at,value]=data[i]
+      g.fillRect(x(at)-2.5,y(value)-2.5,5,5)
+    }
+    const focus=drag?.next??data[A.lower(data,selected)]
+    if(focus&&(drag||focus[0]===selected)&&focus[0]>=left&&focus[0]<right){
+      g.fillStyle='#ff8554';g.beginPath();g.arc(x(focus[0]),y(focus[1]),6,0,Math.PI*2);g.fill()
+    }
+    playhead(shown?.tick)
+  }
+  function playhead(tick){
+    const head=$('ccHeadLine')
+    if(!playing||tick==null){head.hidden=true;return}
+    const [a,b]=bounds(),t=tick*1000
+    head.hidden=t<a||t>=b
+    if(!head.hidden)head.style.left=28+(graph.clientWidth-40)*(t-a)/(b-a)+'px'
+  }
+  function transport(){
+    const filter=ports.player?.options,wire=ports.channels[channel()-1]
+    const input=ports.input&&filter?.mode!=='bridge'&&(!filter?.channel||filter.channel===wire)
+    const send=ports.output&&ports.controls&&!ports.device
+    const data=points(),index=A.lower(data,selected)
+    const chosen=selected!=null&&data[index]?.[0]===selected
+    for(const key of ['Channel','Number','Lanes','Add','Tick','Value'])$('cc'+key).disabled=locked()
+    $('ccBack').disabled=locked()||!chosen||!index
+    $('ccNext').disabled=locked()||!chosen||index===data.length-1
+    $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
+    $('ccClear').disabled=locked()||!data.length
+    $('ccArm').disabled=playing||!!playback||!input
+    $('ccSend').disabled=playing||!!capture||!send||!p.automation?.length
+    $('ccArm').textContent=capture?'Record armed':'Record lane'
+    $('ccSend').textContent=playback?'Send armed':'Send all lanes'
+    pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
+    $('ccPlay').textContent=playing?'Pause':'Play'
+    $('ccPlay').disabled=!playing&&ports.mode==='follow'
+    if(!playing)$('ccHeadLine').hidden=true
+    $('ccRoute').textContent=(input?'Record CC '+cc()+' from input channel '+wire+'. ':'Apply a keyboard input accepting channel '+wire+' to record. ')+
+      (send?'Send uses the primary output and the applied Studio channel map. ':'Enable note output and Studio CCs to send. ')+
+      (ports.mode==='follow'?'Arm before external Start. ':'Arm before Play. ')+
+      'Stop or Pause disarms both. These lanes affect MIDI only.'
+    $('ccSummary').textContent=(chosen?'Point '+(index+1)+' of '+data.length:data.length+' points')+
+      ' · '+A.count(p)+' / 8,192 total'
+  }
+  function select(t){
+    const data=points()
+    const pair=data[Math.min(A.lower(data,t),data.length-1)]
+    selected=pair?.[0]??null
+    $('ccTick').value=(selected??bounds()[0])/1000
+    $('ccTick').max=(arrangementMap().ticks*1000-1)/1000
+    $('ccValue').value=pair?.[1]??64
+    if(selected!=null&&+$('ccView').value){
+      const [lo,hi]=bounds()
+      if(selected<lo||selected>=hi)$('ccView').value=0
+    }
+    transport();draw()
+  }
+  function refresh(){
+    const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
+    lanes.replaceChildren();option('ccLanes','','Choose lane')
+    for(const {channel,cc,points} of p.automation??[])
+      option('ccLanes',channel+'-'+cc,'Ch '+channel+' · CC '+cc+' ('+points.length+')')
+    lanes.value=A.find(p,channel(),cc())?channel()+'-'+cc():''
+    view.replaceChildren();option('ccView',0,'Whole song')
+    for(const b of arrangementMap().bars)option('ccView',b.bar,'Bar '+b.bar+' · '+b.meter)
+    view.value=bar<view.length?bar:0
+    select(selected)
+    if(!armed())info('Edits are saved with the project. MIDI files include all audible lanes.')
+  }
+  $('toAutomation').onclick=()=>{
+    refresh()
+    $('ccHead').focus({preventScroll:true})
+    $('ccHead').scrollIntoView({block:'start'})
+  }
+  $('ccChannel').onchange=$('ccNumber').onchange=()=>{selected=null;refresh()}
+  $('ccLanes').onchange=()=>{
+    if(!$('ccLanes').value)return
+    const [ch,n]=$('ccLanes').value.split('-')
+    $('ccChannel').value=ch;$('ccNumber').value=n
+    selected=null;refresh()
+  }
+  $('ccView').onchange=()=>{
+    const [lo,hi]=bounds()
+    const point=points()[A.lower(points(),lo)]
+    if(point&&point[0]<hi)select(point[0])
+    else{selected=null;$('ccTick').value=lo/1000;transport();draw()}
+  }
+  function put(t,value,previous){
+    if(locked())return
+    try{
+      if(t>=arrangementMap().ticks*1000)throw Error('Choose a tick inside the song.')
+      A.put(p,channel(),cc(),t,value,previous,remember)
+      selected=t;persist();render();refresh()
+    }catch(error){info(error.message);draw()}
+  }
+  function enter(move){
+    const t=$('ccTick').valueAsNumber
+    put(Math.round(t*1000),$('ccValue').valueAsNumber,move?selected:null)
+  }
+  $('ccAdd').onclick=()=>enter(false)
+  $('ccMove').onclick=()=>enter(true)
+  function remove(all){
+    if(locked()||all&&!confirm('Clear this controller lane? You can undo this change.'))return
+    change(()=>A.remove(p,channel(),cc(),all?null:selected))
+    refresh()
+  }
+  $('ccDelete').onclick=()=>remove(false)
+  $('ccClear').onclick=()=>remove(true)
+  for(const [id,dir] of [['ccNext',1],['ccBack',-1]])
+    $(id).onclick=()=>select(points()[A.lower(points(),selected)+dir][0])
+  graph.onkeydown=e=>{
+    if(locked())return
+    if(e.key==='ArrowLeft')$('ccBack').click()
+    else if(e.key==='ArrowRight')$('ccNext').click()
+    else if(e.key==='Delete')$('ccDelete').click()
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      const pair=points()[A.lower(points(),selected)]
+      if(pair&&selected!=null)put(selected,Math.max(0,Math.min(127,pair[1]+(e.key==='ArrowUp'?1:-1))))
+    }else return
+    e.preventDefault()
+  }
+  function pointer(e){
+    const {left,top,width,height}=graph.getBoundingClientRect(),[a,b]=bounds()
+    const t=Math.round(a+(e.clientX-left-28)*(b-a)/(width-40))
+    const v=Math.round(127-127*(e.clientY-top-10)/(height-34))
+    return [Math.max(a,Math.min(b-1,t)),Math.max(0,Math.min(127,v))]
+  }
+  graph.onpointerdown=e=>{
+    if(locked()||e.button||drag)return
+    const [t,v]=pointer(e),[a,b]=bounds(),data=points()
+    let previous=null,best=12
+    for(let i=A.lower(data,a);i<data.length&&data[i][0]<b;i++){
+      const [at,value]=data[i]
+      const distance=Math.hypot((at-t)*(graph.clientWidth-40)/(b-a),(value-v)*(graph.clientHeight-34)/127)
+      if(distance<best){best=distance;previous=at}
+    }
+    graph.setPointerCapture(e.pointerId)
+    drag={id:e.pointerId,previous,next:previous==null?[t,v]:data[A.lower(data,previous)]}
+    draw()
+  }
+  graph.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return
+    drag.next=pointer(e);draw()
+  }
+  graph.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return
+    const {previous,next}=drag
+    drag=null;put(...next,previous)
+  }
+  graph.onpointercancel=graph.onlostpointercapture=()=>{drag=null;draw()}
+  new ResizeObserver(draw).observe(graph)
+
+  function flush(){
+    if(timer==null)return
+    clearTimeout(timer);timer=null
+    persist()
+    if($('io').open){transport();draw()}
+  }
+  function stop(){
+    const active=armed()
+    capture=playback=entry=null
+    flush()
+    if(active){
+      if($('io').open)refresh()
+      $('undo').disabled=!undo.length;$('redo').disabled=!redo.length
+      info('Automation disarmed.')
+    }
+  }
+  window.addEventListener('beforeunload',flush,{capture:true})
+  $('ccPlay').onclick=()=>$('play').click()
+  $('ccStop').onclick=()=>$('stop').click()
+  $('ccArm').onclick=()=>{
+    if(armed())return stop()
+    capture=new A.Capture()
+    transport();info('Ready. Press Play, then turn CC '+cc()+'. Existing points are kept unless their times match.')
+  }
+  $('ccSend').onclick=()=>{
+    if(armed())return stop()
+    playback=new A.Playback()
+    transport();info('Ready. Play will send all audible lanes to the primary output.')
+  }
+  function receive(ch,n,value,time){
+    if(!capture||!playing||ch!==channel()||n!==cc())return false
+    const t=capture.position(time)
+    if(t==null)return true
+    try{
+      A.put(p,ch,n,t,value,null,()=>{
+        if(!entry||entry!==undo.at(-1)){remember();entry=undo.at(-1)}
+      })
+      selected=t
+      if(timer==null)timer=setTimeout(flush,120)
+    }catch(error){stop();info(error.message)}
+    return true
+  }
+  function step(tick,stamp,elapsed,ticks){
+    capture?.step(tick,stamp,elapsed)
+    playback?.step(p,ports,tick,stamp,elapsed,ticks)
+  }
+  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},
+    owns:(wire,n)=>playback?.owns(wire,n)}
 })()
 </script>
 <script>
@@ -9313,8 +9945,10 @@ globalThis.Preservation=(()=>{
   // A take records observations, independently of both virtual and imported assignments.
   // Never fill in unknown settings from a different take or the currently selected voice.
   const maxTakes=128
+  const synthRecords=records=>Object.keys(records).some(key=>key.startsWith('bass/')||key.startsWith('keys/'))
   function setFormat(book){
-    book.format='revival-preservation/'+(book.instrumentRecords?3:book.fmTakes?2:1)
+    const records=book.instrumentRecords
+    book.format='revival-preservation/'+(records?(synthRecords(records)?4:3):book.fmTakes?2:1)
   }
   const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
   const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
@@ -9360,7 +9994,40 @@ globalThis.Preservation=(()=>{
       syncIn:['SYNC IN edge',['Rising','Falling']],syncOut:['SYNC OUT edge',['Rising','Falling']]},
     text:{partner:'Link partner and handoff',substeps:'Between-step notes and rolls'}
   }
+  const onOff=['On','Off']
+  const synthClock={
+    clock:['Clock source',takeChoices.clock],syncUnit:['SYNC interval',['1 step','2 steps']],
+    shortMessages:['RX short MIDI',onOff]
+  }
+  const bass={
+    steps:16,lanes:{},
+    choices:{...synthClock,vcoGroup:['VCO grouping',['1+2+3','1+2 / 3','1 / 2 / 3']]},
+    text:{knobs:'Panel and pitch offsets',controls:'MIDI controls and timing'},
+    annotations:{},
+    hint:'Grouped oscillators share sequence data. Enter only the parts you observed. Mark a slide on the step it leaves.'
+  }
+  for(let i=1;i<=3;i++){
+    const part='VCO '+i
+    bass.choices['mute'+i]=[part+' mute',onOff]
+    bass.choices['wave'+i]=[part+' wave',['Sawtooth','Square']]
+    bass.lanes['active'+i]=part+' active'
+    bass.lanes['note'+i]=part+' note'
+    bass.lanes['slide'+i]=part+' slide'
+    bass.annotations['pitch'+i]=part+' pitch and gate'
+  }
   const instruments={
+    bass,
+    keys:{
+      steps:16,
+      lanes:{active:'Active step',note:'Note or chord',motion:'Knob motion'},
+      choices:{...synthClock,voice:['Voice',['Poly','Unison','Octave','Fifth','Unison ring','Poly ring']],
+        ratio:['Tempo ratio',takeChoices.ratio],flux:['Flux',onOff],stepTrigger:['Step trigger',onOff],
+        motion:['Motion',onOff],smooth:['Smooth',onOff],tempoDelay:['Tempo delay',onOff]},
+      text:{knobs:'Panel including PEAK',controls:'MIDI controls and timing',
+        fluxNotes:'Flux notes and timing reference',motionSource:'Motion recording reference'},
+      annotations:{chord:'Notes and offsets',motion:'Knobs and offsets'},
+      hint:'With Flux on, step numbers are only landmarks. Keep the continuous recording separately. Step trigger applies only with Flux off.'
+    },
     kick:{
       steps:16,
       lanes:{trigger:'Trigger',active:'Active step',accent:'Accent',slide:'Slide',reverse:'Bend reverse'},
@@ -9384,7 +10051,16 @@ globalThis.Preservation=(()=>{
     for(const k of Object.keys({...observationFields,...profile.text}))row[k]=''
     for(const k of Object.keys(profile.choices))row[k]=null
     for(const k of Object.keys(profile.lanes))row.masks[k]=Array(profile.steps).fill(null)
+    if(profile.annotations){
+      row.annotations={}
+      for(const k of Object.keys(profile.annotations))row.annotations[k]=Array(profile.steps).fill('')
+    }
     return row
+  }
+  function validObservation(v,multiline=false){
+    return typeof v==='string'&&v.length<=(multiline?400:160)&&
+      !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
+      (multiline||!/[\n\r]/.test(v))
   }
   function verifyInstrumentRecords(records){
     check(records&&typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length>0,
@@ -9402,23 +10078,26 @@ globalThis.Preservation=(()=>{
         'Invalid instrument record or step mask.')
       for(const [name,[,values]] of Object.entries(profile.choices))
         check(row[name]===null||values.includes(row[name]),'Unknown instrument setting.')
-      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)]){
-        const v=row[name]
-        check(typeof v==='string'&&v.length<=(name==='notes'?400:160)&&
-          !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
-          (name==='notes'||!/[\n\r]/.test(v)),'Invalid instrument record text.')
-      }
+      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)])
+        check(validObservation(row[name],name==='notes'),'Invalid instrument record text.')
+      if(profile.annotations)check(fields(row.annotations,Object.keys(profile.annotations))&&
+        Object.values(row.annotations).every(v=>list(v,profile.steps,s=>validObservation(s))),
+        'Invalid step transcription.')
     }
   }
   function validate(book){
     const keys=['format','manual','report','bank','comparison']
-    const withRecords=book?.format==='revival-preservation/3'
+    const withSynth=book?.format==='revival-preservation/4'
+    const withRecords=book?.format==='revival-preservation/3'||withSynth
     const withTakes=book?.format==='revival-preservation/2'||(withRecords&&Object.hasOwn(book,'fmTakes'))
     if(withRecords)keys.push('instrumentRecords')
     if(withTakes)keys.push('fmTakes')
     check(fields(book,keys)&&(withRecords||withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
-    if(withRecords)verifyInstrumentRecords(book.instrumentRecords)
+    if(withRecords){
+      verifyInstrumentRecords(book.instrumentRecords)
+      check(withSynth===synthRecords(book.instrumentRecords),'Instrument records do not match the file version.')
+    }
     if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)
@@ -9656,7 +10335,7 @@ globalThis.RestorePreview=(()=>{
   const presence=(x,y)=>!x?'added':!y?'removed':'changed'
   function project(a,b,add){
     const fields={name:'Title',meta:'Artist or notes',master:'Master level',scene:'Selected scene',
-      chain:'Scene order',chaining:'Chain switch',linked:'Linked playback',fx:'Effects',timing:'Tempo or meter map'}
+      chain:'Scene order',chaining:'Chain switch',linked:'Linked playback',fx:'Effects',timing:'Tempo or meter map',automation:'MIDI automation'}
     if(a.bpm!==b.bpm)add('Tempo',a.bpm+' → '+b.bpm+' BPM')
     for(const [key,name] of Object.entries(fields))if(!same(a[key],b[key]))add(name,'Changed')
     a.mix.forEach((left,i)=>{
@@ -9739,17 +10418,21 @@ globalThis.RestorePreview=(()=>{
         const lanes=Object.keys(x.masks).filter(k=>!same(x.masks[k],y.masks[k])).length
         const changes=[]
         if(lanes)changes.push(lanes+' step '+(lanes===1?'lane':'lanes')+' changed')
-        if(Object.keys(x).some(k=>k!=='masks'&&x[k]!==y[k]))changes.push('Private observations changed')
+        if(!same(x.annotations,y.annotations))changes.push('Step transcription changed')
+        if(Object.keys(x).some(k=>k!=='masks'&&k!=='annotations'&&x[k]!==y[k]))changes.push('Private observations changed')
         add(title,changes.join(' · '))
       }
     }
+    let takesChanged=false
     for(let slot=1;slot<=16;slot++){
       const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
       const x=takes(before),y=takes(after)
       if(same(x,y))continue
+      takesChanged=true
       const count=x.length+' → '+y.length
       add('FM takes · S'+slot,x.length===y.length?count+' · Performance records changed':count+' private takes')
     }
+    if(!takesChanged&&!same(before.fmTakes||[],after.fmTakes||[]))add('FM takes','Order changed')
     const a=before.report,b=after.report
     if(a&&b){
       slots(a.units,b.units,'Report')
@@ -9762,7 +10445,7 @@ globalThis.RestorePreview=(()=>{
       const u=before[k],v=after[k]
       if(same(u,v))continue
       if(!u||!v){add(name,u?'Removed':'Added');continue}
-      if(u.unit!==v.unit){add(name,'Different unit alias · inventories kept distinct');continue}
+      if(u.unit!==v.unit){add(name,'Different unit alias · current inventory will be replaced');continue}
       const programs=changed(u.programs,v.programs)
       if(programs.length)add(name,'Changed program records '+numbers(programs))
       const diff=Preservation.compare(u,v)
@@ -10285,6 +10968,7 @@ globalThis.InstrumentRecords=(()=>{
     })
     remove.id='prInstRemove'
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
+    if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){
       const field=add(add(row,'label','prWide',title),k==='notes'?'textarea':'input')
       field.id=fieldId(k)
@@ -10348,6 +11032,36 @@ globalThis.InstrumentRecords=(()=>{
     }
     lane.onchange=describe
     describe()
+    if(profile.annotations){
+      const row=line()
+      const step=add(add(row,'label','','Transcription'),'select')
+      step.id='prInstStep'
+      const fields={}
+      for(const [k,title] of Object.entries(profile.annotations)){
+        const input=fields[k]=add(add(row,'label','prWide',title),'input')
+        input.id=fieldId('step'+k[0].toUpperCase()+k.slice(1))
+        input.autocomplete='off'
+        input.placeholder='Unknown'
+        input.maxLength=160
+        input.oninput=()=>{
+          record.annotations[k][step.selectedIndex]=input.value
+          updateLabel(step.selectedIndex)
+          mark()
+        }
+      }
+      function updateLabel(i){
+        const entered=Object.values(record.annotations).some(lane=>lane[i])
+        step.options[i].textContent='Step '+fmt(i+1)+(entered?' · noted':'')
+      }
+      for(let i=0;i<profile.steps;i++){
+        step.add(new Option('',i+1))
+        updateLabel(i)
+      }
+      step.onchange=()=>{
+        for(const [k,input] of Object.entries(fields))input.value=record.annotations[k][step.selectedIndex]
+      }
+      step.onchange()
+    }
     text(line(),'notes','Notes for this position','What changed, or what still needs checking?')
     add(body,'p','','This private record leaves the virtual pattern and coverage status unchanged.')
   }
@@ -10582,10 +11296,105 @@ globalThis.StudioCheckpoints=(()=>{
 })()
 </script>
 <script>
+// Version 1 of the encrypted portable container. Local checkpoints have a separate policy.
+'use strict'
+globalThis.StudioArchive=(()=>{
+  const R=RecoveryRig,magic=R.bytes('VRSBKP01')
+  const headerBytes=36,overhead=headerBytes+16
+  const supported=()=>{if(!globalThis.crypto?.subtle)throw Error('Encryption needs Web Crypto. Open the offline app or use HTTPS.')}
+  function password(text){
+    if(typeof text!=='string'||text.length>1024||[...text.trim()].length<12||
+        /[\r\n\ud800-\udfff]/u.test(text))throw Error('Use at least 12 characters, on one line, up to 1024 UTF-8 bytes.')
+    const value=R.bytes(text)
+    if(value.length>1024)throw Error('Passphrase exceeds 1024 UTF-8 bytes.')
+    return value
+  }
+  async function derive(pass,salt,operation){
+    const value=password(pass)
+    try{
+      const material=await crypto.subtle.importKey('raw',value,'PBKDF2',false,['deriveKey'])
+      return await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
+        material,{name:'AES-GCM',length:256},false,[operation])
+    }finally{value.fill(0)}
+  }
+  const params=header=>({name:'AES-GCM',iv:header.subarray(24),additionalData:header,tagLength:128})
+  function encrypted(data){return data instanceof Uint8Array&&magic.every((v,i)=>data[i]===v)}
+  async function seal(archive,pass){
+    supported()
+    const plain=new Uint8Array(archive.data)
+    await R.open(plain,archive.pin,RigReferences)
+    const header=new Uint8Array(headerBytes)
+    header.set(magic)
+    crypto.getRandomValues(header.subarray(8))
+    const key=await derive(pass,header.subarray(8,24),'encrypt')
+    const payload=await crypto.subtle.encrypt(params(header),key,plain)
+    const data=new Uint8Array(headerBytes+payload.byteLength)
+    data.set(header)
+    data.set(new Uint8Array(payload),headerBytes)
+    return {data,pin:await R.hash(data)}
+  }
+  async function unseal(data,pass,expected=''){
+    supported()
+    if(!encrypted(data)||data.length<=overhead||data.length>R.limit+overhead)
+      throw Error('Invalid or unsupported encrypted backup.')
+    const input=new Uint8Array(data)
+    const sealedPin=await R.hash(input)
+    if(expected&&expected.toLowerCase()!==sealedPin)throw Error('SHA-256 mismatch. Use the encrypted file’s digest.')
+    const header=input.subarray(0,headerBytes)
+    const key=await derive(pass,header.subarray(8,24),'decrypt')
+    let plain
+    try{
+      plain=new Uint8Array(await crypto.subtle.decrypt(params(header),key,input.subarray(headerBytes)))
+    }catch{throw Error('Cannot unlock. Check the passphrase and whether the encrypted file is intact.')}
+    const pin=await R.hash(plain)
+    await R.open(plain,pin,RigReferences)
+    return {data:plain,pin,sealedPin}
+  }
+
+  const ids=R.profiles.map(([id])=>id)
+  const options=withRecords=>['song',...ids,...(withRecords?[...ids.map(id=>'record/'+id),'report']:[])]
+  // Replace whole instruments so an FM phrase cannot silently lose its bank.
+  function select(prior,saved,choices){
+    const valid=options(!!saved.preservation)
+    const scope=new Set(choices)
+    if(!scope.size||[...scope].some(k=>!valid.includes(k)))throw Error('Choose at least one available section.')
+    const out=Score.clone(prior)
+    if(scope.has('song'))out.studio=saved.studio
+    for(const id of ids)if(scope.has(id))out.units[id]=Score.clone(saved.units[id])
+    if(saved.preservation){
+      const from=saved.preservation,to=out.preservation
+      const observations=to.instrumentRecords||{}
+      for(const id of ids){
+        if(!scope.has('record/'+id))continue
+        to.manual[id]=Score.clone(from.manual[id])
+        for(const k of Object.keys(observations))if(k.startsWith(id+'/'))delete observations[k]
+        for(const [k,v] of Object.entries(from.instrumentRecords||{})){
+          if(k.startsWith(id+'/'))observations[k]=Score.clone(v)
+        }
+        if(id==='fm'){
+          for(const k of ['bank','comparison','fmTakes']){
+            if(Object.hasOwn(from,k))to[k]=Score.clone(from[k])
+            else delete to[k]
+          }
+        }
+      }
+      if(Object.keys(observations).length)to.instrumentRecords=observations
+      else delete to.instrumentRecords
+      if(scope.has('report'))to.report=Score.clone(from.report)
+      Preservation.setFormat(to)
+      Preservation.validate(to)
+    }
+    return out
+  }
+  return Object.freeze({seal,unseal,encrypted,limit:R.limit+overhead,options,select,password})
+})()
+</script>
+<script>
 // Recent history and undo live in this tab. Profile checkpoints are opt-in. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
   const T=RecoveryTransaction,R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
+  const A=StudioArchive
   const history=[],panels=['Inventory','FM','Backup']
   let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
   let checkpoint=null,safety
@@ -10636,14 +11445,15 @@ globalThis.StudioPreservation=(()=>{
   function file(id,action,raw=false){
     $(id).onclick=()=>{
       const f=$('prFile')
+      f.accept=raw?'.json,.vrs':'.json'
       f.onchange=()=>{
         const source=f.files[0]
         f.value=''
         if(!source)return
         run(async()=>{
-          if(source.size>R.limit)throw Error('Choose a file of 4 MiB or less.')
+          if(source.size>(raw?A.limit:R.limit))throw Error('Choose a backup with at most 4 MiB of content.')
           const data=new Uint8Array(await source.arrayBuffer())
-          await action(raw?data:R.parse(R.decode(data)))
+          await action(raw?data:R.parse(R.decode(data)),source.name)
         })
       }
       f.click()
@@ -10841,7 +11651,70 @@ globalThis.StudioPreservation=(()=>{
       add(line,'span','',text)
     }
   }
+  const snapshot=()=>({format:'revival-virtual-rig/2',studio:JSON.stringify(p),
+    units:S.clone(rig.units),preservation:S.clone(book)})
+  const chosen=()=>[...$('prSections').querySelectorAll('input:checked')].map(el=>el.value)
+  function describe(keys){
+    const names=R.profiles.filter(([id])=>keys.includes(id)).map(([,name])=>name)
+    const records=R.profiles.filter(([id])=>keys.includes('record/'+id)).map(([,name])=>name)
+    return [keys.includes('song')?'Studio song':'',names.length?'virtual set ('+names.join(', ')+')':'',
+      records.length?'private records ('+records.join(', ')+')':'',keys.includes('report')?'coverage report':''].filter(Boolean).join(' · ')
+  }
+  function scope(h){
+    if($('prSections').childElementCount)return
+    const grid=$('prSections')
+    function item(key,label){
+      const row=add(grid,'label'),box=add(row,'input')
+      box.type='checkbox'
+      box.value=key
+      box.checked=true
+      box.onchange=()=>updatePreview(history[current])
+      add(row,'span','',label)
+    }
+    item('song','Studio song')
+    if(h.v2)item('report','Coverage report')
+    else add(grid,'small','','Original file · records kept')
+    add(grid,'h4','','Virtual instruments')
+    add(grid,'h4','',h.v2?'Private records':'')
+    for(const [id,name] of R.profiles){
+      item(id,name)
+      grid.lastChild.firstChild.setAttribute('aria-label','Virtual '+name)
+      if(h.v2){
+        item('record/'+id,name)
+        grid.lastChild.firstChild.setAttribute('aria-label',name+' records')
+      }else add(grid,'span')
+    }
+    $('prOnlyNotes').disabled=!h.v2
+  }
+  function updatePreview(h){
+    const keys=chosen(),all=keys.length===A.options(h.v2).length
+    $('prScopeLabel').textContent=all?'Everything':keys.length+' selected'
+    $('prRecover').textContent=all?'Restore in Studio':'Restore selection'
+    $('prScopeError').hidden=true
+    $('prRecover').disabled=!h.checked
+    try{
+      const saved=JSON.parse(R.decode(h.data))
+      const result=all?saved:A.select(snapshot(),saved,keys)
+      if(!h.v2)delete result.preservation
+      beforeRestore(result)
+    }catch(e){
+      $('prRecover').disabled=true
+      $('prScopeError').textContent=e.message
+      $('prScopeError').hidden=false
+      $('prPreviewRows').replaceChildren()
+      $('prPreviewTitle').textContent='Check selection'
+    }
+  }
+  for(const id of ['prAll','prOnlySong','prOnlyNotes','prNone'])$(id).onclick=()=>{
+    for(const box of $('prSections').querySelectorAll('input')){
+      box.checked=id==='prAll'||(id==='prOnlySong'&&box.value==='song')||
+        (id==='prOnlyNotes'&&(box.value==='report'||box.value.startsWith('record/')))
+    }
+    updatePreview(history[current])
+  }
   function resetDetails(){
+    $('prSections').replaceChildren()
+    $('prSelect').open=false
     $('prPreview').open=false
     $('prTrials').open=false
   }
@@ -10866,10 +11739,12 @@ globalThis.StudioPreservation=(()=>{
     $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
     $('prResult').textContent=h.result
     $('prDrillResult').textContent=h.drill||'Interrupt a test restore at each step and verify the previous set.'
-    // This buffer passed independent readback before entering history. Recheck on restore.
-    beforeRestore(JSON.parse(R.decode(h.data)))
+    $('prCipher').hidden=!h.sealedPin
+    $('prCipherPin').textContent=h.sealedPin||''
+    scope(h)
+    updatePreview(h)
     showTrials(h)
-    $('prRecover').disabled=$('prProject').disabled=$('prDrill').disabled=!h.checked
+    $('prProject').disabled=$('prDrill').disabled=!h.checked
   }
   async function readback(h,fault='exact'){
     const result=await R.restore(h.data,h.pin,refs,fault)
@@ -10902,9 +11777,67 @@ globalThis.StudioPreservation=(()=>{
       await rememberCopy(saved.data,saved.pin,revision)
     }))
   }
-  file('prOpen',async data=>{
+  function askKey(create){
+    const box=$('prLock'),form=$('prLockForm')
+    const secret=$('prSecret'),again=$('prConfirm'),error=$('prLockError')
+    error.textContent=''
+    $('prLockTitle').textContent=create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=create?
+      'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
+      'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
+    $('prLockOK').textContent=create?'Encrypt and save':'Unlock'
+    $('prRepeat').hidden=again.disabled=!create
+    again.required=create
+    return new Promise(resolve=>{
+      function finish(value){
+        secret.value=again.value=''
+        form.onsubmit=box.oncancel=$('prLockCancel').onclick=null
+        box.close()
+        resolve(value)
+      }
+      $('prLockCancel').onclick=()=>finish(null)
+      box.oncancel=e=>{e.preventDefault();finish(null)}
+      form.onsubmit=e=>{
+        e.preventDefault()
+        try{
+          A.password(secret.value).fill(0)
+          if(create&&secret.value!==again.value)throw Error('Passphrases do not match.')
+          finish(secret.value)
+        }catch(err){error.textContent=err.message}
+      }
+      box.showModal()
+      secret.focus()
+    })
+  }
+  $('prEncrypt').onclick=()=>run(async()=>{
+    const h=history[current],pass=await askKey(true)
+    if(pass===null)return report('Encryption cancelled.')
+    report('Encrypting and verifying the exported file…')
+    const sealed=await A.seal(h,pass)
+    const checked=await A.unseal(sealed.data,pass,sealed.pin)
+    if(checked.pin!==h.pin)throw Error('Encrypted readback failed.')
+    download('studio-'+sealed.pin.slice(0,12)+'.vrs',new Blob([sealed.data],{type:'application/octet-stream'}))
+    h.sealedPin=sealed.pin
+    if(h.revision===revision)notesDirty=bankDirty=false
+    report('Encrypted backup verified. Keep the encrypted digest and passphrase separately.')
+  })
+  $('prCipherReceipt').onclick=()=>{
+    const pin=history[current].sealedPin
+    download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+  }
+  file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()
-    await rememberCopy(data,pin,null)
+    if(A.encrypted(data)||/\.vrs$/i.test(name)){
+      if(!A.encrypted(data))throw Error('Unsupported or damaged encrypted backup.')
+      const pass=await askKey(false)
+      if(pass===null)return report('Unlock cancelled.')
+      report('Checking encrypted backup…')
+      const opened=await A.unseal(data,pass,pin)
+      if(await rememberCopy(opened.data,opened.pin,null)){
+        history[current].sealedPin=opened.sealedPin
+        report('Encrypted backup verified. Review the decrypted copy in this tab before restoring.')
+      }
+    }else await rememberCopy(data,pin,null)
     $('prDigest').value=''
   },true)
   $('prSave').onclick=()=>{
@@ -10971,10 +11904,13 @@ globalThis.StudioPreservation=(()=>{
   const workspace=()=>({song:p,units:rig.units,records:book})
   async function applyRestore(target,undoing){
     guard()
-    const state=await T.stage(target,refs)
+    const keys=undoing?A.options(true):chosen()
+    const whole=undoing||keys.length===A.options(target.v2).length
+    const original=await T.stage(target,refs)
+    const previous=snapshot()
+    const state=whole?original:A.select(previous,original,keys)
+    if(!whole)await T.verify(state,await R.backup(state,refs),refs)
     const next=R.project(state.studio)
-    const previous={format:'revival-virtual-rig/2',studio:JSON.stringify(p),
-      units:S.clone(rig.units),preservation:S.clone(book)}
     // Keep the safety copy private and separate from the five exportable backups.
     let prior=null
     if(!undoing){
@@ -10988,11 +11924,11 @@ globalThis.StudioPreservation=(()=>{
     guard()
     T.assertWorkspace(workspace(),previous,previous.preservation)
     const warning=undoing?'Undo the last restore? This discards later song, virtual set and private record edits.':
-      (state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
+      (!whole?'Replace only '+describe(keys)+'?':state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
         'This original backup replaces the virtual set and keeps your current personal records.')+
       (checkpoint?' This replaces your previous restore point.':' Undo is available in Backups until the next restore or tab close.')
-    const changes=RestorePreview.compare(workspace(),state).count
-    const ok=project(next,[changes+' workspace changes',warning],()=>{
+    const {count:changes,sections}=RestorePreview.compare(workspace(),state)
+    const install=()=>{
       const oldRig=rig,oldBook=book
       try{
         rig={units:S.clone(state.units)}
@@ -11002,14 +11938,26 @@ globalThis.StudioPreservation=(()=>{
         rig=oldRig;book=oldBook
         throw Error('Loaded workspace failed verification. Previous draft and records kept. '+error.message)
       }
-    })
+    }
+    const summary=changes+' workspace changes'
+    let ok
+    if(keys.includes('song'))ok=project(next,[summary,warning],install)
+    else if(confirm(summary+'\n'+warning)){
+      install()
+      safety.edited()
+      ok=true
+    }
     if(!ok)return report('Restore cancelled. Current draft and records kept.')
-    if(state.preservation)notesDirty=undoing?target.notesDirty:false
-    bankDirty=undoing?target.bankDirty:false
+    if(whole&&state.preservation)notesDirty=undoing?target.notesDirty:false
+    if(whole)bankDirty=undoing?target.bankDirty:false
+    else{
+      if(sections[1].rows.length)bankDirty=true
+      if(sections[2].rows.length)notesDirty=true
+    }
     revision++
     checkpoint=prior
     $('prView').value='manual'
-    const result=(undoing?'Rolled back to ':'Restored ')+p.name+' · Workspace verified.'
+    const result=whole?(undoing?'Rolled back to ':'Restored ')+p.name+' · Workspace verified.':'Selection restored · Workspace verified.'
     report(result)
     message(result+(undoing?'':' Undo in Librarian → Backups.'))
     dlg.close()
@@ -11042,8 +11990,7 @@ globalThis.StudioPreservation=(()=>{
     snapshot:()=>{
       guard()
       rig??=R.fixture(refs)
-      return {format:'revival-virtual-rig/2',studio:JSON.stringify(p),
-        units:S.clone(rig.units),preservation:S.clone(book)}
+      return snapshot()
     },
     busy:()=>!!(pending||playing||recordPending||recorder?.active),
     review:copy=>run(async()=>{
