@@ -1,4 +1,4 @@
-// node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=3 [--dense] [--stage]
+// node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=3 [--dense|--sustained] [--stage]
 // The same silent probe runs in the packaged desktop renderer.
 'use strict'
 const assert=require('node:assert/strict')
@@ -9,7 +9,8 @@ const fs=require('node:fs')
 
 async function main(){
   const args=process.argv.slice(2)
-  const dense=args.includes('--dense'),alternate=args.includes('--stage')?'stage':'live'
+  const sustained=args.includes('--sustained'),dense=args.includes('--dense')||sustained
+  const alternate=args.includes('--stage')?'stage':'live'
   const flag=key=>args.find(arg=>arg.startsWith('--'+key+'='))?.slice(key.length+3)
   const choice=flag('browser')||process.env.STUDIO_BROWSER||'msedge'
   const runs=Number(flag('runs')||1)
@@ -41,11 +42,11 @@ async function main(){
       const response=await page.goto(url)
       if(web)assert.ok(response.ok(),'Studio page unavailable')
       const first=run%2?'balanced':alternate
-      const {report,unchanged}=await page.evaluate(async ({first,dense,alternate})=>{
+      const {report,unchanged}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
         const before=JSON.stringify(p)
-        const report=await StudioBenchmark.run({first,dense,alternate})
+        const report=await StudioBenchmark.run({first,dense,sustained,alternate})
         return {report,unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
-      },{first,dense,alternate})
+      },{first,dense,sustained,alternate})
       await page.close()
       assert.deepEqual(errors,[])
       assert.ok(unchanged,'Probe touched the project, main audio context or MIDI')
@@ -54,7 +55,7 @@ async function main(){
       console.log(JSON.stringify(receipt))
       assert.equal(report.format,'studio-timing/1')
       assert.equal(report.first,first)
-      assert.equal(report.workload,dense?'dense':'reference')
+      assert.equal(report.workload,sustained?'sustained':dense?'dense':'reference')
       for(const result of [report.balanced,report[alternate]]){
         assert.ok(['ok','unavailable','incomplete'].includes(result.status),'Unknown benchmark status')
         if(result.status!=='ok'){
@@ -62,16 +63,16 @@ async function main(){
           if(args.includes('--observe')||result.status==='unavailable'&&!args.includes('--require-audio'))continue
         }
         assert.equal(result.status,'ok',result.reason)
-        assert.equal(result.steps,14)
-        assert.equal(result.attacks,6)
-        assert.equal(result.referenceAttacks,6)
-        assert.equal(result.loadVoices,dense?167:0)
-        assert.equal(result.voices,6+result.loadVoices)
+        assert.equal(result.steps,sustained?56:14)
+        assert.equal(result.attacks,sustained?20:6)
+        assert.equal(result.referenceAttacks,result.attacks)
+        assert.equal(result.loadVoices,sustained?668:dense?167:0)
+        assert.equal(result.voices,result.attacks+result.loadVoices)
         assert.equal(result.leadMs,result===report.balanced?35:alternate==='stage'?100:24)
         assert.equal(result.loadPeak>0,dense)
         if(result.denseGuards!==undefined){
           // Two rolls can share one extension if several steps in between run late.
-          if(dense&&result!==report.stage)assert.ok([1,2].includes(result.denseGuards))
+          if(dense&&result!==report.stage)assert.ok(result.denseGuards>=1&&result.denseGuards<=(sustained?8:2))
           else assert.equal(result.denseGuards,0)
           assert.ok([36,75,112,208,400].includes(result.longestWake.windowMs))
         }

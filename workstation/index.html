@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.0</title>
+<title>Volca Revival Studio 2.1</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="samples.css">
 <link rel="stylesheet" href="synth.css">
 <link rel="stylesheet" href="preserve.css">
+<link rel="stylesheet" href="fm_timeline.css">
 </head>
 <body>
 <main>
@@ -138,7 +139,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.0</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.1</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -168,6 +169,7 @@
     <div class="prLine"><label><span id="prPosition"></span><select id="prState"></select></label><label>Unit alias<input id="prAlias" maxlength="48" autocomplete="off" spellcheck="false"></label></div>
     <p id="prReference"></p>
     <label id="prNoteLabel">Private note<textarea id="prNote" rows="2" maxlength="400" placeholder="Settings, source or outstanding checks"></textarea></label>
+    <div id="prInstrument" hidden></div>
    </div>
   </div>
   <p id="prExplain"></p>
@@ -188,6 +190,19 @@
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Includes your current song, personal records and the separate virtual set. Keep a copy of the file and its SHA-256 in different places.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste the saved digest to check a file"></label><button id="prOpen">Open backup</button></div>
+  <details id="prStorage">
+   <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
+   <div class="prLocal">
+    <p>Keep the last two distinct workspaces in this profile, including samples and private notes. Copies are unencrypted. Auto-save runs after edits while stopped. Keep separate backup files.</p>
+    <div class="prLine">
+     <button id="prSavePoint">Save checkpoint</button>
+     <label class="prAuto"><input type="checkbox" id="prAuto" autocomplete="off"> Auto-save checkpoints in this tab</label>
+    </div>
+    <div id="prPoints"></div>
+    <div class="actions"><button id="prRefresh">Refresh</button><button id="prCrashTest">Test interruption</button><button id="prClearPoints" hidden>Delete checkpoints</button></div>
+    <p role="status" id="prPointStatus">Open to review saved checkpoints. Loading a copy lets you preview changes first.</p>
+   </div>
+  </details>
   <div id="prHistoryBox" hidden>
    <label>Recent backups · last five in this tab<select id="prHistory"></select></label>
    <div class="prBox">
@@ -427,7 +442,7 @@
  <p id="timingStatus"></p>
  <section class="benchPanel">
   <div class="benchChoices">
-   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option><option value="sustained">Sustained · 4 bars</option></select></label>
    <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
    <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
   </div>
@@ -505,7 +520,7 @@
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>
- <p><b>Librarian</b> tracks saved slots and live edits, keeps FM performance notes, compares original FM inventories and rehearses backups and rollback. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
+ <p><b>Librarian</b> tracks saved slots and live edits, compares FM takes and rehearses backups and rollback. Under Backups, open Crash recovery to store a checkpoint in this profile. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
  <p><b>Sample kit</b> loads local WAVs into the ten Beats parts. The local draft keeps the trimmed audio. Choose whether to include it in song, set, library and Project MIDI files. <b>Try Prism Circuit</b> demonstrates both editors.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
@@ -547,7 +562,10 @@
 <script src="../recovery/rig.js"></script>
 <script src="../recovery/preview.js"></script>
 <script src="../recovery/transaction.js"></script>
+<script src="fm_timeline.js"></script>
 <script src="fm_takes.js"></script>
+<script src="instrument_records.js"></script>
+<script src="checkpoints.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

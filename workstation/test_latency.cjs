@@ -377,3 +377,96 @@ test('a gain edit updates its own bus without rescheduling all 23 channel strips
   graph.update(score)
   assert.deepEqual(writes,[delay])
 })
+
+// One full 7.5-second sustained take, with two observed Mac gap lengths
+// repeated on a synthetic cadence. Each step takes 2 ms to build. Assume
+// every voice has the earliest possible deadline on its step.
+const markerSong=StudioBenchmark.fixture(true),loadSong=StudioBenchmark.denseFixture(true)
+const markerMap=Score.timeline(markerSong),loadMap=Score.timeline(loadSong)
+const counts=loadMap.steps.map(({scene,position},j)=>{
+  const background=loadSong.scenes[scene].reduce((n,part,i)=>
+    n+Score.events(part,i,Score.timeAt(loadSong,i,position),7).length,0)
+  const probe=markerMap.steps[j]
+  return background+Score.events(markerSong.scenes[probe.scene][0],0,probe.position,14).length
+})
+function sustainedSweep(mode,protect){
+  const sums={late:0,restarts:0,lateVoices:0,early:0}
+  for(let start=0;start<600;start+=40){
+    const t=new StudioTiming()
+    t.select(mode)
+    let due=t.begin({}),wake=0,j=0,stall=0
+    while(j<counts.length){
+      let now=wake/1000
+      t.wake(wake,due,now)
+      if(!protect)t.burstUntil=null // Studio 2.0 still uses the dense extension
+      for(let budget=4;budget--&&j<counts.length&&due<now+t.horizon;j++){
+        if(due-now>.112)sums.early++
+        if(t.observeStep(due,now))due=now+t.settings.lead
+        now+=.002
+        for(let n=0;n<counts[j];n++)t.observeVoice(due,now)
+        due+=markerMap.secondsAt(24*(j+1))-markerMap.secondsAt(24*j)
+      }
+      const next=stall<11?start+stall*600:Infinity
+      if(wake===next)wake+=(stall++%2?176.2:123.5)
+      else wake=Math.min(next,wake+t.settings.poll)
+    }
+    assert.equal(stall,11)
+    assert.equal(t.voices,688)
+    assert.equal(t.steps,56)
+    for(const k of ['late','restarts','lateVoices'])sums[k]+=t[k]
+  }
+  return sums
+}
+
+test('sustained synthetic load over 15 phase offsets protects Live and Balanced, leaving Stage fixed',()=>{
+  for(const [mode,prior,current] of [
+    ['live',[27,4,297,395],[12,3,103,667]],
+    ['balanced',[22,0,305,396],[7,0,79,667]],
+    ['stage',[0,0,0,825],[0,0,0,825]]
+  ]){
+    const totals=([late,restarts,lateVoices,early])=>({late,restarts,lateVoices,early})
+    assert.deepEqual(sustainedSweep(mode,false),totals(prior))
+    assert.deepEqual(sustainedSweep(mode,true),totals(current))
+  }
+})
+
+test('only recurring slow wakes extend the window, for one interval plus a poll up to one second',()=>{
+  for(const mode of ['live','balanced']){
+    const t=new StudioTiming()
+    t.select(mode)
+    const lead=t.begin({})
+    t.wake(0)
+    t.wake(80)
+    t.wake(160)
+    assert.equal(t.horizon,.112)
+    t.wake(270)
+    assert.equal(t.horizon,.208)
+    assert.equal(t.burstGuards,1)
+    assert.match(t.report(),/1 repeated-gap extension/)
+    const end=380+t.settings.poll
+    for(let time=280;time<end;time+=8)t.wake(time)
+    assert.equal(t.horizon,.208)
+    t.wake(end)
+    assert.equal(t.horizon,.112)
+    assert.equal(t.startLead,lead)
+    t.wake(1800)
+    assert.equal(t.horizon,.112,'previous delay too old')
+    t.wake(2800)
+    assert.equal(t.horizon,.208)
+    assert.equal(t.burstUntil,3800)
+    t.wake(2900)
+    assert.equal(t.burstUntil,3800,'a shorter interval does not end existing protection')
+    t.reset()
+    assert.equal(t.burstGuards,0)
+    assert.equal(t.horizon,.208)
+    t.begin()
+    assert.equal(t.horizon,t.settings.ahead)
+    t.wake(3000);t.wake(3110)
+    assert.equal(t.horizon,.112,'a new transport does not reuse old gaps')
+  }
+  const stage=new StudioTiming()
+  stage.select('stage')
+  for(const time of [0,50,146,400])stage.wake(time)
+  assert.equal(stage.burstGuards,0)
+  assert.equal(stage.horizon,.4)
+})

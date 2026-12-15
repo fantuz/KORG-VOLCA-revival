@@ -9,6 +9,35 @@ require('./benchmark.js')
 const {fixture,denseFixture,measure,compare,run,describe}=StudioBenchmark
 const score=[0,287.5,737.5,1125,1500,1750]
 
+test('a sustained take has four complete bars of metered voices and one alignment for all 20 notes',()=>{
+  const song=fixture(true),load=denseFixture(true)
+  const map=Score.timeline(song),band=Score.timeline(load)
+  assert.equal(map.steps.length,56)
+  assert.equal(map.seconds,7.5)
+  assert.equal(band.steps.length,56)
+  assert.equal(band.seconds,map.seconds)
+  const attacks=[]
+  let extra=0
+  for(const [j,{scene,position}] of map.steps.entries()){
+    const when=map.secondsAt(j*24)
+    assert.equal(when,band.secondsAt(j*24))
+    const step=band.steps[j]
+    for(const [i,lane] of load.scenes[step.scene].entries())
+      extra+=Score.events(lane,i,Score.timeAt(load,i,step.position),7).length
+    if(song.scenes[scene][0].steps[position].note!==null)attacks.push({ms:when*1000,db:-10})
+  }
+  assert.equal(attacks.length,20)
+  assert.equal(extra,668)
+  const take={rate:48000,attacks:attacks.map(({ms,db},i)=>({ms:ms+(i<15?25:42),db}))}
+  const result=compare(take,{attacks},true)
+  assert.equal(result.status,'ok')
+  assert.equal(result.medianOffsetMs,25)
+  assert.equal(result.maxResidualMs,17,'drift in the last bar must be visible')
+  take.attacks.pop()
+  assert.equal(compare(take,{attacks},true).status,'incomplete')
+  assert.equal(compare(take,{attacks}).status,'incomplete')
+})
+
 test('the dense mix exercises all 23 lanes on the unchanged 14-step marker timeline',()=>{
   const song=denseFixture(),reference=Score.timeline(fixture(),1,1),map=Score.timeline(song)
   assert.equal(map.steps.length,14)
@@ -203,6 +232,7 @@ test('missing audio or cancellation returns clear diagnostics and no fabricated 
   assert.match(describe(stage),/Stage · Timing check cancelled/)
   assert.equal(stage.live,undefined)
   await assert.rejects(run({dense:'yes'}),/Choose/)
+  await assert.rejects(run({sustained:'yes'}),/Choose/)
 })
 
 test('timing tables keep the dense runs separate, preserve retries and still read 1.6',()=>{

@@ -88,6 +88,9 @@ globalThis.Preservation=(()=>{
   // A take records observations, independently of both virtual and imported assignments.
   // Never fill in unknown settings from a different take or the currently selected voice.
   const maxTakes=128
+  function setFormat(book){
+    book.format='revival-preservation/'+(book.instrumentRecords?3:book.fmTakes?2:1)
+  }
   const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
   const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
     transport:['Start','Continue','Positioned Continue'],warp:['On','Off'],
@@ -122,12 +125,75 @@ globalThis.Preservation=(()=>{
     if(!t.ratio||!t.warp||t.active.includes(null)||!t.active.some(Boolean))return null
     return (t.warp==='On'?16:t.active.filter(Boolean).length)*Number(t.ratio.slice(-1))
   }
+  // One private observation per saved position or live edit. The fixed unit ID
+  // identifies the position even if the editable alias changes after the take.
+  const tribe={
+    steps:8,
+    lanes:{synth:'Synth active',bd:'Bass drum active',sd:'Snare active',hh:'Hi-hat active'},
+    choices:{startup:['Startup',['Initial','Saved','Demo']],flux:['Flux',['On','Off']],
+      automation:['Synth volume automation',['Present','Absent']],handoff:['Link role',['First','Following','Unlinked']],
+      syncIn:['SYNC IN edge',['Rising','Falling']],syncOut:['SYNC OUT edge',['Rising','Falling']]},
+    text:{partner:'Link partner and handoff',substeps:'Between-step notes and rolls'}
+  }
+  const instruments={
+    kick:{
+      steps:16,
+      lanes:{trigger:'Trigger',active:'Active step',accent:'Accent',slide:'Slide',reverse:'Bend reverse'},
+      choices:{motion:['Motion playback',['On','Off']]},
+      text:{swing:'Swing',volume:'Volume',chain:'Chain range',knobs:'Knobs and motion reference'}
+    },
+    beats:{
+      steps:16,
+      lanes:{kick:'Kick',snare:'Snare',lowTom:'Low tom',highTom:'High tom',closedHat:'Closed hi-hat',
+        openHat:'Open hi-hat',clap:'Clap',claves:'Claves',agogo:'Agogo',crash:'Crash',active:'Active step'},
+      choices:{stutter:['Stutter scope',['Selected part','Global']],
+        stutterMotion:['Stutter motion',['Present','Absent']],pcmMotion:['PCM speed motion',['Present','Absent']]},
+      text:{stutterPart:'Stutter part',stutterTime:'Stutter time',stutterDepth:'Stutter depth',pcmSpeed:'PCM speed by part'}
+    },
+    'monotribe-a':tribe,'monotribe-b':tribe
+  }
+  const observationFields={evidence:'Evidence reference',firmware:'Firmware',tempo:'Tempo or clock'}
+  function instrumentRecord(id,unit){
+    const profile=instruments[id]
+    const row={unit,notes:'',masks:{}}
+    for(const k of Object.keys({...observationFields,...profile.text}))row[k]=''
+    for(const k of Object.keys(profile.choices))row[k]=null
+    for(const k of Object.keys(profile.lanes))row.masks[k]=Array(profile.steps).fill(null)
+    return row
+  }
+  function verifyInstrumentRecords(records){
+    check(records&&typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length>0,
+      'Expected instrument records.')
+    for(const [key,row] of Object.entries(records)){
+      const id=key.split('/')[0]
+      const count=RecoveryRig.profiles.find(([unit])=>unit===id)?.[2]
+      check(Object.hasOwn(instruments,id)&&
+        (key===id+'/live'||Array.from({length:count},(_,i)=>id+'/'+(i+1)).includes(key)),
+        'Unknown instrument or position.')
+      const profile=instruments[id]
+      check(fields(row,Object.keys(instrumentRecord(id)))&&alias(row.unit)&&
+        fields(row.masks,Object.keys(profile.lanes))&&
+        Object.values(row.masks).every(v=>list(v,profile.steps,s=>s===null||typeof s==='boolean')),
+        'Invalid instrument record or step mask.')
+      for(const [name,[,values]] of Object.entries(profile.choices))
+        check(row[name]===null||values.includes(row[name]),'Unknown instrument setting.')
+      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)]){
+        const v=row[name]
+        check(typeof v==='string'&&v.length<=(name==='notes'?400:160)&&
+          !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
+          (name==='notes'||!/[\n\r]/.test(v)),'Invalid instrument record text.')
+      }
+    }
+  }
   function validate(book){
     const keys=['format','manual','report','bank','comparison']
-    const withTakes=book?.format==='revival-preservation/2'
+    const withRecords=book?.format==='revival-preservation/3'
+    const withTakes=book?.format==='revival-preservation/2'||(withRecords&&Object.hasOwn(book,'fmTakes'))
+    if(withRecords)keys.push('instrumentRecords')
     if(withTakes)keys.push('fmTakes')
-    check(fields(book,keys)&&(withTakes||book.format==='revival-preservation/1'),
+    check(fields(book,keys)&&(withRecords||withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
+    if(withRecords)verifyInstrumentRecords(book.instrumentRecords)
     if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)
@@ -136,5 +202,5 @@ globalThis.Preservation=(()=>{
     return book
   }
   return {states,alias,empty,validate,summary,coverage,inventory,compare,
-    maxTakes,takeLimits,takeChoices,fmTake,periods}
+    maxTakes,takeLimits,takeChoices,fmTake,periods,setFormat,instruments,observationFields,instrumentRecord}
 })()

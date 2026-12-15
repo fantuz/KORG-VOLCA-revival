@@ -4,11 +4,14 @@
 globalThis.StudioBenchmark=(()=>{
   const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
   const scoreMs=[0,287.5,737.5,1125,1500,1750]
+  // Omit the last probe in each repeated bar to leave room for the next
+  // downbeat and the attack detector's 100 ms silence requirement.
+  const longScoreMs=Array.from({length:4},(_,bar)=>scoreMs.slice(0,-1).map(ms=>ms+bar*1875)).flat()
   const round=x=>Number.isFinite(x)?Math.round(1000*x)/1000:null
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
   let busy=false
 
-  function fixture(){
+  function fixture(sustained=false){
     const song=Score.make()
     song.chaining=true
     song.chain='AB'
@@ -17,17 +20,27 @@ globalThis.StudioBenchmark=(()=>{
     song.mix[0].decay=0
     for(const [step,note,velocity] of phrase)
       Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
+    if(sustained){
+      song.chain='ABAB'
+      song.scenes[0][0].steps[13].note=null
+      song.scenes[1]=Score.clone(song.scenes[0])
+      song.timing=Array.from({length:4},(_,i)=>song.timing.slice(0,3).map(row=>({...row,bar:i+1}))).flat()
+    }
     return song
   }
 
   // Independent of the user's song, kit and MIDI settings. A second mixer
   // plays two seven-step scenes on the same audio clock as the markers.
-  function denseFixture(){
+  function denseFixture(sustained=false){
     const song=Score.make(true)
     song.chaining=true
     song.chain='AB'
     song.timing=[{bar:1,tick:0,meter:'7/16'},{bar:1,tick:12,us:600000},
       {bar:1,tick:132,us:500000}]
+    if(sustained){
+      song.chain='ABABABAB'
+      song.timing=Array.from({length:4},(_,i)=>song.timing.map(row=>({...row,bar:2*i+1}))).flat()
+    }
     song.mix[0].voice='nubass'
     for(const [i,voice,index] of [[1,'fm',0],[2,'modular',0],[3,'fm2',1]])
       Object.assign(song.mix[i],{voice,patch:StudioSynth.make(voice,index)})
@@ -68,17 +81,18 @@ globalThis.StudioBenchmark=(()=>{
     return {rate,attacks}
   }
 
-  function compare(take,reference){
+  function compare(take,reference,sustained=false){
     const live=take.attacks,offline=reference.attacks
+    const expected=sustained?longScoreMs:scoreMs
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
-    if(live.length!==phrase.length||offline.length!==phrase.length)
-      return {...result,status:'incomplete',reason:'Expected six attacks in each recording.'}
-    const deviations=offline.map((a,i)=>a.ms-scoreMs[i])
+    if(live.length!==expected.length||offline.length!==expected.length)
+      return {...result,status:'incomplete',reason:'Expected '+expected.length+' attacks in each recording.'}
+    const deviations=offline.map((a,i)=>a.ms-expected[i])
     if(Math.max(...deviations)-Math.min(...deviations)>4)
       return {...result,status:'incomplete',reason:'Offline reference drifted from the score.'}
     const offsets=live.map((a,i)=>a.ms-offline[i].ms).sort((a,b)=>a-b)
-    const median=(offsets[2]+offsets[3])/2
+    const middle=offsets.length/2,median=(offsets[middle-1]+offsets[middle])/2
     const maxResidual=Math.max(...offsets.map(v=>Math.abs(v-median)))
     return {...result,status:'ok',medianOffsetMs:round(median),maxResidualMs:round(maxResidual),
       maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
@@ -98,11 +112,11 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal,load){
+  async function take(song,mode,signal,load,sustained){
     const timing=new StudioTiming()
     timing.select(mode)
     const {warmup,poll}=timing.settings
-    const {steps,secondsAt}=Score.timeline(song,1,1)
+    const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
     let interval,recorder,closed=false
@@ -186,11 +200,11 @@ globalThis.StudioBenchmark=(()=>{
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
-        denseGuards:timing.denseGuards,longestWake:timing.longestWake,
+        denseGuards:timing.denseGuards,burstGuards:timing.burstGuards,longestWake:timing.longestWake,
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
-    try{return await bounded(capture(),signal,6000)}
+    try{return await bounded(capture(),signal,sustained?13000:6000)}
     finally{
       closed=true
       clearInterval(interval)
@@ -199,25 +213,25 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced',dense=false,alternate='live'}={}){
+  async function run({signal,first='balanced',dense=false,sustained=false,alternate='live'}={}){
     if(busy)throw Error('A timing check is already running.')
     if(!['live','stage'].includes(alternate))throw Error('Choose Live or Stage for comparison.')
     if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
-    if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
+    if(typeof dense!=='boolean'||typeof sustained!=='boolean')throw Error('Choose a reference, dense or sustained test.')
     busy=true
-    const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
+    const report={format:'studio-timing/1',first,workload:sustained?'sustained':dense?'dense':'reference'}
     try{
-      const song=fixture(),load=dense?denseFixture():null
+      const song=fixture(sustained),load=dense||sustained?denseFixture(sustained):null
       let reference
       for(const mode of first==='balanced'?['balanced',alternate]:[alternate,'balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal,load)
-          reference??=await bounded(StudioMix.render(song,-1,1,1).then(measure),signal,1600)
-          report[mode]={...metrics,...compare(await measure(wav),reference)}
-          if(dense&&report[mode].status==='ok'&&!(metrics.loadVoices>0&&metrics.loadPeak>0))
+          const {wav,...metrics}=await take(song,mode,signal,load,sustained)
+          reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
+          report[mode]={...metrics,...compare(await measure(wav),reference,sustained)}
+          if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
       }
@@ -227,11 +241,13 @@ globalThis.StudioBenchmark=(()=>{
 
   function describe(report){
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
-      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+(report.workload==='dense'?' · Dense':'')
+      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
+        (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
-      return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+      return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
+        (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+

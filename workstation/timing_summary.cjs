@@ -1,4 +1,4 @@
-// From the project root: node workstation/timing_summary.cjs [file.jsonl] [reference|dense]
+// From the project root: node workstation/timing_summary.cjs [file.jsonl] [reference|dense|sustained]
 // Accept the archived JSON lines or a single CLI --json array.
 'use strict'
 const fs=require('node:fs')
@@ -7,13 +7,14 @@ const assert=require('node:assert/strict')
 const text=fs.readFileSync(process.argv[2]||path.join(__dirname,'results-1.7.jsonl'),'utf8').trim()
 const rows=text.startsWith('[')?JSON.parse(text):text.split(/\r?\n/).map(line=>JSON.parse(line))
 const workload=process.argv[3]
-if(workload)assert.ok(['reference','dense'].includes(workload),'Expected reference or dense')
+const workloads=['reference','dense','sustained']
+if(workload)assert.ok(workloads.includes(workload),'Expected reference, dense or sustained')
 const detailed=rows.some(row=>row.workload)
 const groups=new Map()
 for(const row of rows){
   assert.equal(row.format,'studio-timing/1')
   const fixture=row.workload??'reference'
-  assert.ok(['reference','dense'].includes(fixture),'Unrecognized workload')
+  assert.ok(workloads.includes(fixture),'Unrecognized workload')
   if(workload&&fixture!==workload)continue
   const label=row.host||row.edition||[row.platform,row.arch].filter(Boolean).join(' ')||'Studio'
   const engine=row.browser==='electron'?'Desktop':row.browser||'Local'
@@ -37,9 +38,10 @@ for(const [label,pairs] of groups)for(const mode of ['balanced',pairs[0].stage?'
   const all=pairs.map(r=>r[mode])
   const good=all.filter(t=>t.status==='ok')
   for(const t of good){
-    assert.equal(t.attacks,6)
-    assert.equal(t.referenceAttacks,6)
-    assert.equal(t.steps,14)
+    const sustained=pairs[0].workload==='sustained'
+    assert.equal(t.attacks,sustained?20:6)
+    assert.equal(t.referenceAttacks,t.attacks)
+    assert.equal(t.steps,sustained?56:14)
   }
   const values=[label,mode,good.length+'/'+pairs.length,
     metric(all,'attacks','sum'),metric(all,'late','sum')+'/'+metric(all,'steps','sum'),

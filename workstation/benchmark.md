@@ -6,7 +6,7 @@ The [browser driver](test_benchmark.cjs) and each packaged app’s [smoke test](
 
 [Repeat a timing comparison](repeat.md) with one pair or three. Compare Balanced with either Live or [Stage](stage.md). The default remains a single Balanced and Live pair. For the CLI, add `--stage` to select Balanced and Stage. For archived versions, use [the comparison runner](compare_versions.cjs).
 
-Use the same 1.8 build, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
+Use the same Studio version, computer and output device for both editions. Close other audio applications, keep the window in the foreground and leave the system power setting unchanged. Record the application and OS versions. Test once after launch, then repeat at least three times. Try both a quiet system and your typical performance workload as **separate groups**. Keep the original measurements, including incomplete runs.
 
 - **Web and desktop UI.** Open **MIDI → Timing** while stopped. Disconnect MIDI, choose **Reference** under **Workload**, then **Compare timing** and **Save results**. Repeat with **Dense**. Keep each JSON file for comparison. The page must remain active. Review both modes before switching the transport setting.
 - **Browser automation.** In a checkout with Playwright and the requested browser installed, run the following from the project root. The browser uses a fresh, muted page for each pair. Replace `msedge` with `chrome`, `chromium`, `firefox` or `webkit` as needed. Use the published HTTPS URL in place of `studio.html` to test Pages. JSON output uses a new filename to protect previous measurements.
@@ -31,21 +31,23 @@ The recorder captures only the six markers so overlapping chords cannot hide the
 
 For each mode compare the number of detected attacks, late voice setups, minimum margin and worst residual across workloads. A voice can be scheduled on time while the recorded attack shifts. The result measures the synthesizers and scheduling during this short passage. Also rehearse with the real project, live display, recording and controller activity before a show.
 
+**[Sustained](load.md)** plays four bars with 20 recorded markers, 668 additional voices and a single timing comparison across the take. Use the same workload for each edition.
+
 ## Interpret a result
 
 Each take uses a **new audio clock**. From 1.6 onward expect a 35 ms Balanced lead and a 24 ms Live lead. Stage in 1.8 uses 100 ms. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
 
 | Field | Measurement |
 | --- | --- |
-| `status`, `attacks`, `referenceAttacks` | A complete pair has six measured attacks per recording. Missing or extra attacks and an inaccurate offline reference give an incomplete result. Unsupported APIs and interrupted or timed-out trials report a reason. |
+| `status`, `attacks`, `referenceAttacks` | Each complete recording has six measured attacks in Reference and Dense or 20 in Sustained. Missing or extra attacks and an inaccurate offline reference give an incomplete result. Unsupported APIs and interrupted or timed-out trials report a reason. |
 | `startupMs` | Wall time from creating a fresh audio context through mixer preparation, clock warm-up and recorder activation. This excludes opening the browser or app itself. |
 | `firstAttackMs` | Time from the first captured sample to the first detected attack. The recording starts after warm-up. |
-| `leadMs`, `medianOffsetMs` | Requested scheduling lead and median of six measured take-minus-reference attack times. A smaller lead is an intentional trade-off for less scheduling margin. |
+| `leadMs`, `medianOffsetMs` | Requested scheduling lead and median of the measured take-minus-reference attack times. A smaller lead is an intentional trade-off for less scheduling margin. |
 | `maxResidualMs` | Largest absolute difference from that median. Prefer low residuals with all attacks present. |
 | `maxLevelDifferenceDb` | Largest absolute RMS difference over the 120 ms following each attack. This helps detect changes in envelope or compressor behavior. |
 | `steps`, `late`, `worstMs`, `restarts` | Scheduled steps, missed audio deadlines, worst miss and how often the transport had to re-time. |
-| `workload`, `loadVoices`, `loadPeak` | The reference test adds zero voices. Dense adds 167. Peak is the largest absolute sample seen in the extra meter snapshots, on a linear scale. Sampling the meter is separate from the marker recording. Earlier reports without this field used the reference test. |
-| `voices`, `lateVoices` | Number of scheduled voice setups and how many finished after their target audio times. Reference has six setups. Dense has 173, including the six markers. The step check runs before these calls, so it can miss an overrun during setup. |
+| `workload`, `loadVoices`, `loadPeak` | The reference test adds zero voices. Dense adds 167 and Sustained adds 668. Peak is the largest absolute sample seen in the extra meter snapshots, on a linear scale. Sampling the meter is separate from the marker recording. Earlier reports without this field used the reference test. |
+| `voices`, `lateVoices` | Number of scheduled voice setups and how many finished after their target audio times. Reference has six setups. Dense has 173 setups and Sustained has 688, including markers. The step check runs before these calls, so it can miss an overrun during setup. |
 | `firstMarginMs`, `minMarginMs` | Time remaining after preparing the first voice and the smallest remaining time over the phrase. A negative value indicates that the target had already passed. The audio clock advances in blocks, which limits precision. |
 | `p95GapMs`, `maxGapMs` | 95th percentile of the latest 128 timer gaps and worst timer gap in the trial. Timer gaps include the requested polling interval. |
 | `wakeGuards`, `pressureGuards` | Number of Live extensions to 75 ms and bursts of extra protection to 112 ms in either mode. A single gap can activate both. Repeated triggers while protection is active extend the duration of the same burst. See [timing policy](latency.md). |
@@ -77,7 +79,7 @@ node workstation/test_timing.cjs studio.html --map --cold --live
 
 Both editor modes and the isolated probe recovered all six attacks in the Windows retest. The measured offset includes how the recorder starts relative to a browser’s audio clock. A lower offset alone cannot establish faster key response.
 
-## Why keep two timing modes?
+## Why keep multiple timing modes?
 
 The [Web Audio scheduler](https://web.dev/articles/audio-scheduling) can prepare events ahead of the JavaScript timer. A longer window protects against timer delays at the cost of slower edits to queued events. Studio uses [AudioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Using_AudioWorklet) to capture the mix independently of the display. Both editions run the same audio engine. A desktop build can still have different timer behavior, audio services and device buffering.
 

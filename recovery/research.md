@@ -1,5 +1,7 @@
 # Independent firmware research
 
+[Studio 2.1 crash recovery](crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](instrument_records.md) separately.
+
 [Studio 2.0 recovery review](rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.
 
 The [original FM review](preservation_review.md) identifies two different configurations with the same nominal loop length. Read the performance context alongside [program and sequence changes](restore_previews.md). [Adaptive Keys](../firmware/keys_variant.md#adaptive-on-a-step-boundary) measures one two-clock window. Both exercises remain virtual.

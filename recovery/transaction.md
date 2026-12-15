@@ -2,7 +2,9 @@
 
 [Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Standalone rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) · [Backup formats](rehearsal.md)
 
-Save your song and private records first. Keep the archive and its original SHA-256 in separate trusted locations. A checkpoint lives only in memory. Closing or reloading the page loses it. Backups can contain names, notes, samples and FM performance records in plain text.
+Save your song and private records first. Keep the archive and its original SHA-256 in separate trusted locations. The undo checkpoint lives only in memory. Closing or reloading the page loses it. Backups can contain names, notes, samples and FM performance records in plain text.
+
+Studio 2.1 adds [optional checkpoints](crash.md) for recovery after a restart. The one-step undo described here still lasts only in memory.
 
 ## In Studio
 

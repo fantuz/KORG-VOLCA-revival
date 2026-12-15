@@ -116,7 +116,7 @@ globalThis.StudioRig=(()=>{
   $('cancelScan').onclick=invalidate
   $('addOutput').onclick=addRow
   function repeatedTiming(reports,alternate){
-    const title=reports[0].workload==='dense'?'Dense':'Reference'
+    const title={reference:'Reference',dense:'Dense',sustained:'Sustained'}[reports[0].workload]
     const lines=[title+' · '+reports.length+' pairs']
     for(const mode of ['balanced',alternate]){
       const takes=reports.map(r=>r[mode])
@@ -137,6 +137,12 @@ globalThis.StudioRig=(()=>{
   $('saveTiming').onclick=()=>{
     if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
   }
+  $('timingLoad').onchange=()=>{
+    const long=$('timingLoad').value==='sustained'
+    const options=$('timingRuns').options
+    options[0].textContent=long?'1 pair · ~17 s':'1 pair · ~6 s'
+    options[1].textContent=long?'3 pairs · ~51 s':'3 pairs · ~18 s'
+  }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
     if(trial)return
@@ -148,6 +154,7 @@ globalThis.StudioRig=(()=>{
     receipt=null
     trial=new AbortController()
     const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
+    const sustained=$('timingLoad').value==='sustained'
     const count=$('timingRuns').value==='3'?3:1
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
@@ -158,7 +165,7 @@ globalThis.StudioRig=(()=>{
       for(let i=1;i<=count;i++){
         const first=i%2?'balanced':alternate
         out.textContent=(count===1?'Running two silent takes':'Pair '+i+' of '+count)+'. Keep Studio in the foreground…'
-        const report=await StudioBenchmark.run({signal:trial.signal,dense,alternate,first})
+        const report=await StudioBenchmark.run({signal:trial.signal,dense,sustained,alternate,first})
         if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
         reports.push({edition,...report})
       }

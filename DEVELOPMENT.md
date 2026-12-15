@@ -288,6 +288,20 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.1 checks
+
+Use the Studio 2.0 build steps below first. With the same Python, Node and Playwright dependencies, run the following additional tests from the repository root.
+
+```sh
+node --test recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs
+node workstation/test_checkpoints_ui.cjs studio.html
+node workstation/test_instrument_records_ui.cjs studio.html
+node workstation/test_fm_takes_ui.cjs studio.html
+node workstation/test_benchmark.cjs studio.html --browser=chromium --runs=1 --sustained --observe
+```
+
+The [restart test](recovery/crash.md) uses a throwaway profile and terminates only its test renderer. The [sustained probe](workstation/load.md) uses generated audio without an instrument.
+
 ## Studio 2.0 checks
 
 Build the rehearsal and Studio together. Run these from the repository root with the existing Python, Node and Playwright setup.

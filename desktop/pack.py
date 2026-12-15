@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.0.0-beta.1"
+VERSION = "2.1.0-beta.1"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -75,21 +75,25 @@ def smoke(executable):
         trials = result.pop("trials")
         if result.get("restoreTrials") != 13 or result.get("fmReferences") != 16 or result.get("rollbacks") != 10:
             raise ValueError("Incomplete virtual restore or FM comparison receipt")
-        if len(trials) != 8 or result["routes"] != 2 or result["scanned"] != 23:
+        if result.get("interruptionVerified") is not True:
+            raise ValueError("Missing persistent recovery rehearsal")
+        if len(trials) != 9 or result["routes"] != 2 or result["scanned"] != 23:
             raise ValueError("Incomplete routing or timing receipt")
         for index, trial in enumerate(trials, 1):
             if trial.get("format") != "studio-timing/1":
                 raise ValueError("Unexpected timing probe")
+            sustained = index == 9
             dense = index > 4
-            if trial.get("workload") != ("dense" if dense else "reference"):
+            if trial.get("workload") != ("sustained" if sustained else "dense" if dense else "reference"):
                 raise ValueError("Missing workload label")
-            alternate = ("stage", 100) if index > 6 else ("live", 24)
+            alternate = ("stage", 100) if 6 < index < 9 else ("live", 24)
             if trial["first"] != ("balanced" if index % 2 else alternate[0]):
                 raise ValueError("Incorrect order of timing comparisons")
             for mode, lead in (alternate, ("balanced", 35)):
                 sample = trial[mode]
                 if sample["status"] == "ok" and (sample["leadMs"] != lead
-                        or sample["voices"] != 6 + (sample["loadVoices"] if dense else 0)
+                        or sample["voices"] != (20 if sustained else 6) + (sample["loadVoices"] if dense else 0)
+                        or (sustained and (sample["steps"] != 56 or sample["loadVoices"] != 668))
                         or (dense and (sample["loadVoices"] <= 0 or sample["loadPeak"] <= 0))
                         or sample["minMarginMs"] is None):
                     raise ValueError("Unexpected first start or missing voice measurements")

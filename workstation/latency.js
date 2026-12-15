@@ -40,6 +40,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.wakeGuards=0
     this.pressureGuards=0
     this.denseGuards=0
+    this.burstGuards=0
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -49,6 +50,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.guard=0
     this.pressure=0
     this.dense=0
+    this.burstUntil=null
+    this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
     if(!ctx)return this.settings.lead
@@ -75,13 +78,26 @@ globalThis.StudioTiming=class StudioTiming {
         nextStep:pending?this.steps+1:null,
         marginMs:pending?Math.round((due-audio)*1e6)/1000:null}
     }
+    if(this.burstUntil!==null&&now>=this.burstUntil)this.burstUntil=null
     if(this.mode==='live'&&gap>=24){
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
     // A second long wake can exceed the 75 ms window in Live or Balanced.
     // Cover a short burst, then return to the previous policy.
-    if(gap>=50)this.protect()
+    if(gap>=50&&this.mode!=='stage'){
+      this.protect()
+      // A 112 ms queue leaves 16 ms or less after a 96 ms gap. If
+      // substantial delays recur, cover one more interval between them.
+      // Use elapsed time so tempo changes don't shorten the protection.
+      const last=this.lastSlowWake
+      if(last&&now-last.at<=1000&&Math.max(gap,last.gap)>=96){
+        if(this.burstUntil===null)this.burstGuards++
+        const interval=now-last.at
+        this.burstUntil=Math.max(this.burstUntil??0,now+Math.min(1000,interval+this.settings.poll))
+      }
+      this.lastSlowWake={at:now,gap}
+    }
   }
   protect(){
     if(this.mode==='stage')return
@@ -93,7 +109,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
-    if(this.dense)return .208
+    if(this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
@@ -173,6 +189,7 @@ globalThis.StudioTiming=class StudioTiming {
     }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
+    if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')
     if(this.delivery.length){

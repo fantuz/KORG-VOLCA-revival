@@ -88,6 +88,20 @@ globalThis.RestorePreview=(()=>{
       }
     }
     slots(before.manual,after.manual,'My notes')
+    for(const [id,label,count] of RecoveryRig.profiles){
+      for(let i=1;i<=count+1;i++){
+        const key=id+'/'+(i<=count?i:'live')
+        const x=before.instrumentRecords?.[key],y=after.instrumentRecords?.[key]
+        if(same(x,y))continue
+        const title=label+' · '+(i<=count?'Slot '+i:'Live')
+        if(!x||!y){add(title,'Private record '+presence(x,y));continue}
+        const lanes=Object.keys(x.masks).filter(k=>!same(x.masks[k],y.masks[k])).length
+        const changes=[]
+        if(lanes)changes.push(lanes+' step '+(lanes===1?'lane':'lanes')+' changed')
+        if(Object.keys(x).some(k=>k!=='masks'&&x[k]!==y[k]))changes.push('Private observations changed')
+        add(title,changes.join(' · '))
+      }
+    }
     for(let slot=1;slot<=16;slot++){
       const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
       const x=takes(before),y=takes(after)

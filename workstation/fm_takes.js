@@ -4,6 +4,7 @@ globalThis.FMTakes=(()=>{
   const P=Preservation
   function render(root,book,slot,mark,report){
     const wasOpen=root.firstElementChild?.open
+    const wasVisible=root.querySelector('#prTimeline')?.hidden===false
     root.replaceChildren()
     const panel=add(root,'details')
     panel.open=!!wasOpen
@@ -11,6 +12,7 @@ globalThis.FMTakes=(()=>{
     const body=add(panel,'div','prBox')
     const line=()=>add(body,'div','prLine')
     function draw(index){
+      const visible=body.querySelector('#prTimeline')?.hidden===false||(!body.firstChild&&wasVisible)
       body.replaceChildren()
       const takes=book.fmTakes||[]
       const here=takes.flatMap((t,i)=>t.slot===slot?[i]:[])
@@ -32,7 +34,7 @@ globalThis.FMTakes=(()=>{
         if(takes.length>=P.maxTakes)return report('Save your records before removing a take to make room.',true)
         takes.push(P.fmTake(book.manual.fm.alias,slot))
         book.fmTakes=takes
-        book.format='revival-preservation/2'
+        P.setFormat(book)
         mark()
         draw(takes.length-1)
         $('prTakeTitle').focus()
@@ -42,16 +44,15 @@ globalThis.FMTakes=(()=>{
         const remove=button(head,'','Remove','Remove selected take',()=>{
           if(!confirm('Remove this take from the private records? Existing backups keep their copy.'))return
           takes.splice(index,1)
-          if(!takes.length){
-            delete book.fmTakes
-            book.format='revival-preservation/1'
-          }
+          if(!takes.length)delete book.fmTakes
+          P.setFormat(book)
           mark()
           draw()
           $('prTakeAdd').focus()
         })
         remove.id='prTakeRemove'
       }
+      const update=t&&FMTimeline.attach(body,head,takes,index,caption,visible)
       add(body,'p','','New takes use '+book.manual.fm.alias+' from My notes. Enter only observed settings. Save records or a private backup before closing this tab.')
       if(!t)return
       const id=key=>'prTake'+key[0].toUpperCase()+key.slice(1)
@@ -64,7 +65,10 @@ globalThis.FMTakes=(()=>{
         control.value=t[key]
         control.oninput=()=>{
           t[key]=control.value
-          if(key==='title')list.selectedOptions[0].textContent=caption(index)
+          if(key==='title'){
+            list.selectedOptions[0].textContent=caption(index)
+            update()
+          }
           mark()
         }
       }
@@ -114,6 +118,7 @@ globalThis.FMTakes=(()=>{
       hint.id='prTakeDuration'
       hint.setAttribute('aria-live','polite')
       function describe(){
+        update()
         t.active.forEach((state,i)=>{
           const b=toggles[i]
           b.textContent=fmt(i+1)+' '+(state===null?'?':state?'On':'Off')
@@ -151,6 +156,7 @@ globalThis.FMTakes=(()=>{
         error.textContent=''
         t.cc41=raw?values.map(Number):null
         cc.value=ccText()
+        update()
         mark()
       }
       textField(line(),'notes','Listening notes','Downbeat, motion, CC41 timing or conflicting evidence')

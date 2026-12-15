@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.0</title>
+<title>Volca Revival Studio 2.1</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -790,9 +790,22 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 }
 
 #preserve #prTakeSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-#preserve #prTakeSteps button{padding:6px 0;font:600 12px var(--mono)}
+#preserve #prInstrumentSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(max-width:890px){#preserve #prInstrumentSteps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#preserve #prInstrumentSteps button,#preserve #prTakeSteps button{padding:6px 0;font:600 12px var(--mono)}
 @media(max-width:690px){#preserve #prTakeSteps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #preserve .prDrill{color:var(--sub);font-size:13px;margin:10px 0}
+#preserve .prLocal{padding:0 12px 12px}
+#preserve .prLocal p{margin:5px 0}
+#preserve .prAuto{display:flex;align-items:center;gap:8px;cursor:pointer}
+#preserve #prAuto{width:17px;min-height:17px;accent-color:var(--mint)}
+#prPointCount{font-weight:500;color:var(--sub);font-size:12px;margin-left:5px}
+#preserve #prPointStatus{margin-top:10px;color:var(--mint)}
+#preserve #prPointStatus.prBad{color:#ffc1bc}
+#prPoints .prLine{border-top:1px solid var(--line);margin:0 0 9px;padding-top:8px}
+#prPoints small{display:block;color:var(--sub);font-weight:400;line-height:1.6}
+#prPoints strong{font-size:14px;overflow-wrap:anywhere}
+#openPreserve.hasRecovery::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
 #preserve #prUndoBox{border-left:3px solid var(--mint);margin:12px 0}
 #preserve details{background:#20252c;border:1px solid #424955;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
 #preserve details summary{font-weight:650;color:var(--mint);cursor:pointer;line-height:1.6;padding:9px 12px}
@@ -806,6 +819,43 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 .prComparison>div,.prList>div{display:grid;grid-template-columns:minmax(105px,35%) 1fr;border-top:1px solid var(--line);padding:6px 0;gap:5px;color:#cbd4df;font-size:13px}
 .prComparison strong{font-weight:600;color:var(--text)}
 @media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}
+</style>
+<style>
+#preserve #prTimelineToggle[aria-expanded=true]{background:#1c3937;color:var(--mint);border-color:#437769}
+#prTimeline{margin:12px 0;padding:14px;background:#11151a;border:1px solid var(--line);border-radius:8px}
+#prTimeline .ftA{--ft-tone:#79dec3}
+#prTimeline .ftB{--ft-tone:#f5b178}
+#prTimeline .ftLegend{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;font-size:12px;color:var(--sub)}
+#prTimeline b{flex:none;text-align:center;font:700 12px/21px var(--mono);color:var(--ft-tone);width:18px}
+#prTimeline .ftLegend b{color:var(--ink);background:var(--ft-tone);border-radius:4px}
+#prTimeline strong{color:var(--text);font-size:13px}
+#prTimeline h4{margin:16px 0 7px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+#preserve #prTimeline p{color:#bfcad5;font-size:12px;margin:6px 0 0}
+#preserve #prTimeline .ftNotice{color:#ffd39c}
+#prTimeline .ftSteps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+#prTimeline .ftSteps>div{display:grid;text-align:center;font:600 11px/20px var(--mono);color:var(--sub);gap:3px}
+#prTimeline .ftSteps>div:nth-child(4n+1){color:var(--text)}
+#prTimeline .ftSteps>div.ftChanged span:first-child{box-shadow:inset 0 -2px #ff92ba;color:#ffd4e3}
+#prTimeline .ftSteps span{border-radius:3px}
+#prTimeline .ft-on{background:var(--ft-tone);color:var(--ink)}
+#prTimeline .ft-off{background:#292f38;color:var(--ft-tone)}
+#prTimeline .ft-unknown{color:#cdd5de;background:repeating-linear-gradient(-45deg,#232933 0 3px,#343b47 3px 6px)}
+#prTimeline .ftPeriod{display:flex;align-items:center;gap:8px;margin-top:6px;font:12px var(--mono)}
+#prTimeline .ftPeriod>div{flex:1;background:#282e37;border-radius:8px;height:6px}
+#prTimeline .ftPeriod i{display:block;background:var(--ft-tone);height:100%;border-radius:8px}
+#prTimeline .ftPeriod span{width:11ch;text-align:right}
+#prTimeline .ftEvents{display:grid;grid-template-columns:repeat(var(--ft-size),minmax(0,1fr));height:98px;background:repeating-linear-gradient(0deg,#363f4d 0 1px,transparent 1px 25%);margin-top:10px;cursor:crosshair}
+#prTimeline .ftEvents>div{display:flex;justify-content:center;align-items:flex-end}
+#prTimeline .ftEvents>div.ftCurrent{background:#ffffff18;outline:1px solid #fff}
+#prTimeline .ftEvents i{flex:1 1 0;max-width:26px;background:var(--ft-tone);border-radius:2px 2px 0 0}
+#prTimeline .ftTools{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0 4px}
+#prTimeline .ftTools output{font:12px/1.6 var(--mono)}
+#preserve #prTimelineNext{font-size:12px;min-height:28px;padding:4px 10px}
+#preserve #prTimelineCursor{width:100%;height:22px;accent-color:var(--mint)}
+@media(max-width:690px){
+  #prTimeline{padding:10px}
+  #prTimeline .ftSteps{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -931,7 +981,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.0</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.1</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -961,6 +1011,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <div class="prLine"><label><span id="prPosition"></span><select id="prState"></select></label><label>Unit alias<input id="prAlias" maxlength="48" autocomplete="off" spellcheck="false"></label></div>
     <p id="prReference"></p>
     <label id="prNoteLabel">Private note<textarea id="prNote" rows="2" maxlength="400" placeholder="Settings, source or outstanding checks"></textarea></label>
+    <div id="prInstrument" hidden></div>
    </div>
   </div>
   <p id="prExplain"></p>
@@ -981,6 +1032,19 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Includes your current song, personal records and the separate virtual set. Keep a copy of the file and its SHA-256 in different places.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Paste the saved digest to check a file"></label><button id="prOpen">Open backup</button></div>
+  <details id="prStorage">
+   <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
+   <div class="prLocal">
+    <p>Keep the last two distinct workspaces in this profile, including samples and private notes. Copies are unencrypted. Auto-save runs after edits while stopped. Keep separate backup files.</p>
+    <div class="prLine">
+     <button id="prSavePoint">Save checkpoint</button>
+     <label class="prAuto"><input type="checkbox" id="prAuto" autocomplete="off"> Auto-save checkpoints in this tab</label>
+    </div>
+    <div id="prPoints"></div>
+    <div class="actions"><button id="prRefresh">Refresh</button><button id="prCrashTest">Test interruption</button><button id="prClearPoints" hidden>Delete checkpoints</button></div>
+    <p role="status" id="prPointStatus">Open to review saved checkpoints. Loading a copy lets you preview changes first.</p>
+   </div>
+  </details>
   <div id="prHistoryBox" hidden>
    <label>Recent backups · last five in this tab<select id="prHistory"></select></label>
    <div class="prBox">
@@ -1220,7 +1284,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p id="timingStatus"></p>
  <section class="benchPanel">
   <div class="benchChoices">
-   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option></select></label>
+   <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option><option value="sustained">Sustained · 4 bars</option></select></label>
    <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
    <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
   </div>
@@ -1298,7 +1362,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>
- <p><b>Librarian</b> tracks saved slots and live edits, keeps FM performance notes, compares original FM inventories and rehearses backups and rollback. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
+ <p><b>Librarian</b> tracks saved slots and live edits, compares FM takes and rehearses backups and rollback. Under Backups, open Crash recovery to store a checkpoint in this profile. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
  <p><b>Sample kit</b> loads local WAVs into the ten Beats parts. The local draft keeps the trimmed audio. Choose whether to include it in song, set, library and Project MIDI files. <b>Try Prism Circuit</b> demonstrates both editors.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
@@ -5587,6 +5651,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.wakeGuards=0
     this.pressureGuards=0
     this.denseGuards=0
+    this.burstGuards=0
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -5596,6 +5661,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.guard=0
     this.pressure=0
     this.dense=0
+    this.burstUntil=null
+    this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
     if(!ctx)return this.settings.lead
@@ -5622,13 +5689,26 @@ globalThis.StudioTiming=class StudioTiming {
         nextStep:pending?this.steps+1:null,
         marginMs:pending?Math.round((due-audio)*1e6)/1000:null}
     }
+    if(this.burstUntil!==null&&now>=this.burstUntil)this.burstUntil=null
     if(this.mode==='live'&&gap>=24){
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
     }
     // A second long wake can exceed the 75 ms window in Live or Balanced.
     // Cover a short burst, then return to the previous policy.
-    if(gap>=50)this.protect()
+    if(gap>=50&&this.mode!=='stage'){
+      this.protect()
+      // A 112 ms queue leaves 16 ms or less after a 96 ms gap. If
+      // substantial delays recur, cover one more interval between them.
+      // Use elapsed time so tempo changes don't shorten the protection.
+      const last=this.lastSlowWake
+      if(last&&now-last.at<=1000&&Math.max(gap,last.gap)>=96){
+        if(this.burstUntil===null)this.burstGuards++
+        const interval=now-last.at
+        this.burstUntil=Math.max(this.burstUntil??0,now+Math.min(1000,interval+this.settings.poll))
+      }
+      this.lastSlowWake={at:now,gap}
+    }
   }
   protect(){
     if(this.mode==='stage')return
@@ -5640,7 +5720,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
-    if(this.dense)return .208
+    if(this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
@@ -5720,6 +5800,7 @@ globalThis.StudioTiming=class StudioTiming {
     }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
+    if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')
     if(this.delivery.length){
@@ -5737,11 +5818,14 @@ globalThis.StudioTiming=class StudioTiming {
 globalThis.StudioBenchmark=(()=>{
   const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
   const scoreMs=[0,287.5,737.5,1125,1500,1750]
+  // Omit the last probe in each repeated bar to leave room for the next
+  // downbeat and the attack detector's 100 ms silence requirement.
+  const longScoreMs=Array.from({length:4},(_,bar)=>scoreMs.slice(0,-1).map(ms=>ms+bar*1875)).flat()
   const round=x=>Number.isFinite(x)?Math.round(1000*x)/1000:null
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
   let busy=false
 
-  function fixture(){
+  function fixture(sustained=false){
     const song=Score.make()
     song.chaining=true
     song.chain='AB'
@@ -5750,17 +5834,27 @@ globalThis.StudioBenchmark=(()=>{
     song.mix[0].decay=0
     for(const [step,note,velocity] of phrase)
       Object.assign(song.scenes[0][0].steps[step-1],{note,velocity,gate:2})
+    if(sustained){
+      song.chain='ABAB'
+      song.scenes[0][0].steps[13].note=null
+      song.scenes[1]=Score.clone(song.scenes[0])
+      song.timing=Array.from({length:4},(_,i)=>song.timing.slice(0,3).map(row=>({...row,bar:i+1}))).flat()
+    }
     return song
   }
 
   // Independent of the user's song, kit and MIDI settings. A second mixer
   // plays two seven-step scenes on the same audio clock as the markers.
-  function denseFixture(){
+  function denseFixture(sustained=false){
     const song=Score.make(true)
     song.chaining=true
     song.chain='AB'
     song.timing=[{bar:1,tick:0,meter:'7/16'},{bar:1,tick:12,us:600000},
       {bar:1,tick:132,us:500000}]
+    if(sustained){
+      song.chain='ABABABAB'
+      song.timing=Array.from({length:4},(_,i)=>song.timing.map(row=>({...row,bar:2*i+1}))).flat()
+    }
     song.mix[0].voice='nubass'
     for(const [i,voice,index] of [[1,'fm',0],[2,'modular',0],[3,'fm2',1]])
       Object.assign(song.mix[i],{voice,patch:StudioSynth.make(voice,index)})
@@ -5801,17 +5895,18 @@ globalThis.StudioBenchmark=(()=>{
     return {rate,attacks}
   }
 
-  function compare(take,reference){
+  function compare(take,reference,sustained=false){
     const live=take.attacks,offline=reference.attacks
+    const expected=sustained?longScoreMs:scoreMs
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
-    if(live.length!==phrase.length||offline.length!==phrase.length)
-      return {...result,status:'incomplete',reason:'Expected six attacks in each recording.'}
-    const deviations=offline.map((a,i)=>a.ms-scoreMs[i])
+    if(live.length!==expected.length||offline.length!==expected.length)
+      return {...result,status:'incomplete',reason:'Expected '+expected.length+' attacks in each recording.'}
+    const deviations=offline.map((a,i)=>a.ms-expected[i])
     if(Math.max(...deviations)-Math.min(...deviations)>4)
       return {...result,status:'incomplete',reason:'Offline reference drifted from the score.'}
     const offsets=live.map((a,i)=>a.ms-offline[i].ms).sort((a,b)=>a-b)
-    const median=(offsets[2]+offsets[3])/2
+    const middle=offsets.length/2,median=(offsets[middle-1]+offsets[middle])/2
     const maxResidual=Math.max(...offsets.map(v=>Math.abs(v-median)))
     return {...result,status:'ok',medianOffsetMs:round(median),maxResidualMs:round(maxResidual),
       maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
@@ -5831,11 +5926,11 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal,load){
+  async function take(song,mode,signal,load,sustained){
     const timing=new StudioTiming()
     timing.select(mode)
     const {warmup,poll}=timing.settings
-    const {steps,secondsAt}=Score.timeline(song,1,1)
+    const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
     let interval,recorder,closed=false
@@ -5919,11 +6014,11 @@ globalThis.StudioBenchmark=(()=>{
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
-        denseGuards:timing.denseGuards,longestWake:timing.longestWake,
+        denseGuards:timing.denseGuards,burstGuards:timing.burstGuards,longestWake:timing.longestWake,
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
-    try{return await bounded(capture(),signal,6000)}
+    try{return await bounded(capture(),signal,sustained?13000:6000)}
     finally{
       closed=true
       clearInterval(interval)
@@ -5932,25 +6027,25 @@ globalThis.StudioBenchmark=(()=>{
     }
   }
 
-  async function run({signal,first='balanced',dense=false,alternate='live'}={}){
+  async function run({signal,first='balanced',dense=false,sustained=false,alternate='live'}={}){
     if(busy)throw Error('A timing check is already running.')
     if(!['live','stage'].includes(alternate))throw Error('Choose Live or Stage for comparison.')
     if(!['balanced',alternate].includes(first))throw Error('Choose which of the two modes to run first.')
-    if(typeof dense!=='boolean')throw Error('Choose a reference or dense test.')
+    if(typeof dense!=='boolean'||typeof sustained!=='boolean')throw Error('Choose a reference, dense or sustained test.')
     busy=true
-    const report={format:'studio-timing/1',first,workload:dense?'dense':'reference'}
+    const report={format:'studio-timing/1',first,workload:sustained?'sustained':dense?'dense':'reference'}
     try{
-      const song=fixture(),load=dense?denseFixture():null
+      const song=fixture(sustained),load=dense||sustained?denseFixture(sustained):null
       let reference
       for(const mode of first==='balanced'?['balanced',alternate]:[alternate,'balanced']){
         try{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,...metrics}=await take(song,mode,signal,load)
-          reference??=await bounded(StudioMix.render(song,-1,1,1).then(measure),signal,1600)
-          report[mode]={...metrics,...compare(await measure(wav),reference)}
-          if(dense&&report[mode].status==='ok'&&!(metrics.loadVoices>0&&metrics.loadPeak>0))
+          const {wav,...metrics}=await take(song,mode,signal,load,sustained)
+          reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
+          report[mode]={...metrics,...compare(await measure(wav),reference,sustained)}
+          if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
       }
@@ -5960,11 +6055,13 @@ globalThis.StudioBenchmark=(()=>{
 
   function describe(report){
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
-      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+(report.workload==='dense'?' · Dense':'')
+      const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
+        (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
       if(r.status!=='ok')return label+' · '+r.reason
-      return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
+      return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
+        (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
@@ -6039,8 +6136,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.0 Preview 1'
-  document.title='Volca Revival Studio 2.0 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.1 Preview 1'
+  document.title='Volca Revival Studio 2.1 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -6089,6 +6186,7 @@ const localPos=(i,n)=>S.timeAt(p,i,n)
 const lane=()=>p.scenes[scene][part]
 const step=()=>lane().steps[selected]
 function persist(){
+  globalThis.StudioPreservation?.edited()
   unsavedProject=true
   if(embedded||draftPaused)return
   try{
@@ -7373,12 +7471,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.0.html'
+    a.download='Volca-Revival-Studio-2.1.html'
     a.click()
   }
 }
@@ -7833,7 +7931,7 @@ globalThis.StudioRig=(()=>{
   $('cancelScan').onclick=invalidate
   $('addOutput').onclick=addRow
   function repeatedTiming(reports,alternate){
-    const title=reports[0].workload==='dense'?'Dense':'Reference'
+    const title={reference:'Reference',dense:'Dense',sustained:'Sustained'}[reports[0].workload]
     const lines=[title+' · '+reports.length+' pairs']
     for(const mode of ['balanced',alternate]){
       const takes=reports.map(r=>r[mode])
@@ -7854,6 +7952,12 @@ globalThis.StudioRig=(()=>{
   $('saveTiming').onclick=()=>{
     if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
   }
+  $('timingLoad').onchange=()=>{
+    const long=$('timingLoad').value==='sustained'
+    const options=$('timingRuns').options
+    options[0].textContent=long?'1 pair · ~17 s':'1 pair · ~6 s'
+    options[1].textContent=long?'3 pairs · ~51 s':'3 pairs · ~18 s'
+  }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
     if(trial)return
@@ -7865,6 +7969,7 @@ globalThis.StudioRig=(()=>{
     receipt=null
     trial=new AbortController()
     const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
+    const sustained=$('timingLoad').value==='sustained'
     const count=$('timingRuns').value==='3'?3:1
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
@@ -7875,7 +7980,7 @@ globalThis.StudioRig=(()=>{
       for(let i=1;i<=count;i++){
         const first=i%2?'balanced':alternate
         out.textContent=(count===1?'Running two silent takes':'Pair '+i+' of '+count)+'. Keep Studio in the foreground…'
-        const report=await StudioBenchmark.run({signal:trial.signal,dense,alternate,first})
+        const report=await StudioBenchmark.run({signal:trial.signal,dense,sustained,alternate,first})
         if(trial.signal.aborted){out.textContent='Timing check cancelled.';return}
         reports.push({edition,...report})
       }
@@ -9208,6 +9313,9 @@ globalThis.Preservation=(()=>{
   // A take records observations, independently of both virtual and imported assignments.
   // Never fill in unknown settings from a different take or the currently selected voice.
   const maxTakes=128
+  function setFormat(book){
+    book.format='revival-preservation/'+(book.instrumentRecords?3:book.fmTakes?2:1)
+  }
   const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
   const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
     transport:['Start','Continue','Positioned Continue'],warp:['On','Off'],
@@ -9242,12 +9350,75 @@ globalThis.Preservation=(()=>{
     if(!t.ratio||!t.warp||t.active.includes(null)||!t.active.some(Boolean))return null
     return (t.warp==='On'?16:t.active.filter(Boolean).length)*Number(t.ratio.slice(-1))
   }
+  // One private observation per saved position or live edit. The fixed unit ID
+  // identifies the position even if the editable alias changes after the take.
+  const tribe={
+    steps:8,
+    lanes:{synth:'Synth active',bd:'Bass drum active',sd:'Snare active',hh:'Hi-hat active'},
+    choices:{startup:['Startup',['Initial','Saved','Demo']],flux:['Flux',['On','Off']],
+      automation:['Synth volume automation',['Present','Absent']],handoff:['Link role',['First','Following','Unlinked']],
+      syncIn:['SYNC IN edge',['Rising','Falling']],syncOut:['SYNC OUT edge',['Rising','Falling']]},
+    text:{partner:'Link partner and handoff',substeps:'Between-step notes and rolls'}
+  }
+  const instruments={
+    kick:{
+      steps:16,
+      lanes:{trigger:'Trigger',active:'Active step',accent:'Accent',slide:'Slide',reverse:'Bend reverse'},
+      choices:{motion:['Motion playback',['On','Off']]},
+      text:{swing:'Swing',volume:'Volume',chain:'Chain range',knobs:'Knobs and motion reference'}
+    },
+    beats:{
+      steps:16,
+      lanes:{kick:'Kick',snare:'Snare',lowTom:'Low tom',highTom:'High tom',closedHat:'Closed hi-hat',
+        openHat:'Open hi-hat',clap:'Clap',claves:'Claves',agogo:'Agogo',crash:'Crash',active:'Active step'},
+      choices:{stutter:['Stutter scope',['Selected part','Global']],
+        stutterMotion:['Stutter motion',['Present','Absent']],pcmMotion:['PCM speed motion',['Present','Absent']]},
+      text:{stutterPart:'Stutter part',stutterTime:'Stutter time',stutterDepth:'Stutter depth',pcmSpeed:'PCM speed by part'}
+    },
+    'monotribe-a':tribe,'monotribe-b':tribe
+  }
+  const observationFields={evidence:'Evidence reference',firmware:'Firmware',tempo:'Tempo or clock'}
+  function instrumentRecord(id,unit){
+    const profile=instruments[id]
+    const row={unit,notes:'',masks:{}}
+    for(const k of Object.keys({...observationFields,...profile.text}))row[k]=''
+    for(const k of Object.keys(profile.choices))row[k]=null
+    for(const k of Object.keys(profile.lanes))row.masks[k]=Array(profile.steps).fill(null)
+    return row
+  }
+  function verifyInstrumentRecords(records){
+    check(records&&typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length>0,
+      'Expected instrument records.')
+    for(const [key,row] of Object.entries(records)){
+      const id=key.split('/')[0]
+      const count=RecoveryRig.profiles.find(([unit])=>unit===id)?.[2]
+      check(Object.hasOwn(instruments,id)&&
+        (key===id+'/live'||Array.from({length:count},(_,i)=>id+'/'+(i+1)).includes(key)),
+        'Unknown instrument or position.')
+      const profile=instruments[id]
+      check(fields(row,Object.keys(instrumentRecord(id)))&&alias(row.unit)&&
+        fields(row.masks,Object.keys(profile.lanes))&&
+        Object.values(row.masks).every(v=>list(v,profile.steps,s=>s===null||typeof s==='boolean')),
+        'Invalid instrument record or step mask.')
+      for(const [name,[,values]] of Object.entries(profile.choices))
+        check(row[name]===null||values.includes(row[name]),'Unknown instrument setting.')
+      for(const name of ['notes',...Object.keys(observationFields),...Object.keys(profile.text)]){
+        const v=row[name]
+        check(typeof v==='string'&&v.length<=(name==='notes'?400:160)&&
+          !/[\ud800-\udfff]/u.test(v)&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)&&
+          (name==='notes'||!/[\n\r]/.test(v)),'Invalid instrument record text.')
+      }
+    }
+  }
   function validate(book){
     const keys=['format','manual','report','bank','comparison']
-    const withTakes=book?.format==='revival-preservation/2'
+    const withRecords=book?.format==='revival-preservation/3'
+    const withTakes=book?.format==='revival-preservation/2'||(withRecords&&Object.hasOwn(book,'fmTakes'))
+    if(withRecords)keys.push('instrumentRecords')
     if(withTakes)keys.push('fmTakes')
-    check(fields(book,keys)&&(withTakes||book.format==='revival-preservation/1'),
+    check(fields(book,keys)&&(withRecords||withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
+    if(withRecords)verifyInstrumentRecords(book.instrumentRecords)
     if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)
@@ -9256,7 +9427,7 @@ globalThis.Preservation=(()=>{
     return book
   }
   return {states,alias,empty,validate,summary,coverage,inventory,compare,
-    maxTakes,takeLimits,takeChoices,fmTake,periods}
+    maxTakes,takeLimits,takeChoices,fmTake,periods,setFormat,instruments,observationFields,instrumentRecord}
 })()
 </script>
 <script>
@@ -9558,6 +9729,20 @@ globalThis.RestorePreview=(()=>{
       }
     }
     slots(before.manual,after.manual,'My notes')
+    for(const [id,label,count] of RecoveryRig.profiles){
+      for(let i=1;i<=count+1;i++){
+        const key=id+'/'+(i<=count?i:'live')
+        const x=before.instrumentRecords?.[key],y=after.instrumentRecords?.[key]
+        if(same(x,y))continue
+        const title=label+' · '+(i<=count?'Slot '+i:'Live')
+        if(!x||!y){add(title,'Private record '+presence(x,y));continue}
+        const lanes=Object.keys(x.masks).filter(k=>!same(x.masks[k],y.masks[k])).length
+        const changes=[]
+        if(lanes)changes.push(lanes+' step '+(lanes===1?'lane':'lanes')+' changed')
+        if(Object.keys(x).some(k=>k!=='masks'&&x[k]!==y[k]))changes.push('Private observations changed')
+        add(title,changes.join(' · '))
+      }
+    }
     for(let slot=1;slot<=16;slot++){
       const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
       const x=takes(before),y=takes(after)
@@ -9729,12 +9914,165 @@ globalThis.RecoveryTransaction=(()=>{
 })()
 </script>
 <script>
+// FM observations have step positions and an ordered CC stream, but no event times.
+'use strict'
+globalThis.FMTimeline=(()=>{
+  function compare(a,b){
+    if(b&&b.slot!==a.slot)throw Error('Select takes for the same sequence.')
+    const takes=b?[a,b]:[a]
+    const steps=a.active.map((_,i)=>takes.map(t=>t.active[i]))
+    const unknown=steps.filter(row=>row.includes(null)).length
+    const different=row=>row.length===2&&!row.includes(null)&&row[0]!==row[1]
+    const length=Math.max(...takes.map(t=>t.cc41?.length||0))
+    // null means unobserved. undefined means the observed list ended.
+    const events=Array.from({length},(_,i)=>takes.map(t=>t.cc41===null?null:t.cc41[i]))
+    return {takes,steps,unknown,periods:takes.map(Preservation.periods),events,
+      changedSteps:steps.flatMap((row,i)=>different(row)?[i+1]:[]),
+      changedEvents:events.flatMap((row,i)=>different(row)?[i+1]:[])}
+  }
+  const letter=i=>i?'B':'A'
+  const maskText=value=>value===null?'unknown':value?'on':'off'
+  const eventText=value=>value===null?'unknown':value===undefined?'no entry':String(value)
+  const count=t=>t.cc41===null?'unknown':t.cc41.length===0?'none':t.cc41.length+' event'+(t.cc41.length===1?'':'s')
+  function masks(parent,view){
+    const {steps,changedSteps,unknown,takes}=view
+    add(parent,'h4','','Active steps')
+    const grid=add(parent,'div','ftSteps')
+    grid.id='prTimelineSteps'
+    steps.forEach((row,i)=>{
+      const cell=add(grid,'div')
+      const label='Step '+(i+1)+' · '+row.map((v,n)=>letter(n)+' '+maskText(v)).join(' · ')
+      cell.setAttribute('role','img')
+      cell.setAttribute('aria-label',label)
+      cell.title=label
+      add(cell,'span','',fmt(i+1))
+      cell.classList.toggle('ftChanged',changedSteps.includes(i+1))
+      row.forEach((v,n)=>add(cell,'span','ft'+letter(n)+' ft-'+maskText(v),v===null?'?':v?'●':'–'))
+    })
+    const difference=takes.length===2?changedSteps.length+' different · ':''
+    add(parent,'p','',difference+unknown+' unknown · ● on · – off · ? unknown')
+    const scale=Math.max(1,...view.periods)
+    takes.forEach((take,n)=>{
+      const periods=view.periods[n]
+      const row=add(parent,'div','ftPeriod ft'+letter(n))
+      add(row,'b','',letter(n))
+      const bar=add(row,'div')
+      if(periods)add(bar,'i').style.width=100*periods/scale+'%'
+      add(row,'span','',periods?periods+' periods':'unresolved')
+    })
+    add(parent,'p','','Bars compare nominal loop lengths in full-speed step periods at a common clock.')
+  }
+  function automation(parent,{takes,events,changedEvents}){
+    add(parent,'h4','','CC41 in event order')
+    const observed=takes.every(t=>t.cc41!==null)
+    const totals=takes.map((t,n)=>letter(n)+' '+count(t))
+    if(takes.length===2&&observed)totals.push(changedEvents.length+' different or unpaired')
+    add(parent,'p','',totals.join(' · '))
+    if(!events.length)return
+    const graph=add(parent,'div','ftEvents')
+    graph.id='prTimelineEvents'
+    graph.setAttribute('aria-hidden','true')
+    graph.style.setProperty('--ft-size',events.length)
+    const bars=events.map((row,i)=>{
+      const cell=add(graph,'div')
+      cell.title='Event '+(i+1)+' · '+row.map((v,n)=>letter(n)+' '+eventText(v)).join(' · ')
+      row.forEach((v,n)=>{
+        const bar=add(cell,'i','ft'+letter(n))
+        if(v!=null)bar.style.height='calc(2px + '+(v/127)+' * (100% - 2px))'
+        else bar.classList.add('ftAbsent')
+      })
+      return cell
+    })
+    const tools=add(parent,'div','ftTools')
+    const readout=add(tools,'output')
+    readout.id='prTimelineValue'
+    const cursor=add(parent,'input')
+    cursor.type='range'
+    cursor.min=1
+    cursor.max=events.length
+    cursor.id='prTimelineCursor'
+    cursor.setAttribute('aria-label','Inspect CC41 by event number')
+    readout.htmlFor=cursor.id
+    let position=0
+    function inspect(number){
+      bars[position]?.classList.remove('ftCurrent')
+      position=number-1
+      bars[position].classList.add('ftCurrent')
+      cursor.value=number
+      const values=events[position].map((v,n)=>letter(n)+' '+eventText(v)).join(' · ')
+      readout.textContent='Event '+number+' / '+events.length+' · '+values
+      cursor.setAttribute('aria-valuetext',readout.textContent)
+    }
+    if(changedEvents.length)button(tools,'','Next difference','Next different or unpaired CC41 event',()=>{
+      inspect(changedEvents.find(n=>n>position+1)??changedEvents[0])
+    }).id='prTimelineNext'
+    graph.onclick=e=>{
+      const bounds=graph.getBoundingClientRect()
+      const i=Math.floor((e.clientX-bounds.left)*events.length/bounds.width)
+      inspect(1+Math.max(0,Math.min(i,events.length-1)))
+    }
+    cursor.oninput=()=>inspect(Number(cursor.value))
+    inspect(1)
+    add(parent,'p','','Compare raw values from 0 to 127. The horizontal axis counts messages. Their times and step positions are unknown.')
+  }
+  function attach(body,head,takes,index,caption,visible){
+    const primary=takes[index]
+    const peers=takes.flatMap((t,i)=>i!==index&&t.slot===primary.slot?[i]:[])
+    const sameUnit=peers.filter(i=>takes[i].unit===primary.unit)
+    const panel=add(body,'section','ftPanel')
+    panel.id='prTimeline'
+    panel.setAttribute('aria-label','FM take timelines')
+    const toggle=button(head,'','Timelines','Show or hide FM take timelines',()=>show(panel.hidden))
+    toggle.id='prTimelineToggle'
+    toggle.setAttribute('aria-controls',panel.id)
+    const picker=add(panel,'div','prLine')
+    const choice=add(add(picker,'label','prWide','Compare with B'),'select')
+    choice.id='prTimelinePeer'
+    choice.add(new Option('A only',''))
+    peers.forEach(i=>choice.add(new Option(fmt(i+1)+' · '+caption(i),i)))
+    choice.value=sameUnit.filter(i=>i<index).at(-1)??sameUnit[0]??''
+    picker.hidden=!peers.length
+    const chart=add(panel,'div')
+    function update(){
+      if(panel.hidden)return
+      const other=choice.value===''?undefined:Number(choice.value)
+      const view=compare(primary,takes[other])
+      chart.replaceChildren()
+      view.takes.forEach((t,n)=>{
+        const row=add(chart,'div','ftLegend ft'+letter(n))
+        add(row,'b','',letter(n))
+        const label=add(row,'div')
+        add(label,'strong','',caption(n?other:index))
+        add(label,'div','',[
+          'Program '+(t.program??'?'),t.clock??'Clock unknown',t.ratio??'Ratio unknown',
+          'Warp '+(t.warp??'?'),'Motion '+(t.motion??'?'),'Smooth '+(t.smooth??'?')
+        ].join(' · '))
+      })
+      if(!peers.length)add(chart,'p','','Add another take for this sequence to compare two performances.')
+      if(other!==undefined&&takes[other].unit!==primary.unit)add(chart,'p','ftNotice','These takes have different unit aliases.')
+      masks(chart,view)
+      automation(chart,view)
+    }
+    function show(visible){
+      panel.hidden=!visible
+      toggle.setAttribute('aria-expanded',String(visible))
+      update()
+    }
+    choice.onchange=update
+    show(visible)
+    return update
+  }
+  return {compare,attach}
+})()
+</script>
+<script>
 // Private, manually transcribed performance context for the original FM.
 'use strict'
 globalThis.FMTakes=(()=>{
   const P=Preservation
   function render(root,book,slot,mark,report){
     const wasOpen=root.firstElementChild?.open
+    const wasVisible=root.querySelector('#prTimeline')?.hidden===false
     root.replaceChildren()
     const panel=add(root,'details')
     panel.open=!!wasOpen
@@ -9742,6 +10080,7 @@ globalThis.FMTakes=(()=>{
     const body=add(panel,'div','prBox')
     const line=()=>add(body,'div','prLine')
     function draw(index){
+      const visible=body.querySelector('#prTimeline')?.hidden===false||(!body.firstChild&&wasVisible)
       body.replaceChildren()
       const takes=book.fmTakes||[]
       const here=takes.flatMap((t,i)=>t.slot===slot?[i]:[])
@@ -9763,7 +10102,7 @@ globalThis.FMTakes=(()=>{
         if(takes.length>=P.maxTakes)return report('Save your records before removing a take to make room.',true)
         takes.push(P.fmTake(book.manual.fm.alias,slot))
         book.fmTakes=takes
-        book.format='revival-preservation/2'
+        P.setFormat(book)
         mark()
         draw(takes.length-1)
         $('prTakeTitle').focus()
@@ -9773,16 +10112,15 @@ globalThis.FMTakes=(()=>{
         const remove=button(head,'','Remove','Remove selected take',()=>{
           if(!confirm('Remove this take from the private records? Existing backups keep their copy.'))return
           takes.splice(index,1)
-          if(!takes.length){
-            delete book.fmTakes
-            book.format='revival-preservation/1'
-          }
+          if(!takes.length)delete book.fmTakes
+          P.setFormat(book)
           mark()
           draw()
           $('prTakeAdd').focus()
         })
         remove.id='prTakeRemove'
       }
+      const update=t&&FMTimeline.attach(body,head,takes,index,caption,visible)
       add(body,'p','','New takes use '+book.manual.fm.alias+' from My notes. Enter only observed settings. Save records or a private backup before closing this tab.')
       if(!t)return
       const id=key=>'prTake'+key[0].toUpperCase()+key.slice(1)
@@ -9795,7 +10133,10 @@ globalThis.FMTakes=(()=>{
         control.value=t[key]
         control.oninput=()=>{
           t[key]=control.value
-          if(key==='title')list.selectedOptions[0].textContent=caption(index)
+          if(key==='title'){
+            list.selectedOptions[0].textContent=caption(index)
+            update()
+          }
           mark()
         }
       }
@@ -9845,6 +10186,7 @@ globalThis.FMTakes=(()=>{
       hint.id='prTakeDuration'
       hint.setAttribute('aria-live','polite')
       function describe(){
+        update()
         t.active.forEach((state,i)=>{
           const b=toggles[i]
           b.textContent=fmt(i+1)+' '+(state===null?'?':state?'On':'Off')
@@ -9882,6 +10224,7 @@ globalThis.FMTakes=(()=>{
         error.textContent=''
         t.cc41=raw?values.map(Number):null
         cc.value=ccText()
+        update()
         mark()
       }
       textField(line(),'notes','Listening notes','Downbeat, motion, CC41 timing or conflicting evidence')
@@ -9893,23 +10236,370 @@ globalThis.FMTakes=(()=>{
 })()
 </script>
 <script>
-// All history lives in this tab. Nothing in the library is sent to an output port.
+// Manually observed settings stay separate from the demo rig and slot coverage.
+'use strict'
+globalThis.InstrumentRecords=(()=>{
+  const P=Preservation
+  const fieldId=key=>'prInst'+key[0].toUpperCase()+key.slice(1)
+  function render(root,book,id,position,imported,mark,report){
+    const open=root.querySelector('details')?.open
+    const previous=root.querySelector('#prInstLane')?.value
+    root.replaceChildren()
+    root.hidden=imported||!Object.hasOwn(P.instruments,id)
+    if(root.hidden)return
+    const profile=P.instruments[id],unit=book.manual[id]
+    const n=unit.slots.length
+    const key=id+'/'+(position===n?'live':position+1)
+    const label=position===n?'Live':'Slot '+fmt(position+1)
+    const name=RecoveryRig.profiles.find(([k])=>k===id)[1]
+    const records=book.instrumentRecords||{},record=records[key]
+    const count=Object.keys(records).filter(k=>k.startsWith(id+'/')).length
+    const panel=add(root,'details')
+    panel.open=!!open
+    const summary=add(panel,'summary','',name+' · '+label+' · '+(record?'Edit record':'Add record'))
+    const body=add(panel,'div','prBox')
+    const line=()=>add(body,'div','prLine')
+    const controls=line()
+    add(controls,'h3','',count+' of '+(n+1)+' positions with notes')
+    if(!record){
+      const create=button(controls,'prPrimary','Add record','Add record for '+name+' '+label,()=>{
+        records[key]=P.instrumentRecord(id,unit.alias)
+        book.instrumentRecords=records
+        P.setFormat(book)
+        mark()
+        render(root,book,id,position,imported,mark,report)
+        $('prInstEvidence').focus()
+      })
+      create.id='prInstAdd'
+      add(body,'p','','Keep settings and step observations for this position. Coverage status stays separate.')
+      return
+    }
+    const remove=button(controls,'','Remove','Remove record for '+name+' '+label,()=>{
+      if(!confirm('Remove the private record for '+name+' · '+label+'? Saved files stay unchanged.'))return
+      delete records[key]
+      if(!Object.keys(records).length)delete book.instrumentRecords
+      P.setFormat(book)
+      mark()
+      render(root,book,id,position,imported,mark,report)
+      root.querySelector('summary').focus()
+    })
+    remove.id='prInstRemove'
+    add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
+    function text(row,k,title,placeholder='Unknown'){
+      const field=add(add(row,'label','prWide',title),k==='notes'?'textarea':'input')
+      field.id=fieldId(k)
+      field.autocomplete='off'
+      field.placeholder=placeholder
+      field.maxLength=k==='notes'?400:160
+      field.value=record[k]
+      field.oninput=()=>{record[k]=field.value;mark()}
+    }
+    text(line(),'evidence',P.observationFields.evidence,'Recording, panel photo or log ID')
+    const source=line()
+    for(const k of ['firmware','tempo'])text(source,k,P.observationFields[k])
+    const settings=line()
+    for(const [k,[title,values]] of Object.entries(profile.choices)){
+      const select=add(add(settings,'label','',title),'select')
+      select.id=fieldId(k)
+      select.add(new Option('Unknown',''))
+      for(const value of values)select.add(new Option(value,value))
+      select.value=record[k]??''
+      select.onchange=()=>{record[k]=select.value||null;mark()}
+    }
+    const observations=line()
+    for(const [k,title] of Object.entries(profile.text))text(observations,k,title)
+    const row=line()
+    const lane=add(add(row,'label','prWide','Step lane'),'select')
+    lane.id='prInstLane'
+    for(const k of Object.keys(profile.lanes))lane.add(new Option('',k))
+    if(Object.hasOwn(profile.lanes,previous))lane.value=previous
+    const reset=button(row,'','Reset lane','Reset only this lane to unknown',()=>{
+      if(!confirm('Reset '+profile.lanes[lane.value]+' to unknown for '+name+' · '+label+'?'))return
+      record.masks[lane.value].fill(null)
+      mark()
+      describe()
+    })
+    reset.id='prInstReset'
+    const grid=add(body,'div','actions')
+    grid.id='prInstrumentSteps'
+    const steps=Array.from({length:profile.steps},(_,i)=>button(grid,'','','',()=>{
+      const mask=record.masks[lane.value]
+      mask[i]=mask[i]===null?true:mask[i]?false:null
+      mark()
+      describe()
+    }))
+    const hint=add(body,'p')
+    hint.setAttribute('aria-live','polite')
+    function describe(){
+      for(const option of lane.options){
+        const observed=record.masks[option.value].filter(v=>v!==null).length
+        option.textContent=profile.lanes[option.value]+' · '+observed+'/'+profile.steps+' known'
+      }
+      const mask=record.masks[lane.value]
+      mask.forEach((state,i)=>{
+        const b=steps[i]
+        b.textContent=fmt(i+1)+' '+(state===null?'?':state?'On':'Off')
+        b.dataset.state=state===null?'unknown':state?'recorded':'partial'
+        b.title=profile.lanes[lane.value]+' · Step '+(i+1)+' · '+(state===null?'unknown':state?'on':'off')
+        b.setAttribute('aria-label',b.title)
+      })
+      hint.textContent=mask.filter(Boolean).length+' on · '+mask.filter(v=>v===false).length+' off · '+
+        mask.filter(v=>v===null).length+' unknown. Press a step to cycle through these states.'
+    }
+    lane.onchange=describe
+    describe()
+    text(line(),'notes','Notes for this position','What changed, or what still needs checking?')
+    add(body,'p','','This private record leaves the virtual pattern and coverage status unchanged.')
+  }
+  return {render}
+})()
+</script>
+<script>
+// Optional browser-local recovery. Each successful commit replaces both slots atomically.
+'use strict'
+globalThis.StudioCheckpoints=(()=>{
+  const database='volca-revival-studio-recovery-v1',store='workspace',key='points'
+  const R=RecoveryRig,T=RecoveryTransaction,refs=RigReferences
+  const token=()=>Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('')
+  const conflict=()=>Error('A different tab changed the checkpoints. Refresh and review them before saving again.')
+  function connect(){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open(database,1)
+      request.onupgradeneeded=()=>request.result.createObjectStore(store)
+      request.onerror=()=>reject(request.error)
+      request.onblocked=()=>{
+        request.onsuccess=()=>request.result.close()
+        reject(Error('Close other Studio windows and try again.'))
+      }
+      request.onsuccess=()=>{
+        const db=request.result
+        db.onversionchange=()=>db.close()
+        resolve(db)
+      }
+    })
+  }
+  // All hashing is outside the short-lived transaction. Compare revisions in
+  // the same read/write transaction that rotates the two committed copies.
+  async function transaction(id,change,interrupt=false){
+    const db=await connect()
+    try{
+      return await new Promise((resolve,reject)=>{
+        const tx=change?db.transaction(store,'readwrite',{durability:'strict'}):db.transaction(store)
+        const records=tx.objectStore(store),read=records.get(id)
+        let result,failure,deliberate=false
+        tx.oncomplete=()=>resolve(result)
+        tx.onabort=()=>deliberate?resolve('aborted'):reject(failure||tx.error||Error('Storage transaction interrupted.'))
+        read.onsuccess=()=>{
+          result=read.result
+          if(!change)return
+          try{
+            const next=change(result)
+            const write=next===null?records.delete(id):records.put(next,id)
+            if(interrupt)write.onsuccess=()=>{deliberate=true;tx.abort()}
+          }catch(e){failure=e;tx.abort()}
+        }
+      })
+    }finally{db.close()}
+  }
+  async function inspect(){
+    const row=await transaction(key)
+    if(row===undefined)return {token:null,points:[]}
+    if(!row||typeof row.token!=='string'||!Array.isArray(row.copies)||row.copies.length>2)
+      throw Error('Unknown checkpoint format. Keep your independent files and use a compatible editor.')
+    const points=[]
+    for(const copy of row.copies){
+      try{
+        if(!Number.isSafeInteger(copy?.time)||!Number.isFinite(new Date(copy.time).valueOf()))throw Error()
+        const state=await T.stage(copy,refs)
+        if(!state.preservation)throw Error()
+        points.push({copy,name:R.project(state.studio).name})
+      }catch{points.push({invalid:true})}
+    }
+    return {token:row.token,points}
+  }
+  async function save(snapshot,view){
+    const saved=await R.backup(snapshot,refs)
+    await T.stage(saved,refs)
+    // Preserve an earlier readable copy if the newest one was damaged.
+    const valid=view.points.filter(x=>!x.invalid)
+    const previous=valid.find(x=>x.copy.pin!==saved.pin)
+    const copies=[{...saved,time:Date.now()}]
+    if(previous)copies.push(previous.copy)
+    const generation=token()
+    await transaction(key,current=>{
+      if((current?.token??null)!==view.token)throw conflict()
+      return {token:generation,copies}
+    })
+    const checked=await inspect()
+    if(checked.token!==generation)throw conflict()
+    if(checked.points[0]?.copy?.pin!==saved.pin)throw Error('Saved checkpoint failed readback. Keep your file backup.')
+    return checked
+  }
+  async function clear(view){
+    await transaction(key,current=>{
+      if(current?.token!==view.token)throw conflict()
+      return null
+    })
+    return inspect()
+  }
+  async function drill(){
+    // Disposable key with synthetic data. The test must never modify the user's row.
+    const id='trial-'+token()
+    const old={...R.fixture(refs),format:'revival-virtual-rig/2',preservation:Preservation.empty()}
+    const before=await R.backup(old,refs)
+    old.units.fm.patterns[0].program=32
+    const next=await R.backup(old,refs)
+    try{
+      await transaction(id,()=>before)
+      const outcome=await transaction(id,()=>next,true)
+      const actual=await transaction(id)
+      if(outcome!=='aborted'||actual?.pin!==before.pin)throw Error('The original test copy did not survive.')
+      await T.stage(actual,refs)
+      await transaction(id,()=>next)
+      await T.verify(old,await transaction(id),refs)
+    }finally{await transaction(id,()=>null)}
+  }
+  function mount({snapshot,review,busy}){
+    const panel=$('prStorage'),status=$('prPointStatus'),auto=$('prAuto')
+    let view,working=false,timer,dirty=false
+    function tell(text,bad=false){
+      status.textContent=text
+      status.classList.toggle('prBad',bad)
+      $('prPointCount').textContent=bad?'· Check storage':view?.points.length?'· '+view.points.length+' saved':'· On this device'
+    }
+    function display(){
+      const rows=$('prPoints')
+      rows.replaceChildren()
+      $('prClearPoints').hidden=!view.points.length
+      $('openPreserve').classList.toggle('hasRecovery',!!view.points.length)
+      for(const [i,point] of view.points.entries()){
+        const row=add(rows,'div','prLine')
+        const name=add(row,'strong','prWide',(i?'Previous':'Latest')+' · '+(point.invalid?'Unavailable':point.name))
+        if(point.invalid){
+          add(name,'small','','Integrity or format check failed. Try the other copy or a separate backup.')
+          continue
+        }
+        add(name,'small','',new Date(point.copy.time).toLocaleString()+' · '+point.copy.pin.slice(0,12))
+        button(row,'','Review','Review '+(i?'previous':'latest')+' checkpoint',async()=>{
+          if(working||busy())return
+          try{
+            const latest=await transaction(key)
+            if(!latest||latest.token!==view.token)throw conflict()
+            const current=latest.copies[i]
+            if(current?.pin!==point.copy.pin)throw conflict()
+            if(await review(current)){
+              panel.open=false
+              $('prPreview').scrollIntoView({block:'nearest'})
+            }
+          }catch(e){error(e)}
+        })
+      }
+    }
+    function error(e){
+      if(auto.checked)message('Checkpoint saving paused. Open Librarian → Backups → Crash recovery for details.')
+      auto.checked=false
+      dirty=false
+      clearTimeout(timer)
+      const msg=e?.name==='QuotaExceededError'?'Local storage is full.':
+        ['SecurityError','InvalidStateError','UnknownError'].includes(e?.name)?'Local storage is unavailable here.':
+        e?.message||'Could not verify local storage.'
+      tell(msg+' Checkpoint saving paused. Use Create backup to save a file.',true)
+    }
+    async function task(fn){
+      if(working)return
+      working=true
+      panel.setAttribute('aria-busy','true')
+      try{
+        await fn()
+      }catch(e){error(e)}
+      finally{
+        working=false
+        panel.removeAttribute('aria-busy')
+        if(dirty&&auto.checked)edited()
+      }
+    }
+    async function refresh(){
+      view=await inspect()
+      display()
+      tell(view.points.length?'Choose Review to check a copy before restoring.':'No checkpoints in this profile.')
+    }
+    function edited(){
+      if(!auto.checked)return
+      dirty=true
+      clearTimeout(timer)
+      timer=setTimeout(()=>{
+        if(working||busy()){edited();return}
+        if(auto.checked&&dirty)write()
+      },1800)
+    }
+    async function write(){
+      if(working)return
+      if(busy()){tell('Stop playback and finish the current operation before saving.');return}
+      await task(async()=>{
+        dirty=false
+        const state=snapshot()
+        if(!view)await refresh()
+        if(view.points.some(p=>p.invalid)){
+          if(auto.checked)throw Error('A saved copy failed verification. Review the other copy first.')
+          if(!confirm('Replace unreadable checkpoints? Any verified previous copy will be retained.'))return
+        }
+        tell('Saving and checking this device…')
+        view=await save(state,view)
+        display()
+        tell('Checkpoint saved and verified. Keep an independent file and digest too.')
+      })
+    }
+    function allow(){
+      return confirm('Store the full song, samples, virtual instruments and private records unencrypted in this profile? Only the two latest distinct copies are retained.')
+    }
+    $('prRefresh').onclick=()=>task(refresh)
+    $('prSavePoint').onclick=()=>{if(!working&&allow())write()}
+    auto.checked=false
+    auto.onchange=()=>{
+      clearTimeout(timer)
+      if(auto.checked&&(working||busy()||!allow()))auto.checked=false
+      if(auto.checked)write()
+      else{dirty=false;tell('Automatic checkpoints off. Saved copies stay in this profile.')}
+    }
+    $('prClearPoints').onclick=()=>task(async()=>{
+      if(!view||!confirm('Delete both local checkpoints and turn off automatic checkpoints? File backups stay on disk.'))return
+      auto.checked=false;dirty=false;clearTimeout(timer)
+      view=await clear(view)
+      display()
+      tell('Local checkpoints deleted.')
+    })
+    $('prCrashTest').onclick=()=>task(async()=>{
+      tell('Interrupting a test write…')
+      await drill()
+      tell('Interrupted write rolled back. Original and retry verified. Your copies were untouched.')
+    })
+    panel.ontoggle=()=>{if(panel.open&&!view)task(refresh)}
+    // Only offer recovery. Opening Studio never replaces a song or enables writes.
+    if(!embedded)task(refresh)
+    return {edited}
+  }
+  return {mount,inspect,save,clear,drill}
+})()
+</script>
+<script>
+// Recent history and undo live in this tab. Profile checkpoints are opt-in. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
   const T=RecoveryTransaction,R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
   const history=[],panels=['Inventory','FM','Backup']
   let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
-  let checkpoint=null
+  let checkpoint=null,safety
   let current=0,pending=false,revision=0,notesDirty=false,bankDirty=false
   const report=(text='',bad=false)=>{
     $('prStatus').textContent=text
     $('prStatus').classList.toggle('prBad',bad)
   }
   function dirty(){
-    $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Records stay in this tab'
+    $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Save private records separately'
   }
   function mark(bank=false){
     revision++
+    safety?.edited()
     if(bank)bankDirty=true
     else notesDirty=true
     dirty()
@@ -9934,7 +10624,7 @@ globalThis.StudioPreservation=(()=>{
     const focus=document.activeElement
     const enabled=[...dlg.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')]
     enabled.forEach(el=>el.disabled=true)
-    try{await fn()}
+    try{return await fn()}
     catch(e){report(e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message,true)}
     finally{
       pending=false
@@ -10008,6 +10698,7 @@ globalThis.StudioPreservation=(()=>{
     $('prExplain').textContent=imported?
       'Read-only coverage from your report. Keep the original for provenance. Recorded means a musical record exists.':
       'Select a slot or Live, then set its status. Only saved slots count toward the 58. Manual observations stay separate from imported records.'
+    InstrumentRecords.render($('prInstrument'),book,unit,position,imported,mark,report)
   }
   $('prState').onchange=()=>{
     if($('prView').value!=='manual')return
@@ -10024,7 +10715,7 @@ globalThis.StudioPreservation=(()=>{
       return
     }
     row.alias=next
-    mark()
+    mark();inventory()
   }
   $('prNote').oninput=()=>{book.manual[unit].note=$('prNote').value;mark()}
   $('prView').onchange=()=>{inventory();report()}
@@ -10039,10 +10730,10 @@ globalThis.StudioPreservation=(()=>{
   })
   file('prRecords',source=>{
     const next=P.validate(source)
-    if(!confirm('Replace the current notes, coverage, FM takes and private inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
+    if(!confirm('Replace the current notes, coverage, instrument records, FM takes and private inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
     book=next
     $('prView').value='manual'
-    revision++;notesDirty=false
+    revision++;notesDirty=false;safety?.edited()
     report('Private records opened. Your song is unchanged.')
   })
   $('prExport').onclick=()=>run(()=>{
@@ -10198,6 +10889,7 @@ globalThis.StudioPreservation=(()=>{
     history.length=Math.min(5,history.length)
     current=0;resetDetails()
     report('Verified in memory. Save the file and keep the digest separately. Your song is unchanged.')
+    return true
   }
   $('prHistory').onchange=()=>{current=Number($('prHistory').value);resetDetails();backups();report()}
   $('prCapture').onclick=()=>{
@@ -10296,7 +10988,7 @@ globalThis.StudioPreservation=(()=>{
     guard()
     T.assertWorkspace(workspace(),previous,previous.preservation)
     const warning=undoing?'Undo the last restore? This discards later song, virtual set and private record edits.':
-      (state.preservation?'This also replaces the virtual set, notes, report, FM takes and inventories.':
+      (state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
         'This original backup replaces the virtual set and keeps your current personal records.')+
       (checkpoint?' This replaces your previous restore point.':' Undo is available in Backups until the next restore or tab close.')
     const changes=RestorePreview.compare(workspace(),state).count
@@ -10346,8 +11038,24 @@ globalThis.StudioPreservation=(()=>{
     renderPage();report();dlg.showModal()
   }
   dlg.addEventListener('cancel',event=>{if(pending)event.preventDefault()})
+  safety=StudioCheckpoints.mount({
+    snapshot:()=>{
+      guard()
+      rig??=R.fixture(refs)
+      return {format:'revival-virtual-rig/2',studio:JSON.stringify(p),
+        units:S.clone(rig.units),preservation:S.clone(book)}
+    },
+    busy:()=>!!(pending||playing||recordPending||recorder?.active),
+    review:copy=>run(async()=>{
+      guard()
+      if(!await rememberCopy(copy.data,copy.pin,null))return false
+      $('prPreview').open=true
+      report('Checkpoint verified. Review the changes, then choose Restore in Studio if ready.')
+      return true
+    })
+  })
   if(location.hash==='#librarian')$('openPreserve').click()
-  return {get dirty(){return bankDirty||notesDirty}}
+  return {edited:safety.edited,get dirty(){return bankDirty||notesDirty}}
 })()
 </script>
 </body>

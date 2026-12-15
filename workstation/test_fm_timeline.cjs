@@ -1,0 +1,48 @@
+'use strict'
+const test=require('node:test')
+const assert=require('node:assert/strict')
+require('../recovery/preservation.js')
+require('./fm_timeline.js')
+const take=(updates={})=>Object.assign(Preservation.fmTake('fm-a',16),updates)
+
+test('FM comparison separates step positions from nominal loop duration',()=>{
+  const a=take({active:Array.from({length:16},(_,i)=>i%2===0),ratio:'1/1',warp:'On'})
+  const b=take({active:a.active.map(v=>!v),ratio:'1/2',warp:'Off'})
+  const before=JSON.stringify([a,b])
+  const result=FMTimeline.compare(a,b)
+  assert.deepEqual(result.periods,[16,16])
+  assert.equal(result.unknown,0)
+  assert.deepEqual(result.changedSteps,Array.from({length:16},(_,i)=>i+1))
+  assert.equal(JSON.stringify([a,b]),before)
+  b.active[0]=null
+  const uncertain=FMTimeline.compare(a,b)
+  assert.deepEqual(uncertain.periods,[16,null])
+  assert.equal(uncertain.unknown,1)
+  assert.equal(uncertain.changedSteps.length,15)
+  assert.equal(uncertain.changedSteps.includes(1),false)
+  assert.throws(()=>FMTimeline.compare(a,take({slot:1})),/same sequence/)
+})
+
+test('CC41 preserves zero, repeats, event order, unpaired entries and unknown observations',()=>{
+  const a=take({cc41:[0,1,1,127]})
+  const b=take({cc41:[0,127,1]})
+  const pair=FMTimeline.compare(a,b)
+  assert.deepEqual(pair.events,[[0,0],[1,127],[1,1],[127,undefined]])
+  assert.deepEqual(pair.changedEvents,[2,4])
+  const unknown=FMTimeline.compare(take(),a)
+  assert.deepEqual(unknown.events,[[null,0],[null,1],[null,1],[null,127]])
+  assert.deepEqual(unknown.changedEvents,[])
+  const absent=FMTimeline.compare(take({cc41:[]}),a)
+  assert.deepEqual(absent.changedEvents,[1,2,3,4])
+  assert.deepEqual(FMTimeline.compare(take(),take({cc41:[]})).events,[])
+})
+
+test('single-take timelines accept all 128 observations without inferring a comparison',()=>{
+  const values=Array.from({length:128},(_,i)=>127-i)
+  const view=FMTimeline.compare(take({cc41:values}))
+  assert.deepEqual(view.events,values.map(v=>[v]))
+  assert.deepEqual(view.changedEvents,[])
+  assert.deepEqual(view.changedSteps,[])
+  assert.deepEqual(view.periods,[null])
+  assert.equal(view.unknown,16)
+})

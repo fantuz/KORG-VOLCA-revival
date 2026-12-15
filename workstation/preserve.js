@@ -1,20 +1,21 @@
-// All history lives in this tab. Nothing in the library is sent to an output port.
+// Recent history and undo live in this tab. Profile checkpoints are opt-in. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
   const T=RecoveryTransaction,R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
   const history=[],panels=['Inventory','FM','Backup']
   let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
-  let checkpoint=null
+  let checkpoint=null,safety
   let current=0,pending=false,revision=0,notesDirty=false,bankDirty=false
   const report=(text='',bad=false)=>{
     $('prStatus').textContent=text
     $('prStatus').classList.toggle('prBad',bad)
   }
   function dirty(){
-    $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Records stay in this tab'
+    $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Save private records separately'
   }
   function mark(bank=false){
     revision++
+    safety?.edited()
     if(bank)bankDirty=true
     else notesDirty=true
     dirty()
@@ -39,7 +40,7 @@ globalThis.StudioPreservation=(()=>{
     const focus=document.activeElement
     const enabled=[...dlg.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')]
     enabled.forEach(el=>el.disabled=true)
-    try{await fn()}
+    try{return await fn()}
     catch(e){report(e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message,true)}
     finally{
       pending=false
@@ -113,6 +114,7 @@ globalThis.StudioPreservation=(()=>{
     $('prExplain').textContent=imported?
       'Read-only coverage from your report. Keep the original for provenance. Recorded means a musical record exists.':
       'Select a slot or Live, then set its status. Only saved slots count toward the 58. Manual observations stay separate from imported records.'
+    InstrumentRecords.render($('prInstrument'),book,unit,position,imported,mark,report)
   }
   $('prState').onchange=()=>{
     if($('prView').value!=='manual')return
@@ -129,7 +131,7 @@ globalThis.StudioPreservation=(()=>{
       return
     }
     row.alias=next
-    mark()
+    mark();inventory()
   }
   $('prNote').oninput=()=>{book.manual[unit].note=$('prNote').value;mark()}
   $('prView').onchange=()=>{inventory();report()}
@@ -144,10 +146,10 @@ globalThis.StudioPreservation=(()=>{
   })
   file('prRecords',source=>{
     const next=P.validate(source)
-    if(!confirm('Replace the current notes, coverage, FM takes and private inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
+    if(!confirm('Replace the current notes, coverage, instrument records, FM takes and private inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
     book=next
     $('prView').value='manual'
-    revision++;notesDirty=false
+    revision++;notesDirty=false;safety?.edited()
     report('Private records opened. Your song is unchanged.')
   })
   $('prExport').onclick=()=>run(()=>{
@@ -303,6 +305,7 @@ globalThis.StudioPreservation=(()=>{
     history.length=Math.min(5,history.length)
     current=0;resetDetails()
     report('Verified in memory. Save the file and keep the digest separately. Your song is unchanged.')
+    return true
   }
   $('prHistory').onchange=()=>{current=Number($('prHistory').value);resetDetails();backups();report()}
   $('prCapture').onclick=()=>{
@@ -401,7 +404,7 @@ globalThis.StudioPreservation=(()=>{
     guard()
     T.assertWorkspace(workspace(),previous,previous.preservation)
     const warning=undoing?'Undo the last restore? This discards later song, virtual set and private record edits.':
-      (state.preservation?'This also replaces the virtual set, notes, report, FM takes and inventories.':
+      (state.preservation?'This also replaces the virtual set, notes, report, instrument records, FM takes and inventories.':
         'This original backup replaces the virtual set and keeps your current personal records.')+
       (checkpoint?' This replaces your previous restore point.':' Undo is available in Backups until the next restore or tab close.')
     const changes=RestorePreview.compare(workspace(),state).count
@@ -451,6 +454,22 @@ globalThis.StudioPreservation=(()=>{
     renderPage();report();dlg.showModal()
   }
   dlg.addEventListener('cancel',event=>{if(pending)event.preventDefault()})
+  safety=StudioCheckpoints.mount({
+    snapshot:()=>{
+      guard()
+      rig??=R.fixture(refs)
+      return {format:'revival-virtual-rig/2',studio:JSON.stringify(p),
+        units:S.clone(rig.units),preservation:S.clone(book)}
+    },
+    busy:()=>!!(pending||playing||recordPending||recorder?.active),
+    review:copy=>run(async()=>{
+      guard()
+      if(!await rememberCopy(copy.data,copy.pin,null))return false
+      $('prPreview').open=true
+      report('Checkpoint verified. Review the changes, then choose Restore in Studio if ready.')
+      return true
+    })
+  })
   if(location.hash==='#librarian')$('openPreserve').click()
-  return {get dirty(){return bankDirty||notesDirty}}
+  return {edited:safety.edited,get dirty(){return bankDirty||notesDirty}}
 })()

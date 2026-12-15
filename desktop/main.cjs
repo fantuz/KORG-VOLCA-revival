@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.0 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.1 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -94,6 +94,8 @@ app.whenReady().then(async () => {
       throw Error('Interrupted restore rehearsal failed')
     control('prTabFM').click()
     if(!control('prTakes').querySelector('details summary'))throw Error('Missing FM performance editor')
+    await StudioCheckpoints.drill()
+    const interruptionVerified=true
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -194,7 +196,7 @@ app.whenReady().then(async () => {
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)
       throw Error('Live MIDI profiles or timing failed')
-    return {profiles, restoreTrials, rollbacks, fmReferences, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+    return {profiles, restoreTrials, rollbacks, interruptionVerified, fmReferences, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
       rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
       cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}
@@ -209,6 +211,8 @@ app.whenReady().then(async () => {
       'StudioBenchmark.run(' + JSON.stringify({first,dense,alternate}) + ')', true)
     trials.push(report)
   }
+  trials.push(await window.webContents.executeJavaScript(
+    "StudioBenchmark.run({first:'balanced',sustained:true})", true))
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }
   if (process.env.STUDIO_SMOKE_RECEIPT) {

@@ -2,7 +2,13 @@
 
 [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Standalone Studio](../studio.html) · [Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) · [Coverage report](coverage_map.md)
 
-Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved records and history.
+Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved edits, recent in-memory backups and the one-step undo point.
+
+## Reopen a checkpoint
+
+Choose [Backups → Crash recovery](crash.md) to save the full song, samples, virtual rig and private records in this profile. Checkpoints are opt-in and unencrypted. Review a saved copy before restoring. Keep separate file backups and trusted digests.
+
+[Compare FM takes](fm_takes.md) or record [Kick, Beats and each Monotribe](instrument_records.md) from Inventory. Studio 2.1 accepts all three private record layouts. Earlier editors cannot read the new instrument records. The outer archive remains version 2.
 
 ## Back up a song and bring it back
 

@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Studio 2.1 crash recovery](recovery/crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](recovery/instrument_records.md) separately.
+
 [Studio 2.0 recovery review](recovery/rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.
 
 In [Studio 1.9](https://fantuz.github.io/KORG-VOLCA-revival/#librarian), compare the [current workspace and a verified backup](recovery/restore_previews.md). If the original FM slots match but a performance differs, examine [Warp, tempo ratio and expression](recovery/preservation_review.md) in the saved evidence.

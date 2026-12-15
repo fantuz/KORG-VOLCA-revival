@@ -1,36 +1,37 @@
-# Check rollback and preserve FM takes on desktop
+# Rehearse a full set and test sustained timing on desktop
 
-**[Studio Web](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Stable offline edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0)**
+**[Studio Web](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Stable offline edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0)**
 
 ### Choose a desktop preview
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/volca-revival-studio_2.0.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/Volca-Revival-Studio-2.1.0-beta.1-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/Volca-Revival-Studio-2.1.0-beta.1-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/Volca-Revival-Studio-2.1.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/Volca-Revival-Studio-2.1.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/volca-revival-studio_2.1.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/Volca-Revival-Studio-2.1.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.0.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.1.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.1.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-### What to try
+### Rehearse and recover
 
-- Stop playback and open [Librarian](../recovery/librarian.md). Compare recorded [FM sequence references](../recovery/fm_slots.md) with voice locations, or check [slot coverage](../recovery/coverage_map.md) for seven instruments.
-- In **Backups**, create a copy of your song and virtual set. Keep the file and its digest separately. Run the 13 virtual trials and [preview changes](../recovery/restore_previews.md) before restoring. The five most recent copies stay in the current window until it closes.
-- Use [Studio Web](https://fantuz.github.io/KORG-VOLCA-revival/) or the [browser ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0) for comparison. The ZIP also includes the separate [Keys transition experiment](https://fantuz.github.io/KORG-VOLCA-revival/keys.html).
-
-The app keeps the transport timer running when switching windows, asks before closing with unsaved work and requests a MIDI disconnect across sleep and resume. Save songs, set lists, takes and private backups before closing or sleeping.
-
-- **Test rollback** simulates ten interruptions. [Undo restore](../recovery/transaction.md) recovers one earlier workspace in this window. Save later edits first.
-- [FM performance takes](../recovery/fm_takes.md) are private observations. Keep the original audio and MIDI files separately.
+1. Stop playback. In **Librarian → Backups → Crash recovery**, save a checkpoint and wait for verification. [Review either of two recent copies](../recovery/crash.md) after reopening the same profile. The interruption test uses disposable music.
+2. In **FM bank → Performance takes**, choose **Timelines**. [Compare step masks and CC41 values](../recovery/fm_takes.md). The controller chart follows event order. Exact timestamps remain unknown.
+3. In **Inventory**, select Kick, Beats, Monotribe A or Monotribe B. Select a saved position or Live and [add instrument details](../recovery/instrument_records.md). Keep the two units’ link roles and working edits separate.
 
 ### Playback under load
 
-Live and Balanced prepare up to 208 ms ahead during [dense passages](../workstation/stall-recovery.md). Changes to queued steps may take longer. [Mac timing investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/57)
+Choose **MIDI → Timing → Sustained** for four bars of generated music. [Compare Live and Balanced](../workstation/load.md) with recurring timer gaps. Studio may queue steps up to 208 ms ahead after repeated delays. Edits can take longer to reach scheduled notes. [Mac timing investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/57)
+
+[Preview changes](../recovery/restore_previews.md) · [Check slot coverage](../recovery/coverage_map.md) · [Verify FM sound links](../recovery/fm_slots.md) · [Compare Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
+
+### Keep your music
+
+[Export an archive and a separate digest](../recovery/librarian.md) before upgrading. Local checkpoints are optional and unencrypted, and clearing storage can erase both. Studio 2.0 cannot open private records or backups containing the new instrument observations. Keep earlier copies and the original recordings.
 
 ### Preview limits
 

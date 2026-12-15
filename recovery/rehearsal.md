@@ -10,7 +10,7 @@ This is a complete round trip for the defined virtual set. The page has no instr
 
 ## Save your own song and reopen it later
 
-1. Use **Choose project** to include an existing Studio 1.8, 1.9 or 2.0 `.volca.json` in project-2 format, or keep the supplied Night Transit. The page checks the whole project with Studio's validators. The virtual patterns are a separate exercise. Editing them leaves the song alone.
+1. Use **Choose project** to include an existing Studio 1.8, 1.9, 2.0 or 2.1 `.volca.json` in project-2 format, or keep the supplied Night Transit. The page checks the whole project with Studio's validators. The virtual patterns are a separate exercise. Editing them leaves the song alone.
 2. Select each instrument, a numbered slot or **Live edit**. Toggle a step to switch between a rest and note 60. The bars show a separate motion lane. Change the clock, a model setting or the original FM voice number. A live edit stays separate from slot 1.
 3. **Create backup** freezes all seven instruments and the project. Choose **Save backup** and keep the SHA-256 in a separate trusted location. Keep another copy of the file on independent storage. A digest saved with a damaged file cannot establish what the original was.
 4. Open the standalone page in a fresh browser session. Under **Reopen a saved backup**, paste the original digest and select the saved file. A wrong digest or an invalid backup leaves the current work unchanged. A successful load replaces the virtual example. Keep any earlier edits first.

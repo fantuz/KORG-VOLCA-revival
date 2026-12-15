@@ -67,9 +67,22 @@
 }
 
 #preserve #prTakeSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-#preserve #prTakeSteps button{padding:6px 0;font:600 12px var(--mono)}
+#preserve #prInstrumentSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(max-width:890px){#preserve #prInstrumentSteps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#preserve #prInstrumentSteps button,#preserve #prTakeSteps button{padding:6px 0;font:600 12px var(--mono)}
 @media(max-width:690px){#preserve #prTakeSteps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #preserve .prDrill{color:var(--sub);font-size:13px;margin:10px 0}
+#preserve .prLocal{padding:0 12px 12px}
+#preserve .prLocal p{margin:5px 0}
+#preserve .prAuto{display:flex;align-items:center;gap:8px;cursor:pointer}
+#preserve #prAuto{width:17px;min-height:17px;accent-color:var(--mint)}
+#prPointCount{font-weight:500;color:var(--sub);font-size:12px;margin-left:5px}
+#preserve #prPointStatus{margin-top:10px;color:var(--mint)}
+#preserve #prPointStatus.prBad{color:#ffc1bc}
+#prPoints .prLine{border-top:1px solid var(--line);margin:0 0 9px;padding-top:8px}
+#prPoints small{display:block;color:var(--sub);font-weight:400;line-height:1.6}
+#prPoints strong{font-size:14px;overflow-wrap:anywhere}
+#openPreserve.hasRecovery::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
 #preserve #prUndoBox{border-left:3px solid var(--mint);margin:12px 0}
 #preserve details{background:#20252c;border:1px solid #424955;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
 #preserve details summary{font-weight:650;color:var(--mint);cursor:pointer;line-height:1.6;padding:9px 12px}

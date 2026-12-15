@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.1 · Checkpoints, FM timelines and sustained playback](https://github.com/fantuz/KORG-VOLCA-revival/milestone/22) · 15 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0) · [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.1.0-beta.1) | [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) or choose a [download](workstation/distribution.md). Desktop signing and notarization remain open. |
+| [Crash recovery](recovery/crash.md) | Keep two verified checkpoints on this device. Review a copy after restarting or try a disposable interrupted write. |
+| [FM timelines](recovery/fm_takes.md) | Compare step states and ordered CC41 values across two takes without filling in unknowns. |
+| [Instrument records](recovery/instrument_records.md) | Add observations for 26 saved positions and four working edits across Kick, Beats and two Monotribes. |
+| [Timing under load](workstation/load.md) | Compare four bars of heavy playback and temporarily increase scheduling protection after repeated stalls. |
+
 ## [Studio 2.0 · Restore verification, FM takes and timing](https://github.com/fantuz/KORG-VOLCA-revival/milestone/21) · 15 December 2026
 
 | Area | What changed |
