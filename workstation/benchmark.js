@@ -91,6 +91,57 @@ globalThis.StudioBenchmark=(()=>{
     return {rate,frames,attacks,trace,continuity}
   }
 
+  // Offset is a diagnostic, never an alternative way to pass a capture.
+  // Older timing files have counts without a trace or frame map.
+  function traceReport(r,count){
+    if(!Number.isInteger(r.attacks))return {state:'unavailable'}
+    if(r.attacks<count)return {state:'missing'}
+    if(r.attacks>count)return {state:'extra'}
+    if(r.referenceAttacks!==count)return {state:'reference'}
+    const clock=r.continuity
+    if(clock&&clock.wavFrames!==clock.frames)return {state:'frame-loss'}
+    if(r.markerTrace?.length!==count||r.attackMs?.length!==count||
+       r.referenceMs?.length!==count)return {state:'unknown'}
+    const gaps=r.markerTrace.map((m,i)=>m.dueMs+m.shiftMs-r.attackMs[i])
+    const center=values=>{
+      const sorted=values.slice().sort((a,b)=>a-b)
+      const mid=Math.floor(sorted.length/2)
+      return round((sorted[mid]+sorted[sorted.length-1-mid])/2)
+    }
+    // Match each attack to a marker only within its original window. A
+    // common displacement is plausible only if *every* detection lies
+    // outside those windows, in the same direction with little dispersion.
+    const missed=r.unmatchedMarkers?.length
+    const sameOffset=missed===count&&gaps.every(x=>Math.abs(x)>60)&&
+      Math.max(...gaps)-Math.min(...gaps)<=4
+    const result={state:sameOffset?'offset':missed?'unmatched':'aligned',
+      unmatched:missed,dueMinusAttackMs:center(gaps)}
+    // Compare the two clocks independently. Do not shift the audio,
+    // marker assignments, measured residuals or original scheduled times.
+    if(clock?.frameChanges&&clock.frameChanges.length===clock.jumps&&
+       Number.isInteger(clock.firstFrame)&&r.rate>0){
+      let j=0,drift=0
+      const mapped=gaps.map((gap,i)=>{
+        const sample=Math.round(r.attackMs[i]*r.rate/1000)
+        while(j<clock.frameChanges.length&&clock.frameChanges[j][0]<=sample){
+          const [written,frame]=clock.frameChanges[j++]
+          drift=frame-clock.firstFrame-written
+        }
+        return gap-drift*1000/r.rate
+      })
+      result.mappedGapMs=center(mapped)
+    }
+    return result
+  }
+
+  function traceWarning(traces){
+    const offset=traces.filter(t=>t?.state==='offset').length
+    const loose=traces.filter(t=>t?.state==='unmatched').length
+    const quantity=n=>n===1?'one take':n+' takes'
+    return (offset?' · Trace misaligned in '+quantity(offset)+' with full attack counts':'')+
+      (loose?' · Check marker alignment in '+quantity(loose):'')
+  }
+
   function compare(take,reference,sustained=false){
     const live=take.attacks,offline=reference.attacks
     const expected=sustained?longScoreMs:scoreMs
@@ -114,8 +165,9 @@ globalThis.StudioBenchmark=(()=>{
         return {...row,attackMs:round(found?.ms)}
       })
     }
+    if(take.continuity)result.continuity={...take.continuity,wavFrames:take.frames}
+    result.traceCheck=traceReport(result,expected.length)
     if(take.continuity){
-      result.continuity={...take.continuity,wavFrames:take.frames}
       // currentFrame can advance unevenly even in a complete 20/20 take.
       // Keep that evidence separate from actual losses in the WAV transfer.
       if(take.frames!==take.continuity.frames)
@@ -199,7 +251,7 @@ globalThis.StudioBenchmark=(()=>{
       if(ctx.state!=='running')await ctx.resume()
       while(!closed&&ctx.currentTime<warmup)await delay(poll)
       if(closed)return
-      await recorder.start()
+      await recorder.start({timing:true})
       if(closed)return
       const startupMs=round(performance.now()-started)
       const lead=timing.begin(ctx)
@@ -299,8 +351,9 @@ globalThis.StudioBenchmark=(()=>{
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'+
+        traceWarning([r.traceCheck])
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture,denseFixture})
+  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,traceReport,traceWarning})
 })()

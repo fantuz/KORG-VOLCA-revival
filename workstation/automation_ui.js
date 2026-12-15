@@ -4,7 +4,30 @@
 globalThis.StudioAutomation=(()=>{
   const A=CCAutomation,root=$('ccEditor')
   root.innerHTML=`
-    <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+    <div class="actions">
+      <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+      <button id="ccImport">Import MIDI CCs</button>
+      <input id="ccFile" type="file" accept=".mid,.midi,audio/midi" hidden>
+    </div>
+    <p id="ccFileInfo" role="status" hidden></p>
+    <section id="ccReview" aria-label="Review MIDI controller import" hidden>
+      <p id="ccSource"></p>
+      <p>Only controller lanes change. Check hardware mappings before sending. Studio labels CC 74 as cutoff, but instruments differ.</p>
+      <div class="actions">
+        <label>Start at <select id="ccStart"></select></label>
+        <button id="ccCurves">Select new curves</button><button id="ccNone">Skip all</button>
+      </div>
+      <p>Select new curves to add changing values on unused lanes. Merge keeps other ticks. Replace clears the entire destination lane first.</p>
+      <div id="ccPager" class="actions">
+        <button id="ccPrevPage">Previous</button><span id="ccPage"></span><button id="ccNextPage">Next</button>
+      </div>
+      <div id="ccRows"></div>
+      <div id="ccTotals" role="status"></div>
+      <div class="actions">
+        <button id="ccApply" class="light" disabled>Apply import</button><button id="ccCancel">Cancel</button>
+      </div>
+    </section>
+    <div id="ccWorkspace">
     <div class="actions">
       <label>Studio channel <select id="ccChannel"></select></label>
       <label>Controller <select id="ccNumber"></select></label>
@@ -33,7 +56,8 @@ globalThis.StudioAutomation=(()=>{
       <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
     </div>
     <p id="ccRoute"></p>
-    <p id="ccInfo" role="status"></p>`
+    <p id="ccInfo" role="status"></p>
+    </div>`
   const graph=$('ccPlot'),g=graph.getContext('2d')
   const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
   for(let n=1;n<=14;n++)option('ccChannel',n,n+' · '+(n===10?'Beats':nameOf(MidiFile.inverse(n-1,36)).replace('Volca ','')))
@@ -45,6 +69,147 @@ globalThis.StudioAutomation=(()=>{
   let selected=null,capture,playback,timer,entry,drag
   const armed=()=>!!(capture||playback)
   const locked=()=>playing||armed()
+  const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
+  let review,opening=0
+  const pageSize=6
+  const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
+  function notice(text=''){
+    $('ccFileInfo').hidden=!text
+    $('ccFileInfo').textContent=text
+  }
+  function clearReview(){
+    opening++
+    review=null
+    $('ccSource').textContent=$('ccTotals').textContent=''
+    $('ccRows').replaceChildren()
+    $('ccReview').hidden=true
+    $('ccWorkspace').hidden=false
+    $('ccApply').disabled=true
+    notice()
+  }
+  function showHead(){
+    $('ccHead').focus({preventScroll:true})
+    $('ccHead').scrollIntoView({block:'start'})
+  }
+  function scan(){
+    const {source,choices}=review,map=arrangementMap()
+    return A.planImport(p,source,choices,{at:map.bars[+$('ccStart').value-1].tick,ticks:map.ticks})
+  }
+  function showReview(focus){
+    const {source,choices,page}=review,plan=scan()
+    const list=$('ccRows'),first=page*pageSize,end=Math.min(first+pageSize,choices.length)
+    list.replaceChildren()
+    $('ccPager').hidden=choices.length<=pageSize
+    $('ccPage').textContent=(first+1)+'–'+end+' of '+choices.length
+    $('ccPrevPage').disabled=!first
+    $('ccNextPage').disabled=end===choices.length
+    for(let i=first;i<end;i++){
+      const lane=source.lanes[i],row=plan.rows[i],choice=choices[i]
+      const box=add(list,'article'),name='Track '+lane.track+' · Ch '+lane.channel+' · CC '+lane.cc
+      add(box,'strong',null,(i+1)+'. '+name+(lane.name?' · '+lane.name:''))
+      const data=lane.points
+      if(lane.blocked){
+        add(box,'p','ccWarn',lane.events+' events · '+lane.blocked)
+        continue
+      }
+      const line=add(box,'div','actions')
+      const ch=add(add(line,'label',null,'To'),'select'),action=add(add(line,'label',null,'Action'),'select')
+      ch.id='ccTo'+i;action.id='ccMode'+i
+      ch.setAttribute('aria-label',name+' destination')
+      action.setAttribute('aria-label',name+' action')
+      if(lane.channel>14)ch.add(new Option('Choose channel','0'))
+      for(const item of $('ccChannel').options)ch.add(new Option(item.text,item.value))
+      ch.value=choice.channel
+      action.add(new Option('Skip','skip'))
+      action.add(new Option(row.existing?'Merge · keep current':'Add lane','keep'))
+      if(row.existing){
+        action.add(new Option('Merge · file wins','merge'))
+        action.add(new Option('Replace lane','replace'))
+      }
+      action.value=choice.action
+      action.disabled=!choice.channel
+      ch.onchange=()=>{choice.channel=+ch.value;choice.action='skip';showReview(ch.id)}
+      action.onchange=()=>{choice.action=action.value;showReview(action.id)}
+      const values=data.map(pair=>pair[1])
+      const lo=Math.min(...values),hi=Math.max(...values)
+      const parts=[quantity(data.length,'point'),
+        'value '+lo+(hi===lo?'':'–'+hi),
+        'source tick '+data[0][0]/1000+'–'+data.at(-1)[0]/1000+' at 96 PPQ']
+      if(lane.repeated)parts.push(quantity(lane.repeated,'repeated tick')+' · last value used')
+      if(row.outside)parts.push(row.outside+' beyond playback')
+      add(box,'p',null,parts.join(' · '))
+      if(row.error)add(box,'p','ccWarn',row.error)
+      else if(row.existing){
+        const e=row.example
+        const detail=e?' · tick '+e.tick+' now '+e.current+', file '+e.file:''
+        add(box,'p',row.conflicts?'ccWarn':'',quantity(row.existing,'current point')+' · '+quantity(row.conflicts,'conflicting tick')+detail)
+      }
+      if(choice.action!=='skip'&&!row.error)
+        add(box,'p','ccDelta',row.added+' added · '+row.changed+' changed · '+row.removed+' removed')
+    }
+    $('ccTotals').textContent=plan.selected+' selected · '+plan.lanes+' / 32 lanes · '+plan.points+' / 8,192 points. '+
+      (plan.error||plan.added+' added · '+plan.changed+' changed · '+plan.removed+' removed.'+
+      (plan.outside?' Beyond playback · '+quantity(plan.outside,'source point')+'. Extend the arrangement to use later points.':''))
+    review.canApply=!!plan.automation
+    $('ccApply').disabled=!!busy()||!review.canApply
+    if(focus)$(focus).focus({preventScroll:true})
+  }
+  $('ccImport').onclick=()=>{if(!busy())$('ccFile').click()}
+  $('ccFile').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    clearReview()
+    const token=opening
+    try{
+      if(file.size>16*1024*1024)throw Error('Select a MIDI file up to 16 MiB.')
+      const bytes=await file.arrayBuffer()
+      if(token!==opening||!$('io').open)return
+      if(busy())throw Error('Stop playback and recording and disarm automation first.')
+      const source=MidiFile.readAutomation(bytes)
+      if(!source.lanes.length)throw Error('No supported controller lanes. '+quantity(source.skipped,'reserved CC message')+' skipped.')
+      const map=arrangementMap()
+      review={source,choices:A.importChoices(source),song:p,map,initial:JSON.stringify(p.automation),page:0}
+      $('ccStart').replaceChildren()
+      for(const b of map.bars)option('ccStart',b.bar,'Bar '+b.bar+' · '+b.meter)
+      $('ccSource').textContent=file.name+' · Type '+source.format+' · '+source.ppq+' PPQ · '+
+        quantity(source.lanes.length,'source lane')+' · '+quantity(source.skipped,'reserved CC message')+' skipped. '+
+        (source.embedded?'This reads the MIDI events. Use Open for the exact embedded project. ':'')+source.warnings.join(' ')
+      $('ccWorkspace').hidden=true
+      $('ccReview').hidden=false
+      showReview()
+    }catch(error){clearReview();notice(error.message)}
+    showHead()
+  }
+  $('ccStart').onchange=()=>showReview()
+  $('ccNone').onclick=()=>{for(const c of review.choices)c.action='skip';showReview()}
+  $('ccCurves').onclick=()=>{
+    const plan=scan()
+    review.choices.forEach((choice,i)=>{
+      const lane=review.source.lanes[i],row=plan.rows[i]
+      if(!row.error&&!row.existing&&lane.points.some(([,v])=>v!==lane.points[0][1]))choice.action='keep'
+    })
+    showReview()
+  }
+  for(const [id,step] of [['ccPrevPage',-1],['ccNextPage',1]])
+    $(id).onclick=()=>{review.page+=step;showReview();$('ccPager').scrollIntoView({block:'center'})}
+  $('ccCancel').onclick=()=>{clearReview();refresh();showHead()}
+  $('io').addEventListener('close',clearReview)
+  $('ccApply').onclick=()=>{
+    if(!review||busy())return
+    if(review.song!==p||review.map!==arrangementMap()||review.initial!==JSON.stringify(p.automation)){
+      clearReview();refresh();notice('The project changed. Reopen the MIDI file for a new preview.');showHead();return
+    }
+    const plan=scan()
+    if(!plan.automation)return showReview()
+    const first=plan.rows.findIndex((r,i)=>review.choices[i].action!=='skip'&&(r.added||r.changed||r.removed))
+    const target=review.choices[first].channel,number=review.source.lanes[first].cc
+    change(()=>{p.automation=plan.automation})
+    clearReview()
+    $('ccChannel').value=target;$('ccNumber').value=number;$('ccView').value=0
+    selected=null;refresh();showHead()
+    notice('Imported MIDI CCs · '+plan.added+' added · '+plan.changed+' changed · '+plan.removed+' removed. Close MIDI to undo.')
+  }
   function bounds(){
     const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
     return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
@@ -106,6 +271,8 @@ globalThis.StudioAutomation=(()=>{
     if(!head.hidden)head.style.left=28+(graph.clientWidth-40)*(t-a)/(b-a)+'px'
   }
   function transport(){
+    $('ccImport').disabled=!!busy()
+    if(review)$('ccApply').disabled=!!busy()||!review.canApply
     const filter=ports.player?.options,wire=ports.channels[channel()-1]
     const input=ports.input&&filter?.mode!=='bridge'&&(!filter?.channel||filter.channel===wire)
     const send=ports.output&&ports.controls&&!ports.device

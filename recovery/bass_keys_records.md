@@ -1,8 +1,8 @@
 # Preserve a Bass or Keys performance
 
-[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Slot coverage](coverage_map.md) · [Kick, Beats and Monotribes](instrument_records.md) · [Original FM](fm_takes.md)
+[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Compare two records](record_compare.md) · [Slot coverage](coverage_map.md) · [Kick, Beats and Monotribes](instrument_records.md) · [Original FM](fm_takes.md)
 
-Studio 2.2 keeps **eight saved positions and one Live record for each synth**. Start with the current performance. Loading a saved sequence on the instrument could replace an unsaved edit. This exercise uses existing recordings, photographs and logs. The editor never reads or writes an instrument.
+Studio keeps **eight saved positions and one Live record for each synth**. Start with the current performance. Loading a saved sequence on the instrument could replace an unsaved edit. This exercise uses existing recordings, photographs and logs. The editor never reads or writes an instrument.
 
 ## Record what you know
 

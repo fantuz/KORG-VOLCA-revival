@@ -53,6 +53,28 @@ globalThis.StudioArchive=(()=>{
     return {data:plain,pin,sealedPin}
   }
 
+  // Rotate one envelope. Never load the payload into the active workspace.
+  async function verifyCopy(data,pass,receipt){
+    if(!receipt?.pin||!receipt.plainPin||receipt.pin===receipt.sourcePin)
+      throw Error('Missing copy receipt.')
+    const copy=await unseal(data,pass,receipt.pin)
+    try{
+      if(copy.pin!==receipt.plainPin)throw Error('Copy contents differ from the original.')
+      return true
+    }finally{copy.data.fill(0)}
+  }
+  async function migrate(data,current,next,expected=''){
+    if(current===next)throw Error('Choose a different new passphrase.')
+    password(next).fill(0)
+    const opened=await unseal(data,current,expected)
+    try{
+      const sealed=await seal(opened,next)
+      const receipt={sourcePin:opened.sealedPin,pin:sealed.pin,plainPin:opened.pin}
+      await verifyCopy(sealed.data,next,receipt)
+      return {data:sealed.data,receipt}
+    }finally{opened.data.fill(0)}
+  }
+
   const ids=R.profiles.map(([id])=>id)
   const options=withRecords=>['song',...ids,...(withRecords?[...ids.map(id=>'record/'+id),'report']:[])]
   // Replace whole instruments so an FM phrase cannot silently lose its bank.
@@ -88,5 +110,5 @@ globalThis.StudioArchive=(()=>{
     }
     return out
   }
-  return Object.freeze({seal,unseal,encrypted,limit:R.limit+overhead,options,select,password})
+  return Object.freeze({seal,unseal,migrate,verifyCopy,encrypted,limit:R.limit+overhead,options,select,password})
 })()

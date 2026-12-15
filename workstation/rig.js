@@ -127,7 +127,8 @@ globalThis.StudioRig=(()=>{
       if(good.length)fields.push(Math.max(...good.map(r=>r.maxResidualMs))+' ms worst deviation')
       if(measured.length)fields.push(sum('late')+'/'+sum('steps')+' late steps',sum('restarts')+' restart'+(sum('restarts')===1?'':'s'))
       const problems=new Set(takes.filter(r=>r.status!=='ok').map(r=>r.reason))
-      lines.push([...fields,...problems].join(' · '))
+      const warning=StudioBenchmark.traceWarning?.(takes.map(t=>t.traceCheck))??''
+      lines.push([...fields,...problems].join(' · ')+warning)
     }
     return lines.join('\n')
   }
@@ -159,6 +160,7 @@ globalThis.StudioRig=(()=>{
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
+    StudioTimingCompare.busy(true)
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
     try{
       const edition=$('edition').textContent.trim(),reports=[]
@@ -170,12 +172,14 @@ globalThis.StudioRig=(()=>{
         reports.push({edition,...report})
       }
       receipt=count===1?reports[0]:reports.map((report,i)=>({run:i+1,...report}))
+      StudioTimingCompare.offer(receipt)
       out.textContent=count===1?StudioBenchmark.describe(receipt):repeatedTiming(reports,alternate)
       $('saveTiming').hidden=false
     }catch(e){out.textContent=e.message}
     finally{
       trial=null
       locks.forEach((el,i)=>el.disabled=before[i])
+      StudioTimingCompare.busy(false)
       $('cancelTiming').hidden=true
     }
   }

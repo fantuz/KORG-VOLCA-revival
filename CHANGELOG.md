@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.3 · DAW exchange and recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/24) · 16 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.3.0) and [desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.3.0-beta.1) | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) or [choose a download](workstation/distribution.md). |
+| [DAW exchange](workstation/automation.md) | Review standard controller tracks and choose how to handle existing automation. Try the [two-lane MIDI study](docs/Controller-study.mid). |
+| [Timing comparison](workstation/timing_compare.md) | Inspect each recording, identify missed or late attacks and export CSV. Load two historical recordings from the portable ZIP. |
+| [Passphrase migration](recovery/migration.md) | Create a fresh encrypted copy. Check the download and compare it offline using [the independent reader](recovery/open_backup.py). |
+| [Instrument comparison](recovery/record_compare.md) | Compare two Bass or Keys records, including references from a separate private file. Preserve the distinction between an observed difference and an unknown field. |
+
 ## [Studio 2.2 · MIDI automation and protected recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/23) · 15 December 2026
 
 | Area | What changed |

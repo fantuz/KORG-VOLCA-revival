@@ -4,6 +4,10 @@
 
 Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved edits, recent in-memory backups and the one-step undo point.
 
+## Compare observations and change a passphrase
+
+[Compare two Bass or Keys positions](record_compare.md) in Inventory without overwriting a record. In Backups, [change a passphrase on a separate copy](migration.md) and verify the download against the original. Neither operation changes the song.
+
 ## Protect a file or restore selected sections
 
 Choose [Save encrypted](protected.md) for an authenticated backup. Keep the passphrase and encrypted file digest separately. In **Choose what to restore**, review the song, each virtual unit, each private record group and the imported coverage report independently. Test and verify the combination before keeping it.

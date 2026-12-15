@@ -2,6 +2,8 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Librarian](librarian.md) · [Preview changes](restore_previews.md) · [Checkpoints](crash.md)
 
+**Already have an encrypted file?** [Change its passphrase on a verified copy](migration.md). No restore is required.
+
 ## Make two usable copies
 
 1. Stop playback and finish recording. In **Librarian → Backups**, choose **Create backup**. Include samples if you need to preserve the recorded sound. The archive holds the current song, the virtual instruments and private records. Save set lists, separate takes and original evidence files separately.

@@ -13,11 +13,11 @@ def render():
         return (HERE / name).read_text(encoding="utf-8").rstrip()
 
     page = source("index.html")
-    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth", "preserve", "automation", "fm_timeline"):
+    for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth", "preserve", "record_compare", "timing_compare", "automation", "fm_timeline"):
         page = page.replace(f'<link rel="stylesheet" href="{name}.css">',
                             "<style>\n" + source(name + ".css") + "\n</style>")
     for name in ("samples", "synth", "automation", "project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
-                 "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "automation_ui", "rig", "arrange", "beatgrid", "exchange",
+                 "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "automation_ui", "timing_compare", "rig", "arrange", "beatgrid", "exchange",
                  "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview", "../recovery/transaction",
                  "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive",
                  "preserve"):

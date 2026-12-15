@@ -1,4 +1,10 @@
 #prLock label{display:grid;gap:4px;font-size:14px;margin:12px 0}
+#prLock #prPrevious[hidden],#prLock #prRepeat[hidden]{display:none}
+#prMigrationResult{margin-top:12px}
+#prMigrationResult code{display:block;overflow-wrap:anywhere;font-size:12px;margin:4px 0 9px}
+#prMigration .actions{flex-wrap:wrap}
+#prMigrationMessage:empty{display:none}
+#prNewPin,#prCopyStatus{color:var(--mint)}
 #prLock input{width:100%;min-width:0;font-size:16px}
 #prLockError,#preserve #prScopeError{color:#ffb6ac}
 #prLockError:empty{display:none}

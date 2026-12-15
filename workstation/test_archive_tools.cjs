@@ -30,6 +30,30 @@ test('Encrypted backups authenticate the entire header, payload and receipt',asy
   for(const raw of ['short',' short            ',pass+'\n',pass+'\ud800','é'.repeat(513)])assert.throws(()=>A.password(raw))
 })
 
+test('Changing the passphrase keeps original bytes and supports previous archive layouts',async()=>{
+  const current='old test phrase',next='new test phrase'
+  const input=await R.backup(R.fixture(refs),refs)
+  const old=await A.seal(input,current)
+  const initial=old.data.slice()
+  await assert.rejects(A.migrate(old.data,current,current),/different/)
+  await assert.rejects(A.migrate(old.data,current,'tiny'),/12 characters/)
+  await assert.rejects(A.migrate(old.data,current,next,'a'.repeat(64)),/mismatch/)
+  await assert.rejects(A.migrate(old.data,current+' ',next),/Cannot unlock/)
+  const {data,receipt}=await A.migrate(old.data,current,next,old.pin)
+  assert.deepEqual(old.data,initial)
+  assert.deepEqual((await A.unseal(initial,current)).data,input.data)
+  assert.equal(receipt.sourcePin,old.pin)
+  assert.equal(receipt.plainPin,input.pin)
+  assert.notDeepEqual(initial.slice(8,24),data.slice(8,24))
+  assert.notDeepEqual(initial.slice(24,36),data.slice(24,36))
+  assert.equal(await A.verifyCopy(data,next,receipt),true)
+  await assert.rejects(A.verifyCopy(initial,current,receipt),/mismatch/)
+  await assert.rejects(A.verifyCopy(data,next,{...receipt,plainPin:old.pin}),/differ/)
+  await assert.rejects(A.verifyCopy(data,current,receipt),/Cannot unlock/)
+  data[36]^=1
+  await assert.rejects(A.verifyCopy(data,next,receipt),/mismatch/)
+})
+
 test('Partial restore keeps excluded data and does not mutate either snapshot',async()=>{
   const a=fresh(),b=fresh()
   b.units.fm.patterns[0].program=25

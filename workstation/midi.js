@@ -253,7 +253,7 @@ globalThis.MidiFile = (() => {
     if (format>1 || ppq&0x8000) throw new Error('Choose format 0 or 1 MIDI with quarter-note timing')
     take(size-6)
     const capacity=Math.min(MAX_EVENTS,Math.floor(bytes.length/2))
-    const file={format,tracks,ppq,tempos:[],meters:[],notes:0,controls:0,duration:0,
+    const file={format,tracks,ppq,trackNames:[],tempos:[],meters:[],notes:0,controls:0,duration:0,
       warnings:new Set(), times:new Float64Array(capacity), messages:new Uint32Array(capacity), total:0}
 
     // Some DAWs compress status bytes or substitute zero-velocity note-ons
@@ -302,6 +302,7 @@ globalThis.MidiFile = (() => {
             file.studio=true
           } else if (type===3) {
             const name=text.decode(value.subarray(0,256))
+            file.trackNames[track]??=name.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,64)
             if (!track && !file.name) file.name=name
             if (/^VR [0-9]{2} /.test(name)) file.studio=true
           } else if (type===1 && text.decode(value.subarray(0,prefix.length))===prefix) {
@@ -408,6 +409,48 @@ globalThis.MidiFile = (() => {
       bpm:f.tempos[0].bpm,notes:f.notes,controls:f.controls,embedded:!!f.snapshot,
       tempos:f.tempos.map(({tick,bar,bpm})=>({tick,bar,bpm})),
       meters:f.meters.map(({tick,bar,meter})=>({tick,bar,meter}))}
+  }
+
+  // Import the actual channel messages, including CC-only tracks. Opening a
+  // project and translating a sequence to scenes remain separate operations.
+  function readAutomation(input){
+    const f=parse(input),groups=new Map(),limits=S.automation
+    let skipped=0,points=0
+    for(let i=0;i<f.total;i++){
+      const message=f.messages[i]
+      if(((message>>>20)&15)!==11)continue
+      const cc=(message>>>8)&127
+      if(!limits.accepts(cc)){skipped++;continue}
+      const track=message>>>24,channel=((message>>>16)&15)+1
+      const key=message>>>8
+      let lane=groups.get(key)
+      if(!lane){
+        if(groups.size>=4096)throw Error('More than 4,096 controller lanes. Export fewer MIDI tracks.')
+        lane={track:track+1,name:f.trackNames[track]||'',channel,cc,events:0,points:[],repeated:0,blocked:''}
+        groups.set(key,lane)
+      }
+      lane.events++
+      if(lane.blocked)continue
+      // Tracks are in chronological order. Check the bound before scaling
+      // very long deltas and round once to a thousandth of a Studio tick.
+      if(f.times[i]>=limits.end*f.ppq/(PPQ*1000)){
+        lane.blocked='Beyond the project time limit. Export a shorter clip.'
+        continue
+      }
+      const at=Math.round(f.times[i]*PPQ*1000/f.ppq),value=message&127
+      const last=lane.points.at(-1)
+      if(last?.[0]===at){
+        last[1]=value
+        lane.repeated++
+      }else if(lane.points.length>=limits.points){
+        lane.blocked='More than 8,192 points. Export a shorter clip.'
+      }else{
+        if(++points>131072)throw Error('More than 131,072 controller points. Export fewer tracks or a shorter clip.')
+        lane.points.push([at,value])
+      }
+    }
+    return {format:f.format,ppq:f.ppq,tracks:f.tracks,controls:f.controls,skipped,
+      embedded:!!f.snapshot,warnings:[...f.warnings],lanes:[...groups.values()]}
   }
 
   function region(f,startBar,barCount) {
@@ -771,5 +814,5 @@ globalThis.MidiFile = (() => {
     if (preferEmbedded && file.snapshot) return {project:file.snapshot,embedded:true,warnings:[]}
     return fallback(file,startBar,barCount)
   }
-  return {encode,inspect,decode,route,inverse,controls,audibleLanes}
+  return {encode,inspect,decode,readAutomation,route,inverse,controls,audibleLanes}
 })()

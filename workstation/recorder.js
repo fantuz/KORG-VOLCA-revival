@@ -8,11 +8,14 @@ globalThis.TakeRecorder = (() => {
         super()
         this.remaining=0
         this.port.onmessage=({data})=>{
-          if(data==='record'){
+          if(data==='record'||data==='timing'){
             this.remaining=sampleRate*600
             this.index=0
             this.chunk=new Int16Array(8192)
             this.clock={firstFrame:null,frames:0,emptyFrames:0,jumps:0,jumpFrames:0,driftFrames:0}
+            // For silent probes only. Each pair identifies the first WAV
+            // sample after a jump and its reported audio-clock frame.
+            if(data==='timing')this.clock.frameChanges=[]
             this.nextFrame=null
           }else if(this.remaining)this.finish()
         }
@@ -42,6 +45,7 @@ globalThis.TakeRecorder = (() => {
               clock.jumps++
               clock.jumpFrames+=Math.abs(currentFrame-this.nextFrame)
               clock.driftFrames+=currentFrame-this.nextFrame
+              if(clock.frameChanges?.length<512)clock.frameChanges.push([clock.frames,currentFrame])
             }
             this.nextFrame=currentFrame+count
           }
@@ -77,7 +81,7 @@ globalThis.TakeRecorder = (() => {
       this.bus=bus
       this.finish=finish
     }
-    async start(){
+    async start({timing=false}={}){
       if(!this.ctx.audioWorklet)throw Error('Recording requires Web Audio worklets. Open in a current browser on localhost or HTTPS.')
       if(!this.node){
         const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+install.toString()+')()')
@@ -99,7 +103,7 @@ globalThis.TakeRecorder = (() => {
       this.continuity=null
       this.active=true
       this.began=this.ctx.currentTime
-      this.node.port.postMessage('record')
+      this.node.port.postMessage(timing?'timing':'record')
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')

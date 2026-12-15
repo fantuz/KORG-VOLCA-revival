@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.2</title>
+<title>Volca Revival Studio 2.3</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -722,6 +722,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 <style>
 #prLock label{display:grid;gap:4px;font-size:14px;margin:12px 0}
+#prLock #prPrevious[hidden],#prLock #prRepeat[hidden]{display:none}
+#prMigrationResult{margin-top:12px}
+#prMigrationResult code{display:block;overflow-wrap:anywhere;font-size:12px;margin:4px 0 9px}
+#prMigration .actions{flex-wrap:wrap}
+#prMigrationMessage:empty{display:none}
+#prNewPin,#prCopyStatus{color:var(--mint)}
 #prLock input{width:100%;min-width:0;font-size:16px}
 #prLockError,#preserve #prScopeError{color:#ffb6ac}
 #prLockError:empty{display:none}
@@ -836,6 +842,70 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}
 </style>
 <style>
+/* Read-only comparison of private Bass and Keys observations. */
+#preserve #prCompareRecords{margin:10px 0 0}
+#preserve #prCompareRecords[aria-expanded=true]{color:var(--mint);background:#1c3937;border-color:#437769}
+#prRecordCompare{margin:10px 0;padding:12px;border-radius:8px;background:#11151a;border:1px solid var(--line)}
+#prRecordCompare .rcTools{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:10px 0}
+#preserve #prRecordCompare .rcTools label{flex:1 1 126px}
+#preserve #prRecordCompare .rcTools button{font-size:12px;padding:7px 10px}
+#preserve #prRecordCompare p{margin:6px 0;font-size:12px}
+#preserve #prRecordCompare .rcNotice{color:#ffd394}
+#prRecordCompare .rcA{color:#79dec3}
+#prRecordCompare .rcB{color:#f5b178}
+#prRecordCompare .rcSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#preserve #prRecordCompare .rcSteps button{padding:5px 0;font:600 12px var(--mono);border:1px solid transparent}
+#prRecordCompare [data-match=changed]{color:#ffb6c7;background:#452636}
+#prRecordCompare [data-match=gap]{color:#ffda89;background:#433622}
+#prRecordCompare [data-match=same]{color:#92e3cc;background:#213a36}
+#prRecordCompare [data-match=unknown]{color:#bec8d5;background:#282e37}
+#prRecordCompare .rcSteps button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:1px}
+#preserve #prRecordCompare .rcSteps button:focus-visible{outline:2px solid white;outline-offset:1px}
+#prRecordCompare table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;overflow-wrap:anywhere;font-size:12px}
+#prRecordCompare :is(th,td){padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+#prRecordCompare th:first-child{width:36%}
+#prRecordCompare tbody th{font-weight:500}
+#prRecordCompare td{white-space:pre-wrap;unicode-bidi:plaintext}
+#prRecordCompare .rcUnknown{color:#98a2b1;font-style:italic}
+#prRecordCompare .rcStatus{font-size:12px;display:block;color:var(--sub)}
+#prRecordCompare .rcState{display:block;font-size:11px;font-weight:600}
+#prRecordCompare #prRecordSettings{background:#181b20}
+#preserve #prRecordSettings summary{font-size:13px;padding:8px}
+@media(max-width:520px){
+  #prRecordCompare{padding:8px}
+  #prRecordCompare .rcSteps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #prRecordCompare :is(th,td){padding:5px 3px}
+}
+</style>
+<style>
+#timingCompare{min-width:0;overflow-wrap:anywhere}
+#timingCompare summary{cursor:pointer;color:var(--mint)}
+#timingCompare fieldset{margin:0;border:0;min-width:0;padding:10px 0 0}
+#timingCompare :is(p,output,button,select){font-size:13px}
+#timingCompare .tcSources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#timingCompare .tcSources>div{border-top:2px solid var(--mint);padding:8px 0}
+#timingCompare .tcSources>div+div{border-color:var(--on)}
+#timingCompare .actions{gap:6px}
+#timingCompare button{padding:5px 9px}
+#timingCompare select{width:100%;margin:5px 0;background:var(--card)}
+#timingCompare output{display:block;color:var(--sub);margin-top:5px}
+#io #timingCompare .tcWarning{color:#ffc083}
+#timingCompare table{font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;width:100%;border-collapse:collapse}
+#timingCompare td,#timingCompare th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
+#timingCompare th:first-child{text-align:left;width:33%}
+#timingCompare th[scope=row]{font-weight:400;color:var(--sub)}
+#timingCompare .tcKey{background:var(--card);font-weight:650}
+#timingCompare .tcKey th{font-weight:650;color:var(--text)}
+#timingCompare th[scope=col]:nth-child(2){color:var(--mint)}
+#timingCompare th[scope=col]:nth-child(3){color:var(--on)}
+#timingCompare .tcEntries{max-height:260px;overflow:auto}
+#timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
+@media(max-width:530px){
+  #timingCompare .tcSources{grid-template-columns:minmax(0,1fr);gap:4px}
+  #timingCompare table{font-size:12px}
+}
+</style>
+<style>
 #ccEditor{border-top:1px solid var(--line);margin-top:18px}
 #ccEditor .actions{flex-wrap:wrap;gap:8px 10px;margin:10px 0}
 #ccEditor label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
@@ -851,6 +921,17 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #ccEditor #ccArm[aria-pressed=true]{background:#b33544;border-color:var(--red)}
 #ccEditor #ccSend[aria-pressed=true]{background:var(--mint);color:var(--ink)}
 #ccEditor #ccBack,#ccEditor #ccNext{min-width:38px}
+#ccEditor #ccHead{flex:1 1 220px;margin:0}
+#ccEditor #ccImport{color:var(--mint)}
+#ccReview,#ccFileInfo{font-size:13px;overflow-wrap:anywhere}
+#ccReview p{margin:4px 0;color:#c0c8d1}
+#ccReview #ccSource,#ccReview .ccDelta{color:var(--mint)}
+#ccReview .ccWarn,#ccFileInfo{color:#f6ce72}
+#ccRows article{padding:12px;border:1px solid var(--line);border-radius:8px;background:#191d24;margin:8px 0}
+#ccRows .actions{margin:6px 0}
+#ccRows label{flex:1 1 235px;min-width:0}
+#ccRows label select{max-width:100%}
+#ccTotals{margin-top:14px;font-weight:600}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}
@@ -1019,7 +1100,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.2</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.3</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1070,6 +1151,19 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
+  <details id="prMigration">
+   <summary>Change a backup passphrase</summary>
+   <p>Choose the original encrypted file. Enter its SHA-256 above first if you have it. Studio makes a new copy and leaves the original, song and backup history alone.</p>
+   <button id="prMigrate">Choose encrypted backup</button>
+   <div id="prMigrationResult" hidden>
+    <span class="prHash">Original file SHA-256</span><code id="prOriginalPin"></code>
+    <span class="prHash">New file SHA-256</span><code id="prNewPin"></code>
+    <div class="actions"><button id="prMigrationDigest">Save new digest</button><button id="prVerifyCopy" class="prPrimary">Verify downloaded copy</button></div>
+    <p id="prCopyStatus" role="status"></p>
+    <p>Keep the original until you verify the download. The old passphrase still unlocks older copies.</p>
+   </div>
+   <p id="prMigrationMessage" role="status"></p>
+  </details>
   <details id="prStorage">
    <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
    <div class="prLocal">
@@ -1135,7 +1229,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <form id="prLockForm" autocomplete="off">
   <h2 id="prLockTitle">Save encrypted backup</h2>
   <p id="prLockHint"></p>
-  <label>Passphrase<input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
+  <label id="prPrevious" hidden>Current passphrase<input id="prCurrent" type="password" autocomplete="current-password" spellcheck="false" disabled></label>
+  <label><span id="prPhraseLabel">Passphrase</span><input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
   <label id="prRepeat">Repeat passphrase<input id="prConfirm" type="password" autocomplete="new-password" spellcheck="false"></label>
   <p id="prLockError" role="alert"></p>
   <div class="actions"><button type="button" id="prLockCancel">Cancel</button><button type="submit" id="prLockOK" class="light">Encrypt and save</button></div>
@@ -1359,6 +1454,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
+ <div id="timingCompare"></div>
  <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
  <p id="activity"></p><button id="resetStats">Reset counters</button>
  <details id="diagnostic"><summary>Test MIDI loopback</summary>
@@ -1375,6 +1471,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <p id="loopResult" role="status"></p>
  </details>
 <h2 id="midiFiles" tabindex="-1">MIDI files</h2>
+ <p>To add controller movements to the current song, use <b>Automation → Import MIDI CCs</b>.</p>
  <p>Use <b>Sequence only</b> for DAWs and notation software. Project MIDI embeds every scene and private note for Studio. Other editors can discard that data or fail to open the file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
  <details id="sequenceOptions"><summary>DAW export settings</summary>
@@ -2206,6 +2303,70 @@ globalThis.CCAutomation=(()=>{
     if(!p.automation.length)delete p.automation
   }
 
+  function importChoices(source){
+    return source.lanes.map(l=>({channel:l.channel<=14?l.channel:0,action:'skip'}))
+  }
+
+  // The same calculation powers preview and commit. A rejected selection
+  // never exposes a partial edit. Each MIDI track has its own source row.
+  function planImport(p,source,choices,{at=0,ticks=Score.timeline(p).ticks}={}){
+    if(choices.length!==source.lanes.length||!Number.isInteger(at)||at<0||at>=ticks)
+      throw Error('Choose a start position inside the current song.')
+    const start=at*1000,limit=Score.automation
+    const out=Score.clone(p.automation??[]),targets=new Map()
+    const result={added:0,changed:0,removed:0,outside:0,selected:0,rows:[],error:'',automation:null}
+    source.lanes.forEach((lane,i)=>{
+      const {channel,action}=choices[i],{cc,points}=lane
+      if(!Number.isInteger(channel)||channel<0||channel>14||!['skip','keep','merge','replace'].includes(action))
+        throw Error('Check destination and import mode.')
+      const prior=find(p,channel,cc)?.points??[]
+      const row={existing:prior.length,added:0,conflicts:0,changed:0,removed:0,outside:0,error:lane.blocked}
+      result.rows.push(row)
+      if(!row.error&&points.at(-1)[0]+start>=limit.end)row.error='Too late for this project. Choose an earlier bar.'
+      if(!channel&&!row.error)row.error='Choose a Studio channel.'
+      if(action!=='skip')result.selected++
+      if(row.error)return
+      row.outside=points.length-lower(points,ticks*1000-start)
+      for(const [t,v] of points){
+        const when=start+t,old=prior[lower(prior,when)]
+        if(old?.[0]!==when)row.added++
+        else if(old[1]!==v){
+          row.conflicts++
+          row.example??={tick:when/1000,current:old[1],file:v}
+        }
+      }
+      if(action==='skip')return
+      const key=channel*128+cc
+      if(targets.has(key)){
+        row.error=targets.get(key).error='Two tracks target this lane. Skip one or remap it.'
+        return
+      }
+      targets.set(key,row)
+      row.changed=action==='keep'?0:row.conflicts
+      row.removed=action==='replace'?prior.length-(points.length-row.added):0
+      for(const k of ['added','changed','removed','outside'])result[k]+=row[k]
+      if(!row.added&&!row.changed&&!row.removed)return
+      const values=new Map(action==='replace'?[]:prior)
+      for(const [t,v] of points){
+        if(action!=='keep'||!values.has(t+start))values.set(t+start,v)
+      }
+      const merged=[...values].sort((a,b)=>a[0]-b[0])
+      const target=out.find(l=>l.channel===channel&&l.cc===cc)
+      if(target)target.points=merged
+      else out.push({channel,cc,points:merged})
+    })
+    const invalid=result.rows.findIndex((row,i)=>row.error&&choices[i].action!=='skip')
+    result.lanes=out.length
+    result.points=count({automation:out})
+    if(invalid>=0)result.error='Row '+(invalid+1)+' · '+result.rows[invalid].error
+    else if(out.length>limit.lanes||result.points>limit.points)
+      result.error='The project can hold 32 lanes and 8,192 points. Choose fewer lanes.'
+    else if(!result.selected)result.error='Select a lane to import.'
+    else if(!result.added&&!result.changed&&!result.removed)result.error='No changes to apply.'
+    else result.automation=out
+    return result
+  }
+
   // The sequencer may be several steps ahead of the performer. Match the
   // original MIDI timestamp to its scheduled step, including loop boundaries.
   // Invert the exact within-step tempo map instead of using the latest BPM.
@@ -2257,7 +2418,7 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,put,remove,Capture,Playback}
+  return {find,lower,count,put,remove,importChoices,planImport,Capture,Playback}
 })()
 </script>
 <script>
@@ -3399,7 +3560,7 @@ globalThis.MidiFile = (() => {
     if (format>1 || ppq&0x8000) throw new Error('Choose format 0 or 1 MIDI with quarter-note timing')
     take(size-6)
     const capacity=Math.min(MAX_EVENTS,Math.floor(bytes.length/2))
-    const file={format,tracks,ppq,tempos:[],meters:[],notes:0,controls:0,duration:0,
+    const file={format,tracks,ppq,trackNames:[],tempos:[],meters:[],notes:0,controls:0,duration:0,
       warnings:new Set(), times:new Float64Array(capacity), messages:new Uint32Array(capacity), total:0}
 
     // Some DAWs compress status bytes or substitute zero-velocity note-ons
@@ -3448,6 +3609,7 @@ globalThis.MidiFile = (() => {
             file.studio=true
           } else if (type===3) {
             const name=text.decode(value.subarray(0,256))
+            file.trackNames[track]??=name.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,64)
             if (!track && !file.name) file.name=name
             if (/^VR [0-9]{2} /.test(name)) file.studio=true
           } else if (type===1 && text.decode(value.subarray(0,prefix.length))===prefix) {
@@ -3554,6 +3716,48 @@ globalThis.MidiFile = (() => {
       bpm:f.tempos[0].bpm,notes:f.notes,controls:f.controls,embedded:!!f.snapshot,
       tempos:f.tempos.map(({tick,bar,bpm})=>({tick,bar,bpm})),
       meters:f.meters.map(({tick,bar,meter})=>({tick,bar,meter}))}
+  }
+
+  // Import the actual channel messages, including CC-only tracks. Opening a
+  // project and translating a sequence to scenes remain separate operations.
+  function readAutomation(input){
+    const f=parse(input),groups=new Map(),limits=S.automation
+    let skipped=0,points=0
+    for(let i=0;i<f.total;i++){
+      const message=f.messages[i]
+      if(((message>>>20)&15)!==11)continue
+      const cc=(message>>>8)&127
+      if(!limits.accepts(cc)){skipped++;continue}
+      const track=message>>>24,channel=((message>>>16)&15)+1
+      const key=message>>>8
+      let lane=groups.get(key)
+      if(!lane){
+        if(groups.size>=4096)throw Error('More than 4,096 controller lanes. Export fewer MIDI tracks.')
+        lane={track:track+1,name:f.trackNames[track]||'',channel,cc,events:0,points:[],repeated:0,blocked:''}
+        groups.set(key,lane)
+      }
+      lane.events++
+      if(lane.blocked)continue
+      // Tracks are in chronological order. Check the bound before scaling
+      // very long deltas and round once to a thousandth of a Studio tick.
+      if(f.times[i]>=limits.end*f.ppq/(PPQ*1000)){
+        lane.blocked='Beyond the project time limit. Export a shorter clip.'
+        continue
+      }
+      const at=Math.round(f.times[i]*PPQ*1000/f.ppq),value=message&127
+      const last=lane.points.at(-1)
+      if(last?.[0]===at){
+        last[1]=value
+        lane.repeated++
+      }else if(lane.points.length>=limits.points){
+        lane.blocked='More than 8,192 points. Export a shorter clip.'
+      }else{
+        if(++points>131072)throw Error('More than 131,072 controller points. Export fewer tracks or a shorter clip.')
+        lane.points.push([at,value])
+      }
+    }
+    return {format:f.format,ppq:f.ppq,tracks:f.tracks,controls:f.controls,skipped,
+      embedded:!!f.snapshot,warnings:[...f.warnings],lanes:[...groups.values()]}
   }
 
   function region(f,startBar,barCount) {
@@ -3917,7 +4121,7 @@ globalThis.MidiFile = (() => {
     if (preferEmbedded && file.snapshot) return {project:file.snapshot,embedded:true,warnings:[]}
     return fallback(file,startBar,barCount)
   }
-  return {encode,inspect,decode,route,inverse,controls,audibleLanes}
+  return {encode,inspect,decode,readAutomation,route,inverse,controls,audibleLanes}
 })()
 </script>
 <script>
@@ -5263,11 +5467,14 @@ globalThis.TakeRecorder = (() => {
         super()
         this.remaining=0
         this.port.onmessage=({data})=>{
-          if(data==='record'){
+          if(data==='record'||data==='timing'){
             this.remaining=sampleRate*600
             this.index=0
             this.chunk=new Int16Array(8192)
             this.clock={firstFrame:null,frames:0,emptyFrames:0,jumps:0,jumpFrames:0,driftFrames:0}
+            // For silent probes only. Each pair identifies the first WAV
+            // sample after a jump and its reported audio-clock frame.
+            if(data==='timing')this.clock.frameChanges=[]
             this.nextFrame=null
           }else if(this.remaining)this.finish()
         }
@@ -5297,6 +5504,7 @@ globalThis.TakeRecorder = (() => {
               clock.jumps++
               clock.jumpFrames+=Math.abs(currentFrame-this.nextFrame)
               clock.driftFrames+=currentFrame-this.nextFrame
+              if(clock.frameChanges?.length<512)clock.frameChanges.push([clock.frames,currentFrame])
             }
             this.nextFrame=currentFrame+count
           }
@@ -5332,7 +5540,7 @@ globalThis.TakeRecorder = (() => {
       this.bus=bus
       this.finish=finish
     }
-    async start(){
+    async start({timing=false}={}){
       if(!this.ctx.audioWorklet)throw Error('Recording requires Web Audio worklets. Open in a current browser on localhost or HTTPS.')
       if(!this.node){
         const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+install.toString()+')()')
@@ -5354,7 +5562,7 @@ globalThis.TakeRecorder = (() => {
       this.continuity=null
       this.active=true
       this.began=this.ctx.currentTime
-      this.node.port.postMessage('record')
+      this.node.port.postMessage(timing?'timing':'record')
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')
@@ -6186,6 +6394,57 @@ globalThis.StudioBenchmark=(()=>{
     return {rate,frames,attacks,trace,continuity}
   }
 
+  // Offset is a diagnostic, never an alternative way to pass a capture.
+  // Older timing files have counts without a trace or frame map.
+  function traceReport(r,count){
+    if(!Number.isInteger(r.attacks))return {state:'unavailable'}
+    if(r.attacks<count)return {state:'missing'}
+    if(r.attacks>count)return {state:'extra'}
+    if(r.referenceAttacks!==count)return {state:'reference'}
+    const clock=r.continuity
+    if(clock&&clock.wavFrames!==clock.frames)return {state:'frame-loss'}
+    if(r.markerTrace?.length!==count||r.attackMs?.length!==count||
+       r.referenceMs?.length!==count)return {state:'unknown'}
+    const gaps=r.markerTrace.map((m,i)=>m.dueMs+m.shiftMs-r.attackMs[i])
+    const center=values=>{
+      const sorted=values.slice().sort((a,b)=>a-b)
+      const mid=Math.floor(sorted.length/2)
+      return round((sorted[mid]+sorted[sorted.length-1-mid])/2)
+    }
+    // Match each attack to a marker only within its original window. A
+    // common displacement is plausible only if *every* detection lies
+    // outside those windows, in the same direction with little dispersion.
+    const missed=r.unmatchedMarkers?.length
+    const sameOffset=missed===count&&gaps.every(x=>Math.abs(x)>60)&&
+      Math.max(...gaps)-Math.min(...gaps)<=4
+    const result={state:sameOffset?'offset':missed?'unmatched':'aligned',
+      unmatched:missed,dueMinusAttackMs:center(gaps)}
+    // Compare the two clocks independently. Do not shift the audio,
+    // marker assignments, measured residuals or original scheduled times.
+    if(clock?.frameChanges&&clock.frameChanges.length===clock.jumps&&
+       Number.isInteger(clock.firstFrame)&&r.rate>0){
+      let j=0,drift=0
+      const mapped=gaps.map((gap,i)=>{
+        const sample=Math.round(r.attackMs[i]*r.rate/1000)
+        while(j<clock.frameChanges.length&&clock.frameChanges[j][0]<=sample){
+          const [written,frame]=clock.frameChanges[j++]
+          drift=frame-clock.firstFrame-written
+        }
+        return gap-drift*1000/r.rate
+      })
+      result.mappedGapMs=center(mapped)
+    }
+    return result
+  }
+
+  function traceWarning(traces){
+    const offset=traces.filter(t=>t?.state==='offset').length
+    const loose=traces.filter(t=>t?.state==='unmatched').length
+    const quantity=n=>n===1?'one take':n+' takes'
+    return (offset?' · Trace misaligned in '+quantity(offset)+' with full attack counts':'')+
+      (loose?' · Check marker alignment in '+quantity(loose):'')
+  }
+
   function compare(take,reference,sustained=false){
     const live=take.attacks,offline=reference.attacks
     const expected=sustained?longScoreMs:scoreMs
@@ -6209,8 +6468,9 @@ globalThis.StudioBenchmark=(()=>{
         return {...row,attackMs:round(found?.ms)}
       })
     }
+    if(take.continuity)result.continuity={...take.continuity,wavFrames:take.frames}
+    result.traceCheck=traceReport(result,expected.length)
     if(take.continuity){
-      result.continuity={...take.continuity,wavFrames:take.frames}
       // currentFrame can advance unevenly even in a complete 20/20 take.
       // Keep that evidence separate from actual losses in the WAV transfer.
       if(take.frames!==take.continuity.frames)
@@ -6294,7 +6554,7 @@ globalThis.StudioBenchmark=(()=>{
       if(ctx.state!=='running')await ctx.resume()
       while(!closed&&ctx.currentTime<warmup)await delay(poll)
       if(closed)return
-      await recorder.start()
+      await recorder.start({timing:true})
       if(closed)return
       const startupMs=round(performance.now()-started)
       const lead=timing.begin(ctx)
@@ -6394,10 +6654,11 @@ globalThis.StudioBenchmark=(()=>{
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'+
+        traceWarning([r.traceCheck])
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture,denseFixture})
+  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,traceReport,traceWarning})
 })()
 </script>
 <script>
@@ -6465,8 +6726,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.2 Preview 1'
-  document.title='Volca Revival Studio 2.2 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.3 Preview 1'
+  document.title='Volca Revival Studio 2.3 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -7810,12 +8071,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.3.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.2.html'
+    a.download='Volca-Revival-Studio-2.3.html'
     a.click()
   }
 }
@@ -8159,7 +8420,30 @@ globalThis.StudioMaps=(()=>{
 globalThis.StudioAutomation=(()=>{
   const A=CCAutomation,root=$('ccEditor')
   root.innerHTML=`
-    <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+    <div class="actions">
+      <h2 id="ccHead" tabindex="-1">MIDI automation</h2>
+      <button id="ccImport">Import MIDI CCs</button>
+      <input id="ccFile" type="file" accept=".mid,.midi,audio/midi" hidden>
+    </div>
+    <p id="ccFileInfo" role="status" hidden></p>
+    <section id="ccReview" aria-label="Review MIDI controller import" hidden>
+      <p id="ccSource"></p>
+      <p>Only controller lanes change. Check hardware mappings before sending. Studio labels CC 74 as cutoff, but instruments differ.</p>
+      <div class="actions">
+        <label>Start at <select id="ccStart"></select></label>
+        <button id="ccCurves">Select new curves</button><button id="ccNone">Skip all</button>
+      </div>
+      <p>Select new curves to add changing values on unused lanes. Merge keeps other ticks. Replace clears the entire destination lane first.</p>
+      <div id="ccPager" class="actions">
+        <button id="ccPrevPage">Previous</button><span id="ccPage"></span><button id="ccNextPage">Next</button>
+      </div>
+      <div id="ccRows"></div>
+      <div id="ccTotals" role="status"></div>
+      <div class="actions">
+        <button id="ccApply" class="light" disabled>Apply import</button><button id="ccCancel">Cancel</button>
+      </div>
+    </section>
+    <div id="ccWorkspace">
     <div class="actions">
       <label>Studio channel <select id="ccChannel"></select></label>
       <label>Controller <select id="ccNumber"></select></label>
@@ -8188,7 +8472,8 @@ globalThis.StudioAutomation=(()=>{
       <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
     </div>
     <p id="ccRoute"></p>
-    <p id="ccInfo" role="status"></p>`
+    <p id="ccInfo" role="status"></p>
+    </div>`
   const graph=$('ccPlot'),g=graph.getContext('2d')
   const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
   for(let n=1;n<=14;n++)option('ccChannel',n,n+' · '+(n===10?'Beats':nameOf(MidiFile.inverse(n-1,36)).replace('Volca ','')))
@@ -8200,6 +8485,147 @@ globalThis.StudioAutomation=(()=>{
   let selected=null,capture,playback,timer,entry,drag
   const armed=()=>!!(capture||playback)
   const locked=()=>playing||armed()
+  const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
+  let review,opening=0
+  const pageSize=6
+  const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
+  function notice(text=''){
+    $('ccFileInfo').hidden=!text
+    $('ccFileInfo').textContent=text
+  }
+  function clearReview(){
+    opening++
+    review=null
+    $('ccSource').textContent=$('ccTotals').textContent=''
+    $('ccRows').replaceChildren()
+    $('ccReview').hidden=true
+    $('ccWorkspace').hidden=false
+    $('ccApply').disabled=true
+    notice()
+  }
+  function showHead(){
+    $('ccHead').focus({preventScroll:true})
+    $('ccHead').scrollIntoView({block:'start'})
+  }
+  function scan(){
+    const {source,choices}=review,map=arrangementMap()
+    return A.planImport(p,source,choices,{at:map.bars[+$('ccStart').value-1].tick,ticks:map.ticks})
+  }
+  function showReview(focus){
+    const {source,choices,page}=review,plan=scan()
+    const list=$('ccRows'),first=page*pageSize,end=Math.min(first+pageSize,choices.length)
+    list.replaceChildren()
+    $('ccPager').hidden=choices.length<=pageSize
+    $('ccPage').textContent=(first+1)+'–'+end+' of '+choices.length
+    $('ccPrevPage').disabled=!first
+    $('ccNextPage').disabled=end===choices.length
+    for(let i=first;i<end;i++){
+      const lane=source.lanes[i],row=plan.rows[i],choice=choices[i]
+      const box=add(list,'article'),name='Track '+lane.track+' · Ch '+lane.channel+' · CC '+lane.cc
+      add(box,'strong',null,(i+1)+'. '+name+(lane.name?' · '+lane.name:''))
+      const data=lane.points
+      if(lane.blocked){
+        add(box,'p','ccWarn',lane.events+' events · '+lane.blocked)
+        continue
+      }
+      const line=add(box,'div','actions')
+      const ch=add(add(line,'label',null,'To'),'select'),action=add(add(line,'label',null,'Action'),'select')
+      ch.id='ccTo'+i;action.id='ccMode'+i
+      ch.setAttribute('aria-label',name+' destination')
+      action.setAttribute('aria-label',name+' action')
+      if(lane.channel>14)ch.add(new Option('Choose channel','0'))
+      for(const item of $('ccChannel').options)ch.add(new Option(item.text,item.value))
+      ch.value=choice.channel
+      action.add(new Option('Skip','skip'))
+      action.add(new Option(row.existing?'Merge · keep current':'Add lane','keep'))
+      if(row.existing){
+        action.add(new Option('Merge · file wins','merge'))
+        action.add(new Option('Replace lane','replace'))
+      }
+      action.value=choice.action
+      action.disabled=!choice.channel
+      ch.onchange=()=>{choice.channel=+ch.value;choice.action='skip';showReview(ch.id)}
+      action.onchange=()=>{choice.action=action.value;showReview(action.id)}
+      const values=data.map(pair=>pair[1])
+      const lo=Math.min(...values),hi=Math.max(...values)
+      const parts=[quantity(data.length,'point'),
+        'value '+lo+(hi===lo?'':'–'+hi),
+        'source tick '+data[0][0]/1000+'–'+data.at(-1)[0]/1000+' at 96 PPQ']
+      if(lane.repeated)parts.push(quantity(lane.repeated,'repeated tick')+' · last value used')
+      if(row.outside)parts.push(row.outside+' beyond playback')
+      add(box,'p',null,parts.join(' · '))
+      if(row.error)add(box,'p','ccWarn',row.error)
+      else if(row.existing){
+        const e=row.example
+        const detail=e?' · tick '+e.tick+' now '+e.current+', file '+e.file:''
+        add(box,'p',row.conflicts?'ccWarn':'',quantity(row.existing,'current point')+' · '+quantity(row.conflicts,'conflicting tick')+detail)
+      }
+      if(choice.action!=='skip'&&!row.error)
+        add(box,'p','ccDelta',row.added+' added · '+row.changed+' changed · '+row.removed+' removed')
+    }
+    $('ccTotals').textContent=plan.selected+' selected · '+plan.lanes+' / 32 lanes · '+plan.points+' / 8,192 points. '+
+      (plan.error||plan.added+' added · '+plan.changed+' changed · '+plan.removed+' removed.'+
+      (plan.outside?' Beyond playback · '+quantity(plan.outside,'source point')+'. Extend the arrangement to use later points.':''))
+    review.canApply=!!plan.automation
+    $('ccApply').disabled=!!busy()||!review.canApply
+    if(focus)$(focus).focus({preventScroll:true})
+  }
+  $('ccImport').onclick=()=>{if(!busy())$('ccFile').click()}
+  $('ccFile').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    clearReview()
+    const token=opening
+    try{
+      if(file.size>16*1024*1024)throw Error('Select a MIDI file up to 16 MiB.')
+      const bytes=await file.arrayBuffer()
+      if(token!==opening||!$('io').open)return
+      if(busy())throw Error('Stop playback and recording and disarm automation first.')
+      const source=MidiFile.readAutomation(bytes)
+      if(!source.lanes.length)throw Error('No supported controller lanes. '+quantity(source.skipped,'reserved CC message')+' skipped.')
+      const map=arrangementMap()
+      review={source,choices:A.importChoices(source),song:p,map,initial:JSON.stringify(p.automation),page:0}
+      $('ccStart').replaceChildren()
+      for(const b of map.bars)option('ccStart',b.bar,'Bar '+b.bar+' · '+b.meter)
+      $('ccSource').textContent=file.name+' · Type '+source.format+' · '+source.ppq+' PPQ · '+
+        quantity(source.lanes.length,'source lane')+' · '+quantity(source.skipped,'reserved CC message')+' skipped. '+
+        (source.embedded?'This reads the MIDI events. Use Open for the exact embedded project. ':'')+source.warnings.join(' ')
+      $('ccWorkspace').hidden=true
+      $('ccReview').hidden=false
+      showReview()
+    }catch(error){clearReview();notice(error.message)}
+    showHead()
+  }
+  $('ccStart').onchange=()=>showReview()
+  $('ccNone').onclick=()=>{for(const c of review.choices)c.action='skip';showReview()}
+  $('ccCurves').onclick=()=>{
+    const plan=scan()
+    review.choices.forEach((choice,i)=>{
+      const lane=review.source.lanes[i],row=plan.rows[i]
+      if(!row.error&&!row.existing&&lane.points.some(([,v])=>v!==lane.points[0][1]))choice.action='keep'
+    })
+    showReview()
+  }
+  for(const [id,step] of [['ccPrevPage',-1],['ccNextPage',1]])
+    $(id).onclick=()=>{review.page+=step;showReview();$('ccPager').scrollIntoView({block:'center'})}
+  $('ccCancel').onclick=()=>{clearReview();refresh();showHead()}
+  $('io').addEventListener('close',clearReview)
+  $('ccApply').onclick=()=>{
+    if(!review||busy())return
+    if(review.song!==p||review.map!==arrangementMap()||review.initial!==JSON.stringify(p.automation)){
+      clearReview();refresh();notice('The project changed. Reopen the MIDI file for a new preview.');showHead();return
+    }
+    const plan=scan()
+    if(!plan.automation)return showReview()
+    const first=plan.rows.findIndex((r,i)=>review.choices[i].action!=='skip'&&(r.added||r.changed||r.removed))
+    const target=review.choices[first].channel,number=review.source.lanes[first].cc
+    change(()=>{p.automation=plan.automation})
+    clearReview()
+    $('ccChannel').value=target;$('ccNumber').value=number;$('ccView').value=0
+    selected=null;refresh();showHead()
+    notice('Imported MIDI CCs · '+plan.added+' added · '+plan.changed+' changed · '+plan.removed+' removed. Close MIDI to undo.')
+  }
   function bounds(){
     const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
     return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
@@ -8261,6 +8687,8 @@ globalThis.StudioAutomation=(()=>{
     if(!head.hidden)head.style.left=28+(graph.clientWidth-40)*(t-a)/(b-a)+'px'
   }
   function transport(){
+    $('ccImport').disabled=!!busy()
+    if(review)$('ccApply').disabled=!!busy()||!review.canApply
     const filter=ports.player?.options,wire=ports.channels[channel()-1]
     const input=ports.input&&filter?.mode!=='bridge'&&(!filter?.channel||filter.channel===wire)
     const send=ports.output&&ports.controls&&!ports.device
@@ -8445,6 +8873,346 @@ globalThis.StudioAutomation=(()=>{
 })()
 </script>
 <script>
+// Read-only review of Studio timing files. Each side holds one source in memory.
+'use strict'
+globalThis.StudioTimingCompare=(()=>{
+  const bytes=2*1024*1024,limit=256
+  const title=s=>s[0].toUpperCase()+s.slice(1)
+  const round=n=>Math.round(n*1000)/1000
+  const number=n=>Number.isFinite(n)&&Math.abs(n)<=1e7
+  const integer=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e10
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
+  const median=values=>{
+    if(!values.length)return null
+    const a=values.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2)
+    return round((a[i]+a[a.length-1-i])/2)
+  }
+  function check(valid){
+    if(!valid)throw Error('Expected Studio timing results. Check the file and try again.')
+  }
+  function label(text){
+    if(text===undefined)return ''
+    check(typeof text==='string'&&text.length<=160)
+    return text.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim()
+  }
+  function take(s,expected){
+    check(object(s)&&['ok','incomplete','unavailable'].includes(s.status))
+    if(s.status==='unavailable')return {status:s.status,trace:{state:'unavailable'}}
+    check(integer(s.rate)&&s.rate>=8000&&s.rate<=768000)
+    for(const k of ['attacks','referenceAttacks','steps','late','restarts'])check(integer(s[k]))
+    check(s.steps===(expected===20?56:14)&&s.late<=s.steps&&s.restarts<=s.steps)
+    if(s.lateVoices!=null)check(integer(s.lateVoices))
+    for(const k of ['leadMs','maxGapMs','startupMs'])check(number(s[k])&&s[k]>=0)
+    for(const [samples,count] of [[s.attackMs,s.attacks],[s.referenceMs,s.referenceAttacks]]){
+      check(Array.isArray(samples)&&count===samples.length&&count<=256)
+      check(samples.every((n,i)=>number(n)&&n>=0&&(!i||n>samples[i-1])))
+    }
+    if(s.markerTrace){
+      check(Array.isArray(s.markerTrace)&&s.markerTrace.length===expected&&
+        s.markerTrace.every(m=>object(m)&&number(m.dueMs)&&number(m.shiftMs)))
+      check(Array.isArray(s.unmatchedMarkers)&&s.unmatchedMarkers.length<=expected&&
+        s.unmatchedMarkers.every((i,j,a)=>integer(i)&&i>0&&i<=expected&&(!j||i>a[j-1])))
+    }
+    const c=s.continuity
+    if(c){
+      check(object(c)&&integer(c.frames)&&integer(c.wavFrames)&&integer(c.jumps))
+      if(c.frameChanges!==undefined){
+        check(Array.isArray(c.frameChanges)&&c.frameChanges.length===Math.min(c.jumps,512))
+        check(c.frameChanges.every((row,i,a)=>Array.isArray(row)&&row.length===2&&
+          row.every(integer)&&row[0]<c.frames&&(!i||row[0]>a[i-1][0])))
+      }
+    }
+    const trace=StudioBenchmark.traceReport(s,expected)
+    const result={status:s.status,trace,rate:s.rate,attacks:s.attacks,lead:s.leadMs,arm:s.startupMs,
+      first:s.attackMs[0],gap:s.maxGapMs,steps:s.steps,late:s.late,restarts:s.restarts,
+      lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
+    // Never pair detections by ordinal when either recording is incomplete.
+    if(s.status==='ok'){
+      check(s.attacks===expected&&s.referenceAttacks===expected&&(!c||c.wavFrames===c.frames))
+      check(number(s.medianOffsetMs)&&number(s.maxResidualMs)&&s.maxResidualMs>=0)
+      const offsets=s.attackMs.map((v,i)=>v-s.referenceMs[i])
+      const residuals=offsets.map(x=>round(x-s.medianOffsetMs))
+      const worst=Math.max(...residuals.map(Math.abs))
+      // Reports round each timestamp and the original residual separately.
+      check(Math.abs(median(offsets)-s.medianOffsetMs)<=.003&&Math.abs(worst-s.maxResidualMs)<=.003)
+      result.offset=s.medianOffsetMs
+      result.worst=s.maxResidualMs
+      result.marker=residuals.findIndex(x=>Math.abs(x)===worst)+1
+      result.deviation=residuals[result.marker-1]
+    }
+    return result
+  }
+  function review(data){
+    const pairs=Array.isArray(data)?data:[data]
+    check(pairs.length>0&&pairs.length<=limit)
+    const groups=new Map()
+    for(const r of pairs){
+      check(object(r)&&r.format==='studio-timing/1'&&Object.hasOwn(r,'live')!==Object.hasOwn(r,'stage'))
+      const other=Object.hasOwn(r,'stage')?'stage':'live'
+      const workload=r.workload===undefined?'reference':r.workload
+      check(['reference','dense','sustained'].includes(workload)&&['balanced',other].includes(r.first))
+      const gap=r.gapMs??0
+      check(number(gap)&&gap>=0)
+      const edition=label(r.edition??r.studio).replace(/^VOLCA REVIVAL\s*\/\s*/i,'')
+      const source=[edition,label(r.browser),label(r.version),label(r.host)||
+        [label(r.platform),label(r.arch)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+      const key=JSON.stringify([source,workload,other,gap])
+      const expected=workload==='sustained'?20:6
+      if(!groups.has(key))groups.set(key,{source,workload,other,gap,expected,pairs:[]})
+      groups.get(key).pairs.push({first:r.first,balanced:take(r.balanced,expected),[other]:take(r[other],expected)})
+    }
+    return [...groups.values()]
+  }
+  function parse(text){
+    check(typeof text==='string'&&text.length<=bytes)
+    let data
+    try{data=JSON.parse(text)}catch{
+      const lines=text.trim().split(/\r?\n/)
+      check(lines.length<=limit)
+      try{data=lines.map(row=>JSON.parse(row))}catch{check(false)}
+    }
+    return review(data)
+  }
+  function summary(group,mode){
+    if(!group||!group.pairs[0][mode])return null
+    const all=group.pairs.map(p=>p[mode]),good=all.filter(s=>s.status==='ok')
+    const values=k=>all.map(s=>s[k]).filter(Number.isFinite)
+    const sum=k=>values(k).length?values(k).reduce((a,b)=>a+b,0):null
+    const max=k=>values(k).length?Math.max(...values(k)):null
+    const clocks=[...new Set(values('rate'))].sort((a,b)=>a-b)
+    return {all,clocks,good:good.length,total:all.length,
+      attacks:sum('attacks'),expected:all.length*group.expected,
+      lead:median(values('lead')),arm:median(values('arm')),first:median(values('first')),
+      offset:median(values('offset')),worst:max('worst'),gap:max('gap'),
+      late:sum('late'),steps:sum('steps'),lateVoices:sum('lateVoices'),restarts:sum('restarts'),
+      offsets:all.filter(s=>s.trace.state==='offset').length,
+      loose:all.filter(s=>s.trace.state==='unmatched').length}
+  }
+  function compare(a,b){
+    const modes={}
+    for(const mode of new Set(['balanced',a?.other,b?.other])){
+      if(!mode)continue
+      const left=summary(a,mode),right=summary(b,mode)
+      let reason=''
+      if(a&&b){
+        if(a.workload!==b.workload)reason='Different workloads'
+        else if(a.other!==b.other)reason='Different mode pairs'
+        else if(a.gap!==b.gap)reason='Different injected delays'
+        else if(left.good!==left.total||right.good!==right.total)reason='Incomplete takes'
+        else if(left.clocks.length!==1||right.clocks.length!==1||left.clocks[0]!==right.clocks[0])reason='Different sample rates'
+      }
+      const delta={}
+      if(left&&right&&!reason){
+        for(const key of ['lead','arm','first','offset','worst','gap'])
+          delta[key]=round(right[key]-left[key])
+      }
+      modes[mode]={left,right,reason,delta}
+    }
+    return {modes}
+  }
+  function csv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode','status',
+      'rate','detected','expected','armMs','leadMs','firstMs','offsetMs','worstMs','worstMarker',
+      'signedDeviationMs','maxGapMs','lateSteps','steps','lateVoices','restarts','trace',
+      'dueMinusAttackMs','mappedGapMs','unmatchedMarkers']]
+    for(const [side,g] of [['A',a],['B',b]])if(g){
+      g.pairs.forEach((p,i)=>{
+        for(const mode of ['balanced',g.other]){
+          const s=p[mode],t=s.trace
+          // Prefix the untrusted source label so it cannot become a formula.
+          rows.push([side,g.source?'Studio · '+g.source:'',g.workload,g.gap,i+1,p.first,mode,s.status,
+            s.rate,s.attacks,g.expected,s.arm,s.lead,s.first,s.offset,s.worst,s.marker,s.deviation,
+            s.gap,s.late,s.steps,s.lateVoices,s.restarts,t.state,t.dueMinusAttackMs,t.mappedGapMs,
+            s.unmatched?.join(' ')])
+        }
+      })
+    }
+    const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
+    return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+  }
+  function mount(root){
+    const sections=['A','B']
+    root.innerHTML=`
+      <details class="benchPanel" id="tcPanel">
+        <summary>Compare saved timing</summary>
+        <fieldset id="tcControls">
+          <p>Choose timing JSON files, or use the last completed check. Open the same workload and mode pair to compare versions. Files stay in this tab.</p>
+          <div class="tcSources"></div>
+          <output id="tcStatus" role="status"></output>
+          <div id="tcAnalysis" hidden>
+            <div id="tcResults"></div>
+            <p>Times in ms. Arm, start lead, first attack and offset are medians. Worst residual uses complete takes only. A single outlier can change the maximum.</p>
+            <details id="tcDetails"><summary>Inspect every take</summary>
+              <div class="tcEntries" id="tcEntries" tabindex="0"></div>
+            </details>
+            <div class="actions"><button id="tcCsv">Save comparison CSV</button><button id="tcClear">Clear comparison</button></div>
+          </div>
+        </fieldset>
+      </details>`
+    const el=id=>document.getElementById('tc'+id)
+    const put=(parent,tag,text)=>{
+      const node=document.createElement(tag)
+      node.textContent=text
+      parent.append(node)
+      return node
+    }
+    const format=x=>x==null?'—':String(x)
+    const signed=x=>x>0?'+'+x:format(x)
+    const sides={},selected=id=>sides[id]?.[Number(el('Group'+id).value)]
+    const revision={A:0,B:0}
+    let latest
+    const status=(msg='',warn=false)=>{
+      el('Status').textContent=msg
+      el('Status').classList.toggle('tcWarning',warn)
+    }
+    function describe(s,count){
+      const parts=[s.status,s.attacks===undefined?'No measurement':s.attacks+'/'+count+' attacks']
+      if(s.worst!=null)parts.push('Worst '+s.worst+' ms at #'+s.marker+' ('+signed(s.deviation)+' ms)')
+      if(s.lateVoices)parts.push(s.lateVoices+' late voice setups')
+      if(s.late)parts.push(s.late+' late steps')
+      if(s.restarts)parts.push(s.restarts+' restarts')
+      if(s.gap!=null)parts.push(s.gap+' ms longest gap')
+      const t=s.trace
+      const notes={missing:'Missing attacks',extra:'Extra attacks',reference:'Incomplete reference',
+        'frame-loss':'WAV length mismatch',unknown:'No marker trace',offset:'Trace misaligned',
+        unmatched:'Check marker alignment'}
+      if(notes[t.state])parts.push(notes[t.state])
+      if(t.state==='offset')parts.push('Scheduled time minus observed onset '+signed(t.dueMinusAttackMs)+' ms')
+      if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
+      if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
+      return parts.join(' · ')
+    }
+    function render(){
+      const a=selected('A'),b=selected('B')
+      const target=el('Results'),entries=el('Entries')
+      target.replaceChildren()
+      entries.replaceChildren()
+      el('Analysis').hidden=!a&&!b
+      if(!a&&!b)return
+      if(a&&b&&a.pairs.length!==b.pairs.length)
+        put(target,'p','Different trial counts. Compare the individual takes too.').className='tcWarning'
+      for(const [mode,{left,right,delta,reason}] of Object.entries(compare(a,b).modes)){
+        const table=put(target,'table',''),head=table.createTHead().insertRow()
+        for(const name of [title(mode),'A','B','B − A'])put(head,'th',name).scope='col'
+        table.setAttribute('aria-label',title(mode)+' timing in milliseconds')
+        const body=table.createTBody()
+        const line=(name,value,key)=>{
+          const row=body.insertRow()
+          if(name==='Attacks'||key==='worst')row.className='tcKey'
+          put(row,'th',name).scope='row'
+          for(const group of [left,right])put(row,'td',group?format(value(group)):'—')
+          put(row,'td',signed(delta[key]))
+        }
+        line('Rate (Hz)',s=>s.clocks.join(' / ')||null)
+        line('Complete',s=>s.good+'/'+s.total)
+        line('Attacks',s=>s.attacks===null?null:s.attacks+'/'+s.expected)
+        for(const [name,k] of [['Arm','arm'],['Start lead','lead'],['First attack','first'],
+          ['Offset','offset'],['Worst residual','worst'],['Longest gap','gap'],
+          ['Late setups','lateVoices'],['Late steps','late'],['Restarts','restarts']])line(name,s=>s[k],k)
+        if(reason)put(target,'p',reason+' · Time differences hidden.').className='tcWarning'
+        for(const [side,s] of [['A',left],['B',right]])if(s){
+          const warnings=[]
+          if(s.total>s.good)warnings.push((s.total-s.good)+' incomplete or unavailable')
+          if(s.all.some(t=>t.trace.state==='missing'))warnings.push('Missing attacks')
+          if(s.offsets)warnings.push('Trace misaligned in '+s.offsets+' of '+s.total)
+          if(s.loose)warnings.push('Check marker alignment in '+s.loose+' of '+s.total)
+          if(warnings.length)put(target,'p',side+' · '+warnings.join(' · ')).className='tcWarning'
+        }
+      }
+      for(const side of sections){
+        const g=selected(side)
+        if(g)g.pairs.forEach((p,i)=>{
+          for(const mode of [p.first,p.first==='balanced'?g.other:'balanced']){
+            const s=p[mode]
+            const row=put(entries,'p',side+' '+(i+1)+' · '+title(mode)+' · '+describe(s,g.expected))
+            if(s.status!=='ok'||s.trace.unmatched||s.late||s.restarts||s.lateVoices)row.className='tcWarning'
+          }
+        })
+      }
+      entries.scrollTop=0
+    }
+    function load(side,data,name){
+      const list=el('Group'+side)
+      sides[side]=data
+      list.replaceChildren()
+      data.forEach((g,i)=>{
+        const titleText=[g.source,g.workload,'Balanced + '+title(g.other),
+          g.gap?'injected '+g.gap+' ms':'',g.pairs.length+' pair'+(g.pairs.length===1?'':'s')].filter(Boolean).join(' · ')
+        list.add(new Option(titleText,i))
+      })
+      const other=selected(side==='A'?'B':'A')
+      const match=other&&data.findIndex(g=>g.workload===other.workload&&g.other===other.other&&g.gap===other.gap)
+      if(match>=0)list.selectedIndex=match
+      el('Name'+side).textContent=name
+      list.hidden=data.length===1
+      list.onchange()
+    }
+    for(const side of sections){
+      const source=put(root.querySelector('.tcSources'),'div','')
+      source.innerHTML=`
+        <div class="actions"><button id="tcOpen${side}">Open ${side}</button>
+        <button id="tcUse${side}" disabled>Use latest as ${side}</button></div>
+        <input type="file" id="tcFile${side}" accept=".json,.jsonl" hidden>
+        <output id="tcName${side}">Empty</output>
+        <select hidden id="tcGroup${side}" aria-label="Report group ${side}"></select>
+        <output id="tcInfo${side}"></output>`
+      const input=el('File'+side)
+      el('Group'+side).onchange=()=>{
+        const g=selected(side)
+        el('Info'+side).textContent=el('Group'+side).selectedOptions[0].textContent+
+          ' · Balanced first '+g.pairs.filter(p=>p.first==='balanced').length+'/'+g.pairs.length
+        status()
+        render()
+      }
+      el('Open'+side).onclick=()=>input.click()
+      input.onchange=async()=>{
+        const file=input.files[0]
+        input.value=''
+        if(!file)return
+        const token=++revision[side]
+        status('Checking '+side+'…')
+        try{
+          if(file.size>bytes)throw Error('Choose a timing file of at most 2 MiB.')
+          const text=await file.text()
+          if(token===revision[side])load(side,parse(text),file.name)
+        }catch(error){if(token===revision[side])status(error.message+' Previous results kept.',true)}
+      }
+      el('Use'+side).onclick=()=>{
+        revision[side]++
+        try{load(side,review(latest),'Latest timing check')}
+        catch(e){status(e.message,true)}
+      }
+    }
+    el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
+      new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Clear').onclick=()=>{
+      for(const side of sections){
+        revision[side]++
+        delete sides[side]
+        el('Name'+side).textContent='Empty'
+        el('Info'+side).textContent=''
+        el('Group'+side).replaceChildren()
+        el('Group'+side).hidden=true
+      }
+      render()
+      status('Comparison cleared.')
+    }
+    return {offer(receipt){
+      latest=receipt
+      for(const side of sections)el('Use'+side).disabled=false
+    },busy(value){
+      el('Controls').disabled=value
+      if(value){
+        for(const side of sections)revision[side]++
+        status()
+      }
+    }}
+  }
+  const root=globalThis.document?.getElementById('timingCompare')
+  return Object.freeze({review,compare,parse,csv,...(root?mount(root):{})})
+})()
+</script>
+<script>
 // Additional destinations are session-only. A check never opens a port.
 'use strict'
 globalThis.StudioRig=(()=>{
@@ -8574,7 +9342,8 @@ globalThis.StudioRig=(()=>{
       if(good.length)fields.push(Math.max(...good.map(r=>r.maxResidualMs))+' ms worst deviation')
       if(measured.length)fields.push(sum('late')+'/'+sum('steps')+' late steps',sum('restarts')+' restart'+(sum('restarts')===1?'':'s'))
       const problems=new Set(takes.filter(r=>r.status!=='ok').map(r=>r.reason))
-      lines.push([...fields,...problems].join(' · '))
+      const warning=StudioBenchmark.traceWarning?.(takes.map(t=>t.traceCheck))??''
+      lines.push([...fields,...problems].join(' · ')+warning)
     }
     return lines.join('\n')
   }
@@ -8606,6 +9375,7 @@ globalThis.StudioRig=(()=>{
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
+    StudioTimingCompare.busy(true)
     $('saveTiming').hidden=true;$('cancelTiming').hidden=false
     try{
       const edition=$('edition').textContent.trim(),reports=[]
@@ -8617,12 +9387,14 @@ globalThis.StudioRig=(()=>{
         reports.push({edition,...report})
       }
       receipt=count===1?reports[0]:reports.map((report,i)=>({run:i+1,...report}))
+      StudioTimingCompare.offer(receipt)
       out.textContent=count===1?StudioBenchmark.describe(receipt):repeatedTiming(reports,alternate)
       $('saveTiming').hidden=false
     }catch(e){out.textContent=e.message}
     finally{
       trial=null
       locks.forEach((el,i)=>el.disabled=before[i])
+      StudioTimingCompare.busy(false)
       $('cancelTiming').hidden=true
     }
   }
@@ -10924,8 +11696,236 @@ globalThis.FMTakes=(()=>{
 globalThis.InstrumentRecords=(()=>{
   const P=Preservation
   const fieldId=key=>'prInst'+key[0].toUpperCase()+key.slice(1)
+  // Both sides are observations of the same model. Keep absent observations
+  // separate from off states, and never infer other lanes from VCO grouping.
+  function compare(id,a,b){
+    if(id!=='bass'&&id!=='keys')throw Error('Choose Bass or Keys records.')
+    const profile=P.instruments[id]
+    if(!a?.masks||!b?.masks||!a.annotations||!b.annotations)throw Error('Both records are required.')
+    const missing=v=>v===null||v===''
+    function field(title,left,right){
+      if(left===undefined||right===undefined)throw Error('Both records must belong to the chosen model.')
+      const state=missing(left)&&missing(right)?'unknown':
+        missing(left)||missing(right)?'gap':left===right?'same':'changed'
+      return {title,left,right,state}
+    }
+    function group(rows){
+      const counts={changed:0,gap:0,same:0,unknown:0}
+      for(const row of rows)counts[row.state]++
+      const state=counts.changed?'changed':counts.gap?'gap':counts.same?'same':'unknown'
+      return {rows,counts,state}
+    }
+    const titles={unit:'Recorded alias',...P.observationFields}
+    for(const [key,[title]] of Object.entries(profile.choices))titles[key]=title
+    Object.assign(titles,profile.text,{notes:'Notes'})
+    const settings=group(Object.entries(titles).map(([key,title])=>field(title,a[key],b[key])))
+    const steps=Array.from({length:profile.steps},(_,i)=>{
+      const rows=[]
+      for(const [type,labels] of [['masks',profile.lanes],['annotations',profile.annotations]]){
+        for(const [k,title] of Object.entries(labels))rows.push(field(title,a[type][k]?.[i],b[type][k]?.[i]))
+      }
+      return group(rows)
+    })
+    return {settings,steps}
+  }
+
+  const symbols={changed:'≠',gap:'±',same:'=',unknown:'?'}
+  const states={changed:'Different',gap:'One side only',same:'Match',unknown:'Unknown'}
+  function comparison(root,editor,id,name,key,label,record,records){
+    const toggle=button(root,'','Compare records','Compare '+name+' records',()=>{
+      const opening=box.hidden
+      toggle.setAttribute('aria-expanded',String(opening))
+      box.hidden=!opening
+      editor.hidden=opening
+      box.replaceChildren()
+      if(opening)open()
+    })
+    toggle.id='prCompareRecords'
+    toggle.setAttribute('aria-expanded','false')
+    const box=add(root,'div')
+    box.id='prRecordCompare'
+    box.hidden=true
+    toggle.setAttribute('aria-controls',box.id)
+    root.insertBefore(toggle,editor)
+    root.insertBefore(box,editor)
+    function open(){
+      const R=RecoveryRig
+      const slots=Array.from({length:8},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
+      const caption=k=>k.endsWith('/live')?'Live':'Slot '+fmt(+k.split('/')[1])
+      add(box,'h3','rcA','A · '+name+' · '+label)
+      add(box,'p','','Read only. Compare this position with another record or a JSON file from Save records.')
+      const tools=add(box,'div','rcTools')
+      const pick=add(add(tools,'label','rcB','B · Compare with'),'select')
+      pick.id='prRecordTarget'
+      const load=button(tools,'','Compare file','Compare a separate records file',()=>file.click())
+      load.id='prCompareFile'
+      const file=add(tools,'input')
+      file.type='file'
+      file.accept='.json'
+      file.hidden=true
+      const local=button(tools,'','Use my records','Return to the current records',()=>choose(records,false))
+      local.id='prUseCurrent'
+      const error=add(box,'p','rcNotice')
+      error.id='prCompareError'
+      error.setAttribute('role','alert')
+      const output=add(box,'div')
+      let source,external
+      function choose(book,fromFile){
+        error.textContent=''
+        source=book
+        external=fromFile
+        local.hidden=!external
+        pick.replaceChildren()
+        for(const k of slots)if(book[k]&&(external||k!==key)){
+          pick.add(new Option((external?'File · ':'')+caption(k),k))
+        }
+        if(external&&book[key])pick.value=key
+        pick.disabled=!pick.length
+        if(!pick.length)pick.add(new Option('No other records',''))
+        show()
+      }
+      file.onchange=async()=>{
+        const chosen=file.files[0]
+        file.value=''
+        if(!chosen)return
+        load.disabled=true
+        try{
+          if(chosen.size>R.limit)throw Error()
+          const data=new Uint8Array(await chosen.arrayBuffer())
+          if(!file.isConnected||!$('preserve').open)return
+          const book=P.validate(R.parse(R.decode(data)))
+          const subset={}
+          for(const k of slots)if(book.instrumentRecords?.[k])subset[k]=book.instrumentRecords[k]
+          if(!Object.keys(subset).length){
+            error.textContent='This file has no '+name+' records. The comparison is unchanged.'
+            return
+          }
+          choose(subset,true)
+        }catch{
+          error.textContent='Use a valid Save records JSON file up to 4 MiB. The comparison is unchanged.'
+        }finally{load.disabled=false}
+      }
+      function show(){
+        output.replaceChildren()
+        if(!pick.value){
+          add(output,'p','','Add another '+name+' record or compare a separate file, including a previous copy of this position.')
+          return
+        }
+        const ref=source[pick.value]
+        const {steps,settings}=compare(id,record,ref)
+        if(record.unit!==ref.unit)add(output,'p','rcNotice','The saved aliases differ. Check the original unit references.')
+        if(id==='keys'&&(record.flux==='On'||ref.flux==='On')){
+          add(output,'p','rcNotice','Flux is on in at least one record. Step numbers are landmarks. Check the continuous recording for exact timing.')
+        }
+        if(id==='bass'&&record.vcoGroup!==ref.vcoGroup){
+          add(output,'p','rcNotice','Check VCO grouping before interpreting differences. Each lane shows its own observations.')
+        }
+        const changed=steps.filter(s=>s.counts.changed).length,gaps=steps.filter(s=>s.counts.gap).length
+        const summary=add(output,'p','','Steps with differences '+changed+'/16 · With gaps '+gaps+'/16')
+        summary.id='prRecordSummary'
+        summary.setAttribute('role','status')
+        const grid=add(output,'div','rcSteps')
+        grid.id='prRecordSteps'
+        grid.setAttribute('role','group')
+        grid.setAttribute('aria-label','Steps to inspect')
+        let current=steps.findIndex(s=>s.counts.changed)
+        if(current<0)current=steps.findIndex(s=>s.counts.gap)
+        if(current<0)current=Math.max(0,steps.findIndex(s=>s.counts.same))
+        const pads=steps.map(({state,counts},i)=>{
+          const pad=button(grid,'',fmt(i+1)+' '+symbols[state],
+            'Step '+fmt(i+1)+' · '+states[state]+(counts.gap&&counts.changed?' · One side only for some fields':''),()=>select(i,true))
+          pad.dataset.match=state
+          pad.onkeydown=e=>{
+            const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length
+            const to={Home:0,End:15,ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-cols,ArrowDown:i+cols}
+            if(!Object.hasOwn(to,e.key))return
+            e.stopPropagation()
+            e.preventDefault()
+            select(Math.max(0,Math.min(15,to[e.key])),true)
+          }
+          return pad
+        })
+        add(output,'p','','≠ Different · ± One side only · = Observed values agree · ? No data')
+        const actions=add(output,'div','rcTools')
+        function skip(type){
+          for(let d=1;d<=16;d++){
+            const i=(current+d)%16
+            if(!steps[i].counts[type])continue
+            if(type==='gap'&&scope.value==='changed'){
+              scope.value='observed'
+              table(settingsBody,settings,'Settings and sources')
+            }
+            return select(i,false)
+          }
+        }
+        const different=button(actions,'','Next difference','Next step with differing values',()=>skip('changed'))
+        different.id='prRecordNext'
+        different.disabled=!changed
+        const one=button(actions,'','Next gap','Next step with one-sided evidence',()=>skip('gap'))
+        one.id='prRecordGap'
+        one.disabled=!gaps
+        const scope=add(add(actions,'label','','Fields'),'select')
+        scope.id='prRecordFields'
+        scope.add(new Option('Observed','observed'))
+        scope.add(new Option('All fields','all'))
+        scope.add(new Option('Differences','changed'))
+        const heading=add(output,'h3')
+        heading.id='prRecordStep'
+        heading.setAttribute('aria-live','polite')
+        const detail=add(output,'div')
+        detail.id='prRecordData'
+        const other=add(output,'details')
+        other.id='prRecordSettings'
+        add(other,'summary','','Settings and sources · '+settings.counts.changed+' different · '+settings.counts.gap+' one-sided')
+        const settingsBody=add(other,'div')
+        function table(node,group,title){
+          node.replaceChildren()
+          const rows=group.rows.filter(r=>scope.value==='all'||(scope.value==='observed'?r.state!=='unknown':r.state==='changed'))
+          if(!rows.length){
+            add(node,'p','',scope.value==='changed'?'No differences between recorded values.':'No observations here. Choose All fields to see unknowns.')
+            return
+          }
+          const table=add(node,'table')
+          table.setAttribute('aria-label',title)
+          const headers=add(add(table,'thead'),'tr')
+          for(const text of ['Field','A · '+label,'B · '+pick.selectedOptions[0].text])add(headers,'th','',text).scope='col'
+          const body=add(table,'tbody')
+          for(const row of rows){
+            const tr=add(body,'tr')
+            const h=add(tr,'th','',row.title)
+            h.scope='row'
+            h.dataset.match=row.state
+            add(h,'span','rcState',states[row.state])
+            for(const value of [row.left,row.right]){
+              const unknown=value===null||value===''
+              add(tr,'td',unknown?'rcUnknown':'',unknown?'Unknown':typeof value==='boolean'?(value?'On':'Off'):value)
+            }
+          }
+        }
+        function select(i,focus){
+          current=i
+          pads.forEach((pad,j)=>{
+            pressed(pad,i===j)
+            pad.tabIndex=i===j?0:-1
+          })
+          const {counts}=steps[i]
+          heading.textContent='Step '+fmt(i+1)
+          add(heading,'span','rcStatus',counts.changed+' different · '+counts.gap+' one-sided · '+counts.same+' matching · '+counts.unknown+' unknown')
+          table(detail,steps[i],'Step '+fmt(i+1))
+          if(focus)pads[i].focus()
+        }
+        scope.onchange=()=>{
+          select(current,false)
+          table(settingsBody,settings,'Settings and sources')
+        }
+        scope.onchange()
+      }
+      pick.onchange=show
+      choose(records,false)
+    }
+  }
   function render(root,book,id,position,imported,mark,report){
-    const open=root.querySelector('details')?.open
+    const open=root.querySelector(':scope > details')?.open
     const previous=root.querySelector('#prInstLane')?.value
     root.replaceChildren()
     root.hidden=imported||!Object.hasOwn(P.instruments,id)
@@ -10967,6 +11967,7 @@ globalThis.InstrumentRecords=(()=>{
       root.querySelector('summary').focus()
     })
     remove.id='prInstRemove'
+    if(profile.annotations)comparison(root,panel,id,name,key,label,record,records)
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
     if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){
@@ -11065,7 +12066,7 @@ globalThis.InstrumentRecords=(()=>{
     text(line(),'notes','Notes for this position','What changed, or what still needs checking?')
     add(body,'p','','This private record leaves the virtual pattern and coverage status unchanged.')
   }
-  return {render}
+  return {render,compare}
 })()
 </script>
 <script>
@@ -11351,6 +12352,28 @@ globalThis.StudioArchive=(()=>{
     return {data:plain,pin,sealedPin}
   }
 
+  // Rotate one envelope. Never load the payload into the active workspace.
+  async function verifyCopy(data,pass,receipt){
+    if(!receipt?.pin||!receipt.plainPin||receipt.pin===receipt.sourcePin)
+      throw Error('Missing copy receipt.')
+    const copy=await unseal(data,pass,receipt.pin)
+    try{
+      if(copy.pin!==receipt.plainPin)throw Error('Copy contents differ from the original.')
+      return true
+    }finally{copy.data.fill(0)}
+  }
+  async function migrate(data,current,next,expected=''){
+    if(current===next)throw Error('Choose a different new passphrase.')
+    password(next).fill(0)
+    const opened=await unseal(data,current,expected)
+    try{
+      const sealed=await seal(opened,next)
+      const receipt={sourcePin:opened.sealedPin,pin:sealed.pin,plainPin:opened.pin}
+      await verifyCopy(sealed.data,next,receipt)
+      return {data:sealed.data,receipt}
+    }finally{opened.data.fill(0)}
+  }
+
   const ids=R.profiles.map(([id])=>id)
   const options=withRecords=>['song',...ids,...(withRecords?[...ids.map(id=>'record/'+id),'report']:[])]
   // Replace whole instruments so an FM phrase cannot silently lose its bank.
@@ -11386,7 +12409,7 @@ globalThis.StudioArchive=(()=>{
     }
     return out
   }
-  return Object.freeze({seal,unseal,encrypted,limit:R.limit+overhead,options,select,password})
+  return Object.freeze({seal,unseal,migrate,verifyCopy,encrypted,limit:R.limit+overhead,options,select,password})
 })()
 </script>
 <script>
@@ -11434,7 +12457,11 @@ globalThis.StudioPreservation=(()=>{
     const enabled=[...dlg.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')]
     enabled.forEach(el=>el.disabled=true)
     try{return await fn()}
-    catch(e){report(e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message,true)}
+    catch(e){
+      const message=e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message
+      report(message,true)
+      if(focus===$('prMigrate')||focus===$('prVerifyCopy'))migrationMessage(message,true)
+    }
     finally{
       pending=false
       enabled.forEach(el=>el.disabled=false)
@@ -11442,10 +12469,10 @@ globalThis.StudioPreservation=(()=>{
       if(dlg.open&&focus?.isConnected&&!focus.disabled)focus.focus()
     }
   }
-  function file(id,action,raw=false){
+  function file(id,action,raw=false,encryptedOnly=false){
     $(id).onclick=()=>{
       const f=$('prFile')
-      f.accept=raw?'.json,.vrs':'.json'
+      f.accept=encryptedOnly?'.vrs':raw?'.json,.vrs':'.json'
       f.onchange=()=>{
         const source=f.files[0]
         f.value=''
@@ -11777,20 +12804,27 @@ globalThis.StudioPreservation=(()=>{
       await rememberCopy(saved.data,saved.pin,revision)
     }))
   }
-  function askKey(create){
+  function askKey(create,mode=''){
+    const rotate=mode==='change',verify=mode==='verify',previous=$('prCurrent')
     const box=$('prLock'),form=$('prLockForm')
     const secret=$('prSecret'),again=$('prConfirm'),error=$('prLockError')
     error.textContent=''
-    $('prLockTitle').textContent=create?'Save encrypted backup':'Open encrypted backup'
-    $('prLockHint').textContent=create?
+    $('prPrevious').hidden=previous.disabled=!rotate
+    previous.required=rotate
+    secret.autocomplete=create?'new-password':'current-password'
+    $('prPhraseLabel').textContent=rotate||verify?'New passphrase':'Passphrase'
+    $('prLockTitle').textContent=rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=rotate?
+      'Use a different, unique passphrase of at least 12 characters. Save it separately. There is no reset. The original remains usable with its old passphrase.':
+      verify?'Use the new passphrase. Studio will compare the downloaded file and its contents without loading either into your song.':create?
       'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
       'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
-    $('prLockOK').textContent=create?'Encrypt and save':'Unlock'
+    $('prLockOK').textContent=rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
     $('prRepeat').hidden=again.disabled=!create
     again.required=create
     return new Promise(resolve=>{
       function finish(value){
-        secret.value=again.value=''
+        previous.value=secret.value=again.value=''
         form.onsubmit=box.oncancel=$('prLockCancel').onclick=null
         box.close()
         resolve(value)
@@ -11802,13 +12836,61 @@ globalThis.StudioPreservation=(()=>{
         try{
           A.password(secret.value).fill(0)
           if(create&&secret.value!==again.value)throw Error('Passphrases do not match.')
-          finish(secret.value)
+          if(rotate){
+            A.password(previous.value).fill(0)
+            if(previous.value===secret.value)throw Error('Choose a different new passphrase.')
+          }
+          finish(rotate?[previous.value,secret.value]:secret.value)
         }catch(err){error.textContent=err.message}
       }
       box.showModal()
-      secret.focus()
+      const first=rotate?previous:secret
+      first.focus()
     })
   }
+  let migration=null
+  function migrationMessage(message,bad=false){
+    $('prMigrationMessage').textContent=message
+    $('prMigrationMessage').classList.toggle('prBad',bad)
+    report(message,bad)
+  }
+  const saveEncrypted=(data,pin)=>download('studio-'+pin.slice(0,12)+'.vrs',new Blob([data],{type:'application/octet-stream'}))
+  const saveDigest=pin=>download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+  file('prMigrate',async data=>{
+    guard()
+    if(!A.encrypted(data))return migrationMessage('Select a Studio encrypted backup (.vrs).',true)
+    const expected=$('prDigest').value.trim().toLowerCase()
+    if(expected&&await R.hash(data)!==expected)return migrationMessage('SHA-256 mismatch. Check the original file digest.',true)
+    const keys=await askKey(true,'change')
+    if(!keys)return migrationMessage('Passphrase change cancelled.')
+    migrationMessage('Checking the original and verifying a new encrypted copy…')
+    let result
+    try{result=await A.migrate(data,keys[0],keys[1],expected)}
+    catch(e){return migrationMessage(e.message,true)}
+    finally{keys.fill('')}
+    const {receipt}=result
+    saveEncrypted(result.data,receipt.pin)
+    migration=receipt
+    $('prDigest').value=''
+    $('prOriginalPin').textContent=receipt.sourcePin
+    $('prNewPin').textContent=receipt.pin
+    $('prMigrationResult').hidden=false
+    $('prCopyStatus').textContent='Verified in memory. Now choose the downloaded copy to check it on disk.'
+    migrationMessage('Encrypted copy prepared. Save the new digest separately.')
+  },true,true)
+  $('prMigrationDigest').onclick=()=>saveDigest(migration.pin)
+  file('prVerifyCopy',async data=>{
+    guard()
+    if(!migration||await R.hash(data)!==migration.pin)
+      return migrationMessage('This is not the new copy. Choose the file with the new SHA-256.',true)
+    const pass=await askKey(false,'verify')
+    if(pass===null)return migrationMessage('Verification cancelled.')
+    migrationMessage('Checking the downloaded copy…')
+    try{await A.verifyCopy(data,pass,migration)}
+    catch(e){return migrationMessage(e.message,true)}
+    $('prCopyStatus').textContent='Download verified. The decrypted contents match the original exactly.'
+    migrationMessage('Verification complete. Store the new passphrase separately.')
+  },true,true)
   $('prEncrypt').onclick=()=>run(async()=>{
     const h=history[current],pass=await askKey(true)
     if(pass===null)return report('Encryption cancelled.')
@@ -11816,14 +12898,14 @@ globalThis.StudioPreservation=(()=>{
     const sealed=await A.seal(h,pass)
     const checked=await A.unseal(sealed.data,pass,sealed.pin)
     if(checked.pin!==h.pin)throw Error('Encrypted readback failed.')
-    download('studio-'+sealed.pin.slice(0,12)+'.vrs',new Blob([sealed.data],{type:'application/octet-stream'}))
+    saveEncrypted(sealed.data,sealed.pin)
     h.sealedPin=sealed.pin
     if(h.revision===revision)notesDirty=bankDirty=false
     report('Encrypted backup verified. Keep the encrypted digest and passphrase separately.')
   })
   $('prCipherReceipt').onclick=()=>{
     const pin=history[current].sealedPin
-    download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+    saveDigest(pin)
   }
   file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()

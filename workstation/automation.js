@@ -49,6 +49,70 @@ globalThis.CCAutomation=(()=>{
     if(!p.automation.length)delete p.automation
   }
 
+  function importChoices(source){
+    return source.lanes.map(l=>({channel:l.channel<=14?l.channel:0,action:'skip'}))
+  }
+
+  // The same calculation powers preview and commit. A rejected selection
+  // never exposes a partial edit. Each MIDI track has its own source row.
+  function planImport(p,source,choices,{at=0,ticks=Score.timeline(p).ticks}={}){
+    if(choices.length!==source.lanes.length||!Number.isInteger(at)||at<0||at>=ticks)
+      throw Error('Choose a start position inside the current song.')
+    const start=at*1000,limit=Score.automation
+    const out=Score.clone(p.automation??[]),targets=new Map()
+    const result={added:0,changed:0,removed:0,outside:0,selected:0,rows:[],error:'',automation:null}
+    source.lanes.forEach((lane,i)=>{
+      const {channel,action}=choices[i],{cc,points}=lane
+      if(!Number.isInteger(channel)||channel<0||channel>14||!['skip','keep','merge','replace'].includes(action))
+        throw Error('Check destination and import mode.')
+      const prior=find(p,channel,cc)?.points??[]
+      const row={existing:prior.length,added:0,conflicts:0,changed:0,removed:0,outside:0,error:lane.blocked}
+      result.rows.push(row)
+      if(!row.error&&points.at(-1)[0]+start>=limit.end)row.error='Too late for this project. Choose an earlier bar.'
+      if(!channel&&!row.error)row.error='Choose a Studio channel.'
+      if(action!=='skip')result.selected++
+      if(row.error)return
+      row.outside=points.length-lower(points,ticks*1000-start)
+      for(const [t,v] of points){
+        const when=start+t,old=prior[lower(prior,when)]
+        if(old?.[0]!==when)row.added++
+        else if(old[1]!==v){
+          row.conflicts++
+          row.example??={tick:when/1000,current:old[1],file:v}
+        }
+      }
+      if(action==='skip')return
+      const key=channel*128+cc
+      if(targets.has(key)){
+        row.error=targets.get(key).error='Two tracks target this lane. Skip one or remap it.'
+        return
+      }
+      targets.set(key,row)
+      row.changed=action==='keep'?0:row.conflicts
+      row.removed=action==='replace'?prior.length-(points.length-row.added):0
+      for(const k of ['added','changed','removed','outside'])result[k]+=row[k]
+      if(!row.added&&!row.changed&&!row.removed)return
+      const values=new Map(action==='replace'?[]:prior)
+      for(const [t,v] of points){
+        if(action!=='keep'||!values.has(t+start))values.set(t+start,v)
+      }
+      const merged=[...values].sort((a,b)=>a[0]-b[0])
+      const target=out.find(l=>l.channel===channel&&l.cc===cc)
+      if(target)target.points=merged
+      else out.push({channel,cc,points:merged})
+    })
+    const invalid=result.rows.findIndex((row,i)=>row.error&&choices[i].action!=='skip')
+    result.lanes=out.length
+    result.points=count({automation:out})
+    if(invalid>=0)result.error='Row '+(invalid+1)+' · '+result.rows[invalid].error
+    else if(out.length>limit.lanes||result.points>limit.points)
+      result.error='The project can hold 32 lanes and 8,192 points. Choose fewer lanes.'
+    else if(!result.selected)result.error='Select a lane to import.'
+    else if(!result.added&&!result.changed&&!result.removed)result.error='No changes to apply.'
+    else result.automation=out
+    return result
+  }
+
   // The sequencer may be several steps ahead of the performer. Match the
   // original MIDI timestamp to its scheduled step, including loop boundaries.
   // Invert the exact within-step tempo map instead of using the latest BPM.
@@ -100,5 +164,5 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,put,remove,Capture,Playback}
+  return {find,lower,count,put,remove,importChoices,planImport,Capture,Playback}
 })()

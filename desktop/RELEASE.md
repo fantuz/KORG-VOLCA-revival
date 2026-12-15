@@ -1,35 +1,38 @@
-# Record MIDI automation and restore individual instruments on desktop
+# Import MIDI controller tracks and compare performances on desktop
 
-**[Studio Web](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Stable offline edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.2.0)**
+**[Studio Web](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Stable offline edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.3.0)**
 
 ### Choose a desktop preview
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/Volca-Revival-Studio-2.2.0-beta.1-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/Volca-Revival-Studio-2.2.0-beta.1-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/Volca-Revival-Studio-2.2.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/Volca-Revival-Studio-2.2.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/volca-revival-studio_2.2.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/Volca-Revival-Studio-2.2.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/Volca-Revival-Studio-2.3.0-beta.1-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/Volca-Revival-Studio-2.3.0-beta.1-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/Volca-Revival-Studio-2.3.0-beta.1-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/Volca-Revival-Studio-2.3.0-beta.1-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/volca-revival-studio_2.3.0-beta.1_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/Volca-Revival-Studio-2.3.0-beta.1-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.2.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.2.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.3.0-beta.1/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.3.0-beta.1/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-### Try Studio 2.2
+### Try Studio 2.3
 
-1. Choose **MIDI → Automation** to [draw a filter sweep or record a controller](../workstation/automation.md). Save up to 32 lanes. Project MIDI retains the editable data. Sequence exports carry standard control changes. External playback requires separate permission and arming. Studio's internal audio uses its existing sound controls.
-2. Open **Librarian → Backups**. [Save an encrypted file](../recovery/protected.md), keep the passphrase separately and verify a second copy. The offline package includes an independent Python reader. Local [crash checkpoints](../recovery/crash.md) are still unencrypted.
-3. [Preview a selection](../recovery/restore_previews.md) before restoring the song, a virtual unit, its private records or the coverage report. Select only Keys records to recover a transcription without touching newer Bass edits. Undo returns to the previous workspace.
-4. [Document Bass and Keys](../recovery/bass_keys_records.md) across eight positions and a live edit each. Record three VCO patterns, chords, timing, Flux and motion with source references. Keep unknown values visible.
-5. Run [sustained timing](../workstation/intel.md) in Live and Balanced. The new diagnostics report missing attacks and show where a note ran late. A controlled Windows Chromium test recovered 20 of 20 attacks after deliberate stalls, up from 17. It still reported about 75 ms of error. See [Intel Mac results and limitations](https://github.com/fantuz/KORG-VOLCA-revival/issues/110).
+| Feature | Start here |
+| --- | --- |
+| [DAW controller import](../workstation/automation.md) | Open a destination song. Use **MIDI → Automation → Import MIDI CCs**. Choose tracks, remap channels and inspect conflicts. Merge or replace individual lanes and undo the import in one step. [Download the two-lane study](https://fantuz.github.io/KORG-VOLCA-revival/Controller-study.mid). |
+| [Saved timing comparison](../workstation/timing_compare.md) | In **MIDI → Timing**, compare two recordings and export a CSV. Try the [2.1](https://fantuz.github.io/KORG-VOLCA-revival/Studio-2.1-timing.json) and [2.2](https://fantuz.github.io/KORG-VOLCA-revival/Studio-2.2-timing.json) examples. One missed attacks. The other captured an attack 80.59 ms late. |
+| [Change a passphrase](../recovery/migration.md) | Use **Librarian → Backups** to create a separately encrypted copy, verify the downloaded file and retain the original. An independent Python reader can compare both files offline. |
+| [Bass and Keys comparison](../recovery/record_compare.md) | In **Inventory**, compare recorded steps, settings and sources against Live, another slot or a separate private records file. Unknown values stay visible. |
 
 ### Keep your music
 
-[Back up your current work](../recovery/librarian.md) before upgrading. Studio 2.2 opens earlier backups. Keep it for songs with automation, new private records and encrypted files. The passphrase cannot be reset. Keep original recordings separately. Recovery remains a software rehearsal.
+[Save a backup](../recovery/librarian.md) before upgrading. Keep your [encrypted file](../recovery/protected.md) and passphrase separately. Older copies still accept their old passphrases. [Local checkpoints](../recovery/crash.md) stay unencrypted. [Review changes before restoring](../recovery/restore_previews.md).
 
-[Check coverage](../recovery/coverage_map.md) · [FM timelines](../recovery/fm_takes.md) · [Verify FM links](../recovery/fm_slots.md) · [Kick, Beats and Monotribes](../recovery/instrument_records.md) · [Compare Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
+The import reads standard MIDI controller messages. Export plug-in automation as MIDI CCs first and review the receiving instrument's mapping before arming any output. The timing tests measure internal recordings. See [Intel Mac timing](../workstation/intel.md) and [trace alignment](https://github.com/fantuz/KORG-VOLCA-revival/issues/118).
+
+[Coverage](../recovery/coverage_map.md) · [Bass and Keys records](../recovery/bass_keys_records.md) · [FM timelines](../recovery/fm_takes.md) · [Verify FM links](../recovery/fm_slots.md) · [Kick, Beats and Monotribes](../recovery/instrument_records.md) · [Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
 
 ### Preview limits
 

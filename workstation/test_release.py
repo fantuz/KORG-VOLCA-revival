@@ -79,10 +79,11 @@ class ReleaseTests(unittest.TestCase):
             title, body = release.render(files, web=web)
             self.assertIn(package.PUBLIC, title)
             for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
-                          "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md"):
+                          "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
+                          "migration.md", "record_compare.md"):
                 self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
             self.assertIn(f"/releases/tag/{release.TAG if web else release.WEB_TAG}", body)
-            for guide in ("automation.md", "intel.md"):
+            for guide in ("automation.md", "intel.md", "timing_compare.md"):
                 self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
             self.assertIn("keys.html", body)
             if not web:

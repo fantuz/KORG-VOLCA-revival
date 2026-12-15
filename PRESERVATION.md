@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Studio 2.3](recovery/migration.md) changes a passphrase on a separate copy and verifies the downloaded file. [Bass and Keys comparison](recovery/record_compare.md) keeps differences and gaps separate. [Independent recovery notes](recovery/research.md) cover evidence, retention and the remaining physical limits.
+
 [Studio 2.2 backups](recovery/protected.md) support passphrase protection and selective restore. [Bass and Keys records](recovery/bass_keys_records.md) preserve separate step observations and Live edits. [Research notes](recovery/research.md) distinguish archive verification from physical recovery.
 
 [Studio 2.1 crash recovery](recovery/crash.md) covers interrupted transactions, recovery after a restart and the limits of local copies. Compare [each instrument’s working and saved observations](recovery/instrument_records.md) separately.

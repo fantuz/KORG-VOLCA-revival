@@ -41,6 +41,18 @@ def unlock(data, phrase):
     return plain
 
 
+def compare_copy(original, current, copied, replacement):
+    """Authenticate both files and compare the entire original payload, byte for byte."""
+    if original == copied:
+        raise ValueError("Choose two different encrypted files.")
+    if current == replacement:
+        raise ValueError("Use different passphrases to verify migration.")
+    plain = unlock(original, current)
+    if not hmac.compare_digest(plain, unlock(copied, replacement)):
+        raise ValueError("The authenticated contents differ.")
+    return plain
+
+
 def extract(path, plain):
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
                            getattr(os, "O_BINARY", 0), 0o600), "wb") as stream:
@@ -52,12 +64,22 @@ def main():
     parser.add_argument("backup", type=Path)
     parser.add_argument("--sha256", help="trusted SHA-256 of the encrypted file")
     parser.add_argument("--output", type=Path, help="write plaintext JSON to a NEW private file")
+    parser.add_argument("--compare-copy", type=Path, help="verify a migrated .vrs file against the original")
+    parser.add_argument("--copy-sha256", help="trusted SHA-256 of the migrated file")
     args = parser.parse_args()
+    if args.copy_sha256 and not args.compare_copy:
+        parser.error("--copy-sha256 requires --compare-copy")
     try:
         data = read_sealed(args.backup, args.sha256)
         if not sys.stdin.isatty():
             raise ValueError("Use an interactive terminal for the passphrase.")
-        plain = unlock(data, getpass.getpass("Studio passphrase: "))
+        if args.compare_copy:
+            copied = read_sealed(args.compare_copy, args.copy_sha256)
+            plain = compare_copy(data, getpass.getpass("Original passphrase: "), copied,
+                                 getpass.getpass("New passphrase: "))
+            print("Both files authenticated. All decrypted bytes match.")
+        else:
+            plain = unlock(data, getpass.getpass("Studio passphrase: "))
         if args.output:
             extract(args.output, plain)
         print("Authenticated. Plain JSON SHA-256", hashlib.sha256(plain).hexdigest())

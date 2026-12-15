@@ -1,0 +1,26 @@
+#timingCompare{min-width:0;overflow-wrap:anywhere}
+#timingCompare summary{cursor:pointer;color:var(--mint)}
+#timingCompare fieldset{margin:0;border:0;min-width:0;padding:10px 0 0}
+#timingCompare :is(p,output,button,select){font-size:13px}
+#timingCompare .tcSources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#timingCompare .tcSources>div{border-top:2px solid var(--mint);padding:8px 0}
+#timingCompare .tcSources>div+div{border-color:var(--on)}
+#timingCompare .actions{gap:6px}
+#timingCompare button{padding:5px 9px}
+#timingCompare select{width:100%;margin:5px 0;background:var(--card)}
+#timingCompare output{display:block;color:var(--sub);margin-top:5px}
+#io #timingCompare .tcWarning{color:#ffc083}
+#timingCompare table{font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;width:100%;border-collapse:collapse}
+#timingCompare td,#timingCompare th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
+#timingCompare th:first-child{text-align:left;width:33%}
+#timingCompare th[scope=row]{font-weight:400;color:var(--sub)}
+#timingCompare .tcKey{background:var(--card);font-weight:650}
+#timingCompare .tcKey th{font-weight:650;color:var(--text)}
+#timingCompare th[scope=col]:nth-child(2){color:var(--mint)}
+#timingCompare th[scope=col]:nth-child(3){color:var(--on)}
+#timingCompare .tcEntries{max-height:260px;overflow:auto}
+#timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
+@media(max-width:530px){
+  #timingCompare .tcSources{grid-template-columns:minmax(0,1fr);gap:4px}
+  #timingCompare table{font-size:12px}
+}

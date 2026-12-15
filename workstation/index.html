@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.2</title>
+<title>Volca Revival Studio 2.3</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="samples.css">
 <link rel="stylesheet" href="synth.css">
 <link rel="stylesheet" href="preserve.css">
+<link rel="stylesheet" href="record_compare.css">
+<link rel="stylesheet" href="timing_compare.css">
 <link rel="stylesheet" href="automation.css">
 <link rel="stylesheet" href="fm_timeline.css">
 </head>
@@ -140,7 +142,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.2</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.3</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -191,6 +193,19 @@
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
+  <details id="prMigration">
+   <summary>Change a backup passphrase</summary>
+   <p>Choose the original encrypted file. Enter its SHA-256 above first if you have it. Studio makes a new copy and leaves the original, song and backup history alone.</p>
+   <button id="prMigrate">Choose encrypted backup</button>
+   <div id="prMigrationResult" hidden>
+    <span class="prHash">Original file SHA-256</span><code id="prOriginalPin"></code>
+    <span class="prHash">New file SHA-256</span><code id="prNewPin"></code>
+    <div class="actions"><button id="prMigrationDigest">Save new digest</button><button id="prVerifyCopy" class="prPrimary">Verify downloaded copy</button></div>
+    <p id="prCopyStatus" role="status"></p>
+    <p>Keep the original until you verify the download. The old passphrase still unlocks older copies.</p>
+   </div>
+   <p id="prMigrationMessage" role="status"></p>
+  </details>
   <details id="prStorage">
    <summary>Crash recovery <span id="prPointCount">· On this device</span></summary>
    <div class="prLocal">
@@ -256,7 +271,8 @@
  <form id="prLockForm" autocomplete="off">
   <h2 id="prLockTitle">Save encrypted backup</h2>
   <p id="prLockHint"></p>
-  <label>Passphrase<input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
+  <label id="prPrevious" hidden>Current passphrase<input id="prCurrent" type="password" autocomplete="current-password" spellcheck="false" disabled></label>
+  <label><span id="prPhraseLabel">Passphrase</span><input id="prSecret" type="password" autocomplete="new-password" spellcheck="false" required></label>
   <label id="prRepeat">Repeat passphrase<input id="prConfirm" type="password" autocomplete="new-password" spellcheck="false"></label>
   <p id="prLockError" role="alert"></p>
   <div class="actions"><button type="button" id="prLockCancel">Cancel</button><button type="submit" id="prLockOK" class="light">Encrypt and save</button></div>
@@ -480,6 +496,7 @@
   <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
+ <div id="timingCompare"></div>
  <div class="routeGrid wireLog"><output id="lastIn"></output><output id="lastOut"></output></div>
  <p id="activity"></p><button id="resetStats">Reset counters</button>
  <details id="diagnostic"><summary>Test MIDI loopback</summary>
@@ -496,6 +513,7 @@
   <p id="loopResult" role="status"></p>
  </details>
 <h2 id="midiFiles" tabindex="-1">MIDI files</h2>
+ <p>To add controller movements to the current song, use <b>Automation → Import MIDI CCs</b>.</p>
  <p>Use <b>Sequence only</b> for DAWs and notation software. Project MIDI embeds every scene and private note for Studio. Other editors can discard that data or fail to open the file.</p>
  <div class="actions"><button class="light" id="saveMidi">Project MIDI</button><button id="plainMidi">Sequence only</button><button id="loadMidi">Import MIDI</button></div>
  <details id="sequenceOptions"><summary>DAW export settings</summary>
@@ -578,6 +596,7 @@
 <script src="live.js"></script>
 <script src="maps.js"></script>
 <script src="automation_ui.js"></script>
+<script src="timing_compare.js"></script>
 <script src="rig.js"></script>
 <script src="arrange.js"></script>
 <script src="beatgrid.js"></script>

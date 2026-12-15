@@ -13,6 +13,17 @@
 #ccEditor #ccArm[aria-pressed=true]{background:#b33544;border-color:var(--red)}
 #ccEditor #ccSend[aria-pressed=true]{background:var(--mint);color:var(--ink)}
 #ccEditor #ccBack,#ccEditor #ccNext{min-width:38px}
+#ccEditor #ccHead{flex:1 1 220px;margin:0}
+#ccEditor #ccImport{color:var(--mint)}
+#ccReview,#ccFileInfo{font-size:13px;overflow-wrap:anywhere}
+#ccReview p{margin:4px 0;color:#c0c8d1}
+#ccReview #ccSource,#ccReview .ccDelta{color:var(--mint)}
+#ccReview .ccWarn,#ccFileInfo{color:#f6ce72}
+#ccRows article{padding:12px;border:1px solid var(--line);border-radius:8px;background:#191d24;margin:8px 0}
+#ccRows .actions{margin:6px 0}
+#ccRows label{flex:1 1 235px;min-width:0}
+#ccRows label select{max-width:100%}
+#ccTotals{margin-top:14px;font-weight:600}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}

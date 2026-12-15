@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.2 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.3 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -101,6 +101,21 @@ app.whenReady().then(async () => {
     const verified=await StudioArchive.unseal(sealed.data,'practice music only',sealed.pin)
     if(verified.pin!==probe.pin || control('prSections').querySelectorAll('input').length!==16 ||
         !control('toAutomation') || !control('ccEditor'))throw Error('Archive or automation check failed')
+    const changed=await StudioArchive.migrate(sealed.data,'practice music only','second practice phrase',sealed.pin)
+    if(changed.receipt.plainPin!==probe.pin || !control('prMigrate') || !control('prVerifyCopy'))
+      throw Error('Passphrase migration failed')
+    const controls=MidiFile.readAutomation(new Uint8Array([
+      77,84,104,100, 0,0,0,6, 0,0,0,1,0,96, 77,84,114,107, 0,0,0,8, 0,176,74,33, 0,255,47,0]))
+    const plan=CCAutomation.planImport(Score.make(),controls,[{channel:1,action:'keep'}])
+    if(!control('ccImport') || plan.automation?.[0]?.points[0][1]!==33)
+      throw Error('MIDI controller import failed')
+    for(const model of ['bass','keys']){
+      const record=Preservation.instrumentRecord(model,model+'-1')
+      if(InstrumentRecords.compare(model,record,record).steps.length!==16)
+        throw Error('Missing record comparison')
+    }
+    if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.3 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

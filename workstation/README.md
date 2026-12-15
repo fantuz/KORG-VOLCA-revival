@@ -1,8 +1,10 @@
-# Volca Revival Studio 2.2 Web
+# Volca Revival Studio 2.3 Web
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.2 desktop previews. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.3 desktop previews. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.2** · [Draw or record MIDI controller moves](automation.md), [save encrypted backups and restore selected sections](../recovery/protected.md), [preserve Bass and Keys patterns](../recovery/bass_keys_records.md) and [inspect late attacks on Intel Mac](intel.md).
+**New in 2.3** · [Import MIDI controller tracks](automation.md), [compare saved timing](timing_compare.md), [change a backup passphrase on a copy](../recovery/migration.md) and [compare Bass or Keys steps](../recovery/record_compare.md).
+
+Try the [controller study](../docs/Controller-study.mid) with **MIDI → Automation → Import MIDI CCs**. Choose **Select new curves** in a fresh song and apply both lanes. Compare the [2.1](../docs/Studio-2.1-timing.json) and [2.2](../docs/Studio-2.2-timing.json) recordings in **MIDI → Timing → Compare saved timing**. All three files are in the offline ZIP.
 
 [Recover recent checkpoints](../recovery/crash.md) after a restart. Use [FM timelines](../recovery/fm_takes.md) to compare two takes and [record each instrument](../recovery/instrument_records.md) independently. [Sustained playback](load.md) runs a longer comparison under load.
 
@@ -26,7 +28,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.2 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.3 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

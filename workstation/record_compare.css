@@ -1,0 +1,34 @@
+/* Read-only comparison of private Bass and Keys observations. */
+#preserve #prCompareRecords{margin:10px 0 0}
+#preserve #prCompareRecords[aria-expanded=true]{color:var(--mint);background:#1c3937;border-color:#437769}
+#prRecordCompare{margin:10px 0;padding:12px;border-radius:8px;background:#11151a;border:1px solid var(--line)}
+#prRecordCompare .rcTools{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:10px 0}
+#preserve #prRecordCompare .rcTools label{flex:1 1 126px}
+#preserve #prRecordCompare .rcTools button{font-size:12px;padding:7px 10px}
+#preserve #prRecordCompare p{margin:6px 0;font-size:12px}
+#preserve #prRecordCompare .rcNotice{color:#ffd394}
+#prRecordCompare .rcA{color:#79dec3}
+#prRecordCompare .rcB{color:#f5b178}
+#prRecordCompare .rcSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#preserve #prRecordCompare .rcSteps button{padding:5px 0;font:600 12px var(--mono);border:1px solid transparent}
+#prRecordCompare [data-match=changed]{color:#ffb6c7;background:#452636}
+#prRecordCompare [data-match=gap]{color:#ffda89;background:#433622}
+#prRecordCompare [data-match=same]{color:#92e3cc;background:#213a36}
+#prRecordCompare [data-match=unknown]{color:#bec8d5;background:#282e37}
+#prRecordCompare .rcSteps button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:1px}
+#preserve #prRecordCompare .rcSteps button:focus-visible{outline:2px solid white;outline-offset:1px}
+#prRecordCompare table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;overflow-wrap:anywhere;font-size:12px}
+#prRecordCompare :is(th,td){padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+#prRecordCompare th:first-child{width:36%}
+#prRecordCompare tbody th{font-weight:500}
+#prRecordCompare td{white-space:pre-wrap;unicode-bidi:plaintext}
+#prRecordCompare .rcUnknown{color:#98a2b1;font-style:italic}
+#prRecordCompare .rcStatus{font-size:12px;display:block;color:var(--sub)}
+#prRecordCompare .rcState{display:block;font-size:11px;font-weight:600}
+#prRecordCompare #prRecordSettings{background:#181b20}
+#preserve #prRecordSettings summary{font-size:13px;padding:8px}
+@media(max-width:520px){
+  #prRecordCompare{padding:8px}
+  #prRecordCompare .rcSteps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #prRecordCompare :is(th,td){padding:5px 3px}
+}

@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## 16 December 2026 · What survives a change of passphrase?
+
+The test uses three independent questions. A file may pass one without answering the others.
+
+| Question | Rehearsal | Limits |
+| --- | --- | --- |
+| Can I reopen the older backup? | Keep an original encrypted file and trusted digest offline. Verify it with its original passphrase. | Old copies remain readable by anyone with both the file and that passphrase. A change cannot revoke a copy that has left your control. |
+| Does the new copy preserve all evidence? | [Create a copy](migration.md) and reselect the downloaded file. Check both envelopes with [the independent reader](open_backup.py) and compare every plaintext byte before depending on it. | Browser storage and other plain exports are unaffected. File authentication alone cannot establish the date, source or truth of a transcription. |
+| Do two performances actually differ? | [Compare saved and Live records](record_compare.md) using known step observations, timing units and source references. Review the model, firmware, routing and clocks as well as the steps. | The same controller number can mean different things on two instruments. Missing observations remain unknown. The same note sequence can have different settings and calibration. |
+
+[OWASP's key rotation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html#rotating-keys) describes decrypting and re-encrypting stored data. [CISA's backup guidance](https://www.cisa.gov/sites/default/files/2025-03/StopRansomware-Guide%20508.pdf#page=5) recommends separate offline copies and recovery testing. Studio keeps both files available while you perform the comparison. Keep the corresponding recovery credentials separate from the media.
+
+The [Bass](https://www.korg.com/us/support/download/manual/0/140/1960/) and [Keys](https://www.korg.com/us/support/download/manual/0/138/1971/) MIDI charts assign different meanings to CC44. A file imported from a DAW retains channel and controller data, but a hardware conclusion still needs the destination mapping and reception settings. The evidence cannot establish complete nonvolatile coverage, a verified boot path or restored calibration. [Hardware assessment](assessment.md) remains open. No instruments were accessed.
+
 ## 15 December 2026 · Verify the copy and the meaning separately
 
 The [Bass manual](https://www.korg.com/us/support/download/manual/0/140/1958/) and [Keys manual](https://www.korg.com/us/support/download/manual/0/138/1970/) describe eight saved sequences and returning sequence data to factory defaults. A factory reset can replace user work. It cannot establish that an archived performance can be reconstructed. Do not use a reset as a recovery test.

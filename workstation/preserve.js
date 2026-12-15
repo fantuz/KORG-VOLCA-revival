@@ -42,7 +42,11 @@ globalThis.StudioPreservation=(()=>{
     const enabled=[...dlg.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled')]
     enabled.forEach(el=>el.disabled=true)
     try{return await fn()}
-    catch(e){report(e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message,true)}
+    catch(e){
+      const message=e instanceof SyntaxError?'Invalid JSON. Check the selected file.':e.message
+      report(message,true)
+      if(focus===$('prMigrate')||focus===$('prVerifyCopy'))migrationMessage(message,true)
+    }
     finally{
       pending=false
       enabled.forEach(el=>el.disabled=false)
@@ -50,10 +54,10 @@ globalThis.StudioPreservation=(()=>{
       if(dlg.open&&focus?.isConnected&&!focus.disabled)focus.focus()
     }
   }
-  function file(id,action,raw=false){
+  function file(id,action,raw=false,encryptedOnly=false){
     $(id).onclick=()=>{
       const f=$('prFile')
-      f.accept=raw?'.json,.vrs':'.json'
+      f.accept=encryptedOnly?'.vrs':raw?'.json,.vrs':'.json'
       f.onchange=()=>{
         const source=f.files[0]
         f.value=''
@@ -385,20 +389,27 @@ globalThis.StudioPreservation=(()=>{
       await rememberCopy(saved.data,saved.pin,revision)
     }))
   }
-  function askKey(create){
+  function askKey(create,mode=''){
+    const rotate=mode==='change',verify=mode==='verify',previous=$('prCurrent')
     const box=$('prLock'),form=$('prLockForm')
     const secret=$('prSecret'),again=$('prConfirm'),error=$('prLockError')
     error.textContent=''
-    $('prLockTitle').textContent=create?'Save encrypted backup':'Open encrypted backup'
-    $('prLockHint').textContent=create?
+    $('prPrevious').hidden=previous.disabled=!rotate
+    previous.required=rotate
+    secret.autocomplete=create?'new-password':'current-password'
+    $('prPhraseLabel').textContent=rotate||verify?'New passphrase':'Passphrase'
+    $('prLockTitle').textContent=rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=rotate?
+      'Use a different, unique passphrase of at least 12 characters. Save it separately. There is no reset. The original remains usable with its old passphrase.':
+      verify?'Use the new passphrase. Studio will compare the downloaded file and its contents without loading either into your song.':create?
       'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
       'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
-    $('prLockOK').textContent=create?'Encrypt and save':'Unlock'
+    $('prLockOK').textContent=rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
     $('prRepeat').hidden=again.disabled=!create
     again.required=create
     return new Promise(resolve=>{
       function finish(value){
-        secret.value=again.value=''
+        previous.value=secret.value=again.value=''
         form.onsubmit=box.oncancel=$('prLockCancel').onclick=null
         box.close()
         resolve(value)
@@ -410,13 +421,61 @@ globalThis.StudioPreservation=(()=>{
         try{
           A.password(secret.value).fill(0)
           if(create&&secret.value!==again.value)throw Error('Passphrases do not match.')
-          finish(secret.value)
+          if(rotate){
+            A.password(previous.value).fill(0)
+            if(previous.value===secret.value)throw Error('Choose a different new passphrase.')
+          }
+          finish(rotate?[previous.value,secret.value]:secret.value)
         }catch(err){error.textContent=err.message}
       }
       box.showModal()
-      secret.focus()
+      const first=rotate?previous:secret
+      first.focus()
     })
   }
+  let migration=null
+  function migrationMessage(message,bad=false){
+    $('prMigrationMessage').textContent=message
+    $('prMigrationMessage').classList.toggle('prBad',bad)
+    report(message,bad)
+  }
+  const saveEncrypted=(data,pin)=>download('studio-'+pin.slice(0,12)+'.vrs',new Blob([data],{type:'application/octet-stream'}))
+  const saveDigest=pin=>download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+  file('prMigrate',async data=>{
+    guard()
+    if(!A.encrypted(data))return migrationMessage('Select a Studio encrypted backup (.vrs).',true)
+    const expected=$('prDigest').value.trim().toLowerCase()
+    if(expected&&await R.hash(data)!==expected)return migrationMessage('SHA-256 mismatch. Check the original file digest.',true)
+    const keys=await askKey(true,'change')
+    if(!keys)return migrationMessage('Passphrase change cancelled.')
+    migrationMessage('Checking the original and verifying a new encrypted copy…')
+    let result
+    try{result=await A.migrate(data,keys[0],keys[1],expected)}
+    catch(e){return migrationMessage(e.message,true)}
+    finally{keys.fill('')}
+    const {receipt}=result
+    saveEncrypted(result.data,receipt.pin)
+    migration=receipt
+    $('prDigest').value=''
+    $('prOriginalPin').textContent=receipt.sourcePin
+    $('prNewPin').textContent=receipt.pin
+    $('prMigrationResult').hidden=false
+    $('prCopyStatus').textContent='Verified in memory. Now choose the downloaded copy to check it on disk.'
+    migrationMessage('Encrypted copy prepared. Save the new digest separately.')
+  },true,true)
+  $('prMigrationDigest').onclick=()=>saveDigest(migration.pin)
+  file('prVerifyCopy',async data=>{
+    guard()
+    if(!migration||await R.hash(data)!==migration.pin)
+      return migrationMessage('This is not the new copy. Choose the file with the new SHA-256.',true)
+    const pass=await askKey(false,'verify')
+    if(pass===null)return migrationMessage('Verification cancelled.')
+    migrationMessage('Checking the downloaded copy…')
+    try{await A.verifyCopy(data,pass,migration)}
+    catch(e){return migrationMessage(e.message,true)}
+    $('prCopyStatus').textContent='Download verified. The decrypted contents match the original exactly.'
+    migrationMessage('Verification complete. Store the new passphrase separately.')
+  },true,true)
   $('prEncrypt').onclick=()=>run(async()=>{
     const h=history[current],pass=await askKey(true)
     if(pass===null)return report('Encryption cancelled.')
@@ -424,14 +483,14 @@ globalThis.StudioPreservation=(()=>{
     const sealed=await A.seal(h,pass)
     const checked=await A.unseal(sealed.data,pass,sealed.pin)
     if(checked.pin!==h.pin)throw Error('Encrypted readback failed.')
-    download('studio-'+sealed.pin.slice(0,12)+'.vrs',new Blob([sealed.data],{type:'application/octet-stream'}))
+    saveEncrypted(sealed.data,sealed.pin)
     h.sealedPin=sealed.pin
     if(h.revision===revision)notesDirty=bankDirty=false
     report('Encrypted backup verified. Keep the encrypted digest and passphrase separately.')
   })
   $('prCipherReceipt').onclick=()=>{
     const pin=history[current].sealedPin
-    download('studio-'+pin.slice(0,12)+'.sha256',new Blob([pin+'\n'],{type:'text/plain'}))
+    saveDigest(pin)
   }
   file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()

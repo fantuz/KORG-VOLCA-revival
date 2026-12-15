@@ -21,6 +21,7 @@ on:
       - 'workstation/test_archive_ui.cjs'
       - 'workstation/archive.js'
       - 'workstation/test_protected_ui.cjs'
+      - 'workstation/test_migration_ui.cjs'
       - 'workstation/project.js'
       - 'workstation/samples.js'
       - 'workstation/synth.js'
@@ -78,7 +79,7 @@ jobs:
           TEST_KEYS_REPLAY="$RUNNER_TEMP/keys.private.html" node firmware/test_replay_ui.cjs
           node firmware/test_keys_ui.cjs
           node recovery/test_fm_ui.cjs
-          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs
           node recovery/test_restore_ui.cjs
       - name: Verify Studio inventory, FM sound links and archive interchange
         if: matrix.track == 'replay'
@@ -86,6 +87,10 @@ jobs:
           node workstation/test_instrument_records_ui.cjs studio.html
           node workstation/test_protected_ui.cjs studio.html
           node workstation/test_automation_ui.cjs studio.html
+          node workstation/test_migration_ui.cjs studio.html
+          node workstation/test_daw_automation_ui.cjs studio.html
+          node workstation/test_record_compare_ui.cjs studio.html
+          node workstation/test_timing_compare_ui.cjs studio.html
           node workstation/test_fm_takes_ui.cjs studio.html
           node workstation/test_checkpoints_ui.cjs studio.html
           node workstation/test_preserve_ui.cjs

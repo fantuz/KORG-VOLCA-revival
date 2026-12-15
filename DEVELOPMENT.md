@@ -288,6 +288,22 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.3 checks
+
+Rebuild the bundle before testing. The MIDI study is a generated Type 1 file with two controller tracks, a conductor track, 480 pulses per quarter note and no notes. The [two Intel timing fixtures](workstation/timing_compare.md) are public benchmark pairs with added edition and host labels. Both tests work offline.
+
+```text
+python -m workstation.bundle
+python -m unittest recovery.test_open_backup workstation.test_package workstation.test_release
+node --test workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs workstation/test_archive_tools.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs
+node workstation/test_migration_ui.cjs studio.html
+node workstation/test_daw_automation_ui.cjs studio.html
+node workstation/test_record_compare_ui.cjs studio.html
+node workstation/test_timing_compare_ui.cjs studio.html
+```
+
+Use generated files only. Tests keep MIDI routes simulated. See [backup comparison](recovery/migration.md) and the [release checklist](workstation/distribution.md).
+
 ## Studio 2.2 checks
 
 With Node 24, Playwright Chromium and the optional Python cryptography package, rebuild the Studio page and the standalone restore page before testing. Use invented records and no physical ports.
