@@ -66,6 +66,11 @@
   #preserve .prLine{gap:6px}
 }
 
+#preserve #prTakeSteps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#preserve #prTakeSteps button{padding:6px 0;font:600 12px var(--mono)}
+@media(max-width:690px){#preserve #prTakeSteps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#preserve .prDrill{color:var(--sub);font-size:13px;margin:10px 0}
+#preserve #prUndoBox{border-left:3px solid var(--mint);margin:12px 0}
 #preserve details{background:#20252c;border:1px solid #424955;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
 #preserve details summary{font-weight:650;color:var(--mint);cursor:pointer;line-height:1.6;padding:9px 12px}
 #preserve details summary:focus-visible{outline:2px solid #fff;outline-offset:-3px}

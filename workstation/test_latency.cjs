@@ -42,6 +42,97 @@ test('a long gap or low setup margin widens Live and Balanced for four timely st
 // Move the first delayed wake across every ordinary timer position between
 // 0 and 1,600 ms. This test is deterministic and never stalls a real timer.
 const {steps,secondsAt}=Score.timeline(StudioBenchmark.fixture(),1,1)
+
+// Include every event in the two seven-step scenes plus the six markers.
+// Model the reported 176.2 ms gap and the 85.333 ms miss at one possible
+// position. Studio 1.9 did not record the actual adjacent callback times.
+const band=StudioBenchmark.denseFixture(),markers=StudioBenchmark.fixture()
+const workload=Score.timeline(band).steps.map(({position,scene},j)=>{
+  const count=band.scenes[scene].reduce((n,part,i)=>
+    n+Score.events(part,i,Score.timeAt(band,i,position),7).length,0)
+  return count+Score.events(markers.scenes[0][0],0,j,14).length
+})
+function denseTrace(mode,start,gap,adaptive){
+  const t=new StudioTiming()
+  t.select(mode)
+  const lead=t.begin({})
+  let due=lead,j=0,wake=0,stalled=false,last=0
+  while(j<steps.length){
+    let now=wake/1000
+    t.wake(wake,due,now)
+    for(let budget=4;budget--&&j<steps.length&&due<now+t.horizon;j++){
+      if(t.observeStep(due,now))due=now+t.settings.lead
+      last=due
+      now+=.002
+      for(let i=0;i<workload[j];i++){
+        if(!adaptive)t.stepVoices=0 // same events and prior guards, no dense extension
+        t.observeVoice(due,now)
+      }
+      due+=secondsAt(24*(j+1))-secondsAt(24*j)
+    }
+    if(wake===start){wake+=gap;stalled=true}
+    else wake=stalled?wake+t.settings.poll:Math.min(start,wake+t.settings.poll)
+  }
+  assert.equal(t.steps,14)
+  assert.equal(t.voices,173)
+  return {late:t.late,restarts:t.restarts,shift:Math.round(1e6*(last-lead-1.75))/1000,
+    longest:t.longestWake,bursts:t.denseGuards}
+}
+
+test('the dense passage survives a modeled Apple silicon gap without moving the last attack',()=>{
+  const old=denseTrace('live',933.133,176.2,false)
+  assert.equal(old.longest.marginMs,-85.333)
+  assert.equal(old.shift,97.333)
+  assert.equal(old.restarts,1)
+  const result=denseTrace('live',933.133,176.2,true)
+  assert.deepEqual(result,{late:0,restarts:0,shift:0,bursts:2,
+    longest:{windowMs:208,nextStep:9,marginMs:39.667}})
+})
+
+test('move the same 176.2 ms gap through 41 positions, including outside the dense steps',()=>{
+  function totals(mode,adaptive){
+    let late=0,restarts=0
+    for(let start=0;start<=1600;start+=40){
+      const trace=denseTrace(mode,start,176.2,adaptive)
+      late+=trace.late
+      restarts+=trace.restarts
+    }
+    return [late,restarts]
+  }
+  for(const [mode,before,after] of [
+    ['live',[40,24],[28,16]],['balanced',[32,13],[21,8]],['stage',[0,0],[0,0]]
+  ]){
+    assert.deepEqual(totals(mode,false),before)
+    assert.deepEqual(totals(mode,true),after)
+  }
+})
+
+test('a heavy step covers three timely steps without changing lead or Stage',()=>{
+  for(const mode of ['live','balanced','stage']){
+    const t=new StudioTiming()
+    t.select(mode)
+    const lead=t.begin({})
+    t.observeStep(1,.98)
+    for(let i=0;i<15;i++)t.observeVoice(1,.98)
+    assert.equal(t.horizon,t.settings.ahead)
+    t.observeVoice(1,.98)
+    assert.equal(t.startLead,lead)
+    assert.equal(t.denseGuards,mode==='stage'?0:1)
+    const window=mode==='stage'?.400:.208
+    for(let i=0;i<3;i++){
+      assert.equal(t.horizon,window)
+      t.observeStep(1,.98)
+      t.observeVoice(1,.98)
+    }
+    assert.equal(t.horizon,t.settings.ahead)
+    t.wake(0);t.wake(177)
+    assert.deepEqual(t.longestWake,{windowMs:t.settings.ahead*1000,nextStep:null,marginMs:null})
+    t.begin()
+    assert.equal(t.longestWake,null)
+    assert.equal(t.denseGuards,0)
+    assert.equal(t.horizon,t.settings.ahead)
+  }
+})
 function simulate(mode,gaps,adaptive){
   const t=new StudioTiming()
   t.select(mode)

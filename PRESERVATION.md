@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Studio 2.0 recovery review](recovery/rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.
+
 In [Studio 1.9](https://fantuz.github.io/KORG-VOLCA-revival/#librarian), compare the [current workspace and a verified backup](recovery/restore_previews.md). If the original FM slots match but a performance differs, examine [Warp, tempo ratio and expression](recovery/preservation_review.md) in the saved evidence.
 
 Use [Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) to keep [personal observations](recovery/coverage_map.md) alongside a private song and a virtual rig. A numbered phrase can select another voice after a bank edit. [Compare both inventories](recovery/librarian.md#original-fm-in-studio) and keep the original recordings and full evidence outside the archive.

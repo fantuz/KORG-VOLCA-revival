@@ -1,4 +1,4 @@
-# Preview a restore in Studio 1.9
+# Preview a restore in Studio 2.0
 
 [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Archive guide](librarian.md) · [Standalone rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html)
 
@@ -16,6 +16,8 @@
 | Private records | Changes to aliases, notes, status by position, reports and FM inventories. A version 1 archive keeps the current personal records. Version 2 replaces them with the archived records. |
 
 The count is the number of listed differences. One row can include several affected slots. It is independent of the 58-slot coverage count. The preview compares data values, so object key order and JSON spacing do not count as musical edits. It omits the contents of notes, recording bytes and fingerprints. Backups themselves include private data and are unencrypted.
+
+Studio 2.0 also reports changes to [FM performance takes](fm_takes.md) without revealing private notes. Use [Test rollback](transaction.md) to simulate interruptions independently of the thirteen archive trials.
 
 ## Try an FM bank change
 

@@ -1,6 +1,8 @@
 # Volca and Monotribe recovery
 
-[Preview an archive in Studio 1.9](restore_previews.md) before restoring. Check changes to virtual FM sequences separately from [what a performance recording can establish](preservation_review.md).
+[Rehearse interruptions and roll back](transaction.md) · [What counts as independent evidence](rollback_evidence.md) · [Save original FM performance takes](fm_takes.md)
+
+[Preview an archive in Studio 2.0](restore_previews.md) before restoring. Check changes to virtual FM sequences separately from [what a performance recording can establish](preservation_review.md).
 
 [Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) to save a private snapshot, compare FM inventories and review coverage. Read [the backup guide](librarian.md), [coverage instructions](coverage_map.md) and [service identification limits](continuity.md).
 

@@ -117,6 +117,14 @@ footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;
 <code id="pin"></code>
 <div class="flex" style="margin-top:12px"><button id="save">Save backup</button><button id="before">FM inventory</button><button id="after" hidden>Trial inventory</button></div>
 </details>
+<details id="rollback">
+<summary>Interruptions and rollback</summary>
+<p>Stop a disposable restore at ten points, including just after activation. Check the previous set after each rollback and retry the full restore.</p>
+<button id="interrupt">Test interruptions</button>
+<p id="checks" role="status"></p>
+<p>Return to the edits you had before creating or opening this backup. This checkpoint expires when you start editing the restored copy or close the page.</p>
+<button id="undo">Return to previous edits</button>
+</details>
 </div>
 <details id="existing">
 <summary>Reopen a saved backup</summary>
@@ -1027,16 +1035,58 @@ globalThis.Preservation=(()=>{
     })
     return {ok:!programs.length&&!sequences.length&&!links.length,programs,sequences,links,rows}
   }
+  // A take records observations, independently of both virtual and imported assignments.
+  // Never fill in unknown settings from a different take or the currently selected voice.
+  const maxTakes=128
+  const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
+  const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
+    transport:['Start','Continue','Positioned Continue'],warp:['On','Off'],
+    motion:['On','Off'],smooth:['On','Off'],shortMessages:['On','Off']}
+  function fmTake(unit,slot){
+    const take={unit,slot,program:null,active:Array(16).fill(null),cc41:null}
+    for(const key of Object.keys(takeLimits))take[key]=''
+    for(const key of Object.keys(takeChoices))take[key]=null
+    return take
+  }
+  function verifyTakes(takes){
+    check(Array.isArray(takes)&&takes.length>=1&&takes.length<=maxTakes,'Expected 1 to '+maxTakes+' FM takes.')
+    const keys=Object.keys(fmTake())
+    for(const t of takes){
+      check(fields(t,keys)&&alias(t.unit)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=16&&
+        (t.program===null||reference(t.program))&&list(t.active,16,v=>v===null||typeof v==='boolean'),
+        'Invalid FM take, sequence, program or active steps.')
+      for(const [key,max] of Object.entries(takeLimits)){
+        const value=t[key]
+        check(typeof value==='string'&&value.length<=max&&!/[\ud800-\udfff]/u.test(value)&&
+          !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)&&(key==='notes'||!/[\n\r]/.test(value)),
+          'Invalid FM take text.')
+      }
+      for(const [key,choices] of Object.entries(takeChoices))
+        check(t[key]===null||choices.includes(t[key]),'Unknown FM take setting.')
+      check(t.cc41===null||(Array.isArray(t.cc41)&&t.cc41.length<=128&&
+        t.cc41.every(n=>Number.isInteger(n)&&n>=0&&n<=127)),'Invalid FM CC41 values.')
+    }
+  }
+  // Nominal length in full-speed step periods. A period count cannot identify the settings.
+  function periods(t){
+    if(!t.ratio||!t.warp||t.active.includes(null)||!t.active.some(Boolean))return null
+    return (t.warp==='On'?16:t.active.filter(Boolean).length)*Number(t.ratio.slice(-1))
+  }
   function validate(book){
-    check(fields(book,['format','manual','report','bank','comparison'])&&book.format==='revival-preservation/1',
+    const keys=['format','manual','report','bank','comparison']
+    const withTakes=book?.format==='revival-preservation/2'
+    if(withTakes)keys.push('fmTakes')
+    check(fields(book,keys)&&(withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
+    if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)
     if(book.bank!==null)inventory(book.bank)
     if(book.comparison!==null)compare(book.bank,book.comparison)
     return book
   }
-  return {states,alias,empty,validate,summary,coverage,inventory,compare}
+  return {states,alias,empty,validate,summary,coverage,inventory,compare,
+    maxTakes,takeLimits,takeChoices,fmTake,periods}
 })()
 
 ;
@@ -1248,6 +1298,121 @@ globalThis.RecoveryRig=(()=>{
 })()
 
 ;
+// Reconstruct the virtual destination separately from the archive decoder.
+// Only verified values cross the boundary back into the editor.
+'use strict'
+globalThis.RecoveryTransaction=(()=>{
+  const R=RecoveryRig
+  const boundaries=[...R.profiles.map(([id])=>id),'song','records','activation']
+  class Interrupted extends Error {
+    constructor(step){
+      super('Virtual restore interrupted after '+step+'.')
+      this.step=step
+    }
+  }
+  function check(ok,what){
+    if(!ok)throw Error('Virtual readback mismatch · '+what+'.')
+  }
+  function same(a,b){
+    if(a===b)return true
+    if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+    if(Array.isArray(a)&&a.length!==b.length)return false
+    const keys=Object.keys(a)
+    return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&same(a[k],b[k]))
+  }
+  // A project is parsed when it enters the editor. Compare values there, including
+  // shortened lanes, sample bytes and the private records retained by a v1 import.
+  function assertWorkspace({song,units,records},expected,priorRecords){
+    check(same(song,R.project(expected.studio)),'Studio song')
+    check(same(units,expected.units),'instrument set')
+    check(same(records,expected.preservation??priorRecords),'private records')
+  }
+  async function readback(state,expected,pin){
+    // Re-read the actual destination, including the original spelling of the song.
+    // Do not calculate the digest from the input buffer or the decoded source.
+    const raw=JSON.stringify(state)
+    check(typeof raw==='string','missing set')
+    const data=R.bytes(raw)
+    check(data.length<=R.limit,'size')
+    const copy=JSON.parse(raw)
+    for(const [id,label] of R.profiles)check(same(copy.units?.[id],expected.units[id]),label)
+    check(copy.studio===expected.studio,'Studio file')
+    check(same(copy.preservation,expected.preservation),'private records')
+    const digest=await R.hash(data)
+    check(digest===pin.toLowerCase(),'destination SHA-256')
+    check(same(state,expected),'destination changed')
+    return copy
+  }
+  // A separate read-only entry point for checking a destination again later.
+  async function verify(state,{data,pin},refs){
+    const expected=await R.open(data,pin,refs)
+    await readback(state,expected,pin)
+    return true
+  }
+  async function write(slot,expected,pin,interrupt){
+    const barrier=step=>{if(interrupt===step)throw new Interrupted(step)}
+    // Preserve archive field order for byte-exact readback even when unit order
+    // differs from the fixed write order. No source objects enter the destination.
+    const blank=obj=>Object.fromEntries(Object.keys(obj).map(k=>[k,null]))
+    const next=slot.pending=blank(expected)
+    next.format=expected.format
+    next.units=blank(expected.units)
+    for(const [id] of R.profiles){
+      next.units[id]=Score.clone(expected.units[id])
+      barrier(id)
+    }
+    next.studio=expected.studio
+    barrier('song')
+    if(expected.preservation)next.preservation=Score.clone(expected.preservation)
+    barrier('records')
+    slot.active=await readback(next,expected,pin)
+    slot.pending=null
+    barrier('activation')
+    return readback(slot.active,expected,pin)
+  }
+  async function stage({data,pin},refs,interrupt=''){
+    if(interrupt!==''&&!boundaries.includes(interrupt))throw Error('Unknown interruption point.')
+    const expected=await R.open(data,pin,refs)
+    return write({},expected,pin,interrupt)
+  }
+  async function rehearse({data,pin},refs){
+    const expected=await R.open(data,pin,refs)
+    // Use a distinct, known-good prior workspace even if the target is the demo.
+    const previous=R.fixture(refs)
+    previous.format='revival-virtual-rig/2'
+    previous.preservation=Preservation.empty()
+    previous.preservation.manual.bass.note='Before rehearsal'
+    previous.units.bass.config.clock=expected.units.bass.config.clock==='internal'?'external':'internal'
+    const original=await R.backup(previous,refs)
+    const slot={active:await stage(original,refs),pending:null}
+    let rollbacks=0
+    for(const point of boundaries){
+      try{
+        await write(slot,expected,pin,point)
+        throw Error('Missed interruption at '+point+'.')
+      }catch(e){
+        if(!(e instanceof Interrupted&&e.step===point))throw e
+        if(point==='activation'){
+          check(!slot.pending&&same(slot.active,expected),'activation')
+        }else{
+          check(slot.pending&&same(slot.active,previous),'partial write exposed')
+        }
+        // Discard the partial destination. Rebuild from a separately sealed
+        // checkpoint even after activation, then verify the actual active slot.
+        slot.pending=null
+        slot.active=await stage(original,refs)
+        await verify(slot.active,original,refs)
+        rollbacks++
+      }
+    }
+    const retry=await write(slot,expected,pin,'')
+    check(same(retry,expected),'clean retry')
+    return {interruptions:boundaries.length,rollbacks}
+  }
+  return Object.freeze({stage,verify,assertWorkspace,rehearse})
+})()
+
+;
 // Local, read-only comparison of validated Studio data. No song, note, alias,
 // fingerprint or sample content is included in the returned report.
 'use strict'
@@ -1338,6 +1503,13 @@ globalThis.RestorePreview=(()=>{
       }
     }
     slots(before.manual,after.manual,'My notes')
+    for(let slot=1;slot<=16;slot++){
+      const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
+      const x=takes(before),y=takes(after)
+      if(same(x,y))continue
+      const count=x.length+' → '+y.length
+      add('FM takes · S'+slot,x.length===y.length?count+' · Performance records changed':count+' private takes')
+    }
     const a=before.report,b=after.report
     if(a&&b){
       slots(a.units,b.units,'Report')
@@ -1395,10 +1567,10 @@ const refs=RigReferences
 ;
 // Mutable working state, a sealed archive and a separate comparison receipt.
 ;(()=>{
-  const $=id=>document.getElementById(id),R=RecoveryRig
+  const $=id=>document.getElementById(id),R=RecoveryRig,T=RecoveryTransaction
   const labels=Object.fromEntries(R.profiles.map(([id,name])=>[id,name]))
   let current=R.fixture(refs),selected='fm',slot=0,stage=0,busy=false
-  let archive,pin,baseline,trial
+  let archive,pin,baseline,trial,checkpoint
   const options=(select,entries)=>select.replaceChildren(...entries.map(([key,name])=>new Option(name,key)))
   const show=(id,condition)=>{$(id).hidden=!condition}
   const message=(text,kind='')=>{
@@ -1521,10 +1693,13 @@ const refs=RigReferences
   })
   async function seal(data,expected,state){
     const slots=await R.inventory(state.units.fm)
+    checkpoint=await R.backup(current,refs)
     current=state
     archive=data;pin=expected;baseline=slots;trial=null
     stage=1
     $('existing').open=false
+    $('rollback').open=false
+    $('checks').textContent=''
     $('digest').value=''
     message('Backup checked. Save it and keep its SHA-256 separately. Clear only the virtual copy to continue.','good')
   }
@@ -1537,6 +1712,19 @@ const refs=RigReferences
   $('download').onclick=()=>download('restored.volca.json',R.bytes(current.studio))
   $('before').onclick=()=>download('fm-before.case.json',JSON.stringify(baseline,null,2))
   $('after').onclick=()=>download('fm-trial.case.json',JSON.stringify(trial,null,2))
+  $('interrupt').onclick=()=>run(async()=>{
+    $('checks').textContent=''
+    const {interruptions,rollbacks}=await T.rehearse({data:archive,pin},refs)
+    $('checks').textContent=interruptions+' interruptions · '+rollbacks+' verified rollbacks · clean retry passed.'
+  })
+  $('undo').onclick=()=>run(async()=>{
+    const prior=await T.stage(checkpoint,refs)
+    await T.verify(prior,checkpoint,refs)
+    current=prior
+    stage=0
+    archive=pin=baseline=trial=checkpoint=null
+    message('Previous edits recovered and verified. Files on disk are unchanged.','good')
+  })
   $('command').onclick=()=>run(async()=>{
     if(stage===0){
       const saved=await R.backup(current,refs)
@@ -1565,12 +1753,14 @@ const refs=RigReferences
         message('Restore rejected. '+detail+'. Try Clean copy.','bad')
         return
       }
-      current=result.restored
+      const restored=await T.stage({data:archive,pin},refs)
+      await T.verify(restored,{data:archive,pin},refs)
+      current=restored
       stage=3
       message('Verified byte for byte. Seven units, 58 saved sequences, seven working phrases, 32 FM programs, the working voice and Studio project match.','good')
     }else{
       stage=0
-      archive=pin=baseline=trial=null
+      archive=pin=baseline=trial=checkpoint=null
       message('Editing a restored copy. Save a fresh backup after making changes.')
     }
   })

@@ -1,9 +1,10 @@
 // All history lives in this tab. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
-  const R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
+  const T=RecoveryTransaction,R=RecoveryRig,P=Preservation,refs=RigReferences,dlg=$('preserve')
   const history=[],panels=['Inventory','FM','Backup']
   let book=P.empty(),rig,tab=panels[0],unit='bass',position=0,sequence=0
+  let checkpoint=null
   let current=0,pending=false,revision=0,notesDirty=false,bankDirty=false
   const report=(text='',bad=false)=>{
     $('prStatus').textContent=text
@@ -143,7 +144,7 @@ globalThis.StudioPreservation=(()=>{
   })
   file('prRecords',source=>{
     const next=P.validate(source)
-    if(!confirm('Replace the current notes, coverage and private FM inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
+    if(!confirm('Replace the current notes, coverage, FM takes and private inventories? The song and virtual bank will stay unchanged.'))return report('Current records kept.')
     book=next
     $('prView').value='manual'
     revision++;notesDirty=false
@@ -152,9 +153,10 @@ globalThis.StudioPreservation=(()=>{
   $('prExport').onclick=()=>run(()=>{
     download('preservation.private.json',P.validate(book))
     notesDirty=false
-    report('Keep the downloaded notes and fingerprint records private. Use Backups for the song and virtual bank.')
+    report('Keep the downloaded notes, FM takes and fingerprint records private. Use Backups for the song and virtual bank.')
   })
   function fm(){
+    FMTakes.render($('prTakes'),book,sequence+1,mark,report)
     const patterns=rig.units.fm.patterns,chosen=patterns[sequence].program
     $('prSeq').value=sequence+1
     $('prVoice').value=chosen
@@ -259,6 +261,8 @@ globalThis.StudioPreservation=(()=>{
   }
   function backups(){
     $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
+    $('prUndoBox').hidden=!checkpoint
+    $('prCheckpoint').textContent=checkpoint?checkpoint.name+' · '+checkpoint.time+' · Song, virtual set and private records':''
     $('prHistoryBox').hidden=!history.length
     if(!history.length){
       $('prPin').textContent=$('prEntry').textContent=$('prResult').textContent=''
@@ -275,10 +279,11 @@ globalThis.StudioPreservation=(()=>{
     $('prEntry').textContent=h.name+' · '+(h.v2?'With records':'Original format')
     $('prSize').textContent=Math.ceil(h.data.length/1024)+' KiB'
     $('prResult').textContent=h.result
+    $('prDrillResult').textContent=h.drill||'Interrupt a test restore at each step and verify the previous set.'
     // This buffer passed independent readback before entering history. Recheck on restore.
     beforeRestore(JSON.parse(R.decode(h.data)))
     showTrials(h)
-    $('prRecover').disabled=$('prProject').disabled=!h.checked
+    $('prRecover').disabled=$('prProject').disabled=$('prDrill').disabled=!h.checked
   }
   async function readback(h,fault='exact'){
     const result=await R.restore(h.data,h.pin,refs,fault)
@@ -367,26 +372,63 @@ globalThis.StudioPreservation=(()=>{
       else download('restored-no-audio.volca.json',S.withoutSamples(score))
     })
   })
-  $('prRecover').onclick=()=>run(async()=>{
+  $('prDrill').onclick=()=>run(async()=>{
     guard()
-    const {restored}=await readback(history[current])
-    const next=R.project(restored.studio)
-    guard()
-    const warning=restored.preservation?
-      'This also replaces the virtual set, notes, report view and FM inventories. Save current records first.':
-      'This original backup replaces the virtual set and keeps your current personal records.'
-    const changes=beforeRestore(restored)
-    if(!project(next,[changes,warning]))return report('Restore cancelled. Current draft and records kept.')
-    if(restored.preservation){
-      book=restored.preservation;notesDirty=false
-    }
-    rig=restored
-    bankDirty=false;revision++
-    $('prView').value='manual'
-    report('Restored '+p.name+' and its virtual set.')
-    message('Restored '+p.name+'. Review the set in Librarian. Hardware is unchanged.')
-    dlg.close()
+    const h=history[current]
+    h.drill='Incomplete test. Check the file before restoring.'
+    report('Interrupting disposable copies and verifying each rollback…')
+    const {interruptions,rollbacks}=await T.rehearse(h,refs)
+    h.drill=rollbacks+' of '+interruptions+' interrupted restores rolled back and verified.'
+    report('Rollback rehearsal complete. Your workspace is unchanged.')
   })
+  const workspace=()=>({song:p,units:rig.units,records:book})
+  async function applyRestore(target,undoing){
+    guard()
+    const state=await T.stage(target,refs)
+    const next=R.project(state.studio)
+    const previous={format:'revival-virtual-rig/2',studio:JSON.stringify(p),
+      units:S.clone(rig.units),preservation:S.clone(book)}
+    // Keep the safety copy private and separate from the five exportable backups.
+    let prior=null
+    if(!undoing){
+      try{
+        prior={...await R.backup(previous,refs),name:p.name,
+          time:new Date().toLocaleTimeString(),notesDirty,bankDirty}
+      }catch(error){
+        throw Error('Cannot save a rollback copy of the current workspace. '+error.message)
+      }
+    }
+    guard()
+    T.assertWorkspace(workspace(),previous,previous.preservation)
+    const warning=undoing?'Undo the last restore? This discards later song, virtual set and private record edits.':
+      (state.preservation?'This also replaces the virtual set, notes, report, FM takes and inventories.':
+        'This original backup replaces the virtual set and keeps your current personal records.')+
+      (checkpoint?' This replaces your previous restore point.':' Undo is available in Backups until the next restore or tab close.')
+    const changes=RestorePreview.compare(workspace(),state).count
+    const ok=project(next,[changes+' workspace changes',warning],()=>{
+      const oldRig=rig,oldBook=book
+      try{
+        rig={units:S.clone(state.units)}
+        if(state.preservation)book=S.clone(state.preservation)
+        T.assertWorkspace(workspace(),state,previous.preservation)
+      }catch(error){
+        rig=oldRig;book=oldBook
+        throw Error('Loaded workspace failed verification. Previous draft and records kept. '+error.message)
+      }
+    })
+    if(!ok)return report('Restore cancelled. Current draft and records kept.')
+    if(state.preservation)notesDirty=undoing?target.notesDirty:false
+    bankDirty=undoing?target.bankDirty:false
+    revision++
+    checkpoint=prior
+    $('prView').value='manual'
+    const result=(undoing?'Rolled back to ':'Restored ')+p.name+' · Workspace verified.'
+    report(result)
+    message(result+(undoing?'':' Undo in Librarian → Backups.'))
+    dlg.close()
+  }
+  $('prRecover').onclick=()=>run(()=>applyRestore(history[current],false))
+  $('prUndo').onclick=()=>run(()=>applyRestore(checkpoint,true))
   $('prForget').onclick=()=>{
     if(!confirm('Forget this in-memory copy? Keep its file and digest before continuing.'))return
     history.splice(current,1);current=0;resetDetails()

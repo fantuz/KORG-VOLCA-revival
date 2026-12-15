@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 1.9 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.0 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -88,6 +88,12 @@ app.whenReady().then(async () => {
     const restoreTrials=Number.parseInt(control('prResult').textContent,10)
     if(restoreTrials!==13 || !control('prResult').textContent.includes('13 trials passed') ||
        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Virtual restore rehearsal failed')
+    await libraryAction('prDrill')
+    const rollbacks=Number.parseInt(control('prDrillResult').textContent,10)
+    if(rollbacks!==10 || JSON.stringify(p)!==beforeLibrary || ports.access)
+      throw Error('Interrupted restore rehearsal failed')
+    control('prTabFM').click()
+    if(!control('prTakes').querySelector('details summary'))throw Error('Missing FM performance editor')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -188,7 +194,7 @@ app.whenReady().then(async () => {
         !setTimingMode('live') || timing.settings.lead!==.012 || !setTimingMode('balanced') ||
         document.getElementById('device').length!==profiles+1 || ports.access)
       throw Error('Live MIDI profiles or timing failed')
-    return {profiles, restoreTrials, fmReferences, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
+    return {profiles, restoreTrials, rollbacks, fmReferences, routes:2, scanned:scan.bars, parts:lines.length, midi:file.length, wav:bytes.length, webMidi:!!navigator.requestMIDIAccess,
       rehearsal:clip.length, halfSpeed:half.length, csvRows:csv.trimEnd().split(String.fromCharCode(10)).length-1,
       cues:set.items[0].cues.length, pitch, songs,
       loop:loop.matched, stems:archive.size, sequence:sequence.notes, bars:sequence.bars}

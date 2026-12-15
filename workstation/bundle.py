@@ -18,7 +18,7 @@ def render():
                             "<style>\n" + source(name + ".css") + "\n</style>")
     for name in ("samples", "synth", "project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
                  "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "rig", "arrange", "beatgrid", "exchange",
-                 "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview",
+                 "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview", "../recovery/transaction", "fm_takes",
                  "preserve"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")

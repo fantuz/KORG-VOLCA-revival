@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 1.9</title>
+<title>Volca Revival Studio 2.0</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -138,7 +138,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 1.9</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.0</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -180,6 +180,7 @@
    <div class="prLine"><label>Saved sequence<select id="prSeq"></select></label><label>Assigned program<select id="prVoice"></select></label></div>
    <p id="prUsing"></p>
   </div>
+  <div id="prTakes"></div>
   <div class="prLine"><h3>Compare private inventories</h3><div class="actions"><button id="prOriginal">Open original</button><button id="prCompare">Compare copy</button></div></div>
   <p id="prBankInfo"></p><div id="prDifferences"></div>
  </div>
@@ -194,6 +195,10 @@
     <code id="prPin"></code>
     <div class="actions"><button id="prSave">Save backup</button><button id="prReceipt">Save digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
+    <div class="prLine prDrill">
+     <button id="prDrill">Test rollback</button>
+     <span id="prDrillResult" class="prWide"></span>
+    </div>
     <details id="prTrials" hidden>
      <summary>Trial results · FM links and other faults</summary>
      <div class="prComparison" id="prTrialRows"></div>
@@ -206,7 +211,12 @@
     <div class="actions"><button id="prRecover" class="prPrimary">Restore in Studio</button><button id="prProject">Save verified song</button><button id="prForget">Forget copy</button></div>
    </div>
   </div>
-  <p>Verification uses an empty virtual destination. Only Restore in Studio can replace the draft, after confirmation. A saved song excludes the separate records.</p>
+  <div class="prBox" id="prUndoBox" hidden>
+   <div class="prLine"><h3>Before the last restore</h3><button id="prUndo">Undo restore</button></div>
+   <p id="prCheckpoint"></p>
+   <p>Undo replaces any later edits. This restore point lasts until you use it, restore again or close this tab.</p>
+  </div>
+  <p>Tests use a separate virtual set. A confirmed restore checks the loaded song, virtual set and private records before autosave. Only the song goes into the local draft.</p>
  </div>
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
@@ -495,7 +505,7 @@
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>
- <p><b>Librarian</b> tracks saved slots and live edits, compares original FM inventories and rehearses private backups. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
+ <p><b>Librarian</b> tracks saved slots and live edits, keeps FM performance notes, compares original FM inventories and rehearses backups and rollback. Open Backups to include this song. Only a confirmed restore replaces the draft.</p>
  <p><b>Sample kit</b> loads local WAVs into the ten Beats parts. The local draft keeps the trimmed audio. Choose whether to include it in song, set, library and Project MIDI files. <b>Try Prism Circuit</b> demonstrates both editors.</p>
  <p><b>Lock tone</b> stores cutoff, decay and color on one step. Move those sliders while locked to edit just that position. Use Mix &amp; WAV for delay, drive and instrument exports. Link tribes alternates eight steps per unit.</p>
  <p><b>Save project</b> (Ctrl or Cmd + S in the editor) and <b>Full library</b> keep all patterns, settings, project details and the arrangement. Save sets and WAV files separately. If autosave pauses, save this project and download the stored draft before you choose which to keep. Clearing browser data can erase the draft. Scene sketch makes a partial 0.5 draft for Bass, Keys and Monotribe drums.</p>
@@ -536,6 +546,8 @@
 <script src="../recovery/preservation.js"></script>
 <script src="../recovery/rig.js"></script>
 <script src="../recovery/preview.js"></script>
+<script src="../recovery/transaction.js"></script>
+<script src="fm_takes.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

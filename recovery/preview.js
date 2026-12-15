@@ -88,6 +88,13 @@ globalThis.RestorePreview=(()=>{
       }
     }
     slots(before.manual,after.manual,'My notes')
+    for(let slot=1;slot<=16;slot++){
+      const takes=book=>(book.fmTakes||[]).filter(t=>t.slot===slot)
+      const x=takes(before),y=takes(after)
+      if(same(x,y))continue
+      const count=x.length+' → '+y.length
+      add('FM takes · S'+slot,x.length===y.length?count+' · Performance records changed':count+' private takes')
+    }
     const a=before.report,b=after.report
     if(a&&b){
       slots(a.units,b.units,'Report')

@@ -133,6 +133,7 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(take.late,0)
     assert.equal(take.voices,6)
     assert.equal(take.loadVoices,0)
+    assert.equal(take.denseGuards,0)
     assert.equal(take.loadPeak,0)
     assert.equal(take.leadMs,mode==='live'?24:35)
     assert.equal(take.firstMarginMs,take.leadMs-29)
@@ -156,6 +157,7 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(result.attacks,6)
     assert.equal(result.voices,173)
     assert.equal(result.loadVoices,167)
+    assert.equal(result.denseGuards,2)
     assert.equal(result.loadPeak,.25)
   }
   assert.match(describe(loaded),/Dense .*167 extra voices/)

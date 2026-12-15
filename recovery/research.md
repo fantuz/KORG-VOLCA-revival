@@ -1,5 +1,7 @@
 # Independent firmware research
 
+[Studio 2.0 recovery review](rollback_evidence.md) separates file integrity, virtual rollback and evidence for resuming a performance.
+
 The [original FM review](preservation_review.md) identifies two different configurations with the same nominal loop length. Read the performance context alongside [program and sequence changes](restore_previews.md). [Adaptive Keys](../firmware/keys_variant.md#adaptive-on-a-step-boundary) measures one two-clock window. Both exercises remain virtual.
 
 The [15 December review](continuity.md) explains why the Toshiba identification fields for Keys can suggest a larger memory and why a panel ID can leave the suffix open. Check the actual records for both boards. The [private coverage map](coverage_map.md) reports saved phrases independently of hardware evidence.

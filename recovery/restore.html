@@ -117,6 +117,14 @@ footer{margin:20px 0;border-top:1px solid #c7c8bf;border-bottom:0;color:#455860;
 <code id="pin"></code>
 <div class="flex" style="margin-top:12px"><button id="save">Save backup</button><button id="before">FM inventory</button><button id="after" hidden>Trial inventory</button></div>
 </details>
+<details id="rollback">
+<summary>Interruptions and rollback</summary>
+<p>Stop a disposable restore at ten points, including just after activation. Check the previous set after each rollback and retry the full restore.</p>
+<button id="interrupt">Test interruptions</button>
+<p id="checks" role="status"></p>
+<p>Return to the edits you had before creating or opening this backup. This checkpoint expires when you start editing the restored copy or close the page.</p>
+<button id="undo">Return to previous edits</button>
+</details>
 </div>
 <details id="existing">
 <summary>Reopen a saved backup</summary>

@@ -28,6 +28,21 @@ async function main(){
     await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{
       value(){throw Error('Unexpected device request')}
     }))
+    // Insert one bad destination value after loading, before Studio checks it.
+    // This hook is confined to the test page. The real verifier stays intact.
+    await page.addInitScript(()=>{
+      Object.defineProperty(globalThis,'RecoveryTransaction',{configurable:true,set(api){
+        Object.defineProperty(globalThis,'RecoveryTransaction',{value:{...api,
+          assertWorkspace(workspace,expected,prior){
+            if(globalThis.injectReadbackFault && expected.units.fm.patterns[0].program===25){
+              globalThis.injectReadbackFault=false
+              workspace.units.fm.patterns[0].program=2
+            }
+            return api.assertWorkspace(workspace,expected,prior)
+          }
+        }})
+      }})
+    })
     await page.goto(target)
     return page
   }
@@ -136,6 +151,22 @@ async function main(){
     await waitFor('#prStatus','cancelled')
     assert.ok(await song()===initial)
     accept=true
+    const stored=()=>page.evaluate(()=>localStorage.getItem(storageKey))
+    const previous=await stored()
+    await click('#prDrill')
+    await waitFor('#prDrillResult','10 of 10')
+    assert.equal(await song()===initial,true)
+    await page.evaluate(()=>{globalThis.injectReadbackFault=true})
+    await click('#prRecover')
+    await waitFor('#prStatus','failed verification')
+    assert.equal(await song()===initial,true)
+    assert.equal(await stored()===previous,true)
+    assert.equal(await page.isVisible('#prUndo'),false)
+    await click('#prTabInventory')
+    assert.equal(await page.inputValue('#prNote'),'')
+    await click('#prTabFM')
+    assert.equal(await page.inputValue('#prVoice'),'1')
+    await click('#prTabBackup')
     await click('#prRecover')
     await page.waitForSelector('#preserve',{state:'hidden'})
     assert.ok(await song()===original)
@@ -155,6 +186,30 @@ async function main(){
     await click('#openPreserve')
     await click('#prTabInventory')
     assert.equal(await page.inputValue('#prNote'),'Saved separately · 测试')
+    // A v1 restore retained private records. Its undo must recover the earlier
+    // song with samples, non-default FM assignment and unsaved note.
+    await page.fill('#prNote','Later edit')
+    await click('#prTabBackup')
+    await click('#prForget')
+    await click('#prForget')
+    assert.ok(!await page.isVisible('#prHistoryBox'))
+    assert.ok(await page.isVisible('#prUndo'))
+    await layout()
+    accept=false
+    await click('#prUndo')
+    await waitFor('#prStatus','cancelled')
+    assert.ok(await song()===initial)
+    accept=true
+    await click('#prUndo')
+    await page.waitForSelector('#preserve',{state:'hidden'})
+    assert.ok(await song()===original)
+    assert.ok(await stored()===original)
+    await click('#openPreserve')
+    assert.ok(!await page.isVisible('#prUndo'))
+    await click('#prTabInventory')
+    assert.equal(await page.inputValue('#prNote'),'Saved separately · 测试')
+    await click('#prTabFM')
+    assert.equal(await page.inputValue('#prVoice'),'25')
     await page.close()
 
     page=await tab(restoreURL)
@@ -170,7 +225,7 @@ async function main(){
     assert.ok(await fs.readFile(await songFile.path(),'utf8')===original)
     assert.deepEqual(errors,[])
     assert.deepEqual(requests,[])
-    console.log('PASS · private song and FM edits, audio choices, history, digest, 13 trials, cancellation, v1 and v2, fresh reopen, standalone readback')
+    console.log('PASS · private song and FM edits, audio choices, history, digest, 13 trials, 10 rollbacks, rejected bad destination, undo, cancellation, v1 and v2, fresh reopen, standalone readback')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e.stack.slice(0,1000));process.exitCode=1})

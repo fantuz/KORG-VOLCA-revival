@@ -69,6 +69,12 @@ async function main(){
         assert.equal(result.voices,6+result.loadVoices)
         assert.equal(result.leadMs,result===report.balanced?35:alternate==='stage'?100:24)
         assert.equal(result.loadPeak>0,dense)
+        if(result.denseGuards!==undefined){
+          // Two rolls can share one extension if several steps in between run late.
+          if(dense&&result!==report.stage)assert.ok([1,2].includes(result.denseGuards))
+          else assert.equal(result.denseGuards,0)
+          assert.ok([36,75,112,208,400].includes(result.longestWake.windowMs))
+        }
         for(const key of ['rate','startupMs','medianOffsetMs','maxResidualMs','maxLevelDifferenceDb',
           'late','worstMs','restarts','pressureGuards','firstMarginMs','minMarginMs','lateVoices'])
           assert.ok(Number.isFinite(result[key]),'Invalid timing field '+key)

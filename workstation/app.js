@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 1.9 Preview 1'
-  document.title='Volca Revival Studio 1.9 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.0 Preview 1'
+  document.title='Volca Revival Studio 2.0 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -167,13 +167,18 @@ function historyMove(src,dest){
   if(!clock)scene=p.scene
   persist();render()
 }
-function project(next,warnings=[]){
+function project(next,warnings=[],checkLoaded){
   if(recorder?.active||recordPending){message('Finish recording before changing projects.');return}
   const notice=warnings.length?warnings.slice(0,8).join('\n')+'\n\n':''
   if(!confirm(notice+'Replace the current draft? Save a project file first to keep this version.'))return
   globalThis.StudioRehearsal?.reset()
   portsOff();rack='melody'
-  halt(true);p=next;scene=p.scene;part=0;selected=0;octave=3;write=false
+  halt(true)
+  // Verify the installed draft synchronously, before clearing history or autosaving.
+  const prior=p
+  p=next
+  try{checkLoaded?.()}catch(error){p=prior;throw error}
+  scene=p.scene;part=0;selected=0;octave=3;write=false
   undo.length=redo.length=0
   persist();render()
   message('Opened '+p.name+'. '+(warnings[0]||'Save a project file to keep a portable copy.'))
@@ -724,8 +729,8 @@ $('hearVoice').onclick=async()=>{
 }
 function schedule(firstStamp){
   if(!playing)return
-  timing.wake()
   let now=ctx.currentTime
+  timing.wake(performance.now(),when,now)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
   for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
     if(timing.observeStep(when,now)){

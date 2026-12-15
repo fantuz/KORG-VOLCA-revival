@@ -29,23 +29,23 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/20">1.9 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/21">2.0 milestone</a>
 </p>
 
-| Studio 1.9 | Choose your download |
+| Studio 2.0 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/Volca-Revival-Studio-1.9-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-windows-x64.zip) |
-| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-macos-x64.dmg) |
-| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/volca-revival-studio_1.9.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/Volca-Revival-Studio-1.9.0-beta.1-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0/Volca-Revival-Studio-2.0-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows preview · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-windows-x64.zip) |
+| macOS preview | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-macos-x64.dmg) |
+| Linux preview · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/volca-revival-studio_2.0.0-beta.1_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/Volca-Revival-Studio-2.0.0-beta.1-linux-amd64.tar.gz) |
 
-The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.9.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v1.9.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
+The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0-beta.1) have a [separate SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.0.0-beta.1/SHA256SUMS.txt) and lack publisher signatures and Apple notarization. Keep system protections enabled. The stable browser edition works offline.
 
-## Rehearse with Studio 1.9
+## Rehearse with Studio 2.0
 
-Open [Librarian → Backups](https://fantuz.github.io/KORG-VOLCA-revival/#librarian). Create a backup, save it and keep the SHA-256 separately. [Preview changes](recovery/restore_previews.md) compares the song, virtual instruments and private records before you restore. See [original FM performance checks](recovery/preservation_review.md) and [try Adaptive Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys.html).
+Open [Librarian → Backups](https://fantuz.github.io/KORG-VOLCA-revival/#librarian). Create a backup, save it and keep the SHA-256 separately. [Preview changes](recovery/restore_previews.md) compares the song, virtual instruments and private records before you restore. Use [Test rollback and Undo restore](recovery/transaction.md), [save FM performance observations](recovery/fm_takes.md) and [try Adaptive Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys.html).
 
-Under **MIDI → Timing**, try [Stage](workstation/stage.md) for a prepared performance. It schedules the first beat 100 ms after the transport is ready and prepares up to 400 ms of steps. Choose Live for last-minute changes or keep Balanced for general use.
+Under **MIDI → Timing**, try [Stage](workstation/stage.md) for a prepared performance. It schedules the first beat 100 ms after the transport is ready and prepares up to 400 ms of steps. Choose Live for last-minute changes or keep Balanced for general use. [Dense passages](workstation/stall-recovery.md) temporarily queue steps up to 208 ms ahead in both modes.
 
 [Explore the timing charts](https://fantuz.github.io/KORG-VOLCA-revival/timing.html) or [run three timing comparisons](workstation/repeat.md) and save the JSON. The silent test uses its own score, with an optional 23-part arrangement. [Milestone 1.8](https://github.com/fantuz/KORG-VOLCA-revival/milestone/12) tracks the [packaged builds](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml). See the [1.5–1.8 timing comparison and raw results](workstation/results-1.8.md).
 

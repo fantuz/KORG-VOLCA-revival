@@ -50,7 +50,7 @@ class ReleaseTests(unittest.TestCase):
                 release.download_table(release.VERSION, bad)
 
     def test_browser_native_and_debian_naming(self):
-        for version, browser in (("1.0.0-rc.2", "1.0-rc.2"), ("1.2.0-beta.1", "1.2-beta.1"),
+        for version, browser in (("2.0.0", "2.0"), ("1.0.0-rc.2", "1.0-rc.2"), ("1.2.0-beta.1", "1.2-beta.1"),
                                  ("1.3.0", "1.3"), ("1.3.1", "1.3.1")):
             table = release.download_table(version)
             self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 7)

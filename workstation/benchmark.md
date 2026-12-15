@@ -49,6 +49,8 @@ Each take uses a **new audio clock**. From 1.6 onward expect a 35 ms Balanced le
 | `firstMarginMs`, `minMarginMs` | Time remaining after preparing the first voice and the smallest remaining time over the phrase. A negative value indicates that the target had already passed. The audio clock advances in blocks, which limits precision. |
 | `p95GapMs`, `maxGapMs` | 95th percentile of the latest 128 timer gaps and worst timer gap in the trial. Timer gaps include the requested polling interval. |
 | `wakeGuards`, `pressureGuards` | Number of Live extensions to 75 ms and bursts of extra protection to 112 ms in either mode. A single gap can activate both. Repeated triggers while protection is active extend the duration of the same burst. See [timing policy](latency.md). |
+| `denseGuards` | Number of [208 ms windows](stall-recovery.md) triggered by dense steps in Live or Balanced. Renewals during an active window count as the same extension. |
+| `longestWake` | Window before reacting to the longest timer gap (`windowMs`), first unscheduled step counting from one (`nextStep`) and milliseconds remaining before its deadline (`marginMs`). A negative margin means the scheduler was already late. The latter two fields are null if the recorder was waiting for the tail. Older reports lack these fields. |
 | `rate`, `baseMs`, `outputMs` | Context sample rate in Hz and browser estimates for processing and output. Missing estimates are null. Avoid adding these estimates to the capture offset. |
 
 ## Method and limits

@@ -152,8 +152,8 @@ globalThis.StudioBenchmark=(()=>{
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
-            timing.wake()
             let now=ctx.currentTime,budget=4
+            timing.wake(performance.now(),j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
               if(timing.observeStep(when,now)){
                 graph.voices.stop(now)
@@ -186,6 +186,7 @@ globalThis.StudioBenchmark=(()=>{
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
+        denseGuards:timing.denseGuards,longestWake:timing.longestWake,
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
@@ -230,6 +231,7 @@ globalThis.StudioBenchmark=(()=>{
       if(r.status!=='ok')return label+' · '+r.reason
       return label+' · '+r.rate+' Hz · '+r.attacks+'/6 attacks · '+r.startupMs+' ms to arm · '+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
+        (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+

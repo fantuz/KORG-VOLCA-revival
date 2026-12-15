@@ -35,8 +35,9 @@ jobs:
         env:
           STUDIO_BROWSER: chromium
         run: |
-          node --test recovery/test_preview.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs
           node workstation/test_archive_ui.cjs studio.html
+          node workstation/test_fm_takes_ui.cjs studio.html
           node workstation/test_preserve_ui.cjs studio.html
           node workstation/test_live_ui.cjs studio.html
           node workstation/test_latency_ui.cjs studio.html

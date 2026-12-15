@@ -36,8 +36,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.gaps=[]
     this.previousWake=null
     this.maxGapMs=null
+    this.longestWake=null
     this.wakeGuards=0
     this.pressureGuards=0
+    this.denseGuards=0
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -46,6 +48,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.origin=null
     this.guard=0
     this.pressure=0
+    this.dense=0
+    this.stepVoices=0
     this.resetGaps()
     if(!ctx)return this.settings.lead
     this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
@@ -54,7 +58,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // Keep the audio clock in charge. A slow JS wake is a reason to queue
   // further ahead before the next deadline, never to move the playhead.
-  wake(now=performance.now()){
+  wake(now=performance.now(),due=null,audio=null){
     const previous=this.previousWake
     if(!Number.isFinite(now)||now<0)return
     this.previousWake=now
@@ -62,7 +66,15 @@ globalThis.StudioTiming=class StudioTiming {
     const gap=now-previous
     if(this.gaps.length===128)this.gaps.shift()
     this.gaps.push(gap)
-    this.maxGapMs=Math.max(this.maxGapMs??0,gap)
+    // Report the window in force *before* reacting to the delayed callback.
+    // A gap in the recorder tail has no pending step and no deadline.
+    if(gap>(this.maxGapMs??0)){
+      this.maxGapMs=gap
+      const pending=Number.isFinite(due)&&Number.isFinite(audio)
+      this.longestWake={windowMs:Math.round(1000*this.horizon),
+        nextStep:pending?this.steps+1:null,
+        marginMs:pending?Math.round((due-audio)*1e6)/1000:null}
+    }
     if(this.mode==='live'&&gap>=24){
       if(!this.guard)this.wakeGuards++
       this.guard=Math.max(this.guard,8)
@@ -81,6 +93,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
+    if(this.dense)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
@@ -88,6 +101,7 @@ globalThis.StudioTiming=class StudioTiming {
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
     this.steps++
+    this.stepVoices=0
     const lateMs=(now-when)*1000
     if(lateMs>0){
       this.late++
@@ -96,6 +110,7 @@ globalThis.StudioTiming=class StudioTiming {
     }else{
       if(this.guard)this.guard--
       if(this.pressure)this.pressure--
+      if(this.dense)this.dense--
     }
     // At 240 BPM the next sixteenth is only 62.5 ms away. Requeue one
     // step after a major stall instead of firing several missed steps at once.
@@ -112,6 +127,13 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
     this.voices++
+    // Protect the next three steps after a large chord or simultaneous rolls.
+    // A 176 ms stall can arrive without warning while these voices are playing.
+    // Keep the first note, sparse passages and Stage on their usual settings.
+    if(++this.stepVoices===16&&this.mode!=='stage'){
+      if(!this.dense)this.denseGuards++
+      this.dense=3
+    }
     // A chord or a retrigger can use up the budget without a slow timer.
     if(margin<6)this.protect()
     if(margin<0)this.lateVoices++
@@ -150,6 +172,9 @@ globalThis.StudioTiming=class StudioTiming {
       if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')
     }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
+    if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
+    if(this.longestWake?.nextStep!=null)
+      rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')
     if(this.delivery.length){
       const a=[...this.delivery].sort((x,y)=>x-y)
       rows.push('MIDI note to handler p95 '+a[Math.ceil(a.length*.95)-1].toFixed(1)+' ms ('+a.length+')')

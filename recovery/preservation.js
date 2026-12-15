@@ -85,14 +85,56 @@ globalThis.Preservation=(()=>{
     })
     return {ok:!programs.length&&!sequences.length&&!links.length,programs,sequences,links,rows}
   }
+  // A take records observations, independently of both virtual and imported assignments.
+  // Never fill in unknown settings from a different take or the currently selected voice.
+  const maxTakes=128
+  const takeLimits={title:64,firmware:48,tempo:80,chain:64,evidence:160,notes:400}
+  const takeChoices={clock:['Internal','MIDI','SYNC IN'],ratio:['1/1','1/2','1/4'],
+    transport:['Start','Continue','Positioned Continue'],warp:['On','Off'],
+    motion:['On','Off'],smooth:['On','Off'],shortMessages:['On','Off']}
+  function fmTake(unit,slot){
+    const take={unit,slot,program:null,active:Array(16).fill(null),cc41:null}
+    for(const key of Object.keys(takeLimits))take[key]=''
+    for(const key of Object.keys(takeChoices))take[key]=null
+    return take
+  }
+  function verifyTakes(takes){
+    check(Array.isArray(takes)&&takes.length>=1&&takes.length<=maxTakes,'Expected 1 to '+maxTakes+' FM takes.')
+    const keys=Object.keys(fmTake())
+    for(const t of takes){
+      check(fields(t,keys)&&alias(t.unit)&&Number.isInteger(t.slot)&&t.slot>=1&&t.slot<=16&&
+        (t.program===null||reference(t.program))&&list(t.active,16,v=>v===null||typeof v==='boolean'),
+        'Invalid FM take, sequence, program or active steps.')
+      for(const [key,max] of Object.entries(takeLimits)){
+        const value=t[key]
+        check(typeof value==='string'&&value.length<=max&&!/[\ud800-\udfff]/u.test(value)&&
+          !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)&&(key==='notes'||!/[\n\r]/.test(value)),
+          'Invalid FM take text.')
+      }
+      for(const [key,choices] of Object.entries(takeChoices))
+        check(t[key]===null||choices.includes(t[key]),'Unknown FM take setting.')
+      check(t.cc41===null||(Array.isArray(t.cc41)&&t.cc41.length<=128&&
+        t.cc41.every(n=>Number.isInteger(n)&&n>=0&&n<=127)),'Invalid FM CC41 values.')
+    }
+  }
+  // Nominal length in full-speed step periods. A period count cannot identify the settings.
+  function periods(t){
+    if(!t.ratio||!t.warp||t.active.includes(null)||!t.active.some(Boolean))return null
+    return (t.warp==='On'?16:t.active.filter(Boolean).length)*Number(t.ratio.slice(-1))
+  }
   function validate(book){
-    check(fields(book,['format','manual','report','bank','comparison'])&&book.format==='revival-preservation/1',
+    const keys=['format','manual','report','bank','comparison']
+    const withTakes=book?.format==='revival-preservation/2'
+    if(withTakes)keys.push('fmTakes')
+    check(fields(book,keys)&&(withTakes||book.format==='revival-preservation/1'),
       'Invalid preservation records.')
+    if(withTakes)verifyTakes(book.fmTakes)
     verifyUnits(book.manual,true)
     if(book.report!==null)verifyMap(book.report)
     if(book.bank!==null)inventory(book.bank)
     if(book.comparison!==null)compare(book.bank,book.comparison)
     return book
   }
-  return {states,alias,empty,validate,summary,coverage,inventory,compare}
+  return {states,alias,empty,validate,summary,coverage,inventory,compare,
+    maxTakes,takeLimits,takeChoices,fmTake,periods}
 })()

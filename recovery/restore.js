@@ -1,9 +1,9 @@
 // Mutable working state, a sealed archive and a separate comparison receipt.
 ;(()=>{
-  const $=id=>document.getElementById(id),R=RecoveryRig
+  const $=id=>document.getElementById(id),R=RecoveryRig,T=RecoveryTransaction
   const labels=Object.fromEntries(R.profiles.map(([id,name])=>[id,name]))
   let current=R.fixture(refs),selected='fm',slot=0,stage=0,busy=false
-  let archive,pin,baseline,trial
+  let archive,pin,baseline,trial,checkpoint
   const options=(select,entries)=>select.replaceChildren(...entries.map(([key,name])=>new Option(name,key)))
   const show=(id,condition)=>{$(id).hidden=!condition}
   const message=(text,kind='')=>{
@@ -126,10 +126,13 @@
   })
   async function seal(data,expected,state){
     const slots=await R.inventory(state.units.fm)
+    checkpoint=await R.backup(current,refs)
     current=state
     archive=data;pin=expected;baseline=slots;trial=null
     stage=1
     $('existing').open=false
+    $('rollback').open=false
+    $('checks').textContent=''
     $('digest').value=''
     message('Backup checked. Save it and keep its SHA-256 separately. Clear only the virtual copy to continue.','good')
   }
@@ -142,6 +145,19 @@
   $('download').onclick=()=>download('restored.volca.json',R.bytes(current.studio))
   $('before').onclick=()=>download('fm-before.case.json',JSON.stringify(baseline,null,2))
   $('after').onclick=()=>download('fm-trial.case.json',JSON.stringify(trial,null,2))
+  $('interrupt').onclick=()=>run(async()=>{
+    $('checks').textContent=''
+    const {interruptions,rollbacks}=await T.rehearse({data:archive,pin},refs)
+    $('checks').textContent=interruptions+' interruptions · '+rollbacks+' verified rollbacks · clean retry passed.'
+  })
+  $('undo').onclick=()=>run(async()=>{
+    const prior=await T.stage(checkpoint,refs)
+    await T.verify(prior,checkpoint,refs)
+    current=prior
+    stage=0
+    archive=pin=baseline=trial=checkpoint=null
+    message('Previous edits recovered and verified. Files on disk are unchanged.','good')
+  })
   $('command').onclick=()=>run(async()=>{
     if(stage===0){
       const saved=await R.backup(current,refs)
@@ -170,12 +186,14 @@
         message('Restore rejected. '+detail+'. Try Clean copy.','bad')
         return
       }
-      current=result.restored
+      const restored=await T.stage({data:archive,pin},refs)
+      await T.verify(restored,{data:archive,pin},refs)
+      current=restored
       stage=3
       message('Verified byte for byte. Seven units, 58 saved sequences, seven working phrases, 32 FM programs, the working voice and Studio project match.','good')
     }else{
       stage=0
-      archive=pin=baseline=trial=null
+      archive=pin=baseline=trial=checkpoint=null
       message('Editing a restored copy. Save a fresh backup after making changes.')
     }
   })

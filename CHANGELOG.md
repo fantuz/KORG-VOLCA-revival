@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.0 · Restore verification, FM takes and timing](https://github.com/fantuz/KORG-VOLCA-revival/milestone/21) · 15 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0) · [Desktop Preview 1](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.0.0-beta.1) | [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) or choose a [download](workstation/distribution.md). Desktop signing and notarization remain open. |
+| [Restore and undo](recovery/transaction.md) | Verify the installed workspace, interrupt ten disposable restores and undo the last confirmed restore in the same tab. |
+| [Original FM](recovery/fm_takes.md) | Keep per-sequence observations of timing, motion and expression in private records. Preserve older files before adding takes. |
+| [Scheduling](workstation/stall-recovery.md) | Temporarily extend the scheduling window for dense passages and report the worst wake gap with its deadline margin. |
+| [Recovery research](recovery/rollback_evidence.md) | Separate saved positions, working edits and evidence of recovery without SYNC. |
+
 ## [Studio 1.9 · Restore previews and adaptive Keys motion](https://github.com/fantuz/KORG-VOLCA-revival/milestone/20) · 15 December 2026
 
 | Area | What changed |

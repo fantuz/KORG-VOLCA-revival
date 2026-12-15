@@ -288,6 +288,23 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.0 checks
+
+Build the rehearsal and Studio together. Run these from the repository root with the existing Python, Node and Playwright setup.
+
+```sh
+python -m recovery.restore_page
+python -m workstation.bundle
+node --test recovery/test_transaction.cjs recovery/test_preview.cjs recovery/test_fm_takes.cjs workstation/test_latency.cjs workstation/test_benchmark_units.cjs
+node recovery/test_restore_ui.cjs
+node workstation/test_archive_ui.cjs studio.html
+node workstation/test_fm_takes_ui.cjs studio.html
+python -m desktop.release
+python -m unittest workstation.test_package workstation.test_release
+```
+
+[Reproduce the timer gap](workstation/stall-recovery.md) separately from hosted timing observations. [Review the recovery limits](recovery/rollback_evidence.md) before interpreting the ten rollback trials.
+
 ## Studio 1.8 checks
 
 The [release workflow](.github/workflows/studio.yml) checks each packaged launch and Chromium on the same runner. Each app runs four reference and two dense pairs with Live and two dense pairs with Stage. Run the [cross-version checks](workstation/compare_versions.cjs) separately from other audio or performance work. Fetch the complete history first. Use a fresh output folder to protect earlier trials.

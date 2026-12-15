@@ -73,10 +73,11 @@ jobs:
           TEST_KEYS_REPLAY="$RUNNER_TEMP/keys.private.html" node firmware/test_replay_ui.cjs
           node firmware/test_keys_ui.cjs
           node recovery/test_fm_ui.cjs
-          node --test recovery/test_preview.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs
           node recovery/test_restore_ui.cjs
       - name: Verify Studio inventory, FM sound links and archive interchange
         if: matrix.track == 'replay'
         run: |
+          node workstation/test_fm_takes_ui.cjs studio.html
           node workstation/test_preserve_ui.cjs
           node workstation/test_archive_ui.cjs
