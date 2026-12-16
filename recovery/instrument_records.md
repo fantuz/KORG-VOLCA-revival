@@ -1,6 +1,6 @@
 # Keep a record of a Kick, Beats or Monotribe performance
 
-[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Bass and Keys](bass_keys_records.md) · [Slot coverage](coverage_map.md) · [FM takes](fm_takes.md) · [Verify and undo a restore](transaction.md)
+[Open Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Compare records](record_compare.md) · [Bass and Keys](bass_keys_records.md) · [Slot coverage](coverage_map.md) · [FM takes](fm_takes.md) · [Verify and undo a restore](transaction.md)
 
 Studio has space for 26 saved positions and four separate live edits across these instruments. A private record describes an observation you made. Keep the original recording, photographs and timing logs separately. This feature has no hardware connection.
 
@@ -24,6 +24,8 @@ Adding a record leaves the slot status, imported report, virtual patterns and St
 The [Monotribe version 2 notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) describe individual Active Steps for synth, bass drum, snare and hi-hat, and the Link Sequence handoff after step 8. The four masks describe the eight front-panel positions. Use **Between-step notes and rolls** and retain the source timing for finer events. Leave version-specific settings unresolved when the evidence is missing.
 
 ## Check for lost edits
+
+For Kick or Beats, choose a position with a record and open **Compare records**. Choose another saved position, Live or **Compare file** for an earlier records export. **Step lane** isolates one part or switch. Review the [step comparison and MIDI evidence](record_compare.md#kick) before drawing conclusions from a recording.
 
 For example, record Kick slot 16 with an accent at step 16 and a different **Live** accent. Add a Monotribe A saved record with the first link role and a Monotribe B live record with the following role. Create a backup, then change only B. **Preview changes** should name Monotribe B and Live without exposing the note text. A confirmed restore brings the earlier records back. **Undo restore** returns to the later edits while the checkpoint is available.
 

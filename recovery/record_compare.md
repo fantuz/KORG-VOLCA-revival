@@ -1,20 +1,20 @@
-# Compare Bass and Keys records
+# Compare Bass, Keys, Kick and Beats records
 
-[Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Record a performance](bass_keys_records.md) · [Protected backups](protected.md)
+[Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Bass and Keys](bass_keys_records.md) · [Kick and Beats](instrument_records.md) · [Protected backups](protected.md)
 
-Studio 2.3 compares your private observations of two Bass patterns or two Keys patterns. Use it to check a saved slot against a Live edit, or the same position before and after a rehearsal. The comparison reads local records without opening a MIDI port, changing the song, editing a record or writing to an instrument.
+Studio 2.4 compares two records from the same model. Use it to check a saved slot against a Live edit, or the same position before and after a rehearsal. The comparison reads local records without opening a MIDI port, changing the song, editing a record or writing to an instrument.
 
 ## Compare a saved position with Live
 
-1. Stop playback and open **Librarian → Inventory → My notes**. Choose Bass or Keys. Select a slot that already has a record. If needed, expand **Add record** and enter what you observed.
+1. Stop playback and open **Librarian → Inventory → My notes**. Choose Bass, Keys, Kick or Beats. Select a slot that already has a record. If needed, expand **Add record** and enter what you observed.
 2. Choose **Compare records**. The selected position is **A**. Choose another saved position or Live as **B**. Only positions with records appear in the list.
-3. Choose a step, or use the arrow keys on the grid. **Home** and **End** reach the first and last steps. **Next difference** and **Next gap** wrap around the 16 positions.
+3. Choose a step, or use the arrow keys on the grid. **Home** and **End** reach the first and last steps. **Next difference** and **Next gap** wrap around the 16 steps. On Kick and Beats, choose a **Step lane** to narrow the grid, counts and navigation to a single part or switch. **All lanes** restores the full view. Settings stay available for every lane.
 4. Review the two columns. Expand **Settings and sources** for the recorded alias, firmware, clock, instrument settings, notes and references. Check a different alias against the original evidence before assuming two records describe the same unit.
 5. Choose **Compare records** again to return to the editor. Changing the selected inventory position also ends the comparison.
 
 ## Compare the same slot on two dates
 
-Use **Inventory → Save records** to keep the earlier private JSON file. In a later session, choose the current record, then **Compare records → Compare file**. Studio selects the same slot in the file if present. Otherwise choose a recorded position from the file. **Use my records** drops the file reference and returns to the current book. An invalid file or a file without the chosen synth leaves the comparison in place.
+Use **Inventory → Save records** to keep the earlier private JSON file. In a later session, choose the current record, then **Compare records → Compare file**. Studio selects the same slot in the file if present. Otherwise choose a recorded position from the file. **Use my records** drops the file reference and returns to the current book. An invalid file or a file without the chosen instrument leaves the comparison in place.
 
 This action accepts only a Studio records JSON file of up to 4 MiB. **Open records** is a different command that asks to replace your current records. The comparison displays private text locally, including references that may identify a person or a device. Protect the JSON and any screenshots. A records export is unencrypted.
 
@@ -43,16 +43,30 @@ The [KORG Keys manual](https://www.korg.com/us/support/download/manual/0/138/197
 
 For example, two transcriptions saying `Cutoff +23 ms` and `Cutoff +42 ms` differ. They support a 19 ms change only if the controller, clock, trigger reference and units agree. Check the tempo ratio and SYNC interval before comparing offsets. Step trigger depends on Flux being off.
 
+### Kick
+
+Compare slots 1–16 and Live. Review Trigger and Active step independently, then Accent, Slide and Bend reverse. For a missing attack at the beginning of a phrase, check the preceding slide and the chain range. The [KORG Kick manual, p. 3](https://www.korg.com/us/support/download/manual/0/726/3248/) explains how Slide suppresses the next envelope trigger. A quiet step can still have a trigger in the pattern.
+
+Keep a knob reference, motion playback state and performance recording together. Sequence recall leaves swing, tempo and volume alone. Check those settings before attributing a change in feel or loudness to the saved pattern.
+
+### Beats
+
+Compare slots 1–8 and Live. Inspect any of the ten drum parts, then select **Active step** to check the common playback path. For instance, a snare hit at step 5 may agree in both records while only one has that step enabled. Compare both lanes before marking the hit lost.
+
+The [KORG Beats manual, p. 1](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) describes how Stutter targets selected parts or the entire pattern. Keep the scope and part names alongside time and depth. Check Stutter motion and PCM speed motion independently. Retain the time-stamped performance to distinguish a repeated effect from a second programmed hit.
+
 ### MIDI evidence
 
 Keep the source port, direction, channel, controller number, value, timestamp and routing map with each log. KORG's implementation charts describe the receiving instruments. A modified MIDI output and Studio's controller naming can differ from those mappings.
 
-| Chart | Meaning of CC44 on input | Controls the chart marks as MIDI-only |
+| KORG chart | Meaning of CC44 on input | Other evidence to check |
 | --- | --- | --- |
-| [Bass](https://www.korg.com/us/support/download/manual/0/140/1960/) | Pitch of VCO 2 | CC5 slide time, CC11 expression, CC49 gate time |
-| [Keys](https://www.korg.com/us/support/download/manual/0/138/1971/) | Filter cutoff | CC11 expression |
+| [Bass](https://www.korg.com/us/support/download/manual/0/140/1960/) | Pitch of VCO 2 | MIDI-only controls include CC5 slide time, CC11 expression and CC49 gate time |
+| [Keys](https://www.korg.com/us/support/download/manual/0/138/1971/) | Filter cutoff | CC11 expression is MIDI-only |
+| [Kick](https://cdn.korg.com/us/support/download/files/6ccaa99d5343b89209b19c07f47e3b0f.pdf#page=1) | Drive | CC49 sets accent amount. Which steps carry accents requires separate evidence. |
+| [Beats](https://cdn.korg.com/us/support/download/files/456d19dc4cc9e6e73f7ed9ac34e38aec.pdf#page=1) | Closed hi-hat level | CC49 sets crash level. CC50–53 cover PCM speeds. CC54 and CC55 describe Stutter time and depth, leaving scope unresolved. |
 
-Both charts condition controller reception on the short MIDI message setting. Preserve the clock source and short-message setting separately. A DAW lane documents intended output. A capture from a MIDI OUT modification documents what reached that port. Neither alone establishes which settings the instrument accepted or saved. In particular, Studio's [CC74 cutoff convention](../workstation/midi.md) cannot identify a KORG hardware destination without its mapping.
+All four charts condition controller reception on the short MIDI message setting. Preserve the clock source and short-message setting separately. A DAW lane documents intended output. A capture from a MIDI OUT modification documents what reached that port. Neither alone establishes which settings the instrument accepted or saved. In particular, Studio's [CC74 cutoff convention](../workstation/midi.md) cannot identify a KORG hardware destination without its mapping.
 
 ## Rehearse without hardware
 

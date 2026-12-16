@@ -288,6 +288,21 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.4 checks
+
+After rebuilding Studio with `python -m workstation.bundle`, run the following from the repository root with Node, Playwright Chromium and Python with cryptography. Browser tests mute audio and use simulated or unavailable MIDI.
+
+```sh
+node --test workstation/test_audition.cjs workstation/test_timing_order.cjs workstation/test_inspection.cjs recovery/test_rhythm_compare.cjs
+python -m unittest recovery.test_open_backup workstation.test_package workstation.test_release
+node workstation/test_audition_ui.cjs studio.html
+node workstation/test_timing_order_ui.cjs studio.html
+node workstation/test_inspection_ui.cjs studio.html
+node workstation/test_rhythm_compare_ui.cjs studio.html
+```
+
+Each browser test accepts the live Pages URL in place of the HTML file. [Inspect an archive](recovery/inspection.md) for cross-reader verification and [load the repeated timing study](workstation/timing_compare.md) for workload and playback order. Real MIDI, physical timing, hardware restoration and installer checks remain separate.
+
 ## Studio 2.3 checks
 
 Rebuild the bundle before testing. The MIDI study is a generated Type 1 file with two controller tracks, a conductor track, 480 pulses per quarter note and no notes. The [two Intel timing fixtures](workstation/timing_compare.md) are public benchmark pairs with added edition and host labels. Both tests work offline.

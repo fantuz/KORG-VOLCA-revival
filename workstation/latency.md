@@ -18,7 +18,7 @@ The first internal start gets this protection even when previewing a note or arm
 
 ## Repeat a controlled test
 
-Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Choose [one or three pairs](repeat.md) and keep Studio visible for every silent take. **Save results** downloads JSON. Repeat with **Dense** under **Workload**, then compare with the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [earlier release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
+Disconnect MIDI and choose **MIDI → Timing → Compare timing**. Choose [one, three or four pairs](repeat.md) and keep Studio visible for every silent take. Four pairs test each order twice. **Save results** downloads JSON. Repeat with **Dense** under **Workload**, then compare with the desktop preview on the same machine. Start with attack count and missed deadlines, then compare the variation around each take’s median offset. See the [test method](benchmark.md) and [earlier release measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/54).
 
 ## What happens during a busy passage?
 

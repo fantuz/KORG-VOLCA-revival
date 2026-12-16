@@ -5,10 +5,12 @@ globalThis.InstrumentRecords=(()=>{
   const fieldId=key=>'prInst'+key[0].toUpperCase()+key.slice(1)
   // Both sides are observations of the same model. Keep absent observations
   // separate from off states, and never infer other lanes from VCO grouping.
-  function compare(id,a,b){
-    if(id!=='bass'&&id!=='keys')throw Error('Choose Bass or Keys records.')
+  const comparable=id=>['bass','keys','kick','beats'].includes(id)
+  function compare(id,a,b,lane=''){
+    if(!comparable(id))throw Error('Choose Bass, Keys, Kick or Beats records.')
     const profile=P.instruments[id]
-    if(!a?.masks||!b?.masks||!a.annotations||!b.annotations)throw Error('Both records are required.')
+    if(!a?.masks||!b?.masks)throw Error('Both records are required.')
+    if(lane&&!Object.hasOwn(profile.lanes,lane))throw Error('Unknown lane for this model.')
     const missing=v=>v===null||v===''
     function field(title,left,right){
       if(left===undefined||right===undefined)throw Error('Both records must belong to the chosen model.')
@@ -29,7 +31,10 @@ globalThis.InstrumentRecords=(()=>{
     const steps=Array.from({length:profile.steps},(_,i)=>{
       const rows=[]
       for(const [type,labels] of [['masks',profile.lanes],['annotations',profile.annotations]]){
-        for(const [k,title] of Object.entries(labels))rows.push(field(title,a[type][k]?.[i],b[type][k]?.[i]))
+        for(const [k,title] of Object.entries(labels||{})){
+          const row=field(title,a[type]?.[k]?.[i],b[type]?.[k]?.[i])
+          if(!lane||lane===k)rows.push(row)
+        }
       }
       return group(rows)
     })
@@ -38,7 +43,7 @@ globalThis.InstrumentRecords=(()=>{
 
   const symbols={changed:'≠',gap:'±',same:'=',unknown:'?'}
   const states={changed:'Different',gap:'One side only',same:'Match',unknown:'Unknown'}
-  function comparison(root,editor,id,name,key,label,record,records){
+  function comparison(root,editor,id,name,key,label,record,records,slotCount){
     const toggle=button(root,'','Compare records','Compare '+name+' records',()=>{
       const opening=box.hidden
       toggle.setAttribute('aria-expanded',String(opening))
@@ -57,7 +62,7 @@ globalThis.InstrumentRecords=(()=>{
     root.insertBefore(box,editor)
     function open(){
       const R=RecoveryRig
-      const slots=Array.from({length:8},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
+      const slots=Array.from({length:slotCount},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
       const caption=k=>k.endsWith('/live')?'Live':'Slot '+fmt(+k.split('/')[1])
       add(box,'h3','rcA','A · '+name+' · '+label)
       add(box,'p','','Read only. Compare this position with another record or a JSON file from Save records.')
@@ -72,6 +77,14 @@ globalThis.InstrumentRecords=(()=>{
       file.hidden=true
       const local=button(tools,'','Use my records','Return to the current records',()=>choose(records,false))
       local.id='prUseCurrent'
+      let lane
+      if(id==='kick'||id==='beats'){
+        lane=add(add(tools,'label','','Step lane'),'select')
+        lane.id='prRecordLane'
+        lane.add(new Option('All lanes',''))
+        for(const [k,title] of Object.entries(P.instruments[id].lanes))lane.add(new Option(title,k))
+        lane.onchange=show
+      }
       const error=add(box,'p','rcNotice')
       error.id='prCompareError'
       error.setAttribute('role','alert')
@@ -88,6 +101,7 @@ globalThis.InstrumentRecords=(()=>{
         }
         if(external&&book[key])pick.value=key
         pick.disabled=!pick.length
+        if(lane)lane.disabled=pick.disabled
         if(!pick.length)pick.add(new Option('No other records',''))
         show()
       }
@@ -119,13 +133,17 @@ globalThis.InstrumentRecords=(()=>{
           return
         }
         const ref=source[pick.value]
-        const {steps,settings}=compare(id,record,ref)
+        const {steps,settings}=compare(id,record,ref,lane?.value)
         if(record.unit!==ref.unit)add(output,'p','rcNotice','The saved aliases differ. Check the original unit references.')
         if(id==='keys'&&(record.flux==='On'||ref.flux==='On')){
           add(output,'p','rcNotice','Flux is on in at least one record. Step numbers are landmarks. Check the continuous recording for exact timing.')
         }
         if(id==='bass'&&record.vcoGroup!==ref.vcoGroup){
           add(output,'p','rcNotice','Check VCO grouping before interpreting differences. Each lane shows its own observations.')
+        }
+        if(id==='kick')add(output,'p','','Check swing, tempo and volume separately. Kick leaves these controls out of sequence memory.')
+        if(id==='beats'&&(record.stutter!==ref.stutter||record.stutterPart!==ref.stutterPart)){
+          add(output,'p','rcNotice','Check the Stutter scope and selected part in Settings and sources before comparing the sound.')
         }
         const changed=steps.filter(s=>s.counts.changed).length,gaps=steps.filter(s=>s.counts.gap).length
         const summary=add(output,'p','','Steps with differences '+changed+'/16 · With gaps '+gaps+'/16')
@@ -274,7 +292,7 @@ globalThis.InstrumentRecords=(()=>{
       root.querySelector('summary').focus()
     })
     remove.id='prInstRemove'
-    if(profile.annotations)comparison(root,panel,id,name,key,label,record,records)
+    if(comparable(id))comparison(root,panel,id,name,key,label,record,records,n)
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
     if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){

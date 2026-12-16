@@ -1,0 +1,8740 @@
+[
+  {
+    "browser": "electron",
+    "version": "45.7.0",
+    "engine": "156.0.8078.129",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 1,
+    "format": "studio-timing/1",
+    "first": "balanced",
+    "workload": "sustained",
+    "balanced": {
+      "startupMs": 442,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 5,
+      "loadVoices": 668,
+      "loadPeak": 0.536,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 35,
+      "minMarginMs": 35,
+      "worstMs": 0,
+      "maxGapMs": 69,
+      "p95GapMs": 45.8,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 2,
+        "marginMs": 102.84
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 40.805,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 33.3,
+          "stepMs": 107.715,
+          "entryMs": 101.91,
+          "readyMs": 101.91,
+          "shiftMs": 0,
+          "dueMs": 328.305,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 21.3,
+          "stepMs": 93.316,
+          "entryMs": 81.706,
+          "readyMs": 81.706,
+          "shiftMs": 0,
+          "dueMs": 778.305,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 25.7,
+          "stepMs": 196.372,
+          "entryMs": 196.372,
+          "readyMs": 193.469,
+          "shiftMs": 0,
+          "dueMs": 1165.805,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 20.9,
+          "stepMs": 54.728,
+          "entryMs": 48.923,
+          "readyMs": 48.923,
+          "shiftMs": 0,
+          "dueMs": 1540.805,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 19.6,
+          "stepMs": 191.723,
+          "entryMs": 185.918,
+          "readyMs": 185.918,
+          "shiftMs": 0,
+          "dueMs": 1915.805,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 20.8,
+          "stepMs": 194.779,
+          "entryMs": 194.779,
+          "readyMs": 194.779,
+          "shiftMs": 0,
+          "dueMs": 2203.305,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 19.1,
+          "stepMs": 70.085,
+          "entryMs": 61.378,
+          "readyMs": 58.475,
+          "shiftMs": 0,
+          "dueMs": 2653.305,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 21.1,
+          "stepMs": 196.361,
+          "entryMs": 193.458,
+          "readyMs": 193.458,
+          "shiftMs": 0,
+          "dueMs": 3040.805,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 18.9,
+          "stepMs": 66.327,
+          "entryMs": 66.327,
+          "readyMs": 66.327,
+          "shiftMs": 0,
+          "dueMs": 3415.805,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 3.3,
+          "stepMs": 203.322,
+          "entryMs": 200.42,
+          "readyMs": 200.42,
+          "shiftMs": 0,
+          "dueMs": 3790.805,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 17.5,
+          "stepMs": 194.768,
+          "entryMs": 188.963,
+          "readyMs": 188.963,
+          "shiftMs": 0,
+          "dueMs": 4078.305,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 18.3,
+          "stepMs": 99.099,
+          "entryMs": 93.294,
+          "readyMs": 93.294,
+          "shiftMs": 0,
+          "dueMs": 4528.305,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 33.7,
+          "stepMs": 196.349,
+          "entryMs": 196.349,
+          "readyMs": 193.447,
+          "shiftMs": 0,
+          "dueMs": 4915.805,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 17.4,
+          "stepMs": 106.95,
+          "entryMs": 101.145,
+          "readyMs": 101.145,
+          "shiftMs": 0,
+          "dueMs": 5290.805,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 45.8,
+          "stepMs": 197.506,
+          "entryMs": 188.798,
+          "readyMs": 188.798,
+          "shiftMs": 0,
+          "dueMs": 5665.805,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 13.5,
+          "stepMs": 206.366,
+          "entryMs": 206.366,
+          "readyMs": 206.366,
+          "shiftMs": 0,
+          "dueMs": 5953.305,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 17.4,
+          "stepMs": 99.087,
+          "entryMs": 90.38,
+          "readyMs": 90.38,
+          "shiftMs": 0,
+          "dueMs": 6403.305,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 27.2,
+          "stepMs": 196.338,
+          "entryMs": 196.338,
+          "readyMs": 196.338,
+          "shiftMs": 0,
+          "dueMs": 6790.805,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 22.7,
+          "stepMs": 101.134,
+          "entryMs": 95.329,
+          "readyMs": 95.329,
+          "shiftMs": 0,
+          "dueMs": 7165.805,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 18176,
+        "frames": 336128,
+        "emptyFrames": 0,
+        "jumps": 23,
+        "jumpFrames": 3072,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            18560
+          ],
+          [
+            16896,
+            35200
+          ],
+          [
+            17024,
+            35456
+          ],
+          [
+            59264,
+            77568
+          ],
+          [
+            59392,
+            77824
+          ],
+          [
+            66304,
+            84608
+          ],
+          [
+            66432,
+            84864
+          ],
+          [
+            75904,
+            94208
+          ],
+          [
+            76032,
+            94464
+          ],
+          [
+            87296,
+            105600
+          ],
+          [
+            87424,
+            105856
+          ],
+          [
+            107648,
+            125952
+          ],
+          [
+            107776,
+            126208
+          ],
+          [
+            114432,
+            132736
+          ],
+          [
+            114560,
+            132992
+          ],
+          [
+            153600,
+            171904
+          ],
+          [
+            153728,
+            172160
+          ],
+          [
+            202752,
+            221056
+          ],
+          [
+            202880,
+            221312
+          ],
+          [
+            235648,
+            253952
+          ],
+          [
+            235776,
+            254208
+          ],
+          [
+            279296,
+            297600
+          ],
+          [
+            279424,
+            297856
+          ]
+        ],
+        "wavFrames": 336128
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.595,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "live": {
+      "startupMs": 100.7,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 1,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 24,
+      "worstMs": 0,
+      "maxGapMs": 69,
+      "p95GapMs": 25.7,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": null,
+        "marginMs": null
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 29.805,
+          "peak": 0.068085,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 11.3,
+          "stepMs": 67.69,
+          "entryMs": 61.885,
+          "readyMs": 61.885,
+          "shiftMs": 0,
+          "dueMs": 317.305,
+          "peak": 0.047638,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 7.3,
+          "stepMs": 70.706,
+          "entryMs": 64.901,
+          "readyMs": 64.901,
+          "shiftMs": 0,
+          "dueMs": 767.305,
+          "peak": 0.063843,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 21.8,
+          "stepMs": 196.982,
+          "entryMs": 196.982,
+          "readyMs": 196.982,
+          "shiftMs": 0,
+          "dueMs": 1154.805,
+          "peak": 0.038422,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 3.9,
+          "stepMs": 72.753,
+          "entryMs": 66.948,
+          "readyMs": 66.948,
+          "shiftMs": 0,
+          "dueMs": 1529.805,
+          "peak": 0.068909,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 27,
+          "stepMs": 198.138,
+          "entryMs": 192.333,
+          "readyMs": 192.333,
+          "shiftMs": 0,
+          "dueMs": 1904.805,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 30.9,
+          "stepMs": 183.779,
+          "entryMs": 183.779,
+          "readyMs": 180.876,
+          "shiftMs": 0,
+          "dueMs": 2192.305,
+          "peak": 0.047668,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 9.4,
+          "stepMs": 70.695,
+          "entryMs": 64.89,
+          "readyMs": 64.89,
+          "shiftMs": 0,
+          "dueMs": 2642.305,
+          "peak": 0.063599,
+          "attackMs": 2642.88
+        },
+        {
+          "step": 23,
+          "wakeMs": 8,
+          "stepMs": 205.678,
+          "entryMs": 202.776,
+          "readyMs": 202.776,
+          "shiftMs": 0,
+          "dueMs": 3029.805,
+          "peak": 0.038422,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 12.3,
+          "stepMs": 61.132,
+          "entryMs": 61.132,
+          "readyMs": 61.132,
+          "shiftMs": 0,
+          "dueMs": 3404.805,
+          "peak": 0.068787,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 8.2,
+          "stepMs": 203.932,
+          "entryMs": 198.127,
+          "readyMs": 198.127,
+          "shiftMs": 0,
+          "dueMs": 3779.805,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 26.4,
+          "stepMs": 183.768,
+          "entryMs": 183.768,
+          "readyMs": 180.865,
+          "shiftMs": 0,
+          "dueMs": 4067.305,
+          "peak": 0.047638,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 17.5,
+          "stepMs": 67.781,
+          "entryMs": 59.074,
+          "readyMs": 59.074,
+          "shiftMs": 0,
+          "dueMs": 4517.305,
+          "peak": 0.063568,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 16.1,
+          "stepMs": 194.057,
+          "entryMs": 191.154,
+          "readyMs": 191.154,
+          "shiftMs": 0,
+          "dueMs": 4904.805,
+          "peak": 0.038391,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 4.4,
+          "stepMs": 72.73,
+          "entryMs": 66.925,
+          "readyMs": 66.925,
+          "shiftMs": 0,
+          "dueMs": 5279.805,
+          "peak": 0.068726,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 17,
+          "stepMs": 203.921,
+          "entryMs": 198.116,
+          "readyMs": 198.116,
+          "shiftMs": 0,
+          "dueMs": 5654.805,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 7,
+          "stepMs": 206.976,
+          "entryMs": 201.171,
+          "readyMs": 201.171,
+          "shiftMs": 0,
+          "dueMs": 5942.305,
+          "peak": 0.047638,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 7.3,
+          "stepMs": 70.672,
+          "entryMs": 64.867,
+          "readyMs": 64.867,
+          "shiftMs": 0,
+          "dueMs": 6392.305,
+          "peak": 0.063263,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 18.9,
+          "stepMs": 194.045,
+          "entryMs": 191.143,
+          "readyMs": 191.143,
+          "shiftMs": 0,
+          "dueMs": 6779.805,
+          "peak": 0.038391,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 9,
+          "stepMs": 72.719,
+          "entryMs": 66.914,
+          "readyMs": 66.914,
+          "shiftMs": 0,
+          "dueMs": 7154.805,
+          "peak": 0.068634,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 2816,
+        "frames": 335360,
+        "emptyFrames": 0,
+        "jumps": 58,
+        "jumpFrames": 9984,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            3200
+          ],
+          [
+            14592,
+            17536
+          ],
+          [
+            14720,
+            17792
+          ],
+          [
+            24064,
+            27008
+          ],
+          [
+            24192,
+            27264
+          ],
+          [
+            36736,
+            39680
+          ],
+          [
+            36864,
+            39936
+          ],
+          [
+            43520,
+            46464
+          ],
+          [
+            43648,
+            46720
+          ],
+          [
+            64256,
+            67200
+          ],
+          [
+            64384,
+            67456
+          ],
+          [
+            64768,
+            67712
+          ],
+          [
+            64896,
+            67968
+          ],
+          [
+            129920,
+            132864
+          ],
+          [
+            130048,
+            133120
+          ],
+          [
+            177024,
+            179968
+          ],
+          [
+            177152,
+            180224
+          ],
+          [
+            235392,
+            238336
+          ],
+          [
+            235520,
+            238592
+          ],
+          [
+            252928,
+            255872
+          ],
+          [
+            253056,
+            256128
+          ],
+          [
+            277120,
+            280064
+          ],
+          [
+            277248,
+            280320
+          ],
+          [
+            279168,
+            282112
+          ],
+          [
+            279296,
+            282112
+          ],
+          [
+            279424,
+            282496
+          ],
+          [
+            284800,
+            287744
+          ],
+          [
+            284928,
+            288000
+          ],
+          [
+            291584,
+            294528
+          ],
+          [
+            291712,
+            294784
+          ],
+          [
+            318720,
+            321664
+          ],
+          [
+            318848,
+            321920
+          ],
+          [
+            319488,
+            322432
+          ],
+          [
+            319616,
+            322432
+          ],
+          [
+            319744,
+            322432
+          ],
+          [
+            319872,
+            322432
+          ],
+          [
+            320000,
+            322432
+          ],
+          [
+            320128,
+            322432
+          ],
+          [
+            320256,
+            322432
+          ],
+          [
+            320384,
+            322432
+          ],
+          [
+            320512,
+            322432
+          ],
+          [
+            320640,
+            322432
+          ],
+          [
+            320768,
+            322432
+          ],
+          [
+            320896,
+            322432
+          ],
+          [
+            321024,
+            322432
+          ],
+          [
+            321152,
+            322432
+          ],
+          [
+            321280,
+            322432
+          ],
+          [
+            321408,
+            322432
+          ],
+          [
+            321536,
+            324608
+          ],
+          [
+            321664,
+            324608
+          ],
+          [
+            321792,
+            324864
+          ],
+          [
+            321920,
+            324864
+          ],
+          [
+            322048,
+            324864
+          ],
+          [
+            322176,
+            324864
+          ],
+          [
+            322304,
+            325376
+          ],
+          [
+            322432,
+            325376
+          ],
+          [
+            322560,
+            325376
+          ],
+          [
+            322688,
+            325760
+          ]
+        ],
+        "wavFrames": 335360
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.589,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.853
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "electron",
+    "version": "45.7.0",
+    "engine": "156.0.8078.129",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 2,
+    "format": "studio-timing/1",
+    "first": "live",
+    "workload": "sustained",
+    "live": {
+      "startupMs": 101.4,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 1,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 24,
+      "worstMs": 0,
+      "maxGapMs": 69.2,
+      "p95GapMs": 21.6,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 53,
+        "marginMs": 165.406
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 29.805,
+          "peak": 0.069336,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 22.5,
+          "stepMs": 73.495,
+          "entryMs": 67.69,
+          "readyMs": 67.69,
+          "shiftMs": 0,
+          "dueMs": 317.305,
+          "peak": 0.047638,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 7.4,
+          "stepMs": 64.901,
+          "entryMs": 61.999,
+          "readyMs": 61.999,
+          "shiftMs": 0,
+          "dueMs": 767.305,
+          "peak": 0.063843,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 11,
+          "stepMs": 196.982,
+          "entryMs": 196.982,
+          "readyMs": 196.982,
+          "shiftMs": 0,
+          "dueMs": 1154.805,
+          "peak": 0.038422,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 12.2,
+          "stepMs": 64.045,
+          "entryMs": 61.143,
+          "readyMs": 61.143,
+          "shiftMs": 0,
+          "dueMs": 1529.805,
+          "peak": 0.068909,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 22.8,
+          "stepMs": 198.138,
+          "entryMs": 192.333,
+          "readyMs": 192.333,
+          "shiftMs": 0,
+          "dueMs": 1904.805,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 8.4,
+          "stepMs": 201.194,
+          "entryMs": 201.194,
+          "readyMs": 201.194,
+          "shiftMs": 0,
+          "dueMs": 2192.305,
+          "peak": 0.047668,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 6.7,
+          "stepMs": 67.793,
+          "entryMs": 59.085,
+          "readyMs": 59.085,
+          "shiftMs": 0,
+          "dueMs": 2642.305,
+          "peak": 0.063599,
+          "attackMs": 2642.88
+        },
+        {
+          "step": 23,
+          "wakeMs": 12.1,
+          "stepMs": 196.971,
+          "entryMs": 194.068,
+          "readyMs": 194.068,
+          "shiftMs": 0,
+          "dueMs": 3029.805,
+          "peak": 0.038422,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 15.7,
+          "stepMs": 64.034,
+          "entryMs": 61.132,
+          "readyMs": 61.132,
+          "shiftMs": 0,
+          "dueMs": 3404.805,
+          "peak": 0.068787,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 36.8,
+          "stepMs": 203.932,
+          "entryMs": 198.127,
+          "readyMs": 198.127,
+          "shiftMs": 0,
+          "dueMs": 3779.805,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 8.6,
+          "stepMs": 206.988,
+          "entryMs": 201.183,
+          "readyMs": 201.183,
+          "shiftMs": 0,
+          "dueMs": 4067.305,
+          "peak": 0.047638,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 2.4,
+          "stepMs": 70.684,
+          "entryMs": 64.879,
+          "readyMs": 64.879,
+          "shiftMs": 0,
+          "dueMs": 4517.305,
+          "peak": 0.063568,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 19.4,
+          "stepMs": 194.057,
+          "entryMs": 191.154,
+          "readyMs": 191.154,
+          "shiftMs": 0,
+          "dueMs": 4904.805,
+          "peak": 0.038391,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 10.3,
+          "stepMs": 66.925,
+          "entryMs": 61.12,
+          "readyMs": 61.12,
+          "shiftMs": 0,
+          "dueMs": 5279.805,
+          "peak": 0.068726,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 7.9,
+          "stepMs": 203.921,
+          "entryMs": 198.116,
+          "readyMs": 198.116,
+          "shiftMs": 0,
+          "dueMs": 5654.805,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 8.1,
+          "stepMs": 206.976,
+          "entryMs": 201.171,
+          "readyMs": 201.171,
+          "shiftMs": 0,
+          "dueMs": 5942.305,
+          "peak": 0.047638,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 7,
+          "stepMs": 67.77,
+          "entryMs": 59.062,
+          "readyMs": 59.062,
+          "shiftMs": 0,
+          "dueMs": 6392.305,
+          "peak": 0.063263,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 14,
+          "stepMs": 194.045,
+          "entryMs": 191.143,
+          "readyMs": 191.143,
+          "shiftMs": 0,
+          "dueMs": 6779.805,
+          "peak": 0.038391,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 8.6,
+          "stepMs": 107.549,
+          "entryMs": 107.549,
+          "readyMs": 107.549,
+          "shiftMs": 0,
+          "dueMs": 7154.805,
+          "peak": 0.068634,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3072,
+        "frames": 335616,
+        "emptyFrames": 0,
+        "jumps": 73,
+        "jumpFrames": 12288,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            3456
+          ],
+          [
+            13696,
+            16896
+          ],
+          [
+            13824,
+            17152
+          ],
+          [
+            38656,
+            41856
+          ],
+          [
+            38784,
+            42112
+          ],
+          [
+            40960,
+            44160
+          ],
+          [
+            41088,
+            44416
+          ],
+          [
+            42240,
+            45440
+          ],
+          [
+            42368,
+            45696
+          ],
+          [
+            58752,
+            61952
+          ],
+          [
+            58880,
+            62208
+          ],
+          [
+            77440,
+            80640
+          ],
+          [
+            77568,
+            80896
+          ],
+          [
+            170112,
+            173312
+          ],
+          [
+            170240,
+            173568
+          ],
+          [
+            177024,
+            180224
+          ],
+          [
+            177152,
+            180480
+          ],
+          [
+            179968,
+            183168
+          ],
+          [
+            180096,
+            183424
+          ],
+          [
+            181760,
+            184960
+          ],
+          [
+            181888,
+            185216
+          ],
+          [
+            189184,
+            192384
+          ],
+          [
+            189312,
+            192640
+          ],
+          [
+            196480,
+            199680
+          ],
+          [
+            196608,
+            199936
+          ],
+          [
+            201984,
+            205184
+          ],
+          [
+            202112,
+            205440
+          ],
+          [
+            259712,
+            262912
+          ],
+          [
+            259840,
+            263168
+          ],
+          [
+            261760,
+            264960
+          ],
+          [
+            261888,
+            265216
+          ],
+          [
+            265344,
+            268544
+          ],
+          [
+            265472,
+            268800
+          ],
+          [
+            271232,
+            274432
+          ],
+          [
+            271360,
+            274688
+          ],
+          [
+            278656,
+            281856
+          ],
+          [
+            278784,
+            282112
+          ],
+          [
+            279040,
+            282240
+          ],
+          [
+            279168,
+            282240
+          ],
+          [
+            279296,
+            282624
+          ],
+          [
+            289024,
+            292224
+          ],
+          [
+            289152,
+            292480
+          ],
+          [
+            293248,
+            296448
+          ],
+          [
+            293376,
+            296704
+          ],
+          [
+            299392,
+            302592
+          ],
+          [
+            299520,
+            302592
+          ],
+          [
+            299648,
+            302976
+          ],
+          [
+            299776,
+            302976
+          ],
+          [
+            299904,
+            302976
+          ],
+          [
+            300032,
+            302976
+          ],
+          [
+            300160,
+            302976
+          ],
+          [
+            300288,
+            302976
+          ],
+          [
+            300416,
+            302976
+          ],
+          [
+            300544,
+            302976
+          ],
+          [
+            300672,
+            302976
+          ],
+          [
+            300800,
+            302976
+          ],
+          [
+            300928,
+            302976
+          ],
+          [
+            301056,
+            302976
+          ],
+          [
+            301184,
+            302976
+          ],
+          [
+            301312,
+            302976
+          ],
+          [
+            301440,
+            302976
+          ],
+          [
+            301568,
+            302976
+          ],
+          [
+            301696,
+            302976
+          ],
+          [
+            301824,
+            302976
+          ],
+          [
+            301952,
+            302976
+          ],
+          [
+            302080,
+            302976
+          ],
+          [
+            302208,
+            302976
+          ],
+          [
+            302336,
+            302976
+          ],
+          [
+            302464,
+            305792
+          ],
+          [
+            306688,
+            309888
+          ],
+          [
+            306816,
+            310144
+          ],
+          [
+            317824,
+            321024
+          ],
+          [
+            317952,
+            321280
+          ]
+        ],
+        "wavFrames": 335616
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.589,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.741
+    },
+    "balanced": {
+      "startupMs": 447.2,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 6,
+      "loadVoices": 668,
+      "loadPeak": 0.509,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 35,
+      "minMarginMs": 35,
+      "worstMs": 0,
+      "maxGapMs": 74.6,
+      "p95GapMs": 33.2,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 46,
+        "marginMs": 246.071
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 40.805,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 19.2,
+          "stepMs": 101.91,
+          "entryMs": 101.91,
+          "readyMs": 101.91,
+          "shiftMs": 0,
+          "dueMs": 328.305,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 21.8,
+          "stepMs": 58.486,
+          "entryMs": 49.779,
+          "readyMs": 49.779,
+          "shiftMs": 0,
+          "dueMs": 778.305,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 28.7,
+          "stepMs": 196.372,
+          "entryMs": 193.469,
+          "readyMs": 193.469,
+          "shiftMs": 0,
+          "dueMs": 1165.805,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 17.3,
+          "stepMs": 101.168,
+          "entryMs": 95.363,
+          "readyMs": 95.363,
+          "shiftMs": 0,
+          "dueMs": 1540.805,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 41,
+          "stepMs": 197.528,
+          "entryMs": 191.723,
+          "readyMs": 191.723,
+          "shiftMs": 0,
+          "dueMs": 1915.805,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 23.5,
+          "stepMs": 200.584,
+          "entryMs": 194.779,
+          "readyMs": 194.779,
+          "shiftMs": 0,
+          "dueMs": 2203.305,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 25.8,
+          "stepMs": 70.085,
+          "entryMs": 58.475,
+          "readyMs": 58.475,
+          "shiftMs": 0,
+          "dueMs": 2653.305,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 20.3,
+          "stepMs": 202.166,
+          "entryMs": 202.166,
+          "readyMs": 202.166,
+          "shiftMs": 0,
+          "dueMs": 3040.805,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 40.4,
+          "stepMs": 77.937,
+          "entryMs": 72.132,
+          "readyMs": 72.132,
+          "shiftMs": 0,
+          "dueMs": 3415.805,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 51.1,
+          "stepMs": 197.517,
+          "entryMs": 174.297,
+          "readyMs": 174.297,
+          "shiftMs": 0,
+          "dueMs": 3790.805,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 30.1,
+          "stepMs": 188.963,
+          "entryMs": 183.158,
+          "readyMs": 183.158,
+          "shiftMs": 0,
+          "dueMs": 4078.305,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 17.8,
+          "stepMs": 70.074,
+          "entryMs": 58.464,
+          "readyMs": 58.464,
+          "shiftMs": 0,
+          "dueMs": 4528.305,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 20.1,
+          "stepMs": 196.349,
+          "entryMs": 196.349,
+          "readyMs": 196.349,
+          "shiftMs": 0,
+          "dueMs": 4915.805,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 19.1,
+          "stepMs": 66.315,
+          "entryMs": 63.413,
+          "readyMs": 60.51,
+          "shiftMs": 0,
+          "dueMs": 5290.805,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 20.1,
+          "stepMs": 206.213,
+          "entryMs": 203.311,
+          "readyMs": 200.408,
+          "shiftMs": 0,
+          "dueMs": 5665.805,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 22.3,
+          "stepMs": 188.951,
+          "entryMs": 188.951,
+          "readyMs": 188.951,
+          "shiftMs": 0,
+          "dueMs": 5953.305,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 19.8,
+          "stepMs": 104.892,
+          "entryMs": 96.185,
+          "readyMs": 96.185,
+          "shiftMs": 0,
+          "dueMs": 6403.305,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 19.3,
+          "stepMs": 193.435,
+          "entryMs": 190.533,
+          "readyMs": 190.533,
+          "shiftMs": 0,
+          "dueMs": 6790.805,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 20.9,
+          "stepMs": 106.939,
+          "entryMs": 101.134,
+          "readyMs": 101.134,
+          "shiftMs": 0,
+          "dueMs": 7165.805,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 18176,
+        "frames": 336640,
+        "emptyFrames": 0,
+        "jumps": 30,
+        "jumpFrames": 4352,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            18560
+          ],
+          [
+            22912,
+            41216
+          ],
+          [
+            23040,
+            41472
+          ],
+          [
+            96896,
+            115200
+          ],
+          [
+            97024,
+            115456
+          ],
+          [
+            112128,
+            130432
+          ],
+          [
+            112256,
+            130688
+          ],
+          [
+            114432,
+            132736
+          ],
+          [
+            114560,
+            132736
+          ],
+          [
+            114688,
+            133120
+          ],
+          [
+            140416,
+            158720
+          ],
+          [
+            140544,
+            158976
+          ],
+          [
+            158336,
+            176640
+          ],
+          [
+            158464,
+            176640
+          ],
+          [
+            158592,
+            177024
+          ],
+          [
+            179584,
+            197888
+          ],
+          [
+            179712,
+            198144
+          ],
+          [
+            189056,
+            207360
+          ],
+          [
+            189184,
+            207360
+          ],
+          [
+            189312,
+            207744
+          ],
+          [
+            194176,
+            212480
+          ],
+          [
+            194304,
+            212736
+          ],
+          [
+            194560,
+            212864
+          ],
+          [
+            194688,
+            213120
+          ],
+          [
+            236160,
+            254464
+          ],
+          [
+            236288,
+            254720
+          ],
+          [
+            296576,
+            314880
+          ],
+          [
+            296704,
+            315136
+          ],
+          [
+            317312,
+            335616
+          ],
+          [
+            317440,
+            335872
+          ]
+        ],
+        "wavFrames": 336640
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.595,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "electron",
+    "version": "45.7.0",
+    "engine": "156.0.8078.129",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 3,
+    "format": "studio-timing/1",
+    "first": "balanced",
+    "workload": "sustained",
+    "balanced": {
+      "startupMs": 455.3,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 5,
+      "loadVoices": 668,
+      "loadPeak": 0.544,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 35,
+      "minMarginMs": 35,
+      "worstMs": 0,
+      "maxGapMs": 69.1,
+      "p95GapMs": 35.9,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 53,
+        "marginMs": 190.918
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 43.707,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 7,
+          "stepMs": 107.715,
+          "entryMs": 101.91,
+          "readyMs": 101.91,
+          "shiftMs": 0,
+          "dueMs": 331.207,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 20.5,
+          "stepMs": 99.121,
+          "entryMs": 93.316,
+          "readyMs": 93.316,
+          "shiftMs": 0,
+          "dueMs": 781.207,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 31.1,
+          "stepMs": 190.567,
+          "entryMs": 190.567,
+          "readyMs": 190.567,
+          "shiftMs": 0,
+          "dueMs": 1168.707,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 20.5,
+          "stepMs": 101.168,
+          "entryMs": 98.265,
+          "readyMs": 95.363,
+          "shiftMs": 0,
+          "dueMs": 1543.707,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 36.7,
+          "stepMs": 200.431,
+          "entryMs": 197.528,
+          "readyMs": 197.528,
+          "shiftMs": 0,
+          "dueMs": 1918.707,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 22.7,
+          "stepMs": 200.584,
+          "entryMs": 194.779,
+          "readyMs": 194.779,
+          "shiftMs": 0,
+          "dueMs": 2206.207,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 21.1,
+          "stepMs": 93.305,
+          "entryMs": 87.5,
+          "readyMs": 87.5,
+          "shiftMs": 0,
+          "dueMs": 2656.207,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 28.8,
+          "stepMs": 196.361,
+          "entryMs": 193.458,
+          "readyMs": 193.458,
+          "shiftMs": 0,
+          "dueMs": 3043.707,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 18.6,
+          "stepMs": 57.619,
+          "entryMs": 48.912,
+          "readyMs": 48.912,
+          "shiftMs": 0,
+          "dueMs": 3418.707,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 35.9,
+          "stepMs": 197.517,
+          "entryMs": 191.712,
+          "readyMs": 191.712,
+          "shiftMs": 0,
+          "dueMs": 3793.707,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 17.8,
+          "stepMs": 200.573,
+          "entryMs": 194.768,
+          "readyMs": 194.768,
+          "shiftMs": 0,
+          "dueMs": 4081.207,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 21.3,
+          "stepMs": 67.171,
+          "entryMs": 52.659,
+          "readyMs": 52.659,
+          "shiftMs": 0,
+          "dueMs": 4531.207,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 19.1,
+          "stepMs": 196.349,
+          "entryMs": 196.349,
+          "readyMs": 196.349,
+          "shiftMs": 0,
+          "dueMs": 4918.707,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 17.3,
+          "stepMs": 72.12,
+          "entryMs": 66.315,
+          "readyMs": 66.315,
+          "shiftMs": 0,
+          "dueMs": 5293.707,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 51.3,
+          "stepMs": 197.506,
+          "entryMs": 191.701,
+          "readyMs": 191.701,
+          "shiftMs": 0,
+          "dueMs": 5668.707,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 21.4,
+          "stepMs": 188.951,
+          "entryMs": 188.951,
+          "readyMs": 188.951,
+          "shiftMs": 0,
+          "dueMs": 5956.207,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 21.8,
+          "stepMs": 64.257,
+          "entryMs": 52.647,
+          "readyMs": 52.647,
+          "shiftMs": 0,
+          "dueMs": 6406.207,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 18.3,
+          "stepMs": 193.435,
+          "entryMs": 190.533,
+          "readyMs": 190.533,
+          "shiftMs": 0,
+          "dueMs": 6793.707,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 15.8,
+          "stepMs": 106.939,
+          "entryMs": 101.134,
+          "readyMs": 101.134,
+          "shiftMs": 0,
+          "dueMs": 7168.707,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 18048,
+        "frames": 336640,
+        "emptyFrames": 0,
+        "jumps": 32,
+        "jumpFrames": 4480,
+        "driftFrames": 384,
+        "frameChanges": [
+          [
+            128,
+            18560
+          ],
+          [
+            5248,
+            23552
+          ],
+          [
+            5376,
+            23808
+          ],
+          [
+            31488,
+            49792
+          ],
+          [
+            31616,
+            50048
+          ],
+          [
+            112896,
+            131200
+          ],
+          [
+            113024,
+            131456
+          ],
+          [
+            115072,
+            133376
+          ],
+          [
+            115200,
+            133632
+          ],
+          [
+            179968,
+            198272
+          ],
+          [
+            180096,
+            198528
+          ],
+          [
+            222976,
+            241280
+          ],
+          [
+            223104,
+            241536
+          ],
+          [
+            224512,
+            242816
+          ],
+          [
+            224640,
+            242816
+          ],
+          [
+            224768,
+            243200
+          ],
+          [
+            227712,
+            246016
+          ],
+          [
+            227840,
+            246272
+          ],
+          [
+            235008,
+            253312
+          ],
+          [
+            235136,
+            253568
+          ],
+          [
+            237568,
+            255872
+          ],
+          [
+            237696,
+            256128
+          ],
+          [
+            263168,
+            281472
+          ],
+          [
+            263296,
+            281728
+          ],
+          [
+            272384,
+            290688
+          ],
+          [
+            272512,
+            290944
+          ],
+          [
+            311296,
+            329600
+          ],
+          [
+            311424,
+            329856
+          ],
+          [
+            317824,
+            336128
+          ],
+          [
+            317952,
+            336384
+          ],
+          [
+            336256,
+            354560
+          ],
+          [
+            336384,
+            354816
+          ]
+        ],
+        "wavFrames": 336640
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": 2.307,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "live": {
+      "startupMs": 112.3,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 3,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 24,
+      "worstMs": 0,
+      "maxGapMs": 64.1,
+      "p95GapMs": 19.2,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 18,
+        "marginMs": 275.729
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 29.805,
+          "peak": 0.072235,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 19,
+          "stepMs": 67.69,
+          "entryMs": 64.788,
+          "readyMs": 64.788,
+          "shiftMs": 0,
+          "dueMs": 317.305,
+          "peak": 0.047638,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 12.2,
+          "stepMs": 70.706,
+          "entryMs": 61.999,
+          "readyMs": 61.999,
+          "shiftMs": 0,
+          "dueMs": 767.305,
+          "peak": 0.063843,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 17.5,
+          "stepMs": 196.982,
+          "entryMs": 196.982,
+          "readyMs": 194.079,
+          "shiftMs": 0,
+          "dueMs": 1154.805,
+          "peak": 0.038422,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 16.3,
+          "stepMs": 101.778,
+          "entryMs": 95.973,
+          "readyMs": 95.973,
+          "shiftMs": 0,
+          "dueMs": 1529.805,
+          "peak": 0.068909,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 16.3,
+          "stepMs": 198.138,
+          "entryMs": 192.333,
+          "readyMs": 192.333,
+          "shiftMs": 0,
+          "dueMs": 1904.805,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 19.3,
+          "stepMs": 201.194,
+          "entryMs": 198.291,
+          "readyMs": 198.291,
+          "shiftMs": 0,
+          "dueMs": 2192.305,
+          "peak": 0.047668,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 6.6,
+          "stepMs": 111.33,
+          "entryMs": 105.525,
+          "readyMs": 105.525,
+          "shiftMs": 0,
+          "dueMs": 2642.305,
+          "peak": 0.063599,
+          "attackMs": 2642.88
+        },
+        {
+          "step": 23,
+          "wakeMs": 22.2,
+          "stepMs": 196.971,
+          "entryMs": 194.068,
+          "readyMs": 194.068,
+          "shiftMs": 0,
+          "dueMs": 3029.805,
+          "peak": 0.038422,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 13.9,
+          "stepMs": 66.937,
+          "entryMs": 61.132,
+          "readyMs": 61.132,
+          "shiftMs": 0,
+          "dueMs": 3404.805,
+          "peak": 0.068787,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 8.7,
+          "stepMs": 203.932,
+          "entryMs": 203.932,
+          "readyMs": 201.029,
+          "shiftMs": 0,
+          "dueMs": 3779.805,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 8.3,
+          "stepMs": 206.988,
+          "entryMs": 201.183,
+          "readyMs": 201.183,
+          "shiftMs": 0,
+          "dueMs": 4067.305,
+          "peak": 0.047638,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 11.1,
+          "stepMs": 70.684,
+          "entryMs": 64.879,
+          "readyMs": 61.976,
+          "shiftMs": 0,
+          "dueMs": 4517.305,
+          "peak": 0.063568,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 10.1,
+          "stepMs": 202.764,
+          "entryMs": 202.764,
+          "readyMs": 202.764,
+          "shiftMs": 0,
+          "dueMs": 4904.805,
+          "peak": 0.038391,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 11.8,
+          "stepMs": 72.73,
+          "entryMs": 66.925,
+          "readyMs": 66.925,
+          "shiftMs": 0,
+          "dueMs": 5279.805,
+          "peak": 0.068726,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 13,
+          "stepMs": 198.116,
+          "entryMs": 192.311,
+          "readyMs": 192.311,
+          "shiftMs": 0,
+          "dueMs": 5654.805,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 8,
+          "stepMs": 206.976,
+          "entryMs": 206.976,
+          "readyMs": 206.976,
+          "shiftMs": 0,
+          "dueMs": 5942.305,
+          "peak": 0.047638,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 7,
+          "stepMs": 73.575,
+          "entryMs": 64.867,
+          "readyMs": 64.867,
+          "shiftMs": 0,
+          "dueMs": 6392.305,
+          "peak": 0.063263,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 17.7,
+          "stepMs": 196.948,
+          "entryMs": 196.948,
+          "readyMs": 196.948,
+          "shiftMs": 0,
+          "dueMs": 6779.805,
+          "peak": 0.038391,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 12.6,
+          "stepMs": 64.011,
+          "entryMs": 61.109,
+          "readyMs": 61.109,
+          "shiftMs": 0,
+          "dueMs": 7154.805,
+          "peak": 0.068634,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3840,
+        "frames": 335616,
+        "emptyFrames": 0,
+        "jumps": 31,
+        "jumpFrames": 4864,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            4224
+          ],
+          [
+            42112,
+            46080
+          ],
+          [
+            42240,
+            46336
+          ],
+          [
+            53632,
+            57600
+          ],
+          [
+            53760,
+            57856
+          ],
+          [
+            124800,
+            128768
+          ],
+          [
+            124928,
+            129024
+          ],
+          [
+            152576,
+            156544
+          ],
+          [
+            152704,
+            156800
+          ],
+          [
+            154624,
+            158592
+          ],
+          [
+            154752,
+            158848
+          ],
+          [
+            170112,
+            174080
+          ],
+          [
+            170240,
+            174080
+          ],
+          [
+            170368,
+            174464
+          ],
+          [
+            183296,
+            187264
+          ],
+          [
+            183424,
+            187520
+          ],
+          [
+            188928,
+            192896
+          ],
+          [
+            189056,
+            192896
+          ],
+          [
+            189184,
+            192896
+          ],
+          [
+            189312,
+            192896
+          ],
+          [
+            189440,
+            192896
+          ],
+          [
+            189568,
+            192896
+          ],
+          [
+            189696,
+            193792
+          ],
+          [
+            212736,
+            216704
+          ],
+          [
+            212864,
+            216960
+          ],
+          [
+            230144,
+            234112
+          ],
+          [
+            230272,
+            234368
+          ],
+          [
+            279040,
+            283008
+          ],
+          [
+            279168,
+            283264
+          ],
+          [
+            317184,
+            321152
+          ],
+          [
+            317312,
+            321408
+          ]
+        ],
+        "wavFrames": 335616
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.589,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.502
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "electron",
+    "version": "45.7.0",
+    "engine": "156.0.8078.129",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 4,
+    "format": "studio-timing/1",
+    "first": "live",
+    "workload": "sustained",
+    "live": {
+      "startupMs": 136.5,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 0,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 24,
+      "worstMs": 0,
+      "maxGapMs": 47.8,
+      "p95GapMs": 15.4,
+      "denseGuards": 8,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 46,
+        "marginMs": 182.827
+      },
+      "wakeGuards": 4,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 35.61,
+          "peak": 0.072937,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 30.2,
+          "stepMs": 67.69,
+          "entryMs": 61.885,
+          "readyMs": 61.885,
+          "shiftMs": 0,
+          "dueMs": 323.11,
+          "peak": 0.04483,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 11.1,
+          "stepMs": 64.901,
+          "entryMs": 59.096,
+          "readyMs": 59.096,
+          "shiftMs": 0,
+          "dueMs": 773.11,
+          "peak": 0.059784,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 7.5,
+          "stepMs": 196.982,
+          "entryMs": 196.982,
+          "readyMs": 196.982,
+          "shiftMs": 0,
+          "dueMs": 1160.61,
+          "peak": 0.036774,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 8.3,
+          "stepMs": 66.948,
+          "entryMs": 66.948,
+          "readyMs": 66.948,
+          "shiftMs": 0,
+          "dueMs": 1535.61,
+          "peak": 0.067383,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 7.4,
+          "stepMs": 203.943,
+          "entryMs": 198.138,
+          "readyMs": 198.138,
+          "shiftMs": 0,
+          "dueMs": 1910.61,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 9.2,
+          "stepMs": 201.194,
+          "entryMs": 201.194,
+          "readyMs": 198.291,
+          "shiftMs": 0,
+          "dueMs": 2198.11,
+          "peak": 0.0448,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 5.6,
+          "stepMs": 70.695,
+          "entryMs": 64.89,
+          "readyMs": 64.89,
+          "shiftMs": 0,
+          "dueMs": 2648.11,
+          "peak": 0.059753,
+          "attackMs": 2642.88
+        },
+        {
+          "step": 23,
+          "wakeMs": 15.6,
+          "stepMs": 194.068,
+          "entryMs": 191.166,
+          "readyMs": 191.166,
+          "shiftMs": 0,
+          "dueMs": 3035.61,
+          "peak": 0.036774,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 12.2,
+          "stepMs": 66.937,
+          "entryMs": 64.034,
+          "readyMs": 61.132,
+          "shiftMs": 0,
+          "dueMs": 3410.61,
+          "peak": 0.067383,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 27,
+          "stepMs": 198.127,
+          "entryMs": 192.322,
+          "readyMs": 192.322,
+          "shiftMs": 0,
+          "dueMs": 3785.61,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 7.7,
+          "stepMs": 206.988,
+          "entryMs": 201.183,
+          "readyMs": 201.183,
+          "shiftMs": 0,
+          "dueMs": 4073.11,
+          "peak": 0.0448,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 8,
+          "stepMs": 70.684,
+          "entryMs": 64.879,
+          "readyMs": 64.879,
+          "shiftMs": 0,
+          "dueMs": 4523.11,
+          "peak": 0.059753,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 18.8,
+          "stepMs": 194.057,
+          "entryMs": 191.154,
+          "readyMs": 191.154,
+          "shiftMs": 0,
+          "dueMs": 4910.61,
+          "peak": 0.036804,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 7.5,
+          "stepMs": 72.73,
+          "entryMs": 72.73,
+          "readyMs": 72.73,
+          "shiftMs": 0,
+          "dueMs": 5285.61,
+          "peak": 0.067352,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 4.1,
+          "stepMs": 206.823,
+          "entryMs": 203.921,
+          "readyMs": 203.921,
+          "shiftMs": 0,
+          "dueMs": 5660.61,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 23,
+          "stepMs": 195.366,
+          "entryMs": 189.561,
+          "readyMs": 189.561,
+          "shiftMs": 0,
+          "dueMs": 5948.11,
+          "peak": 0.0448,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 7.1,
+          "stepMs": 70.672,
+          "entryMs": 64.867,
+          "readyMs": 64.867,
+          "shiftMs": 0,
+          "dueMs": 6398.11,
+          "peak": 0.059692,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 11.4,
+          "stepMs": 196.948,
+          "entryMs": 196.948,
+          "readyMs": 194.045,
+          "shiftMs": 0,
+          "dueMs": 6785.61,
+          "peak": 0.036804,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 8.6,
+          "stepMs": 26.279,
+          "entryMs": 26.279,
+          "readyMs": 26.279,
+          "shiftMs": 0,
+          "dueMs": 7160.61,
+          "peak": 0.067352,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3840,
+        "frames": 335616,
+        "emptyFrames": 0,
+        "jumps": 29,
+        "jumpFrames": 4608,
+        "driftFrames": 512,
+        "frameChanges": [
+          [
+            128,
+            4480
+          ],
+          [
+            3968,
+            8192
+          ],
+          [
+            4096,
+            8448
+          ],
+          [
+            87680,
+            91904
+          ],
+          [
+            87808,
+            92160
+          ],
+          [
+            113280,
+            117504
+          ],
+          [
+            113408,
+            117760
+          ],
+          [
+            142080,
+            146304
+          ],
+          [
+            142208,
+            146560
+          ],
+          [
+            142464,
+            146688
+          ],
+          [
+            142592,
+            146688
+          ],
+          [
+            142720,
+            146688
+          ],
+          [
+            142848,
+            146688
+          ],
+          [
+            142976,
+            146688
+          ],
+          [
+            143104,
+            147456
+          ],
+          [
+            189184,
+            193408
+          ],
+          [
+            189312,
+            193664
+          ],
+          [
+            201728,
+            205952
+          ],
+          [
+            201856,
+            206208
+          ],
+          [
+            252160,
+            256384
+          ],
+          [
+            252288,
+            256640
+          ],
+          [
+            265472,
+            269696
+          ],
+          [
+            265600,
+            269952
+          ],
+          [
+            278784,
+            283008
+          ],
+          [
+            278912,
+            283264
+          ],
+          [
+            279040,
+            283264
+          ],
+          [
+            279168,
+            283520
+          ],
+          [
+            319744,
+            323968
+          ],
+          [
+            319872,
+            324224
+          ]
+        ],
+        "wavFrames": 335616
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": 5.216,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.45
+    },
+    "balanced": {
+      "startupMs": 476.9,
+      "steps": 56,
+      "late": 1,
+      "restarts": 0,
+      "pressureGuards": 3,
+      "loadVoices": 668,
+      "loadPeak": 0.509,
+      "voices": 688,
+      "lateVoices": 9,
+      "firstMarginMs": 35,
+      "minMarginMs": -20.952,
+      "worstMs": 0.635,
+      "maxGapMs": 142.1,
+      "p95GapMs": 38.5,
+      "denseGuards": 8,
+      "burstGuards": 1,
+      "longestWake": {
+        "windowMs": 112,
+        "nextStep": 34,
+        "marginMs": 58.464
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 40.805,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 32.5,
+          "stepMs": 69.983,
+          "entryMs": 67.08,
+          "readyMs": 67.08,
+          "shiftMs": 0,
+          "dueMs": 328.305,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 19,
+          "stepMs": 58.486,
+          "entryMs": 46.876,
+          "readyMs": 46.876,
+          "shiftMs": 0,
+          "dueMs": 778.305,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 22.2,
+          "stepMs": 202.177,
+          "entryMs": 202.177,
+          "readyMs": 199.274,
+          "shiftMs": 0,
+          "dueMs": 1165.805,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 19.7,
+          "stepMs": 60.533,
+          "entryMs": 54.728,
+          "readyMs": 54.728,
+          "shiftMs": 0,
+          "dueMs": 1540.805,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 20.4,
+          "stepMs": 194.626,
+          "entryMs": 188.821,
+          "readyMs": 188.821,
+          "shiftMs": 0,
+          "dueMs": 1915.805,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 20.2,
+          "stepMs": 200.584,
+          "entryMs": 197.681,
+          "readyMs": 194.779,
+          "shiftMs": 0,
+          "dueMs": 2203.305,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 23.4,
+          "stepMs": 70.085,
+          "entryMs": 61.378,
+          "readyMs": 58.475,
+          "shiftMs": 0,
+          "dueMs": 2653.305,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 29,
+          "stepMs": 196.361,
+          "entryMs": 193.458,
+          "readyMs": 190.556,
+          "shiftMs": 0,
+          "dueMs": 3040.805,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 18,
+          "stepMs": 95.351,
+          "entryMs": 95.351,
+          "readyMs": 95.351,
+          "shiftMs": 0,
+          "dueMs": 3415.805,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 18,
+          "stepMs": 203.322,
+          "entryMs": 197.517,
+          "readyMs": 197.517,
+          "shiftMs": 0,
+          "dueMs": 3790.805,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 17.9,
+          "stepMs": 200.573,
+          "entryMs": 188.963,
+          "readyMs": 186.06,
+          "shiftMs": 0,
+          "dueMs": 4078.305,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 142.1,
+          "stepMs": 58.464,
+          "entryMs": 49.756,
+          "readyMs": 49.756,
+          "shiftMs": 0,
+          "dueMs": 4528.305,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 19,
+          "stepMs": 207.959,
+          "entryMs": 205.057,
+          "readyMs": 205.057,
+          "shiftMs": 0,
+          "dueMs": 4915.805,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 23.3,
+          "stepMs": 101.145,
+          "entryMs": 101.145,
+          "readyMs": 101.145,
+          "shiftMs": 0,
+          "dueMs": 5290.805,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 18.1,
+          "stepMs": 156.871,
+          "entryMs": 151.066,
+          "readyMs": 151.066,
+          "shiftMs": 0,
+          "dueMs": 5665.805,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 21.9,
+          "stepMs": 203.464,
+          "entryMs": 188.951,
+          "readyMs": 186.049,
+          "shiftMs": 0,
+          "dueMs": 5953.305,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 23.7,
+          "stepMs": 70.062,
+          "entryMs": 58.452,
+          "readyMs": 58.452,
+          "shiftMs": 0,
+          "dueMs": 6403.305,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 23.3,
+          "stepMs": 196.338,
+          "entryMs": 196.338,
+          "readyMs": 193.435,
+          "shiftMs": 0,
+          "dueMs": 6790.805,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 20.8,
+          "stepMs": 72.109,
+          "entryMs": 66.304,
+          "readyMs": 66.304,
+          "shiftMs": 0,
+          "dueMs": 7165.805,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 19712,
+        "frames": 336384,
+        "emptyFrames": 0,
+        "jumps": 106,
+        "jumpFrames": 19968,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            20096
+          ],
+          [
+            12032,
+            31872
+          ],
+          [
+            12160,
+            32128
+          ],
+          [
+            15104,
+            34944
+          ],
+          [
+            15232,
+            35200
+          ],
+          [
+            29440,
+            49280
+          ],
+          [
+            29568,
+            49536
+          ],
+          [
+            36096,
+            55936
+          ],
+          [
+            36224,
+            56192
+          ],
+          [
+            42368,
+            62208
+          ],
+          [
+            42496,
+            62464
+          ],
+          [
+            88320,
+            108160
+          ],
+          [
+            88448,
+            108416
+          ],
+          [
+            96896,
+            116736
+          ],
+          [
+            97024,
+            116992
+          ],
+          [
+            98944,
+            118784
+          ],
+          [
+            99072,
+            119040
+          ],
+          [
+            100096,
+            119936
+          ],
+          [
+            100224,
+            120192
+          ],
+          [
+            111872,
+            131712
+          ],
+          [
+            112000,
+            131968
+          ],
+          [
+            131328,
+            151168
+          ],
+          [
+            131456,
+            151424
+          ],
+          [
+            149632,
+            169472
+          ],
+          [
+            149760,
+            169728
+          ],
+          [
+            153472,
+            173312
+          ],
+          [
+            153600,
+            173568
+          ],
+          [
+            156032,
+            175872
+          ],
+          [
+            156160,
+            176128
+          ],
+          [
+            176640,
+            196480
+          ],
+          [
+            176768,
+            196736
+          ],
+          [
+            184192,
+            204032
+          ],
+          [
+            184320,
+            204288
+          ],
+          [
+            188544,
+            208384
+          ],
+          [
+            188672,
+            208640
+          ],
+          [
+            190336,
+            210176
+          ],
+          [
+            190464,
+            210176
+          ],
+          [
+            190592,
+            210560
+          ],
+          [
+            190720,
+            210560
+          ],
+          [
+            190848,
+            210560
+          ],
+          [
+            190976,
+            210560
+          ],
+          [
+            191104,
+            210560
+          ],
+          [
+            191232,
+            210560
+          ],
+          [
+            191360,
+            210560
+          ],
+          [
+            191488,
+            210560
+          ],
+          [
+            191616,
+            210560
+          ],
+          [
+            191744,
+            210560
+          ],
+          [
+            191872,
+            210560
+          ],
+          [
+            192000,
+            210560
+          ],
+          [
+            192128,
+            210560
+          ],
+          [
+            192256,
+            210560
+          ],
+          [
+            192384,
+            210560
+          ],
+          [
+            192512,
+            210560
+          ],
+          [
+            192640,
+            210560
+          ],
+          [
+            192768,
+            210560
+          ],
+          [
+            192896,
+            210560
+          ],
+          [
+            193024,
+            210560
+          ],
+          [
+            193152,
+            210560
+          ],
+          [
+            193280,
+            210560
+          ],
+          [
+            193408,
+            210560
+          ],
+          [
+            193536,
+            210560
+          ],
+          [
+            193664,
+            210560
+          ],
+          [
+            193792,
+            210560
+          ],
+          [
+            193920,
+            210560
+          ],
+          [
+            194048,
+            210560
+          ],
+          [
+            194176,
+            210560
+          ],
+          [
+            194304,
+            210560
+          ],
+          [
+            194432,
+            210560
+          ],
+          [
+            194560,
+            210560
+          ],
+          [
+            194688,
+            210560
+          ],
+          [
+            194816,
+            210560
+          ],
+          [
+            194944,
+            210560
+          ],
+          [
+            195072,
+            210560
+          ],
+          [
+            195200,
+            210560
+          ],
+          [
+            195328,
+            210560
+          ],
+          [
+            195456,
+            210560
+          ],
+          [
+            195584,
+            210560
+          ],
+          [
+            195712,
+            210560
+          ],
+          [
+            195840,
+            210560
+          ],
+          [
+            195968,
+            210560
+          ],
+          [
+            196096,
+            210560
+          ],
+          [
+            196224,
+            210560
+          ],
+          [
+            196352,
+            210560
+          ],
+          [
+            196480,
+            210560
+          ],
+          [
+            196608,
+            210560
+          ],
+          [
+            196736,
+            210560
+          ],
+          [
+            196864,
+            210560
+          ],
+          [
+            196992,
+            216960
+          ],
+          [
+            227840,
+            247680
+          ],
+          [
+            227968,
+            247936
+          ],
+          [
+            263168,
+            283008
+          ],
+          [
+            263296,
+            283264
+          ],
+          [
+            266752,
+            286592
+          ],
+          [
+            266880,
+            286848
+          ],
+          [
+            292608,
+            312448
+          ],
+          [
+            292736,
+            312704
+          ],
+          [
+            293632,
+            313472
+          ],
+          [
+            293760,
+            313728
+          ],
+          [
+            307328,
+            327168
+          ],
+          [
+            307456,
+            327424
+          ],
+          [
+            313216,
+            333056
+          ],
+          [
+            313344,
+            333312
+          ],
+          [
+            315008,
+            334848
+          ],
+          [
+            315136,
+            335104
+          ],
+          [
+            335872,
+            355712
+          ],
+          [
+            336000,
+            355968
+          ]
+        ],
+        "wavFrames": 336384
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.595,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "chromium",
+    "version": "151.0.7922.34",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 1,
+    "format": "studio-timing/1",
+    "first": "balanced",
+    "workload": "sustained",
+    "balanced": {
+      "startupMs": 936.1,
+      "steps": 56,
+      "late": 1,
+      "restarts": 1,
+      "pressureGuards": 6,
+      "loadVoices": 668,
+      "loadPeak": 0.536,
+      "voices": 688,
+      "lateVoices": 24,
+      "firstMarginMs": 35,
+      "minMarginMs": -223.741,
+      "worstMs": 104.546,
+      "maxGapMs": 780.2,
+      "p95GapMs": 59,
+      "denseGuards": 8,
+      "burstGuards": 3,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 52,
+        "marginMs": 176.44
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5805.964,
+        6093.447,
+        6543.447,
+        6930.952,
+        7305.828
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 40.805,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 23.3,
+          "stepMs": 90.3,
+          "entryMs": 84.495,
+          "readyMs": 84.495,
+          "shiftMs": 0,
+          "dueMs": 328.305,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 17.9,
+          "stepMs": 104.926,
+          "entryMs": 93.316,
+          "readyMs": 93.316,
+          "shiftMs": 0,
+          "dueMs": 778.305,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 23.2,
+          "stepMs": 207.982,
+          "entryMs": 205.079,
+          "readyMs": 205.079,
+          "shiftMs": 0,
+          "dueMs": 1165.805,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 47.9,
+          "stepMs": 75.045,
+          "entryMs": 66.338,
+          "readyMs": 66.338,
+          "shiftMs": 0,
+          "dueMs": 1540.805,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 19.5,
+          "stepMs": 197.528,
+          "entryMs": 185.918,
+          "readyMs": 185.918,
+          "shiftMs": 0,
+          "dueMs": 1915.805,
+          "peak": 0.080383,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 28.7,
+          "stepMs": 200.584,
+          "entryMs": 194.779,
+          "readyMs": 194.779,
+          "shiftMs": 0,
+          "dueMs": 2203.305,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 23.1,
+          "stepMs": 104.915,
+          "entryMs": 41.06,
+          "readyMs": 41.06,
+          "shiftMs": 0,
+          "dueMs": 2653.305,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 23.1,
+          "stepMs": 202.166,
+          "entryMs": 193.458,
+          "readyMs": 193.458,
+          "shiftMs": 0,
+          "dueMs": 3040.805,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 23.6,
+          "stepMs": 194.036,
+          "entryMs": 188.231,
+          "readyMs": 185.329,
+          "shiftMs": 0,
+          "dueMs": 3415.805,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 30.3,
+          "stepMs": 197.517,
+          "entryMs": 185.907,
+          "readyMs": 185.907,
+          "shiftMs": 0,
+          "dueMs": 3790.805,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 42,
+          "stepMs": 177.353,
+          "entryMs": 113.498,
+          "readyMs": 113.498,
+          "shiftMs": 0,
+          "dueMs": 4078.305,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 22.8,
+          "stepMs": 110.709,
+          "entryMs": 72.976,
+          "readyMs": 72.976,
+          "shiftMs": 0,
+          "dueMs": 4528.305,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 24.3,
+          "stepMs": 196.349,
+          "entryMs": 190.544,
+          "readyMs": 190.544,
+          "shiftMs": 0,
+          "dueMs": 4915.805,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 23.5,
+          "stepMs": 72.12,
+          "entryMs": 60.51,
+          "readyMs": 60.51,
+          "shiftMs": 0,
+          "dueMs": 5290.805,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 24.7,
+          "stepMs": 110.658,
+          "entryMs": 104.853,
+          "readyMs": 101.95,
+          "shiftMs": 0,
+          "dueMs": 5805.351,
+          "peak": 0.075867,
+          "attackMs": 5805.964
+        },
+        {
+          "step": 45,
+          "wakeMs": 87.4,
+          "stepMs": 145.641,
+          "entryMs": 136.933,
+          "readyMs": 136.933,
+          "shiftMs": 0,
+          "dueMs": 6092.851,
+          "peak": 0.046539,
+          "attackMs": 6093.447
+        },
+        {
+          "step": 48,
+          "wakeMs": 19.4,
+          "stepMs": 99.314,
+          "entryMs": 64.484,
+          "readyMs": 58.679,
+          "shiftMs": 0,
+          "dueMs": 6542.851,
+          "peak": 0.062042,
+          "attackMs": 6543.447
+        },
+        {
+          "step": 51,
+          "wakeMs": 19.4,
+          "stepMs": 100.782,
+          "entryMs": 74.66,
+          "readyMs": 74.66,
+          "shiftMs": 0,
+          "dueMs": 6930.351,
+          "peak": 0.039246,
+          "attackMs": 6930.952
+        },
+        {
+          "step": 54,
+          "wakeMs": 27.9,
+          "stepMs": 202.948,
+          "entryMs": 176.825,
+          "readyMs": 176.825,
+          "shiftMs": 0,
+          "dueMs": 7305.351,
+          "peak": 0.069153,
+          "attackMs": 7305.828
+        }
+      ],
+      "continuity": {
+        "firstFrame": 22784,
+        "frames": 342784,
+        "emptyFrames": 0,
+        "jumps": 79,
+        "jumpFrames": 11008,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            23168
+          ],
+          [
+            4096,
+            27008
+          ],
+          [
+            4224,
+            27264
+          ],
+          [
+            16256,
+            39168
+          ],
+          [
+            16384,
+            39424
+          ],
+          [
+            29184,
+            52096
+          ],
+          [
+            29312,
+            52352
+          ],
+          [
+            42112,
+            65024
+          ],
+          [
+            42240,
+            65280
+          ],
+          [
+            42752,
+            65664
+          ],
+          [
+            42880,
+            65920
+          ],
+          [
+            48640,
+            71552
+          ],
+          [
+            48768,
+            71808
+          ],
+          [
+            56832,
+            79744
+          ],
+          [
+            56960,
+            80000
+          ],
+          [
+            69120,
+            92032
+          ],
+          [
+            69248,
+            92288
+          ],
+          [
+            88192,
+            111104
+          ],
+          [
+            88320,
+            111360
+          ],
+          [
+            97792,
+            120704
+          ],
+          [
+            97920,
+            120960
+          ],
+          [
+            100096,
+            123008
+          ],
+          [
+            100224,
+            123264
+          ],
+          [
+            101504,
+            124416
+          ],
+          [
+            101632,
+            124416
+          ],
+          [
+            101760,
+            124800
+          ],
+          [
+            107008,
+            129920
+          ],
+          [
+            107136,
+            130176
+          ],
+          [
+            111488,
+            134400
+          ],
+          [
+            111616,
+            134656
+          ],
+          [
+            112256,
+            135168
+          ],
+          [
+            112384,
+            135424
+          ],
+          [
+            118144,
+            141056
+          ],
+          [
+            118272,
+            141312
+          ],
+          [
+            137344,
+            160256
+          ],
+          [
+            137472,
+            160512
+          ],
+          [
+            152320,
+            175232
+          ],
+          [
+            152448,
+            175488
+          ],
+          [
+            152704,
+            175616
+          ],
+          [
+            152832,
+            175872
+          ],
+          [
+            153728,
+            176640
+          ],
+          [
+            153856,
+            176896
+          ],
+          [
+            180480,
+            203392
+          ],
+          [
+            180608,
+            203648
+          ],
+          [
+            189056,
+            211968
+          ],
+          [
+            189184,
+            211968
+          ],
+          [
+            189312,
+            211968
+          ],
+          [
+            189440,
+            211968
+          ],
+          [
+            189568,
+            212608
+          ],
+          [
+            195840,
+            218752
+          ],
+          [
+            195968,
+            219008
+          ],
+          [
+            208128,
+            231040
+          ],
+          [
+            208256,
+            231296
+          ],
+          [
+            221184,
+            244096
+          ],
+          [
+            221312,
+            244352
+          ],
+          [
+            248192,
+            271104
+          ],
+          [
+            248320,
+            271360
+          ],
+          [
+            250496,
+            273408
+          ],
+          [
+            250624,
+            273664
+          ],
+          [
+            285696,
+            308608
+          ],
+          [
+            285824,
+            308864
+          ],
+          [
+            291072,
+            313984
+          ],
+          [
+            291200,
+            314240
+          ],
+          [
+            293888,
+            316800
+          ],
+          [
+            294016,
+            317056
+          ],
+          [
+            303872,
+            326784
+          ],
+          [
+            304000,
+            326784
+          ],
+          [
+            304128,
+            326784
+          ],
+          [
+            304256,
+            327296
+          ],
+          [
+            308224,
+            331136
+          ],
+          [
+            308352,
+            331392
+          ],
+          [
+            313344,
+            336256
+          ],
+          [
+            313472,
+            336512
+          ],
+          [
+            314112,
+            337024
+          ],
+          [
+            314240,
+            337280
+          ],
+          [
+            319232,
+            342144
+          ],
+          [
+            319360,
+            342400
+          ],
+          [
+            327936,
+            350848
+          ],
+          [
+            328064,
+            351104
+          ]
+        ],
+        "wavFrames": 342784
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.596,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 139.569,
+      "maxLevelDifferenceDb": 0.102
+    },
+    "live": {
+      "startupMs": 229.6,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 4,
+      "loadVoices": 668,
+      "loadPeak": 0.501,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 11.993,
+      "worstMs": 0,
+      "maxGapMs": 190.4,
+      "p95GapMs": 38,
+      "denseGuards": 8,
+      "burstGuards": 2,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 16,
+        "marginMs": 309.516
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 93.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 3,
+          "wakeMs": 23.2,
+          "stepMs": 102.52,
+          "entryMs": 61.885,
+          "readyMs": 50.276,
+          "shiftMs": 0,
+          "dueMs": 381.16,
+          "peak": 0.000854,
+          "attackMs": null
+        },
+        {
+          "step": 6,
+          "wakeMs": 9.3,
+          "stepMs": 111.341,
+          "entryMs": 91.024,
+          "readyMs": 91.024,
+          "shiftMs": 0,
+          "dueMs": 831.16,
+          "peak": 0.001129,
+          "attackMs": null
+        },
+        {
+          "step": 9,
+          "wakeMs": 18,
+          "stepMs": 191.177,
+          "entryMs": 188.274,
+          "readyMs": 185.372,
+          "shiftMs": 0,
+          "dueMs": 1218.66,
+          "peak": 0.000031,
+          "attackMs": null
+        },
+        {
+          "step": 12,
+          "wakeMs": 12.2,
+          "stepMs": 72.753,
+          "entryMs": 64.045,
+          "readyMs": 61.143,
+          "shiftMs": 0,
+          "dueMs": 1593.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 15,
+          "wakeMs": 12,
+          "stepMs": 192.333,
+          "entryMs": 174.918,
+          "readyMs": 172.016,
+          "shiftMs": 0,
+          "dueMs": 1968.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 17,
+          "wakeMs": 14,
+          "stepMs": 206.999,
+          "entryMs": 183.779,
+          "readyMs": 177.974,
+          "shiftMs": 0,
+          "dueMs": 2256.16,
+          "peak": 0.000824,
+          "attackMs": null
+        },
+        {
+          "step": 20,
+          "wakeMs": 18.4,
+          "stepMs": 70.695,
+          "entryMs": 50.378,
+          "readyMs": 47.475,
+          "shiftMs": 0,
+          "dueMs": 2706.16,
+          "peak": 0.001099,
+          "attackMs": null
+        },
+        {
+          "step": 23,
+          "wakeMs": 8.1,
+          "stepMs": 205.678,
+          "entryMs": 202.776,
+          "readyMs": 202.776,
+          "shiftMs": 0,
+          "dueMs": 3093.66,
+          "peak": 0.000031,
+          "attackMs": null
+        },
+        {
+          "step": 26,
+          "wakeMs": 11.9,
+          "stepMs": 61.132,
+          "entryMs": 49.522,
+          "readyMs": 49.522,
+          "shiftMs": 0,
+          "dueMs": 3468.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 29,
+          "wakeMs": 8.6,
+          "stepMs": 206.834,
+          "entryMs": 198.127,
+          "readyMs": 198.127,
+          "shiftMs": 0,
+          "dueMs": 3843.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 31,
+          "wakeMs": 25.3,
+          "stepMs": 189.573,
+          "entryMs": 189.573,
+          "readyMs": 189.573,
+          "shiftMs": 0,
+          "dueMs": 4131.16,
+          "peak": 0.000824,
+          "attackMs": null
+        },
+        {
+          "step": 34,
+          "wakeMs": 5.8,
+          "stepMs": 102.611,
+          "entryMs": 88.099,
+          "readyMs": 85.196,
+          "shiftMs": 0,
+          "dueMs": 4581.16,
+          "peak": 0.001099,
+          "attackMs": null
+        },
+        {
+          "step": 37,
+          "wakeMs": 9.8,
+          "stepMs": 202.764,
+          "entryMs": 202.764,
+          "readyMs": 199.862,
+          "shiftMs": 0,
+          "dueMs": 4968.66,
+          "peak": 0.000031,
+          "attackMs": null
+        },
+        {
+          "step": 40,
+          "wakeMs": 8,
+          "stepMs": 66.925,
+          "entryMs": 64.023,
+          "readyMs": 61.12,
+          "shiftMs": 0,
+          "dueMs": 5343.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 43,
+          "wakeMs": 7.1,
+          "stepMs": 203.921,
+          "entryMs": 192.311,
+          "readyMs": 192.311,
+          "shiftMs": 0,
+          "dueMs": 5718.66,
+          "peak": 0.000092,
+          "attackMs": null
+        },
+        {
+          "step": 45,
+          "wakeMs": 18.9,
+          "stepMs": 195.366,
+          "entryMs": 192.464,
+          "readyMs": 192.464,
+          "shiftMs": 0,
+          "dueMs": 6006.16,
+          "peak": 0.000824,
+          "attackMs": null
+        },
+        {
+          "step": 48,
+          "wakeMs": 15.5,
+          "stepMs": 73.575,
+          "entryMs": 47.452,
+          "readyMs": 47.452,
+          "shiftMs": 0,
+          "dueMs": 6456.16,
+          "peak": 0.001099,
+          "attackMs": null
+        },
+        {
+          "step": 51,
+          "wakeMs": 3.8,
+          "stepMs": 205.655,
+          "entryMs": 205.655,
+          "readyMs": 205.655,
+          "shiftMs": 0,
+          "dueMs": 6843.66,
+          "peak": 0.000031,
+          "attackMs": null
+        },
+        {
+          "step": 54,
+          "wakeMs": 9.3,
+          "stepMs": 110.451,
+          "entryMs": 49.499,
+          "readyMs": 46.596,
+          "shiftMs": 0,
+          "dueMs": 7218.66,
+          "peak": 0.000092,
+          "attackMs": null
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3840,
+        "frames": 335616,
+        "emptyFrames": 0,
+        "jumps": 57,
+        "jumpFrames": 11520,
+        "driftFrames": 3072,
+        "frameChanges": [
+          [
+            128,
+            7040
+          ],
+          [
+            16768,
+            23552
+          ],
+          [
+            16896,
+            23808
+          ],
+          [
+            22528,
+            29312
+          ],
+          [
+            22656,
+            29568
+          ],
+          [
+            64768,
+            71552
+          ],
+          [
+            64896,
+            71808
+          ],
+          [
+            72576,
+            79360
+          ],
+          [
+            72704,
+            79616
+          ],
+          [
+            111744,
+            118528
+          ],
+          [
+            111872,
+            118784
+          ],
+          [
+            113664,
+            120448
+          ],
+          [
+            113792,
+            120704
+          ],
+          [
+            114432,
+            121216
+          ],
+          [
+            114560,
+            121472
+          ],
+          [
+            114816,
+            121600
+          ],
+          [
+            114944,
+            121856
+          ],
+          [
+            127872,
+            134656
+          ],
+          [
+            128000,
+            134912
+          ],
+          [
+            155392,
+            162176
+          ],
+          [
+            155520,
+            162176
+          ],
+          [
+            155648,
+            162176
+          ],
+          [
+            155776,
+            162176
+          ],
+          [
+            155904,
+            162176
+          ],
+          [
+            156032,
+            162176
+          ],
+          [
+            156160,
+            162176
+          ],
+          [
+            156288,
+            162176
+          ],
+          [
+            156416,
+            162176
+          ],
+          [
+            156544,
+            162176
+          ],
+          [
+            156672,
+            163584
+          ],
+          [
+            156800,
+            163584
+          ],
+          [
+            156928,
+            163840
+          ],
+          [
+            157056,
+            163840
+          ],
+          [
+            157184,
+            163840
+          ],
+          [
+            157312,
+            164224
+          ],
+          [
+            187776,
+            194560
+          ],
+          [
+            187904,
+            194816
+          ],
+          [
+            194560,
+            201344
+          ],
+          [
+            194688,
+            201600
+          ],
+          [
+            196736,
+            203520
+          ],
+          [
+            196864,
+            203776
+          ],
+          [
+            201856,
+            208640
+          ],
+          [
+            201984,
+            208896
+          ],
+          [
+            207232,
+            214016
+          ],
+          [
+            207360,
+            214272
+          ],
+          [
+            212608,
+            219392
+          ],
+          [
+            212736,
+            219648
+          ],
+          [
+            235776,
+            242560
+          ],
+          [
+            235904,
+            242816
+          ],
+          [
+            279040,
+            285824
+          ],
+          [
+            279168,
+            286080
+          ],
+          [
+            280448,
+            287232
+          ],
+          [
+            280576,
+            287488
+          ],
+          [
+            295680,
+            302464
+          ],
+          [
+            295808,
+            302720
+          ],
+          [
+            311040,
+            317824
+          ],
+          [
+            311168,
+            318080
+          ]
+        ],
+        "wavFrames": 335616
+      },
+      "traceCheck": {
+        "state": "offset",
+        "unmatched": 20,
+        "dueMinusAttackMs": 63.266,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.339
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "chromium",
+    "version": "151.0.7922.34",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 2,
+    "format": "studio-timing/1",
+    "first": "live",
+    "workload": "sustained",
+    "live": {
+      "startupMs": 103.5,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 5,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 24,
+      "worstMs": 0,
+      "maxGapMs": 356.7,
+      "p95GapMs": 22.9,
+      "denseGuards": 8,
+      "burstGuards": 4,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 16,
+        "marginMs": 280.491
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 29.805,
+          "peak": 0.069336,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 8.5,
+          "stepMs": 67.69,
+          "entryMs": 61.885,
+          "readyMs": 61.885,
+          "shiftMs": 0,
+          "dueMs": 317.305,
+          "peak": 0.047638,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 8.9,
+          "stepMs": 111.341,
+          "entryMs": 99.731,
+          "readyMs": 96.829,
+          "shiftMs": 0,
+          "dueMs": 767.305,
+          "peak": 0.063843,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 6.2,
+          "stepMs": 202.787,
+          "entryMs": 199.884,
+          "readyMs": 199.884,
+          "shiftMs": 0,
+          "dueMs": 1154.805,
+          "peak": 0.038422,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 5.5,
+          "stepMs": 107.583,
+          "entryMs": 55.338,
+          "readyMs": 49.533,
+          "shiftMs": 0,
+          "dueMs": 1529.805,
+          "peak": 0.068909,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 77.5,
+          "stepMs": 189.431,
+          "entryMs": 148.796,
+          "readyMs": 148.796,
+          "shiftMs": 0,
+          "dueMs": 1904.805,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 17.5,
+          "stepMs": 195.389,
+          "entryMs": 143.144,
+          "readyMs": 143.144,
+          "shiftMs": 0,
+          "dueMs": 2192.305,
+          "peak": 0.047668,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 5.3,
+          "stepMs": 111.33,
+          "entryMs": 76.5,
+          "readyMs": 70.695,
+          "shiftMs": 0,
+          "dueMs": 2642.305,
+          "peak": 0.063599,
+          "attackMs": 2642.88
+        },
+        {
+          "step": 23,
+          "wakeMs": 28.9,
+          "stepMs": 191.166,
+          "entryMs": 179.556,
+          "readyMs": 179.556,
+          "shiftMs": 0,
+          "dueMs": 3029.805,
+          "peak": 0.038422,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 23.8,
+          "stepMs": 72.741,
+          "entryMs": 52.424,
+          "readyMs": 49.522,
+          "shiftMs": 0,
+          "dueMs": 3404.805,
+          "peak": 0.068787,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 21.6,
+          "stepMs": 192.322,
+          "entryMs": 180.712,
+          "readyMs": 180.712,
+          "shiftMs": 0,
+          "dueMs": 3779.805,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 10.8,
+          "stepMs": 206.988,
+          "entryMs": 201.183,
+          "readyMs": 195.378,
+          "shiftMs": 0,
+          "dueMs": 4067.305,
+          "peak": 0.047638,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 7,
+          "stepMs": 111.319,
+          "entryMs": 93.904,
+          "readyMs": 93.904,
+          "shiftMs": 0,
+          "dueMs": 4517.305,
+          "peak": 0.063568,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 12.5,
+          "stepMs": 202.764,
+          "entryMs": 182.447,
+          "readyMs": 182.447,
+          "shiftMs": 0,
+          "dueMs": 4904.805,
+          "peak": 0.038391,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 18.8,
+          "stepMs": 206.245,
+          "entryMs": 194.635,
+          "readyMs": 194.635,
+          "shiftMs": 0,
+          "dueMs": 5279.805,
+          "peak": 0.068726,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 11.2,
+          "stepMs": 198.116,
+          "entryMs": 186.506,
+          "readyMs": 186.506,
+          "shiftMs": 0,
+          "dueMs": 5654.805,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 33,
+          "stepMs": 177.951,
+          "entryMs": 177.951,
+          "readyMs": 175.049,
+          "shiftMs": 0,
+          "dueMs": 5942.305,
+          "peak": 0.047638,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 10.9,
+          "stepMs": 111.307,
+          "entryMs": 99.697,
+          "readyMs": 99.697,
+          "shiftMs": 0,
+          "dueMs": 6392.305,
+          "peak": 0.063263,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 17.1,
+          "stepMs": 194.045,
+          "entryMs": 191.143,
+          "readyMs": 191.143,
+          "shiftMs": 0,
+          "dueMs": 6779.805,
+          "peak": 0.038391,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 9.5,
+          "stepMs": 72.719,
+          "entryMs": 66.914,
+          "readyMs": 66.914,
+          "shiftMs": 0,
+          "dueMs": 7154.805,
+          "peak": 0.068634,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3072,
+        "frames": 335360,
+        "emptyFrames": 0,
+        "jumps": 68,
+        "jumpFrames": 10240,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            3456
+          ],
+          [
+            28928,
+            32128
+          ],
+          [
+            29056,
+            32128
+          ],
+          [
+            29184,
+            32512
+          ],
+          [
+            30848,
+            34048
+          ],
+          [
+            30976,
+            34304
+          ],
+          [
+            31232,
+            34432
+          ],
+          [
+            31360,
+            34688
+          ],
+          [
+            65024,
+            68224
+          ],
+          [
+            65152,
+            68480
+          ],
+          [
+            66560,
+            69760
+          ],
+          [
+            66688,
+            70016
+          ],
+          [
+            70272,
+            73472
+          ],
+          [
+            70400,
+            73728
+          ],
+          [
+            77184,
+            80384
+          ],
+          [
+            77312,
+            80640
+          ],
+          [
+            78848,
+            82048
+          ],
+          [
+            78976,
+            82304
+          ],
+          [
+            81152,
+            84352
+          ],
+          [
+            81280,
+            84352
+          ],
+          [
+            81408,
+            84352
+          ],
+          [
+            81536,
+            84352
+          ],
+          [
+            81664,
+            84352
+          ],
+          [
+            81792,
+            85120
+          ],
+          [
+            88448,
+            91648
+          ],
+          [
+            88576,
+            91904
+          ],
+          [
+            88704,
+            91904
+          ],
+          [
+            88832,
+            92160
+          ],
+          [
+            89856,
+            93056
+          ],
+          [
+            89984,
+            93312
+          ],
+          [
+            90112,
+            93312
+          ],
+          [
+            90240,
+            93568
+          ],
+          [
+            119424,
+            122624
+          ],
+          [
+            119552,
+            122624
+          ],
+          [
+            119680,
+            122624
+          ],
+          [
+            119808,
+            123136
+          ],
+          [
+            130176,
+            133376
+          ],
+          [
+            130304,
+            133376
+          ],
+          [
+            130432,
+            133760
+          ],
+          [
+            158080,
+            161280
+          ],
+          [
+            158208,
+            161536
+          ],
+          [
+            166528,
+            169728
+          ],
+          [
+            166656,
+            169984
+          ],
+          [
+            201984,
+            205184
+          ],
+          [
+            202112,
+            205184
+          ],
+          [
+            202240,
+            205184
+          ],
+          [
+            202368,
+            205696
+          ],
+          [
+            208640,
+            211840
+          ],
+          [
+            208768,
+            212096
+          ],
+          [
+            219008,
+            222208
+          ],
+          [
+            219136,
+            222464
+          ],
+          [
+            222720,
+            225920
+          ],
+          [
+            222848,
+            226176
+          ],
+          [
+            229632,
+            232832
+          ],
+          [
+            229760,
+            233088
+          ],
+          [
+            246144,
+            249344
+          ],
+          [
+            246272,
+            249600
+          ],
+          [
+            264704,
+            267904
+          ],
+          [
+            264832,
+            268160
+          ],
+          [
+            276864,
+            280064
+          ],
+          [
+            276992,
+            280064
+          ],
+          [
+            277120,
+            280448
+          ],
+          [
+            317952,
+            321152
+          ],
+          [
+            318080,
+            321408
+          ],
+          [
+            318592,
+            321792
+          ],
+          [
+            318720,
+            322048
+          ],
+          [
+            319744,
+            322944
+          ],
+          [
+            319872,
+            323200
+          ]
+        ],
+        "wavFrames": 335360
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.589,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 0.295,
+      "maxLevelDifferenceDb": 0.741
+    },
+    "balanced": {
+      "startupMs": 520,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 6,
+      "loadVoices": 668,
+      "loadPeak": 0.509,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 35,
+      "minMarginMs": 22.789,
+      "worstMs": 0,
+      "maxGapMs": 187.2,
+      "p95GapMs": 52.4,
+      "denseGuards": 8,
+      "burstGuards": 4,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 15,
+        "marginMs": 243.968
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 52.415,
+          "peak": 0.067627,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 52.6,
+          "stepMs": 159.96,
+          "entryMs": 154.155,
+          "readyMs": 154.155,
+          "shiftMs": 0,
+          "dueMs": 339.915,
+          "peak": 0.043823,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 17.1,
+          "stepMs": 107.829,
+          "entryMs": 99.121,
+          "readyMs": 99.121,
+          "shiftMs": 0,
+          "dueMs": 789.915,
+          "peak": 0.058716,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 21.6,
+          "stepMs": 196.372,
+          "entryMs": 196.372,
+          "readyMs": 193.469,
+          "shiftMs": 0,
+          "dueMs": 1177.415,
+          "peak": 0.035065,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 37.2,
+          "stepMs": 72.143,
+          "entryMs": 28.605,
+          "readyMs": 25.703,
+          "shiftMs": 0,
+          "dueMs": 1552.415,
+          "peak": 0.064117,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 44.2,
+          "stepMs": 197.528,
+          "entryMs": 188.821,
+          "readyMs": 185.918,
+          "shiftMs": 0,
+          "dueMs": 1927.415,
+          "peak": 0.067566,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 110.3,
+          "stepMs": 177.364,
+          "entryMs": 119.314,
+          "readyMs": 119.314,
+          "shiftMs": 0,
+          "dueMs": 2214.915,
+          "peak": 0.043793,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 22.5,
+          "stepMs": 87.5,
+          "entryMs": 75.89,
+          "readyMs": 70.085,
+          "shiftMs": 0,
+          "dueMs": 2664.915,
+          "peak": 0.058685,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 18.9,
+          "stepMs": 176.043,
+          "entryMs": 173.141,
+          "readyMs": 173.141,
+          "shiftMs": 0,
+          "dueMs": 3052.415,
+          "peak": 0.035065,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 45.3,
+          "stepMs": 77.937,
+          "entryMs": 22.789,
+          "readyMs": 22.789,
+          "shiftMs": 0,
+          "dueMs": 3427.415,
+          "peak": 0.064148,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 23.4,
+          "stepMs": 197.517,
+          "entryMs": 191.712,
+          "readyMs": 191.712,
+          "shiftMs": 0,
+          "dueMs": 3802.415,
+          "peak": 0.067566,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 36.9,
+          "stepMs": 174.45,
+          "entryMs": 171.548,
+          "readyMs": 171.548,
+          "shiftMs": 0,
+          "dueMs": 4089.915,
+          "peak": 0.043793,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 16.8,
+          "stepMs": 99.099,
+          "entryMs": 93.294,
+          "readyMs": 93.294,
+          "shiftMs": 0,
+          "dueMs": 4539.915,
+          "peak": 0.058685,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 23,
+          "stepMs": 207.959,
+          "entryMs": 207.959,
+          "readyMs": 205.057,
+          "shiftMs": 0,
+          "dueMs": 4927.415,
+          "peak": 0.035095,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 31.2,
+          "stepMs": 89.535,
+          "entryMs": 89.535,
+          "readyMs": 86.633,
+          "shiftMs": 0,
+          "dueMs": 5302.415,
+          "peak": 0.064117,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 41.6,
+          "stepMs": 197.506,
+          "entryMs": 191.701,
+          "readyMs": 191.701,
+          "shiftMs": 0,
+          "dueMs": 5677.415,
+          "peak": 0.06781,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 32.9,
+          "stepMs": 203.464,
+          "entryMs": 188.951,
+          "readyMs": 188.951,
+          "shiftMs": 0,
+          "dueMs": 5964.915,
+          "peak": 0.043793,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 18.2,
+          "stepMs": 99.087,
+          "entryMs": 93.282,
+          "readyMs": 93.282,
+          "shiftMs": 0,
+          "dueMs": 6414.915,
+          "peak": 0.058655,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 18.9,
+          "stepMs": 207.948,
+          "entryMs": 207.948,
+          "readyMs": 205.045,
+          "shiftMs": 0,
+          "dueMs": 6802.415,
+          "peak": 0.035065,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 25.3,
+          "stepMs": 196.916,
+          "entryMs": 191.111,
+          "readyMs": 188.209,
+          "shiftMs": 0,
+          "dueMs": 7177.415,
+          "peak": 0.064148,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 21248,
+        "frames": 336128,
+        "emptyFrames": 0,
+        "jumps": 69,
+        "jumpFrames": 11520,
+        "driftFrames": 768,
+        "frameChanges": [
+          [
+            128,
+            22144
+          ],
+          [
+            22912,
+            44800
+          ],
+          [
+            23040,
+            44800
+          ],
+          [
+            23168,
+            45184
+          ],
+          [
+            29696,
+            51584
+          ],
+          [
+            29824,
+            51840
+          ],
+          [
+            66816,
+            88704
+          ],
+          [
+            66944,
+            88704
+          ],
+          [
+            67072,
+            89088
+          ],
+          [
+            72960,
+            94848
+          ],
+          [
+            73088,
+            95104
+          ],
+          [
+            73344,
+            95232
+          ],
+          [
+            73472,
+            95488
+          ],
+          [
+            84352,
+            106240
+          ],
+          [
+            84480,
+            106240
+          ],
+          [
+            84608,
+            106624
+          ],
+          [
+            91648,
+            113536
+          ],
+          [
+            91776,
+            113792
+          ],
+          [
+            100096,
+            121984
+          ],
+          [
+            100224,
+            122240
+          ],
+          [
+            101888,
+            123776
+          ],
+          [
+            102016,
+            124032
+          ],
+          [
+            113152,
+            135040
+          ],
+          [
+            113280,
+            135296
+          ],
+          [
+            140288,
+            162176
+          ],
+          [
+            140416,
+            162432
+          ],
+          [
+            147712,
+            169600
+          ],
+          [
+            147840,
+            169856
+          ],
+          [
+            153216,
+            175104
+          ],
+          [
+            153344,
+            175360
+          ],
+          [
+            153472,
+            175360
+          ],
+          [
+            153600,
+            175616
+          ],
+          [
+            154752,
+            176640
+          ],
+          [
+            154880,
+            176640
+          ],
+          [
+            155008,
+            177024
+          ],
+          [
+            155264,
+            177152
+          ],
+          [
+            155392,
+            177152
+          ],
+          [
+            155520,
+            177152
+          ],
+          [
+            155648,
+            177152
+          ],
+          [
+            155776,
+            177152
+          ],
+          [
+            155904,
+            177152
+          ],
+          [
+            156032,
+            177152
+          ],
+          [
+            156160,
+            177152
+          ],
+          [
+            156288,
+            177152
+          ],
+          [
+            156416,
+            177152
+          ],
+          [
+            156544,
+            177152
+          ],
+          [
+            156672,
+            177152
+          ],
+          [
+            156800,
+            177152
+          ],
+          [
+            156928,
+            178944
+          ],
+          [
+            158464,
+            180352
+          ],
+          [
+            158592,
+            180608
+          ],
+          [
+            164224,
+            186112
+          ],
+          [
+            164352,
+            186368
+          ],
+          [
+            177408,
+            199296
+          ],
+          [
+            177536,
+            199552
+          ],
+          [
+            180480,
+            202368
+          ],
+          [
+            180608,
+            202624
+          ],
+          [
+            195328,
+            217216
+          ],
+          [
+            195456,
+            217472
+          ],
+          [
+            202240,
+            224128
+          ],
+          [
+            202368,
+            224384
+          ],
+          [
+            221056,
+            242944
+          ],
+          [
+            221184,
+            243200
+          ],
+          [
+            222976,
+            244864
+          ],
+          [
+            223104,
+            245120
+          ],
+          [
+            223488,
+            245376
+          ],
+          [
+            223616,
+            245632
+          ],
+          [
+            293760,
+            315648
+          ],
+          [
+            293888,
+            315904
+          ]
+        ],
+        "wavFrames": 336128
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": 11.015,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "chromium",
+    "version": "151.0.7922.34",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 3,
+    "format": "studio-timing/1",
+    "first": "balanced",
+    "workload": "sustained",
+    "balanced": {
+      "startupMs": 505.3,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 5,
+      "loadVoices": 668,
+      "loadPeak": 0.544,
+      "voices": 688,
+      "lateVoices": 0,
+      "firstMarginMs": 35,
+      "minMarginMs": 35,
+      "worstMs": 0,
+      "maxGapMs": 182.1,
+      "p95GapMs": 60.4,
+      "denseGuards": 8,
+      "burstGuards": 5,
+      "longestWake": {
+        "windowMs": 112,
+        "nextStep": 32,
+        "marginMs": 275.108
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 40.805,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 72.3,
+          "stepMs": 154.155,
+          "entryMs": 148.35,
+          "readyMs": 148.35,
+          "shiftMs": 0,
+          "dueMs": 328.305,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 18.9,
+          "stepMs": 93.316,
+          "entryMs": 87.511,
+          "readyMs": 87.511,
+          "shiftMs": 0,
+          "dueMs": 778.305,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 19.4,
+          "stepMs": 202.177,
+          "entryMs": 202.177,
+          "readyMs": 199.274,
+          "shiftMs": 0,
+          "dueMs": 1165.805,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 22.2,
+          "stepMs": 95.363,
+          "entryMs": 89.558,
+          "readyMs": 86.655,
+          "shiftMs": 0,
+          "dueMs": 1540.805,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 51.5,
+          "stepMs": 197.528,
+          "entryMs": 174.308,
+          "readyMs": 174.308,
+          "shiftMs": 0,
+          "dueMs": 1915.805,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 39.9,
+          "stepMs": 191.876,
+          "entryMs": 183.169,
+          "readyMs": 183.169,
+          "shiftMs": 0,
+          "dueMs": 2203.305,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 20.8,
+          "stepMs": 99.11,
+          "entryMs": 90.402,
+          "readyMs": 87.5,
+          "shiftMs": 0,
+          "dueMs": 2653.305,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 34.1,
+          "stepMs": 196.361,
+          "entryMs": 193.458,
+          "readyMs": 190.556,
+          "shiftMs": 0,
+          "dueMs": 3040.805,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 20,
+          "stepMs": 101.156,
+          "entryMs": 95.351,
+          "readyMs": 95.351,
+          "shiftMs": 0,
+          "dueMs": 3415.805,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 21.6,
+          "stepMs": 197.517,
+          "entryMs": 188.81,
+          "readyMs": 188.81,
+          "shiftMs": 0,
+          "dueMs": 3790.805,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 55.6,
+          "stepMs": 177.353,
+          "entryMs": 125.108,
+          "readyMs": 125.108,
+          "shiftMs": 0,
+          "dueMs": 4078.305,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 99.8,
+          "stepMs": 197.783,
+          "entryMs": 162.954,
+          "readyMs": 162.954,
+          "shiftMs": 0,
+          "dueMs": 4528.305,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 31.4,
+          "stepMs": 207.959,
+          "entryMs": 173.129,
+          "readyMs": 170.227,
+          "shiftMs": 0,
+          "dueMs": 4915.805,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 31.8,
+          "stepMs": 89.535,
+          "entryMs": 86.633,
+          "readyMs": 83.73,
+          "shiftMs": 0,
+          "dueMs": 5290.805,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 39.4,
+          "stepMs": 197.506,
+          "entryMs": 185.896,
+          "readyMs": 185.896,
+          "shiftMs": 0,
+          "dueMs": 5665.805,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 29.8,
+          "stepMs": 191.854,
+          "entryMs": 188.951,
+          "readyMs": 188.951,
+          "shiftMs": 0,
+          "dueMs": 5953.305,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 25.9,
+          "stepMs": 186.162,
+          "entryMs": 174.552,
+          "readyMs": 174.552,
+          "shiftMs": 0,
+          "dueMs": 6403.305,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 24.6,
+          "stepMs": 196.338,
+          "entryMs": 190.533,
+          "readyMs": 190.533,
+          "shiftMs": 0,
+          "dueMs": 6790.805,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 38.8,
+          "stepMs": 77.914,
+          "entryMs": 72.109,
+          "readyMs": 69.206,
+          "shiftMs": 0,
+          "dueMs": 7165.805,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 18176,
+        "frames": 336384,
+        "emptyFrames": 0,
+        "jumps": 60,
+        "jumpFrames": 7936,
+        "driftFrames": 256,
+        "frameChanges": [
+          [
+            128,
+            18560
+          ],
+          [
+            7680,
+            25984
+          ],
+          [
+            7808,
+            26240
+          ],
+          [
+            18304,
+            36608
+          ],
+          [
+            18432,
+            36864
+          ],
+          [
+            42368,
+            60672
+          ],
+          [
+            42496,
+            60928
+          ],
+          [
+            54912,
+            73216
+          ],
+          [
+            55040,
+            73472
+          ],
+          [
+            70016,
+            88320
+          ],
+          [
+            70144,
+            88576
+          ],
+          [
+            88704,
+            107008
+          ],
+          [
+            88832,
+            107264
+          ],
+          [
+            97792,
+            116096
+          ],
+          [
+            97920,
+            116352
+          ],
+          [
+            112768,
+            131072
+          ],
+          [
+            112896,
+            131328
+          ],
+          [
+            113920,
+            132224
+          ],
+          [
+            114048,
+            132480
+          ],
+          [
+            119936,
+            138240
+          ],
+          [
+            120064,
+            138496
+          ],
+          [
+            140800,
+            159104
+          ],
+          [
+            140928,
+            159360
+          ],
+          [
+            142080,
+            160384
+          ],
+          [
+            142208,
+            160640
+          ],
+          [
+            151680,
+            169984
+          ],
+          [
+            151808,
+            169984
+          ],
+          [
+            151936,
+            170368
+          ],
+          [
+            152960,
+            171264
+          ],
+          [
+            153088,
+            171520
+          ],
+          [
+            158336,
+            176640
+          ],
+          [
+            158464,
+            176896
+          ],
+          [
+            158720,
+            177024
+          ],
+          [
+            158848,
+            177280
+          ],
+          [
+            172544,
+            190848
+          ],
+          [
+            172672,
+            191104
+          ],
+          [
+            173952,
+            192256
+          ],
+          [
+            174080,
+            192512
+          ],
+          [
+            188672,
+            206976
+          ],
+          [
+            188800,
+            207232
+          ],
+          [
+            191360,
+            209664
+          ],
+          [
+            191488,
+            209920
+          ],
+          [
+            198784,
+            217088
+          ],
+          [
+            198912,
+            217344
+          ],
+          [
+            202624,
+            220928
+          ],
+          [
+            202752,
+            221184
+          ],
+          [
+            224512,
+            242816
+          ],
+          [
+            224640,
+            243072
+          ],
+          [
+            242816,
+            261120
+          ],
+          [
+            242944,
+            261376
+          ],
+          [
+            266368,
+            284672
+          ],
+          [
+            266496,
+            284928
+          ],
+          [
+            285440,
+            303744
+          ],
+          [
+            285568,
+            304000
+          ],
+          [
+            307200,
+            325504
+          ],
+          [
+            307328,
+            325760
+          ],
+          [
+            317952,
+            336256
+          ],
+          [
+            318080,
+            336512
+          ],
+          [
+            318336,
+            336640
+          ],
+          [
+            318464,
+            336896
+          ]
+        ],
+        "wavFrames": 336384
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -0.595,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "live": {
+      "startupMs": 96.2,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 7,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 1,
+      "firstMarginMs": 24,
+      "minMarginMs": -1.867,
+      "worstMs": 0,
+      "maxGapMs": 201.3,
+      "p95GapMs": 35.2,
+      "denseGuards": 8,
+      "burstGuards": 1,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 22,
+        "marginMs": 208.388
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        30.431,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2647.506,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 30.431,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 26.902,
+          "peak": 0.068085,
+          "attackMs": 30.431
+        },
+        {
+          "step": 3,
+          "wakeMs": 36,
+          "stepMs": 90.91,
+          "entryMs": 85.105,
+          "readyMs": 85.105,
+          "shiftMs": 0,
+          "dueMs": 314.402,
+          "peak": 0.047638,
+          "attackMs": 317.891
+        },
+        {
+          "step": 6,
+          "wakeMs": 6.7,
+          "stepMs": 111.341,
+          "entryMs": 105.536,
+          "readyMs": 105.536,
+          "shiftMs": 0,
+          "dueMs": 764.402,
+          "peak": 0.063843,
+          "attackMs": 767.891
+        },
+        {
+          "step": 9,
+          "wakeMs": 23.7,
+          "stepMs": 196.982,
+          "entryMs": 196.982,
+          "readyMs": 196.982,
+          "shiftMs": 0,
+          "dueMs": 1151.902,
+          "peak": 0.038422,
+          "attackMs": 1155.397
+        },
+        {
+          "step": 12,
+          "wakeMs": 10.8,
+          "stepMs": 66.948,
+          "entryMs": 61.143,
+          "readyMs": 61.143,
+          "shiftMs": 0,
+          "dueMs": 1526.902,
+          "peak": 0.068909,
+          "attackMs": 1530.295
+        },
+        {
+          "step": 15,
+          "wakeMs": 8.6,
+          "stepMs": 203.943,
+          "entryMs": 198.138,
+          "readyMs": 198.138,
+          "shiftMs": 0,
+          "dueMs": 1901.902,
+          "peak": 0.07486,
+          "attackMs": 1905.42
+        },
+        {
+          "step": 17,
+          "wakeMs": 16,
+          "stepMs": 201.194,
+          "entryMs": 195.389,
+          "readyMs": 195.389,
+          "shiftMs": 0,
+          "dueMs": 2189.402,
+          "peak": 0.047668,
+          "attackMs": 2192.902
+        },
+        {
+          "step": 20,
+          "wakeMs": 11.6,
+          "stepMs": 105.525,
+          "entryMs": 1.035,
+          "readyMs": -1.867,
+          "shiftMs": 0,
+          "dueMs": 2639.402,
+          "peak": 0.061462,
+          "attackMs": 2647.506
+        },
+        {
+          "step": 23,
+          "wakeMs": 22.1,
+          "stepMs": 194.068,
+          "entryMs": 191.166,
+          "readyMs": 191.166,
+          "shiftMs": 0,
+          "dueMs": 3026.902,
+          "peak": 0.038422,
+          "attackMs": 3030.408
+        },
+        {
+          "step": 26,
+          "wakeMs": 12,
+          "stepMs": 66.937,
+          "entryMs": 61.132,
+          "readyMs": 61.132,
+          "shiftMs": 0,
+          "dueMs": 3401.902,
+          "peak": 0.068787,
+          "attackMs": 3405.283
+        },
+        {
+          "step": 29,
+          "wakeMs": 16.1,
+          "stepMs": 198.127,
+          "entryMs": 192.322,
+          "readyMs": 189.42,
+          "shiftMs": 0,
+          "dueMs": 3776.902,
+          "peak": 0.07486,
+          "attackMs": 3780.431
+        },
+        {
+          "step": 31,
+          "wakeMs": 28.7,
+          "stepMs": 183.768,
+          "entryMs": 177.963,
+          "readyMs": 177.963,
+          "shiftMs": 0,
+          "dueMs": 4064.402,
+          "peak": 0.047638,
+          "attackMs": 4067.891
+        },
+        {
+          "step": 34,
+          "wakeMs": 12.2,
+          "stepMs": 105.514,
+          "entryMs": 99.709,
+          "readyMs": 99.709,
+          "shiftMs": 0,
+          "dueMs": 4514.402,
+          "peak": 0.063568,
+          "attackMs": 4517.891
+        },
+        {
+          "step": 37,
+          "wakeMs": 25.4,
+          "stepMs": 205.667,
+          "entryMs": 202.764,
+          "readyMs": 202.764,
+          "shiftMs": 0,
+          "dueMs": 4901.902,
+          "peak": 0.038391,
+          "attackMs": 4905.397
+        },
+        {
+          "step": 40,
+          "wakeMs": 7.1,
+          "stepMs": 61.12,
+          "entryMs": 58.218,
+          "readyMs": 55.315,
+          "shiftMs": 0,
+          "dueMs": 5276.902,
+          "peak": 0.068726,
+          "attackMs": 5280.295
+        },
+        {
+          "step": 43,
+          "wakeMs": 8.8,
+          "stepMs": 206.823,
+          "entryMs": 198.116,
+          "readyMs": 198.116,
+          "shiftMs": 0,
+          "dueMs": 5651.902,
+          "peak": 0.074799,
+          "attackMs": 5655.42
+        },
+        {
+          "step": 45,
+          "wakeMs": 8.7,
+          "stepMs": 206.976,
+          "entryMs": 192.464,
+          "readyMs": 192.464,
+          "shiftMs": 0,
+          "dueMs": 5939.402,
+          "peak": 0.047638,
+          "attackMs": 5942.902
+        },
+        {
+          "step": 48,
+          "wakeMs": 12.7,
+          "stepMs": 70.672,
+          "entryMs": 59.062,
+          "readyMs": 59.062,
+          "shiftMs": 0,
+          "dueMs": 6389.402,
+          "peak": 0.063263,
+          "attackMs": 6392.88
+        },
+        {
+          "step": 51,
+          "wakeMs": 9.7,
+          "stepMs": 199.85,
+          "entryMs": 196.948,
+          "readyMs": 196.948,
+          "shiftMs": 0,
+          "dueMs": 6776.902,
+          "peak": 0.038391,
+          "attackMs": 6780.408
+        },
+        {
+          "step": 54,
+          "wakeMs": 9.8,
+          "stepMs": 101.744,
+          "entryMs": 95.939,
+          "readyMs": 95.939,
+          "shiftMs": 0,
+          "dueMs": 7151.902,
+          "peak": 0.068634,
+          "attackMs": 7155.283
+        }
+      ],
+      "continuity": {
+        "firstFrame": 2944,
+        "frames": 335360,
+        "emptyFrames": 0,
+        "jumps": 60,
+        "jumpFrames": 9088,
+        "driftFrames": 128,
+        "frameChanges": [
+          [
+            128,
+            3200
+          ],
+          [
+            4096,
+            7040
+          ],
+          [
+            4224,
+            7296
+          ],
+          [
+            31232,
+            34176
+          ],
+          [
+            31360,
+            34432
+          ],
+          [
+            64512,
+            67456
+          ],
+          [
+            64640,
+            67712
+          ],
+          [
+            68864,
+            71808
+          ],
+          [
+            68992,
+            72064
+          ],
+          [
+            80896,
+            83840
+          ],
+          [
+            81024,
+            84096
+          ],
+          [
+            96384,
+            99328
+          ],
+          [
+            96512,
+            99584
+          ],
+          [
+            117248,
+            120192
+          ],
+          [
+            117376,
+            120448
+          ],
+          [
+            118528,
+            121472
+          ],
+          [
+            118656,
+            121728
+          ],
+          [
+            152448,
+            155392
+          ],
+          [
+            152576,
+            155648
+          ],
+          [
+            158720,
+            161664
+          ],
+          [
+            158848,
+            161920
+          ],
+          [
+            158976,
+            161920
+          ],
+          [
+            159104,
+            161920
+          ],
+          [
+            159232,
+            161920
+          ],
+          [
+            159360,
+            161920
+          ],
+          [
+            159488,
+            161920
+          ],
+          [
+            159616,
+            161920
+          ],
+          [
+            159744,
+            161920
+          ],
+          [
+            159872,
+            161920
+          ],
+          [
+            160000,
+            161920
+          ],
+          [
+            160128,
+            161920
+          ],
+          [
+            160256,
+            161920
+          ],
+          [
+            160384,
+            163456
+          ],
+          [
+            194560,
+            197504
+          ],
+          [
+            194688,
+            197760
+          ],
+          [
+            221696,
+            224640
+          ],
+          [
+            221824,
+            224896
+          ],
+          [
+            224128,
+            227072
+          ],
+          [
+            224256,
+            227328
+          ],
+          [
+            224384,
+            227328
+          ],
+          [
+            224512,
+            227584
+          ],
+          [
+            224768,
+            227712
+          ],
+          [
+            224896,
+            227968
+          ],
+          [
+            236544,
+            239488
+          ],
+          [
+            236672,
+            239744
+          ],
+          [
+            237568,
+            240512
+          ],
+          [
+            237696,
+            240768
+          ],
+          [
+            240128,
+            243072
+          ],
+          [
+            240256,
+            243328
+          ],
+          [
+            264064,
+            267008
+          ],
+          [
+            264192,
+            267264
+          ],
+          [
+            266368,
+            269312
+          ],
+          [
+            266496,
+            269312
+          ],
+          [
+            266624,
+            269696
+          ],
+          [
+            305408,
+            308352
+          ],
+          [
+            305536,
+            308608
+          ],
+          [
+            316928,
+            319872
+          ],
+          [
+            317056,
+            320128
+          ],
+          [
+            318848,
+            321792
+          ],
+          [
+            318976,
+            322048
+          ]
+        ],
+        "wavFrames": 335360
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -3.495,
+        "mappedGapMs": -6.397
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 4.626,
+      "maxLevelDifferenceDb": 0.853
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  },
+  {
+    "browser": "chromium",
+    "version": "151.0.7922.34",
+    "platform": "darwin",
+    "arch": "x64",
+    "run": 4,
+    "format": "studio-timing/1",
+    "first": "live",
+    "workload": "sustained",
+    "live": {
+      "startupMs": 238.1,
+      "steps": 56,
+      "late": 0,
+      "restarts": 0,
+      "pressureGuards": 3,
+      "loadVoices": 668,
+      "loadPeak": 0.487,
+      "voices": 688,
+      "lateVoices": 5,
+      "firstMarginMs": 12.39,
+      "minMarginMs": -7.927,
+      "worstMs": 0,
+      "maxGapMs": 194,
+      "p95GapMs": 26.4,
+      "denseGuards": 8,
+      "burstGuards": 1,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 30,
+        "marginMs": 297.895
+      },
+      "wakeGuards": 1,
+      "leadMs": 24,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.156,
+        317.891,
+        767.891,
+        1155.397,
+        1530.295,
+        1905.42,
+        2192.902,
+        2642.88,
+        3030.408,
+        3405.283,
+        3780.431,
+        4067.891,
+        4517.891,
+        4905.397,
+        5280.295,
+        5655.42,
+        5942.902,
+        6392.88,
+        6780.408,
+        7155.283
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.156,
+      "unmatchedMarkers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": -5.025,
+          "readyMs": -7.927,
+          "shiftMs": 5.025,
+          "dueMs": 128.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 3,
+          "wakeMs": 48.2,
+          "stepMs": 67.69,
+          "entryMs": 61.885,
+          "readyMs": 61.885,
+          "shiftMs": 0,
+          "dueMs": 415.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 6,
+          "wakeMs": 13.8,
+          "stepMs": 70.706,
+          "entryMs": 59.096,
+          "readyMs": 59.096,
+          "shiftMs": 0,
+          "dueMs": 865.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 9,
+          "wakeMs": 19.9,
+          "stepMs": 194.079,
+          "entryMs": 191.177,
+          "readyMs": 191.177,
+          "shiftMs": 0,
+          "dueMs": 1253.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 12,
+          "wakeMs": 11.3,
+          "stepMs": 66.948,
+          "entryMs": 58.24,
+          "readyMs": 58.24,
+          "shiftMs": 0,
+          "dueMs": 1628.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 15,
+          "wakeMs": 9.1,
+          "stepMs": 206.846,
+          "entryMs": 198.138,
+          "readyMs": 198.138,
+          "shiftMs": 0,
+          "dueMs": 2003.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 17,
+          "wakeMs": 20.5,
+          "stepMs": 201.194,
+          "entryMs": 195.389,
+          "readyMs": 195.389,
+          "shiftMs": 0,
+          "dueMs": 2290.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 20,
+          "wakeMs": 19.5,
+          "stepMs": 70.695,
+          "entryMs": 59.085,
+          "readyMs": 59.085,
+          "shiftMs": 0,
+          "dueMs": 2740.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 23,
+          "wakeMs": 22.3,
+          "stepMs": 196.971,
+          "entryMs": 194.068,
+          "readyMs": 191.166,
+          "shiftMs": 0,
+          "dueMs": 3128.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 26,
+          "wakeMs": 5.3,
+          "stepMs": 72.741,
+          "entryMs": 35.009,
+          "readyMs": 32.107,
+          "shiftMs": 0,
+          "dueMs": 3503.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 29,
+          "wakeMs": 33.7,
+          "stepMs": 206.834,
+          "entryMs": 163.297,
+          "readyMs": 160.395,
+          "shiftMs": 0,
+          "dueMs": 3878.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 31,
+          "wakeMs": 12.8,
+          "stepMs": 195.378,
+          "entryMs": 180.865,
+          "readyMs": 177.963,
+          "shiftMs": 0,
+          "dueMs": 4165.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 34,
+          "wakeMs": 10.4,
+          "stepMs": 111.319,
+          "entryMs": 99.709,
+          "readyMs": 99.709,
+          "shiftMs": 0,
+          "dueMs": 4615.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 37,
+          "wakeMs": 14.6,
+          "stepMs": 205.667,
+          "entryMs": 191.154,
+          "readyMs": 185.349,
+          "shiftMs": 0,
+          "dueMs": 5003.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 40,
+          "wakeMs": 11.7,
+          "stepMs": 107.56,
+          "entryMs": 95.95,
+          "readyMs": 95.95,
+          "shiftMs": 0,
+          "dueMs": 5378.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 43,
+          "wakeMs": 7.6,
+          "stepMs": 203.921,
+          "entryMs": 195.213,
+          "readyMs": 195.213,
+          "shiftMs": 0,
+          "dueMs": 5753.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 45,
+          "wakeMs": 16.9,
+          "stepMs": 201.171,
+          "entryMs": 195.366,
+          "readyMs": 195.366,
+          "shiftMs": 0,
+          "dueMs": 6040.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 48,
+          "wakeMs": 5.9,
+          "stepMs": 108.405,
+          "entryMs": 99.697,
+          "readyMs": 96.795,
+          "shiftMs": 0,
+          "dueMs": 6490.99,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 51,
+          "wakeMs": 19.1,
+          "stepMs": 196.948,
+          "entryMs": 196.948,
+          "readyMs": 196.948,
+          "shiftMs": 0,
+          "dueMs": 6878.49,
+          "peak": 0,
+          "attackMs": null
+        },
+        {
+          "step": 54,
+          "wakeMs": 8.4,
+          "stepMs": 72.719,
+          "entryMs": 66.914,
+          "readyMs": 66.914,
+          "shiftMs": 0,
+          "dueMs": 7253.49,
+          "peak": 0,
+          "attackMs": null
+        }
+      ],
+      "continuity": {
+        "firstFrame": 3072,
+        "frames": 335616,
+        "emptyFrames": 0,
+        "jumps": 27,
+        "jumpFrames": 7936,
+        "driftFrames": 4608,
+        "frameChanges": [
+          [
+            128,
+            7808
+          ],
+          [
+            15744,
+            23296
+          ],
+          [
+            15872,
+            23552
+          ],
+          [
+            31232,
+            38784
+          ],
+          [
+            31360,
+            39040
+          ],
+          [
+            59008,
+            66560
+          ],
+          [
+            59136,
+            66816
+          ],
+          [
+            59520,
+            67072
+          ],
+          [
+            59648,
+            67328
+          ],
+          [
+            63872,
+            71424
+          ],
+          [
+            64000,
+            71680
+          ],
+          [
+            70784,
+            78336
+          ],
+          [
+            70912,
+            78592
+          ],
+          [
+            74880,
+            82432
+          ],
+          [
+            75008,
+            82688
+          ],
+          [
+            106752,
+            114304
+          ],
+          [
+            106880,
+            114560
+          ],
+          [
+            113280,
+            120832
+          ],
+          [
+            113408,
+            121088
+          ],
+          [
+            163456,
+            171008
+          ],
+          [
+            163584,
+            171264
+          ],
+          [
+            194432,
+            201984
+          ],
+          [
+            194560,
+            202240
+          ],
+          [
+            203776,
+            211328
+          ],
+          [
+            203904,
+            211584
+          ],
+          [
+            318720,
+            326272
+          ],
+          [
+            318848,
+            326528
+          ]
+        ],
+        "wavFrames": 335616
+      },
+      "traceCheck": {
+        "state": "unmatched",
+        "unmatched": 20,
+        "dueMinusAttackMs": 98.096,
+        "mappedGapMs": -6.394
+      },
+      "status": "ok",
+      "medianOffsetMs": 23.991,
+      "maxResidualMs": 10.454,
+      "maxLevelDifferenceDb": 0.711
+    },
+    "balanced": {
+      "startupMs": 565,
+      "steps": 56,
+      "late": 1,
+      "restarts": 1,
+      "pressureGuards": 5,
+      "loadVoices": 668,
+      "loadPeak": 0.536,
+      "voices": 688,
+      "lateVoices": 17,
+      "firstMarginMs": 35,
+      "minMarginMs": -273.095,
+      "worstMs": 153.9,
+      "maxGapMs": 468.6,
+      "p95GapMs": 93.9,
+      "denseGuards": 8,
+      "burstGuards": 5,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": null,
+        "marginMs": null
+      },
+      "wakeGuards": 0,
+      "leadMs": 35,
+      "baseMs": 5.805,
+      "outputMs": 8,
+      "rate": 44100,
+      "attacks": 20,
+      "referenceAttacks": 20,
+      "attackMs": [
+        41.474,
+        328.912,
+        778.889,
+        1166.395,
+        1541.293,
+        1916.463,
+        2203.9,
+        2653.9,
+        3041.406,
+        3416.281,
+        3791.474,
+        4078.912,
+        4528.889,
+        4916.395,
+        5291.293,
+        5666.485,
+        5953.9,
+        6403.9,
+        6791.406,
+        7166.281
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1881.723,
+        2168.934,
+        2618.889,
+        3006.395,
+        3381.293,
+        3756.667,
+        4043.946,
+        4493.9,
+        4881.406,
+        5256.281,
+        5631.655,
+        5918.957,
+        6368.912,
+        6756.395,
+        7131.293
+      ],
+      "firstAttackMs": 41.474,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 35,
+          "entryMs": 35,
+          "readyMs": 35,
+          "shiftMs": 0,
+          "dueMs": 37.902,
+          "peak": 0.080383,
+          "attackMs": 41.474
+        },
+        {
+          "step": 3,
+          "wakeMs": 53.3,
+          "stepMs": 69.983,
+          "entryMs": 67.08,
+          "readyMs": 67.08,
+          "shiftMs": 0,
+          "dueMs": 325.402,
+          "peak": 0.046448,
+          "attackMs": 328.912
+        },
+        {
+          "step": 6,
+          "wakeMs": 19.3,
+          "stepMs": 96.219,
+          "entryMs": 72.999,
+          "readyMs": 72.999,
+          "shiftMs": 0,
+          "dueMs": 775.402,
+          "peak": 0.061768,
+          "attackMs": 778.889
+        },
+        {
+          "step": 9,
+          "wakeMs": 22.1,
+          "stepMs": 202.177,
+          "entryMs": 202.177,
+          "readyMs": 202.177,
+          "shiftMs": 0,
+          "dueMs": 1162.902,
+          "peak": 0.037628,
+          "attackMs": 1166.395
+        },
+        {
+          "step": 12,
+          "wakeMs": 22.8,
+          "stepMs": 101.168,
+          "entryMs": 92.46,
+          "readyMs": 89.558,
+          "shiftMs": 0,
+          "dueMs": 1537.902,
+          "peak": 0.069946,
+          "attackMs": 1541.293
+        },
+        {
+          "step": 15,
+          "wakeMs": 41.2,
+          "stepMs": 197.528,
+          "entryMs": 191.723,
+          "readyMs": 191.723,
+          "shiftMs": 0,
+          "dueMs": 1912.902,
+          "peak": 0.080353,
+          "attackMs": 1916.463
+        },
+        {
+          "step": 17,
+          "wakeMs": 59.5,
+          "stepMs": 159.949,
+          "entryMs": 159.949,
+          "readyMs": 159.949,
+          "shiftMs": 0,
+          "dueMs": 2200.402,
+          "peak": 0.046448,
+          "attackMs": 2203.9
+        },
+        {
+          "step": 20,
+          "wakeMs": 22.5,
+          "stepMs": 93.305,
+          "entryMs": 81.695,
+          "readyMs": 81.695,
+          "shiftMs": 0,
+          "dueMs": 2650.402,
+          "peak": 0.061768,
+          "attackMs": 2653.9
+        },
+        {
+          "step": 23,
+          "wakeMs": 26.9,
+          "stepMs": 196.361,
+          "entryMs": 196.361,
+          "readyMs": 196.361,
+          "shiftMs": 0,
+          "dueMs": 3037.902,
+          "peak": 0.03772,
+          "attackMs": 3041.406
+        },
+        {
+          "step": 26,
+          "wakeMs": 21.6,
+          "stepMs": 95.351,
+          "entryMs": 89.546,
+          "readyMs": 89.546,
+          "shiftMs": 0,
+          "dueMs": 3412.902,
+          "peak": 0.069977,
+          "attackMs": 3416.281
+        },
+        {
+          "step": 29,
+          "wakeMs": 35.7,
+          "stepMs": 197.517,
+          "entryMs": 191.712,
+          "readyMs": 191.712,
+          "shiftMs": 0,
+          "dueMs": 3787.902,
+          "peak": 0.080322,
+          "attackMs": 3791.474
+        },
+        {
+          "step": 31,
+          "wakeMs": 20.7,
+          "stepMs": 200.573,
+          "entryMs": 194.768,
+          "readyMs": 194.768,
+          "shiftMs": 0,
+          "dueMs": 4075.402,
+          "peak": 0.046448,
+          "attackMs": 4078.912
+        },
+        {
+          "step": 34,
+          "wakeMs": 28.7,
+          "stepMs": 87.489,
+          "entryMs": 46.854,
+          "readyMs": 46.854,
+          "shiftMs": 0,
+          "dueMs": 4525.402,
+          "peak": 0.061737,
+          "attackMs": 4528.889
+        },
+        {
+          "step": 37,
+          "wakeMs": 23.8,
+          "stepMs": 205.057,
+          "entryMs": 202.154,
+          "readyMs": 202.154,
+          "shiftMs": 0,
+          "dueMs": 4912.902,
+          "peak": 0.037354,
+          "attackMs": 4916.395
+        },
+        {
+          "step": 40,
+          "wakeMs": 18.5,
+          "stepMs": 194.025,
+          "entryMs": 188.22,
+          "readyMs": 188.22,
+          "shiftMs": 0,
+          "dueMs": 5287.902,
+          "peak": 0.069977,
+          "attackMs": 5291.293
+        },
+        {
+          "step": 43,
+          "wakeMs": 31.6,
+          "stepMs": 180.091,
+          "entryMs": 156.871,
+          "readyMs": 156.871,
+          "shiftMs": 0,
+          "dueMs": 5662.902,
+          "peak": 0.08017,
+          "attackMs": 5666.485
+        },
+        {
+          "step": 45,
+          "wakeMs": 217.5,
+          "stepMs": 136.706,
+          "entryMs": 69.949,
+          "readyMs": 67.046,
+          "shiftMs": 0,
+          "dueMs": 5950.402,
+          "peak": 0.046448,
+          "attackMs": 5953.9
+        },
+        {
+          "step": 48,
+          "wakeMs": 113.1,
+          "stepMs": 110.697,
+          "entryMs": 93.282,
+          "readyMs": 93.282,
+          "shiftMs": 0,
+          "dueMs": 6400.402,
+          "peak": 0.061707,
+          "attackMs": 6403.9
+        },
+        {
+          "step": 51,
+          "wakeMs": 9.7,
+          "stepMs": 207.948,
+          "entryMs": 196.338,
+          "readyMs": 193.435,
+          "shiftMs": 0,
+          "dueMs": 6787.902,
+          "peak": 0.037415,
+          "attackMs": 6791.406
+        },
+        {
+          "step": 54,
+          "wakeMs": 26.6,
+          "stepMs": 98.231,
+          "entryMs": 77.914,
+          "readyMs": 77.914,
+          "shiftMs": 0,
+          "dueMs": 7162.902,
+          "peak": 0.070007,
+          "attackMs": 7166.281
+        }
+      ],
+      "continuity": {
+        "firstFrame": 23424,
+        "frames": 344832,
+        "emptyFrames": 0,
+        "jumps": 71,
+        "jumpFrames": 11136,
+        "driftFrames": 128,
+        "frameChanges": [
+          [
+            128,
+            23680
+          ],
+          [
+            23040,
+            46464
+          ],
+          [
+            23168,
+            46720
+          ],
+          [
+            30080,
+            53504
+          ],
+          [
+            30208,
+            53504
+          ],
+          [
+            30336,
+            53888
+          ],
+          [
+            31872,
+            55296
+          ],
+          [
+            32000,
+            55296
+          ],
+          [
+            32128,
+            55680
+          ],
+          [
+            95488,
+            118912
+          ],
+          [
+            95616,
+            119168
+          ],
+          [
+            112896,
+            136320
+          ],
+          [
+            113024,
+            136576
+          ],
+          [
+            114944,
+            138368
+          ],
+          [
+            115072,
+            138624
+          ],
+          [
+            152704,
+            176128
+          ],
+          [
+            152832,
+            176384
+          ],
+          [
+            158976,
+            182400
+          ],
+          [
+            159104,
+            182656
+          ],
+          [
+            159232,
+            182656
+          ],
+          [
+            159360,
+            182656
+          ],
+          [
+            159488,
+            182656
+          ],
+          [
+            159616,
+            182656
+          ],
+          [
+            159744,
+            182656
+          ],
+          [
+            159872,
+            182656
+          ],
+          [
+            160000,
+            182656
+          ],
+          [
+            160128,
+            182656
+          ],
+          [
+            160256,
+            183808
+          ],
+          [
+            170880,
+            194304
+          ],
+          [
+            171008,
+            194560
+          ],
+          [
+            202752,
+            226176
+          ],
+          [
+            202880,
+            226432
+          ],
+          [
+            223104,
+            246528
+          ],
+          [
+            223232,
+            246784
+          ],
+          [
+            235392,
+            258816
+          ],
+          [
+            235520,
+            259072
+          ],
+          [
+            236160,
+            259584
+          ],
+          [
+            236288,
+            259840
+          ],
+          [
+            239104,
+            262528
+          ],
+          [
+            239232,
+            262528
+          ],
+          [
+            239360,
+            262528
+          ],
+          [
+            239488,
+            262528
+          ],
+          [
+            239616,
+            262528
+          ],
+          [
+            239744,
+            262528
+          ],
+          [
+            239872,
+            262528
+          ],
+          [
+            240000,
+            262528
+          ],
+          [
+            240128,
+            263680
+          ],
+          [
+            243328,
+            266752
+          ],
+          [
+            243456,
+            267008
+          ],
+          [
+            256256,
+            279680
+          ],
+          [
+            256384,
+            279936
+          ],
+          [
+            259072,
+            282496
+          ],
+          [
+            259200,
+            282752
+          ],
+          [
+            296832,
+            320256
+          ],
+          [
+            296960,
+            320512
+          ],
+          [
+            297216,
+            320640
+          ],
+          [
+            297344,
+            320896
+          ],
+          [
+            304896,
+            328320
+          ],
+          [
+            305024,
+            328576
+          ],
+          [
+            311680,
+            335104
+          ],
+          [
+            311808,
+            335360
+          ],
+          [
+            312064,
+            335488
+          ],
+          [
+            312192,
+            335744
+          ],
+          [
+            312320,
+            335744
+          ],
+          [
+            312448,
+            336000
+          ],
+          [
+            333312,
+            356736
+          ],
+          [
+            333440,
+            356992
+          ],
+          [
+            333568,
+            356992
+          ],
+          [
+            333696,
+            357248
+          ],
+          [
+            333824,
+            357248
+          ],
+          [
+            333952,
+            357504
+          ]
+        ],
+        "wavFrames": 344832
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -3.498,
+        "mappedGapMs": -6.4
+      },
+      "status": "ok",
+      "medianOffsetMs": 34.989,
+      "maxResidualMs": 0.249,
+      "maxLevelDifferenceDb": 0.042
+    },
+    "edition": "Studio 2.3",
+    "host": "Intel Mac"
+  }
+]

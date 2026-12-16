@@ -24,6 +24,14 @@
 #ccRows label{flex:1 1 235px;min-width:0}
 #ccRows label select{max-width:100%}
 #ccTotals{margin-top:14px;font-weight:600}
+#ccAudition{border:1px solid var(--line);border-radius:8px;padding:10px;background:#191d24;overflow-wrap:anywhere}
+#ccAudition summary{cursor:pointer;font-weight:600;color:var(--mint)}
+#ccAudition p{font-size:13px;color:#c0c8d1;margin:6px 0}
+#ccAudition #ccMapping{color:var(--mint)}
+#ccAudition #ccRangeInfo{color:#f6ce72}
+#ccAudition #ccArmRange[aria-pressed=true]{background:#b33544;border-color:var(--red)}
+#ccAudition #ccFrom,#ccAudition #ccTo{width:120px}
+#ccAudition #ccProgress{width:100%;accent-color:var(--mint)}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}

@@ -1,4 +1,4 @@
-# MIDI automation in Studio 2.3
+# MIDI automation in Studio 2.4
 
 Open **MIDI → Automation** to draw controller movements without enabling MIDI. A lane holds one controller number on one Studio channel. Its points follow the arrangement across scene repeats, tempo changes and meter changes.
 
@@ -34,6 +34,33 @@ Check the receiving instrument's controller assignments before arming output. St
 
 The tick field is absolute from the song start, even in a zoomed bar. At 96 ticks per quarter note a sixteenth lasts 24 ticks and the second 4/4 bar begins at 384. Whole-song view shows the active arrangement. Turning Chain off plays one bar. Later points stay in the project when you shorten a song. Extending it reveals them again. Changing meter moves the bar lines around existing tick positions.
 
+## Map and audition one lane
+
+1. Stop playback and disarm recording and sending. Open **MIDI → Automation**, choose a saved lane and expand **Map & audition**. Try channel 1, CC 74 from the [controller study](../docs/Controller-study.mid).
+2. Pick **volca keys** and choose **44 · Cutoff** under **Preview CC**. The preview compares the source CC on both instruments and shows the actual destination channel from the applied route. Switching instruments checks the original CC again. Unassigned numbers need an explicit destination.
+3. Enter **From tick** and **Until tick** or choose **Use view** to copy the displayed bar or whole song. For the first beat enter 0 and 96. Studio includes tick 0 and excludes tick 96. If the range starts between points, it plays the previous held value once. A range starting before the first point stays silent until that point. Times follow the song's tempo changes, down to a thousandth of a tick.
+4. Choose **Listen locally** for a quiet reference tone. The pitch rises with the controller value from 110 to 880 Hz. This lets you check the timing and shape without connecting a port. The tone follows the master level and does not model the receiving synth.
+5. For a hardware pass, use **Live MIDI** to apply the primary **Studio channels** output with **Send sequencer and live pad notes** and **Include Studio automation CCs** enabled. Choose internal timing, check the receive channel and enable **MIDI RX ShortMessage** on the instrument. Check mute and solo. Keep the receiving instrument out of the input path.
+6. Return to **Automation**, verify the instrument, CC, channel and port, then choose **Arm MIDI range**. Arming sends nothing. Play a note on the receiving synth and choose **Send range once**. Studio sends only this CC on the selected channel. It emits no notes, clocks or transport messages during the range.
+
+**Stop range**, closing the panel, leaving the tab, disconnecting or changing the route cancels the audition. A pass disarms at its end. The receiver can retain the last value it heard. Queueing extends up to 50 ms ahead. If the interface stalls, Studio skips overdue intermediate messages and resumes with the held value. Very dense curves can exceed the receiver's capacity.
+
+The preview uses the original 0–127 values. It leaves the project, undo history, routing, normal **Send all lanes** playback and MIDI exports unchanged. To keep a hardware assignment, draw or record the lane on the actual CC number, or remap it in the DAW before importing.
+
+### Check the same number on both synths
+
+| CC | [volca bass chart 1.01](https://www.korg.com/us/support/download/manual/0/140/1960/) | [volca keys chart 1.02](https://www.korg.com/us/support/download/manual/0/138/1971/) |
+| --- | --- | --- |
+| 5 | Slide time | Portamento |
+| 11 | Expression | Expression |
+| 40 | Octave | Voice |
+| 44 | Oscillator 2 pitch | Filter cutoff |
+| 48 | Filter envelope depth | LFO filter depth |
+| 49 | Gate time | Envelope attack |
+| 74 | Unassigned | Unassigned |
+
+Studio offers all 12 Bass and 16 Keys chart destinations. Bass has no direct cutoff CC. CC 48 adjusts how strongly the envelope moves its filter. KORG lists slide time and gate time on Bass and expression on both models as MIDI-only controls. Check the receiving model before sending, especially shared numbers such as 44. These mappings come from KORG's charts. Physical response and timing remain untested.
+
 ## Record a knob
 
 1. Open **MIDI → Live MIDI → Enable Web MIDI**. Choose an input and either keyboard mode. Choose a channel filter that includes the incoming hardware channel. **Apply routing**. For input-only capture leave outputs off.
@@ -65,3 +92,5 @@ Projects can store up to 32 lanes and 8,192 points total. Each lane contains `ch
 Run `node --test workstation/test_automation.cjs` for validation, tempo and loop conversion, routing, queue management, project recall and an independent MIDI event check. Run `node workstation/test_automation_ui.cjs studio.html` with Playwright and Chromium for mobile editing and simulated input and output. These tests exercise scheduled timestamps and software behavior. Physical MIDI latency and device-specific CC handling still need a hardware test.
 
 Run `node --test workstation/test_daw_automation.cjs` to check CC-only files, independent source tracks, remapping, duplicate events, conflict handling, project limits and exact project recall. Run `node workstation/test_daw_automation_ui.cjs studio.html` to exercise the review panel, cancellation, undo and redo at desktop and phone sizes.
+
+Run `node --test workstation/test_audition.cjs` for chart validation, tick boundaries, tempo changes, remapping, queue cancellation and stale routes. Run `node workstation/test_audition_ui.cjs studio.html` for local listening, explicit arming, one-shot sending and disconnection checks in a muted browser with simulated MIDI. You can substitute the deployed Studio HTTPS URL for the local file.

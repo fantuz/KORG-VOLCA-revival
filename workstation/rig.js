@@ -136,13 +136,14 @@ globalThis.StudioRig=(()=>{
   window.addEventListener('pagehide',()=>trial?.abort())
   $('cancelTiming').onclick=()=>trial?.abort()
   $('saveTiming').onclick=()=>{
-    if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
+    if(receipt)download(Array.isArray(receipt)?'Studio-timing-'+receipt.length+'.json':'Studio-timing.json',receipt)
   }
   $('timingLoad').onchange=()=>{
-    const long=$('timingLoad').value==='sustained'
-    const options=$('timingRuns').options
-    options[0].textContent=long?'1 pair · ~17 s':'1 pair · ~6 s'
-    options[1].textContent=long?'3 pairs · ~51 s':'3 pairs · ~18 s'
+    const seconds=$('timingLoad').value==='sustained'?17:6
+    for(const option of $('timingRuns').options){
+      const count=Number(option.value)
+      option.textContent=count+' pair'+(count===1?'':'s')+' · ~'+seconds*count+' s'
+    }
   }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
@@ -156,7 +157,7 @@ globalThis.StudioRig=(()=>{
     trial=new AbortController()
     const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
     const sustained=$('timingLoad').value==='sustained'
-    const count=$('timingRuns').value==='3'?3:1
+    const runs=Number($('timingRuns').value),count=[3,4].includes(runs)?runs:1
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true

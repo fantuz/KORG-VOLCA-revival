@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.3</title>
+<title>Volca Revival Studio 2.4</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -721,6 +721,32 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 }
 </style>
 <style>
+#prInspection{width:645px;max-width:95vw;max-height:92dvh;overflow:auto;line-height:1.45}
+#prInspection h3{font-size:16px;margin:17px 0 6px;overflow-wrap:anywhere}
+#prInspection p,#prInspection span{color:var(--sub);font-size:13px}
+#prInspection p{margin:7px 0 12px}
+#prInspection .inspectHead{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#prInspection h2{font-size:20px;margin:0}
+#prInspection #prInspectSource,#prInspection .inspectEvidence,#prInspectUnits summary span{color:var(--mint)}
+#prInspectStats,.inspectPositions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#prInspectStats div,.inspectPositions div{border-radius:6px;background:#151a21;padding:8px 10px}
+#prInspectStats b{display:block;font-size:20px;line-height:1.2}
+#prInspection summary,.inspectPlain{font-size:14px;padding:8px 0;cursor:pointer}
+#prInspectUnits details,.inspectPlain{border-top:1px solid var(--line)}
+#prInspectUnits summary span{display:inline-block;margin-left:12px}
+#prInspection .inspectPlain{cursor:auto}
+.inspectPositions{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.inspectPositions div{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.inspectPositions b{min-width:26px}
+.inspectPositions .inspectEvidence{margin-left:auto}
+#prInspection code{display:block;overflow-wrap:anywhere;font-size:12px;margin:3px 0 8px}
+#prInspectReport{background:var(--mint);color:#13272a}
+@media(max-width:510px){
+ #prInspection{padding:14px}
+ #prInspectStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inspectPositions{grid-template-columns:1fr}
+ #prInspectUnits summary span{display:block;margin:3px 0 0 16px}
+}
 #prLock label{display:grid;gap:4px;font-size:14px;margin:12px 0}
 #prLock #prPrevious[hidden],#prLock #prRepeat[hidden]{display:none}
 #prMigrationResult{margin-top:12px}
@@ -842,7 +868,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:550px){.prComparison>div,.prList>div{grid-template-columns:1fr;gap:1px}#prPreviewTitle{display:block;margin:2px 0}}
 </style>
 <style>
-/* Read-only comparison of private Bass and Keys observations. */
+/* Read-only comparison of private Bass, Keys, Kick and Beats observations. */
 #preserve #prCompareRecords{margin:10px 0 0}
 #preserve #prCompareRecords[aria-expanded=true]{color:var(--mint);background:#1c3937;border-color:#437769}
 #prRecordCompare{margin:10px 0;padding:12px;border-radius:8px;background:#11151a;border:1px solid var(--line)}
@@ -900,9 +926,31 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #timingCompare th[scope=col]:nth-child(3){color:var(--on)}
 #timingCompare .tcEntries{max-height:260px;overflow:auto}
 #timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
+#tcRepeats{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#tcRepeats .actions{align-items:end;margin-top:6px}
+#tcRepeats select{margin-bottom:0}
+#io #tcOrderNote{color:#ffc083}
+#tcOrderRows table{margin:12px 0}
+#tcOrderRows caption{text-align:left;padding:6px;background:var(--card);font-weight:650}
+#tcOrderRows th:first-child{width:25%}
+#timingCompare #tcOrderRows th[scope=col]{color:var(--sub)}
+#tcOrderRows td[colspan]{text-align:left;color:var(--sub);padding:3px 3px 8px}
+#tcOrderRows tr:nth-child(odd) :is(th,td){border-bottom:0}
+#tcOrderRows td:last-child:not([colspan]){font-weight:650}
 @media(max-width:530px){
   #timingCompare .tcSources{grid-template-columns:minmax(0,1fr);gap:4px}
   #timingCompare table{font-size:12px}
+}
+@media(max-width:450px){
+  #tcOrderRows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tcOrderRows tbody{display:block}
+  #tcOrderRows tr:nth-child(odd){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #tcOrderRows tr:nth-child(even),#tcOrderRows td[colspan]{display:block}
+  #tcOrderRows th:first-child{grid-column:span 2;width:auto}
+  #tcOrderRows th[scope=row]::after{content:" first"}
+  #tcOrderRows th+td::after{content:" OK"}
+  #tcOrderRows td[data-metric]{text-align:left;padding-top:0}
+  #tcOrderRows td[data-metric]::before{content:attr(data-metric);display:block;font-weight:400;color:var(--sub)}
 }
 </style>
 <style>
@@ -932,6 +980,14 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #ccRows label{flex:1 1 235px;min-width:0}
 #ccRows label select{max-width:100%}
 #ccTotals{margin-top:14px;font-weight:600}
+#ccAudition{border:1px solid var(--line);border-radius:8px;padding:10px;background:#191d24;overflow-wrap:anywhere}
+#ccAudition summary{cursor:pointer;font-weight:600;color:var(--mint)}
+#ccAudition p{font-size:13px;color:#c0c8d1;margin:6px 0}
+#ccAudition #ccMapping{color:var(--mint)}
+#ccAudition #ccRangeInfo{color:#f6ce72}
+#ccAudition #ccArmRange[aria-pressed=true]{background:#b33544;border-color:var(--red)}
+#ccAudition #ccFrom,#ccAudition #ccTo{width:120px}
+#ccAudition #ccProgress{width:100%;accent-color:var(--mint)}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}
@@ -1100,7 +1156,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.3</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.4</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1150,7 +1206,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <div id="prBackup" hidden>
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
-  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
+  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prInspect" class="prPrimary">Inspect file</button><button id="prOpen">Open backup</button></div>
+  <p>Inspect a file to check its contents without opening it in your five recent backups.</p>
   <details id="prMigration">
    <summary>Change a backup passphrase</summary>
    <p>Choose the original encrypted file. Enter its SHA-256 above first if you have it. Studio makes a new copy and leaves the original, song and backup history alone.</p>
@@ -1186,7 +1243,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
      <span class="prHash">Encrypted file SHA-256</span><code id="prCipherPin"></code>
      <button id="prCipherReceipt">Save encrypted digest</button>
     </div>
-    <div class="actions"><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
+    <div class="actions"><button id="prInspectRecent">Inspect selected</button><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
     <div class="prLine prDrill">
      <button id="prDrill">Test rollback</button>
@@ -1224,6 +1281,21 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
  <input type="file" accept=".json" id="prFile" hidden>
+</dialog>
+<dialog id="prInspection" aria-labelledby="prInspectTitle">
+ <div class="inspectHead"><h2 id="prInspectTitle">Backup contents</h2><button id="prInspectClose">Close</button></div>
+ <p id="prInspectSource"></p>
+ <h3 id="prInspectSong"></h3>
+ <div id="prInspectStats"></div>
+ <h3>Virtual set</h3>
+ <p id="prInspectHint"></p>
+ <div id="prInspectUnits"></div>
+ <h3>Private records</h3>
+ <p id="prInspectPrivate"></p>
+ <details id="prInspectDigests"><summary>Verification details</summary><div id="prInspectHashes"></div></details>
+ <p>No song, samples or records are loaded into the workspace. Physical recovery remains unverified.</p>
+ <button id="prInspectReport">Save counts report</button>
+ <p>The report includes instrument names, counts and coverage totals. It omits your song title, aliases, hashes, notes and performance data.</p>
 </dialog>
 <dialog id="prLock" aria-labelledby="prLockTitle">
  <form id="prLockForm" autocomplete="off">
@@ -1444,14 +1516,14 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <div class="benchChoices">
    <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option><option value="sustained">Sustained · 4 bars</option></select></label>
    <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
-   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
+   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option><option value="4">4 pairs · ~24 s</option></select></label>
   </div>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
    <button id="saveTiming" hidden>Save results</button>
   </div>
-  <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
+  <p>Each pair plays two silent takes in 7/8. Repeated pairs alternate which mode starts first. Four pairs test each order twice. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
  <div id="timingCompare"></div>
@@ -2271,6 +2343,92 @@ globalThis.CCAutomation=(()=>{
   function count(p){
     return (p.automation??[]).reduce((n,l)=>n+l.points.length,0)
   }
+
+  // Original volca MIDI implementation charts (linked in automation.md).
+  // A chart is a list of possible destinations, never an automatic rewrite.
+  const targets=Object.freeze({
+    bass:Object.freeze({
+      5:'Slide time',11:'Expression',40:'Octave',41:'LFO rate',42:'LFO intensity',
+      43:'VCO 1 pitch',44:'VCO 2 pitch',45:'VCO 3 pitch',46:'Envelope attack',
+      47:'Envelope decay / release',48:'Filter envelope depth',49:'Gate time'
+    }),
+    keys:Object.freeze({
+      5:'Portamento',11:'Expression',40:'Voice',41:'Octave',42:'Detune',
+      43:'VCO envelope depth',44:'Cutoff',45:'Filter envelope depth',46:'LFO rate',
+      47:'LFO pitch depth',48:'LFO filter depth',49:'Envelope attack',
+      50:'Envelope decay / release',51:'Envelope sustain',52:'Delay time',53:'Delay feedback'
+    })
+  })
+  function range(lane,map,startTick,endTick){
+    const units=t=>Math.round(t*1000),start=units(startTick),end=units(endTick)
+    if(!Number.isFinite(startTick)||!Number.isFinite(endTick)||startTick!==start/1000||
+        endTick!==end/1000||start<0||end<=start||end>map.ticks*1000)
+      throw Error('Choose increasing ticks within 0–'+map.ticks+' with up to three decimals.')
+    const points=lane?.points??[],first=lower(points,start),last=lower(points,end)
+    const chase=first>0&&points[first]?.[0]!==start
+    if(!last)throw Error('Choose a lane with a value before the end tick.')
+    const origin=map.secondsAt(startTick),events=[]
+    for(let i=first-(chase?1:0);i<last;i++){
+      const [at,value]=points[i],tick=Math.max(at,start)/1000
+      events.push({tick,value,ms:(map.secondsAt(tick)-origin)*1000})
+    }
+    return {channel:lane.channel,startTick,endTick,chase,events,duration:(map.secondsAt(endTick)-origin)*1000}
+  }
+
+  // One shot. Freeze the applied port and physical channel on arm, then
+  // recheck them on every pump. Keep the normal panic/clear path informed.
+  class Audition {
+    static ready(ports){
+      return !!(ports.controls&&ports.output&&ports.output.state!=='disconnected'&&
+        typeof ports.output.clear==='function'&&!ports.device&&!ports.opening&&
+        ports.mode!=='follow'&&!ports.started&&!ports.sent.size)
+    }
+    constructor(ports,clip,profile,number){
+      if(!Number.isInteger(number)||!Object.hasOwn(targets,profile)||!Object.hasOwn(targets[profile],number))
+        throw Error('Choose a controller from the instrument chart.')
+      if(!Audition.ready(ports))throw Error('Apply a Studio CC output with playback stopped.')
+      this.ports=ports
+      this.output=ports.output
+      this.revision=ports.revision
+      this.wire=ports.channels[clip.channel-1]
+      this.clip=clip
+      this.number=number
+      this.index=0
+    }
+    pump(elapsed,origin){
+      const {ports,clip,wire,number}=this
+      if(this.stopped)return false
+      if(!Audition.ready(ports)||this.revision!==ports.revision||this.output!==ports.output||
+          wire!==ports.channels[clip.channel-1]){
+        this.stop()
+        throw Error('Output changed. Check the route and arm again.')
+      }
+      if(elapsed>=clip.duration){this.stop(true);return false}
+      const events=clip.events
+      // If the UI stalls, resume at the held value without dumping a backlog.
+      while(events[this.index+1]?.ms<=elapsed)this.index++
+      while(events[this.index]?.ms<=elapsed+50){
+        const {ms,value}=events[this.index++]
+        if(!ports.send([0xb0|(wire-1),number,value],origin+ms)){
+          this.stopped=true
+          throw Error('MIDI send failed. Check the receiver.')
+        }
+        ports.cc.set((wire-1)*128+number,value)
+      }
+      return true
+    }
+    stop(finished=false){
+      if(this.stopped)return
+      this.stopped=true
+      if(!this.index||this.ports.output!==this.output||this.ports.revision!==this.revision)return
+      // Do not drain any other bus or generate note releases on a CC preview.
+      if(!finished){
+        try{this.output.clear()}
+        catch{this.ports.stats.errors++;return false}
+      }
+      this.ports.cc.delete((this.wire-1)*128+this.number)
+    }
+  }
   function put(p,channel,cc,t,value,previous,before){
     const limits=Score.automation
     if(!Number.isInteger(channel)||channel<1||channel>14||!limits.accepts(cc)||
@@ -2418,7 +2576,7 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,put,remove,importChoices,planImport,Capture,Playback}
+  return {find,lower,count,targets,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
 })()
 </script>
 <script>
@@ -6726,8 +6884,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.3 Preview 1'
-  document.title='Volca Revival Studio 2.3 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.4 Preview 1'
+  document.title='Volca Revival Studio 2.4 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -8071,12 +8229,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.3.0-beta.1','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.4.0-beta.1','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.3.html'
+    a.download='Volca-Revival-Studio-2.4.html'
     a.click()
   }
 }
@@ -8473,6 +8631,30 @@ globalThis.StudioAutomation=(()=>{
     </div>
     <p id="ccRoute"></p>
     <p id="ccInfo" role="status"></p>
+    <details id="ccAudition">
+      <summary>Map &amp; audition · Bass and Keys</summary>
+      <p id="ccMeanings"></p>
+      <div class="actions">
+        <label>Instrument <select id="ccProfile"><option value="bass">volca bass</option><option value="keys">volca keys</option></select></label>
+        <label>Preview CC <select id="ccTarget"></select></label>
+      </div>
+      <p id="ccMapping"></p>
+      <div class="actions">
+        <label>From tick <input id="ccFrom" type="number" min="0" step="0.001"></label>
+        <label>Until tick <input id="ccTo" type="number" min="0.001" step="0.001"></label>
+        <button id="ccUseView">Use view</button>
+      </div>
+      <p id="ccRange"></p>
+      <div class="actions">
+        <button id="ccListen" class="light">Listen locally</button>
+        <button id="ccArmRange" aria-pressed="false">Arm MIDI range</button>
+        <button id="ccPlayRange" disabled>Send range once</button>
+        <button id="ccStopRange" disabled>Stop range</button>
+      </div>
+      <progress id="ccProgress" aria-label="Range progress" hidden></progress>
+      <p id="ccRangeInfo" role="status"></p>
+      <p>Local pitch follows the value. MIDI sends this CC alone. Play a key on the receiver to hear the effect. It may keep the last value. The song and exports stay unchanged.</p>
+    </details>
     </div>`
   const graph=$('ccPlot'),g=graph.getContext('2d')
   const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
@@ -8482,8 +8664,8 @@ globalThis.StudioAutomation=(()=>{
   const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
   const points=()=>A.find(p,channel(),cc())?.points??[]
   const info=text=>$('ccInfo').textContent=text
-  let selected=null,capture,playback,timer,entry,drag
-  const armed=()=>!!(capture||playback)
+  let selected=null,capture,playback,timer,entry,drag,audition
+  const armed=()=>!!(capture||playback||audition)
   const locked=()=>playing||armed()
   const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
   let review,opening=0
@@ -8630,6 +8812,141 @@ globalThis.StudioAutomation=(()=>{
     const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
     return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
   }
+  const panel=$('ccAudition'),progress=$('ccProgress')
+  const rangeInfo=text=>$('ccRangeInfo').textContent=text
+  let chartKey,viewMap
+  function useView(){
+    const [lo,hi]=bounds()
+    $('ccFrom').value=lo/1000
+    $('ccTo').value=hi/1000
+  }
+  function clip(){
+    return A.range(A.find(p,channel(),cc()),arrangementMap(),$('ccFrom').valueAsNumber,$('ccTo').valueAsNumber)
+  }
+  function outputReady(){
+    return A.Audition.ready(ports)&&$('pendingRoute').hidden&&
+      MidiFile.audibleLanes(p,arrangementMap().ticks).includes(A.find(p,channel(),cc()))
+  }
+  function rangeUI(){
+    if(!panel.open)return
+    const profile=$('ccProfile').value,chart=A.targets[profile],source=cc()
+    const key=[channel(),source,profile].join('-'),target=$('ccTarget'),map=arrangementMap()
+    if(key!==chartKey){
+      chartKey=key
+      target.replaceChildren()
+      option('ccTarget','','Choose destination')
+      for(const [n,label] of Object.entries(chart))option('ccTarget',n,n+' · '+label)
+      target.value=chart[source]?source:''
+      rangeInfo('')
+    }
+    if(viewMap!==map){
+      viewMap=map
+      $('ccFrom').max=map.ticks-.001
+      $('ccTo').max=map.ticks
+      useView()
+    }
+    const meaning=chart=>chart[source]||'unassigned'
+    $('ccMeanings').textContent='Source CC '+source+' · Bass '+meaning(A.targets.bass)+' · Keys '+meaning(A.targets.keys)+
+      (profile==='bass'?' · Bass has no direct cutoff CC.':'')
+    const wire=ports.channels[channel()-1],dest=chart[target.value]
+    $('ccMapping').textContent='Studio '+channel()+' / CC '+source+' → '+
+      (dest?'Ch '+wire+' / CC '+target.value+' · '+dest+' · same values':'choose a chart destination for MIDI')+
+      (outputReady()?' · '+(ports.output.name||ports.output.id):'. MIDI needs an applied Studio CC output, internal timing and an audible channel.')
+    let plan
+    try{
+      plan=audition?.clip??clip()
+      $('ccRange').textContent=quantity(plan.events.length,'value')+(plan.chase?' including the previous held value':'')+
+        ' · '+(plan.duration/1000).toFixed(3)+' s · end tick excluded'
+    }catch(error){$('ccRange').textContent=error.message}
+    for(const key of ['Profile','Target','From','To','UseView'])$('cc'+key).disabled=locked()
+    $('ccListen').disabled=!!busy()||!plan
+    const ready=!!audition?.midi&&!audition.running
+    $('ccArmRange').disabled=!ready&&(!!busy()||!plan||!dest||!outputReady())
+    $('ccArmRange').textContent=ready?'Disarm MIDI':audition?.midi?'Sending range…':'Arm MIDI range'
+    pressed($('ccArmRange'),!!audition?.midi)
+    $('ccPlayRange').disabled=!ready
+    $('ccStopRange').disabled=!audition
+    progress.hidden=!audition?.running
+  }
+  function endRange(text='Range stopped.',finished=false){
+    const run=audition
+    if(!run)return
+    audition=null
+    clearInterval(run.timer)
+    if(run.midi?.stop(finished)===false)text='Could not clear the MIDI queue. Check the receiver.'
+    if(run.osc){run.osc.stop();run.osc.disconnect()}
+    transport()
+    rangeInfo(text)
+  }
+  function beginRange(run,now){
+    const {duration}=run.clip
+    progress.max=duration
+    progress.value=0
+    const origin=now()+15
+    function advance(){
+      if(run!==audition)return
+      if(playing||!panel.open||!$('io').open||document.hidden||run.midi&&!outputReady())return endRange()
+      const elapsed=now()-origin
+      try{
+        run.midi?.pump(elapsed,origin)
+        if(elapsed>=duration)return endRange(run.midi?'Range finished. MIDI disarmed.':'Local range finished.',true)
+        progress.value=Math.max(0,elapsed)
+      }catch(error){endRange(error.message)}
+    }
+    run.timer=setInterval(advance,12)
+    advance()
+    return origin/1000
+  }
+  $('ccListen').onclick=async()=>{
+    if(busy())return
+    if(!p.master)return rangeInfo('Raise the Studio master level to hear the reference tone.')
+    const run=audition={clip:clip(),running:true}
+    transport()
+    rangeInfo('Playing local reference tone · no MIDI.')
+    try{
+      await audio()
+      if(run!==audition)return
+      const origin=beginRange(run,()=>ctx.currentTime*1000)
+      if(run!==audition)return
+      const osc=run.osc=ctx.createOscillator(),gain=ctx.createGain()
+      osc.connect(gain).connect(ctx.destination)
+      const {events,duration}=run.clip
+      const first=origin+events[0].ms/1000,last=origin+duration/1000,fade=Math.min(.005,(last-first)/2)
+      for(const {ms,value} of events)osc.frequency.setValueAtTime(110*2**(3*value/127),origin+ms/1000)
+      const level=.035*p.master/100
+      gain.gain.setValueAtTime(0,first).linearRampToValueAtTime(level,first+fade)
+        .setValueAtTime(level,last-fade).linearRampToValueAtTime(0,last)
+      osc.start(first);osc.stop(last)
+    }catch(error){if(run===audition)endRange(error.message)}
+  }
+  $('ccArmRange').onclick=()=>{
+    if(audition)return endRange('MIDI disarmed.')
+    if(busy()||!outputReady())return
+    try{
+      const plan=clip(),midi=new A.Audition(ports,plan,$('ccProfile').value,+$('ccTarget').value)
+      audition={clip:plan,midi}
+      transport()
+      rangeInfo('MIDI armed. Verify the output and channel, then choose Send range once.')
+    }catch(error){rangeInfo(error.message)}
+  }
+  $('ccPlayRange').onclick=()=>{
+    if(!audition?.midi||audition.running)return
+    audition.running=true
+    transport()
+    rangeInfo('Sending selected CC only.')
+    beginRange(audition,()=>performance.now())
+  }
+  $('ccStopRange').onclick=()=>endRange()
+  $('ccUseView').onclick=()=>{useView();rangeInfo('');rangeUI()}
+  for(const key of ['Profile','Target','From','To'])$('cc'+key).oninput=()=>{
+    endRange();rangeInfo('');rangeUI()
+  }
+  panel.ontoggle=()=>{if(panel.open)rangeUI();else endRange()}
+  $('io').addEventListener('close',()=>endRange())
+  $('routes').addEventListener('input',()=>{endRange();rangeUI()})
+  $('play').addEventListener('click',()=>endRange(),true)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)endRange()})
+  window.addEventListener('pagehide',()=>endRange())
   function draw(){
     const w=graph.clientWidth,h=graph.clientHeight
     if(!w||!h)return
@@ -8699,13 +9016,13 @@ globalThis.StudioAutomation=(()=>{
     $('ccNext').disabled=locked()||!chosen||index===data.length-1
     $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
     $('ccClear').disabled=locked()||!data.length
-    $('ccArm').disabled=playing||!!playback||!input
-    $('ccSend').disabled=playing||!!capture||!send||!p.automation?.length
+    $('ccArm').disabled=playing||!!playback||!!audition||!input
+    $('ccSend').disabled=playing||!!capture||!!audition||!send||!p.automation?.length
     $('ccArm').textContent=capture?'Record armed':'Record lane'
     $('ccSend').textContent=playback?'Send armed':'Send all lanes'
     pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
     $('ccPlay').textContent=playing?'Pause':'Play'
-    $('ccPlay').disabled=!playing&&ports.mode==='follow'
+    $('ccPlay').disabled=!!audition||!playing&&ports.mode==='follow'
     if(!playing)$('ccHeadLine').hidden=true
     $('ccRoute').textContent=(input?'Record CC '+cc()+' from input channel '+wire+'. ':'Apply a keyboard input accepting channel '+wire+' to record. ')+
       (send?'Send uses the primary output and the applied Studio channel map. ':'Enable note output and Studio CCs to send. ')+
@@ -8713,6 +9030,7 @@ globalThis.StudioAutomation=(()=>{
       'Stop or Pause disarms both. These lanes affect MIDI only.'
     $('ccSummary').textContent=(chosen?'Point '+(index+1)+' of '+data.length:data.length+' points')+
       ' · '+A.count(p)+' / 8,192 total'
+    rangeUI()
   }
   function select(t){
     const data=points()
@@ -8728,6 +9046,7 @@ globalThis.StudioAutomation=(()=>{
     transport();draw()
   }
   function refresh(){
+    endRange()
     const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
     lanes.replaceChildren();option('ccLanes','','Choose lane')
     for(const {channel,cc,points} of p.automation??[])
@@ -8829,6 +9148,7 @@ globalThis.StudioAutomation=(()=>{
     if($('io').open){transport();draw()}
   }
   function stop(){
+    if(audition)return endRange()
     const active=armed()
     capture=playback=entry=null
     flush()
@@ -8840,7 +9160,7 @@ globalThis.StudioAutomation=(()=>{
   }
   window.addEventListener('beforeunload',flush,{capture:true})
   $('ccPlay').onclick=()=>$('play').click()
-  $('ccStop').onclick=()=>$('stop').click()
+  $('ccStop').onclick=()=>audition?endRange():$('stop').click()
   $('ccArm').onclick=()=>{
     if(armed())return stop()
     capture=new A.Capture()
@@ -9010,6 +9330,67 @@ globalThis.StudioTimingCompare=(()=>{
     }
     return {modes}
   }
+  // One observation per take. A slow marker must not count as a separate
+  // repetition, and partial takes must not contribute invented zeroes.
+  function byOrder(group){
+    const bins=new Map()
+    group.pairs.forEach((pair,i)=>{
+      for(const mode of ['balanced',group.other]){
+        const s=pair[mode],rate=s.rate??null
+        const key=[mode,pair.first,rate].join('/')
+        if(!bins.has(key))bins.set(key,{mode,first:pair.first,rate,samples:[]})
+        bins.get(key).samples.push({pair:i+1,take:s})
+      }
+    })
+    const out=[]
+    for(const {mode,first,rate,samples} of bins.values()){
+      const complete=samples.filter(x=>x.take.status==='ok')
+      const values=(key,list=samples)=>list.map(x=>x.take[key]).filter(Number.isFinite)
+      const sum=key=>{
+        const v=values(key)
+        return v.length?v.reduce((a,b)=>a+b):null
+      }
+      const trace=state=>samples.filter(x=>x.take.trace.state===state).length
+      const errors=values('worst',complete).sort((x,y)=>x-y)
+      const worst=errors.at(-1)??null
+      const peak=complete.find(x=>x.take.worst===worst)
+      const gaps=values('gap')
+      out.push({
+        mode,first,rate,total:samples.length,good:complete.length,
+        attacks:sum('attacks'),expected:samples.length*group.expected,
+        median:median(errors),p95:errors[Math.ceil(.95*errors.length)-1]??null,
+        worst,peakPair:peak?.pair??null,marker:peak?.take.marker??null,
+        start:median(values('first',complete)),gap:gaps.length?Math.max(...gaps):null,
+        late:sum('late'),lateVoices:sum('lateVoices'),restarts:sum('restarts'),
+        unavailable:trace('unavailable'),missing:trace('missing'),extra:trace('extra'),
+        reference:trace('reference'),loss:trace('frame-loss'),unknown:trace('unknown'),
+        offsets:trace('offset'),loose:trace('unmatched')
+      })
+    }
+    return out
+  }
+  function formatCsv(rows){
+    const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
+    return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+  }
+  function orderCsv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','alternate','firstMode','mode',
+      'position','rate','complete','attempts','detected','expected','medianWorstMs','p95WorstMs',
+      'worstMs','worstPair','worstMarker','medianFirstMs','maxGapMs','lateSteps','lateVoices',
+      'restarts','unavailable','missing','extra','badReference','frameLoss','noTrace',
+      'traceOffset','traceUnmatched']]
+    for(const [side,groups] of [['A',a],['B',b]])if(groups){
+      for(const g of Array.isArray(groups)?groups:[groups]){
+        for(const s of byOrder(g)){
+          rows.push([side,g.source?'Studio · '+g.source:'',g.workload,g.gap,g.other,s.first,s.mode,
+            s.mode===s.first?1:2,s.rate,s.good,s.total,s.attacks,s.expected,s.median,s.p95,
+            s.worst,s.peakPair,s.marker,s.start,s.gap,s.late,s.lateVoices,s.restarts,
+            s.unavailable,s.missing,s.extra,s.reference,s.loss,s.unknown,s.offsets,s.loose])
+        }
+      }
+    }
+    return formatCsv(rows)
+  }
   function csv(a,b){
     const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode','status',
       'rate','detected','expected','armMs','leadMs','firstMs','offsetMs','worstMs','worstMarker',
@@ -9027,8 +9408,7 @@ globalThis.StudioTimingCompare=(()=>{
         }
       })
     }
-    const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
-    return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+    return formatCsv(rows)
   }
   function mount(root){
     const sections=['A','B']
@@ -9040,6 +9420,21 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcRepeats">
+              <summary>Repeats by order</summary>
+              <div class="actions">
+                <label>Show <select id="tcOrderFilter">
+                  <option value="all">Both orders</option>
+                  <option value="balanced">Balanced first</option>
+                  <option value="other">Live or Stage first</option>
+                </select></label>
+                <button id="tcOrderCsv">Save all groups CSV</button>
+              </div>
+              <p>OK / all counts complete takes against attempts. Each complete take contributes its worst timing error in ms. P95 is the 95th percentile. With fewer than 20 takes it equals the maximum.</p>
+              <p id="tcOrderNote" aria-live="polite"></p>
+              <div id="tcOrderRows"></div>
+              <p>The tables use the groups selected above. The order CSV includes all groups and both orders from the loaded files.</p>
+            </details>
             <div id="tcResults"></div>
             <p>Times in ms. Arm, start lead, first attack and offset are medians. Worst residual uses complete takes only. A single outlier can change the maximum.</p>
             <details id="tcDetails"><summary>Inspect every take</summary>
@@ -9082,15 +9477,78 @@ globalThis.StudioTimingCompare=(()=>{
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
       return parts.join(' · ')
     }
+    function renderOrders(){
+      const target=el('OrderRows'),filter=el('OrderFilter').value
+      target.replaceChildren()
+      el('OrderNote').textContent=''
+      if(!el('Repeats').open||el('Analysis').hidden)return
+      const tables=new Map(),notes=[]
+      for(const side of sections){
+        const g=selected(side)
+        if(!g)continue
+        const n=g.pairs.filter(p=>p.first==='balanced').length
+        if(!n||n===g.pairs.length)notes.push('Only one order recorded on '+side+'.')
+        else if(2*n!==g.pairs.length)notes.push('Unequal order counts on '+side+'.')
+        for(const s of byOrder(g)){
+          if(filter!=='all'&&s.first!==(filter==='other'?g.other:'balanced'))continue
+          const heading=[title(s.mode),title(g.workload),'Balanced + '+title(g.other),
+            g.gap?'injected '+g.gap+' ms':'',s.rate?s.rate+' Hz':'rate unknown'].filter(Boolean).join(' · ')
+          if(!tables.has(heading))tables.set(heading,[])
+          tables.get(heading).push({side,s})
+        }
+      }
+      if(!tables.size)notes.push('No takes in this order.')
+      else if(notes.length)notes.push('Try four pairs for two runs per order.')
+      el('OrderNote').textContent=notes.join(' ')
+      for(const [heading,rows] of tables){
+        const table=put(target,'table','')
+        table.createCaption().textContent=heading
+        const head=table.createTHead().insertRow()
+        const metrics=['Median','P95','Worst']
+        for(const name of ['Played first','OK / all',...metrics])put(head,'th',name).scope='col'
+        const body=table.createTBody()
+        rows.sort((a,b)=>a.s.first.localeCompare(b.s.first))
+        for(const {side,s} of rows){
+          const row=body.insertRow()
+          put(row,'th',side+' · '+title(s.first)).scope='row'
+          put(row,'td',s.good+'/'+s.total)
+          const values=[s.median,s.p95,s.worst]
+          metrics.forEach((label,i)=>{put(row,'td',format(values[i])).dataset.metric=label})
+          const detail=body.insertRow().insertCell()
+          detail.colSpan=5
+          const info=[]
+          if(s.peakPair)info.push('Peak in '+side+' '+s.peakPair+' at #'+s.marker)
+          if(s.start!=null)info.push('median first attack '+s.start+' ms')
+          if(s.gap!=null)info.push('longest gap '+s.gap+' ms')
+          if(s.attacks!=null)info.push(s.attacks+'/'+s.expected+' attacks')
+          detail.textContent=info.join(' · ')
+          const warnings=[]
+          if(s.good<s.total)warnings.push((s.total-s.good)+' incomplete or unavailable')
+          for(const [key,name] of Object.entries({missing:'missing attacks',extra:'extra attacks',
+            reference:'incomplete reference',loss:'WAV length mismatch',unknown:'no marker trace',
+            offsets:'trace misaligned',loose:'check marker alignment'})){
+            if(s[key])warnings.push(name+' in '+s[key]+'/'+s.total)
+          }
+          for(const [count,name] of [[s.late,'late step'],[s.lateVoices,'late voice setup'],[s.restarts,'restart']]){
+            if(count)warnings.push(count+' '+name+(count===1?'':'s'))
+          }
+          if(warnings.length)put(detail,'div',warnings.join(' · ')).className='tcWarning'
+        }
+      }
+    }
     function render(){
       const a=selected('A'),b=selected('B')
       const target=el('Results'),entries=el('Entries')
       target.replaceChildren()
       entries.replaceChildren()
       el('Analysis').hidden=!a&&!b
+      renderOrders()
       if(!a&&!b)return
       if(a&&b&&a.pairs.length!==b.pairs.length)
         put(target,'p','Different trial counts. Compare the individual takes too.').className='tcWarning'
+      const firstShare=g=>g.pairs.filter(p=>p.first==='balanced').length/g.pairs.length
+      if(a&&b&&firstShare(a)!==firstShare(b))
+        put(target,'p','Different proportions of Balanced-first pairs. Check Repeats by order before interpreting changes.').className='tcWarning'
       for(const [mode,{left,right,delta,reason}] of Object.entries(compare(a,b).modes)){
         const table=put(target,'table',''),head=table.createTHead().insertRow()
         for(const name of [title(mode),'A','B','B − A'])put(head,'th',name).scope='col'
@@ -9185,7 +9643,12 @@ globalThis.StudioTimingCompare=(()=>{
     }
     el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
       new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Repeats').ontoggle=renderOrders
+    el('OrderFilter').onchange=renderOrders
+    el('OrderCsv').onclick=()=>download('Studio-timing-orders.csv',
+      new Blob([orderCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
     el('Clear').onclick=()=>{
+      el('OrderFilter').value='all'
       for(const side of sections){
         revision[side]++
         delete sides[side]
@@ -9209,7 +9672,7 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,...(root?mount(root):{})})
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,...(root?mount(root):{})})
 })()
 </script>
 <script>
@@ -9351,13 +9814,14 @@ globalThis.StudioRig=(()=>{
   window.addEventListener('pagehide',()=>trial?.abort())
   $('cancelTiming').onclick=()=>trial?.abort()
   $('saveTiming').onclick=()=>{
-    if(receipt)download(Array.isArray(receipt)?'Studio-timing-3.json':'Studio-timing.json',receipt)
+    if(receipt)download(Array.isArray(receipt)?'Studio-timing-'+receipt.length+'.json':'Studio-timing.json',receipt)
   }
   $('timingLoad').onchange=()=>{
-    const long=$('timingLoad').value==='sustained'
-    const options=$('timingRuns').options
-    options[0].textContent=long?'1 pair · ~17 s':'1 pair · ~6 s'
-    options[1].textContent=long?'3 pairs · ~51 s':'3 pairs · ~18 s'
+    const seconds=$('timingLoad').value==='sustained'?17:6
+    for(const option of $('timingRuns').options){
+      const count=Number(option.value)
+      option.textContent=count+' pair'+(count===1?'':'s')+' · ~'+seconds*count+' s'
+    }
   }
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
@@ -9371,7 +9835,7 @@ globalThis.StudioRig=(()=>{
     trial=new AbortController()
     const dense=$('timingLoad').value==='dense',alternate=$('timingPair').value
     const sustained=$('timingLoad').value==='sustained'
-    const count=$('timingRuns').value==='3'?3:1
+    const runs=Number($('timingRuns').value),count=[3,4].includes(runs)?runs:1
     const locks=['grant','connect','probe','runTiming','checkSong','checkSet','timingLoad','timingPair','timingRuns'].map($)
     const before=locks.map(el=>el.disabled)
     for(const el of locks)el.disabled=true
@@ -11698,10 +12162,12 @@ globalThis.InstrumentRecords=(()=>{
   const fieldId=key=>'prInst'+key[0].toUpperCase()+key.slice(1)
   // Both sides are observations of the same model. Keep absent observations
   // separate from off states, and never infer other lanes from VCO grouping.
-  function compare(id,a,b){
-    if(id!=='bass'&&id!=='keys')throw Error('Choose Bass or Keys records.')
+  const comparable=id=>['bass','keys','kick','beats'].includes(id)
+  function compare(id,a,b,lane=''){
+    if(!comparable(id))throw Error('Choose Bass, Keys, Kick or Beats records.')
     const profile=P.instruments[id]
-    if(!a?.masks||!b?.masks||!a.annotations||!b.annotations)throw Error('Both records are required.')
+    if(!a?.masks||!b?.masks)throw Error('Both records are required.')
+    if(lane&&!Object.hasOwn(profile.lanes,lane))throw Error('Unknown lane for this model.')
     const missing=v=>v===null||v===''
     function field(title,left,right){
       if(left===undefined||right===undefined)throw Error('Both records must belong to the chosen model.')
@@ -11722,7 +12188,10 @@ globalThis.InstrumentRecords=(()=>{
     const steps=Array.from({length:profile.steps},(_,i)=>{
       const rows=[]
       for(const [type,labels] of [['masks',profile.lanes],['annotations',profile.annotations]]){
-        for(const [k,title] of Object.entries(labels))rows.push(field(title,a[type][k]?.[i],b[type][k]?.[i]))
+        for(const [k,title] of Object.entries(labels||{})){
+          const row=field(title,a[type]?.[k]?.[i],b[type]?.[k]?.[i])
+          if(!lane||lane===k)rows.push(row)
+        }
       }
       return group(rows)
     })
@@ -11731,7 +12200,7 @@ globalThis.InstrumentRecords=(()=>{
 
   const symbols={changed:'≠',gap:'±',same:'=',unknown:'?'}
   const states={changed:'Different',gap:'One side only',same:'Match',unknown:'Unknown'}
-  function comparison(root,editor,id,name,key,label,record,records){
+  function comparison(root,editor,id,name,key,label,record,records,slotCount){
     const toggle=button(root,'','Compare records','Compare '+name+' records',()=>{
       const opening=box.hidden
       toggle.setAttribute('aria-expanded',String(opening))
@@ -11750,7 +12219,7 @@ globalThis.InstrumentRecords=(()=>{
     root.insertBefore(box,editor)
     function open(){
       const R=RecoveryRig
-      const slots=Array.from({length:8},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
+      const slots=Array.from({length:slotCount},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
       const caption=k=>k.endsWith('/live')?'Live':'Slot '+fmt(+k.split('/')[1])
       add(box,'h3','rcA','A · '+name+' · '+label)
       add(box,'p','','Read only. Compare this position with another record or a JSON file from Save records.')
@@ -11765,6 +12234,14 @@ globalThis.InstrumentRecords=(()=>{
       file.hidden=true
       const local=button(tools,'','Use my records','Return to the current records',()=>choose(records,false))
       local.id='prUseCurrent'
+      let lane
+      if(id==='kick'||id==='beats'){
+        lane=add(add(tools,'label','','Step lane'),'select')
+        lane.id='prRecordLane'
+        lane.add(new Option('All lanes',''))
+        for(const [k,title] of Object.entries(P.instruments[id].lanes))lane.add(new Option(title,k))
+        lane.onchange=show
+      }
       const error=add(box,'p','rcNotice')
       error.id='prCompareError'
       error.setAttribute('role','alert')
@@ -11781,6 +12258,7 @@ globalThis.InstrumentRecords=(()=>{
         }
         if(external&&book[key])pick.value=key
         pick.disabled=!pick.length
+        if(lane)lane.disabled=pick.disabled
         if(!pick.length)pick.add(new Option('No other records',''))
         show()
       }
@@ -11812,13 +12290,17 @@ globalThis.InstrumentRecords=(()=>{
           return
         }
         const ref=source[pick.value]
-        const {steps,settings}=compare(id,record,ref)
+        const {steps,settings}=compare(id,record,ref,lane?.value)
         if(record.unit!==ref.unit)add(output,'p','rcNotice','The saved aliases differ. Check the original unit references.')
         if(id==='keys'&&(record.flux==='On'||ref.flux==='On')){
           add(output,'p','rcNotice','Flux is on in at least one record. Step numbers are landmarks. Check the continuous recording for exact timing.')
         }
         if(id==='bass'&&record.vcoGroup!==ref.vcoGroup){
           add(output,'p','rcNotice','Check VCO grouping before interpreting differences. Each lane shows its own observations.')
+        }
+        if(id==='kick')add(output,'p','','Check swing, tempo and volume separately. Kick leaves these controls out of sequence memory.')
+        if(id==='beats'&&(record.stutter!==ref.stutter||record.stutterPart!==ref.stutterPart)){
+          add(output,'p','rcNotice','Check the Stutter scope and selected part in Settings and sources before comparing the sound.')
         }
         const changed=steps.filter(s=>s.counts.changed).length,gaps=steps.filter(s=>s.counts.gap).length
         const summary=add(output,'p','','Steps with differences '+changed+'/16 · With gaps '+gaps+'/16')
@@ -11967,7 +12449,7 @@ globalThis.InstrumentRecords=(()=>{
       root.querySelector('summary').focus()
     })
     remove.id='prInstRemove'
-    if(profile.annotations)comparison(root,panel,id,name,key,label,record,records)
+    if(comparable(id))comparison(root,panel,id,name,key,label,record,records,n)
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
     if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){
@@ -12413,6 +12895,60 @@ globalThis.StudioArchive=(()=>{
 })()
 </script>
 <script>
+// An authenticated, read-only inventory. Only the allowlisted report is downloadable.
+'use strict'
+globalThis.StudioInspection=(()=>{
+  const R=RecoveryRig,A=StudioArchive
+  function count(rows,value){return rows.filter(x=>x===value).length}
+  function inventory(state){
+    const song=R.project(state.studio),book=state.preservation
+    const lanes=song.automation??[]
+    const records=book?.instrumentRecords??{}
+    const positions={}
+    const instruments=R.profiles.map(([id,,slots])=>{
+      const manual=book?.manual[id]
+      const row={id,slots,live:true,observations:0,coverage:null}
+      if(manual){
+        row.coverage=Object.fromEntries(Preservation.states.map(k=>[k,count(manual.slots,k)]))
+        const evidence=slot=>id==='fm'?(book.fmTakes??[]).filter(t=>t.slot===slot).length:
+          Number(Object.hasOwn(records,id+'/'+slot))
+        positions[id]=[...manual.slots,manual.working].map((status,i)=>{
+          const slot=i===slots?'live':i+1,observations=evidence(slot)
+          row.observations+=observations
+          return {slot,status,observations}
+        })
+      }
+      return row
+    })
+    const report={
+      format:'revival-archive-inspection/1',archive:state.format,records:book?.format??null,
+      song:{scenes:song.scenes.length,bars:song.chaining?song.chain.length:1,
+        samples:Score.sampleCount(song),patches:song.mix.filter(m=>m.patch).length,
+        lanes:lanes.length,points:lanes.reduce((n,l)=>n+l.points.length,0)},
+      instruments,
+      privateData:book?{
+        records:Object.keys(records).length,fmTakes:book.fmTakes?.length??0,
+        notes:Object.values(book.manual).filter(m=>m.note.length>0).length,
+        report:!!book.report,bank:!!book.bank,comparison:!!book.comparison
+      }:null
+    }
+    return {title:song.name,positions,report}
+  }
+  async function inspect(input,digest='',pass){
+    if(!(input instanceof Uint8Array)||input.length>A.limit)throw Error('Choose a Studio backup up to 4 MiB of content.')
+    const encrypted=A.encrypted(input)
+    const file=encrypted?await A.unseal(input,pass,digest):{data:input,pin:digest}
+    try{
+      const state=await R.open(file.data,file.pin,RigReferences)
+      return {...inventory(state),encrypted,pin:file.pin.toLowerCase(),filePin:file.sealedPin??file.pin.toLowerCase()}
+    }finally{
+      if(encrypted)file.data.fill(0)
+    }
+  }
+  return Object.freeze({inspect})
+})()
+</script>
+<script>
 // Recent history and undo live in this tab. Profile checkpoints are opt-in. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
@@ -12813,13 +13349,15 @@ globalThis.StudioPreservation=(()=>{
     previous.required=rotate
     secret.autocomplete=create?'new-password':'current-password'
     $('prPhraseLabel').textContent=rotate||verify?'New passphrase':'Passphrase'
-    $('prLockTitle').textContent=rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
-    $('prLockHint').textContent=rotate?
+    const inspecting=mode==='inspect'
+    $('prLockTitle').textContent=inspecting?'Inspect encrypted backup':rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=inspecting?
+      'Unlock only for inspection. This leaves your song, private records and backup history unchanged.':rotate?
       'Use a different, unique passphrase of at least 12 characters. Save it separately. There is no reset. The original remains usable with its old passphrase.':
       verify?'Use the new passphrase. Studio will compare the downloaded file and its contents without loading either into your song.':create?
       'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
       'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
-    $('prLockOK').textContent=rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
+    $('prLockOK').textContent=inspecting?'Unlock and inspect':rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
     $('prRepeat').hidden=again.disabled=!create
     again.required=create
     return new Promise(resolve=>{
@@ -12907,6 +13445,85 @@ globalThis.StudioPreservation=(()=>{
     const pin=history[current].sealedPin
     saveDigest(pin)
   }
+  const inspection=$('prInspection')
+  function clearInspection(){
+    for(const suffix of ['Source','Song','Stats','Hint','Units','Private','Hashes'])$('prInspect'+suffix).replaceChildren()
+    $('prInspectReport').onclick=null
+    $('prInspectDigests').open=false
+  }
+  function showInspection(info,recent=false){
+    clearInspection()
+    const {report:counts,encrypted,title,positions,pin,filePin}=info
+    const {song,instruments,privateData}=counts
+    const source=recent?'Selected copy · Plain content checked':encrypted?'Encrypted file · Authenticated':'Plain file · SHA-256 matched'
+    $('prInspectSource').textContent=source+' · Read only'
+    $('prInspectSong').textContent=title
+    const stats=$('prInspectStats')
+    for(const [key,name] of [['bars','Active bars'],['scenes','Scenes'],['samples','Sampled parts'],
+      ['patches','Edited patches'],['lanes','MIDI lanes'],['points','CC points']]){
+      const tile=add(stats,'div')
+      add(tile,'b','',String(song[key]))
+      add(tile,'span','',name)
+    }
+    $('prInspectHint').textContent='Seven virtual instruments with 58 saved slots and seven Live edits. '+
+      (privateData?'Expand each instrument to check your manual observations. A record does not imply full coverage.':
+        'This original format has no private observations.')
+    for(const [i,{id,slots,observations,coverage}] of instruments.entries()){
+      const name=R.profiles[i][1]
+      const caption=name+' · '+slots+' saved + Live'
+      const hint=id==='fm'?'takes':'records'
+      const units=$('prInspectUnits')
+      if(!coverage){add(units,'div','inspectPlain',caption);continue}
+      const details=add(units,'details')
+      const header=add(details,'summary','',caption)
+      add(header,'span','',observations+' '+hint)
+      add(details,'p','',coverage.recorded+' recorded · '+coverage.partial+' partial · '+
+          coverage.conflict+' conflict · '+coverage.unknown+' unknown in saved slots')
+      const list=add(details,'div','inspectPositions')
+      for(const {slot,status,observations:n} of positions[id]){
+        const row=add(list,'div')
+        add(row,'b','',slot==='live'?'Live':fmt(slot))
+        add(row,'span','',label(status))
+        if(n)add(row,'span','inspectEvidence',id==='fm'?n+' '+(n===1?'take':'takes'):'Record')
+      }
+    }
+    const privateBox=$('prInspectPrivate'),v=privateData
+    if(!v)privateBox.textContent='None included. Original backups keep the current private records during restore.'
+    else privateBox.textContent=v.records+' position records · '+v.fmTakes+' FM takes · '+v.notes+
+      ' unit notes. Coverage report '+(v.report?'included':'absent')+'. FM inventories '+(v.comparison?'both present':v.bank?'original only':'absent')+'.'
+    const hashes=$('prInspectHashes')
+    add(hashes,'p','',counts.archive+(counts.records?' · '+counts.records:''))
+    if(encrypted){
+      add(hashes,'span','','Encrypted file SHA-256')
+      add(hashes,'code','',filePin)
+    }
+    add(hashes,'span','','Plain archive SHA-256')
+    add(hashes,'code','',pin)
+    $('prInspectReport').onclick=()=>toFile('studio-counts.json',R.bytes(JSON.stringify(counts,null,2)+'\n'))
+    report('Inspected without adding or restoring a backup.')
+    inspection.showModal()
+    inspection.scrollTop=0
+  }
+  $('prInspectClose').onclick=()=>inspection.close()
+  inspection.addEventListener('close',clearInspection)
+  file('prInspect',async(data,name)=>{
+    guard()
+    const pin=$('prDigest').value.trim().toLowerCase()
+    let pass
+    if(A.encrypted(data)){
+      if(pin&&await R.hash(data)!==pin)throw Error('SHA-256 mismatch. Use the encrypted file digest.')
+      pass=await askKey(false,'inspect')
+      if(pass===null)return report('Inspection cancelled.')
+    }else if(/\.vrs$/i.test(name))throw Error('Unsupported or damaged encrypted backup.')
+    const result=await StudioInspection.inspect(data,pin,pass)
+    $('prDigest').value=''
+    showInspection(result)
+  },true)
+  $('prInspectRecent').onclick=()=>run(async()=>{
+    guard()
+    const h=history[current]
+    showInspection(await StudioInspection.inspect(h.data,h.pin),true)
+  })
   file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()
     if(A.encrypted(data)||/\.vrs$/i.test(name)){

@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.4 · MIDI mapping and rehearsal](https://github.com/fantuz/KORG-VOLCA-revival/milestone/25) · 16 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.4.0) and [desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.4.0-beta.1) | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) or [choose a download](workstation/distribution.md). |
+| [MIDI mapping](workstation/automation.md) | Check the destination for Bass or Keys and audition one time range locally. Sending a one-time controller pass requires explicit arming. |
+| [Timing analysis](workstation/timing_compare.md) | Split repeats by workload and playback order. Inspect skipped or incomplete captures and export the groups. Includes an [eight-pair recording](docs/Studio-2.3-order.json). |
+| [Read-only inspection](recovery/inspection.md) | Check a backup before opening it. Compare the counts with [the independent reader](recovery/open_backup.py). |
+| [Kick and Beats](recovery/record_compare.md) | Compare steps, settings and references in Inventory. Filter a single lane and find gaps independently of known differences. |
+
 ## [Studio 2.3 · DAW exchange and recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/24) · 16 December 2026
 
 | Area | What changed |

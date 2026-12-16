@@ -17,6 +17,92 @@ globalThis.CCAutomation=(()=>{
   function count(p){
     return (p.automation??[]).reduce((n,l)=>n+l.points.length,0)
   }
+
+  // Original volca MIDI implementation charts (linked in automation.md).
+  // A chart is a list of possible destinations, never an automatic rewrite.
+  const targets=Object.freeze({
+    bass:Object.freeze({
+      5:'Slide time',11:'Expression',40:'Octave',41:'LFO rate',42:'LFO intensity',
+      43:'VCO 1 pitch',44:'VCO 2 pitch',45:'VCO 3 pitch',46:'Envelope attack',
+      47:'Envelope decay / release',48:'Filter envelope depth',49:'Gate time'
+    }),
+    keys:Object.freeze({
+      5:'Portamento',11:'Expression',40:'Voice',41:'Octave',42:'Detune',
+      43:'VCO envelope depth',44:'Cutoff',45:'Filter envelope depth',46:'LFO rate',
+      47:'LFO pitch depth',48:'LFO filter depth',49:'Envelope attack',
+      50:'Envelope decay / release',51:'Envelope sustain',52:'Delay time',53:'Delay feedback'
+    })
+  })
+  function range(lane,map,startTick,endTick){
+    const units=t=>Math.round(t*1000),start=units(startTick),end=units(endTick)
+    if(!Number.isFinite(startTick)||!Number.isFinite(endTick)||startTick!==start/1000||
+        endTick!==end/1000||start<0||end<=start||end>map.ticks*1000)
+      throw Error('Choose increasing ticks within 0–'+map.ticks+' with up to three decimals.')
+    const points=lane?.points??[],first=lower(points,start),last=lower(points,end)
+    const chase=first>0&&points[first]?.[0]!==start
+    if(!last)throw Error('Choose a lane with a value before the end tick.')
+    const origin=map.secondsAt(startTick),events=[]
+    for(let i=first-(chase?1:0);i<last;i++){
+      const [at,value]=points[i],tick=Math.max(at,start)/1000
+      events.push({tick,value,ms:(map.secondsAt(tick)-origin)*1000})
+    }
+    return {channel:lane.channel,startTick,endTick,chase,events,duration:(map.secondsAt(endTick)-origin)*1000}
+  }
+
+  // One shot. Freeze the applied port and physical channel on arm, then
+  // recheck them on every pump. Keep the normal panic/clear path informed.
+  class Audition {
+    static ready(ports){
+      return !!(ports.controls&&ports.output&&ports.output.state!=='disconnected'&&
+        typeof ports.output.clear==='function'&&!ports.device&&!ports.opening&&
+        ports.mode!=='follow'&&!ports.started&&!ports.sent.size)
+    }
+    constructor(ports,clip,profile,number){
+      if(!Number.isInteger(number)||!Object.hasOwn(targets,profile)||!Object.hasOwn(targets[profile],number))
+        throw Error('Choose a controller from the instrument chart.')
+      if(!Audition.ready(ports))throw Error('Apply a Studio CC output with playback stopped.')
+      this.ports=ports
+      this.output=ports.output
+      this.revision=ports.revision
+      this.wire=ports.channels[clip.channel-1]
+      this.clip=clip
+      this.number=number
+      this.index=0
+    }
+    pump(elapsed,origin){
+      const {ports,clip,wire,number}=this
+      if(this.stopped)return false
+      if(!Audition.ready(ports)||this.revision!==ports.revision||this.output!==ports.output||
+          wire!==ports.channels[clip.channel-1]){
+        this.stop()
+        throw Error('Output changed. Check the route and arm again.')
+      }
+      if(elapsed>=clip.duration){this.stop(true);return false}
+      const events=clip.events
+      // If the UI stalls, resume at the held value without dumping a backlog.
+      while(events[this.index+1]?.ms<=elapsed)this.index++
+      while(events[this.index]?.ms<=elapsed+50){
+        const {ms,value}=events[this.index++]
+        if(!ports.send([0xb0|(wire-1),number,value],origin+ms)){
+          this.stopped=true
+          throw Error('MIDI send failed. Check the receiver.')
+        }
+        ports.cc.set((wire-1)*128+number,value)
+      }
+      return true
+    }
+    stop(finished=false){
+      if(this.stopped)return
+      this.stopped=true
+      if(!this.index||this.ports.output!==this.output||this.ports.revision!==this.revision)return
+      // Do not drain any other bus or generate note releases on a CC preview.
+      if(!finished){
+        try{this.output.clear()}
+        catch{this.ports.stats.errors++;return false}
+      }
+      this.ports.cc.delete((this.wire-1)*128+this.number)
+    }
+  }
   function put(p,channel,cc,t,value,previous,before){
     const limits=Score.automation
     if(!Number.isInteger(channel)||channel<1||channel>14||!limits.accepts(cc)||
@@ -164,5 +250,5 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,put,remove,importChoices,planImport,Capture,Playback}
+  return {find,lower,count,targets,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
 })()

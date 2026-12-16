@@ -135,6 +135,67 @@ globalThis.StudioTimingCompare=(()=>{
     }
     return {modes}
   }
+  // One observation per take. A slow marker must not count as a separate
+  // repetition, and partial takes must not contribute invented zeroes.
+  function byOrder(group){
+    const bins=new Map()
+    group.pairs.forEach((pair,i)=>{
+      for(const mode of ['balanced',group.other]){
+        const s=pair[mode],rate=s.rate??null
+        const key=[mode,pair.first,rate].join('/')
+        if(!bins.has(key))bins.set(key,{mode,first:pair.first,rate,samples:[]})
+        bins.get(key).samples.push({pair:i+1,take:s})
+      }
+    })
+    const out=[]
+    for(const {mode,first,rate,samples} of bins.values()){
+      const complete=samples.filter(x=>x.take.status==='ok')
+      const values=(key,list=samples)=>list.map(x=>x.take[key]).filter(Number.isFinite)
+      const sum=key=>{
+        const v=values(key)
+        return v.length?v.reduce((a,b)=>a+b):null
+      }
+      const trace=state=>samples.filter(x=>x.take.trace.state===state).length
+      const errors=values('worst',complete).sort((x,y)=>x-y)
+      const worst=errors.at(-1)??null
+      const peak=complete.find(x=>x.take.worst===worst)
+      const gaps=values('gap')
+      out.push({
+        mode,first,rate,total:samples.length,good:complete.length,
+        attacks:sum('attacks'),expected:samples.length*group.expected,
+        median:median(errors),p95:errors[Math.ceil(.95*errors.length)-1]??null,
+        worst,peakPair:peak?.pair??null,marker:peak?.take.marker??null,
+        start:median(values('first',complete)),gap:gaps.length?Math.max(...gaps):null,
+        late:sum('late'),lateVoices:sum('lateVoices'),restarts:sum('restarts'),
+        unavailable:trace('unavailable'),missing:trace('missing'),extra:trace('extra'),
+        reference:trace('reference'),loss:trace('frame-loss'),unknown:trace('unknown'),
+        offsets:trace('offset'),loose:trace('unmatched')
+      })
+    }
+    return out
+  }
+  function formatCsv(rows){
+    const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
+    return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+  }
+  function orderCsv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','alternate','firstMode','mode',
+      'position','rate','complete','attempts','detected','expected','medianWorstMs','p95WorstMs',
+      'worstMs','worstPair','worstMarker','medianFirstMs','maxGapMs','lateSteps','lateVoices',
+      'restarts','unavailable','missing','extra','badReference','frameLoss','noTrace',
+      'traceOffset','traceUnmatched']]
+    for(const [side,groups] of [['A',a],['B',b]])if(groups){
+      for(const g of Array.isArray(groups)?groups:[groups]){
+        for(const s of byOrder(g)){
+          rows.push([side,g.source?'Studio · '+g.source:'',g.workload,g.gap,g.other,s.first,s.mode,
+            s.mode===s.first?1:2,s.rate,s.good,s.total,s.attacks,s.expected,s.median,s.p95,
+            s.worst,s.peakPair,s.marker,s.start,s.gap,s.late,s.lateVoices,s.restarts,
+            s.unavailable,s.missing,s.extra,s.reference,s.loss,s.unknown,s.offsets,s.loose])
+        }
+      }
+    }
+    return formatCsv(rows)
+  }
   function csv(a,b){
     const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode','status',
       'rate','detected','expected','armMs','leadMs','firstMs','offsetMs','worstMs','worstMarker',
@@ -152,8 +213,7 @@ globalThis.StudioTimingCompare=(()=>{
         }
       })
     }
-    const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
-    return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
+    return formatCsv(rows)
   }
   function mount(root){
     const sections=['A','B']
@@ -165,6 +225,21 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcRepeats">
+              <summary>Repeats by order</summary>
+              <div class="actions">
+                <label>Show <select id="tcOrderFilter">
+                  <option value="all">Both orders</option>
+                  <option value="balanced">Balanced first</option>
+                  <option value="other">Live or Stage first</option>
+                </select></label>
+                <button id="tcOrderCsv">Save all groups CSV</button>
+              </div>
+              <p>OK / all counts complete takes against attempts. Each complete take contributes its worst timing error in ms. P95 is the 95th percentile. With fewer than 20 takes it equals the maximum.</p>
+              <p id="tcOrderNote" aria-live="polite"></p>
+              <div id="tcOrderRows"></div>
+              <p>The tables use the groups selected above. The order CSV includes all groups and both orders from the loaded files.</p>
+            </details>
             <div id="tcResults"></div>
             <p>Times in ms. Arm, start lead, first attack and offset are medians. Worst residual uses complete takes only. A single outlier can change the maximum.</p>
             <details id="tcDetails"><summary>Inspect every take</summary>
@@ -207,15 +282,78 @@ globalThis.StudioTimingCompare=(()=>{
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
       return parts.join(' · ')
     }
+    function renderOrders(){
+      const target=el('OrderRows'),filter=el('OrderFilter').value
+      target.replaceChildren()
+      el('OrderNote').textContent=''
+      if(!el('Repeats').open||el('Analysis').hidden)return
+      const tables=new Map(),notes=[]
+      for(const side of sections){
+        const g=selected(side)
+        if(!g)continue
+        const n=g.pairs.filter(p=>p.first==='balanced').length
+        if(!n||n===g.pairs.length)notes.push('Only one order recorded on '+side+'.')
+        else if(2*n!==g.pairs.length)notes.push('Unequal order counts on '+side+'.')
+        for(const s of byOrder(g)){
+          if(filter!=='all'&&s.first!==(filter==='other'?g.other:'balanced'))continue
+          const heading=[title(s.mode),title(g.workload),'Balanced + '+title(g.other),
+            g.gap?'injected '+g.gap+' ms':'',s.rate?s.rate+' Hz':'rate unknown'].filter(Boolean).join(' · ')
+          if(!tables.has(heading))tables.set(heading,[])
+          tables.get(heading).push({side,s})
+        }
+      }
+      if(!tables.size)notes.push('No takes in this order.')
+      else if(notes.length)notes.push('Try four pairs for two runs per order.')
+      el('OrderNote').textContent=notes.join(' ')
+      for(const [heading,rows] of tables){
+        const table=put(target,'table','')
+        table.createCaption().textContent=heading
+        const head=table.createTHead().insertRow()
+        const metrics=['Median','P95','Worst']
+        for(const name of ['Played first','OK / all',...metrics])put(head,'th',name).scope='col'
+        const body=table.createTBody()
+        rows.sort((a,b)=>a.s.first.localeCompare(b.s.first))
+        for(const {side,s} of rows){
+          const row=body.insertRow()
+          put(row,'th',side+' · '+title(s.first)).scope='row'
+          put(row,'td',s.good+'/'+s.total)
+          const values=[s.median,s.p95,s.worst]
+          metrics.forEach((label,i)=>{put(row,'td',format(values[i])).dataset.metric=label})
+          const detail=body.insertRow().insertCell()
+          detail.colSpan=5
+          const info=[]
+          if(s.peakPair)info.push('Peak in '+side+' '+s.peakPair+' at #'+s.marker)
+          if(s.start!=null)info.push('median first attack '+s.start+' ms')
+          if(s.gap!=null)info.push('longest gap '+s.gap+' ms')
+          if(s.attacks!=null)info.push(s.attacks+'/'+s.expected+' attacks')
+          detail.textContent=info.join(' · ')
+          const warnings=[]
+          if(s.good<s.total)warnings.push((s.total-s.good)+' incomplete or unavailable')
+          for(const [key,name] of Object.entries({missing:'missing attacks',extra:'extra attacks',
+            reference:'incomplete reference',loss:'WAV length mismatch',unknown:'no marker trace',
+            offsets:'trace misaligned',loose:'check marker alignment'})){
+            if(s[key])warnings.push(name+' in '+s[key]+'/'+s.total)
+          }
+          for(const [count,name] of [[s.late,'late step'],[s.lateVoices,'late voice setup'],[s.restarts,'restart']]){
+            if(count)warnings.push(count+' '+name+(count===1?'':'s'))
+          }
+          if(warnings.length)put(detail,'div',warnings.join(' · ')).className='tcWarning'
+        }
+      }
+    }
     function render(){
       const a=selected('A'),b=selected('B')
       const target=el('Results'),entries=el('Entries')
       target.replaceChildren()
       entries.replaceChildren()
       el('Analysis').hidden=!a&&!b
+      renderOrders()
       if(!a&&!b)return
       if(a&&b&&a.pairs.length!==b.pairs.length)
         put(target,'p','Different trial counts. Compare the individual takes too.').className='tcWarning'
+      const firstShare=g=>g.pairs.filter(p=>p.first==='balanced').length/g.pairs.length
+      if(a&&b&&firstShare(a)!==firstShare(b))
+        put(target,'p','Different proportions of Balanced-first pairs. Check Repeats by order before interpreting changes.').className='tcWarning'
       for(const [mode,{left,right,delta,reason}] of Object.entries(compare(a,b).modes)){
         const table=put(target,'table',''),head=table.createTHead().insertRow()
         for(const name of [title(mode),'A','B','B − A'])put(head,'th',name).scope='col'
@@ -310,7 +448,12 @@ globalThis.StudioTimingCompare=(()=>{
     }
     el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
       new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Repeats').ontoggle=renderOrders
+    el('OrderFilter').onchange=renderOrders
+    el('OrderCsv').onclick=()=>download('Studio-timing-orders.csv',
+      new Blob([orderCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
     el('Clear').onclick=()=>{
+      el('OrderFilter').value='all'
       for(const side of sections){
         revision[side]++
         delete sides[side]
@@ -334,5 +477,5 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,...(root?mount(root):{})})
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,...(root?mount(root):{})})
 })()

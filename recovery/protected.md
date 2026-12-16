@@ -1,5 +1,7 @@
 # Protect a backup and restore just what you need
 
+Use [Inspect file](inspection.md) to verify an encrypted archive and review its contents without adding it to history. The independent reader can also print the same counts with `--inspect`.
+
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Librarian](librarian.md) · [Preview changes](restore_previews.md) · [Checkpoints](crash.md)
 
 **Already have an encrypted file?** [Change its passphrase on a verified copy](migration.md). No restore is required.

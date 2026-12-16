@@ -398,13 +398,15 @@ globalThis.StudioPreservation=(()=>{
     previous.required=rotate
     secret.autocomplete=create?'new-password':'current-password'
     $('prPhraseLabel').textContent=rotate||verify?'New passphrase':'Passphrase'
-    $('prLockTitle').textContent=rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
-    $('prLockHint').textContent=rotate?
+    const inspecting=mode==='inspect'
+    $('prLockTitle').textContent=inspecting?'Inspect encrypted backup':rotate?'Change passphrase on a copy':verify?'Verify downloaded copy':create?'Save encrypted backup':'Open encrypted backup'
+    $('prLockHint').textContent=inspecting?
+      'Unlock only for inspection. This leaves your song, private records and backup history unchanged.':rotate?
       'Use a different, unique passphrase of at least 12 characters. Save it separately. There is no reset. The original remains usable with its old passphrase.':
       verify?'Use the new passphrase. Studio will compare the downloaded file and its contents without loading either into your song.':create?
       'Use a long, unique passphrase of at least 12 characters. Keep it separately. Studio cannot recover a lost passphrase. This protects the exported file only.':
       'Enter the original passphrase exactly. Opening a file adds a decrypted copy to this tab without replacing your song.'
-    $('prLockOK').textContent=rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
+    $('prLockOK').textContent=inspecting?'Unlock and inspect':rotate?'Create encrypted copy':verify?'Verify copy':create?'Encrypt and save':'Unlock'
     $('prRepeat').hidden=again.disabled=!create
     again.required=create
     return new Promise(resolve=>{
@@ -492,6 +494,85 @@ globalThis.StudioPreservation=(()=>{
     const pin=history[current].sealedPin
     saveDigest(pin)
   }
+  const inspection=$('prInspection')
+  function clearInspection(){
+    for(const suffix of ['Source','Song','Stats','Hint','Units','Private','Hashes'])$('prInspect'+suffix).replaceChildren()
+    $('prInspectReport').onclick=null
+    $('prInspectDigests').open=false
+  }
+  function showInspection(info,recent=false){
+    clearInspection()
+    const {report:counts,encrypted,title,positions,pin,filePin}=info
+    const {song,instruments,privateData}=counts
+    const source=recent?'Selected copy · Plain content checked':encrypted?'Encrypted file · Authenticated':'Plain file · SHA-256 matched'
+    $('prInspectSource').textContent=source+' · Read only'
+    $('prInspectSong').textContent=title
+    const stats=$('prInspectStats')
+    for(const [key,name] of [['bars','Active bars'],['scenes','Scenes'],['samples','Sampled parts'],
+      ['patches','Edited patches'],['lanes','MIDI lanes'],['points','CC points']]){
+      const tile=add(stats,'div')
+      add(tile,'b','',String(song[key]))
+      add(tile,'span','',name)
+    }
+    $('prInspectHint').textContent='Seven virtual instruments with 58 saved slots and seven Live edits. '+
+      (privateData?'Expand each instrument to check your manual observations. A record does not imply full coverage.':
+        'This original format has no private observations.')
+    for(const [i,{id,slots,observations,coverage}] of instruments.entries()){
+      const name=R.profiles[i][1]
+      const caption=name+' · '+slots+' saved + Live'
+      const hint=id==='fm'?'takes':'records'
+      const units=$('prInspectUnits')
+      if(!coverage){add(units,'div','inspectPlain',caption);continue}
+      const details=add(units,'details')
+      const header=add(details,'summary','',caption)
+      add(header,'span','',observations+' '+hint)
+      add(details,'p','',coverage.recorded+' recorded · '+coverage.partial+' partial · '+
+          coverage.conflict+' conflict · '+coverage.unknown+' unknown in saved slots')
+      const list=add(details,'div','inspectPositions')
+      for(const {slot,status,observations:n} of positions[id]){
+        const row=add(list,'div')
+        add(row,'b','',slot==='live'?'Live':fmt(slot))
+        add(row,'span','',label(status))
+        if(n)add(row,'span','inspectEvidence',id==='fm'?n+' '+(n===1?'take':'takes'):'Record')
+      }
+    }
+    const privateBox=$('prInspectPrivate'),v=privateData
+    if(!v)privateBox.textContent='None included. Original backups keep the current private records during restore.'
+    else privateBox.textContent=v.records+' position records · '+v.fmTakes+' FM takes · '+v.notes+
+      ' unit notes. Coverage report '+(v.report?'included':'absent')+'. FM inventories '+(v.comparison?'both present':v.bank?'original only':'absent')+'.'
+    const hashes=$('prInspectHashes')
+    add(hashes,'p','',counts.archive+(counts.records?' · '+counts.records:''))
+    if(encrypted){
+      add(hashes,'span','','Encrypted file SHA-256')
+      add(hashes,'code','',filePin)
+    }
+    add(hashes,'span','','Plain archive SHA-256')
+    add(hashes,'code','',pin)
+    $('prInspectReport').onclick=()=>toFile('studio-counts.json',R.bytes(JSON.stringify(counts,null,2)+'\n'))
+    report('Inspected without adding or restoring a backup.')
+    inspection.showModal()
+    inspection.scrollTop=0
+  }
+  $('prInspectClose').onclick=()=>inspection.close()
+  inspection.addEventListener('close',clearInspection)
+  file('prInspect',async(data,name)=>{
+    guard()
+    const pin=$('prDigest').value.trim().toLowerCase()
+    let pass
+    if(A.encrypted(data)){
+      if(pin&&await R.hash(data)!==pin)throw Error('SHA-256 mismatch. Use the encrypted file digest.')
+      pass=await askKey(false,'inspect')
+      if(pass===null)return report('Inspection cancelled.')
+    }else if(/\.vrs$/i.test(name))throw Error('Unsupported or damaged encrypted backup.')
+    const result=await StudioInspection.inspect(data,pin,pass)
+    $('prDigest').value=''
+    showInspection(result)
+  },true)
+  $('prInspectRecent').onclick=()=>run(async()=>{
+    guard()
+    const h=history[current]
+    showInspection(await StudioInspection.inspect(h.data,h.pin),true)
+  })
   file('prOpen',async (data,name)=>{
     const pin=$('prDigest').value.trim().toLowerCase()
     if(A.encrypted(data)||/\.vrs$/i.test(name)){

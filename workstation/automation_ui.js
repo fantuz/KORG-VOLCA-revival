@@ -57,6 +57,30 @@ globalThis.StudioAutomation=(()=>{
     </div>
     <p id="ccRoute"></p>
     <p id="ccInfo" role="status"></p>
+    <details id="ccAudition">
+      <summary>Map &amp; audition · Bass and Keys</summary>
+      <p id="ccMeanings"></p>
+      <div class="actions">
+        <label>Instrument <select id="ccProfile"><option value="bass">volca bass</option><option value="keys">volca keys</option></select></label>
+        <label>Preview CC <select id="ccTarget"></select></label>
+      </div>
+      <p id="ccMapping"></p>
+      <div class="actions">
+        <label>From tick <input id="ccFrom" type="number" min="0" step="0.001"></label>
+        <label>Until tick <input id="ccTo" type="number" min="0.001" step="0.001"></label>
+        <button id="ccUseView">Use view</button>
+      </div>
+      <p id="ccRange"></p>
+      <div class="actions">
+        <button id="ccListen" class="light">Listen locally</button>
+        <button id="ccArmRange" aria-pressed="false">Arm MIDI range</button>
+        <button id="ccPlayRange" disabled>Send range once</button>
+        <button id="ccStopRange" disabled>Stop range</button>
+      </div>
+      <progress id="ccProgress" aria-label="Range progress" hidden></progress>
+      <p id="ccRangeInfo" role="status"></p>
+      <p>Local pitch follows the value. MIDI sends this CC alone. Play a key on the receiver to hear the effect. It may keep the last value. The song and exports stay unchanged.</p>
+    </details>
     </div>`
   const graph=$('ccPlot'),g=graph.getContext('2d')
   const names={1:'Modulation',7:'Level',10:'Pan',11:'Expression',71:'Color',74:'Cutoff',75:'Decay',94:'Send'}
@@ -66,8 +90,8 @@ globalThis.StudioAutomation=(()=>{
   const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
   const points=()=>A.find(p,channel(),cc())?.points??[]
   const info=text=>$('ccInfo').textContent=text
-  let selected=null,capture,playback,timer,entry,drag
-  const armed=()=>!!(capture||playback)
+  let selected=null,capture,playback,timer,entry,drag,audition
+  const armed=()=>!!(capture||playback||audition)
   const locked=()=>playing||armed()
   const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
   let review,opening=0
@@ -214,6 +238,141 @@ globalThis.StudioAutomation=(()=>{
     const map=arrangementMap(),bar=map.bars[+$('ccView').value-1]
     return bar?[bar.tick*1000,(bar.tick+bar.steps*24)*1000]:[0,map.ticks*1000]
   }
+  const panel=$('ccAudition'),progress=$('ccProgress')
+  const rangeInfo=text=>$('ccRangeInfo').textContent=text
+  let chartKey,viewMap
+  function useView(){
+    const [lo,hi]=bounds()
+    $('ccFrom').value=lo/1000
+    $('ccTo').value=hi/1000
+  }
+  function clip(){
+    return A.range(A.find(p,channel(),cc()),arrangementMap(),$('ccFrom').valueAsNumber,$('ccTo').valueAsNumber)
+  }
+  function outputReady(){
+    return A.Audition.ready(ports)&&$('pendingRoute').hidden&&
+      MidiFile.audibleLanes(p,arrangementMap().ticks).includes(A.find(p,channel(),cc()))
+  }
+  function rangeUI(){
+    if(!panel.open)return
+    const profile=$('ccProfile').value,chart=A.targets[profile],source=cc()
+    const key=[channel(),source,profile].join('-'),target=$('ccTarget'),map=arrangementMap()
+    if(key!==chartKey){
+      chartKey=key
+      target.replaceChildren()
+      option('ccTarget','','Choose destination')
+      for(const [n,label] of Object.entries(chart))option('ccTarget',n,n+' · '+label)
+      target.value=chart[source]?source:''
+      rangeInfo('')
+    }
+    if(viewMap!==map){
+      viewMap=map
+      $('ccFrom').max=map.ticks-.001
+      $('ccTo').max=map.ticks
+      useView()
+    }
+    const meaning=chart=>chart[source]||'unassigned'
+    $('ccMeanings').textContent='Source CC '+source+' · Bass '+meaning(A.targets.bass)+' · Keys '+meaning(A.targets.keys)+
+      (profile==='bass'?' · Bass has no direct cutoff CC.':'')
+    const wire=ports.channels[channel()-1],dest=chart[target.value]
+    $('ccMapping').textContent='Studio '+channel()+' / CC '+source+' → '+
+      (dest?'Ch '+wire+' / CC '+target.value+' · '+dest+' · same values':'choose a chart destination for MIDI')+
+      (outputReady()?' · '+(ports.output.name||ports.output.id):'. MIDI needs an applied Studio CC output, internal timing and an audible channel.')
+    let plan
+    try{
+      plan=audition?.clip??clip()
+      $('ccRange').textContent=quantity(plan.events.length,'value')+(plan.chase?' including the previous held value':'')+
+        ' · '+(plan.duration/1000).toFixed(3)+' s · end tick excluded'
+    }catch(error){$('ccRange').textContent=error.message}
+    for(const key of ['Profile','Target','From','To','UseView'])$('cc'+key).disabled=locked()
+    $('ccListen').disabled=!!busy()||!plan
+    const ready=!!audition?.midi&&!audition.running
+    $('ccArmRange').disabled=!ready&&(!!busy()||!plan||!dest||!outputReady())
+    $('ccArmRange').textContent=ready?'Disarm MIDI':audition?.midi?'Sending range…':'Arm MIDI range'
+    pressed($('ccArmRange'),!!audition?.midi)
+    $('ccPlayRange').disabled=!ready
+    $('ccStopRange').disabled=!audition
+    progress.hidden=!audition?.running
+  }
+  function endRange(text='Range stopped.',finished=false){
+    const run=audition
+    if(!run)return
+    audition=null
+    clearInterval(run.timer)
+    if(run.midi?.stop(finished)===false)text='Could not clear the MIDI queue. Check the receiver.'
+    if(run.osc){run.osc.stop();run.osc.disconnect()}
+    transport()
+    rangeInfo(text)
+  }
+  function beginRange(run,now){
+    const {duration}=run.clip
+    progress.max=duration
+    progress.value=0
+    const origin=now()+15
+    function advance(){
+      if(run!==audition)return
+      if(playing||!panel.open||!$('io').open||document.hidden||run.midi&&!outputReady())return endRange()
+      const elapsed=now()-origin
+      try{
+        run.midi?.pump(elapsed,origin)
+        if(elapsed>=duration)return endRange(run.midi?'Range finished. MIDI disarmed.':'Local range finished.',true)
+        progress.value=Math.max(0,elapsed)
+      }catch(error){endRange(error.message)}
+    }
+    run.timer=setInterval(advance,12)
+    advance()
+    return origin/1000
+  }
+  $('ccListen').onclick=async()=>{
+    if(busy())return
+    if(!p.master)return rangeInfo('Raise the Studio master level to hear the reference tone.')
+    const run=audition={clip:clip(),running:true}
+    transport()
+    rangeInfo('Playing local reference tone · no MIDI.')
+    try{
+      await audio()
+      if(run!==audition)return
+      const origin=beginRange(run,()=>ctx.currentTime*1000)
+      if(run!==audition)return
+      const osc=run.osc=ctx.createOscillator(),gain=ctx.createGain()
+      osc.connect(gain).connect(ctx.destination)
+      const {events,duration}=run.clip
+      const first=origin+events[0].ms/1000,last=origin+duration/1000,fade=Math.min(.005,(last-first)/2)
+      for(const {ms,value} of events)osc.frequency.setValueAtTime(110*2**(3*value/127),origin+ms/1000)
+      const level=.035*p.master/100
+      gain.gain.setValueAtTime(0,first).linearRampToValueAtTime(level,first+fade)
+        .setValueAtTime(level,last-fade).linearRampToValueAtTime(0,last)
+      osc.start(first);osc.stop(last)
+    }catch(error){if(run===audition)endRange(error.message)}
+  }
+  $('ccArmRange').onclick=()=>{
+    if(audition)return endRange('MIDI disarmed.')
+    if(busy()||!outputReady())return
+    try{
+      const plan=clip(),midi=new A.Audition(ports,plan,$('ccProfile').value,+$('ccTarget').value)
+      audition={clip:plan,midi}
+      transport()
+      rangeInfo('MIDI armed. Verify the output and channel, then choose Send range once.')
+    }catch(error){rangeInfo(error.message)}
+  }
+  $('ccPlayRange').onclick=()=>{
+    if(!audition?.midi||audition.running)return
+    audition.running=true
+    transport()
+    rangeInfo('Sending selected CC only.')
+    beginRange(audition,()=>performance.now())
+  }
+  $('ccStopRange').onclick=()=>endRange()
+  $('ccUseView').onclick=()=>{useView();rangeInfo('');rangeUI()}
+  for(const key of ['Profile','Target','From','To'])$('cc'+key).oninput=()=>{
+    endRange();rangeInfo('');rangeUI()
+  }
+  panel.ontoggle=()=>{if(panel.open)rangeUI();else endRange()}
+  $('io').addEventListener('close',()=>endRange())
+  $('routes').addEventListener('input',()=>{endRange();rangeUI()})
+  $('play').addEventListener('click',()=>endRange(),true)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)endRange()})
+  window.addEventListener('pagehide',()=>endRange())
   function draw(){
     const w=graph.clientWidth,h=graph.clientHeight
     if(!w||!h)return
@@ -283,13 +442,13 @@ globalThis.StudioAutomation=(()=>{
     $('ccNext').disabled=locked()||!chosen||index===data.length-1
     $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
     $('ccClear').disabled=locked()||!data.length
-    $('ccArm').disabled=playing||!!playback||!input
-    $('ccSend').disabled=playing||!!capture||!send||!p.automation?.length
+    $('ccArm').disabled=playing||!!playback||!!audition||!input
+    $('ccSend').disabled=playing||!!capture||!!audition||!send||!p.automation?.length
     $('ccArm').textContent=capture?'Record armed':'Record lane'
     $('ccSend').textContent=playback?'Send armed':'Send all lanes'
     pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
     $('ccPlay').textContent=playing?'Pause':'Play'
-    $('ccPlay').disabled=!playing&&ports.mode==='follow'
+    $('ccPlay').disabled=!!audition||!playing&&ports.mode==='follow'
     if(!playing)$('ccHeadLine').hidden=true
     $('ccRoute').textContent=(input?'Record CC '+cc()+' from input channel '+wire+'. ':'Apply a keyboard input accepting channel '+wire+' to record. ')+
       (send?'Send uses the primary output and the applied Studio channel map. ':'Enable note output and Studio CCs to send. ')+
@@ -297,6 +456,7 @@ globalThis.StudioAutomation=(()=>{
       'Stop or Pause disarms both. These lanes affect MIDI only.'
     $('ccSummary').textContent=(chosen?'Point '+(index+1)+' of '+data.length:data.length+' points')+
       ' · '+A.count(p)+' / 8,192 total'
+    rangeUI()
   }
   function select(t){
     const data=points()
@@ -312,6 +472,7 @@ globalThis.StudioAutomation=(()=>{
     transport();draw()
   }
   function refresh(){
+    endRange()
     const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
     lanes.replaceChildren();option('ccLanes','','Choose lane')
     for(const {channel,cc,points} of p.automation??[])
@@ -413,6 +574,7 @@ globalThis.StudioAutomation=(()=>{
     if($('io').open){transport();draw()}
   }
   function stop(){
+    if(audition)return endRange()
     const active=armed()
     capture=playback=entry=null
     flush()
@@ -424,7 +586,7 @@ globalThis.StudioAutomation=(()=>{
   }
   window.addEventListener('beforeunload',flush,{capture:true})
   $('ccPlay').onclick=()=>$('play').click()
-  $('ccStop').onclick=()=>$('stop').click()
+  $('ccStop').onclick=()=>audition?endRange():$('stop').click()
   $('ccArm').onclick=()=>{
     if(armed())return stop()
     capture=new A.Capture()

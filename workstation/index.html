@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.3</title>
+<title>Volca Revival Studio 2.4</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -142,7 +142,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.3</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.4</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -192,7 +192,8 @@
  <div id="prBackup" hidden>
   <div class="prLine"><h3 id="prSong"></h3><button id="prCapture" class="prPrimary">Create backup</button></div>
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
-  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prOpen">Open backup</button></div>
+  <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prInspect" class="prPrimary">Inspect file</button><button id="prOpen">Open backup</button></div>
+  <p>Inspect a file to check its contents without opening it in your five recent backups.</p>
   <details id="prMigration">
    <summary>Change a backup passphrase</summary>
    <p>Choose the original encrypted file. Enter its SHA-256 above first if you have it. Studio makes a new copy and leaves the original, song and backup history alone.</p>
@@ -228,7 +229,7 @@
      <span class="prHash">Encrypted file SHA-256</span><code id="prCipherPin"></code>
      <button id="prCipherReceipt">Save encrypted digest</button>
     </div>
-    <div class="actions"><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
+    <div class="actions"><button id="prInspectRecent">Inspect selected</button><button id="prEncrypt" class="prPrimary">Save encrypted</button><button id="prSave">Save plain backup</button><button id="prReceipt">Plain digest</button><button id="prCheck">Run all 13 trials</button></div>
     <p id="prResult"></p>
     <div class="prLine prDrill">
      <button id="prDrill">Test rollback</button>
@@ -266,6 +267,21 @@
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
  <input type="file" accept=".json" id="prFile" hidden>
+</dialog>
+<dialog id="prInspection" aria-labelledby="prInspectTitle">
+ <div class="inspectHead"><h2 id="prInspectTitle">Backup contents</h2><button id="prInspectClose">Close</button></div>
+ <p id="prInspectSource"></p>
+ <h3 id="prInspectSong"></h3>
+ <div id="prInspectStats"></div>
+ <h3>Virtual set</h3>
+ <p id="prInspectHint"></p>
+ <div id="prInspectUnits"></div>
+ <h3>Private records</h3>
+ <p id="prInspectPrivate"></p>
+ <details id="prInspectDigests"><summary>Verification details</summary><div id="prInspectHashes"></div></details>
+ <p>No song, samples or records are loaded into the workspace. Physical recovery remains unverified.</p>
+ <button id="prInspectReport">Save counts report</button>
+ <p>The report includes instrument names, counts and coverage totals. It omits your song title, aliases, hashes, notes and performance data.</p>
 </dialog>
 <dialog id="prLock" aria-labelledby="prLockTitle">
  <form id="prLockForm" autocomplete="off">
@@ -486,14 +502,14 @@
   <div class="benchChoices">
    <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option><option value="sustained">Sustained · 4 bars</option></select></label>
    <label>Compare<select id="timingPair"><option value="live">Balanced vs Live</option><option value="stage">Balanced vs Stage</option></select></label>
-   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option></select></label>
+   <label>Repetitions<select id="timingRuns"><option value="1">1 pair · ~6 s</option><option value="3">3 pairs · ~18 s</option><option value="4">4 pairs · ~24 s</option></select></label>
   </div>
   <div class="actions">
    <button id="runTiming">Compare timing</button>
    <button id="cancelTiming" hidden>Cancel</button>
    <button id="saveTiming" hidden>Save results</button>
   </div>
-  <p>Each pair plays two silent takes in 7/8. Three pairs alternate which mode starts first. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
+  <p>Each pair plays two silent takes in 7/8. Repeated pairs alternate which mode starts first. Four pairs test each order twice. This measures Studio’s audio, excluding hardware MIDI and speakers.</p>
   <output id="benchResult" role="status"></output>
  </section>
  <div id="timingCompare"></div>
@@ -614,6 +630,7 @@
 <script src="instrument_records.js"></script>
 <script src="checkpoints.js"></script>
 <script src="archive.js"></script>
+<script src="inspection.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

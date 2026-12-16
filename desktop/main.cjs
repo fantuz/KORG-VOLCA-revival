@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.3 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.4 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -109,13 +109,23 @@ app.whenReady().then(async () => {
     const importedPlan=CCAutomation.planImport(Score.make(),importedCC,[{channel:1,action:'keep'}])
     if(!control('ccImport') || importedPlan.automation?.[0]?.points[0][1]!==33)
       throw Error('MIDI controller import failed')
-    for(const model of ['bass','keys']){
+    const inspected=await StudioInspection.inspect(sealed.data,sealed.pin,'practice music only')
+    if(!control('prInspect') || !control('prInspectRecent') || inspected.pin!==probe.pin ||
+        inspected.report.instruments.length!==7 || inspected.report.privateData!==null)
+      throw Error('Read-only inspection failed')
+    if(!control('ccAudition') || !CCAutomation.targets.bass[44] || !CCAutomation.targets.keys[44] ||
+        CCAutomation.targets.bass[44]===CCAutomation.targets.keys[44] || typeof CCAutomation.range!=='function')
+      throw Error('Controller mapping failed')
+    if(!control('tcRepeats') || !control('timingRuns').querySelector('option[value="4"]') ||
+        typeof StudioTimingCompare.byOrder!=='function' || typeof StudioTimingCompare.orderCsv!=='function')
+      throw Error('Timing comparison failed')
+    for(const model of ['bass','keys','kick','beats']){
       const record=Preservation.instrumentRecord(model,model+'-1')
       if(InstrumentRecords.compare(model,record,record).steps.length!==16)
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.3 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.4 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

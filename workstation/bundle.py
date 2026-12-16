@@ -19,7 +19,7 @@ def render():
     for name in ("samples", "synth", "automation", "project", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
                  "recorder", "mix", "lmms", "session", "stems", "latency", "benchmark", "app", "panel", "live", "maps", "automation_ui", "timing_compare", "rig", "arrange", "beatgrid", "exchange",
                  "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview", "../recovery/transaction",
-                 "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive",
+                 "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive", "inspection",
                  "preserve"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")

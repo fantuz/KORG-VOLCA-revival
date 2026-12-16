@@ -1,5 +1,18 @@
 # Independent firmware research
 
+## 16 December 2026 · What can an inventory prove?
+
+The Library of Congress [digital music preservation guide](https://guides.loc.gov/music-notation-preferred-preservation-formats-for-digital-scores/digital-preservation-practices) recommends an inventory with file details, software context and separate copies. The NDSA [fixity guide](https://ndsa.org/documents/NDSA-Fixity-Guidance-Report-final100214.pdf#page=5) describes checking that content has stayed intact over time. For Studio, keep a private log of the date, app version, instrument identity, file digest, second copy location and last successful verification. Record a new digest after a passphrase change and retain the original receipt.
+
+| Evidence | What it establishes | What still needs checking |
+| --- | --- | --- |
+| [Counts report](inspection.md) | The archive lists specific virtual units, patterns, project content and observation counts. | Two different performances can have identical totals. Check the affected steps and source references. |
+| [Authenticated readback](open_backup.py) | The reader can decrypt this copy and check its structure. A trusted external SHA-256 identifies the saved file. | Test a second copy independently, then compare all plain bytes during migration. Keep the passphrase separately. |
+| [Kick and Beats records](record_compare.md) | Two known step values can agree or differ. A gap identifies missing evidence. | Preserve a recording and the matching slot or Live reference. KORG lists CC49 as Accent on [Kick](https://cdn.korg.com/us/support/download/files/6ccaa99d5343b89209b19c07f47e3b0f.pdf#page=1) and Crash on [Beats](https://cdn.korg.com/us/support/download/files/456d19dc4cc9e6e73f7ed9ac34e38aec.pdf#page=1). A controller log alone cannot identify stored steps. |
+| [Rollback rehearsal](rollback_evidence.md) | A virtual copy can survive the tested interruption and verification cases. | Physical recovery still needs revision-specific evidence for every required storage region and independent readback on a matching spare. See [Bass and Keys](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) and [other instruments](https://github.com/fantuz/KORG-VOLCA-revival/issues/15). |
+
+The current investigation uses synthetic archives and published charts only. Neither successful inspection nor matching MIDI output justifies a hardware write when the SYNC updater is unavailable.
+
 ## 16 December 2026 · What survives a change of passphrase?
 
 The test uses three independent questions. A file may pass one without answering the others.

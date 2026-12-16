@@ -2,6 +2,32 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
+## Compare the same workload in both playback orders
+
+1. Save the [Studio 2.3 Intel Mac order example](../docs/Studio-2.3-order.json) or use the copy in the portable ZIP. It contains all eight sustained pairs from [one hosted job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49676015126/job/153012500970), four per runtime at 44.1 kHz.
+2. In **MIDI → Timing → Compare saved timing**, open the same file as A and B. Leave A on **electron** and select **chromium** for B.
+3. Expand **Repeats by order**. The heading names the mode being measured. **Played first** identifies which mode started the pair. Choose **Balanced first** to compare how Live performed when it played second. Pick **Both orders** to see all four combinations.
+
+Each cell below gives the worst error in milliseconds among two complete takes in that order.
+
+| Mode measured | Played first | A · Desktop | B · Chromium |
+| --- | --- | ---: | ---: |
+| Balanced | Balanced | 0.249 | 139.569 |
+| Balanced | Live | 0.249 | 0.249 |
+| Live | Balanced | 0.295 | 4.626 |
+| Live | Live | 0.295 | 10.454 |
+
+In **Inspect every take**, find B 1 Balanced, marker 19. That single 139.569 ms deviation drives the largest difference. B 1 Live has a separate trace warning. All 20 onsets were detected. The scheduled time minus the onset was 63.266 ms on the WAV timeline and −6.394 ms on the worklet clock. B 4 Live needs a marker alignment check. Even the consistent desktop results include late voice setups. A small residual alone cannot establish that every callback ran on time.
+
+The [repeat job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49677099633/job/153016315263) measured 0.249 ms for Chromium Balanced in both orders and a 42.449 ms peak for Live when it played second. Two takes per order show where to look, but cannot establish a causal effect of order or a faster runtime.
+
+### How to read repeated takes
+
+- **OK / all** counts complete takes against attempts. Each complete take contributes one observation, its largest absolute deviation from its own median offset. **Median** summarizes those observations. **P95** uses the nearest rank, rounding 95% of the sample count up to a whole position in ascending order. Below 20 observations it always equals **Worst**.
+- **Peak** identifies the first pair with that worst value, numbered from 1 within the selected group in file order, followed by the marker number. **Median first attack** uses the same complete takes. Attack counts, longest gap and scheduler diagnostics include available measurements from partial takes. Missing measurements remain blank in CSV.
+- Use the group selectors to keep editions, runtimes, workloads, injected delays and mode pairs separate. The order tables also split takes by sample rate. Unavailable takes have their own unknown-rate row. Keep the two files' conditions and number of repetitions matched.
+- **Save all groups CSV** writes one row per mode, order and rate for every group loaded on A and B, including groups and orders hidden by filters. Loading the same file twice exports each group twice with different side labels. Open it on one side only for a single export. **Save comparison CSV** below the main tables still exports individual takes from the selected groups.
+
 ## Try the two Intel Mac examples
 
 Save these files or use the copies in the portable ZIP. They contain test measurements from hosted Chromium at 44.1 kHz.
@@ -20,7 +46,7 @@ Save these files or use the copies in the portable ZIP. They contain test measur
 
 Keep the computer, power settings, audio route, browser or desktop runtime, workload and mode pair the same when testing a version change. For a browser versus desktop comparison, use the same Studio version and hardware. Keep the window visible. Test normal and busy conditions separately.
 
-Stop playback and recording, disconnect MIDI and choose the workload and pair. **3 pairs** alternates the first mode. Choose **Compare timing**, then **Save results**. Open this file as A. Repeat the check and choose **Use latest as B**, or load a second saved file. The latest buttons reference the last finished check in this tab. Save each run before leaving. A comparison does not persist after closing the tab.
+Stop playback and recording, disconnect MIDI and choose the workload and pair. Select **4 pairs** to play each order twice. Choose **Compare timing**, then **Save results**. Open this file as A. Repeat the check and choose **Use latest as B**, or load a second saved file. The latest buttons reference the last finished check in this tab. Save each run before leaving. A comparison does not persist after closing the tab.
 
 Studio reads one `studio-timing/1` report, an array of pairs or a JSON Lines file, up to 2 MiB and 256 pairs per file. A group selector appears for files with multiple sources, workloads, injected delays or mode pairs. The original reports from Studio 1.5 and 1.6 use the reference workload. Missing fields in older results stay unknown. Imported reports are observations supplied by their author. Keep original JSON files as evidence.
 
@@ -50,4 +76,4 @@ Studio 2.3 records up to 512 clock changes during the silent timing probe. Each 
 
 The optional `traceCheck.mappedGapMs` is the median scheduled time minus the observed onset expressed on that worklet clock. It uses the last frame change before or at each detected onset. It is available only with a complete frame map and full counts. The separate `dueMinusAttackMs` uses the unadjusted WAV times. The probe preserves all timestamps, original attack counts, marker matches and residuals. No offset correction is applied to playback or to the reported result.
 
-Run `node --test workstation/test_timing_compare.cjs` for historical file imports, late and missing attacks, clock jumps and bounded input checks. With Playwright Chromium installed, run `node workstation/test_timing_compare_ui.cjs studio.html` for a local isolated browser check.
+Run `node --test workstation/test_timing_compare.cjs workstation/test_timing_order.cjs` for historical imports, order statistics, late and missing attacks, clock jumps and input limits. With Playwright Chromium installed, run `node workstation/test_timing_compare_ui.cjs studio.html` and `node workstation/test_timing_order_ui.cjs studio.html` to exercise both views locally.
