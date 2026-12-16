@@ -36,6 +36,8 @@ async function main(){
     }
     const baseline=await read(()=>[p.automation,undo.length])
     await page.click('#ccAudition summary')
+    // The browser dispatches the details toggle after the summary click.
+    await page.waitForFunction(()=>document.getElementById('ccMeanings').textContent.length>0)
     assert.match(await page.textContent('#ccMeanings'),/Bass unassigned.*Keys unassigned/)
     await page.selectOption('#ccNumber','44')
     assert.match(await page.textContent('#ccMeanings'),/Bass VCO 2 pitch.*Keys Cutoff/)
