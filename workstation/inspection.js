@@ -43,7 +43,7 @@ globalThis.StudioInspection=(()=>{
     const file=encrypted?await A.unseal(input,pass,digest):{data:input,pin:digest}
     try{
       const state=await R.open(file.data,file.pin,RigReferences)
-      return {...inventory(state),encrypted,pin:file.pin.toLowerCase(),filePin:file.sealedPin??file.pin.toLowerCase()}
+      return {...inventory(state),encrypted,size:input.length,pin:file.pin.toLowerCase(),filePin:file.sealedPin??file.pin.toLowerCase()}
     }finally{
       if(encrypted)file.data.fill(0)
     }

@@ -288,6 +288,21 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.5 checks
+
+Build the app with `python -m workstation.bundle`. Use Node 24, Python with cryptography and Playwright Chromium. All new browser checks support the local file or the live Pages URL. They use synthetic data and muted audio.
+
+```sh
+node --test workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs
+python -m unittest recovery.test_history recovery.test_open_backup workstation.test_package workstation.test_release
+node workstation/test_presets_ui.cjs studio.html
+node workstation/test_matched_ui.cjs studio.html
+node workstation/test_history_ui.cjs studio.html
+node workstation/test_tribe_compare_ui.cjs studio.html
+```
+
+For timing comparisons use [the matched study](workstation/timing_compare.md) and check [when the scheduler can prepare a dense step early](workstation/latency.md). The modeled setup costs are synthetic. To check copies independently, follow [the archive history guide](recovery/archive_history.md). Physical restoration and MIDI loopback require separate evidence.
+
 ## Studio 2.4 checks
 
 After rebuilding Studio with `python -m workstation.bundle`, run the following from the repository root with Node, Playwright Chromium and Python with cryptography. Browser tests mute audio and use simulated or unavailable MIDI.

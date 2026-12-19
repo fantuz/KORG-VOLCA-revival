@@ -11,6 +11,10 @@ If two copies have similar names, inspect each one before deciding which to rest
 5. Expand **Verification details** to check which bytes were verified. An encrypted file and its plain contents have different digests. Two re-encrypted copies can have identical contents. [Verify the downloaded copy](migration.md) to compare all the decrypted bytes.
 6. Close the view. If you decide to recover something, open the backup separately and use **Preview changes** before choosing what to restore. Keep the originals.
 
+## Keep a private list of versions
+
+Choose **Add to history** after inspecting a file. [Verify backup history](archive_history.md) lets you save an ordered inventory with private digests. This is separate from the counts report and the five recently opened backups.
+
 ## What the report reveals
 
 **Save counts report** exports `studio-counts.json`. It includes archive and records format versions, totals for the song, each model's saved slots and manual status counts, observation counts and flags for additional inventories. Saved status counts exclude Live. Position records include Live, and multiple FM takes can refer to one position. The report excludes your song name, aliases, notes, per-position information, music, hashes, passphrase and file path. Even these totals may be distinctive. Review the report before sharing. It cannot restore any data.

@@ -79,11 +79,18 @@ globalThis.StudioTimingCompare=(()=>{
       const gap=r.gapMs??0
       check(number(gap)&&gap>=0)
       const edition=label(r.edition??r.studio).replace(/^VOLCA REVIVAL\s*\/\s*/i,'')
-      const source=[edition,label(r.browser),label(r.version),label(r.host)||
-        [label(r.platform),label(r.arch)].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
-      const key=JSON.stringify([source,workload,other,gap])
+      const browser=label(r.browser),version=label(r.version),host=label(r.host)
+      const platform=label(r.platform),arch=label(r.arch)
+      const system=[platform,arch].filter(Boolean).join(' ')
+      const source=[edition,browser,version,host||system].filter(Boolean).join(' · ')
+      // Keep the fields separate. Display labels can contain the separator.
+      const kind=/^(Web|Desktop)\b/i.exec(edition)?.[1].toLowerCase()??''
+      const environment=JSON.stringify([kind,browser,version,host,platform,arch])
+      const identified=!!(browser&&version&&(host||system))
+      const sourceId=JSON.stringify([edition,environment])
+      const key=JSON.stringify([sourceId,workload,other,gap])
       const expected=workload==='sustained'?20:6
-      if(!groups.has(key))groups.set(key,{source,workload,other,gap,expected,pairs:[]})
+      if(!groups.has(key))groups.set(key,{source,sourceId,environment,identified,edition,workload,other,gap,expected,pairs:[]})
       groups.get(key).pairs.push({first:r.first,balanced:take(r.balanced,expected),[other]:take(r[other],expected)})
     }
     return [...groups.values()]
@@ -178,6 +185,63 @@ globalThis.StudioTimingCompare=(()=>{
     const cell=x=>'"'+String(x??'').replaceAll('"','""')+'"'
     return rows.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n'
   }
+  // A comparison spans all workloads for a pair of sources. Never select a
+  // convenient subset of attempts or silently pair two candidate baselines.
+  function matched(a,b){
+    const bins=new Map(),rows=[]
+    for(const [side,groups] of [['left',a],['right',b]])if(groups){
+      for(const g of Array.isArray(groups)?groups:[groups]){
+        for(const s of byOrder(g)){
+          const key=JSON.stringify([g.environment,g.workload,g.other,g.gap,s.mode,s.first,s.rate])
+          if(!bins.has(key))bins.set(key,{left:[],right:[]})
+          bins.get(key)[side].push({...s,group:g})
+        }
+      }
+    }
+    function row(left,right,reason=''){
+      const delta={}
+      if(!reason){
+        if(!left||!right)reason=left?'Only A':'Only B'
+        else if(!left.rate)reason='Unknown sample rate'
+        else if(left.good!==left.total||right.good!==right.total)reason='Incomplete takes'
+        else if(left.total!==right.total)reason='Different trial counts'
+        else for(const key of ['median','p95','worst','start','gap','late','lateVoices','restarts']){
+          if(left[key]!=null&&right[key]!=null)delta[key]=round(right[key]-left[key])
+        }
+      }
+      const warning=[left,right].some(s=>s&&(s.good<s.total||s.late||s.lateVoices||
+        s.restarts||s.offsets||s.loose||s.unknown))
+      rows.push({left,right,reason,delta,warning})
+    }
+    for(const {left,right} of bins.values()){
+      if(left.length>1||right.length>1){
+        for(const s of left)row(s,null,'Multiple sources')
+        for(const s of right)row(null,s,'Multiple sources')
+      }else row(left[0],right[0])
+    }
+    return rows
+  }
+  function matchedCsv(a,b){
+    const times={median:'medianWorstMs',p95:'p95WorstMs',worst:'worstMs',start:'medianFirstMs',
+      gap:'maxGapMs',late:'lateSteps',lateVoices:'lateVoices',restarts:'restarts'}
+    const fields={good:'complete',total:'attempts',attacks:'detected',expected:'expected',
+      ...times,peakPair:'worstPair',marker:'worstMarker',missing:'missing',extra:'extra',
+      unavailable:'unavailable',reference:'badReference',loss:'frameLoss',
+      unknown:'noTrace',offsets:'traceOffset',loose:'traceUnmatched'}
+    const header=(side,metrics)=>Object.values(metrics).map(k=>side+'_'+k)
+    const rows=[['sourceA','sourceB','workload','injectedGapMs','alternate','firstMode',
+      'mode','rate','comparison','warning','runtimeReported',...header('A',fields),
+      ...header('B',fields),...header('B_minus_A',times)]]
+    const source=s=>s?.group.source?'Studio · '+s.group.source:''
+    const values=(s,metrics)=>Object.keys(metrics).map(k=>s?.[k])
+    for(const {left,right,reason,delta,warning} of matched(a,b)){
+      const s=left||right,g=s.group
+      rows.push([source(left),source(right),g.workload,g.gap,g.other,s.first,s.mode,s.rate,
+        reason||'Matched',warning,g.identified,...values(left,fields),...values(right,fields),
+        ...values(delta,times)])
+    }
+    return formatCsv(rows)
+  }
   function orderCsv(a,b){
     const rows=[['source','edition','workload','injectedGapMs','alternate','firstMode','mode',
       'position','rate','complete','attempts','detected','expected','medianWorstMs','p95WorstMs',
@@ -225,6 +289,25 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcMatched">
+              <summary>Match across releases</summary>
+              <p>Compare every workload for the two selected sources. Groups must share the reported runtime, host, mode pair, order, sample rate and injected delay. Only equal counts of complete takes get a difference.</p>
+              <button id="tcPairFile" hidden>Compare editions in A</button>
+              <output id="tcMatchNote" role="status"></output>
+              <div id="tcMatchControls" hidden>
+                <div class="actions">
+                  <label>Show <select id="tcMatchFilter">
+                    <option value="all">All groups</option>
+                    <option value="changed">Changed peaks</option>
+                    <option value="warning">Warnings</option>
+                    <option value="unmatched">No difference available</option>
+                  </select></label>
+                  <button id="tcMatchedCsv">Save matched CSV</button>
+                </div>
+                <select id="tcMatchGroup" aria-label="Timing comparison group"></select>
+                <div id="tcMatchRow" aria-live="polite"></div>
+              </div>
+            </details>
             <details id="tcRepeats">
               <summary>Repeats by order</summary>
               <div class="actions">
@@ -341,6 +424,83 @@ globalThis.StudioTimingCompare=(()=>{
         }
       }
     }
+    const sourceGroups=id=>sides[id]?.filter(g=>g.sourceId===selected(id)?.sourceId)
+    let matches=[]
+    function renderMatch(){
+      const target=el('MatchRow'),row=matches[el('MatchGroup').value]
+      target.replaceChildren()
+      if(!row)return
+      const {left,right,reason,delta}=row
+      const s=left||right,g=s.group
+      const table=put(target,'table','')
+      table.createCaption().textContent=[title(g.workload),title(s.mode),'Balanced + '+title(g.other),
+        title(s.first)+' first',s.rate?s.rate+' Hz':'unknown rate',g.gap?'injected '+g.gap+' ms':''].filter(Boolean).join(' · ')
+      const head=table.createTHead().insertRow()
+      for(const name of ['Metric','A','B','B − A'])put(head,'th',name).scope='col'
+      const body=table.createTBody()
+      function line(label,key,value=s=>s[key]){
+        const tr=body.insertRow()
+        if(key==='worst')tr.className='tcKey'
+        put(tr,'th',label).scope='row'
+        for(const side of [left,right])put(tr,'td',side?format(value(side)):'—')
+        put(tr,'td',signed(delta[key]))
+      }
+      line('OK / all',null,s=>s.good+'/'+s.total)
+      line('Attacks',null,s=>s.attacks==null?null:s.attacks+'/'+s.expected)
+      for(const [key,name] of [['median','Median peak'],['p95','P95 peak'],['worst','Worst peak'],
+        ['start','First attack'],['gap','Longest gap'],['late','Late steps'],
+        ['lateVoices','Late setups'],['restarts','Restarts']])line(name,key)
+      if(reason)put(target,'p',reason+' · No difference calculated.').className='tcWarning'
+      for(const [side,item] of [['A',left],['B',right]])if(item){
+        const warnings=[]
+        for(const [key,name] of Object.entries({unavailable:'unavailable',missing:'missing attacks',
+          extra:'extra attacks',reference:'incomplete reference',loss:'WAV length mismatch',
+          unknown:'no marker trace',offsets:'trace misaligned',loose:'check marker alignment',
+          late:'late steps',lateVoices:'late setups',restarts:'restarts'})){
+          if(item[key])warnings.push(item[key]+' '+name)
+        }
+        if(item.good!==item.total)warnings.unshift((item.total-item.good)+' incomplete or unavailable')
+        if(warnings.length)put(target,'p',side+' · '+warnings.join(' · ')).className='tcWarning'
+      }
+      put(target,'p','Times in ms. Peaks use each complete take’s worst absolute deviation. Positive B − A means a larger value in B. The CSV includes all groups for both sources.')
+    }
+    function renderMatches(){
+      const a=selected('A'),b=selected('B'),note=el('MatchNote')
+      matches=[]
+      el('MatchGroup').replaceChildren()
+      el('MatchRow').replaceChildren()
+      el('MatchControls').hidden=true
+      el('PairFile').hidden=true
+      note.textContent=''
+      if(!el('Matched').open||el('Analysis').hidden)return
+      if(!a||!b){
+        el('PairFile').hidden=!a||!sides.A.some(g=>g.edition!==a.edition&&g.environment===a.environment)
+        note.textContent=el('PairFile').hidden?'Load a second source to compare releases.':
+          'Use the next edition from this file as B, or load another file.'
+        return
+      }
+      const rows=matched(sourceGroups('A'),sourceGroups('B')),filter=el('MatchFilter').value
+      const ready=rows.filter(r=>!r.reason).length
+      const summary=[ready+'/'+rows.length+' groups matched',rows.filter(r=>r.warning).length+' with warnings']
+      if(a.environment!==b.environment)summary.push('Runtime or host details differ')
+      else if(!a.identified)summary.push('Runtime details limited. Verify the host and renderer')
+      if(a.edition===b.edition)summary.push(a.edition?'Same edition label':'Edition labels unavailable')
+      el('MatchControls').hidden=false
+      matches=rows.filter(r=>filter==='all'||filter==='unmatched'&&r.reason||
+        filter==='warning'&&r.warning||filter==='changed'&&r.delta.worst)
+      const list=el('MatchGroup')
+      for(const [i,row] of matches.entries()){
+        const s=row.left||row.right,g=s.group
+        const label=[(i+1)+'/'+matches.length,title(g.workload),title(s.mode),title(s.first)+' first',
+          s.rate?s.rate+' Hz':'rate unknown',g.gap?'injected '+g.gap+' ms':'',
+          row.reason||signed(row.delta.worst)+' ms',row.warning?'Warning':'']
+        list.add(new Option(label.filter(Boolean).join(' · '),i))
+      }
+      list.hidden=!matches.length
+      if(list.hidden)summary.push('No groups in this filter')
+      note.textContent=summary.join(' · ')
+      renderMatch()
+    }
     function render(){
       const a=selected('A'),b=selected('B')
       const target=el('Results'),entries=el('Entries')
@@ -348,6 +508,7 @@ globalThis.StudioTimingCompare=(()=>{
       entries.replaceChildren()
       el('Analysis').hidden=!a&&!b
       renderOrders()
+      renderMatches()
       if(!a&&!b)return
       if(a&&b&&a.pairs.length!==b.pairs.length)
         put(target,'p','Different trial counts. Compare the individual takes too.').className='tcWarning'
@@ -394,7 +555,7 @@ globalThis.StudioTimingCompare=(()=>{
       }
       entries.scrollTop=0
     }
-    function load(side,data,name){
+    function load(side,data,name,preferred){
       const list=el('Group'+side)
       sides[side]=data
       list.replaceChildren()
@@ -404,7 +565,7 @@ globalThis.StudioTimingCompare=(()=>{
         list.add(new Option(titleText,i))
       })
       const other=selected(side==='A'?'B':'A')
-      const match=other&&data.findIndex(g=>g.workload===other.workload&&g.other===other.other&&g.gap===other.gap)
+      const match=preferred??(other&&data.findIndex(g=>g.workload===other.workload&&g.other===other.other&&g.gap===other.gap))
       if(match>=0)list.selectedIndex=match
       el('Name'+side).textContent=name
       list.hidden=data.length===1
@@ -452,8 +613,22 @@ globalThis.StudioTimingCompare=(()=>{
     el('OrderFilter').onchange=renderOrders
     el('OrderCsv').onclick=()=>download('Studio-timing-orders.csv',
       new Blob([orderCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
+    el('Matched').ontoggle=renderMatches
+    el('MatchFilter').onchange=renderMatches
+    el('MatchGroup').onchange=renderMatch
+    el('MatchedCsv').onclick=()=>download('Studio-timing-matched.csv',
+      new Blob([matchedCsv(sourceGroups('A'),sourceGroups('B'))],{type:'text/csv;charset=utf-8'}))
+    el('PairFile').onclick=()=>{
+      const a=selected('A')
+      if(!a||selected('B'))return
+      const index=sides.A.findIndex(g=>g.edition!==a.edition&&g.environment===a.environment)
+      if(index<0)return
+      revision.B++
+      load('B',sides.A,el('NameA').textContent,index)
+    }
     el('Clear').onclick=()=>{
       el('OrderFilter').value='all'
+      el('MatchFilter').value='all'
       for(const side of sections){
         revision[side]++
         delete sides[side]
@@ -477,5 +652,5 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,...(root?mount(root):{})})
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,...(root?mount(root):{})})
 })()

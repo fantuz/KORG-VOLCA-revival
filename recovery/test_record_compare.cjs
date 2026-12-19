@@ -87,5 +87,6 @@ test('Comparison refuses absent, unsupported and mismatched models',()=>{
   assert.throws(()=>compare('bass',a,b),/model/)
   assert.throws(()=>compare('keys',a,b),/model/)
   assert.throws(()=>compare('beats',a,a),/model/)
-  assert.throws(()=>compare('monotribe-a',a,a),/Bass, Keys, Kick or Beats/)
+  assert.throws(()=>compare('monotribe-a',a,a),/model/)
+  assert.throws(()=>compare('fm',a,a),/model/)
 })

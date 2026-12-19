@@ -1,4 +1,4 @@
-# MIDI automation in Studio 2.4
+# MIDI automation in Studio 2.5
 
 Open **MIDI → Automation** to draw controller movements without enabling MIDI. A lane holds one controller number on one Studio channel. Its points follow the arrangement across scene repeats, tempo changes and meter changes.
 
@@ -34,6 +34,17 @@ Check the receiving instrument's controller assignments before arming output. St
 
 The tick field is absolute from the song start, even in a zoomed bar. At 96 ticks per quarter note a sixteenth lasts 24 ticks and the second 4/4 bar begins at 384. Whole-song view shows the active arrangement. Turning Chain off plays one bar. Later points stay in the project when you shorten a song. Extending it reveals them again. Changing meter moves the bar lines around existing tick positions.
 
+## Compare two takes before saving
+
+1. Stop playback and select a Studio channel and controller. To record from a knob, apply a Live MIDI keyboard input accepting the mapped channel first. Use internal timing. You can also work entirely with the graph.
+2. Choose **Compare takes**. Both A and B start as private copies of the whole selected lane. B is selected for your first variation. On an unused lane both start empty. Draw or edit points using the usual graph and controls. The selected take appears in mint and the other as a dashed line. Matching points can overlap exactly.
+3. Switch between **A** and **B**. The comparison counts timestamps unique to each take, changed values at the same tick and the earliest difference anywhere in the lane. A moved point appears as one tick only in A and another only in B. Set **View** to one bar or the whole arrangement to focus recording and listening.
+4. For a live pass choose **Record A** or **Record B**, then move the matching controller. The first movement starts the pass at the left edge of the view and replaces the points in that window. Further values follow the song's tempo changes. A point at the right edge belongs to the next window. Recording ends at the edge or on **Stop**. Stopping early leaves the new partial pass in that window. Stopping before the first value leaves the take unchanged. To preserve an existing variation, switch to the other take first.
+5. Choose **Listen to A** or **Listen to B** to hear the selected view as a reference tone. The latest preceding value carries into the bar. Switching sides requires stopping first. Neither recording nor listening starts transport or sends the take. The selected incoming CC belongs to this comparison while open. Other live input retains its usual assignments.
+6. Choose **Keep A** or **Keep B** to replace the entire original lane. This includes points beyond the active arrangement. The selected copy must contain at least one point and fit the project's limits. Keeping a different lane creates one undo step. Close MIDI to use **Undo**. **Discard both** and closing MIDI without keeping leave the original lane as it was.
+
+The two working copies exist only in this open MIDI dialog. They stay out of project files, MIDI exports, draft storage and checkpoints. If you want two reusable versions, save one project file after each separate edit.
+
 ## Map and audition one lane
 
 1. Stop playback and disarm recording and sending. Open **MIDI → Automation**, choose a saved lane and expand **Map & audition**. Try channel 1, CC 74 from the [controller study](../docs/Controller-study.mid).
@@ -46,6 +57,16 @@ The tick field is absolute from the song start, even in a zoomed bar. At 96 tick
 **Stop range**, closing the panel, leaving the tab, disconnecting or changing the route cancels the audition. A pass disarms at its end. The receiver can retain the last value it heard. Queueing extends up to 50 ms ahead. If the interface stalls, Studio skips overdue intermediate messages and resumes with the held value. Very dense curves can exceed the receiver's capacity.
 
 The preview uses the original 0–127 values. It leaves the project, undo history, routing, normal **Send all lanes** playback and MIDI exports unchanged. To keep a hardware assignment, draw or record the lane on the actual CC number, or remap it in the DAW before importing.
+
+### Reuse a named preview preset
+
+Open **Map & audition → Preview presets**. Choose a source channel and controller, an instrument and a valid preview CC. Enter a name and choose **Save preset**. For example, save Studio channel 1, CC 74 and volca keys CC 44 as “Keys sweep”.
+
+Choose a saved entry to inspect it, then **Recall** to select the source lane and preview destination in the current song. An empty lane stays empty. Check the current range and routed channel. Listen locally or explicitly arm a one-time output. The preset leaves the stored song, exported CCs and applied MIDI route alone.
+
+The current browser or desktop profile can hold up to 32 distinct names of 1–40 characters. Confirm before replacing a name or deleting an entry. **Export presets** downloads the whole local collection. **Import presets** adds new names from a Studio preview JSON file up to 32 KiB, skips matching names and rejects a batch that would exceed the limit. Import never recalls a mapping automatically.
+
+The file contains names, Studio channels, source CCs, instrument profiles and chart destinations. It omits physical channel assignments, port identifiers, playback ranges, music and arm states. Check your names before sharing. Presets and Live MIDI knob maps use separate storage.
 
 ### Check the same number on both synths
 
@@ -88,6 +109,8 @@ Use **Open** for exact project recall. Opening a plain or edited MIDI file uses 
 Projects can store up to 32 lanes and 8,192 points total. Each lane contains `channel` (1–14), `cc`, and ascending `points` pairs of absolute thousandths of a tick and value (0–127). The CC selector excludes bank selection, data entry, CC 64–69, parameter selection and channel-mode commands. Port identifiers, timestamps from the computer clock and recording or sending permission do not travel with the song.
 
 ## Verification
+
+Run `node --test workstation/test_presets.cjs workstation/test_takes.cjs` for preset validation, conflicts, isolated takes, point budgets, tempo changes and window boundaries. Run `node workstation/test_presets_ui.cjs studio.html` for export and recall across reload, local comparison, simulated MIDI capture, cancellation, disconnection and undo. Substitute the deployed HTTPS address for the local file to verify Pages.
 
 Run `node --test workstation/test_automation.cjs` for validation, tempo and loop conversion, routing, queue management, project recall and an independent MIDI event check. Run `node workstation/test_automation_ui.cjs studio.html` with Playwright and Chromium for mobile editing and simulated input and output. These tests exercise scheduled timestamps and software behavior. Physical MIDI latency and device-specific CC handling still need a hardware test.
 

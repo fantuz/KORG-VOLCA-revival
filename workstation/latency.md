@@ -1,5 +1,27 @@
 # Timing a performance
 
+## Studio 2.5 and the first dense step
+
+The [Studio 2.4 Intel Mac measurements](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49693709278/job/153073577591) showed that a callback can arrive in time but finish building voices too late. In sustained Live pair 3 on desktop, step 48 began with 64.867 ms to spare. By the time the marker voice was ready the deadline had passed by 42.525 ms. In Chromium Balanced pair 4, step 20 went from 70.085 ms early to 83.747 ms late. Both were the first step of a dense roll. The [repeat job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49694806900/job/153077264840) did not reproduce those delays.
+
+During local Live or Balanced playback, Studio now checks one upcoming step for 16 or more voice starts, counting active parts, chord notes and repeated hits. A busy step can use the existing 208 ms scheduling window before its first note. Previously, the scheduler could only react after building those voices. The silent dense and sustained benchmarks use the same check on the load mixer and keep the same score, detection, start lead and callback limits. The new `previewGuards` count in a saved probe reports how often the scheduler requested that window in advance. The actual queue can be shorter.
+
+The check skips the first step, Stage, step writing, pending scene changes at the downbeat and connections to MIDI inputs or outputs. The scheduler still reads the score when it queues the step. Once queued, edits to that step can take effect later. The early window ends at that step. Existing protection for later steps and recurring timer gaps remains active. A surprise stall, especially on the opening note, can still cause a late setup.
+
+### Controlled comparison
+
+The [timing test](test_matched.cjs) simulates 56 steps with 668 background voices at the sustained score's tempos. Step setup costs 2 ms except for the first step of each of eight rolls, with the cost below. Each simulated voice uses its step's earliest deadline. Both Live and Balanced gave the following results. Stage stayed unchanged.
+
+| Setup per first roll | Late setups before | Late setups with advance notice | Steps queued over 112 ms ahead before | Steps queued over 112 ms ahead with advance notice |
+| --- | ---: | ---: | ---: | ---: |
+| 2 ms | 0 | 0 | 29 | 37 |
+| 92 ms | 160 | 0 | 24 | 37 |
+| 154 ms | 40 | 0 | 45 | 49 |
+
+The larger setup cost triggers existing repeated-gap protection more often, which explains the lower baseline miss count at 154 ms. A 400 ms stress case still records late voices, late steps and restarts. These simulations test the tradeoff between scheduling earlier and keeping edits responsive. Test real machines separately with [matched recordings](timing_compare.md).
+
+## Select a mode
+
 Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer to the next step, or **Balanced** to give the scheduler more room when the computer is busy. Choose [Stage](stage.md) for a prepared set when a longer queue is acceptable. Timing works with software instruments alone. No MIDI permission is required. The choice applies to this session and leaves the project and file exports unchanged.
 
 | Internal transport | Balanced (default) | Live | Stage |

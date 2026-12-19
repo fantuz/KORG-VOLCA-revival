@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.5 · Reusable rehearsals and archive verification](https://github.com/fantuz/KORG-VOLCA-revival/milestone/26) · 19 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable Web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.5.0) and [desktop preview](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.5.0-beta.1) | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) or [choose a download](workstation/distribution.md). |
+| [MIDI automation](workstation/automation.md) | Save named preview settings without routing or send permissions. Draw, record and listen to two temporary takes. Keep one as an undoable edit. |
+| [Timing](workstation/timing_compare.md) | Match comparable groups between versions and export the results. Try the [Windows study](docs/Studio-2.4-matched.json). The [scheduler](workstation/latency.md) can prepare dense internal steps earlier. |
+| [Monotribes](recovery/record_compare.md) | Compare eight steps for each unit against its own earlier observations, even if nicknames match. |
+| [Backup history](recovery/archive_history.md) | Check an ordered list of inspected versions and verify the file set independently in Python. |
+
 ## [Studio 2.4 · MIDI mapping and rehearsal](https://github.com/fantuz/KORG-VOLCA-revival/milestone/25) · 16 December 2026
 
 | Area | What changed |

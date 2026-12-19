@@ -25,6 +25,10 @@ The [Monotribe version 2 notes](https://www.korg.com/us/products/dj/monotribe/pa
 
 ## Check for lost edits
 
+In Studio 2.5, choose either Monotribe, open **Compare records** and compare its saved position with Live or a previous **Save records** file. The selectors stay on that unit. Expand **Active Steps by part** for counts of enabled, skipped and unknown pads. Filter **Step lane** to check the exact pads for each part. [Review the two Monotribes independently](record_compare.md#monotribe-a-and-monotribe-b) before interpreting a change at the handoff.
+
+For linked performances, use a common take ID in the two evidence references. Put clock source, external rate and any half-tempo observation in **Tempo or clock**. In **Link partner and handoff**, identify the other unit and a timestamp in the original take. Preserve any evidence about gate lengths independently of pitch. The [KORG version notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) describe Gate Time Hold, which can preserve gate lengths through a pitch edit.
+
 For Kick or Beats, choose a position with a record and open **Compare records**. Choose another saved position, Live or **Compare file** for an earlier records export. **Step lane** isolates one part or switch. Review the [step comparison and MIDI evidence](record_compare.md#kick) before drawing conclusions from a recording.
 
 For example, record Kick slot 16 with an accent at step 16 and a different **Live** accent. Add a Monotribe A saved record with the first link role and a Monotribe B live record with the following role. Create a backup, then change only B. **Preview changes** should name Monotribe B and Live without exposing the note text. A confirmed restore brings the earlier records back. **Undo restore** returns to the later edits while the checkpoint is available.

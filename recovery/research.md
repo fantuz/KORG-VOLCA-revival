@@ -1,5 +1,18 @@
 # Independent firmware research
 
+## 19 December 2026 · Checking a history across generations
+
+[BagIt, RFC 8493 sections 1.3 and 3](https://www.rfc-editor.org/rfc/rfc8493.html#section-3) separates having the required files from verifying their checksums. The Digital Preservation Coalition's [fixity guidance](https://www.dpconline.org/handbook/technical-solutions-and-tools/fixity-and-checksums) explains why repeated checks against earlier reference information matter. The new [Studio history](archive_history.md) uses its own small JSON list. It does not implement the BagIt format.
+
+| Question | Independent check | Remaining limit |
+| --- | --- | --- |
+| Did the backup set survive a move? | Match every listed file digest and size once on the second disk. Flag missing or extra files. | An earlier omission cannot be detected from this list alone. |
+| Did a later inventory change earlier entries? | Check both lists against the separately saved digests. Compare the old entries in order with the beginning of the newer list. | Added order records the musician's selection. It provides no trusted creation date. |
+| Is the migrated performance still there? | Authenticate both encrypted copies, compare the complete plain bytes with [the reader](open_backup.py) and independently [check the history](check_history.py). | File checks alone cannot prove that a passphrase, virtual project or hardware restore works. |
+| Did the two Monotribes actually stay together? | Compare each unit's eight-step observations with its own earlier record, including the four parts, startup notes and SYNC evidence. | A matching step mask cannot establish clock phase, gate behavior or that the receiving instrument followed a handoff. |
+
+For a future paired recording, retain the two original unit identities and record which unit led, the chosen sync edge, tempo mode, start sequence and counter position. Keep audio and any passive timing traces with the original evidence. [KORG's manual, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) and [update notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) describe settings that affect the interpretation. See the [comparison guide](record_compare.md). This desk study used software fixtures only. Independent recovery on Bass and Keys is still [unverified](https://github.com/fantuz/KORG-VOLCA-revival/issues/9).
+
 ## 16 December 2026 · What can an inventory prove?
 
 The Library of Congress [digital music preservation guide](https://guides.loc.gov/music-notation-preferred-preservation-formats-for-digital-scores/digital-preservation-practices) recommends an inventory with file details, software context and separate copies. The NDSA [fixity guide](https://ndsa.org/documents/NDSA-Fixity-Guidance-Report-final100214.pdf#page=5) describes checking that content has stayed intact over time. For Studio, keep a private log of the date, app version, instrument identity, file digest, second copy location and last successful verification. Record a new digest after a passphrase change and retain the original receipt.

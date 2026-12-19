@@ -1,5 +1,7 @@
 # Volca and Monotribe recovery
 
+[Studio 2.5 backup histories](archive_history.md) help you verify copied files and check that earlier entries are unchanged. [Compare each Monotribe](record_compare.md) against its own earlier records. See [the evidence limits](research.md).
+
 [Inspect a backup in Studio 2.4](inspection.md) without restoring it or changing recent history. Check manual coverage separately from virtual slots. [Compare Kick and Beats records](record_compare.md) by step or lane, including gaps in the observations.
 
 [Studio 2.3](migration.md) changes a passphrase on a separate copy and verifies the downloaded file. [Bass and Keys comparison](record_compare.md) keeps differences and gaps separate. [Independent recovery notes](research.md) cover evidence, retention and the remaining physical limits.

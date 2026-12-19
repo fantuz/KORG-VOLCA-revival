@@ -4,6 +4,10 @@
 
 Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved edits, recent in-memory backups and the one-step undo point.
 
+## Check older copies and paired instruments
+
+[Verify backup history](archive_history.md) checks an ordered inventory of files using separate digests. [Compare records](record_compare.md) now covers Monotribe A and B independently, alongside Bass, Keys, Kick and Beats.
+
 ## Check a file without restoring
 
 Choose **Backups → Inspect file** for a saved archive or **Inspect selected** for a recent one. [Review the counts and the limits of verification](inspection.md). Compare [Kick and Beats observations](record_compare.md) by lane in **Inventory**.

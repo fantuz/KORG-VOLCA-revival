@@ -1,14 +1,14 @@
-# Compare Bass, Keys, Kick and Beats records
+# Compare Bass, Keys, Kick, Beats and Monotribe records
 
-[Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Bass and Keys](bass_keys_records.md) · [Kick and Beats](instrument_records.md) · [Protected backups](protected.md)
+[Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Bass and Keys](bass_keys_records.md) · [Kick, Beats and Monotribes](instrument_records.md) · [Protected backups](protected.md)
 
-Studio 2.4 compares two records from the same model. Use it to check a saved slot against a Live edit, or the same position before and after a rehearsal. The comparison reads local records without opening a MIDI port, changing the song, editing a record or writing to an instrument.
+Studio 2.5 compares two observations of one instrument. Check a saved slot against a Live edit, or the same position before and after a rehearsal. The comparison reads local records without opening a MIDI port, changing the song, editing a record or writing to an instrument.
 
 ## Compare a saved position with Live
 
-1. Stop playback and open **Librarian → Inventory → My notes**. Choose Bass, Keys, Kick or Beats. Select a slot that already has a record. If needed, expand **Add record** and enter what you observed.
-2. Choose **Compare records**. The selected position is **A**. Choose another saved position or Live as **B**. Only positions with records appear in the list.
-3. Choose a step, or use the arrow keys on the grid. **Home** and **End** reach the first and last steps. **Next difference** and **Next gap** wrap around the 16 steps. On Kick and Beats, choose a **Step lane** to narrow the grid, counts and navigation to a single part or switch. **All lanes** restores the full view. Settings stay available for every lane.
+1. Stop playback and open **Librarian → Inventory → My notes**. Choose Bass, Keys, Kick, Beats, Monotribe A or Monotribe B. Select a slot that already has a record. If needed, expand **Add record** and enter what you observed.
+2. Choose **Compare records**. Select another position or Live. The columns are **A** and **B** on a Volca, **Selected** and **Compared** on a Monotribe. Only recorded positions on the selected instrument appear.
+3. Choose a step, or use the arrow keys on the grid. **Home** and **End** reach the first and last steps. **Next difference** and **Next gap** wrap around 16 Volca or eight Monotribe steps. On Kick, Beats or either Monotribe, choose a **Step lane** to narrow the grid, counts and navigation to a single part or switch. **All lanes** restores the full view. Settings stay available for every lane.
 4. Review the two columns. Expand **Settings and sources** for the recorded alias, firmware, clock, instrument settings, notes and references. Check a different alias against the original evidence before assuming two records describe the same unit.
 5. Choose **Compare records** again to return to the editor. Changing the selected inventory position also ends the comparison.
 
@@ -55,6 +55,21 @@ Compare slots 1–8 and Live. Inspect any of the ten drum parts, then select **A
 
 The [KORG Beats manual, p. 1](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) describes how Stutter targets selected parts or the entire pattern. Keep the scope and part names alongside time and depth. Check Stutter motion and PCM speed motion independently. Retain the time-stamped performance to distinguish a repeated effect from a second programmed hit.
 
+### Monotribe A and Monotribe B
+
+Choose **01** for the single saved position or **Live** for a working edit. Select the other position or use **Compare file** for an earlier copy. Studio uses the unit label and position in the records file. A record from Monotribe B cannot appear in the Monotribe A list, even if someone reused an alias. A renamed A can still be compared against its earlier A record. Check the recorded aliases and evidence if the instruments have changed hands or swapped labels.
+
+Expand **Active Steps by part**. Each row counts the eight front-panel pads as on, off or unknown. Compare the actual positions in the grid, too. If both hi-hat lanes have seven enabled pads, one may skip pad 3 and the other pad 8. The totals agree, yet two pads differ. An enabled pad may contain a rest. A skipped pad can still hold musical material.
+
+| What to review | What to preserve alongside the record |
+| --- | --- |
+| Startup | The [owner’s manual, p. 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) distinguishes Initial, Saved and Demo. Hearing a different pattern at startup cannot by itself prove the saved pattern was overwritten. Keep a separate reference for the saved sequence. |
+| Active Steps and Flux | KORG’s [sequencer description](https://www.korg.com/us/products/dj/monotribe/page_3.php) explains step selection and off-grid Flux timing. Keep a continuous recording for synth timing. Compare the synth, bass drum, snare and hi-hat lanes independently when the firmware supports that distinction. |
+| Between-step events | The [version 2 features](https://www.korg.com/us/products/dj/monotribe/page_1.php) include intermediate synth events, drum rolls and volume automation with Flux. Use **Between-step notes and rolls** to reference the recording. The eight pad flags cannot represent every event or its velocity. **Present** for automation gives no information about the shape of the volume curve. |
+| Link and clock | [KORG’s Link Sequence and Half Tempo descriptions](https://www.korg.com/us/products/dj/monotribe/page_1.php) identify the handoff at step 8 and a possible tempo division on external sync. Preserve the role, partner, SYNC edges, clock rate and any half-tempo evidence on each unit. Check a common time reference at the boundary. |
+
+For example, if a performance seems to lose a snare after handoff, first compare Monotribe A's saved and Live snare pads. Then open Monotribe B and repeat with its own records. Check **Settings and sources** for both. A shared tempo marking or the same number of active pads cannot establish the exact handoff time or a shorter lane's phase when playback returns. Those behaviors remain [model assumptions](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/README.md) pending measurements.
+
 ### MIDI evidence
 
 Keep the source port, direction, channel, controller number, value, timestamp and routing map with each log. KORG's implementation charts describe the receiving instruments. A modified MIDI output and Studio's controller naming can differ from those mappings.
@@ -70,6 +85,6 @@ All four charts condition controller reception on the short MIDI message setting
 
 ## Rehearse without hardware
 
-Compare two invented records. Keep a known difference, a one-sided field and a step with no observations. Save the records, change one transcription and compare against that file. Verify the earlier text appears only in column B. Close the comparison, export again and check that the newer text remains. The automated checks also verify the song and entire records book remain unchanged.
+Compare two invented records. Keep a known difference, a one-sided field and a step with no observations. Save the records, change one transcription and compare against that file. Verify the earlier text appears only in the right column. Close the comparison, export again and check that the newer text remains. The automated checks also verify the song and entire records book remain unchanged.
 
 This is evidence for reconstructing musical observations. Hardware readback, calibration and recovery when SYNC fails still require [independent service evidence](assessment.md). No physical instrument was tested.

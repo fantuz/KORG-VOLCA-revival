@@ -101,6 +101,8 @@ async function main(){
     await click('prCapture')
     await click('prInspectRecent')
     await wait('prInspectSource','Selected copy')
+    await wait('prLedgerAdd','plain copy')
+    await wait('prLedgerHint','encrypted .vrs')
     await click('prInspectClose')
     assert.equal(await page.locator('#prHistory option').count(),1)
     assert.equal(await state(),before)

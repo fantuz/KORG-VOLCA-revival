@@ -2,6 +2,30 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
+## Match two releases
+
+1. Open **MIDI → Timing → Compare saved timing**. Choose **Open A** and load the [Windows 2.3 versus 2.4 study](../docs/Studio-2.4-matched.json) from Pages or the portable ZIP.
+2. Expand **Match across releases** and choose **Compare editions in A**. Studio uses the first other edition with the same runtime details as B. For separate files, use **Open B** instead. The group selectors above choose which two sources to compare. The match view scans every workload recorded for those sources.
+3. Choose a group to see its median, P95 and worst peak deviation, first attack, longest gap, late steps, late voice setups and restarts. **B − A** is the signed change. For example, a negative worst peak difference means the largest observed timing error was smaller in B. Each take contributes its worst absolute deviation after removing that take's median offset. Timing values are in milliseconds.
+4. Filter for changed peaks, warnings or groups without a difference. **Save matched CSV** includes all groups for the two sources even when a filter hides some. Blank cells indicate unavailable observations. **Clear comparison** discards both selections.
+
+The [same-machine control](https://github.com/fantuz/KORG-VOLCA-revival/issues/127#issuecomment-7755969165) used Chromium 151 on Windows x64 at 48 kHz. Two pairs ran per block, alternating which mode played first. Block order was 2.3, 2.4, 2.4, 2.3. Each edition detected 160 of 160 attacks across all four groups. The following maxima match across editions.
+
+| Measured mode | Played first | Studio 2.3 peak | Studio 2.4 peak |
+| --- | --- | ---: | ---: |
+| Balanced | Balanced | 0.295 ms | 0.295 ms |
+| Balanced | Live | 0.291 ms | 0.291 ms |
+| Live | Balanced | 0.289 ms | 0.289 ms |
+| Live | Live | 0.289 ms | 0.289 ms |
+
+**What counts as a match.** For each measured mode, Studio matches workload, alternate mode, first mode, sample rate, injected delay and reported environment. The environment includes Web or Desktop when indicated, browser or runtime, version, host, platform and architecture. A different or missing field on one side leaves separate rows. Reports without runtime metadata on either side can still match. Check the computer, software versions and output settings yourself. Identical labels cannot establish that the hardware was the same.
+
+Both groups need the same number of attempts, a known rate and complete takes for a numeric difference. An incomplete or unavailable take remains visible. An unavailable rate gets its own row. Warnings about marker alignment, absent traces, late scheduling and restarts remain separate from attack counts. A trace warning alone does not remove a valid recording. The general A/B table below the match view still permits manual comparisons between runtimes and playback orders. Use the stricter match view for cross-release analysis.
+
+Studio 2.5 adds [early scheduling of dense steps](latency.md) during software playback and the corresponding timing check. Compare repeated recordings on the same host. The Windows example predates this policy and cannot measure its effect.
+
+Run `node --test workstation/test_matched.cjs` for the fixture, matching rules and scheduling simulation. Run `node workstation/test_matched_ui.cjs studio.html` with Playwright Chromium for interaction, CSV, storage isolation and four screen widths.
+
 ## Compare the same workload in both playback orders
 
 1. Save the [Studio 2.3 Intel Mac order example](../docs/Studio-2.3-order.json) or use the copy in the portable ZIP. It contains all eight sustained pairs from [one hosted job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49676015126/job/153012500970), four per runtime at 44.1 kHz.

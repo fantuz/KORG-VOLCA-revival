@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -23,6 +23,9 @@ DOCS = {
     **{"docs/" + name: name for name in COMPANIONS},
     "recovery/migration.md": "migration.md",
     "recovery/inspection.md": "inspection.md",
+    "recovery/archive_history.md": "archive_history.md",
+    "recovery/check_history.py": "check_history.py",
+    "docs/Studio-2.4-matched.json": "Studio-2.4-matched.json",
     "docs/Studio-2.3-order.json": "Studio-2.3-order.json",
     "recovery/record_compare.md": "record_compare.md",
     "workstation/timing_compare.md": "timing_compare.md",
@@ -102,12 +105,14 @@ Try Controller-study.mid via MIDI > Automation > Import MIDI CCs.
 Compare Studio-2.1-timing.json and Studio-2.2-timing.json in MIDI > Timing.
 See timing_compare.md to compare the earlier Intel Mac measurements or
 load Studio-2.3-order.json for repeated pairs split by playback order.
+Use Studio-2.4-matched.json to try matched comparisons across versions.
 See inspection.md to check a backup without opening it in the library.
+See archive_history.md to verify a set of files here or with check_history.py.
 See migration.md for passphrase changes and record_compare.md to compare
-two saved positions or Live edits for Bass, Keys, Kick and Beats.
+the same unit over time for Bass, Keys, Kick, Beats and both Monotribes.
 See protected.md for encrypted backups, independent verification with
 open_backup.py and selective restore. Save the passphrase separately.
-See automation.md for mapping and auditioning MIDI controller lanes.
+See automation.md for MIDI preview presets and two-take comparison.
 See intel.md for sustained timing checks and bass_keys_records.md for patterns.
 See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.

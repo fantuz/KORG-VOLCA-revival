@@ -32,6 +32,17 @@
 #ccAudition #ccArmRange[aria-pressed=true]{background:#b33544;border-color:var(--red)}
 #ccAudition #ccFrom,#ccAudition #ccTo{width:120px}
 #ccAudition #ccProgress{width:100%;accent-color:var(--mint)}
+#ccEditor #ccCompare{color:var(--mint)}
+#ccEditor #ccPresets{border-color:#434c57;background:#20262e}
+#ccEditor #ccPresets select,#ccEditor #ccPresetName{max-width:100%;width:190px}
+#ccEditor #ccPresetInfo,#ccEditor #ccTakeInfo{color:#f6ce72}
+#ccEditor #ccPresetDetail{color:var(--mint)}
+#ccPair{border:1px solid #43766e;border-radius:8px;background:#191d24;padding:6px 12px 12px;overflow-wrap:anywhere;margin:12px 0}
+#ccEditor #ccPair p,#ccTakeDiff{font-size:13px;color:#c0c8d1;margin:6px 0}
+#ccPair #ccTakeProgress{width:100%;accent-color:var(--mint)}
+#ccPair button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
+#ccPair #ccRecordTake[aria-pressed=true]{background:#b33544;color:white}
+#ccPair #ccTakeDiff{color:#f6ce72}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}

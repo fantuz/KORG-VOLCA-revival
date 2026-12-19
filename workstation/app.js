@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
 if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.4 Preview 1'
-  document.title='Volca Revival Studio 2.4 · Desktop Preview 1'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.5 Preview 1'
+  document.title='Volca Revival Studio 2.5 · Desktop Preview 1'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -741,6 +741,7 @@ function schedule(firstStamp){
       message('Playback re-timed after a browser delay. Keep this tab active while recording.')
     }
     when+=scheduleOne(when,firstStamp)
+    timing.previewNext(p,clock,ports,write)
     firstStamp=undefined
     now=ctx.currentTime
   }

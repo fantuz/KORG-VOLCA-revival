@@ -50,13 +50,34 @@ globalThis.StudioAutomation=(()=>{
       <button id="ccDelete">Delete</button><button id="ccClear">Clear lane</button>
     </div>
     <p id="ccHelp">Tap to add or drag to move. On the graph, use ← → to select, ↑ ↓ to adjust, Delete to remove. One quarter note is 96 ticks. Stop to edit.</p>
-    <div class="actions">
+    <div class="actions" id="ccNormal">
       <button id="ccArm" aria-pressed="false">Record lane</button>
       <button id="ccSend" aria-pressed="false">Send all lanes</button>
       <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
+      <button id="ccCompare">Compare takes</button>
     </div>
     <p id="ccRoute"></p>
     <p id="ccInfo" role="status"></p>
+    <section id="ccPair" hidden aria-label="Compare automation takes">
+      <div class="actions">
+        <button id="ccTakeA" aria-pressed="false">A</button>
+        <button id="ccTakeB" aria-pressed="false">B</button>
+        <span id="ccTakeDiff"></span>
+      </div>
+      <p id="ccTakeHelp"></p>
+      <div class="actions">
+        <button id="ccListenTake">Listen locally</button>
+        <button id="ccRecordTake" aria-pressed="false">Record take</button>
+        <button id="ccStopTake" disabled>Stop</button>
+      </div>
+      <progress id="ccTakeProgress" aria-label="Take progress" hidden></progress>
+      <p id="ccTakeInfo" role="status"></p>
+      <div class="actions">
+        <button id="ccKeepTake" class="light">Keep take</button>
+        <button id="ccDiscardTakes">Discard both</button>
+      </div>
+      <p>Keep replaces this whole lane as one edit. Closing MIDI discards both temporary copies.</p>
+    </section>
     <details id="ccAudition">
       <summary>Map &amp; audition · Bass and Keys</summary>
       <p id="ccMeanings"></p>
@@ -65,6 +86,26 @@ globalThis.StudioAutomation=(()=>{
         <label>Preview CC <select id="ccTarget"></select></label>
       </div>
       <p id="ccMapping"></p>
+      <details id="ccPresets">
+        <summary>Preview presets</summary>
+        <div class="actions">
+          <label>Name <input id="ccPresetName" maxlength="40" autocomplete="off" placeholder="Keys sweep"></label>
+          <button id="ccPresetSave">Save preset</button>
+        </div>
+        <div class="actions">
+          <label>Saved <select id="ccPresetList"></select></label>
+          <button id="ccPresetRecall">Recall</button>
+          <button id="ccPresetRemove">Delete</button>
+        </div>
+        <p id="ccPresetDetail"></p>
+        <div class="actions">
+          <button id="ccPresetExport">Export presets</button>
+          <button id="ccPresetImport">Import presets</button>
+          <input type="file" accept=".json,application/json" id="ccPresetFile" hidden>
+        </div>
+        <p>Stored here in this profile. Recall selects a Studio channel, CC and preview destination. MIDI stays disarmed. Import skips existing names.</p>
+        <p id="ccPresetInfo" role="status"></p>
+      </details>
       <div class="actions">
         <label>From tick <input id="ccFrom" type="number" min="0" step="0.001"></label>
         <label>Until tick <input id="ccTo" type="number" min="0.001" step="0.001"></label>
@@ -88,10 +129,10 @@ globalThis.StudioAutomation=(()=>{
   for(let n=1;n<=119;n++)if(S.automation.accepts(n))option('ccNumber',n,n+(names[n]?' · '+names[n]:''))
   $('ccNumber').value='74'
   const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
-  const points=()=>A.find(p,channel(),cc())?.points??[]
+  const points=()=>A.find(pair?.current??p,channel(),cc())?.points??[]
   const info=text=>$('ccInfo').textContent=text
-  let selected=null,capture,playback,timer,entry,drag,audition
-  const armed=()=>!!(capture||playback||audition)
+  let selected=null,capture,playback,timer,entry,drag,audition,pair,takeRecording
+  const armed=()=>!!(capture||playback||audition||takeRecording)
   const locked=()=>playing||armed()
   const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
   let review,opening=0
@@ -120,6 +161,7 @@ globalThis.StudioAutomation=(()=>{
     return A.planImport(p,source,choices,{at:map.bars[+$('ccStart').value-1].tick,ticks:map.ticks})
   }
   function showReview(focus){
+    drag=null
     const {source,choices,page}=review,plan=scan()
     const list=$('ccRows'),first=page*pageSize,end=Math.min(first+pageSize,choices.length)
     list.replaceChildren()
@@ -178,7 +220,7 @@ globalThis.StudioAutomation=(()=>{
     $('ccApply').disabled=!!busy()||!review.canApply
     if(focus)$(focus).focus({preventScroll:true})
   }
-  $('ccImport').onclick=()=>{if(!busy())$('ccFile').click()}
+  $('ccImport').onclick=()=>{if(!busy()&&!pair)$('ccFile').click()}
   $('ccFile').onchange=async e=>{
     const file=e.target.files[0]
     e.target.value=''
@@ -188,7 +230,7 @@ globalThis.StudioAutomation=(()=>{
     try{
       if(file.size>16*1024*1024)throw Error('Select a MIDI file up to 16 MiB.')
       const bytes=await file.arrayBuffer()
-      if(token!==opening||!$('io').open)return
+      if(token!==opening||!$('io').open||pair)return
       if(busy())throw Error('Stop playback and recording and disarm automation first.')
       const source=MidiFile.readAutomation(bytes)
       if(!source.lanes.length)throw Error('No supported controller lanes. '+quantity(source.skipped,'reserved CC message')+' skipped.')
@@ -253,8 +295,106 @@ globalThis.StudioAutomation=(()=>{
     return A.Audition.ready(ports)&&$('pendingRoute').hidden&&
       MidiFile.audibleLanes(p,arrangementMap().ticks).includes(A.find(p,channel(),cc()))
   }
+  const presetList=$('ccPresetList'),presetName=$('ccPresetName')
+  const presetInfo=text=>$('ccPresetInfo').textContent=text
+  let storedPresets=[],presetRaw,presetRead=false,presetLoad=0
+  function selectedPreset(){return storedPresets.find(r=>r.name===presetList.value)}
+  function presetUI(){
+    if(!$('ccPresets').open)return
+    const choice=selectedPreset(),blocked=!!(busy()||pair||!presetRead)
+    $('ccPresetDetail').textContent=choice?'Studio '+choice.channel+' / CC '+choice.cc+' → volca '+
+      choice.profile+' / CC '+choice.target+' · '+A.targets[choice.profile][choice.target]:''
+    for(const id of ['Name','List','Import','Save','Recall','Remove','Export'])
+      $('ccPreset'+id).disabled=blocked
+    $('ccPresetRecall').disabled=$('ccPresetRemove').disabled=blocked||!choice
+    $('ccPresetExport').disabled=blocked||!storedPresets.length
+  }
+  function presetError(e){
+    presetInfo(e instanceof DOMException?'Cannot use storage in this profile. Other projects and mappings are unchanged.':
+      e instanceof SyntaxError?'Invalid preview file. No presets changed.':e.message)
+  }
+  function readPresets(name=presetList.value){
+    presetRead=false
+    storedPresets=[]
+    presetList.replaceChildren()
+    option('ccPresetList','','Choose preset')
+    presetInfo('')
+    try{
+      presetRaw=localStorage.getItem(A.presets.key)
+      storedPresets=A.presets.decode(presetRaw)
+      for(const row of storedPresets)option('ccPresetList',row.name,row.name)
+      presetList.value=storedPresets.some(row=>row.name===name)?name:''
+      presetRead=true
+    }catch(e){presetError(e)}
+    presetUI()
+  }
+  function savePresets(rows,name,message){
+    if(!presetRead||busy()||pair)return
+    try{
+      A.presets.update(localStorage,presetRaw,rows)
+      readPresets(name)
+      if(presetRead)presetInfo(message)
+    }catch(e){readPresets();presetError(e)}
+  }
+  $('ccPresets').ontoggle=()=>{
+    presetLoad++
+    if($('ccPresets').open)readPresets()
+  }
+  window.addEventListener('storage',e=>{
+    if($('ccPresets').open&&(e.key===null||e.key===A.presets.key))readPresets()
+  })
+  presetList.onchange=()=>{presetInfo('');presetUI()}
+  $('ccPresetSave').onclick=()=>{
+    if(busy()||pair)return
+    try{
+      const row=A.presets.validate({name:presetName.value.trim(),channel:channel(),cc:cc(),
+        profile:$('ccProfile').value,target:+$('ccTarget').value})
+      const rows=storedPresets.slice(),i=rows.findIndex(r=>r.name===row.name)
+      if(i>=0&&!confirm('Replace the preset “'+row.name+'”?'))return
+      rows[i<0?rows.length:i]=row
+      savePresets(rows,row.name,'Saved “'+row.name+'” in this profile.')
+    }catch(e){presetError(e)}
+  }
+  $('ccPresetRecall').onclick=()=>{
+    const row=selectedPreset()
+    if(!row||busy()||pair||!panel.open)return
+    $('ccChannel').value=row.channel
+    $('ccNumber').value=row.cc
+    $('ccProfile').value=row.profile
+    selected=null
+    refresh()
+    $('ccTarget').value=row.target
+    rangeInfo('')
+    rangeUI()
+    presetInfo('Recalled “'+row.name+'”. '+(points().length?'Check the current route and tick range.':'No points on this lane yet.'))
+  }
+  $('ccPresetRemove').onclick=()=>{
+    const row=selectedPreset()
+    if(!row||busy()||pair||!confirm('Delete the preset “'+row.name+'”?'))return
+    savePresets(storedPresets.filter(r=>r!==row),'','Preset deleted.')
+  }
+  $('ccPresetExport').onclick=()=>{
+    if(storedPresets.length&&!busy()&&!pair)download('Studio-CC-previews.json',{format:A.presets.format,presets:storedPresets})
+  }
+  $('ccPresetImport').onclick=()=>$('ccPresetFile').click()
+  $('ccPresetFile').onchange=async e=>{
+    const file=e.target.files[0],token=++presetLoad
+    e.target.value=''
+    if(!file)return
+    try{
+      if(file.size>32768)throw Error('Choose a preview preset file up to 32 KiB.')
+      const text=await file.text()
+      if(token!==presetLoad||!panel.open||!$('io').open||busy()||pair)return
+      const imported=A.presets.decode(text)
+      const {rows,added,skipped}=A.presets.merge(storedPresets,imported)
+      const message=added+' added · '+skipped+' skipped.'
+      if(!added)return presetInfo(message)
+      savePresets(rows,rows.at(-1).name,message+' Recall a preset to preview it.')
+    }catch(e){presetError(e)}
+  }
   function rangeUI(){
-    if(!panel.open)return
+    if(!panel.open||pair)return
+    presetUI()
     const profile=$('ccProfile').value,chart=A.targets[profile],source=cc()
     const key=[channel(),source,profile].join('-'),target=$('ccTarget'),map=arrangementMap()
     if(key!==chartKey){
@@ -302,33 +442,36 @@ globalThis.StudioAutomation=(()=>{
     if(run.midi?.stop(finished)===false)text='Could not clear the MIDI queue. Check the receiver.'
     if(run.osc){run.osc.stop();run.osc.disconnect()}
     transport()
-    rangeInfo(text)
+    if(run.take)takeInfo(text)
+    else rangeInfo(text)
   }
   function beginRange(run,now){
     const {duration}=run.clip
-    progress.max=duration
-    progress.value=0
+    const meter=run.take?$('ccTakeProgress'):progress
+    meter.max=duration
+    meter.value=0
     const origin=now()+15
     function advance(){
       if(run!==audition)return
-      if(playing||!panel.open||!$('io').open||document.hidden||run.midi&&!outputReady())return endRange()
+      if(playing||(!run.take&&!panel.open)||!$('io').open||document.hidden||run.midi&&!outputReady())return endRange()
       const elapsed=now()-origin
       try{
         run.midi?.pump(elapsed,origin)
         if(elapsed>=duration)return endRange(run.midi?'Range finished. MIDI disarmed.':'Local range finished.',true)
-        progress.value=Math.max(0,elapsed)
+        meter.value=Math.max(0,elapsed)
       }catch(error){endRange(error.message)}
     }
     run.timer=setInterval(advance,12)
     advance()
     return origin/1000
   }
-  $('ccListen').onclick=async()=>{
+  async function listen(clip,take=false){
     if(busy())return
-    if(!p.master)return rangeInfo('Raise the Studio master level to hear the reference tone.')
-    const run=audition={clip:clip(),running:true}
+    const say=take?takeInfo:rangeInfo
+    if(!p.master)return say('Raise the Studio master level to hear the reference tone.')
+    const run=audition={clip,take,running:true}
     transport()
-    rangeInfo('Playing local reference tone · no MIDI.')
+    say('Playing local reference tone · no MIDI.')
     try{
       await audio()
       if(run!==audition)return
@@ -345,7 +488,9 @@ globalThis.StudioAutomation=(()=>{
       osc.start(first);osc.stop(last)
     }catch(error){if(run===audition)endRange(error.message)}
   }
+  $('ccListen').onclick=()=>{if(!pair&&!busy())listen(clip())}
   $('ccArmRange').onclick=()=>{
+    if(pair)return
     if(audition)return endRange('MIDI disarmed.')
     if(busy()||!outputReady())return
     try{
@@ -367,12 +512,147 @@ globalThis.StudioAutomation=(()=>{
   for(const key of ['Profile','Target','From','To'])$('cc'+key).oninput=()=>{
     endRange();rangeInfo('');rangeUI()
   }
-  panel.ontoggle=()=>{if(panel.open)rangeUI();else endRange()}
-  $('io').addEventListener('close',()=>endRange())
-  $('routes').addEventListener('input',()=>{endRange();rangeUI()})
-  $('play').addEventListener('click',()=>endRange(),true)
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)endRange()})
-  window.addEventListener('pagehide',()=>endRange())
+  panel.ontoggle=()=>{if(panel.open)rangeUI();else if(!pair)endRange()}
+  $('io').addEventListener('close',()=>{drag=null;presetLoad++;stopPreview();pair=null})
+  $('routes').addEventListener('input',()=>{stopPreview();transport()})
+  $('play').addEventListener('click',stopPreview,true)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()})
+  window.addEventListener('pagehide',stopPreview)
+
+  const takeInfo=text=>$('ccTakeInfo').textContent=text
+  const opposite=()=>pair.side==='A'?'B':'A'
+  function takeWindow(){
+    const [a,b]=bounds()
+    return [a/1000,b/1000]
+  }
+  function takeReady(){
+    const filter=ports.player?.options,wire=ports.channels[channel()-1]
+    return ports.input&&ports.input.state!=='disconnected'&&!ports.opening&&
+      $('pendingRoute').hidden&&ports.mode!=='follow'&&filter?.mode!=='bridge'&&
+      (!filter?.channel||filter.channel===wire)
+  }
+  function takeUI(){
+    $('ccPair').hidden=!pair
+    for(const id of ['ccNormal','ccRoute','ccInfo','ccAudition'])$(id).hidden=!!pair
+    if(!pair)return
+    const {side}=pair,blocked=!!busy(),[left,right]=takeWindow()
+    $('ccHelp').textContent='Editing temporary take '+side+' in mint. The dashed line shows '+opposite()+'. The project stays unchanged until Keep.'
+    for(const key of ['A','B']){
+      const control=$('ccTake'+key)
+      control.textContent=key+' · '+quantity(pair.lane(key)?.points.length??0,'point')
+      control.disabled=blocked
+      pressed(control,side===key)
+    }
+    const {onlyA,onlyB,changed,first}=pair.compare()
+    $('ccTakeDiff').textContent=first==null?'Identical points':
+      onlyA+' only in A · '+onlyB+' only in B · '+changed+' changed · first difference at tick '+first
+    $('ccTakeHelp').textContent='View · ticks '+left+'–'+right+'. '+
+      (takeReady()?'First CC '+cc()+' on input channel '+ports.channels[channel()-1]+' replaces this view on the selected take.':
+        'To record a take, apply a keyboard input for channel '+ports.channels[channel()-1]+' with internal timing before comparing.')
+    $('ccListenTake').textContent='Listen to '+side
+    $('ccListenTake').disabled=blocked||!A.lower(points(),right*1000)
+    $('ccRecordTake').textContent='Record '+side
+    $('ccRecordTake').disabled=blocked||!takeReady()
+    pressed($('ccRecordTake'),!!takeRecording)
+    $('ccStopTake').disabled=!takeRecording&&!audition
+    $('ccTakeProgress').hidden=!takeRecording&&!audition
+    $('ccKeepTake').textContent='Keep '+side
+    $('ccKeepTake').disabled=blocked||!points().length
+    $('ccDiscardTakes').disabled=!!(takeRecording||audition)
+  }
+  const ordinaryHelp=$('ccHelp').textContent
+  function chooseSide(side){
+    drag=null
+    pair.side=side
+    const [left,right]=bounds(),point=points()[A.lower(points(),left)]
+    if(point&&point[0]<right)select(point[0])
+    else{selected=null;$('ccTick').value=left/1000;transport();draw()}
+    takeInfo('')
+  }
+  $('ccCompare').onclick=()=>{
+    if(pair||busy()||review)return
+    pair=new A.TakePair(p,channel(),cc())
+    chooseSide('B')
+    takeInfo('A and B start as copies of this lane. Draw a variation or record a pass.')
+    $('ccPair').scrollIntoView({block:'nearest'})
+  }
+  for(const side of ['A','B'])$('ccTake'+side).onclick=()=>{
+    if(pair&&!busy())chooseSide(side)
+  }
+  $('ccListenTake').onclick=()=>{
+    if(!pair||busy())return
+    try{listen(A.range(pair.lane(),arrangementMap(),...takeWindow()),true)}
+    catch(e){takeInfo(e.message)}
+  }
+  function finishTake(message){
+    if(!takeRecording)return
+    const run=takeRecording
+    takeRecording=null
+    clearInterval(run.timer)
+    chooseSide(pair.side)
+    takeInfo(message||(run.start==null?'Stopped before the first value. Take unchanged.':'Recorded to temporary take '+pair.side+'.'))
+  }
+  function stopPreview(){
+    if(takeRecording)finishTake()
+    if(audition)endRange()
+  }
+  $('ccRecordTake').onclick=()=>{
+    if(!pair||busy()||!takeReady())return
+    const run=takeRecording=new A.TakeCapture(pair,arrangementMap(),...takeWindow(),performance.now())
+    const meter=$('ccTakeProgress')
+    meter.max=run.duration
+    meter.value=0
+    transport()
+    takeInfo('Waiting for CC '+cc()+'. The first movement starts the pass. No transport or output.')
+    run.timer=setInterval(()=>{
+      if(takeRecording!==run)return
+      if(!takeReady()||playing||!$('io').open||document.hidden)return finishTake()
+      if(run.start==null)return
+      const elapsed=performance.now()-run.start
+      if(elapsed>=run.duration)return finishTake()
+      meter.value=Math.max(0,elapsed)
+      if(run.dirty){run.dirty=false;draw()}
+    },32)
+  }
+  $('ccStopTake').onclick=stopPreview
+  $('ccKeepTake').onclick=()=>{
+    if(!pair||busy())return
+    try{
+      const next=pair.plan(p),side=pair.side
+      pair=null
+      if(next)change(()=>{p.automation=next})
+      refresh()
+      info('Kept '+side+'. '+(next?'Close MIDI to undo.':'The original lane was unchanged.'))
+    }catch(e){takeInfo(e.message)}
+  }
+  $('ccDiscardTakes').onclick=()=>{
+    if(!pair||takeRecording||audition)return
+    pair=null;refresh()
+    info('Discarded both temporary takes. Project unchanged.')
+  }
+  function drawLane(data,left,right,x,y,ghost){
+    const first=A.lower(data,left),end=A.lower(data,right)
+    let v=data[first-1]?.[1]
+    g.beginPath()
+    if(v!=null)g.moveTo(x(left),y(v))
+    for(let i=first;i<end;i++){
+      const [at,next]=data[i]
+      if(v!=null)g.lineTo(x(at),y(v))
+      else g.moveTo(x(at),y(next))
+      g.lineTo(x(at),y(next))
+      v=next
+    }
+    if(v!=null)g.lineTo(x(right),y(v))
+    g.strokeStyle=ghost?'#f6ce72':'#79dec3'
+    g.setLineDash(ghost?[5,4]:[])
+    g.lineWidth=1.6;g.stroke()
+    if(ghost)return
+    g.fillStyle='#79dec3'
+    for(let i=first;i<end;i++){
+      const [at,value]=data[i]
+      g.fillRect(x(at)-2.5,y(value)-2.5,5,5)
+    }
+  }
   function draw(){
     const w=graph.clientWidth,h=graph.clientHeight
     if(!w||!h)return
@@ -398,24 +678,8 @@ globalThis.StudioAutomation=(()=>{
       g.beginPath();g.moveTo(px,y(127));g.lineTo(px,y(0));g.stroke()
       if(!(i%stride))g.fillText(inBar?marks[i]:'Bar '+(i+1),px,h-6)
     }
-    const first=A.lower(data,left),end=A.lower(data,right)
-    let v=data[first-1]?.[1]
-    g.beginPath()
-    if(v!=null)g.moveTo(x(left),y(v))
-    for(let i=first;i<end;i++){
-      const [at,next]=data[i]
-      if(v!=null)g.lineTo(x(at),y(v))
-      else g.moveTo(x(at),y(next))
-      g.lineTo(x(at),y(next))
-      v=next
-    }
-    if(v!=null)g.lineTo(x(right),y(v))
-    g.strokeStyle='#79dec3';g.lineWidth=1.6;g.stroke()
-    g.fillStyle='#79dec3'
-    for(let i=first;i<end;i++){
-      const [at,value]=data[i]
-      g.fillRect(x(at)-2.5,y(value)-2.5,5,5)
-    }
+    if(pair)drawLane(pair.lane(opposite())?.points??[],left,right,x,y,true)
+    drawLane(data,left,right,x,y,false)
     const focus=drag?.next??data[A.lower(data,selected)]
     if(focus&&(drag||focus[0]===selected)&&focus[0]>=left&&focus[0]<right){
       g.fillStyle='#ff8554';g.beginPath();g.arc(x(focus[0]),y(focus[1]),6,0,Math.PI*2);g.fill()
@@ -430,35 +694,42 @@ globalThis.StudioAutomation=(()=>{
     if(!head.hidden)head.style.left=28+(graph.clientWidth-40)*(t-a)/(b-a)+'px'
   }
   function transport(){
-    $('ccImport').disabled=!!busy()
+    if(locked()&&drag){drag=null;draw()}
+    $('ccImport').disabled=!!busy()||!!pair
+    $('ccCompare').disabled=!!busy()||!!pair
     if(review)$('ccApply').disabled=!!busy()||!review.canApply
     const filter=ports.player?.options,wire=ports.channels[channel()-1]
     const input=ports.input&&filter?.mode!=='bridge'&&(!filter?.channel||filter.channel===wire)
     const send=ports.output&&ports.controls&&!ports.device
     const data=points(),index=A.lower(data,selected)
     const chosen=selected!=null&&data[index]?.[0]===selected
-    for(const key of ['Channel','Number','Lanes','Add','Tick','Value'])$('cc'+key).disabled=locked()
+    for(const key of ['Channel','Number','Lanes'])$('cc'+key).disabled=locked()||!!pair
+    for(const key of ['Add','Tick','Value'])$('cc'+key).disabled=locked()
+    $('ccView').disabled=!!(takeRecording||audition)
     $('ccBack').disabled=locked()||!chosen||!index
     $('ccNext').disabled=locked()||!chosen||index===data.length-1
     $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
     $('ccClear').disabled=locked()||!data.length
-    $('ccArm').disabled=playing||!!playback||!!audition||!input
-    $('ccSend').disabled=playing||!!capture||!!audition||!send||!p.automation?.length
+    $('ccArm').disabled=!!pair||playing||!!playback||!!audition||!input
+    $('ccSend').disabled=!!pair||playing||!!capture||!!audition||!send||!p.automation?.length
     $('ccArm').textContent=capture?'Record armed':'Record lane'
     $('ccSend').textContent=playback?'Send armed':'Send all lanes'
     pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
     $('ccPlay').textContent=playing?'Pause':'Play'
-    $('ccPlay').disabled=!!audition||!playing&&ports.mode==='follow'
+    $('ccPlay').disabled=!!pair||!!audition||!playing&&ports.mode==='follow'
     if(!playing)$('ccHeadLine').hidden=true
     $('ccRoute').textContent=(input?'Record CC '+cc()+' from input channel '+wire+'. ':'Apply a keyboard input accepting channel '+wire+' to record. ')+
       (send?'Send uses the primary output and the applied Studio channel map. ':'Enable note output and Studio CCs to send. ')+
       (ports.mode==='follow'?'Arm before external Start. ':'Arm before Play. ')+
       'Stop or Pause disarms both. These lanes affect MIDI only.'
     $('ccSummary').textContent=(chosen?'Point '+(index+1)+' of '+data.length:data.length+' points')+
-      ' · '+A.count(p)+' / 8,192 total'
+      (pair?' · Temporary '+pair.side:' · '+A.count(p)+' / 8,192 total')
+    if(!pair)$('ccHelp').textContent=ordinaryHelp
+    takeUI()
     rangeUI()
   }
   function select(t){
+    drag=null
     const data=points()
     const pair=data[Math.min(A.lower(data,t),data.length-1)]
     selected=pair?.[0]??null
@@ -472,7 +743,11 @@ globalThis.StudioAutomation=(()=>{
     transport();draw()
   }
   function refresh(){
-    endRange()
+    // A second touch can change lanes or leave comparison while the first
+    // pointer is still captured. Its eventual release must not commit an edit.
+    drag=null
+    stopPreview()
+    if(pair&&pair.song!==p)pair=null
     const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
     lanes.replaceChildren();option('ccLanes','','Choose lane')
     for(const {channel,cc,points} of p.automation??[])
@@ -497,6 +772,7 @@ globalThis.StudioAutomation=(()=>{
     selected=null;refresh()
   }
   $('ccView').onchange=()=>{
+    drag=null
     const [lo,hi]=bounds()
     const point=points()[A.lower(points(),lo)]
     if(point&&point[0]<hi)select(point[0])
@@ -506,9 +782,13 @@ globalThis.StudioAutomation=(()=>{
     if(locked())return
     try{
       if(t>=arrangementMap().ticks*1000)throw Error('Choose a tick inside the song.')
+      if(pair){
+        A.put(pair.current,channel(),cc(),t,value,previous)
+        select(t);takeInfo('');return
+      }
       A.put(p,channel(),cc(),t,value,previous,remember)
       selected=t;persist();render();refresh()
-    }catch(error){info(error.message);draw()}
+    }catch(error){(pair?takeInfo:info)(error.message);draw()}
   }
   function enter(move){
     const t=$('ccTick').valueAsNumber
@@ -517,7 +797,12 @@ globalThis.StudioAutomation=(()=>{
   $('ccAdd').onclick=()=>enter(false)
   $('ccMove').onclick=()=>enter(true)
   function remove(all){
-    if(locked()||all&&!confirm('Clear this controller lane? You can undo this change.'))return
+    if(locked()||all&&!confirm(pair?'Clear all of temporary take '+pair.side+'?':
+        'Clear this controller lane? You can undo this change.'))return
+    if(pair){
+      A.remove(pair.current,channel(),cc(),all?null:selected)
+      chooseSide(pair.side);return
+    }
     change(()=>A.remove(p,channel(),cc(),all?null:selected))
     refresh()
   }
@@ -562,9 +847,12 @@ globalThis.StudioAutomation=(()=>{
   graph.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return
     const {previous,next}=drag
-    drag=null;put(...next,previous)
+    drag=null
+    if($('io').open&&!review)put(...next,previous)
   }
-  graph.onpointercancel=graph.onlostpointercapture=()=>{drag=null;draw()}
+  graph.onpointercancel=graph.onlostpointercapture=e=>{
+    if(drag?.id===e.pointerId){drag=null;draw()}
+  }
   new ResizeObserver(draw).observe(graph)
 
   function flush(){
@@ -574,7 +862,7 @@ globalThis.StudioAutomation=(()=>{
     if($('io').open){transport();draw()}
   }
   function stop(){
-    if(audition)return endRange()
+    if(audition||takeRecording)return stopPreview()
     const active=armed()
     capture=playback=entry=null
     flush()
@@ -598,6 +886,20 @@ globalThis.StudioAutomation=(()=>{
     transport();info('Ready. Play will send all audible lanes to the primary output.')
   }
   function receive(ch,n,value,time){
+    if(pair&&ch===pair.channel&&n===pair.cc){
+      // Do not let this controller fall through to an existing knob binding
+      // while comparing. Only an explicit record pass changes either copy.
+      const run=takeRecording
+      if(!run||!takeReady()||!$('io').open||playing)return true
+      try{
+        const t=run.receive(time,value)
+        if(t!=null){
+          if(run.start===time)takeInfo('Recording temporary take '+pair.side+'. Stop to review.')
+          selected=t;run.dirty=true
+        }
+      }catch(e){finishTake(e.message)}
+      return true
+    }
     if(!capture||!playing||ch!==channel()||n!==cc())return false
     const t=capture.position(time)
     if(t==null)return true

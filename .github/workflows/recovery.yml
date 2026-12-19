@@ -23,6 +23,15 @@ on:
       - 'workstation/test_protected_ui.cjs'
       - 'workstation/test_migration_ui.cjs'
       - 'workstation/inspection.js'
+      - 'workstation/archive_history.js'
+      - 'workstation/history_fixture.cjs'
+      - 'workstation/test_archive_history.cjs'
+      - 'workstation/test_history_ui.cjs'
+      - 'workstation/test_tribe_compare_ui.cjs'
+      - 'workstation/test_presets*.cjs'
+      - 'workstation/test_takes*.cjs'
+      - 'workstation/test_matched*.cjs'
+      - 'docs/Studio-2.4-matched.json'
       - 'workstation/test_inspection*.cjs'
       - 'workstation/test_rhythm_compare_ui.cjs'
       - 'workstation/test_audition*.cjs'
@@ -69,7 +78,7 @@ jobs:
       - name: Rehearse archive loss and service review
         if: matrix.track == 'verification'
         run: |
-          python -m unittest -v recovery.test_open_backup recovery.test_drill recovery.test_assessment recovery.test_evidence recovery.test_review recovery.test_fingerprints
+          python -m unittest -v recovery.test_open_backup recovery.test_history recovery.test_drill recovery.test_assessment recovery.test_evidence recovery.test_review recovery.test_fingerprints
           python -m unittest -v recovery.test_fm_slots recovery.test_rehearsal recovery.test_coverage_map recovery.test_preservation
           python -m unittest -v workstation.test_library.LibraryExportTests.test_standalone_page_is_current
           python -m recovery.fingerprints report
@@ -85,7 +94,7 @@ jobs:
           TEST_KEYS_REPLAY="$RUNNER_TEMP/keys.private.html" node firmware/test_replay_ui.cjs
           node firmware/test_keys_ui.cjs
           node recovery/test_fm_ui.cjs
-          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs
           node recovery/test_restore_ui.cjs
       - name: Verify Studio inventory, FM sound links and archive interchange
         if: matrix.track == 'replay'
@@ -95,6 +104,10 @@ jobs:
           node workstation/test_automation_ui.cjs studio.html
           node workstation/test_migration_ui.cjs studio.html
           node workstation/test_inspection_ui.cjs studio.html
+          node workstation/test_presets_ui.cjs studio.html
+          node workstation/test_matched_ui.cjs studio.html
+          node workstation/test_history_ui.cjs studio.html
+          node workstation/test_tribe_compare_ui.cjs studio.html
           node workstation/test_audition_ui.cjs studio.html
           node workstation/test_timing_order_ui.cjs studio.html
           node workstation/test_rhythm_compare_ui.cjs studio.html

@@ -5,9 +5,22 @@ globalThis.InstrumentRecords=(()=>{
   const fieldId=key=>'prInst'+key[0].toUpperCase()+key.slice(1)
   // Both sides are observations of the same model. Keep absent observations
   // separate from off states, and never infer other lanes from VCO grouping.
-  const comparable=id=>['bass','keys','kick','beats'].includes(id)
+  const isTribe=id=>id==='monotribe-a'||id==='monotribe-b'
+  const comparable=id=>Object.hasOwn(P.instruments,id)
+  // Aliases can change between dates. Only keys under the selected unit
+  // identify candidates, even when both Monotribes use identical settings.
+  function positions(id,records,except=''){
+    if(!comparable(id))throw Error('Unknown instrument model.')
+    const count=RecoveryRig.profiles.find(([unit])=>unit===id)[2]
+    const result={}
+    for(let i=1;i<=count+1;i++){
+      const key=id+'/'+(i>count?'live':i)
+      if(key!==except&&Object.hasOwn(records,key))result[key]=records[key]
+    }
+    return result
+  }
   function compare(id,a,b,lane=''){
-    if(!comparable(id))throw Error('Choose Bass, Keys, Kick or Beats records.')
+    if(!comparable(id))throw Error('Unknown instrument model.')
     const profile=P.instruments[id]
     if(!a?.masks||!b?.masks)throw Error('Both records are required.')
     if(lane&&!Object.hasOwn(profile.lanes,lane))throw Error('Unknown lane for this model.')
@@ -38,12 +51,23 @@ globalThis.InstrumentRecords=(()=>{
       }
       return group(rows)
     })
-    return {settings,steps}
+    const result={settings,steps}
+    if(isTribe(id)){
+      // Count enabled pads independently. Two parts may use different
+      // Active Steps. A rest and a skipped step have different meanings.
+      function counts(mask){
+        const n=value=>mask.filter(v=>v===value).length
+        return {on:n(true),off:n(false),unknown:n(null)}
+      }
+      result.activity=Object.entries(profile.lanes).filter(([k])=>!lane||lane===k)
+        .map(([k,title])=>({title,left:counts(a.masks[k]),right:counts(b.masks[k])}))
+    }
+    return result
   }
 
   const symbols={changed:'≠',gap:'±',same:'=',unknown:'?'}
   const states={changed:'Different',gap:'One side only',same:'Match',unknown:'Unknown'}
-  function comparison(root,editor,id,name,key,label,record,records,slotCount){
+  function comparison(root,editor,id,name,key,label,record,records){
     const toggle=button(root,'','Compare records','Compare '+name+' records',()=>{
       const opening=box.hidden
       toggle.setAttribute('aria-expanded',String(opening))
@@ -62,12 +86,14 @@ globalThis.InstrumentRecords=(()=>{
     root.insertBefore(box,editor)
     function open(){
       const R=RecoveryRig
-      const slots=Array.from({length:slotCount},(_,i)=>id+'/'+(i+1)).concat(id+'/live')
-      const caption=k=>k.endsWith('/live')?'Live':'Slot '+fmt(+k.split('/')[1])
-      add(box,'h3','rcA','A · '+name+' · '+label)
-      add(box,'p','','Read only. Compare this position with another record or a JSON file from Save records.')
+      const tribe=isTribe(id)
+      const caption=k=>k.endsWith('/live')?'Live':tribe?'Saved':'Slot '+fmt(+k.split('/')[1])
+      const left=tribe?'Selected · '+caption(key):'A · '+label
+      add(box,'h3','rcA',tribe?name+' · '+caption(key):'A · '+name+' · '+label)
+      add(box,'p','',tribe?'Read only. Only '+name+' records are shown, including when you compare a file.':
+        'Read only. Compare this position with another record or a JSON file from Save records.')
       const tools=add(box,'div','rcTools')
-      const pick=add(add(tools,'label','rcB','B · Compare with'),'select')
+      const pick=add(add(tools,'label','rcB',tribe?'Compare with':'B · Compare with'),'select')
       pick.id='prRecordTarget'
       const load=button(tools,'','Compare file','Compare a separate records file',()=>file.click())
       load.id='prCompareFile'
@@ -75,10 +101,11 @@ globalThis.InstrumentRecords=(()=>{
       file.type='file'
       file.accept='.json'
       file.hidden=true
-      const local=button(tools,'','Use my records','Return to the current records',()=>choose(records,false))
+      const currentRecords=positions(id,records,key)
+      const local=button(tools,'','Use my records','Return to the current records',()=>choose(currentRecords,false))
       local.id='prUseCurrent'
       let lane
-      if(id==='kick'||id==='beats'){
+      if(id==='kick'||id==='beats'||tribe){
         lane=add(add(tools,'label','','Step lane'),'select')
         lane.id='prRecordLane'
         lane.add(new Option('All lanes',''))
@@ -96,7 +123,7 @@ globalThis.InstrumentRecords=(()=>{
         external=fromFile
         local.hidden=!external
         pick.replaceChildren()
-        for(const k of slots)if(book[k]&&(external||k!==key)){
+        for(const k of Object.keys(book)){
           pick.add(new Option((external?'File · ':'')+caption(k),k))
         }
         if(external&&book[key])pick.value=key
@@ -115,8 +142,7 @@ globalThis.InstrumentRecords=(()=>{
           const data=new Uint8Array(await chosen.arrayBuffer())
           if(!file.isConnected||!$('preserve').open)return
           const book=P.validate(R.parse(R.decode(data)))
-          const subset={}
-          for(const k of slots)if(book.instrumentRecords?.[k])subset[k]=book.instrumentRecords[k]
+          const subset=positions(id,book.instrumentRecords||{})
           if(!Object.keys(subset).length){
             error.textContent='This file has no '+name+' records. The comparison is unchanged.'
             return
@@ -133,7 +159,8 @@ globalThis.InstrumentRecords=(()=>{
           return
         }
         const ref=source[pick.value]
-        const {steps,settings}=compare(id,record,ref,lane?.value)
+        const {steps,settings,activity}=compare(id,record,ref,lane?.value)
+        const right=(tribe?'Compared · ':'B · ')+pick.selectedOptions[0].text
         if(record.unit!==ref.unit)add(output,'p','rcNotice','The saved aliases differ. Check the original unit references.')
         if(id==='keys'&&(record.flux==='On'||ref.flux==='On')){
           add(output,'p','rcNotice','Flux is on in at least one record. Step numbers are landmarks. Check the continuous recording for exact timing.')
@@ -145,8 +172,29 @@ globalThis.InstrumentRecords=(()=>{
         if(id==='beats'&&(record.stutter!==ref.stutter||record.stutterPart!==ref.stutterPart)){
           add(output,'p','rcNotice','Check the Stutter scope and selected part in Settings and sources before comparing the sound.')
         }
+        if(tribe){
+          add(output,'p','','Active steps can include rests. Check the recording for notes between pads, rolls and volume changes.')
+          if([record,ref].some(r=>r.startup==='Demo'||r.startup==='Initial'))
+            add(output,'p','rcNotice','Startup can load Initial or Demo. Check the saved sequence separately.')
+          if(['handoff','syncIn','syncOut','partner'].some(k=>record[k]!==ref[k]))
+            add(output,'p','rcNotice','Link or SYNC observations differ or have gaps. Check the handoff at step 8 on each unit.')
+          const panel=add(output,'details','rcActive')
+          panel.id='prRecordActivity'
+          add(panel,'summary','','Active Steps by part')
+          const totals=add(panel,'table')
+          totals.setAttribute('aria-label','Active Steps by part')
+          const headers=add(add(totals,'thead'),'tr')
+          for(const text of ['Part',left,right])add(headers,'th','',text).scope='col'
+          const body=add(totals,'tbody')
+          for(const row of activity){
+            const tr=add(body,'tr')
+            add(tr,'th','',row.title).scope='row'
+            for(const n of [row.left,row.right])add(tr,'td','',n.on+' on · '+n.off+' off · '+n.unknown+' unknown')
+          }
+        }
         const changed=steps.filter(s=>s.counts.changed).length,gaps=steps.filter(s=>s.counts.gap).length
-        const summary=add(output,'p','','Steps with differences '+changed+'/16 · With gaps '+gaps+'/16')
+        const size=steps.length
+        const summary=add(output,'p','','Steps with differences '+changed+'/'+size+' · With gaps '+gaps+'/'+size)
         summary.id='prRecordSummary'
         summary.setAttribute('role','status')
         const grid=add(output,'div','rcSteps')
@@ -162,19 +210,19 @@ globalThis.InstrumentRecords=(()=>{
           pad.dataset.match=state
           pad.onkeydown=e=>{
             const cols=getComputedStyle(grid).gridTemplateColumns.split(' ').length
-            const to={Home:0,End:15,ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-cols,ArrowDown:i+cols}
+            const to={Home:0,End:size-1,ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-cols,ArrowDown:i+cols}
             if(!Object.hasOwn(to,e.key))return
             e.stopPropagation()
             e.preventDefault()
-            select(Math.max(0,Math.min(15,to[e.key])),true)
+            select(Math.max(0,Math.min(size-1,to[e.key])),true)
           }
           return pad
         })
         add(output,'p','','≠ Different · ± One side only · = Observed values agree · ? No data')
         const actions=add(output,'div','rcTools')
         function skip(type){
-          for(let d=1;d<=16;d++){
-            const i=(current+d)%16
+          for(let d=1;d<=size;d++){
+            const i=(current+d)%size
             if(!steps[i].counts[type])continue
             if(type==='gap'&&scope.value==='changed'){
               scope.value='observed'
@@ -213,7 +261,7 @@ globalThis.InstrumentRecords=(()=>{
           const table=add(node,'table')
           table.setAttribute('aria-label',title)
           const headers=add(add(table,'thead'),'tr')
-          for(const text of ['Field','A · '+label,'B · '+pick.selectedOptions[0].text])add(headers,'th','',text).scope='col'
+          for(const text of ['Field',left,right])add(headers,'th','',text).scope='col'
           const body=add(table,'tbody')
           for(const row of rows){
             const tr=add(body,'tr')
@@ -246,7 +294,7 @@ globalThis.InstrumentRecords=(()=>{
         scope.onchange()
       }
       pick.onchange=show
-      choose(records,false)
+      choose(currentRecords,false)
     }
   }
   function render(root,book,id,position,imported,mark,report){
@@ -292,7 +340,7 @@ globalThis.InstrumentRecords=(()=>{
       root.querySelector('summary').focus()
     })
     remove.id='prInstRemove'
-    if(comparable(id))comparison(root,panel,id,name,key,label,record,records,n)
+    comparison(root,panel,id,name,key,label,record,records)
     add(body,'p','','Recorded as '+record.unit+' · '+label+'. Leave unobserved details blank. Save the source files separately.')
     if(profile.hint)add(body,'p','',profile.hint)
     function text(row,k,title,placeholder='Unknown'){
@@ -391,5 +439,5 @@ globalThis.InstrumentRecords=(()=>{
     text(line(),'notes','Notes for this position','What changed, or what still needs checking?')
     add(body,'p','','This private record leaves the virtual pattern and coverage status unchanged.')
   }
-  return {render,compare}
+  return {render,compare,positions}
 })()

@@ -21,8 +21,8 @@ class PackageTests(unittest.TestCase):
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html", "README.md", "distribution.md",
                     "restore.html", "keys.html", "fm.html", "replay.html",
-                    "migration.md", "inspection.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
-                    "Studio-2.3-order.json", "Studio-2.1-timing.json", "Studio-2.2-timing.json", "protected.md", "open_backup.py", "automation.md", "intel.md", "bass_keys_records.md",
+                    "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
+                    "check_history.py", "Studio-2.4-matched.json", "Studio-2.3-order.json", "Studio-2.1-timing.json", "Studio-2.2-timing.json", "protected.md", "open_backup.py", "automation.md", "intel.md", "bass_keys_records.md",
                     "crash.md", "instrument_records.md", "load.md",
                     "transaction.md", "fm_takes.md", "preservation_review.md", "rollback_evidence.md", "stall-recovery.md",
                     "librarian.md", "coverage_map.md", "fm_slots.md", "virtual-restore.md",

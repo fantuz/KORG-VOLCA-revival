@@ -494,10 +494,83 @@ globalThis.StudioPreservation=(()=>{
     const pin=history[current].sealedPin
     saveDigest(pin)
   }
+  // Keep the ordered inventory independent of the last five opened backups.
+  const ledger=StudioArchiveHistory
+  let versions=[],listPin='',checkedFiles=null
+  function ledgerMessage(text,bad=false){
+    $('prLedgerMessage').textContent=text
+    $('prLedgerMessage').classList.toggle('prBad',bad)
+  }
+  function drawLedger(){
+    const rows=$('prLedgerRows')
+    rows.replaceChildren()
+    $('prLedgerCount').textContent=versions.length?' · '+versions.length+' / '+ledger.limit:''
+    $('prLedgerData').hidden=!versions.length
+    $('prLedgerPin').textContent=listPin
+    versions.forEach((row,i)=>{
+      const line=add(rows,'div'),first=versions.findIndex(v=>v.content===row.content)
+      const id=add(line,'b','',fmt(i+1)+' · '+label(row.kind))
+      id.title=row.file
+      add(line,'span','',row.file.slice(0,12)+'… · '+Math.ceil(row.size/1024)+' KiB'+
+        (first<i?' · Same contents as '+fmt(first+1):''))
+      if(checkedFiles){
+        const source=checkedFiles.matched[i]
+        add(line,'strong',source?'':'prBad',source?'Matched file '+source:'Missing')
+      }
+    })
+  }
+  async function useLedger(next){
+    const pin=await R.hash(ledger.encode(next))
+    versions=next;listPin=pin;checkedFiles=null
+    $('prLedgerExpected').value=''
+    drawLedger()
+    $('prLedger').open=true
+    ledgerMessage('List ready in this tab. Save the list and its digest before leaving.')
+  }
+  file('prLedgerLoad',async data=>{
+    guard()
+    try{
+      const next=await ledger.load(data,$('prLedgerExpected').value,versions)
+      await useLedger(next)
+      ledgerMessage('History SHA-256 matched. Choose backup files to verify each version.')
+    }catch(e){ledgerMessage(e.message,true)}
+  },true)
+  $('prLedgerSave').onclick=()=>toFile('studio-history-'+listPin.slice(0,12)+'.json',ledger.encode(versions))
+  $('prLedgerDigest').onclick=()=>download('studio-history-'+listPin.slice(0,12)+'.sha256',new Blob([listPin+'\n'],{type:'text/plain'}))
+  $('prLedgerReset').onclick=()=>{
+    if(!confirm('Clear this list in the tab? Save it first if needed. Files on disk stay unchanged.'))return
+    versions=[];listPin='';checkedFiles=null
+    $('prLedgerExpected').value=''
+    drawLedger()
+    ledgerMessage('List cleared in this tab.')
+  }
+  $('prLedgerCheck').onclick=()=>$('prLedgerFiles').click()
+  $('prLedgerFiles').onchange=()=>{
+    const files=Array.from($('prLedgerFiles').files)
+    $('prLedgerFiles').value=''
+    if(!files.length)return
+    run(async()=>{
+      guard()
+      checkedFiles=null;drawLedger()
+      ledgerMessage('Checking files locally…')
+      try{
+        const result=await ledger.verify(versions,files)
+        checkedFiles=result
+        drawLedger()
+        const {missing,extra,duplicates}=result
+        const unmatched=(name,items)=>items.length?' · '+name+' '+items.join(', '):''
+        ledgerMessage(result.ok?'Exact file set · '+versions.length+' of '+versions.length+' matched.':
+          (versions.length-missing.length)+' of '+versions.length+' matched'+unmatched('Missing entries',missing)+
+          unmatched('Unlisted files',extra)+unmatched('Duplicate files',duplicates),!result.ok)
+      }catch(e){ledgerMessage(e.message,true)}
+    })
+  }
   const inspection=$('prInspection')
   function clearInspection(){
     for(const suffix of ['Source','Song','Stats','Hint','Units','Private','Hashes'])$('prInspect'+suffix).replaceChildren()
     $('prInspectReport').onclick=null
+    $('prLedgerAdd').onclick=null
+    $('prLedgerAdded').textContent=''
     $('prInspectDigests').open=false
   }
   function showInspection(info,recent=false){
@@ -548,6 +621,19 @@ globalThis.StudioPreservation=(()=>{
     }
     add(hashes,'span','','Plain archive SHA-256')
     add(hashes,'code','',pin)
+    $('prLedgerAdd').textContent=recent?'Add plain copy to history':'Add to history'
+    $('prLedgerHint').textContent=recent?
+      'This entry matches a plain JSON backup. Save that file separately. For an encrypted .vrs, choose Inspect file and select the actual download.':
+      'History keeps private digests and sizes in this tab. Save the list and its digest separately.'
+    $('prLedgerAdd').onclick=async()=>{
+      const button=$('prLedgerAdd')
+      button.disabled=true
+      try{
+        await useLedger(ledger.append(versions,info))
+        $('prLedgerAdded').textContent='Added as entry '+fmt(versions.length)+'. Close this view and save the history list in Backups.'
+      }catch(e){$('prLedgerAdded').textContent=e.message}
+    }
+    $('prLedgerAdd').disabled=false
     $('prInspectReport').onclick=()=>toFile('studio-counts.json',R.bytes(JSON.stringify(counts,null,2)+'\n'))
     report('Inspected without adding or restoring a backup.')
     inspection.showModal()

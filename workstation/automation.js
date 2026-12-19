@@ -33,6 +33,132 @@ globalThis.CCAutomation=(()=>{
       50:'Envelope decay / release',51:'Envelope sustain',52:'Delay time',53:'Delay feedback'
     })
   })
+
+  // Preview presets describe Studio channels and chart entries only. Never
+  // serialize a route, arming state, input, port label or project with them.
+  function checkSource(channel,cc){
+    if(!Number.isInteger(channel)||channel<1||channel>14||!Score.automation.accepts(cc))
+      throw Error('Check the Studio channel and controller.')
+  }
+  const presets=(()=>{
+    const key='volca-revival-cc-previews-v1',format='studio-cc-previews/1',limit=32
+    function validate(row){
+      if(!row||Object.keys(row).length!==5)throw Error('Invalid preview preset fields.')
+      const {name,channel,cc,profile,target}=row
+      if(typeof name!=='string'||!name.trim()||name.length>40||name.trim()!==name||/[\x00-\x1f\x7f]/.test(name))
+        throw Error('Use a preset name of 1–40 characters.')
+      checkSource(channel,cc)
+      if(!Object.hasOwn(targets,profile)||typeof profile!=='string'||!Number.isInteger(target)||!Object.hasOwn(targets[profile],target))
+        throw Error('Choose an instrument and preview CC from its chart.')
+      return {name,channel,cc,profile,target}
+    }
+    function decode(raw){
+      if(raw===null)return []
+      if(typeof raw!=='string'||raw.length>32768)throw Error('Choose a small Studio preview file.')
+      const data=JSON.parse(raw)
+      if(!data||data.format!==format||Object.keys(data).length!==2||!Array.isArray(data.presets))
+        throw Error('Choose a Studio preview preset file.')
+      const rows=data.presets.map(validate)
+      if(rows.length>limit||new Set(rows.map(r=>r.name)).size!==rows.length)
+        throw Error('Use up to 32 distinct preset names.')
+      return rows
+    }
+    function update(storage,raw,rows){
+      const next=JSON.stringify({format,presets:rows})
+      decode(next)
+      if(storage.getItem(key)!==raw)throw Error('The preset list changed in another tab. Check it again.')
+      storage.setItem(key,next)
+      return next
+    }
+    function merge(saved,imported){
+      const out=new Map(saved.map(row=>[row.name,row]))
+      let added=0
+      for(const row of imported){
+        if(out.has(row.name))continue
+        out.set(row.name,row)
+        added++
+      }
+      if(out.size>limit)throw Error('Too many presets. Free space first. No presets were imported.')
+      return {rows:[...out.values()],added,skipped:imported.length-added}
+    }
+    return {key,format,validate,decode,update,merge}
+  })()
+
+  // Two isolated, single-lane scratch scores reuse normal point editing.
+  // A commit always targets the original lane and rechecks its live budget.
+  class TakePair {
+    constructor(song,channel,cc){
+      checkSource(channel,cc)
+      this.song=song
+      this.channel=channel
+      this.cc=cc
+      this.original=JSON.stringify(find(song,channel,cc)?.points??[])
+      const scratch=()=>this.original==='[]'?{}:{automation:[{channel,cc,points:JSON.parse(this.original)}]}
+      this.takes={A:scratch(),B:scratch()}
+      this.side='B'
+    }
+    get current(){return this.takes[this.side]}
+    lane(side=this.side){return find(this.takes[side],this.channel,this.cc)}
+    compare(){
+      const a=this.lane('A')?.points??[],b=this.lane('B')?.points??[]
+      const diff={onlyA:0,onlyB:0,changed:0,first:null}
+      let i=0,j=0
+      while(i<a.length||j<b.length){
+        const left=a[i]?.[0]??Infinity,right=b[j]?.[0]??Infinity
+        if(left<right){diff.onlyA++;i++}
+        else if(right<left){diff.onlyB++;j++}
+        else if(a[i++][1]!==b[j++][1])diff.changed++
+        else continue
+        diff.first??=Math.min(left,right)/1000
+      }
+      return diff
+    }
+    plan(song){
+      const {channel,cc}=this,existing=find(song,channel,cc),lane=this.lane()
+      if(this.song!==song||JSON.stringify(existing?.points??[])!==this.original)
+        throw Error('The destination changed. Discard the comparison and start again.')
+      if(!lane)throw Error('Add a point before keeping this take.')
+      if(!existing&&song.automation?.length>=Score.automation.lanes)
+        throw Error('All 32 lanes are in use.')
+      if(count(song)-(existing?.points.length??0)+lane.points.length>Score.automation.points)
+        throw Error('This take would exceed 8,192 project points.')
+      if(JSON.stringify(lane.points)===this.original)return null
+      const out=[...(song.automation??[])]
+      out[existing?out.indexOf(existing):out.length]=Score.clone(lane)
+      return out
+    }
+  }
+
+  // An input-only pass. First matching event starts a single, non-looping
+  // window. A cancelled arm with no events must leave the scratch score intact.
+  class TakeCapture {
+    constructor(pair,map,startTick,endTick,armedAt){
+      this.pair=pair
+      this.song=pair.current
+      this.map=map
+      this.left=startTick*1000
+      this.right=endTick*1000
+      this.base=map.secondsAt(startTick)
+      this.duration=(map.secondsAt(endTick)-this.base)*1000
+      this.armedAt=armedAt
+    }
+    receive(time,value){
+      if(!Number.isFinite(time)||time<this.armedAt||time<this.start||!Number.isInteger(value)||value<0||value>127)return
+      const {song,map,left,right,pair:{channel,cc}}=this
+      if(this.start==null){
+        this.start=time
+        const lane=find(song,channel,cc)
+        if(lane)lane.points.splice(lower(lane.points,left),lower(lane.points,right)-lower(lane.points,left))
+      }
+      const elapsed=time-this.start
+      if(elapsed>=this.duration)return
+      const t=Math.round(map.tickAt(this.base+elapsed/1000)*1000)
+      if(t<left||t>=right)return
+      put(song,channel,cc,t,value)
+      return t
+    }
+  }
+
   function range(lane,map,startTick,endTick){
     const units=t=>Math.round(t*1000),start=units(startTick),end=units(endTick)
     if(!Number.isFinite(startTick)||!Number.isFinite(endTick)||startTick!==start/1000||
@@ -250,5 +376,5 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,targets,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
+  return {find,lower,count,targets,presets,TakePair,TakeCapture,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
 })()

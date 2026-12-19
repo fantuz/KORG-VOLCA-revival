@@ -1,3 +1,13 @@
+#preserve .prLedgerBody{padding:0 12px 10px}
+#preserve .prLedgerBody p{margin:6px 0}
+#prLedgerPin{display:block;overflow-wrap:anywhere;margin:5px 0 12px;font-size:12px}
+#prLedgerRows{max-height:32vh;overflow:auto;margin-bottom:10px}
+#prLedgerRows>div{display:flex;flex-wrap:wrap;gap:4px 13px;align-items:baseline;font-size:13px;padding:9px 0;border-top:1px solid var(--line)}
+#prLedgerRows strong{margin-left:auto}
+#prLedgerRows strong,#preserve #prLedgerMessage,#prInspection #prLedgerAdded{color:var(--mint)}
+#preserve #prLedgerMessage.prBad,#prLedgerRows .prBad{color:#ffc1bc}
+#prLedger .actions,#prInspection .actions{flex-wrap:wrap}
+#prLedgerCount{font-weight:400;color:var(--sub);font-size:12px}
 #prInspection{width:645px;max-width:95vw;max-height:92dvh;overflow:auto;line-height:1.45}
 #prInspection h3{font-size:16px;margin:17px 0 6px;overflow-wrap:anywhere}
 #prInspection p,#prInspection span{color:var(--sub);font-size:13px}

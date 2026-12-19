@@ -1,5 +1,7 @@
 # Preserving a performance
 
+[Studio 2.5 backup histories](recovery/archive_history.md) help you verify copied files and check that earlier entries are unchanged. [Compare each Monotribe](recovery/record_compare.md) against its own earlier records. See [the evidence limits](recovery/research.md).
+
 [Inspect a backup in Studio 2.4](recovery/inspection.md) without restoring it or changing recent history. Check manual coverage separately from virtual slots. [Compare Kick and Beats records](recovery/record_compare.md) by step or lane, including gaps in the observations.
 
 [Studio 2.3](recovery/migration.md) changes a passphrase on a separate copy and verifies the downloaded file. [Bass and Keys comparison](recovery/record_compare.md) keeps differences and gaps separate. [Independent recovery notes](recovery/research.md) cover evidence, retention and the remaining physical limits.

@@ -40,6 +40,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.wakeGuards=0
     this.pressureGuards=0
     this.denseGuards=0
+    this.previewGuards=0
     this.burstGuards=0
   }
   // The context may have been running for a while before Record finishes
@@ -50,6 +51,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.guard=0
     this.pressure=0
     this.dense=0
+    this.preview=false
     this.burstUntil=null
     this.lastSlowWake=null
     this.stepVoices=0
@@ -109,7 +111,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
-    if(this.dense||this.burstUntil!==null)return .208
+    if(this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
@@ -117,6 +119,7 @@ globalThis.StudioTiming=class StudioTiming {
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
     this.steps++
+    this.preview=false
     this.stepVoices=0
     const lateMs=(now-when)*1000
     if(lateMs>0){
@@ -136,6 +139,31 @@ globalThis.StudioTiming=class StudioTiming {
       return true
     }
     return false
+  }
+  // The first roll can exhaust its own setup margin before observeVoice
+  // has a chance to react. Count the next local step once without queueing
+  // any sounds. Actual scheduling still reads the current score and mixer.
+  previewNext(score,next,ports=null,writing=false){
+    this.preview=false
+    if(!this.steps||this.horizon>=.208||!next||writing||
+        ports&&(ports.mode!=='internal'||ports.input||ports.output||ports.buses.length)||
+        !next.step&&next.queued!=null)return
+    const parts=score.scenes[next.scene]
+    const solo=score.mix.some(m=>m.solo)
+    let count=0
+    for(let i=0;i<parts.length;i++){
+      const mix=score.mix[i]
+      if(mix.mute||solo&&!mix.solo)continue
+      const n=Score.timeAt(score,i,next.position)
+      if(n===null||!Score.active(parts[i].steps[n%parts[i].length],i))continue
+      // Gates beyond this step cannot add another onset on it.
+      count+=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
+      if(count>=16){
+        this.preview=true
+        this.previewGuards++
+        return
+      }
+    }
   }
   // A step can be on time even if building a voice runs past its start.
   // Read the audio clock after the voice call, using the event's own offset.
@@ -189,6 +217,7 @@ globalThis.StudioTiming=class StudioTiming {
     }
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
+    if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')

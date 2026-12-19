@@ -280,6 +280,7 @@ globalThis.StudioBenchmark=(()=>{
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
               j++
+              if(band)timing.previewNext(load,loadSteps[j])
               now=ctx.currentTime
             }
             if(j===steps.length&&now>=when+.08)resolve()
@@ -299,7 +300,8 @@ globalThis.StudioBenchmark=(()=>{
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
-        denseGuards:timing.denseGuards,burstGuards:timing.burstGuards,longestWake:timing.longestWake,
+        denseGuards:timing.denseGuards,previewGuards:timing.previewGuards,
+        burstGuards:timing.burstGuards,longestWake:timing.longestWake,
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
