@@ -53,14 +53,14 @@ app.whenReady().then(async () => {
     const disarm = () => {
       const web = window?.webContents
       if (web && !web.isDestroyed() && web.getURL() === page)
-        web.executeJavaScript("suspendStudio(); message('System sleep interrupted Studio. Check the receiver and reapply MIDI routing.')")
+        web.executeJavaScript("suspendStudio('System sleep interrupted Studio.')")
           .catch(() => { /* The window may have closed during suspend. */ })
     }
     powerMonitor.on('suspend', disarm)
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.10')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.11')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -144,7 +144,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.10 synthetic rehearsal failed')
+      throw Error('Studio 2.11 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -159,7 +159,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.10 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.11 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -286,6 +286,15 @@ app.whenReady().then(async () => {
   }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }
+  const mode = process.env.STUDIO_LONG_MODE
+  if (!installOnly && process.platform === 'darwin' && mode) {
+    if (!['balanced', 'live', 'stage'].includes(mode)) throw Error('Invalid Studio rehearsal mode')
+    // Run the packaged renderer with the same silent score as the web check.
+    // Report an unavailable audio device or stalled clock separately.
+    receipt.longRehearsal = await window.webContents.executeJavaScript(
+      'StudioBenchmark.rehearse(' + JSON.stringify({mode}) + ')', true
+    ).catch(error => ({status: 'unavailable', mode, reason: error.message}))
+  }
   if (process.env.STUDIO_SMOKE_RECEIPT) {
     writeFileSync(process.env.STUDIO_SMOKE_RECEIPT, JSON.stringify(receipt), {flag:'wx'})
   }

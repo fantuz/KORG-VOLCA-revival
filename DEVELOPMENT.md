@@ -288,6 +288,21 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.11 checks
+
+Rebuild with `python -m workstation.bundle` and `python -m workstation.package`. Run the hosted smoke tests on disposable profiles. Keep portable folders separate from everyday files.
+
+```sh
+node --test workstation/test_audio_health.cjs workstation/test_sound.cjs workstation/test_long.cjs
+node workstation/test_audio_health_ui.cjs studio.html
+node workstation/test_edit_latency_ui.cjs studio.html --queue
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --reference --observe
+python -m unittest recovery.test_record_reconciliation desktop.test_install_check
+```
+
+Keep the test page visible. Compare the silent clock probes alone with the loaded minute on the same machine. In a Mac packaging run, set `STUDIO_LONG_MODE` to `live` or `balanced` to add an Electron minute. See [clock interpretation](workstation/long-rehearsal.md), [interruption handling](workstation/audio-recovery.md) and [upgrade traces](desktop/install_check.md). Keep real board records private.
+
 ## Studio 2.10 checks
 
 Rebuild with `python -m workstation.bundle`. Use `node --test workstation/test_startup.cjs workstation/test_long.cjs` and `python -m unittest desktop.test_install_check workstation.test_release workstation.test_package recovery.test_board_records`. With local Playwright and Chromium, run these separately on a quiet host.

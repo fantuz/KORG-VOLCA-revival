@@ -151,9 +151,38 @@ async function applyRouting(){
 $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
-function suspendStudio(){
+function suspendStudio(reason){
+  const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write
+  routeChange++
+  testController?.abort()
+  for(const id of ['cancelTiming','cancelScan','tcLongCancel']){
+    const button=$(id)
+    if(button&&!button.hidden)button.click()
+  }
+  $('listen').pause()
+  if(!wasActive)return
+  const interrupted=recorder?.active
+  const recovered=recorder?.interrupt()
+  health?.dispose()
   halt(true)
   portsOff()
+  write=false
+  pressed($('write'),false)
+  if(recovered)saveTake(recovered,true)
+  cancelAnimationFrame(paintFrame)
+  ctx=voices=graph=meter=levels=recorder=health=null
+  lastMeter=0
+  paintMeter(0)
+  if(owner&&owner.state!=='closed')owner.close().catch(()=>{})
+  const cause=typeof reason==='string'?reason:'Studio was suspended.'
+  const outcome=recovered?' Partial WAV available. Save it now.':
+    interrupted?' No complete recording blocks were received.':''
+  $('interruption').textContent=cause+' Playback and MIDI stopped.'+outcome
+  $('audioRecovery').hidden=false
+  $('rec').lastElementChild.textContent='Record set'
+  $('rec').disabled=false
+  pressed($('rec'),false)
+  message('Check your audio device before restoring audio.')
 }
 window.addEventListener('pagehide',suspendStudio)
 document.addEventListener('freeze',suspendStudio)

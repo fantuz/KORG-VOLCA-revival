@@ -105,6 +105,7 @@ globalThis.TakeRecorder = (() => {
     async start({timing=false,actionAt=null}={}){
       if(!this.node){
         await this.prepare()
+        if(this.abandoned)throw Error("Audio was interrupted.")
         const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{channelCount:2,channelCountMode:'explicit'})
         node.port.onmessage=({data})=>{
           if(data.onset!=null){
@@ -135,6 +136,16 @@ globalThis.TakeRecorder = (() => {
       this.anchor=Number.isFinite(actionAt)?{actionAt,armed:performance.now(),
         frame:Math.round(this.began*this.ctx.sampleRate)}:null
       this.node.port.postMessage(timing?'timing':this.anchor?'onset':'record')
+    }
+    interrupt(){
+      // A suspended worklet may never answer stop. Keep complete chunks
+      // already delivered to this page, and refuse late messages.
+      this.abandoned=true
+      if(this.node)this.node.port.onmessage=null
+      const partial=this.active&&this.chunks?.length?wav(this.ctx.sampleRate,this.chunks):null
+      this.active=false
+      this.chunks=[]
+      return partial
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')

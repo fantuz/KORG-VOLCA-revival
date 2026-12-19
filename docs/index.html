@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.10</title>
+<title>Volca Revival Studio 2.11</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -63,6 +63,9 @@ header{min-height:70px;gap:24px}
 .take{margin:0 0 14px;gap:16px;flex-wrap:wrap}
 .take audio{height:34px;flex:1;min-width:150px}
 .take a{color:var(--mint)}
+#audioRecovery{border-left:3px solid #eec974;padding:10px 12px;background:#eec97410}
+#interruption{flex:1 1 250px;font-size:13px;line-height:1.45}
+#restoreAudio{color:var(--mint);min-height:36px}
 #takeLatency{font-weight:500;color:var(--mint);white-space:nowrap}
 .sequence{overflow:hidden}
 .scene{padding:12px 16px;gap:10px;flex-wrap:wrap}
@@ -1185,7 +1188,8 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  </div>
 </div>
 </div>
-<div class="take" hidden id="take"><strong>Recorded set <small id="takeLatency" hidden></small></strong><audio controls id="listen" preload="metadata"></audio><a id="wav">Save WAV</a></div>
+<div id="audioRecovery" class="take" hidden><strong id="interruption" role="alert"></strong><button id="restoreAudio">Restore audio</button></div>
+<div class="take" hidden id="take"><strong><span id="takeKind">Recorded set</span> <small id="takeLatency" hidden></small></strong><audio controls id="listen" preload="metadata"></audio><a id="wav">Save WAV</a></div>
 <div class="sequence box">
  <div class="scene">
   <div class="actions"><strong>Scene</strong><div class="actions" id="bank"></div>
@@ -1265,7 +1269,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.10</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.11</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -5866,9 +5870,14 @@ globalThis.Voices = class Voices {
     }
 
     function layer(source, target, peak, attack) {
-      sources.push(source)
       const amp = ctx.createGain()
-      source.connect(amp)
+      if (Array.isArray(source)) {
+        for (const osc of source) osc.connect(amp)
+        sources.push(...source)
+      } else {
+        source.connect(amp)
+        sources.push(source)
+      }
       amp.connect(target)
       amp.gain.setValueAtTime(0, t)
       amp.gain.linearRampToValueAtTime(peak, t + attack)
@@ -6089,11 +6098,10 @@ globalThis.Voices = class Voices {
       end = t + length
       const metal = filter('highpass', (crash ? 2300 : 4400) + cut * 4100, 1 + color)
       drum(burst(), metal, crash ? .14 : .092, length, crash ? .006 : .0005)
-      // Inharmonic partials give the noise a pitched metallic edge.
-      for (const ratio of [1, 1.41, 1.79]) {
-        drum(tone('square', ratio * (1870 + 640 * color)), metal,
-             crash ? .018 : .009, length * .76, .0008)
-      }
+      // All three inharmonic partials have the same envelope. Summing
+      // before it saves two gain nodes and eight automation events per hit.
+      const partials = [1, 1.41, 1.79].map(ratio => tone('square', ratio * (1870 + 640 * color)))
+      drum(partials, metal, crash ? .018 : .009, length * .76, .0008)
     } else if (timbre === 'clap') {
       const length = damping * (.11 + .25 * decay)
       end = t + length
@@ -6160,7 +6168,7 @@ globalThis.Voices = class Voices {
 
     // One output per hit keeps a transport stop separate from the track gain.
     bus.connect(destination)
-    const note = {t, end, sources, bus, level:bus.gain.value}
+    const note = {t, end, sources, bus, level:bus.gain.value, origin:options.origin}
     this.live.add(note)
     let remaining = sources.length
     for (const node of sources) {
@@ -6180,19 +6188,32 @@ globalThis.Voices = class Voices {
     return t
   }
 
+  discard(note, now) {
+    note.bus.disconnect()
+    for (const node of note.sources) {
+      node.onended = null
+      node.stop(now)
+      node.disconnect()
+    }
+    this.live.delete(note)
+  }
+
+  cancelCell(origin) {
+    if (origin == null) return
+    const now = this.ctx.currentTime
+    // Keep sounding notes (including ties), pads and previews. All pending
+    // chord tones, half steps and roll hits share the same cell identifier.
+    for (const note of this.live)
+      if (note.origin === origin && note.t > now) this.discard(note, now)
+  }
+
   stop(when = this.ctx.currentTime) {
     const now = this.ctx.currentTime
     const at = Math.max(now, when)
     for (const note of this.live) {
       if (note.t >= at) {
         // Discard queued hits immediately, including ones far beyond the playhead.
-        note.bus.disconnect()
-        for (const node of note.sources) {
-          node.onended = null
-          node.stop(now)
-          node.disconnect()
-        }
-        this.live.delete(note)
+        this.discard(note, now)
       } else {
         const end = Math.max(at, now + .004)
         if (end >= note.end) continue
@@ -6315,6 +6336,7 @@ globalThis.TakeRecorder = (() => {
     async start({timing=false,actionAt=null}={}){
       if(!this.node){
         await this.prepare()
+        if(this.abandoned)throw Error("Audio was interrupted.")
         const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{channelCount:2,channelCountMode:'explicit'})
         node.port.onmessage=({data})=>{
           if(data.onset!=null){
@@ -6345,6 +6367,16 @@ globalThis.TakeRecorder = (() => {
       this.anchor=Number.isFinite(actionAt)?{actionAt,armed:performance.now(),
         frame:Math.round(this.began*this.ctx.sampleRate)}:null
       this.node.port.postMessage(timing?'timing':this.anchor?'onset':'record')
+    }
+    interrupt(){
+      // A suspended worklet may never answer stop. Keep complete chunks
+      // already delivered to this page, and refuse late messages.
+      this.abandoned=true
+      if(this.node)this.node.port.onmessage=null
+      const partial=this.active&&this.chunks?.length?wav(this.ctx.sampleRate,this.chunks):null
+      this.active=false
+      this.chunks=[]
+      return partial
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')
@@ -6410,10 +6442,10 @@ globalThis.StudioMix = class StudioMix {
       set(send.gain,p.mix[i].send/100)
     })
   }
-  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
+  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24,origin){
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
-      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
+      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin})
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
@@ -7191,6 +7223,64 @@ globalThis.StudioTiming=class StudioTiming {
 }
 </script>
 <script>
+// One owner per master context. Never restart a clock or an external route on wake.
+'use strict'
+globalThis.StudioAudioHealth=class StudioAudioHealth {
+  constructor(context,interrupt){
+    this.context=context
+    this.interrupt=interrupt
+    this.cancel=new AbortController()
+  }
+  watch(now=performance.now()){
+    if(this.timer)return
+    if(this.context.state!=='running')throw Error('Audio did not start.')
+    this.wall=now
+    this.clock=this.context.currentTime
+    this.lastUpdate=now
+    this.epoch=Date.now()
+    this.changed=()=>{
+      if(this.context.state!=='running')this.interrupt('Audio was interrupted.')
+    }
+    this.context.addEventListener('statechange',this.changed)
+    this.timer=setInterval(()=>this.check(),500)
+  }
+  check(now=performance.now(),epoch=Date.now()){
+    if(this.cancel.signal.aborted)return false
+    const clock=this.context.currentTime
+    let reason
+    if(this.context.state!=='running')reason='Audio was interrupted.'
+    else if(now-this.lastUpdate>=5000||epoch-this.epoch>=5000)reason='Studio was inactive for several seconds.'
+    else if(clock>this.clock){this.wall=now;this.clock=clock}
+    else if(now-this.wall>=3000)reason='The audio clock stopped.'
+    this.lastUpdate=now
+    this.epoch=epoch
+    if(reason){this.interrupt(reason);return false}
+    return true
+  }
+  async wait(task,ms=5000){
+    const signal=this.cancel.signal
+    if(signal.aborted)throw Error('Audio was interrupted.')
+    let timer,abort
+    try{
+      await Promise.race([task,new Promise((_,reject)=>{
+        abort=()=>reject(Error('Audio was interrupted.'))
+        signal.addEventListener('abort',abort,{once:true})
+        timer=setTimeout(()=>reject(Error('Audio did not respond.')),ms)
+      })])
+      if(signal.aborted)throw Error('Audio was interrupted.')
+    }finally{
+      clearTimeout(timer)
+      signal.removeEventListener('abort',abort)
+    }
+  }
+  dispose(){
+    this.cancel.abort()
+    clearInterval(this.timer)
+    if(this.changed)this.context.removeEventListener('statechange',this.changed)
+  }
+}
+</script>
+<script>
 // Same opt-in, silent renderer probe in desktop packages and browsers.
 // Everything is local to the trial, including the score, timing, mixer and recorder.
 'use strict'
@@ -7481,13 +7571,16 @@ globalThis.StudioBenchmark=(()=>{
       const lead=timing.begin(ctx,...opening)
       const startClock=ctx.currentTime
       let when=startClock+lead,j=0
-      if(session)session.origin=when
+      if(session){
+        session.origin=when
+        session.arm(startClock,armed)
+      }
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
             let now=ctx.currentTime,budget=4
             const stamp=performance.now()
-            if(session)session.observeClock(now,stamp)
+            if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
@@ -7512,8 +7605,8 @@ globalThis.StudioBenchmark=(()=>{
                 }
                 loadMeter.getFloatTimeDomainData(samples)
                 for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
-                if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               }
+              if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
               j++
@@ -7585,15 +7678,15 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
-    const session=StudioLongRehearsal.session(mode,cycles,onProgress)
+    const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
     if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
       throw Error('Rehearsal requires Web Audio, offline rendering and AudioWorklet.')
     busy=true
     try{
-      const song=session.repeat(fixture(true)),load=session.repeat(denseFixture(true))
+      const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
       const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session)
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.
@@ -7641,26 +7734,57 @@ globalThis.StudioLongRehearsal=(()=>{
   const ms=seconds=>Math.round(seconds*1000*1000)/1000
   const total=b=>b.ordinary+b.roll+b.probe
   const sum=(blocks,key)=>blocks.reduce((n,b)=>n+b[key],0)
-  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&r.blocks.every(b=>b.signal)
-  const expected=cycles=>({steps:56*cycles,voices:688*cycles,loadVoices:668*cycles,probes:20*cycles})
-  function session(mode,cycles,progress){
+  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&
+    (r.workload==='reference'||r.blocks.every(b=>b.signal))
+  const expected=(cycles,workload)=>({steps:56*cycles,voices:(workload==='reference'?20:688)*cycles,
+    loadVoices:workload==='reference'?0:668*cycles,probes:20*cycles})
+  // Preserve capture validity separately. A perfect WAV can play at half speed.
+  function clockState(r){
+    if(!r.playbackMs)return 'unknown'
+    const diff=r.playbackMs-r.audioClockMs
+    if(Math.abs(diff)>1000)return diff>0?'slow':'fast'
+    return r.clocks?.some(c=>Math.abs(c.playbackMs-c.audioClockMs)>125)?'uneven':'steady'
+  }
+  function session(mode,cycles,progress,workload='dense'){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
-    if(!modes.includes(mode)||![1,8].includes(cycles))throw Error('Choose a valid mode and rehearsal length.')
-    const counts=expected(cycles)
+    if(!modes.includes(mode)||![1,8].includes(cycles)||!['dense','reference'].includes(workload))
+      throw Error('Choose a valid mode, load and rehearsal length.')
+    const counts=expected(cycles,workload)
     const blocks=Array.from({length:cycles},()=>({
       ordinary:0,roll:0,probe:0,minMarginMs:Infinity,signal:false,restarts:0,peakMs:null
     }))
     const late=[]
-    let blockStart
+    let blockStart,anchor,previous
+    const boundaries=[],clocks=[]
+    const sample=()=>({maxGapMs:0,visible:true,focused:true})
+    let blockClock=sample()
+    function closeBlock(clock,stamp){
+      clocks.push({...blockClock,playbackMs:ms((stamp-anchor.stamp)/1000),audioClockMs:ms(clock-anchor.clock)})
+      anchor={clock,stamp}
+      blockClock=sample()
+    }
     let lastClock=-1,lastAdvance,elapsed
     return {
-      observeClock(clock,stamp){
+      arm(clock,stamp){anchor={clock,stamp}},
+      observeClock(clock,stamp,visible=true,focused=true){
         if(clock>lastClock){lastClock=clock;lastAdvance=stamp}
         else if(stamp-lastAdvance>=10000)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
+        if(!anchor)return
+        if(previous!=null)blockClock.maxGapMs=Math.max(blockClock.maxGapMs,Math.round((stamp-previous)*1000)/1000)
+        previous=stamp
+        blockClock.visible&&=visible
+        blockClock.focused&&=focused
+        // Cut on the first observed audio time past the actual downbeat,
+        // never on the scheduler's lookahead or an assumed wall-clock beat.
+        while(clock>=boundaries[clocks.length+1])closeBlock(clock,stamp)
       },
       elapsed(start,stop,a,b){
         elapsed={playbackMs:ms((stop-start)/1000),audioClockMs:ms(b-a)}
+        if(anchor){
+          closeBlock(b,stop)
+          Object.assign(elapsed,{clocks,workload})
+        }
       },
       cycles,origin:null,
       repeat(song){
@@ -7684,8 +7808,8 @@ globalThis.StudioLongRehearsal=(()=>{
         // The meter looks backwards while the scheduler looks ahead. Require
         // its entire window to be past the first bar of this actual block,
         // allowing for a restart and the preceding mixer's release tail.
-        if(index%56===0)blockStart=when
-        if(!block.signal&&now-samples.length/rate>=blockStart+1.875)
+        if(index%56===0)boundaries[index/56]=blockStart=when
+        if(samples&&!block.signal&&now-samples.length/rate>=blockStart+1.875)
           block.signal=samples.some(x=>x!==0)
         if(index%14===0)progress?.(index/14+1,4*cycles)
       },
@@ -7720,12 +7844,24 @@ globalThis.StudioLongRehearsal=(()=>{
   }
   function review(r){
     const elapsed=r&&Object.hasOwn(r,'playbackMs')
+    const sampled=r&&Object.hasOwn(r,'clocks')
     if(elapsed)check(number(r.playbackMs)&&r.playbackMs>0&&number(r.audioClockMs)&&r.audioClockMs>0)
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
-      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[])]))
+      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
+      ...(sampled?['clocks','workload']:[])]))
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
-    const counts=expected(r.cycles)
+    if(sampled){
+      check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
+      for(const c of r.clocks)
+        check(exact(c,['playbackMs','audioClockMs','maxGapMs','visible','focused'])&&
+          number(c.playbackMs)&&c.playbackMs>=0&&number(c.audioClockMs)&&c.audioClockMs>=0&&
+          number(c.maxGapMs)&&c.maxGapMs>=0&&c.maxGapMs<=c.playbackMs+.002&&
+          typeof c.visible==='boolean'&&typeof c.focused==='boolean')
+      for(const k of ['playbackMs','audioClockMs'])check(Math.abs(sum(r.clocks,k)-r[k])<.005)
+      check(Math.max(...r.clocks.map(c=>c.maxGapMs))===r.maxGapMs)
+    }
+    const counts=expected(r.cycles,r.workload)
     for(const [k,n] of Object.entries(counts))check(r[k]===n)
     check(traces.includes(r.trace)&&count(r.rate,768000)&&r.rate>=8000&&
       count(r.attacks,1024)&&count(r.referenceAttacks,1024)&&count(r.lateSteps,r.steps)&&
@@ -7739,6 +7875,7 @@ globalThis.StudioLongRehearsal=(()=>{
       Array.isArray(r.late)&&r.late.length===Math.min(limit,r.lateVoices))
     const aligned=r.trace==='aligned'&&r.maxResidualMs!=null
     for(const b of r.blocks){
+      if(r.workload==='reference')check(b?.ordinary===0&&b.roll===0&&b.signal===false)
       check(exact(b,['ordinary','roll','probe','minMarginMs','signal','restarts','peakMs'])&&
         count(b.ordinary,324)&&count(b.roll,344)&&count(b.probe,20)&&count(b.restarts,56)&&
         typeof b.signal==='boolean'&&number(b.minMarginMs)&&
@@ -7788,6 +7925,13 @@ globalThis.StudioLongRehearsal=(()=>{
       e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
     rows[0].push('playbackMs','audioClockMs')
     for(const row of rows.slice(1))row.push(r.playbackMs,r.audioClockMs)
+    if(r.clocks){
+      rows[0].push('workload','clockState','blockElapsedMs','blockAudioMs','blockWakeGapMs','visible','focused')
+      for(const row of rows.slice(1)){
+        const c=r.clocks[row[5]-1]
+        row.push(r.workload,clockState(r),c.playbackMs,c.audioClockMs,c.maxGapMs,c.visible,c.focused)
+      }
+    }
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -7798,12 +7942,16 @@ globalThis.StudioLongRehearsal=(()=>{
     panel.innerHTML=`
       <summary>One-minute rehearsal</summary>
       <fieldset id="tcLongControls">
-        <p>Check one mode across 32 continuous bars in 7/8 with 23 parts and 160 timing probes. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <p>Check 32 continuous bars in 7/8 with 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
         <div class="actions">
           <label>Mode <select id="tcLongMode">
             <option value="balanced">Balanced</option>
             <option value="live">Live</option>
             <option value="stage">Stage</option>
+          </select></label>
+          <label>Load <select id="tcLongLoad">
+            <option value="dense">23 parts</option>
+            <option value="reference">Probes only</option>
           </select></label>
           <button id="tcLongRun">Run 60 s</button>
           <button id="tcLongCancel" hidden>Cancel rehearsal</button>
@@ -7814,6 +7962,13 @@ globalThis.StudioLongRehearsal=(()=>{
         <output id="tcLongStatus" role="status"></output>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
+          <div id="tcLongClocks" hidden>
+            <table aria-label="Clock progress per four bars">
+              <thead><tr><th scope="col">Bars</th><th scope="col">Elapsed s</th><th scope="col">Audio s</th><th scope="col">Wake ms</th><th scope="col">Window</th></tr></thead>
+              <tbody id="tcLongClockRows"></tbody>
+            </table>
+            <p>Wake is the longest time between scheduler calls. Highlighted rows differ by over 125 ms between clocks.</p>
+          </div>
           <table aria-label="Timing per four bars">
             <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
             <tbody id="tcLongRows"></tbody>
@@ -7845,16 +8000,26 @@ globalThis.StudioLongRehearsal=(()=>{
       current=r
       el('Detail').hidden=false
       const incomplete=r.status!=='ok'
-      const slow=r.playbackMs-r.audioClockMs>1000
-      el('Result').classList.toggle('tcWarning',slow||incomplete||r.lateVoices>0||r.restarts>0)
+      const warning={slow:'audio clock ran slowly',fast:'audio clock ran fast',uneven:'uneven audio clock'}[clockState(r)]
+      const reference=r.workload==='reference'
+      el('Result').classList.toggle('tcWarning',!!warning||incomplete||r.lateVoices>0||r.restarts>0)
       el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
         r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
         (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
-        (r.blocks.some(b=>!b.signal)?' · missing load signal':'')+
+        (reference?' · probes only':r.blocks.some(b=>!b.signal)?' · missing load signal':' · 23 parts')+
         ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+
         r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'+
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
-        (slow?' · audio clock ran slowly':'')
+        (warning?' · '+warning:'')
+      el('Clocks').hidden=!r.clocks
+      el('ClockRows').replaceChildren()
+      r.clocks?.forEach((c,i)=>{
+        const row=add(el('ClockRows'),'tr')
+        row.classList.toggle('tcWarning',Math.abs(c.playbackMs-c.audioClockMs)>125)
+        add(row,'th','',4*i+1+'–'+(4*i+4)).scope='row'
+        for(const value of [(c.playbackMs/1000).toFixed(3),(c.audioClockMs/1000).toFixed(3),
+          c.maxGapMs,!c.visible?'Hidden':c.focused?'Focused':'Blurred'])add(row,'td','',value)
+      })
       el('Rows').replaceChildren()
       r.blocks.forEach((b,i)=>{
         const row=add(el('Rows'),'tr')
@@ -7899,7 +8064,7 @@ globalThis.StudioLongRehearsal=(()=>{
       revision++
       job=new AbortController()
       const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
-        'tcLongMode','tcLongRun','tcLongOpen'].map($)
+        'tcLongMode','tcLongLoad','tcLongRun','tcLongOpen'].map($)
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
@@ -7907,7 +8072,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Detail').hidden=true
       status('Running silently. Keep Studio in the foreground…')
       try{
-        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,
+        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
           onProgress:(bar,count)=>{level.max=count;level.value=bar}})
         if(!job.signal.aborted){render(report);status('')}
       }catch(e){status(e.message)}
@@ -7924,7 +8089,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review,csv,mount})
+  return Object.freeze({format,session,parse,review,csv,mount,clockState})
 })()
 </script>
 <script>
@@ -7992,8 +8157,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.10'
-  document.title='Volca Revival Studio 2.10 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.11'
+  document.title='Volca Revival Studio 2.11 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -8231,9 +8396,15 @@ for(const prop of ['color','cutoff','decay'])slider(prop,n=>(lane().locks[select
 for(const prop of ['pan','send'])slider(prop,n=>p.mix[part][prop]=n)
 for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 
+// Use score coordinates so an Undo that replaces the score doesn't orphan
+// queued voices. Each lane has its own loop length and Monotribe phase.
+const cellId=(s,i,n)=>`${s}:${i}:${n}`
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
   part=i;selected=n
+  // Do this before copying history or autosaving. Never clear a MIDI port
+  // to retract one note. Keep transmitted notes and their local sound paired.
+  if(playing&&!ports.notes&&S.active(step(),i))voices.cancelCell(cellId(scene,i,n))
   change(()=>{
     const cell=step(),t=S.tracks[i]
     if(t.drum)cell.velocity=cell.velocity?0:105
@@ -8600,24 +8771,60 @@ function applyMix(){
   if(!ctx)return
   graph.update(tempoScore())
 }
-async function audio(){
+let health,paintFrame
+async function audio(rebuild=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
+  if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(!ctx){
-    ctx=new AudioContext({latencyHint:'interactive'})
-    graph=new StudioMix(ctx,p)
-    meter=ctx.createAnalyser();meter.fftSize=1024
-    levels=new Float32Array(meter.fftSize)
-    graph.output.connect(meter);meter.connect(ctx.destination)
-    voices=graph.voices
-    recorder=new TakeRecorder(ctx,meter,saveTake)
-    applyMix()
-    requestAnimationFrame(update)
+    const owner=ctx=new AudioContext({latencyHint:'interactive'})
+    health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
+    try{
+      graph=new StudioMix(ctx,p)
+      meter=ctx.createAnalyser();meter.fftSize=1024
+      levels=new Float32Array(meter.fftSize)
+      graph.output.connect(meter);meter.connect(ctx.destination)
+      voices=graph.voices
+      recorder=new TakeRecorder(ctx,meter,saveTake)
+      applyMix()
+      paintFrame=requestAnimationFrame(update)
+    }catch(err){suspendStudio('Cannot prepare audio.');throw err}
   }
-  if(ctx.state!=='running')await ctx.resume()
+  const monitor=health
+  try{
+    if(ctx.state!=='running')await monitor.wait(ctx.resume())
+    if(monitor!==health)throw Error('Audio was interrupted.')
+    monitor.watch()
+  }catch(err){
+    if(health===monitor)suspendStudio('Audio could not start.')
+    throw err
+  }
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp){
+$('restoreAudio').onclick=async()=>{
+  const button=$('restoreAudio')
+  button.disabled=true
+  const generation=transportGeneration
+  try{
+    await audio(true)
+    const owner=health,before=ctx.currentTime
+    await owner.wait(new Promise(resolve=>{
+      const probe=()=>{
+        if(owner!==health||ctx.currentTime>before)return resolve()
+        setTimeout(probe,20)
+      }
+      probe()
+    }),3000)
+    if(owner===health&&generation===transportGeneration){
+      $('audioRecovery').hidden=true
+      message('Audio restored. Press Play when ready. Reapply any MIDI routes separately.')
+    }
+  }catch(err){
+    if(ctx&&generation===transportGeneration)suspendStudio('Audio is still unavailable.')
+    message('Check your audio device, then choose Restore audio again.')
+  }finally{button.disabled=false}
+}
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix,elapsed)
+  graph.hit(current,i,event,start,mix,elapsed,origin)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -8660,7 +8867,7 @@ $('hearVoice').onclick=async()=>{
   }catch(err){message(err.message)}
 }
 function schedule(firstStamp){
-  if(!playing)return
+  if(!playing||!health.check())return
   let now=ctx.currentTime
   timing.wake(performance.now(),when,now,ports,write)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
@@ -8720,8 +8927,10 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
-      for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix,true,elapsed,stamp)
+      const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
+      const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
+      for(const event of events){
+        trigger(i,event,when,mix,true,elapsed,stamp,origin)
         if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
@@ -8802,8 +9011,8 @@ function halt(reset){
   }
   frames=[];playing=false
   if(ctx){
-    voices.stop(ctx.currentTime)
-    graph.delay.delayTime.cancelScheduledValues(ctx.currentTime)
+    voices?.stop(ctx.currentTime)
+    graph?.delay.delayTime.cancelScheduledValues(ctx.currentTime)
   }
   if(reset){
     clock=shown=activeBar=measureMap=null;lastScene=null;clockPulse=0
@@ -8822,7 +9031,7 @@ $('play').onclick=async()=>{
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
-function saveTake(blob){
+function saveTake(blob,partial=false){
   recorder.active=false
   $('rec').disabled=false
   $('rec').lastElementChild.textContent='Record set'
@@ -8833,7 +9042,8 @@ function saveTake(blob){
   unsavedTake=true
   $('listen').src=takeURL
   $('wav').href=takeURL
-  $('wav').download=safeName()+'-'+stamp()+'.wav'
+  $('takeKind').textContent=partial?'Interrupted take · partial':'Recorded set'
+  $('wav').download=safeName()+'-'+stamp()+(partial?'-partial':'')+'.wav'
   const wait=TakeRecorder.firstMs(recorder.firstSignal,ctx.sampleRate)
   $('takeLatency').hidden=wait==null
   $('takeLatency').textContent=wait==null?'':' · First audio ≈ '+Math.round(wait)+' ms'
@@ -8852,8 +9062,10 @@ $('rec').onclick=async()=>{
     $('listen').pause()
     const generation=transportGeneration
     if(!await readyToPlay(generation,true))return
-    await recorder.start({actionAt})
-    if(generation!==transportGeneration){recorder.stop();return}
+    const take=recorder,owner=health
+    try{await owner.wait(take.start({actionAt}))}
+    catch(err){if(owner===health)suspendStudio('Recording could not start.');throw err}
+    if(generation!==transportGeneration){take.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
@@ -8862,6 +9074,7 @@ $('rec').onclick=async()=>{
 }
 let lastMeter=0
 function update(){
+  if(!ctx)return
   const now=ctx.currentTime
   globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
@@ -8892,7 +9105,7 @@ function update(){
     for(const x of levels)peak=Math.max(peak,Math.abs(x))
     paintMeter(peak)
   }
-  requestAnimationFrame(update)
+  paintFrame=requestAnimationFrame(update)
 }
 function paintMeter(peak){
   const c=$('meter').getContext('2d')
@@ -9350,12 +9563,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.10.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.11.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.10.html'
+    a.download='Volca-Revival-Studio-2.11.html'
     a.click()
   }
 }
@@ -9515,9 +9728,38 @@ async function applyRouting(){
 $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
-function suspendStudio(){
+function suspendStudio(reason){
+  const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write
+  routeChange++
+  testController?.abort()
+  for(const id of ['cancelTiming','cancelScan','tcLongCancel']){
+    const button=$(id)
+    if(button&&!button.hidden)button.click()
+  }
+  $('listen').pause()
+  if(!wasActive)return
+  const interrupted=recorder?.active
+  const recovered=recorder?.interrupt()
+  health?.dispose()
   halt(true)
   portsOff()
+  write=false
+  pressed($('write'),false)
+  if(recovered)saveTake(recovered,true)
+  cancelAnimationFrame(paintFrame)
+  ctx=voices=graph=meter=levels=recorder=health=null
+  lastMeter=0
+  paintMeter(0)
+  if(owner&&owner.state!=='closed')owner.close().catch(()=>{})
+  const cause=typeof reason==='string'?reason:'Studio was suspended.'
+  const outcome=recovered?' Partial WAV available. Save it now.':
+    interrupted?' No complete recording blocks were received.':''
+  $('interruption').textContent=cause+' Playback and MIDI stopped.'+outcome
+  $('audioRecovery').hidden=false
+  $('rec').lastElementChild.textContent='Record set'
+  $('rec').disabled=false
+  pressed($('rec'),false)
+  message('Check your audio device before restoring audio.')
 }
 window.addEventListener('pagehide',suspendStudio)
 document.addEventListener('freeze',suspendStudio)

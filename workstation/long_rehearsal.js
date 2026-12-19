@@ -9,26 +9,57 @@ globalThis.StudioLongRehearsal=(()=>{
   const ms=seconds=>Math.round(seconds*1000*1000)/1000
   const total=b=>b.ordinary+b.roll+b.probe
   const sum=(blocks,key)=>blocks.reduce((n,b)=>n+b[key],0)
-  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&r.blocks.every(b=>b.signal)
-  const expected=cycles=>({steps:56*cycles,voices:688*cycles,loadVoices:668*cycles,probes:20*cycles})
-  function session(mode,cycles,progress){
+  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&
+    (r.workload==='reference'||r.blocks.every(b=>b.signal))
+  const expected=(cycles,workload)=>({steps:56*cycles,voices:(workload==='reference'?20:688)*cycles,
+    loadVoices:workload==='reference'?0:668*cycles,probes:20*cycles})
+  // Preserve capture validity separately. A perfect WAV can play at half speed.
+  function clockState(r){
+    if(!r.playbackMs)return 'unknown'
+    const diff=r.playbackMs-r.audioClockMs
+    if(Math.abs(diff)>1000)return diff>0?'slow':'fast'
+    return r.clocks?.some(c=>Math.abs(c.playbackMs-c.audioClockMs)>125)?'uneven':'steady'
+  }
+  function session(mode,cycles,progress,workload='dense'){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
-    if(!modes.includes(mode)||![1,8].includes(cycles))throw Error('Choose a valid mode and rehearsal length.')
-    const counts=expected(cycles)
+    if(!modes.includes(mode)||![1,8].includes(cycles)||!['dense','reference'].includes(workload))
+      throw Error('Choose a valid mode, load and rehearsal length.')
+    const counts=expected(cycles,workload)
     const blocks=Array.from({length:cycles},()=>({
       ordinary:0,roll:0,probe:0,minMarginMs:Infinity,signal:false,restarts:0,peakMs:null
     }))
     const late=[]
-    let blockStart
+    let blockStart,anchor,previous
+    const boundaries=[],clocks=[]
+    const sample=()=>({maxGapMs:0,visible:true,focused:true})
+    let blockClock=sample()
+    function closeBlock(clock,stamp){
+      clocks.push({...blockClock,playbackMs:ms((stamp-anchor.stamp)/1000),audioClockMs:ms(clock-anchor.clock)})
+      anchor={clock,stamp}
+      blockClock=sample()
+    }
     let lastClock=-1,lastAdvance,elapsed
     return {
-      observeClock(clock,stamp){
+      arm(clock,stamp){anchor={clock,stamp}},
+      observeClock(clock,stamp,visible=true,focused=true){
         if(clock>lastClock){lastClock=clock;lastAdvance=stamp}
         else if(stamp-lastAdvance>=10000)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
+        if(!anchor)return
+        if(previous!=null)blockClock.maxGapMs=Math.max(blockClock.maxGapMs,Math.round((stamp-previous)*1000)/1000)
+        previous=stamp
+        blockClock.visible&&=visible
+        blockClock.focused&&=focused
+        // Cut on the first observed audio time past the actual downbeat,
+        // never on the scheduler's lookahead or an assumed wall-clock beat.
+        while(clock>=boundaries[clocks.length+1])closeBlock(clock,stamp)
       },
       elapsed(start,stop,a,b){
         elapsed={playbackMs:ms((stop-start)/1000),audioClockMs:ms(b-a)}
+        if(anchor){
+          closeBlock(b,stop)
+          Object.assign(elapsed,{clocks,workload})
+        }
       },
       cycles,origin:null,
       repeat(song){
@@ -52,8 +83,8 @@ globalThis.StudioLongRehearsal=(()=>{
         // The meter looks backwards while the scheduler looks ahead. Require
         // its entire window to be past the first bar of this actual block,
         // allowing for a restart and the preceding mixer's release tail.
-        if(index%56===0)blockStart=when
-        if(!block.signal&&now-samples.length/rate>=blockStart+1.875)
+        if(index%56===0)boundaries[index/56]=blockStart=when
+        if(samples&&!block.signal&&now-samples.length/rate>=blockStart+1.875)
           block.signal=samples.some(x=>x!==0)
         if(index%14===0)progress?.(index/14+1,4*cycles)
       },
@@ -88,12 +119,24 @@ globalThis.StudioLongRehearsal=(()=>{
   }
   function review(r){
     const elapsed=r&&Object.hasOwn(r,'playbackMs')
+    const sampled=r&&Object.hasOwn(r,'clocks')
     if(elapsed)check(number(r.playbackMs)&&r.playbackMs>0&&number(r.audioClockMs)&&r.audioClockMs>0)
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
-      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[])]))
+      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
+      ...(sampled?['clocks','workload']:[])]))
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
-    const counts=expected(r.cycles)
+    if(sampled){
+      check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
+      for(const c of r.clocks)
+        check(exact(c,['playbackMs','audioClockMs','maxGapMs','visible','focused'])&&
+          number(c.playbackMs)&&c.playbackMs>=0&&number(c.audioClockMs)&&c.audioClockMs>=0&&
+          number(c.maxGapMs)&&c.maxGapMs>=0&&c.maxGapMs<=c.playbackMs+.002&&
+          typeof c.visible==='boolean'&&typeof c.focused==='boolean')
+      for(const k of ['playbackMs','audioClockMs'])check(Math.abs(sum(r.clocks,k)-r[k])<.005)
+      check(Math.max(...r.clocks.map(c=>c.maxGapMs))===r.maxGapMs)
+    }
+    const counts=expected(r.cycles,r.workload)
     for(const [k,n] of Object.entries(counts))check(r[k]===n)
     check(traces.includes(r.trace)&&count(r.rate,768000)&&r.rate>=8000&&
       count(r.attacks,1024)&&count(r.referenceAttacks,1024)&&count(r.lateSteps,r.steps)&&
@@ -107,6 +150,7 @@ globalThis.StudioLongRehearsal=(()=>{
       Array.isArray(r.late)&&r.late.length===Math.min(limit,r.lateVoices))
     const aligned=r.trace==='aligned'&&r.maxResidualMs!=null
     for(const b of r.blocks){
+      if(r.workload==='reference')check(b?.ordinary===0&&b.roll===0&&b.signal===false)
       check(exact(b,['ordinary','roll','probe','minMarginMs','signal','restarts','peakMs'])&&
         count(b.ordinary,324)&&count(b.roll,344)&&count(b.probe,20)&&count(b.restarts,56)&&
         typeof b.signal==='boolean'&&number(b.minMarginMs)&&
@@ -156,6 +200,13 @@ globalThis.StudioLongRehearsal=(()=>{
       e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
     rows[0].push('playbackMs','audioClockMs')
     for(const row of rows.slice(1))row.push(r.playbackMs,r.audioClockMs)
+    if(r.clocks){
+      rows[0].push('workload','clockState','blockElapsedMs','blockAudioMs','blockWakeGapMs','visible','focused')
+      for(const row of rows.slice(1)){
+        const c=r.clocks[row[5]-1]
+        row.push(r.workload,clockState(r),c.playbackMs,c.audioClockMs,c.maxGapMs,c.visible,c.focused)
+      }
+    }
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -166,12 +217,16 @@ globalThis.StudioLongRehearsal=(()=>{
     panel.innerHTML=`
       <summary>One-minute rehearsal</summary>
       <fieldset id="tcLongControls">
-        <p>Check one mode across 32 continuous bars in 7/8 with 23 parts and 160 timing probes. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <p>Check 32 continuous bars in 7/8 with 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
         <div class="actions">
           <label>Mode <select id="tcLongMode">
             <option value="balanced">Balanced</option>
             <option value="live">Live</option>
             <option value="stage">Stage</option>
+          </select></label>
+          <label>Load <select id="tcLongLoad">
+            <option value="dense">23 parts</option>
+            <option value="reference">Probes only</option>
           </select></label>
           <button id="tcLongRun">Run 60 s</button>
           <button id="tcLongCancel" hidden>Cancel rehearsal</button>
@@ -182,6 +237,13 @@ globalThis.StudioLongRehearsal=(()=>{
         <output id="tcLongStatus" role="status"></output>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
+          <div id="tcLongClocks" hidden>
+            <table aria-label="Clock progress per four bars">
+              <thead><tr><th scope="col">Bars</th><th scope="col">Elapsed s</th><th scope="col">Audio s</th><th scope="col">Wake ms</th><th scope="col">Window</th></tr></thead>
+              <tbody id="tcLongClockRows"></tbody>
+            </table>
+            <p>Wake is the longest time between scheduler calls. Highlighted rows differ by over 125 ms between clocks.</p>
+          </div>
           <table aria-label="Timing per four bars">
             <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
             <tbody id="tcLongRows"></tbody>
@@ -213,16 +275,26 @@ globalThis.StudioLongRehearsal=(()=>{
       current=r
       el('Detail').hidden=false
       const incomplete=r.status!=='ok'
-      const slow=r.playbackMs-r.audioClockMs>1000
-      el('Result').classList.toggle('tcWarning',slow||incomplete||r.lateVoices>0||r.restarts>0)
+      const warning={slow:'audio clock ran slowly',fast:'audio clock ran fast',uneven:'uneven audio clock'}[clockState(r)]
+      const reference=r.workload==='reference'
+      el('Result').classList.toggle('tcWarning',!!warning||incomplete||r.lateVoices>0||r.restarts>0)
       el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
         r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
         (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
-        (r.blocks.some(b=>!b.signal)?' · missing load signal':'')+
+        (reference?' · probes only':r.blocks.some(b=>!b.signal)?' · missing load signal':' · 23 parts')+
         ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+
         r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'+
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
-        (slow?' · audio clock ran slowly':'')
+        (warning?' · '+warning:'')
+      el('Clocks').hidden=!r.clocks
+      el('ClockRows').replaceChildren()
+      r.clocks?.forEach((c,i)=>{
+        const row=add(el('ClockRows'),'tr')
+        row.classList.toggle('tcWarning',Math.abs(c.playbackMs-c.audioClockMs)>125)
+        add(row,'th','',4*i+1+'–'+(4*i+4)).scope='row'
+        for(const value of [(c.playbackMs/1000).toFixed(3),(c.audioClockMs/1000).toFixed(3),
+          c.maxGapMs,!c.visible?'Hidden':c.focused?'Focused':'Blurred'])add(row,'td','',value)
+      })
       el('Rows').replaceChildren()
       r.blocks.forEach((b,i)=>{
         const row=add(el('Rows'),'tr')
@@ -267,7 +339,7 @@ globalThis.StudioLongRehearsal=(()=>{
       revision++
       job=new AbortController()
       const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
-        'tcLongMode','tcLongRun','tcLongOpen'].map($)
+        'tcLongMode','tcLongLoad','tcLongRun','tcLongOpen'].map($)
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
@@ -275,7 +347,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Detail').hidden=true
       status('Running silently. Keep Studio in the foreground…')
       try{
-        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,
+        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
           onProgress:(bar,count)=>{level.max=count;level.value=bar}})
         if(!job.signal.aborted){render(report);status('')}
       }catch(e){status(e.message)}
@@ -292,5 +364,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review,csv,mount})
+  return Object.freeze({format,session,parse,review,csv,mount,clockState})
 })()

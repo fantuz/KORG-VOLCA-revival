@@ -13,6 +13,7 @@ async function main(){
   const args=process.argv.slice(2)
   const flag=key=>args.find(a=>a.startsWith('--'+key+'='))?.slice(key.length+3)
   const mode=flag('mode')||'balanced',cycles=args.includes('--full')?8:1
+  const reference=args.includes('--reference')
   const browserName=flag('browser')||process.env.STUDIO_BROWSER||'chromium'
   const engine={chromium,msedge:chromium,chrome:chromium,firefox,webkit}[browserName]
   const target=args.find(a=>!a.startsWith('--'))||path.join(__dirname,'../studio.html')
@@ -42,6 +43,7 @@ async function main(){
     await page.click('#toTest')
     await page.click('#tcLong summary')
     await page.selectOption('#tcLongMode',mode)
+    if(reference)await page.selectOption('#tcLongLoad','reference')
     await page.evaluate(()=>{ports.opening=true})
     await page.click('#tcLongRun')
     assert.match(await page.textContent('#tcLongStatus'),/disconnect MIDI/)
@@ -49,6 +51,7 @@ async function main(){
     await page.click('#tcLongRun')
     await page.waitForFunction(()=>$('tcLongProgress').value>0&&!$('tcLongProgress').hidden)
     assert.ok(await page.isDisabled('#runTiming'))
+    assert.ok(await page.isDisabled('#tcLongLoad'))
     assert.ok(await page.isDisabled('#connect'))
     await page.click('#tcLongCancel')
     await page.waitForSelector('#tcLongCancel',{state:'hidden'})
@@ -82,7 +85,11 @@ async function main(){
     assert.equal(receipt.mode,mode)
     assert.equal(receipt.cycles,cycles)
     assert.equal(receipt.steps,56*cycles)
-    assert.equal(receipt.voices,688*cycles)
+    assert.equal(receipt.voices,(reference?20:688)*cycles)
+    assert.equal(receipt.workload,reference?'reference':'dense')
+    assert.equal(receipt.clocks.length,cycles)
+    assert.equal(await page.locator('#tcLongClockRows tr').count(),cycles)
+    if(reference)assert.match(await page.textContent('#tcLongResult'),/probes only/)
     assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(receipt))
     const open=async text=>{
       const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tcLongOpen')])
@@ -94,15 +101,22 @@ async function main(){
     await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Cannot open'))
     assert.equal(await save('#tcLongSave'),file,'Invalid files must leave the previous result intact.')
     await page.setViewportSize({width:360,height:720})
-    if(cycles===1){
+    assert.ok(await page.evaluate(()=>$('tcLong').scrollWidth<=$('tcLong').clientWidth+1),'Clock panel overflows at 360 px.')
+    if(cycles===1&&!reference){
       // Smoke-only display fixture. Never include it in the measured output.
+      const archived=require('./rehearsals-2.10.json').find(({report})=>
+        report.status==='ok'&&report.playbackMs-report.audioClockMs>1000).report
+      await open(JSON.stringify(archived))
+      await page.waitForFunction(()=>$('tcLongResult').textContent.includes('audio clock ran slowly'))
+      assert.ok(await page.isHidden('#tcLongClocks'),'Earlier reports do not have block clocks.')
+      assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(archived))
       const demo=structuredClone(receipt)
       Object.assign(demo,{lateVoices:1,minMarginMs:-2})
       Object.assign(demo.blocks[0],{ordinary:1,roll:0,probe:0,minMarginMs:-2})
       demo.late=[{step:47,voice:1,source:'ordinary',track:3,note:55,offsetTicks:0,
         dueMs:6212.5,readyMs:6214.5,marginMs:-2,shiftMs:2,stepMs:3,wakeMs:25}]
       await open(JSON.stringify(demo))
-      await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Opened'))
+      await page.waitForFunction(()=>!$('tcLongClocks').hidden)
       assert.match(await page.textContent('#tcLongVoice'),/Step 47 · voice 1 · Volca Bass VCO 3/)
       assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(demo))
       await page.click('#tcLongRun')

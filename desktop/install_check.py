@@ -1,5 +1,6 @@
 """Install the same-run packages on a separate, disposable GitHub-hosted machine."""
 
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -15,11 +16,22 @@ import time
 from zipfile import ZipFile
 
 from . import pack, release, upgrade
+from .progress import event, phase, recording
 
 APP_ID = "org.fantuz." + pack.SLUG
 WIN_EXE = "VolcaRevivalStudio.exe"
 PACKAGE_DIR = pack.ROOT / "build/install/desktop/dist"
 RECEIPT = pack.ROOT / "build/install-receipt.json"
+
+
+@contextmanager
+def scratch(area, parent, prefix=None):
+    temp = TemporaryDirectory(dir=parent, prefix=prefix)
+    try:
+        yield Path(temp.name)
+    finally:
+        with phase("cleanup", 60, area=area):
+            temp.cleanup()
 
 
 def check_runner(env):
@@ -81,7 +93,8 @@ def launch(executable, resources, version, trial):
             raise ValueError(f"Installed {src} differs from checkout")
     if trial:
         return trial.visit(executable, resources, version)
-    return pack.smoke(executable, install_only=True)
+    with phase("clean-launch", version=version):
+        return pack.smoke(executable, install_only=True)
 
 
 def windows_registration():
@@ -108,7 +121,8 @@ def windows(setup, trial=None):
     installed = False
     try:
         for package, version in versions(setup, trial):
-            pack.run(package, "/SP-", *flags)
+            with phase("setup", package=package.name):
+                pack.run(package, "/SP-", *flags, timeout=120)
             installed = True
             if not shortcut.is_file() or windows_registration() != version:
                 raise RuntimeError("Missing Start menu shortcut or wrong installed version")
@@ -117,15 +131,17 @@ def windows(setup, trial=None):
         if installed:
             if uninstaller.resolve(strict=True) != uninstaller:
                 raise RuntimeError("Refusing redirected uninstaller")
-            pack.run(uninstaller, *flags)
+            with phase("uninstall", package=setup.name):
+                pack.run(uninstaller, *flags, timeout=90)
     # Inno can defer deletion of the uninstaller while exiting.
-    for _ in range(120):
-        if not target.exists() and not shortcut.exists():
-            break
-        time.sleep(0.25)
-    absent(target, shortcut)
-    if windows_registration() is not None:
-        raise RuntimeError("Uninstall registration still present")
+    with phase("cleanup", 35, area="registration"):
+        for _ in range(120):
+            if not target.exists() and not shortcut.exists():
+                break
+            time.sleep(0.25)
+        absent(target, shortcut)
+        if windows_registration() is not None:
+            raise RuntimeError("Uninstall registration still present")
     return result
 
 
@@ -143,7 +159,7 @@ def rename_folder(source, target):
             if attempt == 40 or getattr(exc, "winerror", None) not in (5, 32, 33):
                 raise
             if not attempt:
-                print("Waiting up to 10 s for the portable folder to become available", flush=True)
+                event("rename", "waiting", winerror=exc.winerror, limitSeconds=10)
             time.sleep(0.25)
 
 
@@ -155,12 +171,18 @@ def replace_folder(source, target, replacing):
         # Keep each retired portable tree separate until its owning
         # temporary directory is removed. The same name is installed twice.
         retired = source.parent / f"previous-{replacing}"
-        rename_folder(target, retired)
+        with phase("rename", 15, action="retire"):
+            rename_folder(target, retired)
     try:
-        rename_folder(source, target)
-    except OSError:
-        if replacing and not os.path.lexists(target):
-            rename_folder(retired, target)
+        with phase("rename", 15, action="promote"):
+            rename_folder(source, target)
+    except (OSError, RuntimeError):
+        if replacing:
+            if os.path.lexists(target):
+                event("rename", "occupied", action="restore")
+            else:
+                with phase("rename", 15, action="restore"):
+                    rename_folder(retired, target)
         raise
 
 
@@ -173,16 +195,17 @@ def macos(image, work, trial=None):
         raise RuntimeError("Refusing redirected Applications folder")
     try:
         for package, version in versions(image, trial):
-            with TemporaryDirectory(dir=parent) as folder, TemporaryDirectory(dir=work) as mount:
-                copy = Path(folder) / app.name
-                pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, package)
-                try:
-                    pack.run("ditto", Path(mount) / app.name, copy)
-                finally:
-                    pack.run("hdiutil", "detach", mount)
+            with scratch("bundle", parent) as folder, scratch("mount", work) as mount:
+                copy = folder / app.name
+                with phase("extract", package=package.name):
+                    pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, package, timeout=60)
+                    try:
+                        pack.run("ditto", mount / app.name, copy, timeout=90)
+                    finally:
+                        pack.run("hdiutil", "detach", mount, timeout=45)
                 replace_folder(copy, app, trial and trial.step)
             # Launch only the installed copy, after ejecting the image.
-            pack.run("codesign", "--verify", "--deep", "--strict", app)
+            pack.run("codesign", "--verify", "--deep", "--strict", app, timeout=60)
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             if info["CFBundleIdentifier"] != APP_ID or info["CFBundleShortVersionString"] != version:
                 raise ValueError("Wrong installed macOS bundle")
@@ -191,7 +214,8 @@ def macos(image, work, trial=None):
         if app.exists():
             if app.resolve(strict=True) != app:
                 raise RuntimeError("Refusing redirected installed bundle")
-            shutil.rmtree(app)
+            with phase("cleanup", 60, area="installed-bundle"):
+                shutil.rmtree(app)
     absent(app)
     return result
 
@@ -218,7 +242,8 @@ def linux(deb, trial=None):
                 value = subprocess.check_output(["dpkg-deb", "--field", package, field], text=True, timeout=30)
                 if value.strip() != expected:
                     raise ValueError(f"Unexpected DEB {field}")
-            pack.run("sudo", "-n", "dpkg", "--install", package)
+            with phase("setup", package=package.name):
+                pack.run("sudo", "-n", "dpkg", "--install", package, timeout=120)
             exe = target / pack.SLUG
             if (deb_status() != f"install ok installed {version} amd64"
                     or f"Exec={exe}" not in shortcut.read_text(encoding="utf-8").splitlines()
@@ -227,7 +252,8 @@ def linux(deb, trial=None):
             result = launch(exe, target / "resources", version, trial)
     finally:
         if deb_status() is not None:
-            pack.run("sudo", "-n", "dpkg", "--purge", pack.SLUG)
+            with phase("uninstall", package=deb.name):
+                pack.run("sudo", "-n", "dpkg", "--purge", pack.SLUG, timeout=90)
     absent(target, shortcut, icon)
     if deb_status() is not None:
         raise RuntimeError("DEB registration still present")
@@ -235,17 +261,16 @@ def linux(deb, trial=None):
 
 
 def portable(archive, work, trial=None):
-    with TemporaryDirectory(prefix="Studio portable ", dir=work) as folder:
-        extracted = Path(folder)
+    with scratch("portable", work, prefix="Studio portable ") as extracted:
         app = extracted / "Current"
         for source, version in versions(archive, trial):
             if source.suffix == ".zip":
-                with ZipFile(source) as package:
+                with phase("extract", 90, package=source.name), ZipFile(source) as package:
                     package.extractall(extracted)
                 replace_folder(extracted / source.stem, app, trial and trial.step)
                 executable = app / WIN_EXE
             else:
-                with tarfile.open(source) as package:
+                with phase("extract", 90, package=source.name), tarfile.open(source) as package:
                     package.extractall(extracted, filter="data")
                 replace_folder(extracted / source.name.removesuffix(".tar.gz"), app, trial and trial.step)
                 executable = app / pack.SLUG
@@ -278,9 +303,10 @@ def run_upgrades(runner, work, digests):
         if pack.checksum(old) != prior[old.name] or pack.checksum(package) != digest:
             raise ValueError("Upgrade package changed before installation")
         print("Checking upgrade", old.name, "to", name, flush=True)
-        with TemporaryDirectory(dir=pack.BUILD) as folder:
-            trial = upgrade.Upgrade(old, Path(folder), {old: prior[old.name], package: digest})
-            result = install(package, work, trial)
+        with scratch("profiles", pack.BUILD) as folder:
+            trial = upgrade.Upgrade(old, folder, {old: prior[old.name], package: digest})
+            with phase("upgrade", package=name):
+                result = install(package, work, trial)
             if (pack.checksum(package) != digest or pack.checksum(old) != prior[old.name]
                     or pack.checksum(trial.work / "Performance.mid") != result["project"]):
                 raise ValueError("Saved project or package changed during upgrade or removal")
@@ -295,12 +321,17 @@ def main():
     absent(RECEIPT, pack.BUILD)
     if pack.VERSION != release.VERSION:
         raise RuntimeError("Package versions do not agree")
+    with recording(RECEIPT.with_name("install-progress.jsonl"), runner, os.environ["GITHUB_SHA"]):
+        check_packages(runner)
+
+
+def check_packages(runner):
     names = release.native_files()[runner]
-    digests = inventory(PACKAGE_DIR, names)
+    with phase("inventory", 60):
+        digests = inventory(PACKAGE_DIR, names)
     pack.BUILD.mkdir()
     launches = {}
-    with TemporaryDirectory(dir=pack.BUILD) as folder:
-        work = Path(folder)
+    with scratch("downloads", pack.BUILD) as work:
         # Check a separately saved Project MIDI file across each install/remove cycle.
         project = work / "Prism Circuit.mid"
         shutil.copyfile(pack.ROOT / "docs/Prism-Circuit.mid", project)
@@ -308,7 +339,8 @@ def main():
         for name in names:
             print("Checking installation and removal", name, flush=True)
             package = PACKAGE_DIR / name
-            result = install(package, work)
+            with phase("clean-install", package=name):
+                result = install(package, work)
             if pack.checksum(project) != digest or pack.checksum(package) != digests[name]:
                 raise ValueError("Saved project or package changed during installation test")
             launches[name] = result

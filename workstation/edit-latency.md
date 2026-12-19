@@ -1,5 +1,8 @@
 # How late can I remove a step?
 
+**Studio 2.11** can [cancel a local step after setup](live-edits.md).
+The measurements below are the original 2.10 baseline.
+
 Studio can queue a note before the playhead reaches it. This test checks
 whether turning off a grid cell removes the sound on the current pass
 and whether the note stays off on the following pass.

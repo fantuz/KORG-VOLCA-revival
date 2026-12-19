@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.10'
-  document.title='Volca Revival Studio 2.10 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.11'
+  document.title='Volca Revival Studio 2.11 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -301,9 +301,15 @@ for(const prop of ['color','cutoff','decay'])slider(prop,n=>(lane().locks[select
 for(const prop of ['pan','send'])slider(prop,n=>p.mix[part][prop]=n)
 for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 
+// Use score coordinates so an Undo that replaces the score doesn't orphan
+// queued voices. Each lane has its own loop length and Monotribe phase.
+const cellId=(s,i,n)=>`${s}:${i}:${n}`
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
   part=i;selected=n
+  // Do this before copying history or autosaving. Never clear a MIDI port
+  // to retract one note. Keep transmitted notes and their local sound paired.
+  if(playing&&!ports.notes&&S.active(step(),i))voices.cancelCell(cellId(scene,i,n))
   change(()=>{
     const cell=step(),t=S.tracks[i]
     if(t.drum)cell.velocity=cell.velocity?0:105
@@ -670,24 +676,60 @@ function applyMix(){
   if(!ctx)return
   graph.update(tempoScore())
 }
-async function audio(){
+let health,paintFrame
+async function audio(rebuild=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
+  if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(!ctx){
-    ctx=new AudioContext({latencyHint:'interactive'})
-    graph=new StudioMix(ctx,p)
-    meter=ctx.createAnalyser();meter.fftSize=1024
-    levels=new Float32Array(meter.fftSize)
-    graph.output.connect(meter);meter.connect(ctx.destination)
-    voices=graph.voices
-    recorder=new TakeRecorder(ctx,meter,saveTake)
-    applyMix()
-    requestAnimationFrame(update)
+    const owner=ctx=new AudioContext({latencyHint:'interactive'})
+    health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
+    try{
+      graph=new StudioMix(ctx,p)
+      meter=ctx.createAnalyser();meter.fftSize=1024
+      levels=new Float32Array(meter.fftSize)
+      graph.output.connect(meter);meter.connect(ctx.destination)
+      voices=graph.voices
+      recorder=new TakeRecorder(ctx,meter,saveTake)
+      applyMix()
+      paintFrame=requestAnimationFrame(update)
+    }catch(err){suspendStudio('Cannot prepare audio.');throw err}
   }
-  if(ctx.state!=='running')await ctx.resume()
+  const monitor=health
+  try{
+    if(ctx.state!=='running')await monitor.wait(ctx.resume())
+    if(monitor!==health)throw Error('Audio was interrupted.')
+    monitor.watch()
+  }catch(err){
+    if(health===monitor)suspendStudio('Audio could not start.')
+    throw err
+  }
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp){
+$('restoreAudio').onclick=async()=>{
+  const button=$('restoreAudio')
+  button.disabled=true
+  const generation=transportGeneration
+  try{
+    await audio(true)
+    const owner=health,before=ctx.currentTime
+    await owner.wait(new Promise(resolve=>{
+      const probe=()=>{
+        if(owner!==health||ctx.currentTime>before)return resolve()
+        setTimeout(probe,20)
+      }
+      probe()
+    }),3000)
+    if(owner===health&&generation===transportGeneration){
+      $('audioRecovery').hidden=true
+      message('Audio restored. Press Play when ready. Reapply any MIDI routes separately.')
+    }
+  }catch(err){
+    if(ctx&&generation===transportGeneration)suspendStudio('Audio is still unavailable.')
+    message('Check your audio device, then choose Restore audio again.')
+  }finally{button.disabled=false}
+}
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix,elapsed)
+  graph.hit(current,i,event,start,mix,elapsed,origin)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -730,7 +772,7 @@ $('hearVoice').onclick=async()=>{
   }catch(err){message(err.message)}
 }
 function schedule(firstStamp){
-  if(!playing)return
+  if(!playing||!health.check())return
   let now=ctx.currentTime
   timing.wake(performance.now(),when,now,ports,write)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
@@ -790,8 +832,10 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
-      for(const event of S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})){
-        trigger(i,event,when,mix,true,elapsed,stamp)
+      const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
+      const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
+      for(const event of events){
+        trigger(i,event,when,mix,true,elapsed,stamp,origin)
         if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
@@ -872,8 +916,8 @@ function halt(reset){
   }
   frames=[];playing=false
   if(ctx){
-    voices.stop(ctx.currentTime)
-    graph.delay.delayTime.cancelScheduledValues(ctx.currentTime)
+    voices?.stop(ctx.currentTime)
+    graph?.delay.delayTime.cancelScheduledValues(ctx.currentTime)
   }
   if(reset){
     clock=shown=activeBar=measureMap=null;lastScene=null;clockPulse=0
@@ -892,7 +936,7 @@ $('play').onclick=async()=>{
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
-function saveTake(blob){
+function saveTake(blob,partial=false){
   recorder.active=false
   $('rec').disabled=false
   $('rec').lastElementChild.textContent='Record set'
@@ -903,7 +947,8 @@ function saveTake(blob){
   unsavedTake=true
   $('listen').src=takeURL
   $('wav').href=takeURL
-  $('wav').download=safeName()+'-'+stamp()+'.wav'
+  $('takeKind').textContent=partial?'Interrupted take · partial':'Recorded set'
+  $('wav').download=safeName()+'-'+stamp()+(partial?'-partial':'')+'.wav'
   const wait=TakeRecorder.firstMs(recorder.firstSignal,ctx.sampleRate)
   $('takeLatency').hidden=wait==null
   $('takeLatency').textContent=wait==null?'':' · First audio ≈ '+Math.round(wait)+' ms'
@@ -922,8 +967,10 @@ $('rec').onclick=async()=>{
     $('listen').pause()
     const generation=transportGeneration
     if(!await readyToPlay(generation,true))return
-    await recorder.start({actionAt})
-    if(generation!==transportGeneration){recorder.stop();return}
+    const take=recorder,owner=health
+    try{await owner.wait(take.start({actionAt}))}
+    catch(err){if(owner===health)suspendStudio('Recording could not start.');throw err}
+    if(generation!==transportGeneration){take.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
@@ -932,6 +979,7 @@ $('rec').onclick=async()=>{
 }
 let lastMeter=0
 function update(){
+  if(!ctx)return
   const now=ctx.currentTime
   globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){
@@ -962,7 +1010,7 @@ function update(){
     for(const x of levels)peak=Math.max(peak,Math.abs(x))
     paintMeter(peak)
   }
-  requestAnimationFrame(update)
+  paintFrame=requestAnimationFrame(update)
 }
 function paintMeter(peak){
   const c=$('meter').getContext('2d')

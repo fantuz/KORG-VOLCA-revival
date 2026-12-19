@@ -288,13 +288,16 @@ globalThis.StudioBenchmark=(()=>{
       const lead=timing.begin(ctx,...opening)
       const startClock=ctx.currentTime
       let when=startClock+lead,j=0
-      if(session)session.origin=when
+      if(session){
+        session.origin=when
+        session.arm(startClock,armed)
+      }
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
             let now=ctx.currentTime,budget=4
             const stamp=performance.now()
-            if(session)session.observeClock(now,stamp)
+            if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
@@ -319,8 +322,8 @@ globalThis.StudioBenchmark=(()=>{
                 }
                 loadMeter.getFloatTimeDomainData(samples)
                 for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
-                if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               }
+              if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
               j++
@@ -392,15 +395,15 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
-    const session=StudioLongRehearsal.session(mode,cycles,onProgress)
+    const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
     if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
       throw Error('Rehearsal requires Web Audio, offline rendering and AudioWorklet.')
     busy=true
     try{
-      const song=session.repeat(fixture(true)),load=session.repeat(denseFixture(true))
+      const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
       const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session)
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.

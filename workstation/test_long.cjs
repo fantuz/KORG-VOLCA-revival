@@ -4,11 +4,11 @@ const {test}=require('node:test')
 require('./project.js')
 require('./benchmark.js')
 require('./long_rehearsal.js')
-const {session,parse,csv}=StudioLongRehearsal
+const {session,parse,csv,clockState}=StudioLongRehearsal
 
 // Walk the real synthetic score with deterministic deadlines. Recording and
 // the scheduler's actual clocks are exercised separately in test_long_ui.
-function simulate({miss=()=>false,cycles=1,signal=true,omit=false}={}){
+function simulate({miss=()=>false,cycles=1,signal=true,omit=false,stamp}={}){
   const bars=[]
   const s=session('live',cycles,(bar,total)=>bars.push([bar,total]))
   s.origin=1
@@ -21,6 +21,8 @@ function simulate({miss=()=>false,cycles=1,signal=true,omit=false}={}){
   const m={steps:a.steps.length,lateVoices:0,loadVoices:0,voices:0,late:0,
     sustainedGuards:0,restarts:0,minMarginMs:10,maxGapMs:12}
   const live={attacks:[],trace:[],rate:48000},reference={attacks:[]}
+  if(stamp)s.arm(1,0)
+  let prev=0
   for(const [j,step] of b.steps.entries()){
     const base=a.secondsAt(j*24)
     assert.equal(base,b.secondsAt(j*24))
@@ -40,6 +42,12 @@ function simulate({miss=()=>false,cycles=1,signal=true,omit=false}={}){
     }
     const level=typeof signal==='function'?signal(j):signal
     s.step(j,false,[level?1:0],1+base,1+base-.12,48000)
+    if(stamp){
+      const time=stamp(base*1000)
+      s.observeClock(1+base,time,j!==102,j!==205)
+      m.maxGapMs=Math.max(m.maxGapMs,Math.round(time-prev))
+      prev=time
+    }
     const {scene,position}=a.steps[j]
     const note=song.scenes[scene][0].steps[position].note
     if(note!=null){
@@ -53,6 +61,7 @@ function simulate({miss=()=>false,cycles=1,signal=true,omit=false}={}){
   assert.equal(bars.length,4*cycles)
   assert.deepEqual(bars.at(-1),[4*cycles,4*cycles])
   if(omit)live.attacks.pop()
+  if(stamp)s.elapsed(0,stamp(a.seconds*1000),1,1+a.seconds)
   return s.finish(m,StudioBenchmark.compare(live,reference,true,cycles))
 }
 
@@ -64,6 +73,47 @@ test('one 60-second score, 448 steps, 5344 load voices and 160 probes share one 
   assert.equal(report.maxResidualMs,17,'a slip in the last four bars stays visible')
   assert.deepEqual(report.blocks.map(b=>b.peakMs),[0,0,0,0,0,0,0,17])
   assert.deepEqual(parse(JSON.stringify(report)),report)
+})
+
+test('block clocks distinguish a slow audio clock from a missing attack and preserve focus observations',()=>{
+  const r=simulate({cycles:8,stamp:t=>t+Math.min(7500,Math.max(0,t-15000))})
+  assert.equal(r.status,'ok')
+  assert.equal(clockState(r),'slow')
+  assert.equal(r.audioClockMs,60000)
+  assert.equal(r.playbackMs,67500)
+  assert.deepEqual(r.clocks.map(c=>c.playbackMs),[7500,7500,15000,7500,7500,7500,7500,7500])
+  assert.ok(r.clocks.every(c=>c.audioClockMs===7500))
+  assert.deepEqual(r.clocks.map(c=>c.visible),[true,false,true,true,true,true,true,true])
+  assert.deepEqual(r.clocks.map(c=>c.focused),[true,true,true,false,true,true,true,true])
+  assert.equal(r.clocks[2].maxGapMs,300)
+  assert.deepEqual(parse(JSON.stringify(r)),r)
+  const rows=csv(r).trim().split('\r\n')
+  assert.ok(rows.every(row=>row.split(',').length===35))
+  assert.match(rows[3],/"dense","slow","15000","7500","300","true","true"/)
+  const even=simulate({cycles:8,stamp:t=>t})
+  assert.equal(clockState(even),'steady')
+  const uneven=simulate({cycles:8,stamp:t=>t+Math.min(300,Math.max(0,t-15000)/25)})
+  assert.equal(clockState(uneven),'uneven','a single bad block is visible below the overall threshold')
+  assert.equal(clockState(simulate({})),'unknown')
+})
+
+test('probes alone have separate counts, and invalid clock measurements cannot be imported',()=>{
+  const r=simulate({cycles:8,stamp:t=>t})
+  for(const change of [
+    x=>x.clocks.pop(),x=>delete x.workload,x=>x.clocks[4].playbackMs++,
+    x=>x.clocks[3].maxGapMs=999,x=>x.clocks[2].focused='true',
+    x=>x.clocks[0].device='private',x=>x.workload='reference',x=>x.workload='=2+2'
+  ]){
+    const bad=structuredClone(r)
+    change(bad)
+    assert.throws(()=>csv(bad),/valid Studio/)
+  }
+  Object.assign(r,{workload:'reference',voices:160,loadVoices:0})
+  for(const b of r.blocks)b.signal=false
+  assert.deepEqual(parse(JSON.stringify(r)),r)
+  assert.match(csv(r),/"reference","steady"/)
+  r.blocks[3].signal=true
+  assert.throws(()=>csv(r),/valid Studio/)
 })
 
 test('late voices include ordinary steps away from probes and rolls, with per-voice audio timestamps',()=>{

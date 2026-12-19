@@ -12,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import pack, release, upgrade
+from . import pack, progress, release, upgrade
 
 
 class InstallTests(unittest.TestCase):
@@ -104,8 +104,10 @@ class InstallTests(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "receipts")):
             upgrade.previous_packages("Linux-X64")
 
-        def wrong(*args):
-            self.assertIn("/releases/download/studio-v2.9.0/", args[-1])
+        def wrong(*args, timeout):
+            self.assertIn("/releases/download/studio-v2.10.0/", args[-1])
+            self.assertEqual(timeout, 185)
+            self.assertEqual(args[args.index("--max-time")+1], "90")
             args[-2].write_bytes(b"unverified")
         with (patch.object(checks, "check_runner", return_value="macOS-X64"),
               patch.object(pack, "run", side_effect=wrong), patch.object(checks, "install") as installer,
@@ -121,7 +123,8 @@ class InstallTests(unittest.TestCase):
         item = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior, toSha256=digests[name],
                     samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
                     project="a"*64, draft="d"*64, rolledBack=True, retried=True,
-                    interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64)
+                    interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64,
+                    verifiedExits=upgrade.STAGES)
         upgrade.verify(runner, digests, {name: item})
         for bad in (None, {}, {"other": item}, {name: []}):
             with self.assertRaises(ValueError):
@@ -132,6 +135,9 @@ class InstallTests(unittest.TestCase):
                 upgrade.verify(runner, digests, bad)
         with self.assertRaises(ValueError):
             upgrade.verify(runner, digests, {name: dict(item, snapshotSha256=None, restoredSha256=None)})
+        for steps in (upgrade.STAGES[:-1], upgrade.STAGES[::-1]):
+            with self.assertRaises(ValueError):
+                upgrade.verify(runner, digests, {name: dict(item, verifiedExits=steps)})
 
     def test_snapshot_verifies_paths_and_bytes_and_never_merges_profiles(self):
         source = self.root / "profile"
@@ -170,7 +176,15 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "interruption evidence"):
                 trial.drive("open", pack.VERSION)
             (self.root / "pending.json").write_text("{}")
+            proof = self.root / "open-exit.json"
+            for code in (None, 1, 75):
+                if code is not None:
+                    proof.write_text(json.dumps(dict(stage="open", version=pack.VERSION, exitCode=code)))
+                with self.assertRaisesRegex(ValueError, "clean Electron exit"):
+                    trial.drive("open", pack.VERSION)
+            proof.write_text(json.dumps(dict(stage="open", version=pack.VERSION, exitCode=0)))
             trial.drive("open", pack.VERSION)
+            self.assertEqual(run.call_args.kwargs["timeout"], 150)
             with self.assertRaises(subprocess.CalledProcessError):
                 trial.drive("restart", pack.VERSION)
             (self.root / "open.json").write_text("{}")
@@ -262,6 +276,7 @@ class InstallTests(unittest.TestCase):
                         result = journey()
                         self.assertEqual(result["snapshotSha256"], result["restoredSha256"])
                         self.assertTrue(result["rolledBack"] and result["retried"])
+                        self.assertEqual(result["verifiedExits"], upgrade.STAGES)
                         self.assertEqual([c.args[0] for c in drive.call_args_list],
                                          ["seed", "open", "restart", "rollback", "retry", "retry-restart"])
                         with self.assertRaisesRegex(ValueError, "order"):
@@ -374,6 +389,65 @@ class InstallTests(unittest.TestCase):
         self.assertTrue((target / "original").is_file())
         self.assertTrue(source.is_dir())
 
+    def test_occupied_target_prevents_rollback_without_overwriting_either_tree(self):
+        target, source = self.root / "Current", self.root / "candidate"
+        target.mkdir()
+        source.mkdir()
+        (source / "new").touch()
+        (target / "original").touch()
+        rename = Path.rename
+
+        def occupy(src, dest):
+            if src == source:
+                target.mkdir()
+                (target / "unexpected").touch()
+                raise FileExistsError("occupied")
+            return rename(src, dest)
+
+        with patch.object(Path, "rename", occupy), self.assertRaisesRegex(FileExistsError, "occupied"):
+            checks.replace_folder(source, target, 1)
+        self.assertTrue((self.root / "previous-1/original").exists())
+        self.assertEqual(list(target.iterdir()), [target / "unexpected"])
+        self.assertTrue((source / "new").exists())
+
+    def test_lock_during_rollback_never_discards_the_retired_tree(self):
+        target, source = self.root / "Current", self.root / "candidate"
+        target.mkdir()
+        source.mkdir()
+        (target / "original").touch()
+        rename = Path.rename
+        error = PermissionError("locked")
+        error.winerror = 33
+
+        def blocked(src, dest):
+            if src == source:
+                raise OSError("failed promotion")
+            if dest == target:
+                raise error
+            return rename(src, dest)
+
+        with patch.object(Path, "rename", blocked), patch.object(checks.time, "sleep") as pause:
+            with self.assertRaisesRegex(PermissionError, "locked"):
+                checks.replace_folder(source, target, 1)
+            self.assertEqual(pause.call_count, 40)
+        self.assertTrue((self.root / "previous-1/original").exists())
+        self.assertTrue(source.exists())
+        self.assertFalse(target.exists())
+
+    def test_filesystem_deadline_writes_evidence_without_success(self):
+        path = self.build / "progress.jsonl"
+        with (patch.object(progress, "Timer") as timer, patch.object(os, "_exit", side_effect=SystemExit(124)),
+              self.assertRaises(SystemExit), progress.recording(path, "Windows-X64", "f"*40)):
+            with progress.phase("extract", 90):
+                timer.return_value.start.assert_called_once_with()
+                self.assertEqual(timer.call_args.args[0], 90)
+                timer.call_args.args[1]()
+        timer.return_value.cancel.assert_called_once_with()
+        events = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertIn(("extract", "timeout"), [(e["phase"], e["state"]) for e in events])
+        self.assertNotIn("complete", [e["state"] for e in events])
+        self.assertFalse(self.receipt.exists())
+
     def test_no_receipt_after_failed_upgrade(self):
         name, = release.native_files()["macOS-X64"]
         (self.dist / name).write_bytes(b"test")
@@ -383,6 +457,9 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "lost project"):
                 checks.main()
             self.assertFalse(self.receipt.exists())
+            rows = [json.loads(line) for line in (self.build / "install-progress.jsonl").read_text().splitlines()]
+            self.assertEqual((rows[-1]["phase"], rows[-1]["state"]), ("cleanup", "complete"))
+            self.assertNotIn(str(self.root), str(rows))
 
     def test_no_receipt_if_package_or_external_project_changed(self):
         name, = release.native_files()["macOS-ARM64"]
@@ -391,12 +468,15 @@ class InstallTests(unittest.TestCase):
             def simulate(archive, work, trial):
                 victim = archive if changed == "package" else work / "Prism Circuit.mid"
                 victim.write_bytes(b"changed")
+            receipt = self.build / (changed + "-receipt.json")
             with (self.subTest(changed=changed), patch.dict(os.environ, self.github),
+                  patch.object(checks, "RECEIPT", receipt),
                   patch.object(checks, "check_runner", return_value="macOS-ARM64"),
                   patch.object(pack, "BUILD", self.build / changed), patch.object(checks, "macos", simulate)):
                 with self.assertRaisesRegex(ValueError, "changed"):
                     checks.main()
-                self.assertFalse(self.receipt.exists())
+                self.assertFalse(receipt.exists())
+            (self.build / "install-progress.jsonl").rename(self.build / (changed + "-progress.jsonl"))
 
     def test_no_receipt_after_failed_uninstall(self):
         name, = release.native_files()["macOS-X64"]

@@ -11,6 +11,28 @@ const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
 
+async function closeAndWait(app,timeout=20000){
+  // Playwright closing the window alone is insufficient for replacing a portable folder.
+  const child=app.process()
+  const exited=new Promise((resolve,reject)=>{
+    function check(code,signal){
+      if(code===0&&!signal)resolve()
+      else reject(Error('Unexpected Electron exit '+code+' '+signal))
+    }
+    if(child.exitCode!==null||child.signalCode!==null)check(child.exitCode,child.signalCode)
+    else child.once('exit',check)
+  })
+  let timer
+  try{
+    await Promise.race([
+      Promise.all([exited,app.close()]),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Electron close timeout')),timeout)})
+    ])
+  }finally{
+    clearTimeout(timer)
+  }
+}
+
 async function exercise(page,work,phase,version){
   page.setDefaultTimeout(20000)
   const file=path.join(work,'Performance.mid')
@@ -89,6 +111,9 @@ async function main(){
   if(phase==='seed')fs.mkdirSync(profile)
   else assert.ok(fs.statSync(profile).isDirectory())
   assert.equal(fs.realpathSync(profile),path.join(fs.realpathSync(work),path.basename(profile)))
+  const progress=state=>fs.appendFileSync(path.resolve(__dirname,'../build/exit-progress.jsonl'),
+    JSON.stringify({at:new Date().toISOString(),stage:phase,version,state})+'\n')
+  progress('launch')
   const app=await electron.launch({executablePath,chromiumSandbox:true,timeout:60000,
     args:['--mute-audio','--user-data-dir='+profile]})
   let result
@@ -100,9 +125,13 @@ async function main(){
     assert.equal(fs.realpathSync(actual.profile),fs.realpathSync(profile))
     await page.waitForURL('**/studio.html?desktop')
     assert.equal(fs.realpathSync(fileURLToPath(page.url())),fs.realpathSync(path.join(actual.dir,'studio.html')))
+    progress('exercise')
     result=await exercise(page,work,phase,version)
   }finally{
-    await app.close()
+    progress('closing')
+    await closeAndWait(app)
+    progress('exited')
+    fs.writeFileSync(path.join(work,phase+'-exit.json'),JSON.stringify({stage:phase,version,exitCode:0}),{flag:'wx'})
   }
   if(phase==='open'){
     // The installer and app have exited cleanly. Interrupt the acceptance
@@ -115,5 +144,5 @@ async function main(){
   if(result)fs.writeFileSync(path.join(work,phase+'.json'),JSON.stringify(result),{flag:'wx'})
 }
 
-module.exports={exercise}
+module.exports={exercise,closeAndWait}
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

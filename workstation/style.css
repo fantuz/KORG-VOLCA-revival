@@ -55,6 +55,9 @@ header{min-height:70px;gap:24px}
 .take{margin:0 0 14px;gap:16px;flex-wrap:wrap}
 .take audio{height:34px;flex:1;min-width:150px}
 .take a{color:var(--mint)}
+#audioRecovery{border-left:3px solid #eec974;padding:10px 12px;background:#eec97410}
+#interruption{flex:1 1 250px;font-size:13px;line-height:1.45}
+#restoreAudio{color:var(--mint);min-height:36px}
 #takeLatency{font-weight:500;color:var(--mint);white-space:nowrap}
 .sequence{overflow:hidden}
 .scene{padding:12px 16px;gap:10px;flex-wrap:wrap}

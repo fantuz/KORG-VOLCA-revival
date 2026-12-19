@@ -55,10 +55,10 @@ globalThis.StudioMix = class StudioMix {
       set(send.gain,p.mix[i].send/100)
     })
   }
-  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24){
+  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24,origin){
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
-      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined})
+      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin})
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,

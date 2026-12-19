@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.10.0"
+VERSION = "2.11.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -69,10 +69,20 @@ def smoke(executable, *, install_only=False):
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
         path = Path(folder) / "receipt.json"
         print("Testing", executable, flush=True)
-        subprocess.run([executable, "--studio-smoke"], timeout=300, check=True,
+        long_mode = os.environ.get("STUDIO_LONG_MODE") if sys.platform == "darwin" and not install_only else None
+        subprocess.run([executable, "--studio-smoke"], timeout=480 if long_mode else 300, check=True,
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path),
                             "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
+        if long_mode:
+            rehearsal = result.pop("longRehearsal")
+            print("Studio desktop rehearsal", json.dumps(rehearsal, separators=(",", ":")), flush=True)
+            if rehearsal.get("mode") != long_mode or rehearsal.get("status") not in ("ok", "incomplete", "unavailable"):
+                raise ValueError("Unexpected desktop rehearsal")
+            if rehearsal["status"] != "unavailable" and (rehearsal.get("format") != "studio-rehearsal/1"
+                    or rehearsal.get("workload") != "dense" or rehearsal.get("voices") != 5504
+                    or len(rehearsal.get("clocks", [])) != 8):
+                raise ValueError("Missing desktop rehearsal measurements")
         trials = result.pop("trials")
         if result.get("restoreTrials") != 13 or result.get("fmReferences") != 16 or result.get("rollbacks") != 10:
             raise ValueError("Incomplete virtual restore or FM comparison receipt")

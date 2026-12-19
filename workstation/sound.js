@@ -66,9 +66,14 @@ globalThis.Voices = class Voices {
     }
 
     function layer(source, target, peak, attack) {
-      sources.push(source)
       const amp = ctx.createGain()
-      source.connect(amp)
+      if (Array.isArray(source)) {
+        for (const osc of source) osc.connect(amp)
+        sources.push(...source)
+      } else {
+        source.connect(amp)
+        sources.push(source)
+      }
       amp.connect(target)
       amp.gain.setValueAtTime(0, t)
       amp.gain.linearRampToValueAtTime(peak, t + attack)
@@ -289,11 +294,10 @@ globalThis.Voices = class Voices {
       end = t + length
       const metal = filter('highpass', (crash ? 2300 : 4400) + cut * 4100, 1 + color)
       drum(burst(), metal, crash ? .14 : .092, length, crash ? .006 : .0005)
-      // Inharmonic partials give the noise a pitched metallic edge.
-      for (const ratio of [1, 1.41, 1.79]) {
-        drum(tone('square', ratio * (1870 + 640 * color)), metal,
-             crash ? .018 : .009, length * .76, .0008)
-      }
+      // All three inharmonic partials have the same envelope. Summing
+      // before it saves two gain nodes and eight automation events per hit.
+      const partials = [1, 1.41, 1.79].map(ratio => tone('square', ratio * (1870 + 640 * color)))
+      drum(partials, metal, crash ? .018 : .009, length * .76, .0008)
     } else if (timbre === 'clap') {
       const length = damping * (.11 + .25 * decay)
       end = t + length
@@ -360,7 +364,7 @@ globalThis.Voices = class Voices {
 
     // One output per hit keeps a transport stop separate from the track gain.
     bus.connect(destination)
-    const note = {t, end, sources, bus, level:bus.gain.value}
+    const note = {t, end, sources, bus, level:bus.gain.value, origin:options.origin}
     this.live.add(note)
     let remaining = sources.length
     for (const node of sources) {
@@ -380,19 +384,32 @@ globalThis.Voices = class Voices {
     return t
   }
 
+  discard(note, now) {
+    note.bus.disconnect()
+    for (const node of note.sources) {
+      node.onended = null
+      node.stop(now)
+      node.disconnect()
+    }
+    this.live.delete(note)
+  }
+
+  cancelCell(origin) {
+    if (origin == null) return
+    const now = this.ctx.currentTime
+    // Keep sounding notes (including ties), pads and previews. All pending
+    // chord tones, half steps and roll hits share the same cell identifier.
+    for (const note of this.live)
+      if (note.origin === origin && note.t > now) this.discard(note, now)
+  }
+
   stop(when = this.ctx.currentTime) {
     const now = this.ctx.currentTime
     const at = Math.max(now, when)
     for (const note of this.live) {
       if (note.t >= at) {
         // Discard queued hits immediately, including ones far beyond the playhead.
-        note.bus.disconnect()
-        for (const node of note.sources) {
-          node.onended = null
-          node.stop(now)
-          node.disconnect()
-        }
-        this.live.delete(note)
+        this.discard(note, now)
       } else {
         const end = Math.max(at, now + .004)
         if (end >= note.end) continue

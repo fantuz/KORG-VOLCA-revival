@@ -15,24 +15,41 @@ The test also saves a separate copy of [Prism Circuit](../docs/Prism-Circuit.mid
 
 ## Interrupted upgrade, rollback and retry
 
-After the clean checks pass, each runner downloads the matching [2.9 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.9.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the [published installation records](../workstation/installations-2.9.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app.
+After the clean checks pass, each runner downloads the matching [2.10 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.10.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.10.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.10 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/46d68b47dbe8f694c8bf49a470b6a60b700591c9/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.9 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.10 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.10 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.9 package. Check the snapshot again and restore it to a separate, empty location. Open 2.9 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.10 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.10 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.11 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.11 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.10 package. Check the snapshot again and restore it to a separate, empty location. Open 2.10 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.11 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
 The interruption affects the test driver after the installer and app have exited cleanly. Power loss, killing a running installer, automatic repair and OS discovery of an existing profile remain untested. This rehearsal uses a generated profile on one host per architecture. Keep [separate project and Librarian backups](../recovery/librarian.md) before upgrading. Close Studio before replacing its files.
 
+## Diagnose a stalled check
+
+For [issue #171](https://github.com/fantuz/KORG-VOLCA-revival/issues/171), the installer job keeps two independent logs outside the temporary profiles. In Actions, download the `progress-<OS>-<architecture>-<attempt>` artifact. Read `install-progress.jsonl` for package names, timestamps, durations, failures and waits. Match the last driver stage to `exit-progress.jsonl` to distinguish startup, exercise, shutdown and a confirmed process exit. Neither log contains the saved songs or profiles. The upload runs even after a failed check, provided the host can still execute the upload step. A lost host can leave no artifact.
+
+| Operation | Limit per operation |
+| --- | --- |
+| Download the prior release | 15 seconds to connect, 90 seconds per attempt, 185 seconds overall |
+| Setup or package installation / removal | 120 / 90 seconds |
+| Portable extraction / temporary directory cleanup | 90 / 60 seconds |
+| Profile snapshot or restore | 45 seconds |
+| Upgrade driver / Electron shutdown within that driver | 150 / 20 seconds |
+| Folder rename | 15 seconds, including up to 10 seconds of retries for Windows errors 5, 32 and 33 |
+
+The check step has a 12-minute limit within a 20-minute job. A timeout fails the check. Keep diagnostic logs separate from the success receipts. Recheck a failed package on a fresh runner and retain the earlier attempt for comparison.
+
+Each swap checks the destination again before every rename. If the current tree is locked, the check leaves it in place. If promotion fails after retirement, the check restores the prior tree only when the destination remains free. A newly occupied destination or a blocked restore stops the swap without merging or overwriting trees. These tests operate in disposable directories that the job cleans up afterward.
+
 ## Inspect the evidence
 
 1. Open the [Studio workflow runs](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) and choose the commit behind the release.
-2. Inspect the installation job for each architecture. Its `install-receipt.json` records the commit, version, runner, SHA-256 per package and clean launch results. The `upgrades` section ties each tested source and destination package to the draft, project and checkpoint digests, sample count, successful reopening, restart and removal. Each package must report `interruptedAt` as `after-first-close`, matching `snapshotSha256` and `restoredSha256` values and successful `rolledBack` and `retried` checks. The [draft stage](stage.py) rejects missing or mismatched records.
+2. Inspect the installation job for each architecture. Its `install-receipt.json` records the commit, version, runner, SHA-256 per package and clean launch results. The `upgrades` section ties each tested source and destination package to the draft, project and checkpoint digests, sample count, successful reopening, restart and removal. Each package must report `interruptedAt` as `after-first-close`, matching `snapshotSha256` and `restoredSha256` values and successful `rolledBack` and `retried` checks. The `verifiedExits` list must show six clean Electron process exits in order, from `seed` through `retry-restart`. The [draft stage](stage.py) rejects missing or mismatched records.
 3. Compare those digests to the single **SHA256SUMS.txt** on the [release page](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest). See the [download guide](../workstation/distribution.md#check-the-download-before-opening-it) to verify your own copy.
 
 For a local test of the receipt and failure checks, run `python -m unittest desktop.test_install_check` with Python 3.12 from the checkout root. These tests prohibit external processes and use synthetic files. The actual install job requires an explicit workflow dispatch from main on GitHub-hosted runners.

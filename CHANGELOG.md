@@ -1,5 +1,17 @@
 # Release notes
 
+## [Studio 2.11 · Live edits and audio recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/32) · 20 December 2026
+
+Studio now cancels queued local attacks when you remove a step before it sounds. You can recover a partial take after an interruption, then rebuild the audio connection and start again when ready.
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [Live edits](workstation/live-edits.md) | Switch off a step before the beat. Notes already sounding and MIDI already sent are left alone. |
+| [Audio recovery](workstation/audio-recovery.md) | After sleep or an interruption, save any partial WAV and choose **Restore audio**. Check MIDI and start again manually. |
+| [Mac timing](workstation/long-rehearsal.md) | Compare elapsed audio time with the time on the host during rehearsal. Check for missed notes separately. |
+| [Windows upgrades](desktop/install_check.md) | Save your files before upgrading from 2.10. Keep the old portable folder until the new copy works. |
+| [Bass and Keys](recovery/record_reconciliation.md) | Check that service reports, memory records and starts refer to the same board before drawing conclusions. |
+
 ## [Studio 2.10 · Cold starts, rollback and longer rehearsals](https://github.com/fantuz/KORG-VOLCA-revival/milestone/31) · 19 December 2026
 
 | Feature | Try it in Studio |

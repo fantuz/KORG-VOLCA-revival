@@ -151,6 +151,24 @@ test('FM operators respond to velocity and glide with the carrier', () => {
   }
 })
 
+test('hat and crash partials share one envelope per hit and keep separate noise and stop control',()=>{
+  for(const timbre of ['closed_hat','open_hat','crash']){
+    const first=alternate(undefined,timbre,64)
+    const [noise,...tones]=first.sources
+    assert.equal(tones.length,3)
+    assert.equal(new Set(tones.map(t=>t.frequency.events[0].value)).size,3)
+    assert.ok(tones.every(t=>t.target===tones[0].target&&t.endAt===first.end))
+    assert.equal(tones[0].target.gain.events.length,4)
+    assert.notEqual(noise.target,tones[0].target)
+    const second=alternate(undefined,timbre,64)
+    assert.notEqual(second.sources[1].target,tones[0].target)
+    first.engine.stop()
+    assert.ok(first.sources.every(t=>!t.target))
+    assert.ok(second.sources.every(t=>t.target))
+    second.engine.stop()
+  }
+})
+
 test('NuBass filter, saturation and suboscillator follow the tone controls', () => {
   const a=alternate('nubass','synth',45,{cutoff:25,color:0,decay:0})
   const b=alternate('nubass','synth',45,{cutoff:90,color:127,decay:127})
@@ -217,5 +235,41 @@ test('a cold build crossing the gate gets at most one retry and Stop sees only o
   assert.ok(oscillators.slice(2).every(osc=>osc.startAt===start))
   assert.equal(engine.live.size,1)
   for(const osc of oscillators.slice(2))osc.onended()
+  assert.equal(engine.live.size,0)
+})
+
+test('cell removal discards queued parts of a roll or chord without cutting sounding ties, pads or adjacent lanes',()=>{
+  const audio={...ctx,currentTime:1}
+  const engine=new Voices(audio,master,voices.noise)
+  const play=(time,origin,type='synth')=>engine.hit(track,time,.75,48,100,type,{origin})
+  play(1,'0:4:0') // tie already sounding
+  play(1.25,'0:4:0') // exactly on the current audio clock reading
+  play(1.5,'0:4:1')
+  play(1.5,'1:4:0')
+  play(1.5,'0:5:0')
+  play(1.5,undefined)
+  const keep=[...engine.live]
+  for(const offset of [0,.05,.1])play(1.5+offset,'0:4:0','kick')
+  for(let i=0;i<3;i++)play(1.5,'0:4:0','keys')
+  audio.currentTime=1.25
+  const remove=[...engine.live].slice(keep.length)
+  engine.cancelCell(undefined)
+  assert.equal(engine.live.size,12)
+  engine.cancelCell('0:4:0')
+  engine.cancelCell('0:4:0')
+  assert.deepEqual([...engine.live],keep)
+  for(const note of remove){
+    assert.equal(note.bus.target,null)
+    for(const source of note.sources){
+      assert.equal(source.endAt,1.25)
+      assert.equal(source.target,null)
+      assert.equal(source.onended,null)
+    }
+  }
+  for(const note of keep){
+    assert.equal(note.bus.target,track)
+    assert.ok(note.end>1.75)
+    for(const source of note.sources)source.onended()
+  }
   assert.equal(engine.live.size,0)
 })
