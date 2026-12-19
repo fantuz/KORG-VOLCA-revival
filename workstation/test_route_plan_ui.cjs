@@ -3,12 +3,13 @@
 const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const {readFile}=require('node:fs/promises')
-const {chromium}=require('playwright')
+const {chromium,firefox}=require('playwright')
 const path=process.argv[2]||'studio.html'
 const url=path.startsWith('https://')?path:pathToFileURL(path).href
 
 async function run(){
-  const browser=await chromium.launch({args:['--mute-audio']})
+  const browser=process.env.STUDIO_BROWSER==='firefox'?
+    await firefox.launch({firefoxUserPrefs:{'media.volume_scale':'0.0'}}):await chromium.launch({args:['--mute-audio']})
   try{
     const page=await browser.newPage({viewport:{width:360,height:840},serviceWorkers:'block'})
     const errors=[]
@@ -27,7 +28,9 @@ async function run(){
       await file.setFiles({name:'routes.json',mimeType:'application/json',buffer})
     }
     const state=()=>page.evaluate(()=>JSON.stringify([p,StudioSetlist.scores(),routeChange,
-      document.getElementById('pendingRoute').hidden,localStorage,sessionStorage]))
+      document.getElementById('pendingRoute').hidden,localStorage,sessionStorage,
+      document.getElementById('sendNotes').checked,document.getElementById('sendCC').checked,
+      document.getElementById('sync').value]))
     await page.goto(url)
     await click('midi')
     await click('rigPlan > summary')
@@ -68,6 +71,14 @@ async function run(){
     assert.ok(await page.isDisabled('#clearRoutePlan'))
 
     await page.reload()
+    // Firefox can restore checkboxes before a file is chosen. No connection
+    // should survive reload. Make the silent proposal explicit on every engine.
+    assert.deepEqual(await page.evaluate(()=>[ports.access,ports.output,StudioAutomation.armed]),[null,null,false])
+    await click('midi')
+    await page.uncheck('#sendNotes')
+    await page.uncheck('#sendCC')
+    await page.selectOption('#sync','internal')
+    await click('io .close')
     await page.evaluate(()=>{
       const a=Score.make(),b=Score.make()
       a.name='Opening'

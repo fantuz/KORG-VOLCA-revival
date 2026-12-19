@@ -43,6 +43,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.7
 
+[Follow the five illustrated exercises and download the timing studies](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/) · [What carried over from both 1.0 release candidates](workstation/rc-continuity.md)
+
 | Feature | Try it in Studio |
 | --- | --- |
 | [Routing plans](workstation/routing_checks.md#save-and-compare-a-routing-plan) | Check a set, save its routing plan and compare the same songs with a new layout. The comparison leaves ports and output permissions alone. |

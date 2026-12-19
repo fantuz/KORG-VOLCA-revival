@@ -144,7 +144,7 @@ async function main(){
     await page.waitForFunction(()=>shown?.step===2)
     await page.waitForFunction(()=>!playing)
     await click('#midi')
-    await click('#routes details:first-of-type summary')
+    await page.locator('details').filter({has:page.locator('#channelMap')}).locator('summary').click()
     await page.selectOption('#route1','2')
     await click('#connect')
     assert.match(await page.innerText('#portInfo'),/different MIDI channels/)

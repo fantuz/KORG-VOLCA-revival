@@ -2,6 +2,8 @@
 
 Use the [latest stable release](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new work. From Studio 2.7 onward, one tag includes every platform with one list of checksums. From 1.3 through 2.6 the web ZIP and desktop previews were published separately. Each row below links the original files for the corresponding version. The native files retain their original preview designation, filenames and signing status. Older builds may have known problems. Keep system protections enabled.
 
+[Both 1.0 release candidates and their 2.7 compatibility results](rc-continuity.md)
+
 ## Earlier downloads
 
 | Original release | Browser | Windows x64 | Mac DMG | Linux amd64 | SHA-256 |

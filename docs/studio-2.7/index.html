@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five rehearsals in Volca Revival Studio 2.7. Compare MIDI routes, thin automation, inspect roll timing and archives, and review Monotribe SYNC cycles.">
+<title>Studio 2.7 · Rehearsal guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#9de9c8;--amber:#f3c492;--muted:#bcc9cf;--line:#374146}
+body{margin:0;background:#101518;color:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:24px clamp(16px,4vw,62px)}
+a{color:var(--mint);text-underline-offset:4px}
+a:hover{color:#e9fff6}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+header,header div,.links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+header{justify-content:space-between}
+header b{font-size:14px;letter-spacing:.14em}
+header span{color:var(--mint)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+nav a{display:flex;align-items:center;justify-content:center;gap:10px;flex:auto;border-radius:6px;padding:12px;background:#222a2f;color:white;text-decoration:none;font-weight:650;font-size:15px}
+nav a[aria-current]{background:var(--mint);color:#101518}
+nav a:hover{outline:1px solid var(--mint)}
+nav span{font-size:13px;font-variant-numeric:tabular-nums;opacity:.78}
+article{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(430px,1.8fr);gap:clamp(24px,4vw,62px);align-items:start}
+article[hidden]{display:none}
+article section,figure{min-width:0}
+h1{font-size:clamp(29px,2.7vw,42px);letter-spacing:-.04em;line-height:1.1;margin:10px 0 20px;text-wrap:balance}
+p{color:#dae1e4}
+.path{margin:0;color:var(--amber);font-size:14px;font-weight:650}
+ol{padding-left:24px}
+li{margin-bottom:14px}
+li::marker{color:var(--mint);font-weight:700}
+aside{border-left:3px solid var(--amber);padding-left:16px;margin:22px 0;color:var(--muted);font-size:15px}
+figure{margin:0;align-self:center}
+figure img{object-fit:contain;width:100%;max-height:max(510px,calc(100dvh - 244px));height:auto;display:block;cursor:zoom-in;border-radius:8px}
+figcaption{text-align:center;color:var(--muted);margin-top:12px;font-size:14px}
+#studies,footer{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+h2{margin:0;font-size:24px;letter-spacing:-.02em}
+#studies p{max-width:88ch;margin:8px 0 20px}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.files a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:6px;background:#222a2f;font-weight:650;text-decoration:none}
+.files a:hover{outline:1px solid var(--mint)}
+.files small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+footer{font-size:14px;color:var(--muted);margin-bottom:22px}
+dialog{border:1px solid var(--line);border-radius:10px;background:#151a1e;color:white;padding:8px;max-width:96vw;max-height:94dvh}
+dialog::backdrop{background:rgb(0 0 0/.8)}
+dialog button{position:sticky;top:0;display:block;margin:0 0 8px auto;padding:8px 18px;font:inherit;color:#101518;background:var(--mint);border:0;border-radius:5px;cursor:pointer}
+dialog img{display:block;max-width:none;cursor:zoom-out}
+@media(max-width:850px){
+ article{grid-template-columns:1fr}
+ nav{margin:18px 0 22px}
+ nav a{padding:10px;font-size:14px}
+ .files{grid-template-columns:1fr}
+ figure img{max-height:none}
+}
+@media print{
+ body{background:white;color:#101518}
+ main{padding:0}
+ nav,footer,header,dialog,#studies,.links{display:none}
+ article,article[hidden]{display:block;break-after:page}
+ p,aside,li::marker,.path,figcaption{color:#101518}
+ figure img{max-height:48vh}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <b>VOLCA REVIVAL &nbsp; / &nbsp; <span>STUDIO 2.7</span></b>
+  <div>
+    <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0">Stable downloads ↗</a>
+    <a href="../">Launch Studio ↗</a>
+  </div>
+</header>
+<nav aria-label="Rehearsal topics">
+  <a id="routing" href="#routing"><span>01</span> Routing plans</a>
+  <a id="thin" href="#thin"><span>02</span> Thin automation</a>
+  <a id="rolls" href="#rolls"><span>03</span> Roll timing</a>
+  <a id="backups" href="#backups"><span>04</span> Archive details</a>
+  <a id="sync" href="#sync"><span>05</span> Monotribe SYNC</a>
+</nav>
+
+<article data-page="routing">
+  <section>
+    <p class="path">Set lists → Check routing → Routing plan</p>
+    <h1>Move Keys to a separate cable</h1>
+    <p>Can Bass and Keys stay on channel 1? Compare two plans on the same three songs in the Evening set.</p>
+    <ol>
+      <li>Open the Evening set and choose <b>Check routing</b>. Enable notes for Volca Bass on Output 1. Add Volca Keys on Output 2. Leave both on channel 1.</li>
+      <li>Under <b>Rehearse shared cables offline</b>, assign both to Cable 1. Choose <b>Check set</b>, then <b>Routing plan → Use as reference</b>.</li>
+      <li>Move Output 2 to Cable 2 and check again. The conflict clears. Both plans still route 452 notes.</li>
+    </ol>
+    <aside><b>Save plan</b> keeps the proposed settings for another rehearsal. <b>Open plan</b> loads a reference for comparison. The file omits port identities and song data.</aside>
+    <div class="links">
+      <a href="../#evening">Open Evening set ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.7.0/workstation/routing_checks.md#save-and-compare-a-routing-plan">Routing guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="routing.png" width="1077" height="831" alt="Reference and proposal for Output 2. Changing the cable reduces one channel conflict to zero.">
+    <figcaption>Expand Song forecasts to check each song individually.</figcaption>
+  </figure>
+</article>
+
+<article data-page="thin">
+  <section>
+    <p class="path">MIDI → Automation → Thin points</p>
+    <h1>Keep the shape of a filter sweep</h1>
+    <p>Reduce the number of messages while controlling how far each held MIDI value can move from the original.</p>
+    <ol>
+      <li>In a fresh song, use <b>Import MIDI CCs</b> in Automation and open the sweep below. Choose <b>Select new curves</b> and apply the import.</li>
+      <li>With playback, sending and recording off, choose <b>Thin points</b>. Raise <b>Maximum error</b> from 0 to 6. The mint preview keeps 18 of the dashed original’s 33 points.</li>
+      <li>Listen to both versions locally. Choose <b>Apply thinning</b> to keep one edit. Close MIDI to undo it.</li>
+    </ol>
+    <aside>Studio preserves both ends of the selected view and every point outside it. Keep repeated messages if your instrument uses them as triggers.</aside>
+    <div class="links">
+      <a href="data:audio/midi;base64,TVRoZAAAAAYAAAABAGBNVHJrAAAAiACwShULsEoXC7BKHAuwSh4LsEooC7BKLAuwSi8LsEo1C7BKRguwSk0LsEpQC7BKVwuwSl8LsEpjC7BKYguwSl4LsEpJC7BKSguwSk4LsEpRC7BKWwuwSmELsEplC7BKawuwSmoLsEpeC7BKUguwSk4LsEo/C7BKPQuwSisLsEokC7BKGSD/LwA=" download="Studio-CC74-sweep.mid">Save this CC74 sweep ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.7.0/workstation/automation.md#thin-a-controller-lane">Automation guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="thin.png" width="1077" height="905" alt="The CC74 preview removes 15 messages. At tick 77 it holds 47 while the original holds 53.">
+    <figcaption>At tick 77 the original value is 53 and the preview holds 47, a difference of 6 CC units.</figcaption>
+  </figure>
+</article>
+
+<article data-page="rolls">
+  <section>
+    <p class="path">MIDI → Timing → Compare saved timing</p>
+    <h1>Compare the same roll in two runs</h1>
+    <p>Use a matched pair to see where a peak occurred. This example uses the earlier 2.5 and 2.6 Windows study.</p>
+    <ol>
+      <li>Download the example and open it in A. Under <b>Match across releases</b>, choose <b>Compare editions in A</b>.</li>
+      <li>Set Measure to <b>Roll starts</b> and Played first to <b>Live or Stage</b>. Choose the sustained Live group, then <b>Roll 7 · Step 48</b>.</li>
+      <li>Check the probe counts before reading the peaks. Each side has two measurements. The worst deviation changes from 0.025 to 0.023 ms.</li>
+    </ol>
+    <aside>A dash means a reading is unavailable. The older recording lacks load setup data. These tests measure internal audio. They cannot establish physical MIDI latency.</aside>
+    <div class="links">
+      <a href="../studio-2.6/Windows-2.5-vs-2.6.json" download>Save this example ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.7.0/workstation/timing_compare.md#compare-roll-starts-across-runs">Timing guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="rolls.png" width="1038" height="1118" alt="Matched roll starts for step 48. Two probes in each edition give a peak change of minus 0.002 milliseconds.">
+    <figcaption>The 2.7 viewer reads older results. Try the <a href="#studies">2.6 and 2.7 studies below</a> for fresh comparisons.</figcaption>
+  </figure>
+</article>
+
+<article data-page="backups">
+  <section>
+    <p class="path">Librarian → Backups → Compare two backups</p>
+    <h1>Find the changed Bass step</h1>
+    <p>Trace a difference to a particular instrument and position while the current project stays open.</p>
+    <ol>
+      <li>Choose an earlier backup for A and a later copy for B. Enter each plain file’s SHA-256 or unlock each encrypted copy separately.</li>
+      <li>Open <b>Inspect changed instruments</b>. Choose a model and a position. Here, Bass slot 4 has four changes.</li>
+      <li>Read A and B together. The virtual step changed. The recorded observations also show a new waveform, a slide and a different pitch and gate.</li>
+    </ol>
+    <aside>Verify aliases and observation sources before drawing conclusions. The private field view can reveal personal notes. <b>Save counts only</b> omits these values.</aside>
+    <div class="links">
+      <a href="../#librarian">Open Librarian ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.7.0/recovery/archive_compare.md#inspect-changed-instruments">Archive guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="backups.png" width="1094" height="546" alt="Bass slot 4. Step 8 changes from 46 to 41 in the virtual set. The VCO 1 slide observation changes from Off to On.">
+    <figcaption>The virtual sequence and the manual observations are independent sources.</figcaption>
+  </figure>
+</article>
+
+<article data-page="sync">
+  <section>
+    <p class="path">Librarian → Inventory → Monotribe SYNC worksheet</p>
+    <h1>Check both handoffs over two cycles</h1>
+    <p>A return trip can average exactly 125 ms even when neither individual handoff took 125 ms.</p>
+    <ol>
+      <li>Choose <b>Try example</b>, then <b>Add cycle</b>. Keep both expected gaps at 125 ms.</li>
+      <li>For A8 and B1, enter 2875 and 3004 ms. The gap is 129 ms. Averaged with 125 ms in cycle 1, that gives 127 ms.</li>
+      <li>For B8 and A1, enter 3879 and 4001 ms. The return gaps of 128 and 122 ms average 125 ms, with a range of 6 ms.</li>
+    </ol>
+    <aside>Leave unobserved times blank. Reversed and incomplete pairs stay out of the averages. Save the worksheet separately as a private, unencrypted file.</aside>
+    <div class="links">
+      <a href="../#librarian">Open Librarian ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.7.0/recovery/tribe_sync.md#compare-several-cycles">SYNC guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="sync.png" width="945" height="1049" alt="Cycle 2. The outgoing handoff is 4 milliseconds longer than expected. The return is 3 milliseconds shorter.">
+    <figcaption>Synthetic timestamps only. The worksheet sends no clock and reads no hardware.</figcaption>
+  </figure>
+</article>
+
+<section id="studies" aria-labelledby="timing-title">
+  <h2 id="timing-title">Compare Studio 2.6 with 2.7</h2>
+  <p>Each JSON file contains both releases. Save a study and open it in A under <b>MIDI → Timing → Compare saved timing</b>. Choose <b>Match across releases → Compare editions in A</b>, then select <b>Roll starts</b> to examine individual steps.</p>
+  <p>Across two hosted 2.7 runs the desktop builds peaked at 0.295 ms of timing deviation. Intel Mac Chromium reached 83.617 ms on a first attack and peaked at 0.295 ms on the repeat. Three repeat groups had too little evidence for a roll comparison. <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/148#issuecomment-7872533089">Read the measurements and limits ↗</a></p>
+  <div class="files">
+    <a download href="Windows-2.6-vs-2.7.json"><span>Windows<small>Same computer</small></span>↓</a>
+    <a download href="Hosted-2.6-vs-2.7.json"><span>Hosted platforms<small>Release builds</small></span>↓</a>
+    <a download href="Repeat-2.6-vs-2.7.json"><span>Hosted platforms<small>Independent repeat</small></span>↓</a>
+  </div>
+</section>
+<footer>Studio 2.7 rehearsal guide · Screens from the offline build with synthetic examples. Use the left and right arrows to change topic. Select any screenshot to enlarge it.</footer>
+</main>
+<dialog aria-label="Full-size screenshot">
+  <button type="button">Close</button>
+  <img alt="">
+</dialog>
+<script>
+const topics=[...document.querySelectorAll('nav a')]
+const zoom=document.querySelector('dialog'),large=zoom.querySelector('img')
+let current,selected
+function show(){
+  const topic=topics.find(a=>a.hash===location.hash)
+  current=topic||(location.hash==='#studies'&&current)||topics[0]
+  for(const a of topics){
+    if(a===current)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
+  for(const article of document.querySelectorAll('article'))article.hidden=article.dataset.page!==current.id
+  if(topic)window.scrollTo(0,0)
+  if(location.hash==='#studies')document.getElementById('studies').scrollIntoView()
+}
+window.addEventListener('hashchange',show)
+window.addEventListener('keydown',e=>{
+  if(zoom.open||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const delta=e.key==='ArrowLeft'?-1:1
+  const next=topics[(topics.indexOf(current)+delta+topics.length)%topics.length]
+  e.preventDefault()
+  next.focus()
+  next.click()
+})
+for(const img of document.querySelectorAll('figure img')){
+  img.tabIndex=0
+  img.setAttribute('role','button')
+  img.setAttribute('aria-pressed','false')
+  img.setAttribute('aria-label','Enlarge screenshot. '+img.alt)
+  img.onclick=()=>{
+    selected=img
+    large.src=img.src
+    large.alt=img.alt
+    img.setAttribute('aria-pressed','true')
+    zoom.showModal()
+    zoom.scrollTop=zoom.scrollLeft=0
+  }
+  img.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault()
+      img.click()
+    }
+  }
+}
+zoom.querySelector('button').onclick=large.onclick=()=>zoom.close()
+zoom.onclose=()=>selected.setAttribute('aria-pressed','false')
+show()
+</script>
+</body>
+</html>

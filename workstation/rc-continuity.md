@@ -1,0 +1,59 @@
+# Studio 2.7 and the two 1.0 release candidates
+
+Use [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0) for new projects. Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
+
+## Where 2.7 does better
+
+Try the [33-point CC74 sweep](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/#thin) in a new song. The ordinary note importer in all three editions reports no playable notes and 17 controller events omitted or combined. In 2.7 choose **MIDI → Automation → Import MIDI CCs** instead. That path kept all 33 events with their original times and values through both Project MIDI and 960 PPQ sequence export. Neither candidate has this dedicated import.
+
+**Thin points** is optional. With a limit of 6, the sweep needed 18 messages, 15 fewer than the source. The largest difference between the held values was 6 controller units. All 18 survived the same two exports. The bound concerns MIDI values. The effect on sound depends on the receiving instrument. [Thinning tests](test_thin.cjs) check 729 distinct six-point curves at three tolerances each, for 2,187 exhaustive comparisons.
+
+For rehearsal, [routing plans](routing_checks.md#save-and-compare-a-routing-plan) compare a second layout before opening a port. For preservation, [archive inspection](../recovery/archive_compare.md#inspect-changed-instruments) distinguishes missing instrument evidence from a recorded Off. The [migration checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/149) cover a protected 2.6 backup with 48 observations and seven simulated instruments.
+
+## What happens if a note starts late?
+
+The first [Intel Mac Chromium run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522111760/job/155889573549) included an 83.617 ms deviation on the first marker of a dense Balanced take. Its setup began 81.1 ms past the requested start. The same take had a 433.8 ms JavaScript timer gap with 183.18 ms still available on the audio clock for step 3. A long timer gap alone does not explain the late first attack.
+
+A [deterministic check](test_rc_timing.cjs) isolates two cases with synthetic clocks and the original scheduling and voice functions. Run `node workstation/test_rc_timing.cjs` from a full clone. All times below are milliseconds on the simulated audio clock.
+
+| Condition | Both 1.0 candidates | Studio 2.6 and 2.7 |
+| --- | --- | --- |
+| An internal Bass note due at 35 starts setup at 116.1 | The requested end at 70.417 is already 45.683 ms in the past. | The note starts at 116.1 and ends at 151.517, retaining 35.417 ms. The following marker stays at 322.5. |
+| Scheduler finds a step overdue by 80 ms at 402.5 | The requested start remains at 322.5. | The transport restarts with 35 ms lead at 437.5. |
+| A 433.8 ms timer gap leaves 183.18 ms of audio headroom | Step 3 stays at 322.5. | Step 3 stays at 322.5. |
+
+This rehearsal checks the timestamps requested by the playback code. It cannot recover elapsed time, reconstruct the whole host stall or predict what a listener heard. The improvement over the candidates was already present in 2.6. See [timing evidence and limitations](https://github.com/fantuz/KORG-VOLCA-revival/issues/148).
+
+## Which candidate features carried forward
+
+Both [RC1](https://github.com/fantuz/KORG-VOLCA-revival/commit/a4f0f0878f34eafcbf292ec66c158e69878a2d3a) and [RC2](https://github.com/fantuz/KORG-VOLCA-revival/commit/1c8dd7a91bcf5d83b947f15a38e4133e25cfd7cc) are ancestors of [the 2.7 release commit](https://github.com/fantuz/KORG-VOLCA-revival/commit/542260ed6c046c74b89d70453a23a57b41c6f880). We also ran the actual editors side by side on 19 December 2026.
+
+| Original workflow | Result in the 2.7 editor | Checks |
+| --- | --- | --- |
+| RC1 tempo and meter changes | In a separate UI rehearsal, Night Transit followed 7/8 at bar 2 and 100 BPM at tick 48. Tempo events carried through playback, clock output and overdub. Incoming MIDI clock still sets the pace in follow mode. | [Arrange](test_arrange.cjs) · [Transport](test_ports.cjs) · [Follow mode](test_performance.cjs) |
+| RC1 MIDI interchange | Both old Project MIDI files reopened exactly. The embedded file and all six sequence variants matched byte for byte across the three builds. Type 0 and 1 were tested at 96, 480 and 960 PPQ. Every editor matched all 32 internal loopback events. | [Side-by-side test](test_rc_continuity.cjs) · [Results](rc-continuity.json) |
+| RC1 multitrack sessions | Both six-group and 23-part ZIPs passed CRC checks with 251 attacks, three meters, four timing points and three scene markers. All stems had 251,370 stereo frames including the tail. All six groups and 20 of 23 parts contained nonzero PCM samples. | [Session fixture](host.cjs) · [Host tests](hosts.md) |
+| RC2 step cue and Tap BPM | The fourth step of bar 3 selected scene B at position 3. Three taps 600 ms apart gave 100 BPM. The six group rows and step controls remain available. | [Arrangement and cue tests](test_arrange.cjs) |
+| RC2 file review and Beatgrid Studio | The source and fitted MIDI previews, channel, kit and controller review remain. A single 4/4 bar produced the expected beat positions. Mixed meters still require MIDI. The live third-party reader was outside this run. | [Preview](test_source.cjs) · [Beatgrid export](test_beatgrid.cjs) |
+| RC1 and RC2 Bass and Keys evidence | Synthetic tests still distinguish holes from zero bytes, mismatched companion files, cached ranges and reused sessions. Older reports allow optional provenance. Use strict source checks for new evidence. | [Evidence tests](../recovery/test_evidence.py) · [Research run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522112068) |
+| Both release packages | The editor retained all 176 RC1 and 194 RC2 static element IDs. At 390 and 1280 px, the 133 and 140 named controls retained their types and selection options. The desktop link now points directly to all seven 2.7 downloads. | [Packaging tests](test_release.py) · [Four native builds](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522111760) |
+
+## How close was the audio?
+
+Between the editors, the largest difference was one 16-bit PCM unit in both render modes. In the [recorded comparison](rc-continuity.json), 2.7 differed from RC1 in 15 of 11,563,020 channel samples across the 23-part exports and from RC2 in 16. Across the six-group exports the counts were 20 and 61 of 3,016,440. Small sample counts can vary on rerendering the same build. These tests support continuity of the rehearsed sessions. They do not establish a general improvement in sound or physical MIDI latency.
+
+A separate [fresh Linux interchange run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522852111) checked how external hosts replayed the **2.7** exports. REAPER 7.86 opened all 23 sources, located the four timing points and three markers, and reproduced the summed reference for all 251,370 stereo frames exactly. LMMS at 1× oversampling had zero lead and at most one PCM unit of error. Ardour 8.4 read all 46 channels. Compare the [original RC2 evaluation](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49166484731).
+
+**Use Sequence only for MuseScore 3.2.3.** It still timed out opening the full Project MIDI example. Keep Project MIDI separately for Studio. LMMS uses a fixed 4/4 ruler with timing in the rendered WAVs. Studio omits its session above 300 MiB per WAV. See [host limitations](hosts.md).
+
+## Repeat the comparison
+
+Download the three browser ZIPs linked above. Verify each against its own release checksum file, then extract each into a separate folder. With Node 24 and Playwright Chromium installed, run from this repository.
+
+```sh
+node workstation/test_rc_continuity.cjs rc1/studio.html rc2/studio.html stable/studio.html
+```
+
+The script pins all three HTML hashes, blocks MIDI requests and external traffic, independently parses all six sequence exports and both DAW ZIP sequences for each build, and prints JSON. Studio’s own decoder checks Project MIDI and the controller sweep. It uses the embedded controller sweep from the [illustrated guide](../docs/studio-2.7/index.html). The [archive audit](history-2.7.md) covers another 19 web editions in addition to these two candidates.
+
+For native launch and timing, see the [2.7 release run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522111760) and [independent repeat](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522246833). Historical native installers were not retested. Clean-system installation, publisher signing and hardware checks remain open in [#13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13), [#11](https://github.com/fantuz/KORG-VOLCA-revival/issues/11) and [#9](https://github.com/fantuz/KORG-VOLCA-revival/issues/9). No instrument firmware was installed or restored.
