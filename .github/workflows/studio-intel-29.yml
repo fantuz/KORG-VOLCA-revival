@@ -1,0 +1,53 @@
+name: Studio 2.8 and 2.9 on the same Intel Mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: macos-15-intel
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: aefbd5372ba5d48e72a444ff2ca5332704957982
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d6b7c58058f85f34dc583a370a984e9c94c6183f
+          path: build/previous
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify architecture and both bundled editors
+        run: |
+          test "$(uname -m)" = x86_64
+          echo "b3e07fe4591c05f79a11e59c36a8c3bc0503e5739344d93e10271b6844e7d6d6  build/previous/studio.html" | shasum -a 256 -c -
+          echo "cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Alternate release order and play each mode first
+        run: |
+          mkdir -p build/measurements
+          for trial in 28a 29a 29b 28b; do
+            editor=studio.html
+            if [[ "$trial" = 28* ]]; then editor=build/previous/studio.html; fi
+            echo "Study block $trial"
+            node workstation/test_benchmark.cjs "$editor" --browser=chromium --dense --stage --runs=2 --observe --json="build/measurements/$trial-dense.json"
+            node workstation/test_benchmark.cjs "$editor" --browser=chromium --sustained --runs=2 --observe --json="build/measurements/$trial-sustained.json"
+          done
+      - name: Measure real Play and Record clicks with both editions
+        run: |
+          node workstation/test_first_audio_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html | tee build/measurements/actions.jsonl
+      - name: Separate delayed roll setup from ordinary trials
+        run: |
+          node workstation/test_stalls_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html | tee build/measurements/injected.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: intel-action-and-stalls
+          path: build/measurements/
+          retention-days: 7
+          if-no-files-found: warn
