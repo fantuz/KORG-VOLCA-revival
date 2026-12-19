@@ -286,13 +286,15 @@ globalThis.StudioBenchmark=(()=>{
       Object.assign(startup,{contextMs:round(created-started),graphMs:round(connected-created),
         resumeMs:round(running-connected),clockMs:round(ready-running),recorderMs:round(armed-ready)})
       const lead=timing.begin(ctx,...opening)
-      let when=ctx.currentTime+lead,j=0
+      const startClock=ctx.currentTime
+      let when=startClock+lead,j=0
       if(session)session.origin=when
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
             let now=ctx.currentTime,budget=4
             const stamp=performance.now()
+            if(session)session.observeClock(now,stamp)
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
@@ -332,6 +334,7 @@ globalThis.StudioBenchmark=(()=>{
         pump()
       })
       clearInterval(interval)
+      if(session)session.elapsed(armed,performance.now(),startClock,ctx.currentTime)
       recorder.stop()
       const wav=await done
       const continuity=recorder.continuity
@@ -347,7 +350,7 @@ globalThis.StudioBenchmark=(()=>{
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
-    try{return await bounded(capture(),signal,session?session.cycles*8000+12000:sustained?13000:6000)}
+    try{return await bounded(capture(),signal,session?session.cycles*17000+14000:sustained?13000:6000)}
     finally{
       closed=true
       clearInterval(interval)

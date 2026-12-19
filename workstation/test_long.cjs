@@ -77,7 +77,7 @@ test('late voices include ordinary steps away from probes and rolls, with per-vo
   assert.equal(r.status,'ok','capture validity and lateness are separate')
   const rows=csv(r).trim().split('\r\n')
   assert.equal(rows.length,5)
-  for(const row of rows)assert.equal(row.split(',').length,26)
+  for(const row of rows)assert.equal(row.split(',').length,28)
   assert.match(rows.at(-1),/"47","1","ordinary"/)
 })
 
@@ -99,6 +99,18 @@ test('missing probes and silent load cannot masquerade as a complete capture',()
   const silent=simulate({signal:false})
   assert.equal(silent.status,'incomplete')
   assert.equal(silent.blocks[0].signal,false)
+})
+
+test('slow progress and a frozen clock have distinct outcomes',()=>{
+  const trial=session('balanced',8)
+  for(let i=0;i<12;i++)trial.observeClock(i*.5,i*7500)
+  assert.throws(()=>trial.observeClock(5.5,92500),/clock stopped/)
+  const r=simulate({})
+  assert.throws(()=>csv({...r,playbackMs:8000}),/valid Studio/)
+  assert.throws(()=>csv({...r,playbackMs:8000,audioClockMs:-10}),/valid Studio/)
+  const slow={...r,playbackMs:11000,audioClockMs:7700}
+  assert.deepEqual(parse(JSON.stringify(slow)),slow)
+  assert.ok(csv(slow).includes('"11000","7700"'))
 })
 
 test('a previous mixer tail during scheduler lookahead does not credit a silent block',()=>{

@@ -21,7 +21,15 @@ globalThis.StudioLongRehearsal=(()=>{
     }))
     const late=[]
     let blockStart
+    let lastClock=-1,lastAdvance,elapsed
     return {
+      observeClock(clock,stamp){
+        if(clock>lastClock){lastClock=clock;lastAdvance=stamp}
+        else if(stamp-lastAdvance>=10000)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
+      },
+      elapsed(start,stop,a,b){
+        elapsed={playbackMs:ms((stop-start)/1000),audioClockMs:ms(b-a)}
+      },
       cycles,origin:null,
       repeat(song){
         const bars=song.chain.length
@@ -62,7 +70,7 @@ globalThis.StudioLongRehearsal=(()=>{
           referenceAttacks:r.referenceAttacks,trace,maxResidualMs:peak,
           lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
-          minMarginMs:m.minMarginMs,blocks,late}
+          minMarginMs:m.minMarginMs,blocks,late,...elapsed}
         report.status=complete(report)?'ok':'incomplete'
         return review(report)
       }
@@ -79,9 +87,11 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!ok)throw Error('Choose a valid Studio rehearsal JSON file.')
   }
   function review(r){
+    const elapsed=r&&Object.hasOwn(r,'playbackMs')
+    if(elapsed)check(number(r.playbackMs)&&r.playbackMs>0&&number(r.audioClockMs)&&r.audioClockMs>0)
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
-      'sustainedGuards','minMarginMs','blocks','late','status']))
+      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[])]))
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
     const counts=expected(r.cycles)
     for(const [k,n] of Object.entries(counts))check(r[k]===n)
@@ -144,6 +154,8 @@ globalThis.StudioLongRehearsal=(()=>{
     for(const e of r.late)rows.push(['late',r.mode,r.rate,r.status,r.trace,Math.ceil(e.step/56),
       ...Array(7),e.step,e.voice,e.source,e.track,trackName(e),e.note,e.offsetTicks,e.dueMs,
       e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
+    rows[0].push('playbackMs','audioClockMs')
+    for(const row of rows.slice(1))row.push(r.playbackMs,r.audioClockMs)
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -201,13 +213,16 @@ globalThis.StudioLongRehearsal=(()=>{
       current=r
       el('Detail').hidden=false
       const incomplete=r.status!=='ok'
-      el('Result').classList.toggle('tcWarning',incomplete||r.lateVoices>0||r.restarts>0)
+      const slow=r.playbackMs-r.audioClockMs>1000
+      el('Result').classList.toggle('tcWarning',slow||incomplete||r.lateVoices>0||r.restarts>0)
       el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
         r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
         (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
         (r.blocks.some(b=>!b.signal)?' · missing load signal':'')+
         ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+
-        r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'
+        r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'+
+        (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
+        (slow?' · audio clock ran slowly':'')
       el('Rows').replaceChildren()
       r.blocks.forEach((b,i)=>{
         const row=add(el('Rows'),'tr')

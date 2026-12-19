@@ -61,7 +61,15 @@ async function main(){
       window.StudioBenchmark={...original,rehearse:args=>original.rehearse({...args,cycles:1})}
     })
     await page.click('#tcLongRun')
-    await page.waitForSelector('#tcLongCancel',{state:'hidden',timeout:95000})
+    const started=Date.now()
+    const trace=setInterval(async()=>{
+      try{
+        const bar=await page.locator('#tcLongProgress').evaluate(p=>p.value)
+        console.error('Rehearsal',Math.round((Date.now()-started)/1000),'s elapsed, bar',bar)
+      }catch{}
+    },15000)
+    try{await page.waitForSelector('#tcLongCancel',{state:'hidden',timeout:175000})}
+    finally{clearInterval(trace)}
     assert.ok(await page.isVisible('#tcLongDetail'),await page.textContent('#tcLongStatus'))
     async function save(id){
       const [file]=await Promise.all([page.waitForEvent('download'),page.click(id)])
@@ -69,6 +77,8 @@ async function main(){
     }
     const file=await save('#tcLongSave')
     const receipt=StudioLongRehearsal.parse(file)
+    assert.ok(receipt.playbackMs>0&&receipt.audioClockMs>=cycles*7500)
+    assert.match(await page.textContent('#tcLongResult'),/s elapsed for/)
     assert.equal(receipt.mode,mode)
     assert.equal(receipt.cycles,cycles)
     assert.equal(receipt.steps,56*cycles)

@@ -3,7 +3,7 @@
 Use **MIDI → Timing → One-minute rehearsal** before a long set. Stop transport
 and recording, disconnect Studio’s MIDI ports, finish any other checks and
 keep the window in front. Choose **Balanced**, **Live** or **Stage**, then
-select **Run 60 s**. Allow a few extra seconds for setup and analysis. The
+select **Run 60 s**. Allow for setup, analysis and a slow audio clock. The
 progress bar tracks scheduled bars. **Cancel rehearsal** or closing the MIDI
 dialog stops the test. An earlier result remains available after cancellation
 or an invalid import.
@@ -14,6 +14,14 @@ project and playback mode alone. It does use CPU and memory while active.
 Wait until a break between performances.
 
 ## Read the result
+
+The nominal minute describes the score. Studio also shows elapsed time and
+audio clock advance during playback, including the scheduling lead and tail.
+An excess of more than a second of elapsed time is highlighted even if the
+probe recording is complete. Both durations are repeated on each CSV row
+in milliseconds. Older reports leave the durations blank. A frozen audio
+clock stops the run after ten seconds without progress. A separate hard
+limit of 150 seconds bounds capture of the full minute.
 
 One clock drives 32 bars of 7/8 over a minute. Two alternating seven-step
 scenes run under each bar. The load includes 23 parts, a generated sample,
