@@ -43,6 +43,8 @@ The [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag
 
 ## Try Studio 2.6
 
+[Open the illustrated guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/) for five worked examples and the [2.5 versus 2.6 timing studies](https://github.com/fantuz/KORG-VOLCA-revival/issues/141). The examples work without a connected instrument.
+
 | Goal | In Studio |
 | --- | --- |
 | [Rehearse MIDI routes](workstation/routing_checks.md) | Open the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) and choose **Set lists → Check routing**. Try two parts on the same cable and channel. Review conflicts and held controllers across songs without connecting a port. |

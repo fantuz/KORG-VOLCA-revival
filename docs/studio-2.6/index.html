@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio 2.6 • Rehearsal guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101518;color:#f2f4f0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:22px clamp(16px,4vw,62px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{letter-spacing:.14em;font-size:14px}header span{color:#98e8bf}section a{display:inline-block;margin:0 20px 14px 0}a{color:#98e8bf;text-underline-offset:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px;padding-bottom:20px;border-bottom:1px solid #374146}
+nav a{display:flex;align-items:center;justify-content:center;flex:auto;gap:10px;border-radius:5px;padding:12px;background:#222a2f;color:white;text-decoration:none;font-size:15px;font-weight:600}
+nav a[aria-current]{background:#a1efc9;color:#101518}nav a:hover{outline:1px solid #a1efc9}
+article{display:grid;grid-template-columns:minmax(280px,1fr) minmax(440px,2fr);align-items:start;gap:clamp(24px,4vw,65px)}
+article[hidden]{display:none}
+h1{text-wrap:balance;font-size:clamp(26px,2.65vw,41px);letter-spacing:-.04em;line-height:1.13;margin:12px 0 20px}
+p{color:#d8dfe0}p.path{font-weight:650;color:#edbd8c;font-size:14px}
+li{margin-bottom:14px}li::marker{color:#a1efc9;font-weight:600}ol{padding-left:23px}
+aside{border-left:3px solid #edbd8c;margin:24px 0;padding-left:16px;color:#c6cfd2;font-size:15px}
+figure{margin:0 auto;max-width:100%;width:100%}img{display:block;max-width:100%;max-height:calc(100vh - 225px);height:auto;margin:auto;border-radius:8px;cursor:zoom-in}img.full{max-height:none;cursor:zoom-out}
+figcaption{color:#acb8bc;font-size:13px;text-align:center;padding:12px}
+#studies{border-top:1px solid #374146;margin-top:24px}#studies h2{margin-bottom:0}footer{border-top:1px solid #374146;padding-top:14px;color:#aab6ba;margin:26px 0;font-size:13px}
+@media(max-width:830px){article{grid-template-columns:1fr}nav{margin:20px 0}nav a{padding:9px;font-size:14px}img{max-height:none}}
+@media print{body{background:white;color:black}nav,footer,header,#studies{display:none}article[hidden],article{display:block;break-after:page}p,aside{color:black}img{max-height:50vh}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<b>VOLCA REVIVAL &nbsp; / &nbsp; <span>STUDIO 2.6</span>
+</b>
+<a href="../">Launch Studio ↗</a>
+</header>
+<nav aria-label="Select a topic">
+<a id="routing" href="#routing">01 &nbsp; Set routing</a>
+<a id="merge" href="#merge">02 &nbsp; Automation</a>
+<a id="rolls" href="#rolls">03 &nbsp; Roll timing</a>
+<a id="backups" href="#backups">04 &nbsp; Two backups</a>
+<a id="sync" href="#sync">05 &nbsp; Monotribe SYNC</a>
+</nav>
+<article data-page="routing">
+<section>
+<p class="path">Set lists → Check routing</p>
+<h1>Find conflicts before a show</h1>
+<p>Scan every saved song without opening a port. Two proposed routes in this example share a channel and clock on the same cable.</p>
+<ol>
+<li>Try Evening set. Open Check routing, then expand Rehearse shared cables offline.</li>
+<li>Assign the two outputs to Cable 1. Choose Check set and expand each song.</li>
+<li>Review the channel, clock and held CC warnings. Change the proposed assignments and run the check again.</li>
+</ol>
+<aside>A scan does not arm any sends. The receiver’s actual state and external cable connections remain unknown.</aside>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/workstation/routing_checks.md">Full instructions ↗</a>
+<a href="../#evening">Open Evening set ↗</a>
+</section>
+<figure>
+<img alt="Two-song rehearsal with a shared channel and retained controller." src="routing.png">
+<figcaption>Two-song rehearsal with a shared channel and retained controller.</figcaption>
+</figure>
+</article>
+<article data-page="merge">
+<section>
+<p class="path">MIDI → Automation → Compare takes</p>
+<h1>Keep one beat from take B</h1>
+<p>Keep a passage from one controller performance with the rest supplied by another.</p>
+<ol>
+<li>Edit B and choose Merge a range. Use Take A outside the range.</li>
+<li>For beat two in the first 4/4 bar, enter 96 and 192. The point at 96 comes from B. A resumes at 192.</li>
+<li>Check the shaded interval, then Listen to merge. Keep merged lane commits one edit. Close MIDI to use Undo.</li>
+</ol>
+<aside>Choose Original lane outside the range when you want to keep the project’s original points. Closing MIDI without keeping discards the working takes.</aside>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/workstation/automation.md#merge-a-range-of-two-takes">Full instructions ↗</a>
+<a href="../Controller-study.mid" download="Controller-study.mid">Save CC study ↓</a>
+</section>
+<figure>
+<img alt="The mint line is the proposed result. The dashed line shows the outside lane." src="merge.png">
+<figcaption>The mint line is the proposed result. The dashed line shows the outside lane.</figcaption>
+</figure>
+</article>
+<article data-page="rolls">
+<section>
+<p class="path">MIDI → Timing → Compare saved timing</p>
+<h1>Locate a delayed probe</h1>
+<p>Use the bundled Intel Mac sample to distinguish a delayed setup from an offset in the entire recording.</p>
+<ol>
+<li>Open Studio-2.5-rolls.json in A. Expand Dense roll timing.</li>
+<li>Choose the 2.4 sustained group, pair 3 Live. Examine step 48. Its probe was ready 42.525 ms late.</li>
+<li>Try the 2.5 sustained group and compare the same probe. Save roll CSV to inspect the full selection.</li>
+</ol>
+<aside>Earlier samples lack the per-voice setup readings introduced in 2.6. A blank observation means no measurement. These probes measure internal audio.</aside>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/workstation/timing_compare.md#dense-roll-timing">Full instructions ↗</a>
+<a href="../Studio-2.5-rolls.json" download="Studio-2.5-rolls.json">Save timing sample ↓</a>
+</section>
+<figure>
+<img alt="Historical Intel Mac data. A single comparison cannot establish a speed improvement." src="rolls.png">
+<figcaption>Historical Intel Mac data. A single comparison cannot establish a speed improvement.</figcaption>
+</figure>
+</article>
+<article data-page="backups">
+<section>
+<p class="path">Librarian → Backups → Compare two backups</p>
+<h1>Check a replacement copy</h1>
+<p>Compare two archives without loading a song or replacing recent backups.</p>
+<ol>
+<li>Choose the old backup for A and its replacement for B. Plain JSON requires the original SHA-256. Unlock each encrypted file separately.</li>
+<li>Read the identity message, then inspect the song, virtual set and private records from A to B.</li>
+<li>Swap the copies to reverse direction. Save counts only omits titles, fingerprints and private observations.</li>
+</ol>
+<aside>This older copy lacks a private section. That absence is a limit of the format. Keep both files and their digests separately.</aside>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/recovery/archive_compare.md">Full instructions ↗</a>
+</section>
+<figure>
+<img alt="A synthetic original-format backup compared with a newer private archive." src="backups.png">
+<figcaption>A synthetic original-format backup compared with a newer private archive.</figcaption>
+</figure>
+</article>
+<article data-page="sync">
+<section>
+<p class="path">Librarian → Inventory → Monotribe SYNC worksheet</p>
+<h1>Rehearse a two-unit handoff</h1>
+<p>Try the built-in example without connecting instruments. Read each row as one direction of a two-unit cycle.</p>
+<ol>
+<li>Follow the strip from A1 through A8 and then B1 through B8.</li>
+<li>Subtract 875 from 1000 ms in the first direction. The 125 ms gap matches the example reference. The return takes 128 ms, a difference of +3 ms.</li>
+<li>For your own worksheet choose the source position for each unit, then Read records. Record only known times on the same clock.</li>
+</ol>
+<aside>Save worksheet creates a separate unencrypted file. The editor sends no pulse and cannot verify that a physical handoff occurred.</aside>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/recovery/tribe_sync.md">Full instructions ↗</a>
+</section>
+<figure>
+<img alt="All values are synthetic. Editing the example preserves its example label." src="sync.png">
+<figcaption>All values are synthetic. Editing the example preserves its example label.</figcaption>
+</figure>
+</article>
+<section id="studies" aria-label="Timing data">
+<h2>Compare 2.5 with 2.6</h2>
+<p>Download a study and open it in A under <b>MIDI → Timing → Compare saved timing</b>. Expand <b>Match across releases</b> and choose <b>Compare editions in A</b>. Each file contains both versions. Try <b>Dense roll timing</b> for the individual steps.</p>
+<a download href="Windows-2.5-vs-2.6.json">Same Windows computer ↓</a>
+<a download href="Hosted-2.5-vs-2.6.json">Hosted platforms ↓</a>
+<a download href="Repeat-2.5-vs-2.6.json">Independent repeat ↓</a>
+<a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/141">Results and limits ↗</a>
+</section>
+<footer>Rehearsal guide · Studio 2.6 · Captured from the offline build with test projects and historical timing data. No instrument connection required. Use the arrow keys to switch topics.</footer>
+</main>
+<script>
+function show(){window.scrollTo(0,0);
+ const link=[...document.querySelectorAll('nav a')].find(a=>a.hash===location.hash)||document.querySelector('nav a')
+ for(const a of document.querySelectorAll('nav a')){if(a===link)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ for(const art of document.querySelectorAll('article'))art.hidden=art.dataset.page!==link.id
+}
+onhashchange=show
+onkeydown=e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return
+ const a=document.querySelector('nav [aria-current]')
+ const next=e.key==='ArrowRight'?a.nextElementSibling:a.previousElementSibling
+ if(next){next.click();next.focus()}
+}
+document.querySelectorAll('img').forEach(img=>{
+  img.tabIndex=0
+  img.setAttribute('role','button')
+  img.setAttribute('aria-label','Toggle larger view. '+img.alt)
+  img.setAttribute('aria-pressed','false')
+  img.onclick=()=>img.setAttribute('aria-pressed',String(img.classList.toggle('full')))
+  img.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault()
+      img.click()
+    }
+  }
+})
+show()
+</script>
+</body>
+</html>
