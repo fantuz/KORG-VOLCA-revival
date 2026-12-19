@@ -20,7 +20,7 @@ globalThis.StudioTimingCompare=(()=>{
     check(typeof text==='string'&&text.length<=160)
     return text.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim()
   }
-  function take(s,expected){
+  function take(s,expected,workload){
     check(object(s)&&['ok','incomplete','unavailable'].includes(s.status))
     if(s.status==='unavailable')return {status:s.status,trace:{state:'unavailable'}}
     check(integer(s.rate)&&s.rate>=8000&&s.rate<=768000)
@@ -64,8 +64,106 @@ globalThis.StudioTimingCompare=(()=>{
       result.worst=s.maxResidualMs
       result.marker=residuals.findIndex(x=>Math.abs(x)===worst)+1
       result.deviation=residuals[result.marker-1]
-    }
+      observeRolls(s,result,workload,residuals)
+    }else observeRolls(s,result,workload)
     return result
+  }
+  // The two mixers share a clock. Only the probe mixer reaches the WAV.
+  // Capture evidence from the archived score only, independent of user edits.
+  function observeRolls(s,take,workload,residuals){
+    const long=workload==='sustained',loaded=workload!=='reference'
+    const markers=StudioBenchmark.markerSteps(long)
+    const rollCount=loaded?(long?8:2):0
+    const layer=new Map()
+    if(s.rollTrace!==undefined){
+      check(Array.isArray(s.rollTrace)&&s.rollTrace.length===2*rollCount)
+      let late=0
+      s.rollTrace.forEach((r,i)=>{
+        const step=7*Math.floor(i/2)+6+i%2
+        check(object(r)&&r.step===step&&r.voices===(i%2?23:20)&&
+          integer(r.lateVoices)&&r.lateVoices<=r.voices&&number(r.minMarginMs)&&
+          number(r.stepMs)&&typeof r.preview==='boolean'&&typeof r.restarted==='boolean')
+        check((r.lateVoices?r.minMarginMs<=0:r.minMarginMs>=0))
+        late+=r.lateVoices
+        layer.set(step,{voices:r.voices,lateVoices:r.lateVoices,minMarginMs:r.minMarginMs,
+          stepMs:r.stepMs,preview:r.preview,restarted:r.restarted})
+      })
+      check(!layer.size||s.lateVoices>=late)
+    }
+    const trace=s.markerTrace
+    const scoreOK=!!trace&&trace.every((m,i)=>m.step===markers[i])
+    const setupOK=scoreOK&&(s.loadVoices==null||s.loadVoices===(long?668:loaded?167:0))
+    const aligned=setupOK&&take.trace.state==='aligned'&&!!residuals&&
+      trace.every((m,i)=>m.attackMs===s.attackMs[i])
+    // Do not silently shift an unmatched attack onto the next step. The
+    // overall peak and warnings remain available even with no attribution.
+    take.attribution=aligned?'aligned':!trace?'no trace':!setupOK?'score mismatch':
+      !residuals?'incomplete':'check alignment'
+    take.rollTrace=layer.size>0
+    take.events=[]
+    for(let step=1;step<=s.steps;step++){
+      const index=markers.indexOf(step)
+      const phase=!loaded?'isolated':step%7===6?'first':step%7===0?'follow':
+        step>1&&step%7===1?'after':'between'
+      const onRoll=phase==='first'||phase==='follow'
+      if(index<0&&!onRoll)continue
+      const m=setupOK&&index>=0?trace[index]:null
+      const setup=layer.get(step)
+      take.events.push({
+        step,phase,roll:onRoll?Math.ceil(step/7):phase==='after'?(step-1)/7:null,
+        marker:index<0?null:index+1,
+        deviation:aligned&&index>=0?residuals[index]:null,
+        readyMs:number(m?.readyMs)?m.readyMs:null,
+        stepMs:setup?.stepMs??(number(m?.stepMs)?m.stepMs:null),
+        shiftMs:m?.shiftMs??null,setup
+      })
+    }
+  }
+
+  const phaseNames={isolated:'Isolated',first:'Roll start',follow:'Roll end',after:'After roll',between:'Other steps'}
+  function rolls(group){
+    const rows=[]
+    group.pairs.forEach((pair,i)=>{
+      for(const mode of ['balanced',group.other]){
+        const take=pair[mode],events=take.events??[]
+        const phases=[]
+        for(const [phase,name] of Object.entries(phaseNames)){
+          const points=events.filter(e=>e.phase===phase)
+          if(!points.length)continue
+          const deviations=points.filter(e=>e.deviation!=null)
+          const peak=deviations.reduce((x,y)=>!x||Math.abs(y.deviation)>Math.abs(x.deviation)?y:x,null)
+          const setups=points.filter(e=>e.setup)
+          const ready=points.map(e=>e.readyMs).filter(number)
+          phases.push({phase,name,steps:points.length,measurements:deviations.length,
+            markers:points.filter(e=>e.marker).length,
+            worst:peak?Math.abs(peak.deviation):null,peakStep:peak?.step??null,
+            minReadyMs:ready.length?Math.min(...ready):null,
+            minMarginMs:setups.length?Math.min(...setups.map(e=>e.setup.minMarginMs)):null,
+            lateVoices:setups.length?setups.reduce((n,e)=>n+e.setup.lateVoices,0):null,
+            voices:setups.length?setups.reduce((n,e)=>n+e.setup.voices,0):null})
+        }
+        rows.push({pair:i+1,first:pair.first,mode,take,phases,events})
+      }
+    })
+    return rows
+  }
+  function rollCsv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
+      'rate','takeStatus','attacks','expected','takePeakMs','trace','attribution',
+      'step','phase','roll','marker','markerDeviationMs','markerReadyMs','markerShiftMs',
+      'stepMarginMs','loadVoices','lateLoadVoices','minLoadMarginMs','earlyWindow','restarted']]
+    for(const [side,g] of [['A',a],['B',b]])if(g){
+      for(const {pair,first,mode,take:t,events} of rolls(g)){
+        for(const e of events.length?events:[{}]){
+          const x=e.setup
+          rows.push([side,g.source?'Studio · '+g.source:'',g.workload,g.gap,pair,first,mode,
+            t.rate,t.status,t.attacks,g.expected,t.worst,t.trace.state,t.attribution??'unavailable',
+            e.step,e.phase,e.roll,e.marker,e.deviation,e.readyMs,e.shiftMs,e.stepMs,
+            x?.voices,x?.lateVoices,x?.minMarginMs,x?.preview,x?.restarted])
+        }
+      }
+    }
+    return formatCsv(rows)
   }
   function review(data){
     const pairs=Array.isArray(data)?data:[data]
@@ -91,7 +189,7 @@ globalThis.StudioTimingCompare=(()=>{
       const key=JSON.stringify([sourceId,workload,other,gap])
       const expected=workload==='sustained'?20:6
       if(!groups.has(key))groups.set(key,{source,sourceId,environment,identified,edition,workload,other,gap,expected,pairs:[]})
-      groups.get(key).pairs.push({first:r.first,balanced:take(r.balanced,expected),[other]:take(r[other],expected)})
+      groups.get(key).pairs.push({first:r.first,balanced:take(r.balanced,expected,workload),[other]:take(r[other],expected,workload)})
     }
     return [...groups.values()]
   }
@@ -289,6 +387,16 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcRolls">
+              <summary>Dense roll timing</summary>
+              <p>Only probes reach the recording. Each roll loads two steps, starting at step 6 and repeating every seven steps. The reference plays isolated probes.</p>
+              <select id="tcRollTake" aria-label="Timing take"></select>
+              <div id="tcRollSummary" aria-live="polite"></div>
+              <p>The probe count shows measured attacks / planned probes. Peak is the largest absolute deviation. Ready is the smallest time left when a probe was ready. Negative means late. Dashes mean no measurement.</p>
+              <select id="tcRollStep" aria-label="Roll or probe step"></select>
+              <div id="tcRollDetail" aria-live="polite"></div>
+              <button id="tcRollCsv">Save roll CSV</button>
+            </details>
             <details id="tcMatched">
               <summary>Match across releases</summary>
               <p>Compare every workload for the two selected sources. Groups must share the reported runtime, host, mode pair, order, sample rate and injected delay. Only equal counts of complete takes get a difference.</p>
@@ -364,6 +472,78 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
       return parts.join(' · ')
+    }
+    let rollTakes=[]
+    function renderRollStep(){
+      const active=rollTakes[el('RollTake').value]
+      const e=active?.events[el('RollStep').value],detail=el('RollDetail')
+      detail.replaceChildren()
+      if(!e)return
+      const {step,phase,marker,deviation,setup:x}=e
+      const parts=['Step '+step,phaseNames[phase],format(e.stepMs)+' ms at entry']
+      if(marker)parts.push('Probe #'+marker,signed(deviation)+' ms deviation',
+        format(e.readyMs)+' ms ready',format(e.shiftMs)+' ms shift')
+      else parts.push('No probe here')
+      if(x)parts.push(x.lateVoices+'/'+x.voices+' load setups late',
+        x.minMarginMs+' ms minimum',x.preview?'Early window':'No early window',x.restarted?'Restart':'No restart')
+      put(detail,'p',parts.join(' · ')).className=x?.lateVoices||e.readyMs<0||x?.restarted?'tcWarning':'tcKey'
+      if(!marker)return
+      // Within one source, keep pair order and sample rate visible. This is
+      // a list of observations, not a paired estimate across hosts.
+      const same=rollTakes.filter(r=>r.side===active.side&&r.mode===active.mode)
+      if(same.length>1)put(detail,'p','Same probe, '+active.side+' '+title(active.mode)+' (ms) · '+
+        same.map(r=>'Pair '+r.pair+' ('+title(r.first)+' first, '+format(r.take.rate)+' Hz) '+
+          signed(r.events.find(p=>p.step===step)?.deviation)).join(' · '))
+    }
+    function renderRollTake(){
+      const row=rollTakes[el('RollTake').value],summary=el('RollSummary'),picker=el('RollStep')
+      summary.replaceChildren()
+      picker.replaceChildren()
+      picker.hidden=!row?.events.length
+      if(row){
+        const {take:t,phases,events}=row
+        put(summary,'p',describe(t,row.expected)).className=t.attribution==='aligned'?'':'tcWarning'
+        if(events.length){
+          if(t.attribution!=='aligned')put(summary,'p','Step deviations withheld · '+t.attribution).className='tcWarning'
+          if(!t.rollTrace&&phases[0].phase!=='isolated')put(summary,'p','No load setup trace in this file.')
+          const table=put(summary,'table',''),head=table.createTHead().insertRow()
+          for(const name of ['Phase','Probes','Peak ms','Ready ms'])put(head,'th',name).scope='col'
+          const body=table.createTBody()
+          for(const p of phases){
+            const tr=body.insertRow()
+            if(p.phase==='first')tr.className='tcKey'
+            put(tr,'th',p.name).scope='row'
+            put(tr,'td',p.markers?p.measurements+'/'+p.markers:'—')
+            put(tr,'td',format(p.worst))
+            put(tr,'td',format(p.minReadyMs)).className=p.minReadyMs<0?'tcWarning':''
+            if(p.voices)put(body.insertRow(),'td',p.steps+' steps · '+p.lateVoices+'/'+p.voices+
+              ' load setups late · '+p.minMarginMs+' ms minimum').colSpan=4
+          }
+          events.forEach((e,i)=>put(picker,'option','Step '+e.step+' · '+phaseNames[e.phase]+
+            (e.roll?' '+e.roll:'')+(e.marker?' · #'+e.marker:'')+
+            (e.deviation!=null?' · '+signed(e.deviation)+' ms':'')+
+            (e.setup?.lateVoices||e.readyMs<0?' · late':'')+(e.setup?.restarted?' · restart':'')).value=i)
+          const focus=events.find(e=>e.setup?.lateVoices||e.readyMs<0||e.setup?.restarted)??
+            events.find(e=>e.phase==='first')??events[0]
+          picker.value=events.indexOf(focus)
+        }
+      }
+      renderRollStep()
+    }
+    function renderRolls(){
+      const picker=el('RollTake')
+      rollTakes=[]
+      picker.replaceChildren()
+      if(el('Rolls').open)for(const side of sections){
+        const group=selected(side)
+        if(!group)continue
+        for(const r of rolls(group)){
+          put(picker,'option',side+' · Pair '+r.pair+' · '+title(r.mode)+' · '+title(group.workload)+
+            ' · '+title(r.first)+' first · '+format(r.take.rate)+' Hz').value=rollTakes.length
+          rollTakes.push({...r,side,expected:group.expected})
+        }
+      }
+      renderRollTake()
     }
     function renderOrders(){
       const target=el('OrderRows'),filter=el('OrderFilter').value
@@ -509,6 +689,7 @@ globalThis.StudioTimingCompare=(()=>{
       el('Analysis').hidden=!a&&!b
       renderOrders()
       renderMatches()
+      renderRolls()
       if(!a&&!b)return
       if(a&&b&&a.pairs.length!==b.pairs.length)
         put(target,'p','Different trial counts. Compare the individual takes too.').className='tcWarning'
@@ -609,6 +790,11 @@ globalThis.StudioTimingCompare=(()=>{
     }
     el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
       new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Rolls').ontoggle=renderRolls
+    el('RollTake').onchange=renderRollTake
+    el('RollStep').onchange=renderRollStep
+    el('RollCsv').onclick=()=>download('Studio-timing-rolls.csv',
+      new Blob([rollCsv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
     el('Repeats').ontoggle=renderOrders
     el('OrderFilter').onchange=renderOrders
     el('OrderCsv').onclick=()=>download('Studio-timing-orders.csv',
@@ -652,5 +838,5 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,...(root?mount(root):{})})
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,rolls,rollCsv,...(root?mount(root):{})})
 })()

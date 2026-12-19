@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## 19 December 2026 · From a matching file to a repeatable handoff
+
+Use three independent checks when recovering a two-unit set. A file can pass one check and fail another.
+
+| Evidence | Rehearsal | What remains unknown |
+| --- | --- | --- |
+| Bytes | Preserve the old digest independently. Compare two authenticated copies, including an encrypted copy after changing its passphrase. Use the [standalone reader](open_backup.py) to compare the entire decoded payload. | File identity alone says nothing about completeness of a past observation. |
+| Performance | Compare [song, virtual set and private records](archive_compare.md). Inspect the two Monotribes by unit and position, so a matching alias or an identical step mask cannot substitute for the other unit. Restore into a new virtual location and reopen the output. | An older backup may omit the entire private section. A history or counts export cannot supply it. |
+| Handoff | Preserve startup choice, first unit, direction, clock mode, edge choices and an independently sourced time reference. For each direction compare the start of step 8 with the start of step 1 on the next unit. Retain the original trace separately from the [worksheet](tribe_sync.md). | Only a shared timebase and an observed step transition can establish the interval. An audio onset can lag a step, or a step can be silent. |
+
+KORG describes an ordinary SYNC OUT pulse lasting 15 ms at the beginning of a step and explains the external clock input in the [owner's manual, page 8](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=8). The [global settings, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) allow independent output polarity, input edge and startup choices. The [version 2 notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) describe Link Sequence at the eighth position, intermediate notes and Half Tempo with an external clock. The ordinary pulse width is **not** a reference interval for the handoff. Keep the two directions separate and use a reference interval appropriate to each side.
+
+For a future before-and-after test, preserve the original settings and repeat each direction over several cycles with the same timing source. Record dropped, additional and ambiguous transitions separately. Check the original sequence after a new start before attributing differences to timing. Matching a worksheet is no proof of a factory image, calibration data or a working boot path. This is a desk study with synthetic examples. The [independent recovery assessment](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) and [hardware evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) remain open.
+
 ## 19 December 2026 · Checking a history across generations
 
 [BagIt, RFC 8493 sections 1.3 and 3](https://www.rfc-editor.org/rfc/rfc8493.html#section-3) separates having the required files from verifying their checksums. The Digital Preservation Coalition's [fixity guidance](https://www.dpconline.org/handbook/technical-solutions-and-tools/fixity-and-checksums) explains why repeated checks against earlier reference information matter. The new [Studio history](archive_history.md) uses its own small JSON list. It does not implement the BagIt format.

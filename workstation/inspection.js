@@ -37,16 +37,20 @@ globalThis.StudioInspection=(()=>{
     }
     return {title:song.name,positions,report}
   }
-  async function inspect(input,digest='',pass){
+  async function verified(input,digest='',pass){
     if(!(input instanceof Uint8Array)||input.length>A.limit)throw Error('Choose a Studio backup up to 4 MiB of content.')
     const encrypted=A.encrypted(input)
     const file=encrypted?await A.unseal(input,pass,digest):{data:input,pin:digest}
     try{
       const state=await R.open(file.data,file.pin,RigReferences)
-      return {...inventory(state),encrypted,size:input.length,pin:file.pin.toLowerCase(),filePin:file.sealedPin??file.pin.toLowerCase()}
+      return {state,encrypted,size:input.length,pin:file.pin.toLowerCase(),filePin:file.sealedPin??file.pin.toLowerCase()}
     }finally{
       if(encrypted)file.data.fill(0)
     }
   }
-  return Object.freeze({inspect})
+  async function inspect(...args){
+    const {state,...identity}=await verified(...args)
+    return {...inventory(state),...identity}
+  }
+  return Object.freeze({inspect,verified})
 })()

@@ -99,8 +99,7 @@ globalThis.CCAutomation=(()=>{
     }
     get current(){return this.takes[this.side]}
     lane(side=this.side){return find(this.takes[side],this.channel,this.cc)}
-    compare(){
-      const a=this.lane('A')?.points??[],b=this.lane('B')?.points??[]
+    compare(a=this.lane('A')?.points??[],b=this.lane('B')?.points??[]){
       const diff={onlyA:0,onlyB:0,changed:0,first:null}
       let i=0,j=0
       while(i<a.length||j<b.length){
@@ -113,8 +112,9 @@ globalThis.CCAutomation=(()=>{
       }
       return diff
     }
-    plan(song){
-      const {channel,cc}=this,existing=find(song,channel,cc),lane=this.lane()
+    plan(song){return this.#plan(song,this.lane())}
+    #plan(song,lane){
+      const {channel,cc}=this,existing=find(song,channel,cc)
       if(this.song!==song||JSON.stringify(existing?.points??[])!==this.original)
         throw Error('The destination changed. Discard the comparison and start again.')
       if(!lane)throw Error('Add a point before keeping this take.')
@@ -126,6 +126,35 @@ globalThis.CCAutomation=(()=>{
       const out=[...(song.automation??[])]
       out[existing?out.indexOf(existing):out.length]=Score.clone(lane)
       return out
+    }
+    // Preview a splice without changing either scratch score or the song.
+    // Points at the right edge always belong to the outside lane.
+    merge(song,map,startTick,endTick,base='other'){
+      if(base!=='other'&&base!=='original')throw Error('Choose a lane for the rest of the song.')
+      const [start,end]=interval(map,startTick,endTick)
+      const {channel,cc,side}=this,other=side==='A'?'B':'A'
+      const outside=base==='original'?JSON.parse(this.original):this.lane(other)?.points??[]
+      const source=this.lane()?.points??[]
+      const a=lower(outside,start),b=lower(outside,end)
+      const i=lower(source,start),j=lower(source,end)
+      if(!j)throw Error('Take '+side+' has no value before the end tick.')
+      const points=outside.slice(0,a)
+      const entering=source[i]?.[0]===start?null:source[i-1]?.[1]??null
+      // No message means the controller keeps its most recent setting.
+      // Only emit an extra edge when the outgoing value would be wrong.
+      const carry=entering!==points.at(-1)?.[1]?entering:null
+      if(carry!==null)points.push([start,carry])
+      for(let k=i;k<j;k++)points.push(source[k])
+      const returning=outside[b]?.[0]===end||end===map.ticks*1000?null:outside[b-1]?.[1]??null
+      const restore=returning!==points.at(-1)?.[1]?returning:null
+      if(restore!==null)points.push([end,restore])
+      const noReturn=!b&&outside[b]?.[0]!==end&&end<map.ticks*1000
+      const lane=Score.clone({channel,cc,points:points.concat(outside.slice(b))})
+      const delta=this.compare(outside,lane.points)
+      return {lane,automation:this.#plan(song,lane),outside:Score.clone(outside),
+        inside:side,base:base==='other'?other:'original',startTick,endTick,carry,restore,noReturn,
+        firstValue:i===0&&source[0][0]>start?source[0][0]/1000:null,
+        added:delta.onlyB,removed:delta.onlyA,changed:delta.changed}
     }
   }
 
@@ -159,11 +188,15 @@ globalThis.CCAutomation=(()=>{
     }
   }
 
-  function range(lane,map,startTick,endTick){
+  function interval(map,startTick,endTick){
     const units=t=>Math.round(t*1000),start=units(startTick),end=units(endTick)
     if(!Number.isFinite(startTick)||!Number.isFinite(endTick)||startTick!==start/1000||
         endTick!==end/1000||start<0||end<=start||end>map.ticks*1000)
       throw Error('Choose increasing ticks within 0–'+map.ticks+' with up to three decimals.')
+    return [start,end]
+  }
+  function range(lane,map,startTick,endTick){
+    const [start,end]=interval(map,startTick,endTick)
     const points=lane?.points??[],first=lower(points,start),last=lower(points,end)
     const chase=first>0&&points[first]?.[0]!==start
     if(!last)throw Error('Choose a lane with a value before the end tick.')

@@ -208,6 +208,10 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(result.loadVoices,167)
     assert.equal(result.denseGuards,2)
     assert.equal(result.loadPeak,.25)
+    assert.deepEqual(Array.from(result.rollTrace,row=>[row.step,row.voices]),
+      [[6,20],[7,23],[13,20],[14,23]])
+    assert.ok(result.rollTrace.every(row=>Number.isFinite(row.minMarginMs)&&!row.lateVoices&&!row.restarted))
+    assert.equal(result.rollTrace.filter(row=>row.preview).length,2)
   }
   assert.match(describe(loaded),/Dense .*167 extra voices/)
 })

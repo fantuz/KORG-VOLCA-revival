@@ -41,7 +41,7 @@ globalThis.StudioAutomation=(()=>{
       <canvas id="ccPlot" tabindex="0" aria-label="Controller lane" aria-describedby="ccHelp"></canvas>
       <i id="ccHeadLine" hidden></i>
     </div>
-    <div class="actions">
+    <div class="actions" id="ccPointTools">
       <button id="ccBack" aria-label="Previous point">‹</button>
       <button id="ccNext" aria-label="Next point">›</button>
       <label>Tick <input id="ccTick" type="number" min="0" step="0.001" value="0"></label>
@@ -59,6 +59,7 @@ globalThis.StudioAutomation=(()=>{
     <p id="ccRoute"></p>
     <p id="ccInfo" role="status"></p>
     <section id="ccPair" hidden aria-label="Compare automation takes">
+     <div id="ccTakeEdit">
       <div class="actions">
         <button id="ccTakeA" aria-pressed="false">A</button>
         <button id="ccTakeB" aria-pressed="false">B</button>
@@ -70,13 +71,38 @@ globalThis.StudioAutomation=(()=>{
         <button id="ccRecordTake" aria-pressed="false">Record take</button>
         <button id="ccStopTake" disabled>Stop</button>
       </div>
-      <progress id="ccTakeProgress" aria-label="Take progress" hidden></progress>
-      <p id="ccTakeInfo" role="status"></p>
       <div class="actions">
+        <button id="ccMerge">Merge a range</button>
         <button id="ccKeepTake" class="light">Keep take</button>
         <button id="ccDiscardTakes">Discard both</button>
       </div>
       <p>Keep replaces this whole lane as one edit. Closing MIDI discards both temporary copies.</p>
+     </div>
+     <div id="ccMergePanel" hidden>
+      <div class="actions">
+        <strong id="ccMergeSource"></strong>
+        <label>Outside the range <select id="ccMergeBase">
+          <option value="other">Other take</option>
+          <option value="original">Original lane</option>
+        </select></label>
+      </div>
+      <div class="actions">
+        <label>From tick <input type="number" id="ccMergeFrom" step="0.001"></label>
+        <label>Until tick <input type="number" id="ccMergeTo" step="0.001"></label>
+        <button id="ccMergeView">Use view</button>
+      </div>
+      <p id="ccMergeInfo" role="status"></p>
+      <p id="ccMergeEdges"></p>
+      <p id="ccMergeWarning"></p>
+      <div class="actions">
+        <button id="ccMergeListen">Listen to merge</button>
+        <button id="ccMergeStop" disabled>Stop</button>
+        <button id="ccMergeCancel">Back to takes</button>
+        <button id="ccMergeKeep" class="light">Keep merged lane</button>
+      </div>
+     </div>
+     <progress id="ccTakeProgress" aria-label="Take progress" hidden></progress>
+     <p id="ccTakeInfo" role="status"></p>
     </section>
     <details id="ccAudition">
       <summary>Map &amp; audition · Bass and Keys</summary>
@@ -131,10 +157,10 @@ globalThis.StudioAutomation=(()=>{
   const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
   const points=()=>A.find(pair?.current??p,channel(),cc())?.points??[]
   const info=text=>$('ccInfo').textContent=text
-  let selected=null,capture,playback,timer,entry,drag,audition,pair,takeRecording
+  let selected=null,capture,playback,timer,entry,drag,audition,pair,takeRecording,merging=false,mergePlan
   const armed=()=>!!(capture||playback||audition||takeRecording)
-  const locked=()=>playing||armed()
-  const busy=()=>locked()||recorder?.active||recordPending||$('play').disabled
+  const locked=()=>playing||armed()||merging
+  const busy=()=>playing||armed()||recorder?.active||recordPending||$('play').disabled
   let review,opening=0
   const pageSize=6
   const quantity=(n,label)=>n+' '+label+(n===1?'':'s')
@@ -513,7 +539,7 @@ globalThis.StudioAutomation=(()=>{
     endRange();rangeInfo('');rangeUI()
   }
   panel.ontoggle=()=>{if(panel.open)rangeUI();else if(!pair)endRange()}
-  $('io').addEventListener('close',()=>{drag=null;presetLoad++;stopPreview();pair=null})
+  $('io').addEventListener('close',()=>{drag=null;presetLoad++;stopPreview();pair=null;merging=false;mergePlan=null})
   $('routes').addEventListener('input',()=>{stopPreview();transport()})
   $('play').addEventListener('click',stopPreview,true)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()})
@@ -525,6 +551,94 @@ globalThis.StudioAutomation=(()=>{
     const [a,b]=bounds()
     return [a/1000,b/1000]
   }
+  function useMergeView(){
+    const [left,right]=takeWindow()
+    const from=$('ccMergeFrom'),until=$('ccMergeTo')
+    from.value=from.min=left
+    from.max=right-.001
+    until.min=left+.001
+    until.value=until.max=right
+  }
+  function previewMerge(){
+    const start=$('ccMergeFrom').valueAsNumber,end=$('ccMergeTo').valueAsNumber
+    const [left,right]=takeWindow()
+    if(start<left||end>right)throw Error('Choose ticks within this view · '+left+'–'+right+'.')
+    return pair.merge(p,arrangementMap(),start,end,$('ccMergeBase').value)
+  }
+  function mergeUI(){
+    const blocked=!!busy()
+    $('ccMergeSource').textContent='Use '+pair.side+' inside'
+    $('ccMergeBase').options[0].textContent='Take '+opposite()
+    for(const id of ['From','To','Base','View','Cancel'])$('ccMerge'+id).disabled=blocked
+    const details=$('ccMergeInfo'),edges=$('ccMergeEdges'),warning=$('ccMergeWarning')
+    $('ccHelp').textContent='Mint shows the merged lane. The dashed line shows the outside lane. The shaded range excludes the end tick.'
+    edges.textContent=warning.textContent=''
+    mergePlan=null
+    try{
+      mergePlan=previewMerge()
+      const {lane,base,inside,added,removed,changed,startTick,endTick,carry,restore,noReturn,firstValue}=mergePlan
+      details.textContent='Against '+base+' · '+added+' added · '+removed+' removed · '+changed+
+        ' replaced at matching ticks · '+quantity(lane.points.length,'point')+' in the result.'
+      const notes=[]
+      if(carry!==null)notes.push('Start with held '+carry+' at tick '+startTick+'.')
+      if(firstValue!==null)notes.push('No earlier '+inside+' value. The first message in this range is at tick '+firstValue+'.')
+      if(restore!==null)notes.push('Return to '+base+' value '+restore+' at tick '+endTick+'.')
+      notes.push('Listen includes up to 96 ticks on either side. Keep saves the whole merged lane as one edit.')
+      edges.textContent=notes.join(' ')
+      if(!mergePlan.automation)warning.textContent='The merged lane already matches the project.'
+      else if(noReturn)warning.textContent='No outside value to restore. The last value holds until the next message.'
+    }catch(e){details.textContent=e.message}
+    $('ccSummary').textContent=mergePlan?'Preview · '+mergePlan.startTick+'–'+mergePlan.endTick:'Choose a range'
+    $('ccMergeListen').disabled=blocked||!mergePlan
+    $('ccMergeKeep').disabled=blocked||!mergePlan?.automation
+    $('ccMergeStop').disabled=!audition
+  }
+  $('ccMerge').onclick=()=>{
+    if(!pair||busy()||merging)return
+    drag=null;merging=true
+    $('ccMergeBase').value='other'
+    useMergeView()
+    takeInfo('')
+    transport();draw()
+    $('ccMergeFrom').focus()
+  }
+  function updateMerge(){
+    if(!merging||busy())return
+    takeInfo('')
+    mergeUI();draw()
+  }
+  for(const id of ['From','To','Base'])$('ccMerge'+id).oninput=updateMerge
+  $('ccMergeView').onclick=()=>{useMergeView();updateMerge()}
+  $('ccMergeCancel').onclick=()=>{
+    if(!merging||busy())return
+    merging=false;mergePlan=null
+    takeInfo('Both temporary takes are unchanged.')
+    transport();draw()
+    $('ccMerge').focus()
+  }
+  $('ccMergeListen').onclick=()=>{
+    if(!merging||!mergePlan||busy())return
+    const {lane,startTick,endTick}=mergePlan,map=arrangementMap()
+    const start=Math.max(0,Math.round(startTick*1000)-96000)/1000
+    const end=Math.min(map.ticks*1000,Math.round(endTick*1000)+96000)/1000
+    try{listen(A.range(lane,map,start,end),true)}catch(e){takeInfo(e.message)}
+  }
+  $('ccMergeStop').onclick=()=>{if(merging)stopPreview()}
+  $('ccMergeKeep').onclick=()=>{
+    if(!merging||!mergePlan?.automation||busy())return
+    try{
+      const next=previewMerge()
+      if(JSON.stringify(next)!==JSON.stringify(mergePlan)){
+        updateMerge()
+        return takeInfo('The preview changed. Review the new result before keeping it.')
+      }
+      merging=false;mergePlan=pair=null
+      change(()=>{p.automation=next.automation})
+      refresh()
+      info('Kept '+next.inside+' from tick '+next.startTick+' until '+next.endTick+
+        ', with '+next.base+' outside. Close MIDI to undo.')
+    }catch(e){takeInfo(e.message)}
+  }
   function takeReady(){
     const filter=ports.player?.options,wire=ports.channels[channel()-1]
     return ports.input&&ports.input.state!=='disconnected'&&!ports.opening&&
@@ -533,8 +647,12 @@ globalThis.StudioAutomation=(()=>{
   }
   function takeUI(){
     $('ccPair').hidden=!pair
+    $('ccTakeEdit').hidden=$('ccPointTools').hidden=merging
+    $('ccMergePanel').hidden=!merging
     for(const id of ['ccNormal','ccRoute','ccInfo','ccAudition'])$(id).hidden=!!pair
     if(!pair)return
+    $('ccTakeProgress').hidden=!takeRecording&&!audition
+    if(merging)return mergeUI()
     const {side}=pair,blocked=!!busy(),[left,right]=takeWindow()
     $('ccHelp').textContent='Editing temporary take '+side+' in mint. The dashed line shows '+opposite()+'. The project stays unchanged until Keep.'
     for(const key of ['A','B']){
@@ -555,7 +673,7 @@ globalThis.StudioAutomation=(()=>{
     $('ccRecordTake').disabled=blocked||!takeReady()
     pressed($('ccRecordTake'),!!takeRecording)
     $('ccStopTake').disabled=!takeRecording&&!audition
-    $('ccTakeProgress').hidden=!takeRecording&&!audition
+    $('ccMerge').disabled=blocked||!A.lower(points(),right*1000)
     $('ccKeepTake').textContent='Keep '+side
     $('ccKeepTake').disabled=blocked||!points().length
     $('ccDiscardTakes').disabled=!!(takeRecording||audition)
@@ -577,10 +695,10 @@ globalThis.StudioAutomation=(()=>{
     $('ccPair').scrollIntoView({block:'nearest'})
   }
   for(const side of ['A','B'])$('ccTake'+side).onclick=()=>{
-    if(pair&&!busy())chooseSide(side)
+    if(pair&&!merging&&!busy())chooseSide(side)
   }
   $('ccListenTake').onclick=()=>{
-    if(!pair||busy())return
+    if(!pair||merging||busy())return
     try{listen(A.range(pair.lane(),arrangementMap(),...takeWindow()),true)}
     catch(e){takeInfo(e.message)}
   }
@@ -597,7 +715,7 @@ globalThis.StudioAutomation=(()=>{
     if(audition)endRange()
   }
   $('ccRecordTake').onclick=()=>{
-    if(!pair||busy()||!takeReady())return
+    if(!pair||merging||busy()||!takeReady())return
     const run=takeRecording=new A.TakeCapture(pair,arrangementMap(),...takeWindow(),performance.now())
     const meter=$('ccTakeProgress')
     meter.max=run.duration
@@ -616,7 +734,7 @@ globalThis.StudioAutomation=(()=>{
   }
   $('ccStopTake').onclick=stopPreview
   $('ccKeepTake').onclick=()=>{
-    if(!pair||busy())return
+    if(!pair||merging||busy())return
     try{
       const next=pair.plan(p),side=pair.side
       pair=null
@@ -626,7 +744,7 @@ globalThis.StudioAutomation=(()=>{
     }catch(e){takeInfo(e.message)}
   }
   $('ccDiscardTakes').onclick=()=>{
-    if(!pair||takeRecording||audition)return
+    if(!pair||merging||takeRecording||audition)return
     pair=null;refresh()
     info('Discarded both temporary takes. Project unchanged.')
   }
@@ -677,6 +795,17 @@ globalThis.StudioAutomation=(()=>{
       g.strokeStyle=inBar&&i%4?'#232b32':'#404950'
       g.beginPath();g.moveTo(px,y(127));g.lineTo(px,y(0));g.stroke()
       if(!(i%stride))g.fillText(inBar?marks[i]:'Bar '+(i+1),px,h-6)
+    }
+    if(merging){
+      if(!mergePlan)return
+      const start=x(mergePlan.startTick*1000),end=x(mergePlan.endTick*1000)
+      g.fillStyle='rgba(121,222,195,.12)'
+      g.fillRect(start,10,end-start,h-34)
+      g.fillStyle='rgba(121,222,195,.65)'
+      for(const edge of [start,end])g.fillRect(edge,10,1,h-34)
+      drawLane(mergePlan.outside,left,right,x,y,true)
+      drawLane(mergePlan.lane.points,left,right,x,y,false)
+      return
     }
     if(pair)drawLane(pair.lane(opposite())?.points??[],left,right,x,y,true)
     drawLane(data,left,right,x,y,false)
@@ -747,7 +876,7 @@ globalThis.StudioAutomation=(()=>{
     // pointer is still captured. Its eventual release must not commit an edit.
     drag=null
     stopPreview()
-    if(pair&&pair.song!==p)pair=null
+    if(pair&&pair.song!==p){pair=null;merging=false;mergePlan=null}
     const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
     lanes.replaceChildren();option('ccLanes','','Choose lane')
     for(const {channel,cc,points} of p.automation??[])
@@ -773,6 +902,7 @@ globalThis.StudioAutomation=(()=>{
   }
   $('ccView').onchange=()=>{
     drag=null
+    if(merging){useMergeView();updateMerge();return}
     const [lo,hi]=bounds()
     const point=points()[A.lower(points(),lo)]
     if(point&&point[0]<hi)select(point[0])

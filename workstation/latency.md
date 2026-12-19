@@ -1,5 +1,11 @@
 # Timing a performance
 
+## Inspect a dense roll in Studio 2.6
+
+Run a silent Dense or Sustained check, then open [Dense roll timing](timing_compare.md#dense-roll-timing) in **Compare saved timing**. Inspect both roll steps and the repeated probes to distinguish a late callback from a voice that finished setting up late. Studio keeps the 2.5 scheduling window and the same reference score. The new report reuses existing audio clock readings.
+
+In one muted Windows x64 Chromium 151 check at 48 kHz, both modes captured all six dense and all 20 sustained probes with no late setups. The smallest sustained Live setup margin at a roll start was 142.333 ms. Its largest absolute probe deviation at sampled roll starts was 0.023 ms, compared with 0.289 ms over the whole take. This checks that the two metrics are distinct. One pair per workload says little about tail latency on other hosts.
+
 ## Studio 2.5 and the first dense step
 
 The [Studio 2.4 Intel Mac measurements](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49693709278/job/153073577591) showed that a callback can arrive in time but finish building voices too late. In sustained Live pair 3 on desktop, step 48 began with 64.867 ms to spare. By the time the marker voice was ready the deadline had passed by 42.525 ms. In Chromium Balanced pair 4, step 20 went from 70.085 ms early to 83.747 ms late. Both were the first step of a dense roll. The [repeat job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49694806900/job/153077264840) did not reproduce those delays.

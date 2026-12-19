@@ -1632,7 +1632,7 @@ globalThis.RestorePreview=(()=>{
         (found.length?' · Old voice at '+numbers(found):''))
     })
   }
-  function observations(before,after,add){
+  function observations(before,after,add,review=false){
     if(!after)return // A version 1 restore keeps the current private records.
     if(!before)before=Preservation.empty()
     function slots(x,y,scope){
@@ -1683,7 +1683,7 @@ globalThis.RestorePreview=(()=>{
       const u=before[k],v=after[k]
       if(same(u,v))continue
       if(!u||!v){add(name,u?'Removed':'Added');continue}
-      if(u.unit!==v.unit){add(name,'Different unit alias · current inventory will be replaced');continue}
+      if(u.unit!==v.unit){add(name,review?'Different unit alias':'Different unit alias · current inventory will be replaced');continue}
       const programs=changed(u.programs,v.programs)
       if(programs.length)add(name,'Changed program records '+numbers(programs))
       const diff=Preservation.compare(u,v)
@@ -1716,7 +1716,46 @@ globalThis.RestorePreview=(()=>{
       d.links.length?'Wrong or missing sound in sequences '+numbers(d.links):'All 16 FM sound links match',
       d.unresolved.length?'Unresolved at '+numbers(d.unresolved):''].filter(Boolean).join(' · ')
   }
-  return {compare,sounds,explainFM}
+  // Two archives have no current workspace. Absence of observations is
+  // meaningful on either side, unlike a v1 restore that keeps today's records.
+  function archives(a,b){
+    const rows=[],song=RecoveryRig.project(a.studio),other=RecoveryRig.project(b.studio)
+    const section=(name,x,y,details)=>{
+      const changed=!same(x,y),items=[]
+      if(changed)details((title,text)=>items.push({title,text}))
+      if(changed&&!items.length)items.push({title:name,text:'Other stored fields changed'})
+      rows.push({name,changed,rows:items})
+    }
+    section('Studio song',song,other,add=>{
+      project(song,other,add)
+      const index=s=>new Map((s.automation||[]).map(l=>[l.channel+'/'+l.cc,l.points]))
+      const left=index(song),right=index(other)
+      for(const key of new Set([...left.keys(),...right.keys()])){
+        const x=left.get(key),y=right.get(key)
+        if(same(x,y))continue
+        const [ch,cc]=key.split('/'),label='Channel '+ch+' · CC '+cc
+        if(!x||!y){add(label,(x?'Removed':'Added')+' · '+(x||y).length+' points');continue}
+        const u=new Map(x),v=new Map(y)
+        let added=0,removed=0,edited=0
+        for(const [t,value] of u){
+          if(!v.has(t))removed++
+          else if(v.get(t)!==value)edited++
+        }
+        for(const t of v.keys())if(!u.has(t))added++
+        add(label,added+' added · '+removed+' removed · '+edited+' edited')
+      }
+    })
+    section('Virtual set',a.units,b.units,add=>virtual(a.units,b.units,add))
+    section('Private records',a.preservation,b.preservation,add=>{
+      if(!a.preservation||!b.preservation){
+        add('Records section','Only in '+(a.preservation?'A':'B')+' · the original format omits private data')
+        return
+      }
+      observations(a.preservation,b.preservation,add,true)
+    })
+    return rows
+  }
+  return {compare,sounds,explainFM,archives}
 })()
 
 ;

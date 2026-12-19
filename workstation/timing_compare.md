@@ -2,6 +2,26 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
+## Dense roll timing
+
+Open **MIDI → Timing → Compare saved timing → Open A** and select the [Intel Mac 2.4 and 2.5 timings](../docs/Studio-2.5-rolls.json). These are the eight sustained desktop pairs and the first short dense and reference pairs from [Studio 2.4](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49693709278/job/153073577591) and [Studio 2.5](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50513596679/job/155863078804). The file contains timing data only. You can also run **Dense** or **Sustained** locally and use the last check.
+
+1. Expand **Dense roll timing**. Select **A · Pair 3 · Live**. The first step of the seventh roll, step 48, began 64.867 ms early. Probe 18 was ready 42.525 ms late and its recorded onset was 45.283 ms late relative to the take’s median offset. The selector opens at the first late setup or restart when present. Otherwise it starts at the first roll.
+2. Choose another step to see its entry margin, probe setup margin, source start shift and signed deviation. Positive margins mean time to spare. Positive deviation means a later attack. Compare that probe across repetitions underneath. Check which mode played first and the sample rate before interpreting a difference.
+3. Select the 2.5 sustained group in A, then pair 3 Live and step 48. Its probe was ready 180.967 ms early. Two isolated observations cannot establish a consistent speedup. Pair 4 Balanced in 2.4 also illustrates a full attack count with a displaced trace. The overall peak remains visible while the per-step deviations are withheld.
+4. Choose the 2.5 reference group to see six isolated probes. The 2.5 dense group uses the same probe score with 167 additional voice starts. These short examples illustrate the display. For a release comparison, load all repetitions.
+5. **Save roll CSV** writes every take in the groups selected in A and B, including unprobed roll steps and unavailable takes. A blank cell means no observation. No other groups are included.
+
+### Reading the measurements
+
+Only the probe is recorded. The load mixer schedules instruments on the same clock. Each seven-step phrase ends with a roll of 20 then 23 voice starts. The table separates the first and second roll steps, the step immediately afterwards, other loaded probes and isolated reference probes. The short dense check samples steps 6 and 14 inside rolls. Sustained samples four of eight starts at steps 6, 20, 34 and 48, with no probes at roll ends.
+
+**Probes** counts measured attacks against planned probes. **Peak** is the largest absolute deviation in that phase after subtracting the take’s median offset. **Ready** is the smallest probe setup margin. Studio 2.6 also records the minimum setup margin, late setup count, early scheduling window and restart flag for **every roll step**, including those without probes. These describe scheduling. They cannot establish audible timing for an individual instrument, a MIDI cable or a speaker.
+
+Older reports still show overall results. Step deviations require a complete take, an aligned marker trace in score order and a matching attack for each probe. Skipped, missing, extra, shifted or ambiguous detections never become zero errors. Per-step load setup data only appears when the saved report contains the new `rollTrace` fields.
+
+Run `node --test workstation/test_rolls.cjs` and, with Playwright Chromium, `node workstation/test_rolls_ui.cjs studio.html`.
+
 ## Match two releases
 
 1. Open **MIDI → Timing → Compare saved timing**. Choose **Open A** and load the [Windows 2.3 versus 2.4 study](../docs/Studio-2.4-matched.json) from Pages or the portable ZIP.

@@ -1,32 +1,32 @@
-# Compare automation takes and verify backup histories
+# Rehearse a set, merge controller takes and compare backups
 
-**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.5.0-beta.1)**
+**[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.6.0-beta.1)**
 
 ### Stable web edition
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.5.0/Volca-Revival-Studio-2.5-portable.zip) | Extract and open **studio.html** |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.6.0/Volca-Revival-Studio-2.6-portable.zip) | Extract and open **studio.html** |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.5.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.5.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.6.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.6.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
-### Try Studio 2.5
+### Try Studio 2.6
 
 | Feature | Start here |
 | --- | --- |
-| [Preview presets](../workstation/automation.md#reuse-a-named-preview-preset) | Import the [two-lane MIDI study](https://fantuz.github.io/KORG-VOLCA-revival/Controller-study.mid). Under **MIDI → Automation → Map & audition**, choose Keys CC44 for channel 1 CC74 and save a named preset. Recall it with outputs disarmed. |
-| [Compare takes](../workstation/automation.md#compare-two-takes-before-saving) | Choose **Compare takes**. Edit or record B, listen to A and B locally and keep the preferred lane. Keeping a change creates one undo step. Closing MIDI discards temporary takes. |
-| [Match across releases](../workstation/timing_compare.md) | Open the [2.3 and 2.4 Windows study](https://fantuz.github.io/KORG-VOLCA-revival/Studio-2.4-matched.json) in A under **MIDI → Timing → Compare saved timing**. Match the editions, review warnings and save the CSV. |
-| [Monotribe A and B](../recovery/record_compare.md) | Under **Librarian → Inventory → My notes**, compare each unit with its own Live, saved or earlier record. Check the eight steps and follow the four parts separately. |
-| [Verify backup history](../recovery/archive_history.md) | Under **Backups**, [inspect a file](../recovery/inspection.md) and add it to a private list. Save the list and digest separately. Check a second set of copies without loading them into Studio. |
+| [Rehearse MIDI routes](../workstation/routing_checks.md) | Open the [Evening set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) and choose **Set lists → Check routing**. Try two parts on the same cable and channel. Review conflicts and held controllers across songs without connecting a port. |
+| [Merge an automation range](../workstation/automation.md#merge-a-range-of-two-takes) | In **MIDI → Automation**, try the [controller study](https://fantuz.github.io/KORG-VOLCA-revival/Controller-study.mid). Compare takes, edit B and choose **Merge a range**. Listen to the second beat from B with A on either side. Keep the result in one undoable edit. |
+| [Check dense rolls](../workstation/timing_compare.md#dense-roll-timing) | In **MIDI → Timing → Compare saved timing**, open the [Intel Mac sample](https://fantuz.github.io/KORG-VOLCA-revival/Studio-2.5-rolls.json) in A. Inspect pair 3 Live at step 48, compare with isolated probes and export the roll CSV. |
+| [Compare two backups](../recovery/archive_compare.md) | In **Librarian → Backups**, [inspect](../recovery/inspection.md) or compare two copies independently. Check song, virtual set and private records before restoring. Save a counts-only summary and keep the [private history](../recovery/archive_history.md) separately. |
+| [Monotribe SYNC](../recovery/tribe_sync.md) | In **Librarian → Inventory**, open the worksheet and **Try example**. Check both directions and save your own observations separately from [A and B records](../recovery/record_compare.md). The worksheet is unencrypted. No hardware clocks are sent. |
 
 ### Keep your music
 
 [Back up the project](../recovery/librarian.md) before upgrading. Keep [encrypted files](../recovery/protected.md) and passphrases separately. [Change a passphrase on a copy](../recovery/migration.md). [Local checkpoints](../recovery/crash.md) are unencrypted. [Preview changes](../recovery/restore_previews.md) before applying a restore.
 
-Presets store preview choices only. Recheck the receive channel before arming any send. The [scheduler](../workstation/latency.md) can prepare dense internal rolls earlier, so last-moment edits may wait for a later pass. See [Intel Mac checks](../workstation/intel.md) and [trace alignment](https://github.com/fantuz/KORG-VOLCA-revival/issues/118).
+Routing checks leave live settings alone. Recheck the receive channel before arming any send. The [scheduler](../workstation/latency.md) can prepare dense internal rolls earlier, so last-moment edits may wait for a later pass. See [Intel Mac checks](../workstation/intel.md) and [trace alignment](https://github.com/fantuz/KORG-VOLCA-revival/issues/118).
 
 [Coverage](../recovery/coverage_map.md) · [Bass and Keys](../recovery/bass_keys_records.md) · [FM timelines](../recovery/fm_takes.md) · [Verify FM links](../recovery/fm_slots.md) · [Kick, Beats and Monotribes](../recovery/instrument_records.md) · [Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)
 

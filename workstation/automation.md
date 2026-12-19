@@ -1,4 +1,4 @@
-# MIDI automation in Studio 2.5
+# MIDI automation in Studio 2.6
 
 Open **MIDI → Automation** to draw controller movements without enabling MIDI. A lane holds one controller number on one Studio channel. Its points follow the arrangement across scene repeats, tempo changes and meter changes.
 
@@ -44,6 +44,19 @@ The tick field is absolute from the song start, even in a zoomed bar. At 96 tick
 6. Choose **Keep A** or **Keep B** to replace the entire original lane. This includes points beyond the active arrangement. The selected copy must contain at least one point and fit the project's limits. Keeping a different lane creates one undo step. Close MIDI to use **Undo**. **Discard both** and closing MIDI without keeping leave the original lane as it was.
 
 The two working copies exist only in this open MIDI dialog. They stay out of project files, MIDI exports, draft storage and checkpoints. If you want two reusable versions, save one project file after each separate edit.
+
+## Merge a range of two takes
+
+Suppose A has the filter sweep you want, except on the second beat of a 4/4 bar. To keep B's movement there, select **B** in **Compare takes**, then choose **Merge a range**. Stop any recording or audition first.
+
+1. Set **Outside the range** to **Take A**. Choose **Original lane** instead to keep the project's pre-comparison points everywhere else, including points beyond the current arrangement.
+2. For the first bar, enter **From tick** 96 and **Until tick** 192. B wins at tick 96. A keeps its point at 192. All A points in between are replaced by B's passage, including stretches where B holds a value. The fields accept up to three decimal places. **Use view** or changing **View** resets both edges to the visible window.
+3. Check the mint result against the dashed outside lane. The shaded range shows where B takes over. The counts compare the whole result to the outside lane. They include points added at either edge, points removed and values replaced at the same tick. **Listen to merge** plays a local reference tone with up to 96 ticks of context on each side. It follows tempo changes and sends no MIDI.
+4. Choose **Back to takes** to adjust either working copy, or **Keep merged lane** to commit the entire result in one edit. Close MIDI to use **Undo**. Keeping is disabled when the result already matches the project. Closing MIDI without keeping discards both takes and the preview.
+
+Controllers hold their last value between messages. If B is already holding a different value at the start, Studio adds it there, even when the value is zero. If B has no earlier value, the first B point in the range takes effect when it arrives. A range with no B value before its end cannot be merged.
+
+At the end, Studio restores the value A would have reached if needed. An existing point exactly at the end takes precedence. No extra point is added at the end of the arrangement. If A had no value to restore, the preview warns that B's last value may remain in effect until another message arrives.
 
 ## Map and audition one lane
 
@@ -109,6 +122,8 @@ Use **Open** for exact project recall. Opening a plain or edited MIDI file uses 
 Projects can store up to 32 lanes and 8,192 points total. Each lane contains `channel` (1–14), `cc`, and ascending `points` pairs of absolute thousandths of a tick and value (0–127). The CC selector excludes bank selection, data entry, CC 64–69, parameter selection and channel-mode commands. Port identifiers, timestamps from the computer clock and recording or sending permission do not travel with the song.
 
 ## Verification
+
+Run `node --test workstation/test_take_merge.cjs` for merge boundaries, held values, conflicts, hidden points and project limits. Run `node workstation/test_take_merge_ui.cjs studio.html` for a muted browser check covering preview, cancel, undo, redo, four screen widths and silence on a simulated MIDI output. The browser test also accepts the deployed HTTPS URL.
 
 Run `node --test workstation/test_presets.cjs workstation/test_takes.cjs` for preset validation, conflicts, isolated takes, point budgets, tempo changes and window boundaries. Run `node workstation/test_presets_ui.cjs studio.html` for export and recall across reload, local comparison, simulated MIDI capture, cancellation, disconnection and undo. Substitute the deployed HTTPS address for the local file to verify Pages.
 

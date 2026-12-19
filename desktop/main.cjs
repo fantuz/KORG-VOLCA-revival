@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.5 Preview 1')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.6 Preview 1')"))
     throw Error('Missing desktop preview label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -119,6 +119,15 @@ app.whenReady().then(async () => {
     if(!control('tcRepeats') || !control('timingRuns').querySelector('option[value="4"]') ||
         typeof StudioTimingCompare.byOrder!=='function' || typeof StudioTimingCompare.orderCsv!=='function')
       throw Error('Timing comparison failed')
+    const archivePair26=new StudioArchiveCompare.Pair()
+    await archivePair26.put('A',probe.data,probe.pin)
+    await archivePair26.put('B',sealed.data,sealed.pin,'practice music only')
+    if(!archivePair26.result().report.contentSame || !control('prPairChooseA') || !control('prTribeOpen') ||
+        TribeSync.review(TribeSync.example()).directions[1].offset!==3)
+      throw Error('Missing archive or SYNC checks')
+    if(!control('ccMerge') || typeof CCAutomation.TakePair.prototype.merge!=='function' ||
+        !control('tcRolls') || typeof StudioTimingCompare.rolls!=='function' || typeof StudioPreflight.routing!=='function')
+      throw Error('Missing range, roll or routing review')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -133,7 +142,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.5 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.6 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

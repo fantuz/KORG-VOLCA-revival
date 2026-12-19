@@ -495,6 +495,8 @@ globalThis.StudioPreservation=(()=>{
     saveDigest(pin)
   }
   // Keep the ordered inventory independent of the last five opened backups.
+  TribeSync.mount(()=>book.instrumentRecords)
+  StudioArchiveCompare.mount({run,guard,askKey,toFile,report})
   const ledger=StudioArchiveHistory
   let versions=[],listPin='',checkedFiles=null
   function ledgerMessage(text,bad=false){

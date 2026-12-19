@@ -288,6 +288,25 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.6 checks
+
+Run these from the repository root. Each browser check uses Playwright Chromium. Substitute the published HTTPS address for studio.html to test Pages.
+
+~~~sh
+python -m recovery.restore_page
+python -m workstation.bundle
+node --test workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs
+node workstation/test_routing_checks_ui.cjs studio.html
+node workstation/test_take_merge_ui.cjs studio.html
+node workstation/test_rolls_ui.cjs studio.html
+node workstation/test_comparisons_ui.cjs studio.html
+python -m desktop.release
+python -m workstation.package
+python -m unittest workstation.test_package workstation.test_release
+~~~
+
+Use [the roll fixture](docs/Studio-2.5-rolls.json) for an earlier trace with no per-voice load measurements. New probes record these separately from audible marker timing. For recovery, use synthetic [archive pairs](recovery/archive_compare.md) and the [two-unit example](recovery/tribe_sync.md). Check that closing a comparison while a file is being read prevents a delayed passphrase prompt. Hardware outputs stay off.
+
 ## Studio 2.5 checks
 
 Build the app with `python -m workstation.bundle`. Use Node 24, Python with cryptography and Playwright Chromium. All new browser checks support the local file or the live Pages URL. They use synthetic data and muted audio.

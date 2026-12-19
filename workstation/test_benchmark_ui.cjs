@@ -64,6 +64,12 @@ async function main(){
       assert.equal(long[mode].steps,56)
       assert.equal(long[mode].loadVoices,668)
       assert.equal(long[mode].voices,688)
+      const rolls=long[mode].rollTrace
+      assert.equal(rolls.length,16)
+      assert.deepEqual(rolls.map(r=>r.step),Array.from({length:8},(_,i)=>[7*i+6,7*i+7]).flat())
+      assert.ok(rolls.every(r=>Number.isFinite(r.minMarginMs)&&Number.isFinite(r.stepMs)))
+      assert.equal(rolls.reduce((n,r)=>n+r.voices,0),344)
+      assert.ok(rolls.reduce((n,r)=>n+r.lateVoices,0)<=long[mode].lateVoices)
       assert.ok(Number.isInteger(long[mode].burstGuards))
       const {continuity,markerTrace}=long[mode]
       assert.ok(Number.isInteger(continuity.firstFrame))

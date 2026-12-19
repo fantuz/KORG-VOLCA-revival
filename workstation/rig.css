@@ -12,7 +12,12 @@
 #addOutput{color:#ffbd90}
 #checkSong,#checkSet{color:var(--mint)}
 #io #scanHint,#io .benchPanel p{font-size:13px;color:#c0c8d1;margin:3px 0 6px}
-#rigResults{max-height:235px;overflow:auto;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#rigResults{max-height:min(48vh,385px);overflow:auto;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#rigCables{margin:8px 0}
+#rigCables summary,#rigReview summary{font-size:13px;line-height:1.5;cursor:pointer}
+#rigReview .rigSong{border-top:1px solid var(--line);padding:6px 0;margin:0}
+#rigReview .rigSong[open] summary{color:var(--mint)}
+#rigReview .rigWarning{color:#ffc083}
 #io #rigResults p{font-size:13px;padding:8px 0;margin:0;border-bottom:1px solid var(--line)}
 .routeIssue{color:#ffc083}
 .routeCheck,#benchResult,#rigStatus{color:var(--mint);font-variant-numeric:tabular-nums}

@@ -43,6 +43,10 @@
 #ccPair button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
 #ccPair #ccRecordTake[aria-pressed=true]{background:#b33544;color:white}
 #ccPair #ccTakeDiff{color:#f6ce72}
+#ccPair #ccMerge,#ccPair #ccMergeSource,#ccPair #ccMergeInfo{color:var(--mint)}
+#ccPair #ccMergeFrom,#ccPair #ccMergeTo{width:118px}
+#ccPair #ccMergeWarning{color:#f6ce72}
+#ccEditor:has(#ccMergePanel:not([hidden])) #ccPlot{cursor:default;touch-action:auto}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}

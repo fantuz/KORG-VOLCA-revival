@@ -1,14 +1,16 @@
-# Volca Revival Studio 2.5 Web
+# Volca Revival Studio 2.6 Web
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.5 desktop previews. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.6 desktop previews. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.5** · [Save a MIDI preview preset](automation.md#reuse-a-named-preview-preset), [compare two automation takes](automation.md#compare-two-takes-before-saving), [compare matching timing tests](timing_compare.md), [check each Monotribe](../recovery/record_compare.md) and [verify a backup history](../recovery/archive_history.md).
+**New in 2.6** · [Rehearse an entire set](routing_checks.md), [merge a range of two takes](automation.md#merge-a-range-of-two-takes), [review dense roll timing](timing_compare.md#dense-roll-timing), [compare two backups](../recovery/archive_compare.md) and [document a two-unit handoff](../recovery/tribe_sync.md).
 
-Try the [controller study](../docs/Controller-study.mid) with **MIDI → Automation → Import MIDI CCs**. Choose **Select new curves** in a fresh song and apply both lanes. Under **Map & audition**, select Keys CC44 as the preview for channel 1 CC74. Save that pairing under **Preview presets**. To try a variation, choose **Compare takes**, edit B on the graph, then listen to each take. Keep your preferred lane before closing MIDI. Preview destinations stay separate from the saved song and from send permissions.
+Choose **Set lists → Check routing** to review saved snapshots in order. Use **Rehearse shared cables offline** to check two proposed destinations on one cable. A review leaves outputs and the draft song unchanged.
 
-In **MIDI → Timing → Compare saved timing**, load the [Windows comparison](../docs/Studio-2.4-matched.json) into A and expand **Match across releases**. Try **Compare editions in A**. For a recording with substantial variation use the [2.3 Intel Mac study](../docs/Studio-2.3-order.json) and **Repeats by order**. You can also compare the [2.1](../docs/Studio-2.1-timing.json) and [2.2](../docs/Studio-2.2-timing.json) recordings. The offline ZIP contains all five studies.
+Try the [controller study](../docs/Controller-study.mid) under **MIDI → Automation → Import MIDI CCs** in a fresh song. Apply the two lanes and choose **Compare takes**. Edit B, then merge ticks 96 through 192 (exclusive) with A outside. Listen to the result locally. Keep the lane before closing MIDI. Save [preview presets](automation.md#reuse-a-named-preview-preset) separately.
 
-[Inspect a backup](../recovery/inspection.md) to review the song and observations. For encrypted copies, [change a passphrase on a separate copy](../recovery/migration.md). Store the original, new file and a private history of the two files with their digests kept separately.
+In **MIDI → Timing → Compare saved timing**, open the [Intel Mac roll study](../docs/Studio-2.5-rolls.json) in A. Start at the seventh roll of pair 3 Live. Compare the setup margin with the recorded probe deviation. Also try [matching releases on Windows](../docs/Studio-2.4-matched.json), [order effects on Intel Mac](../docs/Studio-2.3-order.json) and the [2.1](../docs/Studio-2.1-timing.json) and [2.2](../docs/Studio-2.2-timing.json) recordings.
+
+[Inspect a backup](../recovery/inspection.md) and [change the passphrase on a copy](../recovery/migration.md). Compare A with B to check that the plain contents still match. Keep a [private history](../recovery/archive_history.md) of your files and save the digest separately. Save the Monotribe SYNC worksheet separately too.
 
 [Recover recent checkpoints](../recovery/crash.md) after a restart. Use [FM timelines](../recovery/fm_takes.md) to compare two takes and [record each instrument](../recovery/instrument_records.md) independently. [Sustained playback](load.md) runs a longer comparison under load.
 
@@ -32,7 +34,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.5 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.6 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

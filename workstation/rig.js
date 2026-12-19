@@ -9,6 +9,34 @@ globalThis.StudioRig=(()=>{
     $('rigResults').hidden=true
     $('rigResults').replaceChildren()
   }
+  // Offline cable choices are local to this review. Never pass them to
+  // extra(), settingsChanged() or the live port plan.
+  const cables=document.createElement('details')
+  cables.id='rigCables'
+  $('extraOutputs').after(cables)
+  add(cables,'summary',null,'Rehearse shared cables offline')
+  add(cables,'p',null,'Give unassigned outputs the same cable number to check for collisions. A selected MIDI port takes precedence. These choices only affect checks.')
+  const cableFields=add(cables,'div','extraFields'),choices=new WeakMap()
+  const proposedPorts=()=>[$('midiOut'),...rows.map(r=>r.port)]
+  function drawCables(){
+    cableFields.replaceChildren()
+    const ports=proposedPorts()
+    for(const [i,port] of ports.entries()){
+      const label=add(cableFields,'label',null,'Output '+(i+1))
+      const field=add(label,'select','rigCable')
+      field.add(new Option(port.value?'Uses MIDI port':'Unassigned',''))
+      const previous=choices.get(port)||0
+      for(let n=1;n<=Math.max(ports.length,previous);n++)field.add(new Option('Cable '+n,n))
+      field.disabled=!!port.value
+      if(!port.value&&previous)field.value=String(previous)
+      field.onchange=()=>{choices.set(port,+field.value);invalidate()}
+    }
+  }
+  cables.oninput=cables.onchange=e=>e.stopPropagation()
+  cables.ontoggle=()=>{if(cables.open)drawCables()}
+  $('routes').addEventListener('change',e=>{
+    if(cables.open&&proposedPorts().includes(e.target))drawCables()
+  })
   function portsFor(select){
     const previous=select.value
     select.replaceChildren(new Option('Off',''))
@@ -22,6 +50,7 @@ globalThis.StudioRig=(()=>{
   function refresh(){
     invalidate()
     for(const row of rows)portsFor(row.port)
+    if(cables.open)drawCables()
   }
   function addRow(){
     const root=add($('extraOutputs'),'fieldset','extraOut')
@@ -57,8 +86,8 @@ globalThis.StudioRig=(()=>{
       hint.textContent=notes.checked?d.hint+(d.velocity?' Velocity 0 follows the part.':''):'Clock and transport only.'
     }
     profile.onchange=notes.onchange=update
-    const row={port,title,remove,read(){
-      if(!notes.checked&&!clock.checked)throw Error(title.textContent+' needs Notes or Clock. Remove it to skip it.')
+    const row={port,title,remove,read(review=false){
+      if(!review&&!notes.checked&&!clock.checked)throw Error(title.textContent+' needs Notes or Clock. Remove it to skip it.')
       const config=notes.checked?MidiDevices.prepare({id:profile.value,track:+source.value,channel:+channel.value,
         transpose:shift.valueAsNumber,velocity:fixed.valueAsNumber}):null
       return {id:port.value,config,notes:notes.checked,clock:clock.checked}
@@ -68,6 +97,7 @@ globalThis.StudioRig=(()=>{
         r.title.textContent='Output '+(i+2)
         r.remove.setAttribute('aria-label','Remove output '+(i+2))
       })
+      if(cables.open)drawCables()
       settingsChanged()
     }
     remove.onclick=()=>{
@@ -79,6 +109,48 @@ globalThis.StudioRig=(()=>{
     ;(port.disabled?profile:port).focus()
   }
   function extra(){return rows.map(r=>r.read())}
+  function drawReview(out,songs,result){
+    const review=add(out,'div'),{lanes,ready,carry}=result.review
+    review.id='rigReview'
+    const reasons={outside:'outside song',muted:'muted or soloed out','notes-off':'Output 1 notes off',
+      profile:'instrument profile','cc-off':'Studio CCs off',ready:'if armed'}
+    if(lanes){
+      add(review,'p','routeCheck',ready+' of '+lanes+' saved CC lanes eligible · '+carry+' possible held values')
+      add(review,'p',null,'Forecast from the start of each song. Send all lanes requires separate arming after each load. Checks never arm it.')
+    }
+    for(const [i,detail] of result.review.songs.entries()){
+      const song=result.songs[i],box=add(review,'details','rigSong')
+      const flags=[]
+      if(detail.inactive.length)flags.push('no notes on Out '+detail.inactive.join(', '))
+      if(detail.carry.length)flags.push('check held CCs')
+      if(detail.overlaps.some(o=>o.active.length))flags.push('active overlap')
+      if(detail.lanes.length)flags.push(detail.lanes.length+' CC lane'+(detail.lanes.length===1?'':'s'))
+      if(detail.lanes.some(l=>l.late))flags.push('late first CC')
+      add(box,'summary',null,[result.lines[i],songs[i].name,...flags].join(' · '))
+      const line=(text,warning)=>add(box,'p',warning?'rigWarning':null,text)
+      for(const {a,b,active,reserved,clock} of detail.overlaps){
+        const fields=[active.length?'both use Ch '+active.join(', '):'',
+          reserved.length?'reserved on both · Ch '+reserved.join(', '):'',clock?'duplicate clock':'']
+        line('Out '+a+' + '+b+' · '+fields.filter(Boolean).join(' · '),true)
+      }
+      for(const [key,label] of [['routed','Routed'],['filtered','No matching output'],['muted','Muted or soloed out'],['dropped','Out of range']]){
+        const parts=song.parts[key]
+        if(parts.length)line(label+' · '+parts.map(nameOf).join(', '),key==='dropped')
+      }
+      if(!song.notes&&!song.filtered&&!song.muted&&!song.dropped)line('No sequenced notes.')
+      for(const {wire,cc} of detail.controllers)
+        line('Out 1 Ch '+wire+' · Mix CCs before lane overrides · '+cc.join(', '))
+      for(const {from,wire,cc} of detail.carry)
+        line('Ch '+wire+' CC '+cc+' may hold its value from song '+from+'. Set an initial value before the first note.',true)
+      for(const lane of detail.lanes){
+        const {channel,wire,cc,count,skipped,status,late,overrides}=lane
+        const fields=['Studio '+channel+(wire?' → Out 1 Ch '+wire:''),'CC '+cc,reasons[status],
+          count+' point'+(count===1?'':'s'),skipped?skipped+' past end':'',
+          overrides?'replaces mix CC when armed':'',late?'first point after first note':'']
+        line(fields.filter(Boolean).join(' · '),late||status!=='ready')
+      }
+    }
+  }
   async function check(set){
     invalidate()
     if(playing||recordPending||recorder?.active||$('play').disabled||trial){
@@ -90,23 +162,38 @@ globalThis.StudioRig=(()=>{
     try{
       const songs=set?StudioSetlist.scores():[p]
       if(!songs.length)throw Error('Open or create a set list first. Check song works on the editor alone.')
-      const notes=$('sendNotes').checked
+      const notes=$('sendNotes').checked,controls=$('sendCC').checked
+      const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
       const proposals=[{id:$('midiOut').value,config:notes?deviceChoice():null,notes,
-        channels:channels.map(el=>+el.value),clock:$('sync').value==='send'},...extra()]
-      if(!proposals.some(r=>r.notes||r.clock))throw Error('Enable notes or clock for a proposed output first. You can check without ports.')
-      for(const r of proposals)r.available=ports.access?.outputs.get(r.id)?.state==='connected'
+        channels:remap,clock:$('sync').value==='send'},...rows.map(row=>row.read(true))]
+      for(const [i,port] of proposedPorts().entries()){
+        const r=proposals[i]
+        r.available=ports.access?.outputs.get(r.id)?.state==='connected'
+        if(!r.id)r.cable=choices.get(port)
+      }
       $('rigStatus').textContent='Checking '+songs.length+' song(s)…'
-      const result=await StudioPreflight.check(songs,proposals,{signal:job.signal})
+      const result=await StudioPreflight.routing(songs,proposals,{signal:job.signal,controls})
       if(job.signal.aborted)return
+      if(!proposals.some(r=>r.notes||r.clock))
+        result.issues.push('All outputs are off. Enable notes or clock to preview a route without ports.')
+      for(const row of result.routes.slice(1))if(!row.notes&&!row.clock)
+        result.issues.push('Output '+row.index+' needs Notes or Clock. Remove it to skip it.')
+      if(controls&&!notes)result.issues.push('Enable note output before adding controllers.')
+      if(($('receiveCC').checked||$('programs').checked)&&!$('midiIn').value)
+        result.issues.push('Select an input for controller or program messages.')
       if($('sync').value==='follow'&&proposals.some(r=>r.clock))result.issues.push('Switch to internal timing before sending MIDI clock.')
       if($('sync').value==='follow'&&!$('midiIn').value)result.issues.push('Choose an input to follow its clock.')
       $('rigStatus').textContent=result.summary+' · '+(result.issues.length?'Review output settings':'No output conflicts')
       const out=$('rigResults')
       out.hidden=false
       for(const issue of result.issues)add(out,'p','routeIssue',issue)
-      for(const row of result.routes)if(row.notes||row.clock)
-        add(out,'div','routeCheck','Output '+row.index+' · '+[row.channels.length?'Ch '+row.channels.join(', '):'',row.clock?'clock':'',row.missing?'no port':''].filter(Boolean).join(' · '))
-      for(const line of result.lines)add(out,'p',null,line)
+      for(const row of result.routes){
+        const cable=proposals[row.index-1].cable
+        const fields=[row.channels.length?'Ch '+row.channels.join(', '):'',row.clock?'clock':'',
+          row.missing?'no port':'',!row.notes&&!row.clock?'off':cable?'rehearsal cable '+cable:'']
+        add(out,'div','routeCheck','Output '+row.index+' · '+fields.filter(Boolean).join(' · '))
+      }
+      drawReview(out,songs,result)
       out.scrollTop=0
     }catch(e){if(!job.signal.aborted)$('rigStatus').textContent=e.message}
     finally{if(job===scan){scan=null;$('cancelScan').hidden=true}}

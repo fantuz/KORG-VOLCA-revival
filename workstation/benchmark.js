@@ -29,6 +29,13 @@ globalThis.StudioBenchmark=(()=>{
     return song
   }
 
+  // The dense band repeats every seven steps, but the marker score spans
+  // fourteen. Keep the reference and the loaded timeline separate.
+  function markerSteps(sustained){
+    if(!sustained)return phrase.map(([step])=>step)
+    return Array.from({length:4},(_,bar)=>phrase.slice(0,-1).map(([step])=>step+14*bar)).flat()
+  }
+
   // Independent of the user's song, kit and MIDI settings. A second mixer
   // plays two seven-step scenes on the same audio clock as the markers.
   function denseFixture(sustained=false){
@@ -226,9 +233,9 @@ globalThis.StudioBenchmark=(()=>{
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
-      const markers=[]
+      const markers=[],rollTrace=[]
       let wakeMs,stepMs
-      function schedule(target,mixer,step,remaining,elapsed){
+      function schedule(target,mixer,step,remaining,elapsed,roll){
         const {scene,position}=step
         for(const [i,part] of target.scenes[scene].entries()){
           const n=Score.timeAt(target,i,position)
@@ -239,8 +246,14 @@ globalThis.StudioBenchmark=(()=>{
             const start=mixer.hit(target,i,hit,when,mix,elapsed)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
             timing.observeVoice(due,ready)
-            if(target===load)loadVoices++
-            else markers.push({step:j+1,due,wakeMs,stepMs,entryMs:round((due-entry)*1000),
+            if(target===load){
+              loadVoices++
+              if(roll){
+                roll.voices++
+                roll.minMarginMs=Math.min(roll.minMarginMs,(due-ready)*1000)
+                if(ready>due)roll.lateVoices++
+              }
+            }else markers.push({step:j+1,due,wakeMs,stepMs,entryMs:round((due-entry)*1000),
               readyMs:round((due-ready)*1000),shiftMs:round(((start??due)-due)*1000)})
           }
         }
@@ -265,7 +278,8 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&when<now+timing.horizon){
               stepMs=round((when-now)*1000)
-              if(timing.observeStep(when,now)){
+              const preview=timing.preview,restarted=timing.observeStep(when,now)
+              if(restarted){
                 graph.voices.stop(now)
                 if(band)band.voices.stop(now)
                 when=now+timing.settings.lead
@@ -273,7 +287,15 @@ globalThis.StudioBenchmark=(()=>{
               const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
               if(band){
                 if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
-                schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed)
+                // Only the silent load mix counts here. Reuse the voice
+                // timestamps above, with no extra reads of the audio clock.
+                const roll=loadSteps[j].position>=5?
+                  {step:j+1,stepMs,preview,restarted,voices:0,lateVoices:0,minMarginMs:Infinity}:null
+                schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed,roll)
+                if(roll){
+                  roll.minMarginMs=round(roll.minMarginMs)
+                  rollTrace.push(roll)
+                }
                 loadMeter.getFloatTimeDomainData(samples)
                 for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
               }
@@ -295,7 +317,7 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      return {wav,trace,...(band?{rollTrace}:{}),continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
         pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -357,5 +379,5 @@ globalThis.StudioBenchmark=(()=>{
         traceWarning([r.traceCheck])
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,traceReport,traceWarning})
+  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
 })()

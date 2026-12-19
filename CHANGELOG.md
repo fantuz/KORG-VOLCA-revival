@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.6 · Set rehearsal and recovery comparisons](https://github.com/fantuz/KORG-VOLCA-revival/milestone/27) · 19 December 2026
+
+| Area | What changed |
+| --- | --- |
+| [Stable web](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.6.0) and [desktop previews](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.6.0-beta.1) | [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) or [download a copy](workstation/distribution.md). |
+| [MIDI routing](workstation/routing_checks.md) | Check every saved song in order, including shared channels, clocks, muted parts and controller values carried into the next song. Rehearse with virtual cables. |
+| [Automation](workstation/automation.md#merge-a-range-of-two-takes) | Take a passage from A or B. Keep the other take or the original outside it. Listen locally and keep one undoable edit. |
+| [Roll timing](workstation/timing_compare.md#dense-roll-timing) | Separate isolated probes from dense roll steps. Inspect actual load setup margins in new tests and export a CSV. Scheduler behavior is unchanged. |
+| [Backup comparison](recovery/archive_compare.md) | Verify two backups without restoring either. Compare complete plain bytes, changed lanes, virtual instruments and private observations. |
+| [Monotribe SYNC](recovery/tribe_sync.md) | Review both directions with separate startup, clock edge and Half Tempo observations. Save a private worksheet. [Physical recovery](recovery/research.md) remains unverified. |
+
 ## [Studio 2.5 · Reusable rehearsals and archive verification](https://github.com/fantuz/KORG-VOLCA-revival/milestone/26) · 19 December 2026
 
 | Area | What changed |

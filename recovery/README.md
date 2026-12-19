@@ -1,5 +1,7 @@
 # Volca and Monotribe recovery
 
+Studio 2.6 can [compare two verified backups](archive_compare.md) without loading them and [document handoffs between two Monotribes](tribe_sync.md). The SYNC worksheet is a separate private file.
+
 [Studio 2.5 backup histories](archive_history.md) help you verify copied files and check that earlier entries are unchanged. [Compare each Monotribe](record_compare.md) against its own earlier records. See [the evidence limits](research.md).
 
 [Inspect a backup in Studio 2.4](inspection.md) without restoring it or changing recent history. Check manual coverage separately from virtual slots. [Compare Kick and Beats records](record_compare.md) by step or lane, including gaps in the observations.

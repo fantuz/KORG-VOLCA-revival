@@ -1,5 +1,7 @@
 # Studio Librarian & Preservation
 
+Studio 2.6 can [compare two verified backups](archive_compare.md) without loading them and [document handoffs between two Monotribes](tribe_sync.md). The SYNC worksheet is a separate private file.
+
 [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Standalone Studio](../studio.html) · [Restore rehearsal](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) · [Coverage report](coverage_map.md)
 
 Stop playback and finish recording. In the current Studio build, choose **Librarian** beside **Sample kit**. You can work offline with the new single-file Studio. Loading the panel requests no MIDI access. Closing the panel keeps the workspace in the tab. Closing the tab loses unsaved edits, recent in-memory backups and the one-step undo point.

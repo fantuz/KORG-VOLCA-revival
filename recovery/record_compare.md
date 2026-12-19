@@ -1,5 +1,7 @@
 # Compare Bass, Keys, Kick, Beats and Monotribe records
 
+Studio 2.6 can [compare two verified backups](archive_compare.md) without loading them and [document handoffs between two Monotribes](tribe_sync.md). The SYNC worksheet is a separate private file.
+
 [Open Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) · [Bass and Keys](bass_keys_records.md) · [Kick, Beats and Monotribes](instrument_records.md) · [Protected backups](protected.md)
 
 Studio 2.5 compares two observations of one instrument. Check a saved slot against a Live edit, or the same position before and after a rehearsal. The comparison reads local records without opening a MIDI port, changing the song, editing a record or writing to an instrument.

@@ -20,7 +20,9 @@
 #timingCompare th[scope=col]:nth-child(3){color:var(--on)}
 #timingCompare .tcEntries{max-height:260px;overflow:auto}
 #timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
-#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#tcRollSummary td[colspan]{text-align:left;color:var(--sub)}
+#tcRollDetail p:first-child{padding:6px}
+#tcRolls,#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
 #timingCompare :is(#tcRepeats,#tcMatched) .actions{align-items:end;margin-top:6px}
 #timingCompare :is(#tcRepeats,#tcMatched) select{margin-bottom:0}
 #timingCompare #tcMatchControls label{min-width:0}

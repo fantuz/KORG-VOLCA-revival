@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.5</title>
+<title>Volca Revival Studio 2.6</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -142,7 +142,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.5</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.6</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -176,6 +176,7 @@
    </div>
   </div>
   <p id="prExplain"></p>
+  <button id="prTribeOpen">Monotribe SYNC worksheet</button>
  </div>
  <div id="prFM" hidden>
   <div class="prLine"><h3>Original FM · 32 programs / 16 sequences</h3><button id="prSaveBank">Save virtual inventory</button></div>
@@ -194,6 +195,26 @@
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prInspect" class="prPrimary">Inspect file</button><button id="prOpen">Open backup</button></div>
   <p>Inspect a file to check its contents without opening it in your five recent backups.</p>
+  <details id="prCompareBackups">
+   <summary>Compare two backups</summary>
+   <div class="prLedgerBody">
+    <p>Plain JSON requires its own SHA-256. For an encrypted file, its SHA-256 is optional. The two copies stay separate from your project and recent backups. Closing this section releases both copies.</p>
+    <div class="prPairGrid">
+     <div class="prPairCard"><b>Copy A</b><span id="prPairLabelA"></span>
+      <label>File SHA-256<input id="prPairDigestA" placeholder="Required for plain JSON" maxlength="64" spellcheck="false" autocomplete="off"></label>
+      <button id="prPairChooseA">Choose A</button><input type="file" id="prPairFileA" accept=".json,.vrs" hidden>
+     </div>
+     <div class="prPairCard"><b>Copy B</b><span id="prPairLabelB"></span>
+      <label>File SHA-256<input id="prPairDigestB" placeholder="Required for plain JSON" maxlength="64" spellcheck="false" autocomplete="off"></label>
+      <button id="prPairChooseB">Choose B</button><input type="file" id="prPairFileB" accept=".json,.vrs" hidden>
+     </div>
+    </div>
+    <p id="prPairStatus" role="status"></p>
+    <div id="prPairRows"></div>
+    <div class="actions"><div id="prPairActions" class="actions" hidden><button id="prPairSwap">Swap A and B</button><button id="prPairExport">Save counts only</button></div>
+     <button id="prPairClear">Clear copies</button></div>
+   </div>
+  </details>
   <details id="prLedger">
    <summary>Verify backup history <span id="prLedgerCount"></span></summary>
    <div class="prLedgerBody">
@@ -285,6 +306,28 @@
  <p id="prStatus" role="status" aria-live="polite"></p>
  <div class="prLine prFoot"><span id="prDirty"></span><span>Local only · No hardware verification</span></div>
  <input type="file" accept=".json" id="prFile" hidden>
+</dialog>
+<dialog id="tribeSync" aria-labelledby="tsTitle">
+ <div class="tsHead"><h2 id="tsTitle">Monotribe SYNC</h2><button id="tsClose">Close</button></div>
+ <p id="tsMode"></p>
+ <p>Review a two-unit Link Sequence without connecting hardware. This worksheet reads My notes and never starts playback or sends a clock.</p>
+ <div class="actions">
+  <label>Source A<select id="tsPositionA"><option value="1">Saved</option><option value="live">Live</option></select></label>
+  <label>Source B<select id="tsPositionB"><option value="1">Saved</option><option value="live">Live</option></select></label>
+  <button id="tsRefresh">Read records</button><button id="tsExample">Try example</button>
+ </div>
+ <div id="tsUnits"></div>
+ <h3 id="tsOrder"></h3>
+ <div id="tsTimeline"></div>
+ <p>Each turn shows eight full positions. Skipped pads, rolls and Half Tempo can affect what you hear. Matching edges alone cannot confirm a handoff.</p>
+ <h3>Handoff observations</h3>
+ <p>For each direction, read the last step start and the next unit’s first step start from one timebase. Enter an expected interval only if known. Half Tempo is recorded separately.</p>
+ <div id="tsTimes"></div>
+ <label>Reference for this session<input id="tsRef" maxlength="160" autocomplete="off" placeholder="Optional recording or log reference"></label>
+ <p>Only this private worksheet saves the snapshot, timing observations and reference. Keep the original evidence separately.</p>
+ <div class="actions"><button id="tsSave">Save worksheet</button><button id="tsOpen">Open worksheet</button></div>
+ <input type="file" id="tsFile" accept=".json" hidden>
+ <p id="tsStatus" role="status"></p>
 </dialog>
 <dialog id="prInspection" aria-labelledby="prInspectTitle">
  <div class="inspectHead"><h2 id="prInspectTitle">Backup contents</h2><button id="prInspectClose">Close</button></div>
@@ -487,7 +530,7 @@
    <button id="checkSet">Check set</button>
    <button id="cancelScan" hidden>Cancel check</button>
   </div>
-  <p id="scanHint">Check the proposed notes and clocks before applying. No messages will be sent.</p>
+  <p id="scanHint">Review notes, stored CCs and clocks across the proposed routes. Checks send nothing.</p>
   <output id="rigStatus" role="status"></output>
   <div id="rigResults" hidden tabindex="0" aria-label="Routing check"></div>
   <details><summary>Channel routing</summary>
@@ -652,6 +695,8 @@
 <script src="archive.js"></script>
 <script src="inspection.js"></script>
 <script src="archive_history.js"></script>
+<script src="archive_compare.js"></script>
+<script src="tribe_sync.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

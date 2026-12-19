@@ -116,7 +116,7 @@ if(typeof document!=='undefined'){
     '<button id="setImport">Add files…</button>',
     '<input id="setQuery" type="search" placeholder="Find a title" aria-label="Filter by project title">',
     '<input id="setBpm" type="number" min="40" max="240" placeholder="BPM" aria-label="Filter by a tempo used, rounded to whole BPM"></div>',
-    '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
+    '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setCheck">Check routing</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
     '<div id="setNotice" role="status"></div>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
@@ -189,6 +189,7 @@ if(typeof document!=='undefined'){
       (current>=0?' · Last loaded '+fmt(current+1):'')
     $('setNext').hidden=current<0||!next||filtered
     $('setDemo').hidden=items.length>0
+    $('setCheck').hidden=!items.length
     $('setNext').textContent='Load next · '+fmt(current+2)
     $('setNext').onclick=()=>load(next)
     if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
@@ -309,6 +310,14 @@ if(typeof document!=='undefined'){
   dialog.querySelector('.close').onclick=()=>dialog.close()
   $('openSets').onclick=()=>show('Load replaces the draft after confirmation. Expand a song’s tempo for bar cues.')
   $('setDemo').onclick=()=>{if(!busy)openSet(list.evening())}
+  $('setCheck').onclick=()=>{
+    if(busy||!items.length)return
+    dialog.close()
+    $('midi').click()
+    $('checkSet').click()
+    $('checkSet').focus()
+    $('checkSet').scrollIntoView({block:'center'})
+  }
   if(location.hash==='#evening')list.open(list.evening())
   if(location.hash==='#glass')list.open({format:list.format,title:'Glass Arcade',projects:[Score.glass()]})
   if(location.hash==='#prism')list.open({format:list.format,title:'Prism Circuit',projects:[Score.prism()]})
