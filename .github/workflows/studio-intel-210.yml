@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8b4e2338e2b6be1ce3615e68b1bbe5dc5f2b2c45
+          ref: 46d68b47dbe8f694c8bf49a470b6a60b700591c9
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,7 +25,7 @@ jobs:
         run: |
           test "$(uname -m)" = x86_64
           echo "cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7  build/previous/studio.html" | shasum -a 256 -c -
-          echo "2bd91229b87f1777fe9b6d4930c1ed104d55eaa4d357a504988526d079f4c6c4  studio.html" | shasum -a 256 -c -
+          echo "b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3  studio.html" | shasum -a 256 -c -
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
       - name: Alternate release order and play each mode first
