@@ -280,6 +280,62 @@ class InstallTests(unittest.TestCase):
             checks.replace_folder(source, target, step)
             self.assertEqual(list(target.iterdir()), [target / source.name])
 
+    def test_windows_folder_wait_rechecks_the_destination(self):
+        old, new = self.root / "Current", self.root / "previous-1"
+        old.mkdir()
+        rename = Path.rename
+        error = PermissionError("locked")
+        error.winerror = 5
+        attempts = []
+
+        def delayed(source, target):
+            attempts.append(1)
+            if len(attempts) < 3:
+                raise error
+            return rename(source, target)
+
+        with patch.object(Path, "rename", delayed), patch.object(checks.time, "sleep") as pause:
+            checks.rename_folder(old, new)
+            self.assertEqual(pause.call_count, 2)
+            self.assertTrue(new.is_dir())
+        with patch.object(Path, "rename", side_effect=error), patch.object(checks.time, "sleep", side_effect=lambda _: old.mkdir()):
+            with self.assertRaises(FileExistsError):
+                checks.rename_folder(new, old)
+        self.assertTrue(new.is_dir())
+
+    def test_permanent_lock_leaves_the_installed_copy_intact(self):
+        target, source = self.root / "Current", self.root / "replacement"
+        target.mkdir()
+        source.mkdir()
+        (target / "original").touch()
+        error = PermissionError("busy")
+        error.winerror = 32
+        with patch.object(Path, "rename", side_effect=error), patch.object(checks.time, "sleep") as pause:
+            with self.assertRaises(PermissionError):
+                checks.replace_folder(source, target, 1)
+            self.assertEqual(pause.call_count, 40)
+        self.assertTrue((target / "original").is_file())
+        self.assertTrue(source.is_dir())
+
+    def test_failed_promotion_puts_the_retired_tree_back(self):
+        target, source = self.root / "Current", self.root / "replacement"
+        target.mkdir()
+        source.mkdir()
+        (target / "original").touch()
+        rename = Path.rename
+
+        def fail_new(src, dest):
+            if src == source:
+                raise PermissionError("unrelated error")
+            return rename(src, dest)
+
+        with patch.object(Path, "rename", fail_new), patch.object(checks.time, "sleep") as pause:
+            with self.assertRaisesRegex(PermissionError, "unrelated"):
+                checks.replace_folder(source, target, 1)
+            pause.assert_not_called()
+        self.assertTrue((target / "original").is_file())
+        self.assertTrue(source.is_dir())
+
     def test_no_receipt_after_failed_upgrade(self):
         name, = release.native_files()["macOS-X64"]
         (self.dist / name).write_bytes(b"test")

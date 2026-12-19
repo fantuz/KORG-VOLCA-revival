@@ -129,6 +129,24 @@ def windows(setup, trial=None):
     return result
 
 
+def rename_folder(source, target):
+    # Windows can retain a handle after the last Electron window closes.
+    # Never merge trees, modify permissions or retry unrelated errors.
+    for attempt in range(41):
+        absent(target)
+        if source.resolve(strict=True) != source or target.resolve() != target:
+            raise RuntimeError("Refusing redirected installation")
+        try:
+            source.rename(target)
+            return
+        except PermissionError as exc:
+            if attempt == 40 or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            if not attempt:
+                print("Waiting up to 10 s for the portable folder to become available", flush=True)
+            time.sleep(0.25)
+
+
 def replace_folder(source, target, replacing):
     # The old installation has already exited. Never merge two runtime trees.
     if replacing:
@@ -137,11 +155,13 @@ def replace_folder(source, target, replacing):
         # Keep each retired portable tree separate until its owning
         # temporary directory is removed. The same name is installed twice.
         retired = source.parent / f"previous-{replacing}"
-        absent(retired)
-        target.rename(retired)
-    else:
-        absent(target)
-    source.rename(target)
+        rename_folder(target, retired)
+    try:
+        rename_folder(source, target)
+    except OSError:
+        if replacing and not os.path.lexists(target):
+            rename_folder(retired, target)
+        raise
 
 
 def macos(image, work, trial=None):
