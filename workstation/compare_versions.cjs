@@ -67,7 +67,7 @@ async function trial(page,spec,fixture){
       }
     }
     const report=await StudioBenchmark.run({first,dense,alternate})
-    return {report,gaps,markers,clean:before===JSON.stringify(p)&&!midiRequests&&!ports.access&&!playing&&!ctx}
+    return {report,gaps,markers,protectedOpening:typeof StudioTiming.prototype.opening==='function',clean:before===JSON.stringify(p)&&!midiRequests&&!ports.access&&!playing&&!ctx}
   },spec)
   assert.ok(result.clean)
   assert.deepEqual(errors,[])
@@ -84,7 +84,7 @@ async function trial(page,spec,fixture){
     assert.equal(r.steps,14)
     assert.equal(r.attacks,6)
     assert.equal(r.referenceAttacks,6)
-    assert.equal(r.leadMs,mode==='balanced'?35:mode==='stage'?100:spec.studio==='1.5'?12:24)
+    assert.equal(r.leadMs,mode==='balanced'?(spec.dense&&result.protectedOpening?128:35):mode==='stage'?100:spec.studio==='1.5'?12:24)
     if(spec.dense)assert.ok(r.loadPeak>0&&r.loadVoices===167&&r.voices===173)
   }
   return result

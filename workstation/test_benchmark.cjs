@@ -42,10 +42,10 @@ async function main(){
       const response=await page.goto(url)
       if(web)assert.ok(response.ok(),'Studio page unavailable')
       const first=run%2?'balanced':alternate
-      const {report,unchanged}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
+      const {report,unchanged,protectedOpening}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
         const before=JSON.stringify(p)
         const report=await StudioBenchmark.run({first,dense,sustained,alternate})
-        return {report,unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
+        return {report,protectedOpening:typeof StudioTiming.prototype.opening==='function',unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
       },{first,dense,sustained,alternate})
       await page.close()
       assert.deepEqual(errors,[])
@@ -68,7 +68,7 @@ async function main(){
         assert.equal(result.referenceAttacks,result.attacks)
         assert.equal(result.loadVoices,sustained?668:dense?167:0)
         assert.equal(result.voices,result.attacks+result.loadVoices)
-        assert.equal(result.leadMs,result===report.balanced?35:alternate==='stage'?100:24)
+        assert.equal(result.leadMs,result===report.balanced?(dense&&protectedOpening?128:35):alternate==='stage'?100:24)
         assert.equal(result.loadPeak>0,dense)
         if(result.denseGuards!==undefined){
           // Two rolls can share one extension if several steps in between run late.

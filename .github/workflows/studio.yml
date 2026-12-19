@@ -10,7 +10,7 @@ on:
           - macos-26
           - macos-15
       draft:
-        description: Stage one release draft after all four native checks pass
+        description: Stage a draft after four builds and four fresh installation checks
         type: boolean
         default: false
 permissions:
@@ -35,9 +35,9 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Check the page and portable package
-        run: python -m unittest workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
+        run: python -m unittest desktop.test_install_check workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -66,9 +66,46 @@ jobs:
           compression-level: 0
           retention-days: 7
 
+  install:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15-intel, "${{ inputs.apple_silicon }}", ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: studio-${{ runner.os }}-${{ runner.arch }}
+          path: build/install
+      - name: Install, launch and remove the finished packages
+        if: runner.os != 'Linux'
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+        run: python -m desktop.install_check
+      - name: Install, launch and remove the Linux packages on a virtual display
+        if: runner.os == 'Linux'
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+        run: xvfb-run -a python -m desktop.install_check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: install-${{ runner.os }}-${{ runner.arch }}
+          path: build/install-receipt.json
+          if-no-files-found: error
+          retention-days: 7
+
   stage:
     if: inputs.draft && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, install]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -81,7 +118,11 @@ jobs:
         with:
           pattern: studio-*
           path: build/checks
-      - name: Verify four builds and render the linked release notes
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: install-*
+          path: build/checks
+      - name: Match tested installations to the release files and render the notes
         id: release
         run: python -m desktop.stage
       - name: Create one draft for manual review

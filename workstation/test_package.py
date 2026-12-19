@@ -23,6 +23,7 @@ class PackageTests(unittest.TestCase):
                     "restore.html", "keys.html", "fm.html", "replay.html",
                     "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
                     "archive_compare.md", "tribe_sync.md", "routing_checks.md", "Studio-2.5-rolls.json",
+                    "Windows-2.6-vs-2.7.json", "Hosted-2.6-vs-2.7.json", "Repeat-2.6-vs-2.7.json",
                     "Windows-2.5-vs-2.6.json", "Hosted-2.5-vs-2.6.json", "Repeat-2.5-vs-2.6.json",
                     "check_history.py", "Studio-2.4-matched.json", "Studio-2.3-order.json", "Studio-2.1-timing.json", "Studio-2.2-timing.json", "protected.md", "open_backup.py", "automation.md", "intel.md", "bass_keys_records.md",
                     "crash.md", "instrument_records.md", "load.md",

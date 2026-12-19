@@ -1,5 +1,11 @@
 # Independent firmware research
 
+## 19 December 2026 · Do two reported starts establish persistence?
+
+For Studio 2.8, the [Bass and Keys cold-start review](cold_starts.md) adds an offline check for two existing service records. [Toshiba's reset chapter](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG) describes a warm reset while the main controller remains powered. On the separate panel controller, [Infineon's PORS description](https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=140) allows both external and power-on reset. Two distinct report labels or two reset events cannot establish that both boards were off together.
+
+The [synthetic rehearsal](test_cold_starts.py) checks whether the power histories overlap on each start, whether the first round of checks finished before the second and whether all eight slot observations agree on each start. A warm restart conflicts with the claim. Missing evidence or insufficient clock precision leaves a gap. The timeline complements the [strict review](review.md) and cannot establish readback, board identity or SYNC-independent repair by itself. No instrument or firmware was accessed. [Independent recovery remains open](https://github.com/fantuz/KORG-VOLCA-revival/issues/9).
+
 ## 19 December 2026 · Repeatability across cycles and archive generations
 
 An unchanged backup is useful only if the relevant records are present. Studio 2.7 matches an instrument by unit ID and slot or Live position. An older format without private records gives no observation at that position. An FM take can move in a list while every individual slot keeps the same content. Compare both the ordered slot list and the per-slot performances. The [archive tests](../workstation/test_detail_cycles.cjs) include that case.

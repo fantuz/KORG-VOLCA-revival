@@ -1,11 +1,34 @@
 # Intel Mac timing and missing attacks
 
-**Studio 2.2 · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Sustained workload](load.md) · [Intel investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/110) · [Repeated stalls](https://github.com/fantuz/KORG-VOLCA-revival/issues/57)**
+**Studio 2.8 · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Sustained workload](load.md) · [Intel investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/110) · [Repeated stalls](https://github.com/fantuz/KORG-VOLCA-revival/issues/57)**
+
+## Replay the late start from 2.7
+
+In **MIDI → Timing → Compare saved timing**, open the [hosted 2.6 and 2.7 study](../docs/studio-2.7/Hosted-2.6-vs-2.7.json) in A. Choose **First attack & timer gaps** and filter for late first setups. On Intel Mac Chromium, the dense Balanced take after Stage had a +83.617 ms first deviation. It started building its first probe 81.1 ms past the deadline. At the longest JavaScript callback gap of 433.8 ms, the next step still had 183.18 ms left on the audio clock.
+
+The [synthetic replay](test_opening.cjs) holds the measured setup cost at 116.1 ms. With [2.8's cold Balanced budget](latency.md#balanced-starts-in-studio-28), that leaves 11.9 ms to spare. A simulated 140 ms setup still misses by 12 ms. This arithmetic isolates the scheduling change. See [the run record](https://github.com/fantuz/KORG-VOLCA-revival/issues/153) for actual browser and desktop measurements.
+
+### Controlled audio experiment
+
+To reproduce the setup pressure with a running audio clock, extract the [2.7 ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0) and run the following command with Playwright Chromium from the repository root.
+
+```sh
+node workstation/test_opening_ui.cjs earlier/studio.html studio.html studio.html earlier/studio.html
+```
+
+The [test](test_opening_ui.cjs) lets the dense band schedule first, then holds the first Balanced marker until at least 116.1 ms after step entry. Latency is injected only into this test. In muted Windows x64 Chromium 151.0.7922.34 at 48 kHz, all four elapsed values were 117.333 ms. Both runs of each version captured 6/6 attacks with 167 load voices.
+
+| Studio | Arm time | First setup margin | Start shift | Worst residual |
+| --- | --- | --- | --- | --- |
+| 2.7 | 582.2 and 496.6 ms | −82.333 ms | +82.333 ms | 84.681 ms both times |
+| 2.8 | 378.9 and 376.6 ms | +10.667 ms | 0 ms | 0.053 and 0.060 ms |
+
+The first recorded attack moved from 126.396 to 134.729 ms within the take, which starts after arming. The earlier arming and longer lead affect those numbers. This test demonstrates the response to one imposed workload. It does not measure natural stall frequency or physical MIDI latency.
 
 ## Check a live setup
 
 1. Stop playback and recording, disconnect MIDI and open **MIDI → Timing**. Choose **Sustained · 4 bars**, Balanced and Live, then **3 pairs**. Keep the window visible and select **Compare timing**. The probe is silent.
-2. Choose **Save results**. Repeat in the desktop preview on the same machine, power setting and audio output. Compare matching sample rates. Keep busy and idle runs separate. Repeat with Stage for a prepared set.
+2. Choose **Save results**. Repeat in the desktop app on the same machine, power setting and audio output. Compare matching sample rates. Keep busy and idle runs separate. Repeat with Stage for a prepared set.
 3. Count all attempts, including incomplete takes. Look for **20/20 attacks**, then check the first attack, the worst deviation, late voices and restarts. A complete take can still sound late. Start with Balanced for live edits if Live misses an attack.
 
 These checks measure the post-master recording inside Studio. A MIDI loopback and an external audio capture are separate tests for the connected rig.

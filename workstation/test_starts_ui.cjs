@@ -1,0 +1,80 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const {readFile}=require('node:fs/promises')
+require('./benchmark.js')
+require('./timing_compare.js')
+const study=require('../docs/studio-2.7/Hosted-2.6-vs-2.7.json')
+const repeat=require('../docs/studio-2.7/Repeat-2.6-vs-2.7.json')
+const file=process.argv[2]||'studio.html'
+const url=file.startsWith('https://')?file:pathToFileURL(file).href
+async function main(){
+  const browser=await chromium.launch({args:['--mute-audio']})
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:810},serviceWorkers:'block'})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('blob:'))errors.push(r.url())})
+    page.setDefaultTimeout(12000)
+    await page.addInitScript(()=>{
+      window.requests=0
+      Object.defineProperty(navigator,'requestMIDIAccess',{value(){requests++;throw Error('Unexpected MIDI access')}})
+    })
+    await page.goto(url)
+    const state=()=>page.evaluate(()=>JSON.stringify([p,playing,ports.access,!!ctx,window.requests,localStorage,sessionStorage]))
+    const before=await state()
+    const click=id=>page.click('#'+id)
+    const detail=()=>page.textContent('#tcStartDetail')
+    const choose=value=>page.selectOption('#tcStartFilter',value)
+    const count=()=>page.locator('#tcStartTake option').count()
+    const load=async(side,name,data)=>{
+      const [picker]=await Promise.all([page.waitForEvent('filechooser'),click('tcOpen'+side)])
+      await picker.setFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+      await page.waitForFunction(([side,name])=>document.getElementById('tcName'+side).textContent===name,[side,name])
+    }
+    await click('midi')
+    await click('toTest')
+    await click('tcPanel summary')
+    await load('A','Hosted.json',study)
+    await click('tcStarts summary')
+    await page.waitForSelector('#tcStartTake')
+    assert.equal(await count(),384)
+    assert.match(await detail(),/Intel Mac.*First deviation\+83\.617.*Later peak0\.193 at step 14/)
+    await choose('late')
+    assert.equal(await count(),1)
+    assert.match(await detail(),/Probe entry margin-81\.1.*Longest timer gap433\.8.*Step 3 margin\+183\.18/)
+    for(const width of [320,390,820,1140]){
+      await page.setViewportSize({width,height:810})
+      assert.ok(await page.evaluate(()=>['io','tcPanel','tcStarts','tcStartDetail'].every(id=>{
+        const n=document.getElementById(id)
+        return n.scrollWidth<=n.clientWidth+1
+      })),'Overflow at '+width)
+    }
+    await choose('overdue')
+    assert.equal(await count(),0)
+    assert.equal(await detail(),'')
+    assert.ok(await page.isHidden('#tcStartTake'))
+    await load('B','Repeat.json',repeat)
+    await choose('gaps')
+    assert.equal(await count(),768)
+    assert.match(await detail(),/Longest timer gap433\.8/)
+    await choose('uncertain')
+    assert.equal(await count(),16)
+    assert.match(await detail(),/Median gap on WAV.*On worklet clock.*Step deviations withheld/)
+    await page.selectOption('#tcStartTake','15')
+    assert.match(await detail(),/First deviation—.*Later peak—/)
+    const [item]=await Promise.all([page.waitForEvent('download'),click('tcStartCsv')])
+    assert.equal(item.suggestedFilename(),'Studio-timing-starts.csv')
+    assert.equal(await readFile(await item.path(),'utf8'),
+      StudioTimingCompare.startsCsv(StudioTimingCompare.review(study),StudioTimingCompare.review(repeat)))
+    await click('tcClear')
+    assert.equal(await detail(),'')
+    assert.equal(await count(),0)
+    assert.equal(await page.inputValue('#tcStartFilter'),'all')
+    assert.deepEqual(await state(),before)
+    assert.deepEqual(errors,[])
+    console.log('First attacks, late setup, two files, unconfirmed timing, CSV and four widths passed')
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

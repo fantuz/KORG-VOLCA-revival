@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.7</title>
+<title>Volca Revival Studio 2.8</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -759,9 +759,10 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #preserve .prPairCard label{display:grid;gap:4px;font-size:12px}
 #preserve .prPairCard input{min-width:0;width:100%}
 #prCompareBackups .actions{flex-wrap:wrap}
-#prUnitChanges .prPairGrid,#prUnitFields{margin:8px 12px}
-#prUnitChanges label{display:grid;min-width:0;gap:5px}
-#prUnitChanges select{min-width:0;width:100%}
+:is(#prUnitChanges,#prFMTakeMatches) .prPairGrid,#prUnitFields{margin:8px 12px}
+:is(#prUnitChanges,#prFMTakeMatches) label{display:grid;min-width:0;gap:5px}
+:is(#prUnitChanges,#prFMTakeMatches) select{min-width:0;width:100%}
+#prFMMatchRows{overflow-wrap:anywhere;white-space:pre-wrap}
 #prUnitFields{max-height:320px;overflow:auto;white-space:pre-wrap}
 #prUnitFields>div>div{min-width:0;overflow-wrap:anywhere}
 #prPairActions[hidden]{display:none}
@@ -987,7 +988,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
 #tcRollSummary td[colspan]{text-align:left;color:var(--sub)}
 #tcRollDetail p:first-child{padding:6px}
-#tcRolls,#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#tcStarts,#tcRolls,#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#timingCompare #tcStarts .actions{align-items:end;margin:8px 0}
+#timingCompare #tcStarts label{display:block;min-width:0;flex:1 1 190px;margin:0}
+#timingCompare #tcStarts select{margin-bottom:0}
+#timingCompare #tcStartDetail th:first-child{width:58%}
+#timingCompare #tcStartCount{color:var(--mint)}
 #timingCompare :is(#tcRepeats,#tcMatched) .actions{align-items:end;margin-top:6px}
 #timingCompare :is(#tcRepeats,#tcMatched) select{margin-bottom:0}
 #timingCompare #tcMatchControls label{display:block;min-width:0;flex:1 1 130px;margin:0}
@@ -1079,6 +1085,9 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #ccPair #ccMergeFrom,#ccPair #ccMergeTo{width:118px}
 #ccPair #ccMergeWarning{color:#f6ce72}
 #ccPair #ccThinLimit{width:85px}
+#ccPair #ccThinScope{max-width:100%}
+#ccPair #ccThinRows,#ccPair #ccThinChoices{max-height:165px;overflow:auto}
+#ccPair #ccThinRows p:first-child{color:var(--mint)}
 #ccEditor #ccPair #ccThinInfo{font-size:14px;color:var(--mint)}
 #ccEditor:has(#ccMergePanel:not([hidden]),#ccThinPanel:not([hidden])) #ccPlot{cursor:default;touch-action:auto}
 @media(max-width:540px){
@@ -1249,7 +1258,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.7</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.8</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -2612,6 +2621,44 @@ globalThis.CCAutomation=(()=>{
     return keep.reverse()
   }
 
+  function reduceLane({channel,cc,points},start,end,limit){
+    if(!Number.isInteger(limit)||limit<0||limit>127)
+      throw Error('Choose a whole number from 0 to 127 for the maximum error.')
+    const i=lower(points,start),j=lower(points,end)
+    const kept=thinPoints(points.slice(i,j),limit)
+    let peak=0,worst=null,k=0
+    for(let n=i;n<j;n++){
+      const [t,value]=points[n]
+      if(t===kept[k+1]?.[0])k++
+      const held=kept[k][1],error=Math.abs(value-held)
+      if(error>peak){peak=error;worst={tick:t/1000,value,held}}
+    }
+    const lane={channel,cc,points:points.slice(0,i).concat(kept,points.slice(j))}
+    return {lane,peak,worst,before:j-i,after:kept.length,removed:j-i-kept.length}
+  }
+  // Keep one detached copy for the whole edit. Each lane holds its own
+  // values and endpoints, even when several controllers share a channel.
+  function thinLanes(song,map,startTick,endTick,limit,selection){
+    const [start,end]=interval(map,startTick,endTick)
+    if(!Array.isArray(selection)||!selection.length||selection.length>Score.automation.lanes)
+      throw Error('Choose saved controller lanes.')
+    const automation=Score.clone(song.automation??[]),rows=[],seen=new Set()
+    let before=0,removed=0,peak=0
+    for(const {channel,cc} of selection){
+      checkSource(channel,cc)
+      const i=automation.findIndex(l=>l.channel===channel&&l.cc===cc)
+      if(i<0||seen.has(i))throw Error('Choose distinct saved controller lanes.')
+      seen.add(i)
+      const {lane,...stats}=reduceLane(automation[i],start,end,limit)
+      automation[i]=lane
+      rows.push({channel,cc,...stats})
+      before+=stats.before
+      removed+=stats.removed
+      peak=Math.max(peak,stats.peak)
+    }
+    return {rows,automation:removed?automation:null,startTick,endTick,limit,peak,before,after:before-removed,removed}
+  }
+
   // Two isolated, single-lane scratch scores reuse normal point editing.
   // A commit always targets the original lane and rechecks its live budget.
   class TakePair {
@@ -2658,22 +2705,9 @@ globalThis.CCAutomation=(()=>{
     // Thin the saved lane in the selected view. Preserve points outside
     // it, including those beyond the current arrangement.
     thin(song,map,startTick,endTick,limit){
-      if(!Number.isInteger(limit)||limit<0||limit>127)
-        throw Error('Choose a whole number from 0 to 127 for the maximum error.')
       const [start,end]=interval(map,startTick,endTick)
-      const original=JSON.parse(this.original)
-      const i=lower(original,start),j=lower(original,end)
-      const kept=thinPoints(original.slice(i,j),limit)
-      let peak=0,worst=null,k=0
-      for(let n=i;n<j;n++){
-        const [t,value]=original[n]
-        if(t===kept[k+1]?.[0])k++
-        const held=kept[k][1],error=Math.abs(value-held)
-        if(error>peak){peak=error;worst={tick:t/1000,value,held}}
-      }
-      const lane={channel:this.channel,cc:this.cc,points:original.slice(0,i).concat(kept,original.slice(j))}
-      const automation=this.#plan(song,lane)
-      return {lane,automation,startTick,endTick,limit,peak,worst,before:j-i,after:kept.length,removed:j-i-kept.length}
+      const plan=reduceLane({channel:this.channel,cc:this.cc,points:JSON.parse(this.original)},start,end,limit)
+      return {...plan,automation:this.#plan(song,plan.lane),startTick,endTick,limit}
     }
     // Preview a splice without changing either scratch score or the song.
     // Points at the right edge always belong to the outside lane.
@@ -2957,7 +2991,7 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,targets,presets,TakePair,TakeCapture,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
+  return {find,lower,count,targets,presets,TakePair,TakeCapture,thinLanes,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
 })()
 </script>
 <script>
@@ -5605,7 +5639,28 @@ globalThis.StudioPreflight=(()=>{
     const same=!changed.length&&reference.follow===proposed.follow&&reference.controls===proposed.controls
     return {reference,proposed,before:a.result,after:b.result,changed,same}
   }
-  return Object.freeze({inspect,check,routing,routePlan,parsePlan,comparePlan,planLimit})
+  // A shareable report is deliberately distinct from a reusable plan.
+  // Never copy the scan, private song labels or physical destination data.
+  function planChanges({reference,proposed,before,after}){
+    const a=validatePlan(reference),b=validatePlan(proposed)
+    const settings=p=>({controls:p.controls,follow:p.follow})
+    const changes=[]
+    for(let i=0;i<Math.max(a.outputs.length,b.outputs.length);i++){
+      const left=a.outputs[i]??null,right=b.outputs[i]??null
+      if(JSON.stringify(left)!==JSON.stringify(right))
+        changes.push({output:i+1,reference:left,proposed:right})
+    }
+    const totals=r=>{
+      const counts={songs:r.songs.length,notes:r.notes,dropped:r.dropped,filtered:r.filtered,
+        muted:r.muted,conflicts:r.conflicts.length,eligibleLanes:r.review.ready,held:r.review.carry}
+      expect(Object.values(counts).every(n=>Number.isSafeInteger(n)&&n>=0))
+      return counts
+    }
+    expect(before.songs.length===after.songs.length&&before.songs.length>0&&before.songs.length<=32)
+    return {format:'studio-routing-changes/1',settings:{reference:settings(a),proposed:settings(b)},
+      changes,totals:{reference:totals(before),proposed:totals(after)}}
+  }
+  return Object.freeze({inspect,check,routing,routePlan,parsePlan,comparePlan,planChanges,planLimit})
 })()
 </script>
 <script>
@@ -6835,7 +6890,26 @@ globalThis.StudioTiming=class StudioTiming {
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
   // Only an internal start passes a clock. Following MIDI leaves it unused.
-  begin(ctx=null){
+  // The 2.7 Intel Mac trace spent 116.1 ms setting up its first chord.
+  // Move 93 ms of Balanced pre-roll into the scheduling budget. Never
+  // delay a live keyboard, external clock, overdub, or subsequent start.
+  opening(ctx,score,next,ports=null,writing=false){
+    if(!ctx||!score||!next||this.mode!=='balanced'||this.startedClocks.has(ctx)||
+        writing||!score.master||ports&&(ports.mode!=='internal'||ports.input||ports.output||ports.buses.length))return false
+    let attacks=0
+    for(const [i,part] of score.scenes[next.scene].entries()){
+      if(!score.mix[i].level||!Score.audible(score,i))continue
+      const n=Score.timeAt(score,i,next.position)
+      if(n===null)continue
+      attacks+=Score.events(part,i,n,n+1,{linked:score.linked}).length
+      if(attacks>=8)return true
+    }
+    return false
+  }
+  warmup(ctx,...args){
+    return this.opening(ctx,...args) ? .307 : this.settings.warmup
+  }
+  begin(ctx=null,score=null,next=null,ports=null,writing=false){
     this.origin=null
     this.guard=0
     this.pressure=0
@@ -6845,8 +6919,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
+    this.openingWindow=this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
-    this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.startLead=this.openingWindow ? .128 : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.startedClocks.add(ctx)
     return this.startLead
   }
@@ -6900,13 +6975,14 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
-    if(this.preview||this.dense||this.burstUntil!==null)return .208
+    if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
+    this.openingWindow=false
     this.steps++
     this.preview=false
     this.stepVoices=0
@@ -7230,7 +7306,7 @@ globalThis.StudioBenchmark=(()=>{
   async function take(song,mode,signal,load,sustained){
     const timing=new StudioTiming()
     timing.select(mode)
-    const {warmup,poll}=timing.settings
+    const {poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
@@ -7283,12 +7359,14 @@ globalThis.StudioBenchmark=(()=>{
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
       if(ctx.state!=='running')await ctx.resume()
+      const opening=[load??song,loadSteps?.[0]??steps[0]]
+      const warmup=timing.warmup(ctx,...opening)
       while(!closed&&ctx.currentTime<warmup)await delay(poll)
       if(closed)return
       await recorder.start({timing:true})
       if(closed)return
       const startupMs=round(performance.now()-started)
-      const lead=timing.begin(ctx)
+      const lead=timing.begin(ctx,...opening)
       let when=ctx.currentTime+lead,j=0
       await new Promise((resolve,reject)=>{
         function pump(){
@@ -7468,8 +7546,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.7'
-  document.title='Volca Revival Studio 2.7 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.8'
+  document.title='Volca Revival Studio 2.8 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -8225,7 +8303,8 @@ async function readyToPlay(generation){
   await audio()
   if(generation!==transportGeneration)return false
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
-  const {warmup,poll}=timing.settings
+  const {poll}=timing.settings
+  const warmup=timing.warmup(ctx,p,clock??S.cursor(p),ports,write)
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -8243,7 +8322,7 @@ function start(){
   if(playing)return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx)
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write)
   const now=ctx.currentTime
   playing=true;when=now+lead
   if(ports.mode==='follow'){
@@ -8814,12 +8893,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.8.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.7.html'
+    a.download='Volca-Revival-Studio-2.8.html'
     a.click()
   }
 }
@@ -9263,10 +9342,17 @@ globalThis.StudioAutomation=(()=>{
      </div>
      <div id="ccThinPanel" hidden>
       <div class="actions">
+        <label id="ccThinScopeLabel">Apply to <select id="ccThinScope">
+          <option value="current">Current lane</option>
+          <option value="chosen">Current + selected</option>
+          <option value="all">All saved lanes</option>
+        </select></label>
         <label>Maximum error <input id="ccThinLimit" type="number" min="0" max="127" step="1" value="0" aria-describedby="ccThinHelp"></label>
         <span>CC units · 0–127</span>
       </div>
+      <div id="ccThinChoices" class="actions" hidden></div>
       <p id="ccThinInfo" role="status"></p>
+      <div id="ccThinRows" hidden></div>
       <p id="ccThinHelp">Zero removes only repeated values. The first and last points in this view stay in place. Keep repeated messages if your receiver uses them as triggers.</p>
       <div class="actions">
         <button id="ccThinOriginal">Listen to original</button>
@@ -9735,41 +9821,73 @@ globalThis.StudioAutomation=(()=>{
   }
   function previewThin(){
     if(thinning.map!==arrangementMap())throw Error('The arrangement changed. Cancel and try again.')
-    return pair.thin(p,thinning.map,...takeWindow(),$('ccThinLimit').valueAsNumber)
+    const limit=$('ccThinLimit').valueAsNumber,scope=$('ccThinScope').value
+    if(scope==='current')return pair.thin(p,thinning.map,...takeWindow(),limit)
+    if(pair.song!==p||JSON.stringify(p.automation)!==thinning.original)
+      throw Error('The destination changed. Cancel and try again.')
+    const selected=[pair,...thinning.extra.filter(r=>scope==='all'||r.box.checked)]
+    const plan=A.thinLanes(p,thinning.map,...takeWindow(),limit,selected)
+    plan.lane=A.find(plan,pair.channel,pair.cc)??pair.lane('A')
+    return plan
   }
   function thinUI(){
     const plan=thinning.plan,blocked=!!busy()
     $('ccHelp').textContent='Mint shows the preview. The dashed line shows the original. Listening uses a local tone and sends no MIDI.'
     $('ccSummary').textContent='Preview · ticks '+takeWindow().join('–')
-    $('ccThinLimit').disabled=$('ccThinCancel').disabled=blocked
-    $('ccThinListen').disabled=$('ccThinOriginal').disabled=blocked||!plan?.before
+    $('ccThinScope').disabled=$('ccThinLimit').disabled=$('ccThinCancel').disabled=blocked
+    $('ccThinChoices').hidden=$('ccThinScope').value!=='chosen'
+    for(const {box} of thinning.extra)box.disabled=blocked
+    $('ccThinListen').disabled=$('ccThinOriginal').disabled=blocked||!(plan?.rows?.[0].before??plan?.before)
     $('ccThinKeep').disabled=blocked||!plan?.automation
+    $('ccThinKeep').textContent=plan?.rows?'Apply to '+quantity(plan.rows.length,'lane'):'Apply thinning'
     $('ccThinStop').disabled=!audition
   }
   function updateThin(){
     if(!thinning||busy())return
     const out=$('ccThinInfo')
+    const rows=$('ccThinRows')
+    rows.replaceChildren()
+    rows.hidden=true
     takeInfo('')
     thinning.plan=null
     try{
       const plan=thinning.plan=previewThin()
       const {before,after,removed,peak,worst}=plan
-      out.textContent=before+' → '+quantity(after,'point')+' in view · '+removed+' removed · peak error '+peak+
+      out.textContent=(plan.rows?quantity(plan.rows.length,'lane')+' · one undo · ':'')+
+        before+' → '+quantity(after,'point')+' in view · '+removed+' removed · peak error '+peak+
         (worst?' at tick '+worst.tick+' (original '+worst.value+', preview '+worst.held+')':'')+'.'+
         (before<3?' Choose a view with at least three points.':!removed?' No change at this limit.':'')
+      if(plan.rows){
+        rows.hidden=false
+        for(const [i,r] of plan.rows.entries())add(rows,'p',null,'Ch '+r.channel+' · CC '+r.cc+
+          ' · '+r.before+' → '+r.after+' · peak error '+r.peak+(r.worst?' at tick '+r.worst.tick:'')+
+          (i?'':' · Graph and listening'))
+      }
     }catch(e){out.textContent=e.message}
     thinUI();draw()
   }
   $('ccThin').onclick=()=>{
     if(pair||busy()||review)return
     pair=new A.TakePair(p,channel(),cc())
-    thinning={map:arrangementMap()}
+    thinning={map:arrangementMap(),original:JSON.stringify(p.automation),extra:[]}
+    $('ccThinScope').value='current'
+    const choices=$('ccThinChoices')
+    choices.replaceChildren()
+    for(const {channel,cc} of p.automation??[]){
+      if(channel===pair.channel&&cc===pair.cc)continue
+      const label=add(choices,'label'),box=add(label,'input')
+      box.type='checkbox'
+      label.append('Ch '+channel+' · CC '+cc)
+      thinning.extra.push({channel,cc,box})
+    }
+    $('ccThinScopeLabel').hidden=!thinning.extra.length
     drag=null
     $('ccThinLimit').value=0
     transport();updateThin()
     $('ccThinLimit').focus()
   }
   $('ccThinLimit').oninput=updateThin
+  $('ccThinScope').onchange=$('ccThinChoices').onchange=updateThin
   for(const id of ['ccThinOriginal','ccThinListen'])$(id).onclick=()=>{
     if(!thinning?.plan||busy())return
     const lane=id==='ccThinOriginal'?pair.lane('A'):thinning.plan.lane
@@ -10360,6 +10478,14 @@ globalThis.StudioTimingCompare=(()=>{
     const result={status:s.status,trace,rate:s.rate,attacks:s.attacks,lead:s.leadMs,arm:s.startupMs,
       first:s.attackMs[0],gap:s.maxGapMs,steps:s.steps,late:s.late,restarts:s.restarts,
       lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
+    // The longest timer gap may fall in the recording tail. Keep that
+    // distinct from older files with no wake diagnostic.
+    const wake=s.longestWake
+    if(object(wake)){
+      if(wake.nextStep===null&&wake.marginMs===null)result.wake={state:'tail'}
+      else if(integer(wake.nextStep)&&wake.nextStep>0&&wake.nextStep<=s.steps&&number(wake.marginMs))
+        result.wake={state:'pending',step:wake.nextStep,margin:wake.marginMs}
+    }
     // Never pair detections by ordinal when either recording is incomplete.
     if(s.status==='ok'){
       check(s.attacks===expected&&s.referenceAttacks===expected&&(!c||c.wavFrames===c.frames))
@@ -10404,6 +10530,7 @@ globalThis.StudioTimingCompare=(()=>{
     const setupOK=scoreOK&&(s.loadVoices==null||s.loadVoices===(long?668:loaded?167:0))
     const aligned=setupOK&&take.trace.state==='aligned'&&!!residuals&&
       trace.every((m,i)=>m.attackMs===s.attackMs[i])
+    if(setupOK&&number(trace[0].entryMs))take.entry=trace[0].entryMs
     // Do not silently shift an unmatched attack onto the next step. The
     // overall peak and warnings remain available even with no attribution.
     take.attribution=aligned?'aligned':!trace?'no trace':!setupOK?'score mismatch':
@@ -10427,6 +10554,43 @@ globalThis.StudioTimingCompare=(()=>{
         shiftMs:m?.shiftMs??null,setup
       })
     }
+  }
+
+  // A probe's setup and a delayed callback have separate clocks. Never
+  // attribute a recorded onset to the first step when marker matching failed.
+  function starts(a,b){
+    const rows=[]
+    for(const [side,groups] of [['A',a],['B',b]])if(groups){
+      for(const g of Array.isArray(groups)?groups:[groups])g.pairs.forEach((p,i)=>{
+        for(const mode of ['balanced',g.other]){
+          const t=p[mode],probe=t.events?.[0]
+          const later=t.events?.slice(1).filter(e=>e.deviation!=null)
+          const peak=later?.reduce((x,y)=>!x||Math.abs(y.deviation)>Math.abs(x.deviation)?y:x,null)
+          rows.push({side,group:g,pair:i+1,first:p.first,mode,take:t,
+            firstDeviation:probe?.deviation??null,laterPeak:peak?Math.abs(peak.deviation):null,
+            laterStep:peak?.step??null,step:probe?.stepMs??null,entry:t.entry??null,
+            ready:probe?.readyMs??null,shift:probe?.shiftMs??null,
+            wake:t.wake?.state??'unknown',next:t.wake?.step??null,margin:t.wake?.margin??null})
+        }
+      })
+    }
+    return rows
+  }
+  function startsCsv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
+      'rate','takeStatus','attacks','expected','trace','attribution','firstDetectedMs',
+      'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
+      'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
+      'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
+      'dueMinusAttackMs','mappedGapMs']]
+    for(const r of starts(a,b)){
+      const {group:g,take:t}=r
+      rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
+        t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
+        t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs])
+    }
+    return formatCsv(rows)
   }
 
   const phaseNames={isolated:'Isolated',first:'Roll start',follow:'Roll end',after:'After roll',between:'Other steps'}
@@ -10786,6 +10950,23 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcStarts">
+              <summary>First attack &amp; timer gaps</summary>
+              <div class="actions">
+                <label>Show <select id="tcStartFilter">
+                  <option value="all">Largest first deviations</option>
+                  <option value="late">Late first setups</option>
+                  <option value="gaps">Longest timer gaps</option>
+                  <option value="overdue">Overdue after gap</option>
+                  <option value="uncertain">Unconfirmed starts</option>
+                </select></label>
+                <button id="tcStartCsv">Save starts CSV</button>
+              </div>
+              <output id="tcStartCount" role="status"></output>
+              <select id="tcStartTake" aria-label="First attack take"></select>
+              <div id="tcStartDetail" aria-live="polite"></div>
+              <p>All groups in both files. The CSV includes every take, even when filtered. Times in ms. A negative margin means the deadline had passed. A timer gap can occur after the first note.</p>
+            </details>
             <details id="tcRolls">
               <summary>Dense roll timing</summary>
               <p>Only probes reach the recording. Each roll loads two steps, starting at step 6 and repeating every seven steps. The reference plays isolated probes.</p>
@@ -10881,6 +11062,60 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
       return parts.join(' · ')
+    }
+    let startTakes=[]
+    function renderStartTake(){
+      const row=startTakes[el('StartTake').value],detail=el('StartDetail')
+      detail.replaceChildren()
+      if(!row)return
+      const {group:g,take:t}=row
+      put(detail,'p',[g.source,title(g.workload),'Balanced + '+title(g.other),
+        title(row.first)+' first',format(t.rate)+' Hz',g.gap?'Injected '+g.gap+' ms':''].filter(Boolean).join(' · '))
+      const table=put(detail,'table',''),body=table.createTBody()
+      table.setAttribute('aria-label','First attack and timer gap in milliseconds')
+      function line(label,value,warning=false){
+        const tr=body.insertRow()
+        put(tr,'th',label).scope='row'
+        put(tr,'td',value).className=warning?'tcWarning':''
+        return tr
+      }
+      line('First deviation',signed(row.firstDeviation)).className='tcKey'
+      line('Later peak',row.laterPeak==null?'—':row.laterPeak+' at step '+row.laterStep)
+      line('Arm / start lead',format(t.arm)+' / '+format(t.lead))
+      line('First detection in WAV',format(t.first))
+      for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
+        ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
+      line('Source shift',format(row.shift),row.shift>0)
+      line('Longest timer gap',format(t.gap)).className='tcKey'
+      line(row.next?'Step '+row.next+' margin':'Next step',row.wake==='tail'?'No step pending':signed(row.margin),row.margin<0)
+      if(t.trace.state==='offset'||t.trace.state==='unmatched'){
+        line('Median gap on WAV',signed(t.trace.dueMinusAttackMs))
+        line('On worklet clock',signed(t.trace.mappedGapMs))
+      }
+      if(row.firstDeviation==null)put(detail,'p','Step deviations withheld · '+(t.attribution??'unavailable')).className='tcWarning'
+      put(detail,'p',describe(t,g.expected))
+    }
+    function renderStarts(){
+      const picker=el('StartTake'),count=el('StartCount')
+      picker.replaceChildren()
+      startTakes=[]
+      count.textContent=''
+      if(el('Starts').open&&!el('Analysis').hidden){
+        const all=starts(sides.A,sides.B),filter=el('StartFilter').value
+        const gap=filter==='gaps'||filter==='overdue'
+        const score=r=>gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
+        startTakes=all.filter(r=>filter==='late'?r.ready<0:filter==='overdue'?r.margin<0:
+          filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
+        count.textContent=startTakes.length+' of '+all.length+' takes · '+
+          all.filter(r=>r.firstDeviation==null).length+' unconfirmed starts overall'
+        for(const [i,r] of startTakes.entries()){
+          const value=gap?format(r.take.gap):signed(r.firstDeviation)
+          put(picker,'option',r.side+' · '+value+' ms · '+title(r.mode)+' · Pair '+r.pair+
+            ' · '+title(r.group.workload)+' · '+r.group.source).value=i
+        }
+      }
+      picker.hidden=!startTakes.length
+      renderStartTake()
     }
     let rollTakes=[]
     function renderRollStep(){
@@ -11143,6 +11378,7 @@ globalThis.StudioTimingCompare=(()=>{
       target.replaceChildren()
       entries.replaceChildren()
       el('Analysis').hidden=!a&&!b
+      renderStarts()
       renderOrders()
       renderMatches()
       renderRolls()
@@ -11246,6 +11482,11 @@ globalThis.StudioTimingCompare=(()=>{
     }
     el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
       new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Starts').ontoggle=renderStarts
+    el('StartTake').onchange=renderStartTake
+    el('StartFilter').onchange=renderStarts
+    el('StartCsv').onclick=()=>download('Studio-timing-starts.csv',
+      new Blob([startsCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
     el('Rolls').ontoggle=renderRolls
     el('RollTake').onchange=renderRollTake
     el('RollStep').onchange=renderRollStep
@@ -11276,6 +11517,7 @@ globalThis.StudioTimingCompare=(()=>{
       load('B',sides.A,el('NameA').textContent,index)
     }
     el('Clear').onclick=()=>{
+      el('StartFilter').value='all'
       el('OrderFilter').value='all'
       el('MatchFilter').value='all'
       el('MatchMetric').value='take'
@@ -11303,7 +11545,7 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,rolls,rollCsv,
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,starts,startsCsv,rolls,rollCsv,
     rollMatches,rollMatchesCsv,...(root?mount(root):{})})
 })()
 </script>
@@ -11429,6 +11671,8 @@ globalThis.StudioRig=(()=>{
     const bar=add(panel,'div','actions')
     const save=add(bar,'button',null,'Save plan'),hold=add(bar,'button',null,'Use as reference')
     const open=add(bar,'button',null,'Open plan'),clear=add(bar,'button',null,'Clear reference')
+    const report=add(bar,'button',null,'Save changes')
+    report.id='saveRouteChanges'
     save.id='saveRoutePlan';hold.id='holdRoutePlan';open.id='openRoutePlan';clear.id='clearRoutePlan'
     const file=add(panel,'input')
     Object.assign(file,{type:'file',id:'routePlanFile',hidden:true,accept:'.json'})
@@ -11439,9 +11683,11 @@ globalThis.StudioRig=(()=>{
     const saved=add(panel,'details'),diff=add(panel,'div')
     diff.id='rigPlanDiff'
     add(panel,'p',null,'Port groups show shared outputs only. Names, identifiers, songs and permission states stay out of the file. A reference lasts until cleared or reloaded.')
+    add(panel,'p',null,'Save changes includes changed output settings and anonymous totals from both checks. Open plan accepts plans only.')
     let reference=null,last=null,read=0
     function buttons(){
       hold.disabled=save.disabled=!last
+      report.disabled=!last?.changes||!!scan
       open.disabled=!!scan
       clear.disabled=!!scan||!reference
       saved.hidden=!reference
@@ -11471,6 +11717,7 @@ globalThis.StudioRig=(()=>{
       ' · Studio CCs '+(p.controls?'on':'off')
     function replace(plan){
       read++;reference=plan
+      if(last)last.changes=null
       saved.replaceChildren()
       diff.replaceChildren()
       buttons()
@@ -11511,7 +11758,8 @@ globalThis.StudioRig=(()=>{
     }
     function checked(set,songs,routes,options,comparison){
       try{
-        last={set,plan:comparison?.proposed??StudioPreflight.routePlan(routes,options)}
+        last={set,plan:comparison?.proposed??StudioPreflight.routePlan(routes,options),
+          changes:comparison&&!comparison.same?StudioPreflight.planChanges(comparison):null}
         if(comparison)compare(songs,comparison)
         else status.textContent='Ready to save or compare.'
       }catch(e){status.textContent=e.message}
@@ -11520,6 +11768,7 @@ globalThis.StudioRig=(()=>{
     hold.onclick=()=>{if(last)replace(last.plan)}
     clear.onclick=()=>replace(null)
     save.onclick=()=>{if(last)download('Studio-routing-plan.json',last.plan)}
+    report.onclick=()=>{if(last?.changes&&!scan)download('Studio-routing-changes.json',last.changes)}
     open.onclick=()=>file.click()
     file.onchange=async()=>{
       const chosen=file.files[0]
@@ -15096,6 +15345,103 @@ globalThis.StudioArchiveCompare=(()=>{
     area.onchange=show
     choose()
   }
+  // Compare observations independently of filing details. Order within the
+  // step mask and CC stream matters, including repeated messages and unknowns.
+  const settings={program:'Program',tempo:'Tempo',chain:'Chain',clock:'Clock',ratio:'Ratio',
+    transport:'Transport',warp:'Warp',motion:'Motion',smooth:'Smooth',shortMessages:'RX short messages'}
+  const unknown=x=>x===null||x===''
+  function content(t){
+    const values=Object.keys(settings).map(k=>t[k])
+    if(values.every(unknown)&&t.active.every(unknown)&&t.cc41===null)return null
+    return JSON.stringify([...values,t.active,t.cc41])
+  }
+  function matchTakes(a,b){
+    const left=a.map(content),right=b.map(content)
+    return left.map(key=>{
+      const candidates=key===null?[]:right.flatMap((v,i)=>v===key?[i]:[])
+      const unique=candidates.length===1&&left.indexOf(key)===left.lastIndexOf(key)
+      return {observed:key!==null,candidates,unique}
+    })
+  }
+  function takeChanges(a,b){
+    const rows=[]
+    const add=(label,x,y)=>{
+      if(x!==y)rows.push({label,left:x,right:y,uncertain:unknown(x)||unknown(y)})
+    }
+    for(const [key,label] of Object.entries(settings))add(label,a[key],b[key])
+    a.active.forEach((v,i)=>add('Step '+(i+1),v,b.active[i]))
+    const size=t=>t.cc41===null?null:t.cc41.length
+    add('CC41 count',size(a),size(b))
+    if(a.cc41!==null&&b.cc41!==null)
+      for(let i=0;i<Math.max(size(a),size(b));i++)
+        add('CC41 event '+(i+1),a.cc41[i]??'End',b.cc41[i]??'End')
+    return rows
+  }
+  function inspectTakes(root,{a,b}){
+    if(!a?.length&&!b?.length)return
+    const count=(n,label,plural=label+'s')=>n+' '+(n===1?label:plural)
+    const box=add(root,'details')
+    box.id='prFMTakeMatches'
+    add(box,'summary','','Compare FM takes by content')
+    if(!a?.length||!b?.length){
+      const side=!a?.length?'A':'B'
+      add(box,'p','',side+((side==='A'?a:b)===null?' has no private section.':' has no saved FM takes.'))
+      return
+    }
+    const matches=matchTakes(a,b)
+    add(box,'p','',count(matches.filter(m=>m.unique).length,'unique match','unique matches')+' · '+
+      count(a.length,'take')+' in A, '+count(b.length,'take')+' in B. Check the source separately. Matching recorded settings cannot identify a recording.')
+    const tools=add(box,'div','prPairGrid')
+    const picker=side=>{
+      const el=add(add(tools,'label','','Take '+side),'select')
+      el.id='prFMMatch'+side
+      return el
+    }
+    const left=picker('A'),right=picker('B')
+    const label=(t,i)=>'#'+(i+1)+' · S'+t.slot+' · '+t.unit+(t.title?' · '+t.title:'')
+    a.forEach((t,i)=>left.add(new Option(label(t,i),i)))
+    const status=add(box,'p')
+    status.id='prFMMatchStatus'
+    status.setAttribute('aria-live','polite')
+    const rows=add(box,'div','prList')
+    rows.id='prFMMatchRows'
+    function show(){
+      const i=left.selectedIndex,m=matches[i]
+      rows.replaceChildren()
+      status.textContent=!m.observed?'No performance observations in A.':
+        m.unique?'One unique match.':m.candidates.length?'Ambiguous · repeated content. Choose a take in B.':
+        'No exact match. Choose a take in B to inspect changes.'
+      if(right.value==='')return
+      const j=Number(right.value),x=a[i],y=b[j],changes=takeChanges(x,y)
+      if(m.unique&&j!==m.candidates[0])status.textContent='Unique match at B #'+(m.candidates[0]+1)+'. Comparing another take.'
+      else if(m.observed&&!m.unique)status.textContent=m.candidates.length?'Ambiguous · repeated content.':'No exact match.'
+      const uncertain=changes.filter(r=>r.uncertain).length
+      status.textContent+=' Selected pair · '+count(changes.length-uncertain,'observed difference')+' · '+uncertain+' missing on one side.'
+      const value=v=>unknown(v)?'Unknown':typeof v==='boolean'?v?'On':'Off':String(v)
+      function row(title,l,r){
+        const line=add(rows,'div')
+        add(line,'b','',title)
+        const group=add(line,'div')
+        add(group,'div','','A · '+value(l))
+        add(group,'div','','B · '+value(r))
+      }
+      row('Evidence',x.evidence,y.evidence)
+      row('Firmware',x.firmware,y.firmware)
+      const gaps=t=>count(t.active.filter(unknown).length,'step')+' · '+(t.cc41===null?'CC41 unknown':count(t.cc41.length,'CC41 event')+' recorded')
+      row('Unknown steps',gaps(x),gaps(y))
+      for(const r of changes)row(r.label,r.left,r.right)
+    }
+    function choose(){
+      const m=matches[left.selectedIndex]
+      right.replaceChildren(new Option('Choose a take',''))
+      b.forEach((t,i)=>right.add(new Option((m.candidates.includes(i)?'Match · ':'')+label(t,i),i)))
+      right.value=m.unique?String(m.candidates[0]):''
+      show()
+    }
+    left.onchange=choose
+    right.onchange=show
+    choose()
+  }
   class Pair{
     #sides={}
     clear(){this.#sides={}}
@@ -15116,6 +15462,13 @@ globalThis.StudioArchiveCompare=(()=>{
     instruments(){
       const {A,B}=this.#sides
       return A&&B?instruments(A.state,B.state):[]
+    }
+    takes(){
+      const list=side=>{
+        const book=this.#sides[side]?.state.preservation
+        return book?structuredClone(book.fmTakes||[]):null
+      }
+      return {a:list('A'),b:list('B')}
     }
     result(){
       const {A,B}=this.#sides
@@ -15146,6 +15499,7 @@ globalThis.StudioArchiveCompare=(()=>{
       state(report.fileSame?'Identical files.':report.contentSame?'Different files · identical plain backup bytes.':
         sections.some(s=>s.changed)?'Different contents · changes from A to B.':'Different bytes · equivalent decoded fields.')
       inspectUnits(body,pair.instruments())
+      inspectTakes(body,pair.takes())
       for(const section of sections){
         const box=add(body,'details')
         add(box,'summary','',section.name+' · '+(section.changed?section.rows.length+(section.rows.length===1?' detail':' details'):'Unchanged'))
@@ -15212,7 +15566,7 @@ globalThis.StudioArchiveCompare=(()=>{
     }
     reset()
   }
-  return {Pair,mount}
+  return {Pair,mount,matchTakes,takeChanges}
 })()
 </script>
 <script>
@@ -15257,6 +15611,26 @@ globalThis.TribeSync=(()=>{
         difference:n&&expected!==null?round(avg-expected):null,
         spread:n>1?round(Math.max(...intervals)-Math.min(...intervals)):null,
         worst:n&&expected!==null?round(Math.max(...intervals.map(i=>Math.abs(i-expected)))):null}
+    })
+  }
+  // Keep cycle indices intact. A missing or reversed observation breaks
+  // adjacency, even if a later cycle has complete measurements again.
+  function changes(w){
+    validate(w)
+    const rows=cycles(w)
+    const round=n=>Math.round(n*1000)/1000
+    return links.map(key=>{
+      const gaps=rows.map(row=>{
+        const {last,next}=row[key]
+        return last===null||next===null||next<last?null:next-last
+      })
+      const deltas=gaps.slice(1).map((v,i)=>v===null||gaps[i]===null?null:round(v-gaps[i]))
+      const valid=deltas.filter(Number.isFinite)
+      const peak=valid.length?Math.max(...valid.map(Math.abs)):null
+      const at=peak===null?null:deltas.findIndex(x=>x!==null&&Math.abs(x)===peak)
+      return {key,deltas,compared:valid.length,changed:valid.filter(x=>x!==0).length,
+        largest:at===null?null:{from:at+1,to:at+2,delta:deltas[at]},
+        endpoints:gaps.length<2||gaps[0]===null||gaps.at(-1)===null?null:round(gaps.at(-1)-gaps[0])}
     })
   }
   function source(records,side,position){
@@ -15352,6 +15726,7 @@ globalThis.TribeSync=(()=>{
     }
     function totals(){
       const root=$('tsTotals')
+      const expanded=root.querySelector('details')?.open
       root.replaceChildren()
       for(const r of series(w)){
         const items=[r.key[0]+' → '+r.key[1]+' · '+r.valid+'/'+r.total+' measured']
@@ -15362,6 +15737,27 @@ globalThis.TribeSync=(()=>{
         if(r.difference!==null)items.push('Mean difference '+(r.difference>0?'+':'')+r.difference+' ms','Largest absolute difference '+r.worst+' ms')
         add(root,'p','',items.join(' · '))
       }
+      if(w.format!==repeated)return
+      const summaries=changes(w)
+      const signed=v=>v===null?'Unknown':(v>0?'+':'')+v+' ms'
+      const label=r=>r.key[0]+' → '+r.key[1]
+      for(const r of summaries){
+        const peak=r.largest
+        const message=[label(r)+' · '+r.changed+(r.changed===1?' change':' changes')+
+          ' in '+r.compared+(r.compared===1?' adjacent pair':' adjacent pairs')]
+        if(r.deltas.length>r.compared)message.push((r.deltas.length-r.compared)+' unknown')
+        if(peak?.delta)message.push('Largest change '+signed(peak.delta)+' at cycles '+peak.from+'–'+peak.to)
+        message.push('First to last '+signed(r.endpoints))
+        add(root,'p','',message.join(' · '))
+      }
+      const list=add(root,'details')
+      list.id='tsChanges'
+      list.open=!!expanded
+      add(list,'summary','','Gap changes by cycle')
+      add(list,'p','','Each change compares consecutive gaps in worksheet order. Positive means longer. Check timestamps against the same recording.')
+      summaries[0].deltas.forEach((_,i)=>{
+        add(list,'p','','Cycles '+(i+1)+'–'+(i+2)+' · '+summaries.map(r=>label(r)+' '+signed(r.deltas[i])).join(' · '))
+      })
     }
     $('tsCycle').onchange=()=>{selected=Number($('tsCycle').value);populate()}
     $('tsAdd').onclick=()=>{
@@ -15495,7 +15891,7 @@ globalThis.TribeSync=(()=>{
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,maxCycles}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles}
 })()
 </script>
 <script>

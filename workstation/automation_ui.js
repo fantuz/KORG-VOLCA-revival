@@ -104,10 +104,17 @@ globalThis.StudioAutomation=(()=>{
      </div>
      <div id="ccThinPanel" hidden>
       <div class="actions">
+        <label id="ccThinScopeLabel">Apply to <select id="ccThinScope">
+          <option value="current">Current lane</option>
+          <option value="chosen">Current + selected</option>
+          <option value="all">All saved lanes</option>
+        </select></label>
         <label>Maximum error <input id="ccThinLimit" type="number" min="0" max="127" step="1" value="0" aria-describedby="ccThinHelp"></label>
         <span>CC units · 0–127</span>
       </div>
+      <div id="ccThinChoices" class="actions" hidden></div>
       <p id="ccThinInfo" role="status"></p>
+      <div id="ccThinRows" hidden></div>
       <p id="ccThinHelp">Zero removes only repeated values. The first and last points in this view stay in place. Keep repeated messages if your receiver uses them as triggers.</p>
       <div class="actions">
         <button id="ccThinOriginal">Listen to original</button>
@@ -576,41 +583,73 @@ globalThis.StudioAutomation=(()=>{
   }
   function previewThin(){
     if(thinning.map!==arrangementMap())throw Error('The arrangement changed. Cancel and try again.')
-    return pair.thin(p,thinning.map,...takeWindow(),$('ccThinLimit').valueAsNumber)
+    const limit=$('ccThinLimit').valueAsNumber,scope=$('ccThinScope').value
+    if(scope==='current')return pair.thin(p,thinning.map,...takeWindow(),limit)
+    if(pair.song!==p||JSON.stringify(p.automation)!==thinning.original)
+      throw Error('The destination changed. Cancel and try again.')
+    const selected=[pair,...thinning.extra.filter(r=>scope==='all'||r.box.checked)]
+    const plan=A.thinLanes(p,thinning.map,...takeWindow(),limit,selected)
+    plan.lane=A.find(plan,pair.channel,pair.cc)??pair.lane('A')
+    return plan
   }
   function thinUI(){
     const plan=thinning.plan,blocked=!!busy()
     $('ccHelp').textContent='Mint shows the preview. The dashed line shows the original. Listening uses a local tone and sends no MIDI.'
     $('ccSummary').textContent='Preview · ticks '+takeWindow().join('–')
-    $('ccThinLimit').disabled=$('ccThinCancel').disabled=blocked
-    $('ccThinListen').disabled=$('ccThinOriginal').disabled=blocked||!plan?.before
+    $('ccThinScope').disabled=$('ccThinLimit').disabled=$('ccThinCancel').disabled=blocked
+    $('ccThinChoices').hidden=$('ccThinScope').value!=='chosen'
+    for(const {box} of thinning.extra)box.disabled=blocked
+    $('ccThinListen').disabled=$('ccThinOriginal').disabled=blocked||!(plan?.rows?.[0].before??plan?.before)
     $('ccThinKeep').disabled=blocked||!plan?.automation
+    $('ccThinKeep').textContent=plan?.rows?'Apply to '+quantity(plan.rows.length,'lane'):'Apply thinning'
     $('ccThinStop').disabled=!audition
   }
   function updateThin(){
     if(!thinning||busy())return
     const out=$('ccThinInfo')
+    const rows=$('ccThinRows')
+    rows.replaceChildren()
+    rows.hidden=true
     takeInfo('')
     thinning.plan=null
     try{
       const plan=thinning.plan=previewThin()
       const {before,after,removed,peak,worst}=plan
-      out.textContent=before+' → '+quantity(after,'point')+' in view · '+removed+' removed · peak error '+peak+
+      out.textContent=(plan.rows?quantity(plan.rows.length,'lane')+' · one undo · ':'')+
+        before+' → '+quantity(after,'point')+' in view · '+removed+' removed · peak error '+peak+
         (worst?' at tick '+worst.tick+' (original '+worst.value+', preview '+worst.held+')':'')+'.'+
         (before<3?' Choose a view with at least three points.':!removed?' No change at this limit.':'')
+      if(plan.rows){
+        rows.hidden=false
+        for(const [i,r] of plan.rows.entries())add(rows,'p',null,'Ch '+r.channel+' · CC '+r.cc+
+          ' · '+r.before+' → '+r.after+' · peak error '+r.peak+(r.worst?' at tick '+r.worst.tick:'')+
+          (i?'':' · Graph and listening'))
+      }
     }catch(e){out.textContent=e.message}
     thinUI();draw()
   }
   $('ccThin').onclick=()=>{
     if(pair||busy()||review)return
     pair=new A.TakePair(p,channel(),cc())
-    thinning={map:arrangementMap()}
+    thinning={map:arrangementMap(),original:JSON.stringify(p.automation),extra:[]}
+    $('ccThinScope').value='current'
+    const choices=$('ccThinChoices')
+    choices.replaceChildren()
+    for(const {channel,cc} of p.automation??[]){
+      if(channel===pair.channel&&cc===pair.cc)continue
+      const label=add(choices,'label'),box=add(label,'input')
+      box.type='checkbox'
+      label.append('Ch '+channel+' · CC '+cc)
+      thinning.extra.push({channel,cc,box})
+    }
+    $('ccThinScopeLabel').hidden=!thinning.extra.length
     drag=null
     $('ccThinLimit').value=0
     transport();updateThin()
     $('ccThinLimit').focus()
   }
   $('ccThinLimit').oninput=updateThin
+  $('ccThinScope').onchange=$('ccThinChoices').onchange=updateThin
   for(const id of ['ccThinOriginal','ccThinListen'])$(id).onclick=()=>{
     if(!thinning?.plan||busy())return
     const lane=id==='ccThinOriginal'?pair.lane('A'):thinning.plan.lane

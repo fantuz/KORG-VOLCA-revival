@@ -1,5 +1,19 @@
 # Release notes
 
+## [Studio 2.8 · Timing and clean installations](https://github.com/fantuz/KORG-VOLCA-revival/milestone/29) · 19 December 2026
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [First attack](workstation/timing_compare.md#first-attack-and-timer-gaps) | Load the [Intel Mac study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/Hosted-2.6-vs-2.7.json) in A under **MIDI → Timing → Compare saved timing**. Compare a late first setup with time left after a long callback gap. |
+| [Clean installation checks](desktop/install_check.md) | Choose a package for your system. See which files, launches and removal checks run on a fresh host before a draft can be staged. |
+| [Route changes](workstation/routing_checks.md#export-routing-changes) | Load a saved plan, compare the current layout and save the differences. Device names and port IDs stay private. |
+| [Thin several lanes](workstation/automation.md#thin-several-controller-lanes-together) | In **MIDI → Automation → Thin points**, use **Apply to** to review several curves together and keep the changes with one undo. |
+| [FM takes](recovery/archive_compare.md#compare-fm-takes-by-content) | Compare recorded settings, steps and CC41 events between backups, including renamed or moved performances. |
+| [Monotribe SYNC](recovery/tribe_sync.md#spot-changes-between-cycles) | Review changes between adjacent handoffs in each direction. Missing observations break the comparison. |
+| [Bass and Keys](recovery/cold_starts.md) | Review synthetic evidence for independent cold starts on both controllers. Physical recovery remains unverified. |
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.8.0) · [Timing experiment](workstation/intel.md) · [Installation limits](workstation/distribution.md)
+
 ## [Studio 2.7 · Repeatable rehearsals and unified releases](https://github.com/fantuz/KORG-VOLCA-revival/milestone/28) · 19 December 2026
 
 | Area | Changes |

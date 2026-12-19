@@ -209,7 +209,7 @@ globalThis.StudioBenchmark=(()=>{
   async function take(song,mode,signal,load,sustained){
     const timing=new StudioTiming()
     timing.select(mode)
-    const {warmup,poll}=timing.settings
+    const {poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
@@ -262,12 +262,14 @@ globalThis.StudioBenchmark=(()=>{
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
       if(ctx.state!=='running')await ctx.resume()
+      const opening=[load??song,loadSteps?.[0]??steps[0]]
+      const warmup=timing.warmup(ctx,...opening)
       while(!closed&&ctx.currentTime<warmup)await delay(poll)
       if(closed)return
       await recorder.start({timing:true})
       if(closed)return
       const startupMs=round(performance.now()-started)
-      const lead=timing.begin(ctx)
+      const lead=timing.begin(ctx,...opening)
       let when=ctx.currentTime+lead,j=0
       await new Promise((resolve,reject)=>{
         function pump(){

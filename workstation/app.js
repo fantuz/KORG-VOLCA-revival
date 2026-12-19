@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.7'
-  document.title='Volca Revival Studio 2.7 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.8'
+  document.title='Volca Revival Studio 2.8 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -819,7 +819,8 @@ async function readyToPlay(generation){
   await audio()
   if(generation!==transportGeneration)return false
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
-  const {warmup,poll}=timing.settings
+  const {poll}=timing.settings
+  const warmup=timing.warmup(ctx,p,clock??S.cursor(p),ports,write)
   if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -837,7 +838,7 @@ function start(){
   if(playing)return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx)
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write)
   const now=ctx.currentTime
   playing=true;when=now+lead
   if(ports.mode==='follow'){

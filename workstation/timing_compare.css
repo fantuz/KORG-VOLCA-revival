@@ -22,7 +22,12 @@
 #timingCompare .tcEntries p{border-top:1px solid var(--line);padding-top:6px}
 #tcRollSummary td[colspan]{text-align:left;color:var(--sub)}
 #tcRollDetail p:first-child{padding:6px}
-#tcRolls,#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#tcStarts,#tcRolls,#tcRepeats,#tcMatched{border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:10px}
+#timingCompare #tcStarts .actions{align-items:end;margin:8px 0}
+#timingCompare #tcStarts label{display:block;min-width:0;flex:1 1 190px;margin:0}
+#timingCompare #tcStarts select{margin-bottom:0}
+#timingCompare #tcStartDetail th:first-child{width:58%}
+#timingCompare #tcStartCount{color:var(--mint)}
 #timingCompare :is(#tcRepeats,#tcMatched) .actions{align-items:end;margin-top:6px}
 #timingCompare :is(#tcRepeats,#tcMatched) select{margin-bottom:0}
 #timingCompare #tcMatchControls label{display:block;min-width:0;flex:1 1 130px;margin:0}

@@ -134,6 +134,103 @@ globalThis.StudioArchiveCompare=(()=>{
     area.onchange=show
     choose()
   }
+  // Compare observations independently of filing details. Order within the
+  // step mask and CC stream matters, including repeated messages and unknowns.
+  const settings={program:'Program',tempo:'Tempo',chain:'Chain',clock:'Clock',ratio:'Ratio',
+    transport:'Transport',warp:'Warp',motion:'Motion',smooth:'Smooth',shortMessages:'RX short messages'}
+  const unknown=x=>x===null||x===''
+  function content(t){
+    const values=Object.keys(settings).map(k=>t[k])
+    if(values.every(unknown)&&t.active.every(unknown)&&t.cc41===null)return null
+    return JSON.stringify([...values,t.active,t.cc41])
+  }
+  function matchTakes(a,b){
+    const left=a.map(content),right=b.map(content)
+    return left.map(key=>{
+      const candidates=key===null?[]:right.flatMap((v,i)=>v===key?[i]:[])
+      const unique=candidates.length===1&&left.indexOf(key)===left.lastIndexOf(key)
+      return {observed:key!==null,candidates,unique}
+    })
+  }
+  function takeChanges(a,b){
+    const rows=[]
+    const add=(label,x,y)=>{
+      if(x!==y)rows.push({label,left:x,right:y,uncertain:unknown(x)||unknown(y)})
+    }
+    for(const [key,label] of Object.entries(settings))add(label,a[key],b[key])
+    a.active.forEach((v,i)=>add('Step '+(i+1),v,b.active[i]))
+    const size=t=>t.cc41===null?null:t.cc41.length
+    add('CC41 count',size(a),size(b))
+    if(a.cc41!==null&&b.cc41!==null)
+      for(let i=0;i<Math.max(size(a),size(b));i++)
+        add('CC41 event '+(i+1),a.cc41[i]??'End',b.cc41[i]??'End')
+    return rows
+  }
+  function inspectTakes(root,{a,b}){
+    if(!a?.length&&!b?.length)return
+    const count=(n,label,plural=label+'s')=>n+' '+(n===1?label:plural)
+    const box=add(root,'details')
+    box.id='prFMTakeMatches'
+    add(box,'summary','','Compare FM takes by content')
+    if(!a?.length||!b?.length){
+      const side=!a?.length?'A':'B'
+      add(box,'p','',side+((side==='A'?a:b)===null?' has no private section.':' has no saved FM takes.'))
+      return
+    }
+    const matches=matchTakes(a,b)
+    add(box,'p','',count(matches.filter(m=>m.unique).length,'unique match','unique matches')+' · '+
+      count(a.length,'take')+' in A, '+count(b.length,'take')+' in B. Check the source separately. Matching recorded settings cannot identify a recording.')
+    const tools=add(box,'div','prPairGrid')
+    const picker=side=>{
+      const el=add(add(tools,'label','','Take '+side),'select')
+      el.id='prFMMatch'+side
+      return el
+    }
+    const left=picker('A'),right=picker('B')
+    const label=(t,i)=>'#'+(i+1)+' · S'+t.slot+' · '+t.unit+(t.title?' · '+t.title:'')
+    a.forEach((t,i)=>left.add(new Option(label(t,i),i)))
+    const status=add(box,'p')
+    status.id='prFMMatchStatus'
+    status.setAttribute('aria-live','polite')
+    const rows=add(box,'div','prList')
+    rows.id='prFMMatchRows'
+    function show(){
+      const i=left.selectedIndex,m=matches[i]
+      rows.replaceChildren()
+      status.textContent=!m.observed?'No performance observations in A.':
+        m.unique?'One unique match.':m.candidates.length?'Ambiguous · repeated content. Choose a take in B.':
+        'No exact match. Choose a take in B to inspect changes.'
+      if(right.value==='')return
+      const j=Number(right.value),x=a[i],y=b[j],changes=takeChanges(x,y)
+      if(m.unique&&j!==m.candidates[0])status.textContent='Unique match at B #'+(m.candidates[0]+1)+'. Comparing another take.'
+      else if(m.observed&&!m.unique)status.textContent=m.candidates.length?'Ambiguous · repeated content.':'No exact match.'
+      const uncertain=changes.filter(r=>r.uncertain).length
+      status.textContent+=' Selected pair · '+count(changes.length-uncertain,'observed difference')+' · '+uncertain+' missing on one side.'
+      const value=v=>unknown(v)?'Unknown':typeof v==='boolean'?v?'On':'Off':String(v)
+      function row(title,l,r){
+        const line=add(rows,'div')
+        add(line,'b','',title)
+        const group=add(line,'div')
+        add(group,'div','','A · '+value(l))
+        add(group,'div','','B · '+value(r))
+      }
+      row('Evidence',x.evidence,y.evidence)
+      row('Firmware',x.firmware,y.firmware)
+      const gaps=t=>count(t.active.filter(unknown).length,'step')+' · '+(t.cc41===null?'CC41 unknown':count(t.cc41.length,'CC41 event')+' recorded')
+      row('Unknown steps',gaps(x),gaps(y))
+      for(const r of changes)row(r.label,r.left,r.right)
+    }
+    function choose(){
+      const m=matches[left.selectedIndex]
+      right.replaceChildren(new Option('Choose a take',''))
+      b.forEach((t,i)=>right.add(new Option((m.candidates.includes(i)?'Match · ':'')+label(t,i),i)))
+      right.value=m.unique?String(m.candidates[0]):''
+      show()
+    }
+    left.onchange=choose
+    right.onchange=show
+    choose()
+  }
   class Pair{
     #sides={}
     clear(){this.#sides={}}
@@ -154,6 +251,13 @@ globalThis.StudioArchiveCompare=(()=>{
     instruments(){
       const {A,B}=this.#sides
       return A&&B?instruments(A.state,B.state):[]
+    }
+    takes(){
+      const list=side=>{
+        const book=this.#sides[side]?.state.preservation
+        return book?structuredClone(book.fmTakes||[]):null
+      }
+      return {a:list('A'),b:list('B')}
     }
     result(){
       const {A,B}=this.#sides
@@ -184,6 +288,7 @@ globalThis.StudioArchiveCompare=(()=>{
       state(report.fileSame?'Identical files.':report.contentSame?'Different files · identical plain backup bytes.':
         sections.some(s=>s.changed)?'Different contents · changes from A to B.':'Different bytes · equivalent decoded fields.')
       inspectUnits(body,pair.instruments())
+      inspectTakes(body,pair.takes())
       for(const section of sections){
         const box=add(body,'details')
         add(box,'summary','',section.name+' · '+(section.changed?section.rows.length+(section.rows.length===1?' detail':' details'):'Unchanged'))
@@ -250,5 +355,5 @@ globalThis.StudioArchiveCompare=(()=>{
     }
     reset()
   }
-  return {Pair,mount}
+  return {Pair,mount,matchTakes,takeChanges}
 })()

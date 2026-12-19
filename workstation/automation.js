@@ -126,6 +126,44 @@ globalThis.CCAutomation=(()=>{
     return keep.reverse()
   }
 
+  function reduceLane({channel,cc,points},start,end,limit){
+    if(!Number.isInteger(limit)||limit<0||limit>127)
+      throw Error('Choose a whole number from 0 to 127 for the maximum error.')
+    const i=lower(points,start),j=lower(points,end)
+    const kept=thinPoints(points.slice(i,j),limit)
+    let peak=0,worst=null,k=0
+    for(let n=i;n<j;n++){
+      const [t,value]=points[n]
+      if(t===kept[k+1]?.[0])k++
+      const held=kept[k][1],error=Math.abs(value-held)
+      if(error>peak){peak=error;worst={tick:t/1000,value,held}}
+    }
+    const lane={channel,cc,points:points.slice(0,i).concat(kept,points.slice(j))}
+    return {lane,peak,worst,before:j-i,after:kept.length,removed:j-i-kept.length}
+  }
+  // Keep one detached copy for the whole edit. Each lane holds its own
+  // values and endpoints, even when several controllers share a channel.
+  function thinLanes(song,map,startTick,endTick,limit,selection){
+    const [start,end]=interval(map,startTick,endTick)
+    if(!Array.isArray(selection)||!selection.length||selection.length>Score.automation.lanes)
+      throw Error('Choose saved controller lanes.')
+    const automation=Score.clone(song.automation??[]),rows=[],seen=new Set()
+    let before=0,removed=0,peak=0
+    for(const {channel,cc} of selection){
+      checkSource(channel,cc)
+      const i=automation.findIndex(l=>l.channel===channel&&l.cc===cc)
+      if(i<0||seen.has(i))throw Error('Choose distinct saved controller lanes.')
+      seen.add(i)
+      const {lane,...stats}=reduceLane(automation[i],start,end,limit)
+      automation[i]=lane
+      rows.push({channel,cc,...stats})
+      before+=stats.before
+      removed+=stats.removed
+      peak=Math.max(peak,stats.peak)
+    }
+    return {rows,automation:removed?automation:null,startTick,endTick,limit,peak,before,after:before-removed,removed}
+  }
+
   // Two isolated, single-lane scratch scores reuse normal point editing.
   // A commit always targets the original lane and rechecks its live budget.
   class TakePair {
@@ -172,22 +210,9 @@ globalThis.CCAutomation=(()=>{
     // Thin the saved lane in the selected view. Preserve points outside
     // it, including those beyond the current arrangement.
     thin(song,map,startTick,endTick,limit){
-      if(!Number.isInteger(limit)||limit<0||limit>127)
-        throw Error('Choose a whole number from 0 to 127 for the maximum error.')
       const [start,end]=interval(map,startTick,endTick)
-      const original=JSON.parse(this.original)
-      const i=lower(original,start),j=lower(original,end)
-      const kept=thinPoints(original.slice(i,j),limit)
-      let peak=0,worst=null,k=0
-      for(let n=i;n<j;n++){
-        const [t,value]=original[n]
-        if(t===kept[k+1]?.[0])k++
-        const held=kept[k][1],error=Math.abs(value-held)
-        if(error>peak){peak=error;worst={tick:t/1000,value,held}}
-      }
-      const lane={channel:this.channel,cc:this.cc,points:original.slice(0,i).concat(kept,original.slice(j))}
-      const automation=this.#plan(song,lane)
-      return {lane,automation,startTick,endTick,limit,peak,worst,before:j-i,after:kept.length,removed:j-i-kept.length}
+      const plan=reduceLane({channel:this.channel,cc:this.cc,points:JSON.parse(this.original)},start,end,limit)
+      return {...plan,automation:this.#plan(song,plan.lane),startTick,endTick,limit}
     }
     // Preview a splice without changing either scratch score or the song.
     // Points at the right edge always belong to the outside lane.
@@ -471,5 +496,5 @@ globalThis.CCAutomation=(()=>{
       this.next=tick+24
     }
   }
-  return {find,lower,count,targets,presets,TakePair,TakeCapture,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
+  return {find,lower,count,targets,presets,TakePair,TakeCapture,thinLanes,range,Audition,put,remove,importChoices,planImport,Capture,Playback}
 })()

@@ -47,6 +47,9 @@
 #ccPair #ccMergeFrom,#ccPair #ccMergeTo{width:118px}
 #ccPair #ccMergeWarning{color:#f6ce72}
 #ccPair #ccThinLimit{width:85px}
+#ccPair #ccThinScope{max-width:100%}
+#ccPair #ccThinRows,#ccPair #ccThinChoices{max-height:165px;overflow:auto}
+#ccPair #ccThinRows p:first-child{color:var(--mint)}
 #ccEditor #ccPair #ccThinInfo{font-size:14px;color:var(--mint)}
 #ccEditor:has(#ccMergePanel:not([hidden]),#ccThinPanel:not([hidden])) #ccPlot{cursor:default;touch-action:auto}
 @media(max-width:540px){

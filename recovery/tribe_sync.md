@@ -29,3 +29,13 @@ Choose **Add cycle** after noting the two directions. Use **Observation** to rev
 Try the example, then add a cycle and enter 2875 and 3004 ms for A8 and B1. The two intervals are 125 and 129 ms. Their mean is 127 ms, the width of the range is 4 ms and the largest absolute difference from the 125 ms reference is 4 ms. B → A still has only one complete interval. Missing or reversed pairs are counted separately. The range needs two valid intervals. No expected gap means no reference-based differences.
 
 One cycle retains the original version 1 format. Two or more cycles use version 2. Keep Studio 2.7 or later to reopen these private worksheets. A saved example remains marked synthetic.
+
+## Spot changes between cycles
+
+In Studio 2.8, open **Gap changes by cycle** after adding a second observation. Each direction has its own series. Studio subtracts the preceding observed gap from the current one, in worksheet order. Positive means the handoff took longer, negative means shorter. The largest change uses the greatest absolute difference, retains its sign and gives the first such pair if tied.
+
+For example, add 4875 and 5000 ms for A8 and B1 after the two observations above. Gaps of 125, 129 and 125 ms give adjacent changes of +4 and −4 ms. The first-to-last difference is zero. Looking only at the endpoints would miss both changes.
+
+A missing or reversed pair makes each neighboring comparison unknown. Studio leaves those comparisons out of the change count and never joins across the hole. First to last uses only the actual endpoints and is unknown if either endpoint is missing or reversed. The reference interval does not affect these comparisons. Values are rounded to 0.001 ms for display and change counting.
+
+Enter cycles in recording order and verify the source clock and timestamp resolution before interpreting small changes. The view highlights observations without inferring oscillator drift, a hardware fault or an acceptable timing threshold. It reads existing worksheets unchanged and writes no extra fields.

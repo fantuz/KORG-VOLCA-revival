@@ -1,6 +1,7 @@
 """Assemble a fixed release inventory from the four successful native jobs."""
 
 from hashlib import file_digest, sha256
+import json
 import os
 from pathlib import Path
 from shutil import copyfile
@@ -23,6 +24,23 @@ def prepare(review):
     return title
 
 
+def verify_install(path, runner, commit, digests):
+    """Only stage the exact bytes a separate host installed and removed."""
+    if not path.is_file() or path.is_symlink():
+        raise ValueError("Missing installation receipt on " + runner)
+    data = json.loads(path.read_bytes())
+    expected = dict(format="studio-install/1", version=release.VERSION, runner=runner,
+                    commit=commit, digests=digests)
+    launches = data.get("launches", {})
+    if (not commit or any(data.get(key) != value for key, value in expected.items())
+            or data.get("removed") is not True or data.get("projectPreserved") is not True
+            or not isinstance(launches, dict) or launches.keys() != digests.keys()
+            or any(r.get("loop") != 32 or r.get("parts") != 23 or r.get("restoreTrials") != 13
+                   for r in launches.values())):
+        raise ValueError("Unverified installation on " + runner)
+    print("Verified installation and removal", runner, *digests)
+
+
 def stage(build=Path("build")):
     review = build / "review"
     review.mkdir(parents=True, exist_ok=False)
@@ -37,11 +55,16 @@ def stage(build=Path("build")):
         directory = source / "desktop/dist"
         if sorted(p.name for p in directory.iterdir()) != sorted(names):
             raise ValueError("Unexpected asset list on " + runner)
+        digests = {}
         for name in names:
             asset = directory / name
             if not asset.is_file() or asset.is_symlink() or asset.stat().st_size < MIN_NATIVE_SIZE:
                 raise ValueError("Missing or undersized asset " + name)
+            with asset.open("rb") as handle:
+                digests[name] = file_digest(handle, sha256).hexdigest()
             copyfile(asset, review / name)
+        verify_install(build / "checks" / ("install-" + runner) / "install-receipt.json",
+                       runner, os.getenv("GITHUB_SHA"), digests)
     title = prepare(review)
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as handle:

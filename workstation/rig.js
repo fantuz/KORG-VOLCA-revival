@@ -119,6 +119,8 @@ globalThis.StudioRig=(()=>{
     const bar=add(panel,'div','actions')
     const save=add(bar,'button',null,'Save plan'),hold=add(bar,'button',null,'Use as reference')
     const open=add(bar,'button',null,'Open plan'),clear=add(bar,'button',null,'Clear reference')
+    const report=add(bar,'button',null,'Save changes')
+    report.id='saveRouteChanges'
     save.id='saveRoutePlan';hold.id='holdRoutePlan';open.id='openRoutePlan';clear.id='clearRoutePlan'
     const file=add(panel,'input')
     Object.assign(file,{type:'file',id:'routePlanFile',hidden:true,accept:'.json'})
@@ -129,9 +131,11 @@ globalThis.StudioRig=(()=>{
     const saved=add(panel,'details'),diff=add(panel,'div')
     diff.id='rigPlanDiff'
     add(panel,'p',null,'Port groups show shared outputs only. Names, identifiers, songs and permission states stay out of the file. A reference lasts until cleared or reloaded.')
+    add(panel,'p',null,'Save changes includes changed output settings and anonymous totals from both checks. Open plan accepts plans only.')
     let reference=null,last=null,read=0
     function buttons(){
       hold.disabled=save.disabled=!last
+      report.disabled=!last?.changes||!!scan
       open.disabled=!!scan
       clear.disabled=!!scan||!reference
       saved.hidden=!reference
@@ -161,6 +165,7 @@ globalThis.StudioRig=(()=>{
       ' · Studio CCs '+(p.controls?'on':'off')
     function replace(plan){
       read++;reference=plan
+      if(last)last.changes=null
       saved.replaceChildren()
       diff.replaceChildren()
       buttons()
@@ -201,7 +206,8 @@ globalThis.StudioRig=(()=>{
     }
     function checked(set,songs,routes,options,comparison){
       try{
-        last={set,plan:comparison?.proposed??StudioPreflight.routePlan(routes,options)}
+        last={set,plan:comparison?.proposed??StudioPreflight.routePlan(routes,options),
+          changes:comparison&&!comparison.same?StudioPreflight.planChanges(comparison):null}
         if(comparison)compare(songs,comparison)
         else status.textContent='Ready to save or compare.'
       }catch(e){status.textContent=e.message}
@@ -210,6 +216,7 @@ globalThis.StudioRig=(()=>{
     hold.onclick=()=>{if(last)replace(last.plan)}
     clear.onclick=()=>replace(null)
     save.onclick=()=>{if(last)download('Studio-routing-plan.json',last.plan)}
+    report.onclick=()=>{if(last?.changes&&!scan)download('Studio-routing-changes.json',last.changes)}
     open.onclick=()=>file.click()
     file.onchange=async()=>{
       const chosen=file.files[0]

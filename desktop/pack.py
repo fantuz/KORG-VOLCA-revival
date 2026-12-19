@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -63,21 +63,24 @@ def install_app(resources, runtime):
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")
 
 
-def smoke(executable):
+def smoke(executable, *, install_only=False):
     # GUI executables can exit without printing anything on Windows. Require
     # a fresh receipt written only after the renderer has completed every test.
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
         path = Path(folder) / "receipt.json"
         print("Testing", executable, flush=True)
         subprocess.run([executable, "--studio-smoke"], timeout=300, check=True,
-                       env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path)})
+                       env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path),
+                            "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
         trials = result.pop("trials")
         if result.get("restoreTrials") != 13 or result.get("fmReferences") != 16 or result.get("rollbacks") != 10:
             raise ValueError("Incomplete virtual restore or FM comparison receipt")
         if result.get("interruptionVerified") is not True:
             raise ValueError("Missing persistent recovery rehearsal")
-        if len(trials) != (12 if sys.platform == "darwin" and platform.machine().lower() == "x86_64" else 9) or result["routes"] != 2 or result["scanned"] != 23:
+        intel_mac = sys.platform == "darwin" and platform.machine().lower() == "x86_64"
+        expected = 0 if install_only else (12 if intel_mac else 9)
+        if not isinstance(trials, list) or len(trials) != expected or result["routes"] != 2 or result["scanned"] != 23:
             raise ValueError("Incomplete routing or timing receipt")
         for index, trial in enumerate(trials, 1):
             if trial.get("format") != "studio-timing/1":
@@ -89,7 +92,7 @@ def smoke(executable):
             alternate = ("stage", 100) if 6 < index < 9 else ("live", 24)
             if trial["first"] != ("balanced" if index % 2 else alternate[0]):
                 raise ValueError("Incorrect order of timing comparisons")
-            for mode, lead in (alternate, ("balanced", 35)):
+            for mode, lead in (alternate, ("balanced", 128 if dense else 35)):
                 sample = trial[mode]
                 if sample["status"] == "ok" and (sample["leadMs"] != lead
                         or sample["voices"] != (20 if sustained else 6) + (sample["loadVoices"] if dense else 0)
@@ -108,6 +111,7 @@ def smoke(executable):
                 or result["arch"] != ("arm64" if platform.machine().lower() == "arm64" else "x64")):
             raise ValueError(f"Unexpected Studio receipt {result}")
         print("Verified launch", result, flush=True)
+        return result
 
 
 def windows(work, archive):

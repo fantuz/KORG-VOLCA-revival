@@ -1,5 +1,13 @@
 # Timing a performance
 
+## Balanced starts in Studio 2.8
+
+A cold start is the first internal transport start on an audio context. For a busy opening step (eight or more audible events, counting retriggers), Balanced starts setting up voices earlier. It moves 93 ms of its initial wait into scheduling. A newly opened audio clock normally has a 307 ms warm-up target and 128 ms lead in this case, compared with 400 ms and 35 ms previously. Both target 435 ms. This is an audio clock budget. A running context, recording setup, audio drivers, timer resolution and the time taken by the browser can change the actual wait. If the context has already warmed up, expect up to 93 ms extra before that first sound. A live recording can include more pre-roll.
+
+The opening window permits the scheduler to queue that step immediately. It expires on the first step. Further starts retain 35 ms. Sparse, Live and Stage starts, armed note entry, listening or sending via a connected MIDI port and external clocks retain their usual behavior. The same policy runs in the [silent timing check](benchmark.md) and the desktop and web players. The score and attack detector are unchanged.
+
+The [Intel Mac example](intel.md) explains why a late first sound and a long timer gap need separate checks. To judge responsiveness compare time to arm, scheduling lead and the recorded first attack together. Worst deviation subtracts a take's median offset, so it cannot measure startup latency.
+
 ## Inspect a dense roll in Studio 2.6
 
 Run a silent Dense or Sustained check, then open [Dense roll timing](timing_compare.md#dense-roll-timing) in **Compare saved timing**. Inspect both roll steps and the repeated probes to distinguish a late callback from a voice that finished setting up late. Studio keeps the 2.5 scheduling window and the same reference score. The new report reuses existing audio clock readings.
@@ -32,8 +40,8 @@ Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer t
 
 | Internal transport | Balanced (default) | Live | Stage |
 | --- | ---: | ---: | ---: |
-| Minimum age of a new audio clock before Play or Record | 400 ms | 60 ms | 400 ms |
-| Lead on the first internal Play or Record with a new audio clock | 35 ms | 24 ms | 100 ms |
+| Minimum age of a new audio clock before Play or Record | 400 ms, or 307 ms for a dense local opening | 60 ms | 400 ms |
+| Lead on the first internal Play or Record with a new audio clock | 35 ms, or 128 ms for a dense local opening | 24 ms | 100 ms |
 | Lead on later starts with the same clock | 35 ms | 12 ms | 100 ms |
 | Normal scheduling window | 75 ms | 36 ms | 400 ms |
 | Requested scheduler wake interval | 20 ms | 8 ms | 20 ms |

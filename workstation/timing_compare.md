@@ -2,6 +2,29 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
+## First attack and timer gaps
+
+Use this view to find a late opening note, check whether later notes stayed in time and see what was due after the longest timer gap. It uses saved measurements. Opening a file never starts playback or requests MIDI access.
+
+1. Download the [hosted 2.6 and 2.7 study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/Hosted-2.6-vs-2.7.json). In **MIDI → Timing → Compare saved timing**, choose **Open A**, then expand **First attack & timer gaps**.
+2. Choose **Late first setups**. One take appears from [Intel Mac Chromium](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50522111760/job/155889573549). In the dense test, Stage played first and Balanced played second in pair 2. All six attacks were detected. The first was 83.617 ms late relative to the take's median offset. The largest deviation among the other five was just 0.193 ms at step 14.
+3. Inspect the margins. Step 1 began with 35 ms left. By the time the first probe began setup its deadline had passed by 81.1 ms. Studio shifted the source by 81.1 ms. The longest timer gap was 433.8 ms, but the audio clock still had 183.18 ms left before step 3. These observations alone cannot identify the cause of the late note.
+4. **Open B** with the [independent repeat](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/Repeat-2.6-vs-2.7.json). Choose **Unconfirmed starts**. Across both files and both editions, 16 takes had full attack counts but unreliable marker associations. Review the trace warnings and clock gaps. Studio leaves the step deviations blank.
+5. **Save starts CSV** includes every take in both files, regardless of filters or the two source selectors. A single file with both editions only needs to be loaded once. Loading it on both sides duplicates the rows with separate A and B labels.
+
+| Reading | Meaning |
+| --- | --- |
+| First deviation and later peak | Signed first deviation and largest absolute deviation among subsequent probes. Both use the same median offset for the entire take. Results use rounded timestamps and require a complete aligned trace for this score. |
+| Arm / start lead | Time to arm the probe and the scheduling lead used for this take. A longer lead can allow more setup time. Compare both values when evaluating a new timing policy. |
+| First detection in WAV | Time from the beginning of the recording. If an early note was missed, this can be a later probe. |
+| Step 1, probe entry and ready margins | Time left at the start of scheduling the first step, immediately before building its probe voice and immediately after. **Late first setups** selects a negative ready margin. A positive source shift shows a postponed start. |
+| Longest timer gap and next step | Largest elapsed interval between scheduler callbacks and the audio time left for the next pending step at that callback. **Overdue after gap** selects a negative margin. **No step pending** can occur in the recording tail. A dash means unavailable. |
+| Median gap on WAV and on worklet clock | Median scheduled time minus detected onset on two different clocks. [Read a trace warning](#read-a-trace-warning) before interpreting either. No correction is applied. |
+
+For an A/B test, compare the same workload, runtime, host, rate, injected delay, mode and order. This view ranks individual observations across all groups. For matched trials, use **Match across releases**. These internal recordings exclude acoustic and physical MIDI latency.
+
+Run `node --test workstation/test_starts.cjs` to check archived timing and missing evidence. With Playwright Chromium installed, run `node workstation/test_starts_ui.cjs studio.html` for the two-file review, export and four screen widths.
+
 ## Compare roll starts across runs
 
 Studio 2.7 shows whether a change affects one roll or the whole passage. You can practice without an instrument. Download the [Windows 2.5 and 2.6 study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/Windows-2.5-vs-2.6.json) and open **MIDI → Timing → Compare saved timing**.

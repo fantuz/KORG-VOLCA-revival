@@ -41,6 +41,26 @@ globalThis.TribeSync=(()=>{
         worst:n&&expected!==null?round(Math.max(...intervals.map(i=>Math.abs(i-expected)))):null}
     })
   }
+  // Keep cycle indices intact. A missing or reversed observation breaks
+  // adjacency, even if a later cycle has complete measurements again.
+  function changes(w){
+    validate(w)
+    const rows=cycles(w)
+    const round=n=>Math.round(n*1000)/1000
+    return links.map(key=>{
+      const gaps=rows.map(row=>{
+        const {last,next}=row[key]
+        return last===null||next===null||next<last?null:next-last
+      })
+      const deltas=gaps.slice(1).map((v,i)=>v===null||gaps[i]===null?null:round(v-gaps[i]))
+      const valid=deltas.filter(Number.isFinite)
+      const peak=valid.length?Math.max(...valid.map(Math.abs)):null
+      const at=peak===null?null:deltas.findIndex(x=>x!==null&&Math.abs(x)===peak)
+      return {key,deltas,compared:valid.length,changed:valid.filter(x=>x!==0).length,
+        largest:at===null?null:{from:at+1,to:at+2,delta:deltas[at]},
+        endpoints:gaps.length<2||gaps[0]===null||gaps.at(-1)===null?null:round(gaps.at(-1)-gaps[0])}
+    })
+  }
   function source(records,side,position){
     const record=records?.['monotribe-'+side.toLowerCase()+'/'+position]
     return {position,present:!!record,handoff:record?.handoff??null,syncIn:record?.syncIn??null,
@@ -134,6 +154,7 @@ globalThis.TribeSync=(()=>{
     }
     function totals(){
       const root=$('tsTotals')
+      const expanded=root.querySelector('details')?.open
       root.replaceChildren()
       for(const r of series(w)){
         const items=[r.key[0]+' → '+r.key[1]+' · '+r.valid+'/'+r.total+' measured']
@@ -144,6 +165,27 @@ globalThis.TribeSync=(()=>{
         if(r.difference!==null)items.push('Mean difference '+(r.difference>0?'+':'')+r.difference+' ms','Largest absolute difference '+r.worst+' ms')
         add(root,'p','',items.join(' · '))
       }
+      if(w.format!==repeated)return
+      const summaries=changes(w)
+      const signed=v=>v===null?'Unknown':(v>0?'+':'')+v+' ms'
+      const label=r=>r.key[0]+' → '+r.key[1]
+      for(const r of summaries){
+        const peak=r.largest
+        const message=[label(r)+' · '+r.changed+(r.changed===1?' change':' changes')+
+          ' in '+r.compared+(r.compared===1?' adjacent pair':' adjacent pairs')]
+        if(r.deltas.length>r.compared)message.push((r.deltas.length-r.compared)+' unknown')
+        if(peak?.delta)message.push('Largest change '+signed(peak.delta)+' at cycles '+peak.from+'–'+peak.to)
+        message.push('First to last '+signed(r.endpoints))
+        add(root,'p','',message.join(' · '))
+      }
+      const list=add(root,'details')
+      list.id='tsChanges'
+      list.open=!!expanded
+      add(list,'summary','','Gap changes by cycle')
+      add(list,'p','','Each change compares consecutive gaps in worksheet order. Positive means longer. Check timestamps against the same recording.')
+      summaries[0].deltas.forEach((_,i)=>{
+        add(list,'p','','Cycles '+(i+1)+'–'+(i+2)+' · '+summaries.map(r=>label(r)+' '+signed(r.deltas[i])).join(' · '))
+      })
     }
     $('tsCycle').onchange=()=>{selected=Number($('tsCycle').value);populate()}
     $('tsAdd').onclick=()=>{
@@ -277,5 +319,5 @@ globalThis.TribeSync=(()=>{
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,maxCycles}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles}
 })()

@@ -286,5 +286,26 @@ globalThis.StudioPreflight=(()=>{
     const same=!changed.length&&reference.follow===proposed.follow&&reference.controls===proposed.controls
     return {reference,proposed,before:a.result,after:b.result,changed,same}
   }
-  return Object.freeze({inspect,check,routing,routePlan,parsePlan,comparePlan,planLimit})
+  // A shareable report is deliberately distinct from a reusable plan.
+  // Never copy the scan, private song labels or physical destination data.
+  function planChanges({reference,proposed,before,after}){
+    const a=validatePlan(reference),b=validatePlan(proposed)
+    const settings=p=>({controls:p.controls,follow:p.follow})
+    const changes=[]
+    for(let i=0;i<Math.max(a.outputs.length,b.outputs.length);i++){
+      const left=a.outputs[i]??null,right=b.outputs[i]??null
+      if(JSON.stringify(left)!==JSON.stringify(right))
+        changes.push({output:i+1,reference:left,proposed:right})
+    }
+    const totals=r=>{
+      const counts={songs:r.songs.length,notes:r.notes,dropped:r.dropped,filtered:r.filtered,
+        muted:r.muted,conflicts:r.conflicts.length,eligibleLanes:r.review.ready,held:r.review.carry}
+      expect(Object.values(counts).every(n=>Number.isSafeInteger(n)&&n>=0))
+      return counts
+    }
+    expect(before.songs.length===after.songs.length&&before.songs.length>0&&before.songs.length<=32)
+    return {format:'studio-routing-changes/1',settings:{reference:settings(a),proposed:settings(b)},
+      changes,totals:{reference:totals(before),proposed:totals(after)}}
+  }
+  return Object.freeze({inspect,check,routing,routePlan,parsePlan,comparePlan,planChanges,planLimit})
 })()

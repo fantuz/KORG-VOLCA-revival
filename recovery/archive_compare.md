@@ -25,3 +25,15 @@ Select **Inspect changed instruments** above the summary. Choose an instrument a
 A gap in an observation is distinct from a recorded Off value. A missing private section cannot tell you whether a physical instrument was empty. Check the recorded alias before interpreting a change. Monotribes A and B are independent, even when their step patterns match. FM includes virtual program links and the order of takes across slots. A changed sound is flagged without exporting patch bytes.
 
 This private view can display note text. Clear both copies before sharing the screen. **Save counts only** excludes all these field values and positions.
+
+## Compare FM takes by content
+
+After opening both backups, expand **Compare FM takes by content**. Choose a take in A. Studio checks every take in B, including those filed under other slots, names or unit aliases. An exact match must have the same observed program, tempo text, chain, clock source, ratio, transport, Warp, motion, smoothing and short-message settings. The 16 Active Step entries and the ordered CC41 list must also agree. Repeated values count. Unknown stays distinct from Off, zero or an explicitly empty list.
+
+- **One unique match** selects B only if the observed combination occurs once in each archive. Sparse observations can coincide. Verify the unit, evidence reference and firmware alongside the original recording. Those identifiers, slot, take title and notes do not determine the match.
+- **Ambiguous** means the combination repeats on one side or both. The B menu marks matching entries. Choose a take yourself. Studio never pairs records solely by list position.
+- **No exact match** leaves B unselected. Select any B take to inspect changes. A completely unobserved take cannot match automatically. A missing private section is identified separately from an empty list of takes.
+
+The detail view counts field differences and missing observations separately. **End** means an observed CC41 list ran out of events. The count and each differing event have separate rows. Compare event order only, since these records contain no event timestamps. A changed slot or title can therefore have zero performance differences.
+
+This view reads copies in memory. Neither the backup formats nor the counts-only export include a new matching table. Clear the comparison before sharing the screen.

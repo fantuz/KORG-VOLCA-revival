@@ -14,6 +14,18 @@ Stop playback and recording first. Checks need no MIDI permission. They never op
 
 Cable numbers are temporary labels for unassigned outputs. They do not create virtual MIDI ports. A selected MIDI port takes precedence. Clearing the port restores that row’s offline choice. Studio keeps these choices out of project files and live routing.
 
+## Export routing changes
+
+Run **Check song** or **Check set**, then choose **Routing plan → Use as reference**. Change one cable or clock setting and repeat the check. **Save changes** becomes available when the checked proposal differs from the reference. Changing a setting or clearing the reference disables it until there is a new comparison.
+
+The report includes the following items.
+
+- Global controller and clock-follow settings before and after.
+- Only the numbered outputs whose settings changed. A missing side indicates an added or removed row. Groups show shared destinations by number. Instrument profiles use the built-in template codes.
+- Totals for both forecasts across the same music, including conflicts, dropped notes and possible held controller values.
+
+The report omits port names, hardware identifiers, permissions, titles, individual notes and controller events. It can reveal your planned layout and summary counts. Review it before sharing. The `studio-routing-changes/1` JSON file is for reading. To reuse a proposal in **Open plan**, choose **Save plan** instead. Neither file applies settings or opens a MIDI port.
+
 ## Save and compare a routing plan
 
 Suppose you want to know whether moving Keys onto another cable would solve a channel conflict for tomorrow's set. You can test the proposal without granting MIDI access.

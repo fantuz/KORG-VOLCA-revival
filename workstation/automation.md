@@ -34,6 +34,22 @@ Check the receiving instrument's controller assignments before arming output. St
 
 The tick field is absolute from the song start, even in a zoomed bar. At 96 ticks per quarter note a sixteenth lasts 24 ticks and the second 4/4 bar begins at 384. Whole-song view shows the active arrangement. Turning Chain off plays one bar. Later points stay in the project when you shorten a song. Extending it reveals them again. Changing meter moves the bar lines around existing tick positions.
 
+## Thin several controller lanes together
+
+Choose a saved controller lane with at least three points in the visible passage. Open **MIDI → Automation → Thin points**. With several lanes saved, **Apply to** offers three scopes.
+
+| Scope | What changes |
+| --- | --- |
+| Current lane | The lane on the graph. Every new preview starts here. |
+| Current + selected | The displayed lane plus the channel and CC pairs you check. |
+| All saved lanes | Every saved lane in this song, including muted tracks. |
+
+**View** fixes the time range for all selected lanes. A bar ends just before the next bar begins. **Whole song** leaves points beyond the arrangement untouched. Each lane keeps both endpoints in the range. A lane with fewer than three points in view is unchanged.
+
+Read the before and after counts and the peak error for each lane before applying. The graph and listening buttons cover only the current lane. The same maximum held-value error applies separately to every selected lane. Repeated values can trigger hardware actions, so exclude any lane where repeats matter.
+
+**Apply** commits all reductions together. Close MIDI and choose **Undo** once to recover every original point. **Cancel** leaves the song as it was. If the destination changes during review, cancel and start a fresh preview.
+
 ## Thin a controller lane
 
 To reduce a dense recording, open **MIDI → Automation** with playback stopped and sending and recording disarmed. Choose a saved lane, then **Whole song** or a bar under **View**. **Thin points** becomes available when at least three points are visible.

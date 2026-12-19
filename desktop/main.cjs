@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.7')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.8')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -119,6 +119,13 @@ app.whenReady().then(async () => {
     if(!control('tcRepeats') || !control('timingRuns').querySelector('option[value="4"]') ||
         typeof StudioTimingCompare.byOrder!=='function' || typeof StudioTimingCompare.orderCsv!=='function')
       throw Error('Timing comparison failed')
+    const warm=new StudioTiming(),clockCheck={},denseOpening=StudioBenchmark.denseFixture()
+    if(warm.begin(clockCheck,denseOpening,Score.cursor(denseOpening))!==.128||
+        warm.begin(clockCheck,denseOpening,Score.cursor(denseOpening))!==.035||
+        typeof StudioTimingCompare.startsCsv!=='function'||!control('tcStarts')||
+        typeof CCAutomation.thinLanes!=='function'||!control('ccThinScope')||
+        typeof StudioPreflight.planChanges!=='function'||!control('saveRouteChanges'))
+      throw Error('Opening timing or rehearsal controls unavailable')
     const archivePair26=new StudioArchiveCompare.Pair()
     await archivePair26.put('A',probe.data,probe.pin)
     await archivePair26.put('B',sealed.data,sealed.pin,'practice music only')
@@ -137,7 +144,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.7 synthetic rehearsal failed')
+      throw Error('Studio 2.8 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -152,7 +159,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.7 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.8 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -261,14 +268,17 @@ app.whenReady().then(async () => {
   // Same isolated probe and mode order as workstation/test_benchmark.cjs.
   // Keep missing audio and incomplete results visible on headless hosts.
   const trials = []
-  const probes = [[false,'live',4],[true,'live',2],[true,'stage',2]]
+  // The separate clean-install job repeats all functional checks on the
+  // installed executable. Leave timing comparisons to the build runner.
+  const installOnly = process.env.STUDIO_INSTALL_CHECK === '1'
+  const probes = installOnly ? [] : [[false,'live',4],[true,'live',2],[true,'stage',2]]
   for (const [dense,alternate,count] of probes) for (let i=0;i<count;i++) {
     const first = i%2 ? alternate : 'balanced'
     const report = await window.webContents.executeJavaScript(
       'StudioBenchmark.run(' + JSON.stringify({first,dense,alternate}) + ')', true)
     trials.push(report)
   }
-  const sustainedPairs = process.platform==='darwin' && process.arch==='x64' ? 4 : 1
+  const sustainedPairs = installOnly ? 0 : (process.platform==='darwin' && process.arch==='x64' ? 4 : 1)
   for(let i=0;i<sustainedPairs;i++){
     const first=i%2?'live':'balanced'
     trials.push(await window.webContents.executeJavaScript(

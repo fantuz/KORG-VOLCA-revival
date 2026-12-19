@@ -51,6 +51,14 @@ globalThis.StudioTimingCompare=(()=>{
     const result={status:s.status,trace,rate:s.rate,attacks:s.attacks,lead:s.leadMs,arm:s.startupMs,
       first:s.attackMs[0],gap:s.maxGapMs,steps:s.steps,late:s.late,restarts:s.restarts,
       lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
+    // The longest timer gap may fall in the recording tail. Keep that
+    // distinct from older files with no wake diagnostic.
+    const wake=s.longestWake
+    if(object(wake)){
+      if(wake.nextStep===null&&wake.marginMs===null)result.wake={state:'tail'}
+      else if(integer(wake.nextStep)&&wake.nextStep>0&&wake.nextStep<=s.steps&&number(wake.marginMs))
+        result.wake={state:'pending',step:wake.nextStep,margin:wake.marginMs}
+    }
     // Never pair detections by ordinal when either recording is incomplete.
     if(s.status==='ok'){
       check(s.attacks===expected&&s.referenceAttacks===expected&&(!c||c.wavFrames===c.frames))
@@ -95,6 +103,7 @@ globalThis.StudioTimingCompare=(()=>{
     const setupOK=scoreOK&&(s.loadVoices==null||s.loadVoices===(long?668:loaded?167:0))
     const aligned=setupOK&&take.trace.state==='aligned'&&!!residuals&&
       trace.every((m,i)=>m.attackMs===s.attackMs[i])
+    if(setupOK&&number(trace[0].entryMs))take.entry=trace[0].entryMs
     // Do not silently shift an unmatched attack onto the next step. The
     // overall peak and warnings remain available even with no attribution.
     take.attribution=aligned?'aligned':!trace?'no trace':!setupOK?'score mismatch':
@@ -118,6 +127,43 @@ globalThis.StudioTimingCompare=(()=>{
         shiftMs:m?.shiftMs??null,setup
       })
     }
+  }
+
+  // A probe's setup and a delayed callback have separate clocks. Never
+  // attribute a recorded onset to the first step when marker matching failed.
+  function starts(a,b){
+    const rows=[]
+    for(const [side,groups] of [['A',a],['B',b]])if(groups){
+      for(const g of Array.isArray(groups)?groups:[groups])g.pairs.forEach((p,i)=>{
+        for(const mode of ['balanced',g.other]){
+          const t=p[mode],probe=t.events?.[0]
+          const later=t.events?.slice(1).filter(e=>e.deviation!=null)
+          const peak=later?.reduce((x,y)=>!x||Math.abs(y.deviation)>Math.abs(x.deviation)?y:x,null)
+          rows.push({side,group:g,pair:i+1,first:p.first,mode,take:t,
+            firstDeviation:probe?.deviation??null,laterPeak:peak?Math.abs(peak.deviation):null,
+            laterStep:peak?.step??null,step:probe?.stepMs??null,entry:t.entry??null,
+            ready:probe?.readyMs??null,shift:probe?.shiftMs??null,
+            wake:t.wake?.state??'unknown',next:t.wake?.step??null,margin:t.wake?.margin??null})
+        }
+      })
+    }
+    return rows
+  }
+  function startsCsv(a,b){
+    const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
+      'rate','takeStatus','attacks','expected','trace','attribution','firstDetectedMs',
+      'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
+      'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
+      'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
+      'dueMinusAttackMs','mappedGapMs']]
+    for(const r of starts(a,b)){
+      const {group:g,take:t}=r
+      rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
+        t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
+        t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs])
+    }
+    return formatCsv(rows)
   }
 
   const phaseNames={isolated:'Isolated',first:'Roll start',follow:'Roll end',after:'After roll',between:'Other steps'}
@@ -477,6 +523,23 @@ globalThis.StudioTimingCompare=(()=>{
           <div class="tcSources"></div>
           <output id="tcStatus" role="status"></output>
           <div id="tcAnalysis" hidden>
+            <details id="tcStarts">
+              <summary>First attack &amp; timer gaps</summary>
+              <div class="actions">
+                <label>Show <select id="tcStartFilter">
+                  <option value="all">Largest first deviations</option>
+                  <option value="late">Late first setups</option>
+                  <option value="gaps">Longest timer gaps</option>
+                  <option value="overdue">Overdue after gap</option>
+                  <option value="uncertain">Unconfirmed starts</option>
+                </select></label>
+                <button id="tcStartCsv">Save starts CSV</button>
+              </div>
+              <output id="tcStartCount" role="status"></output>
+              <select id="tcStartTake" aria-label="First attack take"></select>
+              <div id="tcStartDetail" aria-live="polite"></div>
+              <p>All groups in both files. The CSV includes every take, even when filtered. Times in ms. A negative margin means the deadline had passed. A timer gap can occur after the first note.</p>
+            </details>
             <details id="tcRolls">
               <summary>Dense roll timing</summary>
               <p>Only probes reach the recording. Each roll loads two steps, starting at step 6 and repeating every seven steps. The reference plays isolated probes.</p>
@@ -572,6 +635,60 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
       return parts.join(' · ')
+    }
+    let startTakes=[]
+    function renderStartTake(){
+      const row=startTakes[el('StartTake').value],detail=el('StartDetail')
+      detail.replaceChildren()
+      if(!row)return
+      const {group:g,take:t}=row
+      put(detail,'p',[g.source,title(g.workload),'Balanced + '+title(g.other),
+        title(row.first)+' first',format(t.rate)+' Hz',g.gap?'Injected '+g.gap+' ms':''].filter(Boolean).join(' · '))
+      const table=put(detail,'table',''),body=table.createTBody()
+      table.setAttribute('aria-label','First attack and timer gap in milliseconds')
+      function line(label,value,warning=false){
+        const tr=body.insertRow()
+        put(tr,'th',label).scope='row'
+        put(tr,'td',value).className=warning?'tcWarning':''
+        return tr
+      }
+      line('First deviation',signed(row.firstDeviation)).className='tcKey'
+      line('Later peak',row.laterPeak==null?'—':row.laterPeak+' at step '+row.laterStep)
+      line('Arm / start lead',format(t.arm)+' / '+format(t.lead))
+      line('First detection in WAV',format(t.first))
+      for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
+        ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
+      line('Source shift',format(row.shift),row.shift>0)
+      line('Longest timer gap',format(t.gap)).className='tcKey'
+      line(row.next?'Step '+row.next+' margin':'Next step',row.wake==='tail'?'No step pending':signed(row.margin),row.margin<0)
+      if(t.trace.state==='offset'||t.trace.state==='unmatched'){
+        line('Median gap on WAV',signed(t.trace.dueMinusAttackMs))
+        line('On worklet clock',signed(t.trace.mappedGapMs))
+      }
+      if(row.firstDeviation==null)put(detail,'p','Step deviations withheld · '+(t.attribution??'unavailable')).className='tcWarning'
+      put(detail,'p',describe(t,g.expected))
+    }
+    function renderStarts(){
+      const picker=el('StartTake'),count=el('StartCount')
+      picker.replaceChildren()
+      startTakes=[]
+      count.textContent=''
+      if(el('Starts').open&&!el('Analysis').hidden){
+        const all=starts(sides.A,sides.B),filter=el('StartFilter').value
+        const gap=filter==='gaps'||filter==='overdue'
+        const score=r=>gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
+        startTakes=all.filter(r=>filter==='late'?r.ready<0:filter==='overdue'?r.margin<0:
+          filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
+        count.textContent=startTakes.length+' of '+all.length+' takes · '+
+          all.filter(r=>r.firstDeviation==null).length+' unconfirmed starts overall'
+        for(const [i,r] of startTakes.entries()){
+          const value=gap?format(r.take.gap):signed(r.firstDeviation)
+          put(picker,'option',r.side+' · '+value+' ms · '+title(r.mode)+' · Pair '+r.pair+
+            ' · '+title(r.group.workload)+' · '+r.group.source).value=i
+        }
+      }
+      picker.hidden=!startTakes.length
+      renderStartTake()
     }
     let rollTakes=[]
     function renderRollStep(){
@@ -834,6 +951,7 @@ globalThis.StudioTimingCompare=(()=>{
       target.replaceChildren()
       entries.replaceChildren()
       el('Analysis').hidden=!a&&!b
+      renderStarts()
       renderOrders()
       renderMatches()
       renderRolls()
@@ -937,6 +1055,11 @@ globalThis.StudioTimingCompare=(()=>{
     }
     el('Csv').onclick=()=>download('Studio-timing-comparison.csv',
       new Blob([csv(selected('A'),selected('B'))],{type:'text/csv;charset=utf-8'}))
+    el('Starts').ontoggle=renderStarts
+    el('StartTake').onchange=renderStartTake
+    el('StartFilter').onchange=renderStarts
+    el('StartCsv').onclick=()=>download('Studio-timing-starts.csv',
+      new Blob([startsCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
     el('Rolls').ontoggle=renderRolls
     el('RollTake').onchange=renderRollTake
     el('RollStep').onchange=renderRollStep
@@ -967,6 +1090,7 @@ globalThis.StudioTimingCompare=(()=>{
       load('B',sides.A,el('NameA').textContent,index)
     }
     el('Clear').onclick=()=>{
+      el('StartFilter').value='all'
       el('OrderFilter').value='all'
       el('MatchFilter').value='all'
       el('MatchMetric').value='take'
@@ -994,6 +1118,6 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,rolls,rollCsv,
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,starts,startsCsv,rolls,rollCsv,
     rollMatches,rollMatchesCsv,...(root?mount(root):{})})
 })()

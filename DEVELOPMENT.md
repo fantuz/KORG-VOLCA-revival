@@ -288,6 +288,12 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.8 checks
+
+Run `node --test workstation/test_opening.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs` and the matching four `_ui.cjs` scripts after rebuilding. Keep the [injected delay](workstation/intel.md#controlled-audio-experiment) separate from ordinary benchmark data. The older [RC continuity test](workstation/rc-continuity.md) needs three extracted editors, including the pinned Studio 2.7 editor.
+
+Run `python -m unittest desktop.test_install_check workstation.test_package workstation.test_release recovery.test_cold_starts` for local synthetic checks. Use the [release workflow](desktop/RELEASE.md) for actual installations on fresh GitHub hosts. The release job requires [installation receipts](desktop/install_check.md) from the same commit.
+
 ## Studio 2.7 checks
 
 Use [the single release template](workstation/RELEASE.md) and [staging notes](desktop/RELEASE.md) for new releases. Studio 2.7 replaces the separate desktop and browser release jobs with one stable tag. The same four runners build and launch native packages. Use the [historical browser audit](workstation/history-2.7.md) for earlier versions.

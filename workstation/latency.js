@@ -46,7 +46,26 @@ globalThis.StudioTiming=class StudioTiming {
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
   // Only an internal start passes a clock. Following MIDI leaves it unused.
-  begin(ctx=null){
+  // The 2.7 Intel Mac trace spent 116.1 ms setting up its first chord.
+  // Move 93 ms of Balanced pre-roll into the scheduling budget. Never
+  // delay a live keyboard, external clock, overdub, or subsequent start.
+  opening(ctx,score,next,ports=null,writing=false){
+    if(!ctx||!score||!next||this.mode!=='balanced'||this.startedClocks.has(ctx)||
+        writing||!score.master||ports&&(ports.mode!=='internal'||ports.input||ports.output||ports.buses.length))return false
+    let attacks=0
+    for(const [i,part] of score.scenes[next.scene].entries()){
+      if(!score.mix[i].level||!Score.audible(score,i))continue
+      const n=Score.timeAt(score,i,next.position)
+      if(n===null)continue
+      attacks+=Score.events(part,i,n,n+1,{linked:score.linked}).length
+      if(attacks>=8)return true
+    }
+    return false
+  }
+  warmup(ctx,...args){
+    return this.opening(ctx,...args) ? .307 : this.settings.warmup
+  }
+  begin(ctx=null,score=null,next=null,ports=null,writing=false){
     this.origin=null
     this.guard=0
     this.pressure=0
@@ -56,8 +75,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
+    this.openingWindow=this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
-    this.startLead=this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.startLead=this.openingWindow ? .128 : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.startedClocks.add(ctx)
     return this.startLead
   }
@@ -111,13 +131,14 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   get horizon(){
-    if(this.preview||this.dense||this.burstUntil!==null)return .208
+    if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
+    this.openingWindow=false
     this.steps++
     this.preview=false
     this.stepVoices=0

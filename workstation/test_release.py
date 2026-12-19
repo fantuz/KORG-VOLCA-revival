@@ -1,5 +1,6 @@
 """Check the linked release template without downloading or publishing assets."""
 
+import json
 import re
 import unittest
 
@@ -58,7 +59,14 @@ class ReleaseTests(unittest.TestCase):
                 dist.mkdir(parents=True)
                 for name in names:
                     (dist / name).write_bytes(("Synthetic " + name).encode())
-            with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary")}):
+                receipt = build / "checks" / ("install-" + runner) / "install-receipt.json"
+                receipt.parent.mkdir()
+                data = dict(format="studio-install/1", runner=runner, version=release.VERSION,
+                            commit="a"*40, removed=True, projectPreserved=True,
+                            digests={n: sha256((dist / n).read_bytes()).hexdigest() for n in names},
+                            launches={n: dict(loop=32, parts=23, restoreTrials=13) for n in names})
+                receipt.write_text(json.dumps(data), encoding="utf8")
+            with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40}):
                 (build / "failed").mkdir()
                 from shutil import copytree
                 copytree(build / "checks", build / "failed" / "checks")
@@ -74,6 +82,26 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual((folder / release.CHECKSUMS).read_text().splitlines(), expected)
             self.assertEqual((build / "summary").read_text().splitlines()[0], "tag=" + release.TAG)
             self.assertEqual((build / "RELEASE.md").read_text(encoding="utf-8").count("/releases/download/"), 8)
+
+    def test_install_receipt_must_match_build_and_removal(self):
+        from desktop import stage
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "install-receipt.json"
+            values = {"package": "e"*64}
+            commit = "a"*40
+            fields = dict(format="studio-install/1", runner="Linux-X64", commit=commit,
+                          version=release.VERSION, removed=True, projectPreserved=True, digests=values,
+                          launches={"package": dict(loop=32, parts=23, restoreTrials=13)})
+            for field, bad in [(None, None), ("removed", False), ("projectPreserved", False),
+                               ("runner", "macOS-X64"), ("version", "2.7.0"), ("commit", "b"*40),
+                               ("digests", {"package": "a"*64}), ("launches", {}),
+                               ("launches", {"package": {"loop": 31}})]:
+                if field:
+                    path.write_text(json.dumps({**fields, field: bad}), encoding="utf8")
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "installation"):
+                    stage.verify_install(path, "Linux-X64", commit, values)
 
     def test_missing_extra_or_empty_assets_stop_generation(self):
         files = {d.name: 120 for d in release.downloads(release.VERSION)}

@@ -22,9 +22,10 @@
 #preserve .prPairCard label{display:grid;gap:4px;font-size:12px}
 #preserve .prPairCard input{min-width:0;width:100%}
 #prCompareBackups .actions{flex-wrap:wrap}
-#prUnitChanges .prPairGrid,#prUnitFields{margin:8px 12px}
-#prUnitChanges label{display:grid;min-width:0;gap:5px}
-#prUnitChanges select{min-width:0;width:100%}
+:is(#prUnitChanges,#prFMTakeMatches) .prPairGrid,#prUnitFields{margin:8px 12px}
+:is(#prUnitChanges,#prFMTakeMatches) label{display:grid;min-width:0;gap:5px}
+:is(#prUnitChanges,#prFMTakeMatches) select{min-width:0;width:100%}
+#prFMMatchRows{overflow-wrap:anywhere;white-space:pre-wrap}
 #prUnitFields{max-height:320px;overflow:auto;white-space:pre-wrap}
 #prUnitFields>div>div{min-width:0;overflow-wrap:anywhere}
 #prPairActions[hidden]{display:none}
