@@ -77,9 +77,16 @@ async function main(){
     t.firstSignal={sample,frame:sample+100,armFrame:100,armMs:5,deliveryMs:903}
     t.actionToAudioMs=Math.round((5+1000*sample/t.rate)*1000)/1000
     t.actionToNoticeMs=903
+    t.startup={policy:'steady',contextMs:10,graphMs:4,resumeMs:1,clockMs:75,recorderMs:t.startupMs-90,
+      firstProgressMs:1,targetMs:307,clockAgeMs:110,waitMs:70,checks:4,steady:3}
     await load('A','New.json',modern)
     await choose('audio')
     assert.equal(await count(),1)
+    assert.match(await detail(),/To first audio ≈.*To notification903/)
+    assert.match(await detail(),/Clock policySteady.*Build mixer4.*Clock wait \/ target70 \/ 307.*Steady polls \/ checks3 \/ 4/)
+    t.startup.clockMs=0
+    await load('A','Inconsistent.json',modern)
+    assert.doesNotMatch(await detail(),/Clock policy/)
     assert.match(await detail(),/To first audio ≈.*To notification903/)
     await click('tcClear')
     assert.deepEqual(await state(),before)

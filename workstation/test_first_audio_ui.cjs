@@ -34,11 +34,41 @@ async function trial(browser,file,dense,record,warm){
       }
       // Observe a parallel, silent branch on both releases. Load during the
       // normal warm-up. Require at least a silent quantum before first audio.
-      let action,armed,frame
+      let action,armed,frame,contextMs=0,resumeMs=0,setupMs=0,recordMs=0,firstProgressMs=null
+      const round=x=>Math.round(x*1000)/1000
+      if(!warm){
+        const Original=window.AudioContext
+        window.AudioContext=class extends Original{
+          constructor(...args){
+            const start=performance.now()
+            super(...args)
+            contextMs=performance.now()-start
+            // Independent observation with the same polling on older editors.
+            const observe=()=>{
+              if(this.currentTime>0)firstProgressMs=performance.now()-action
+              else if(performance.now()-action<4000)setTimeout(observe,8)
+            }
+            observe()
+          }
+          async resume(){
+            const start=performance.now()
+            await super.resume()
+            resumeMs+=performance.now()-start
+          }
+        }
+      }
+      const recordStart=TakeRecorder.prototype.start
+      TakeRecorder.prototype.start=async function(...args){
+        const start=performance.now()
+        await recordStart.apply(this,args)
+        recordMs=performance.now()-start
+      }
       const setup=audio
       let attached
       audio=async function(){
+        const stamp=performance.now()
         await setup()
+        if(action!=null)setupMs=performance.now()-stamp
         attached??=(async()=>{
           await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+
             encodeURIComponent('('+observer.toString()+')()'))
@@ -46,11 +76,14 @@ async function trial(browser,file,dense,record,warm){
           tap.port.onmessage=({data})=>{
             const notice=performance.now()-action
             window.firstFrame=data.frame
-            const round=x=>Math.round(x*1000)/1000
             window.result={format:'studio-action/1',edition:document.title,button:record?'Record':'Play',
               chord:dense?'dense':'sparse',context:warm?'warm':'cold',rate:ctx.sampleRate,
               armMs:round(armed-action),leadMs:round(timing.startLead*1000),
-              initialSilence:data.frame-data.first,
+              initialSilence:data.frame-data.first,contextMs:round(contextMs),
+              mixerAndSetupMs:round(setupMs-contextMs-resumeMs),resumeMs:round(resumeMs),
+              firstProgressMs:firstProgressMs===null?null:round(firstProgressMs),
+              recordMs:round(recordMs),remainingMs:round(armed-action-setupMs-recordMs),
+              clock:timing.lastStartup??null,
               audioMs:round(armed-action+1000*(data.frame-frame)/ctx.sampleRate),noticeMs:round(notice)}
           }
           meter.connect(tap).connect(ctx.destination)
@@ -77,6 +110,19 @@ async function trial(browser,file,dense,record,warm){
     const result=await page.evaluate(()=>window.result)
     assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
     assert.equal(result.leadMs,dense?128:35)
+    if(result.edition==='Volca Revival Studio 2.10')assert.ok(result.clock)
+    if(result.clock){
+      assert.ok(['steady','warm','fallback'].includes(result.clock.policy))
+      if(warm)assert.equal(result.clock.policy,'warm')
+      if(result.clock.policy==='steady')assert.ok(result.clock.steady>=3&&result.clock.clockAgeMs>=100)
+    }
+    if(result.clock&&!record&&!warm){
+      await page.click('#play')
+      await page.waitForFunction(()=>playing)
+      const replay=await page.evaluate(()=>({lead:timing.startLead,target:timing.lastStartup.targetMs}))
+      assert.deepEqual(replay,{lead:.035,target:0})
+      await page.click('#stop')
+    }
     if(record){
       await page.waitForSelector('#take:visible')
       if(await page.locator('#takeLatency').count()){

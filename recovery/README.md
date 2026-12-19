@@ -1,5 +1,7 @@
 # Volca and Monotribe recovery
 
+With Studio 2.10, [compare Bass and Keys board records](board_records.md) from intake and return. Check both controllers for inconsistent markings, ordinary export sizes and replacement evidence. All examples are synthetic.
+
 With Studio 2.9, [review incomplete Bass and Keys service histories](service_history.md) alongside the [two-start evidence](cold_starts.md). Check readback order separately for both controllers without assuming that two recorders shared a clock.
 
 Studio 2.6 can [compare two verified backups](archive_compare.md) without loading them and [document handoffs between two Monotribes](tribe_sync.md). The SYNC worksheet is a separate private file.

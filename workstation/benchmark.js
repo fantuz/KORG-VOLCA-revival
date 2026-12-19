@@ -149,9 +149,10 @@ globalThis.StudioBenchmark=(()=>{
       (loose?' · Check marker alignment in '+quantity(loose):'')
   }
 
-  function compare(take,reference,sustained=false){
+  function compare(take,reference,sustained=false,cycles=1){
     const live=take.attacks,offline=reference.attacks
-    const expected=sustained?longScoreMs:scoreMs
+    const expected=cycles===1?(sustained?longScoreMs:scoreMs):
+      Array.from({length:cycles},(_,j)=>longScoreMs.map(ms=>ms+j*7500)).flat()
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
     // Attribute missing detections without sliding later markers into empty
@@ -185,9 +186,14 @@ globalThis.StudioBenchmark=(()=>{
     const deviations=offline.map((a,i)=>a.ms-expected[i])
     if(Math.max(...deviations)-Math.min(...deviations)>4)
       return {...result,status:'incomplete',reason:'Offline reference drifted from the score.'}
-    const offsets=live.map((a,i)=>a.ms-offline[i].ms).sort((a,b)=>a-b)
-    const middle=offsets.length/2,median=(offsets[middle-1]+offsets[middle])/2
+    const offsets=live.map((a,i)=>a.ms-offline[i].ms)
+    const ordered=offsets.slice().sort((a,b)=>a-b)
+    const middle=ordered.length/2,median=(ordered[middle-1]+ordered[middle])/2
     const maxResidual=Math.max(...offsets.map(v=>Math.abs(v-median)))
+    // Use the same unrounded median and offsets for both the whole take and
+    // each four-bar block. A restart cannot be hidden by recentering a block.
+    if(cycles>1)result.blockPeaksMs=Array.from({length:cycles},(_,i)=>
+      round(Math.max(...offsets.slice(20*i,20*(i+1)).map(v=>Math.abs(v-median)))))
     return {...result,status:'ok',medianOffsetMs:round(median),maxResidualMs:round(maxResidual),
       maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
   }
@@ -206,13 +212,14 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal,load,sustained){
+  async function take(song,mode,signal,load,sustained,session=null){
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
-    const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
+    const {steps,secondsAt}=Score.timeline(song,1,session?song.chain.length:sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
+    const created=performance.now()
     let interval,recorder,closed=false
     async function capture(){
       const graph=new StudioMix(ctx,song)
@@ -229,7 +236,7 @@ globalThis.StudioBenchmark=(()=>{
         loadMeter=ctx.createAnalyser()
         loadMeter.fftSize=2048
         samples=new Float32Array(loadMeter.fftSize)
-        // Keep only the six markers in the recorder. The second mixer is
+        // Keep only the markers in the recorder. The second mixer is
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
@@ -246,6 +253,8 @@ globalThis.StudioBenchmark=(()=>{
             const start=mixer.hit(target,i,hit,when,mix,elapsed)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
             timing.observeVoice(due,ready)
+            if(session)session.voice(j,timing.stepVoices,target===song?'probe':roll?'roll':'ordinary',
+              i,hit,due,ready,start,stepMs,wakeMs)
             if(target===load){
               loadVoices++
               if(roll){
@@ -261,17 +270,24 @@ globalThis.StudioBenchmark=(()=>{
       let finish
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
+      const connected=performance.now()
       if(ctx.state!=='running')await ctx.resume()
+      const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      const warmup=timing.warmup(ctx,...opening)
-      while(!closed&&ctx.currentTime<warmup)await delay(poll)
+      const gate=timing.startupGate(ctx,...opening)
+      let startup
+      while(!closed&&!(startup=gate()))await delay(poll)
       if(closed)return
+      const ready=performance.now()
       await recorder.start({timing:true,actionAt:started})
       if(closed)return
-      const startupMs=round(performance.now()-started)
+      const armed=performance.now(),startupMs=round(armed-started)
+      Object.assign(startup,{contextMs:round(created-started),graphMs:round(connected-created),
+        resumeMs:round(running-connected),clockMs:round(ready-running),recorderMs:round(armed-ready)})
       const lead=timing.begin(ctx,...opening)
       let when=ctx.currentTime+lead,j=0
+      if(session)session.origin=when
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
@@ -301,6 +317,7 @@ globalThis.StudioBenchmark=(()=>{
                 }
                 loadMeter.getFloatTimeDomainData(samples)
                 for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
+                if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               }
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
@@ -320,7 +337,7 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
         sustainedGuards:timing.sustainedGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -330,7 +347,7 @@ globalThis.StudioBenchmark=(()=>{
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
-    try{return await bounded(capture(),signal,sustained?13000:6000)}
+    try{return await bounded(capture(),signal,session?session.cycles*8000+12000:sustained?13000:6000)}
     finally{
       closed=true
       clearInterval(interval)
@@ -370,6 +387,28 @@ globalThis.StudioBenchmark=(()=>{
     }finally{busy=false}
   }
 
+  // One clock and one uninterrupted capture for the entire rehearsal.
+  // The ordinary paired benchmark keeps its original score and receipt.
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress}={}){
+    if(busy)throw Error('A timing check is already running.')
+    const session=StudioLongRehearsal.session(mode,cycles,onProgress)
+    if(signal?.aborted)throw Error('Rehearsal cancelled.')
+    if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
+      throw Error('Rehearsal requires Web Audio, offline rendering and AudioWorklet.')
+    busy=true
+    try{
+      const song=session.repeat(fixture(true)),load=session.repeat(denseFixture(true))
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session)
+      // Reuse one offline four-bar reference. Compare all bars with a
+      // single offset so a mid-song slip survives the block boundaries.
+      const ref=await bounded(StudioMix.render(fixture(true),-1,1,4).then(measure),signal,6000)
+      const reference={attacks:Array.from({length:cycles},(_,j)=>
+        ref.attacks.map(a=>({...a,ms:a.ms+7500*j}))).flat()}
+      const measured=await bounded(measure(wav,trace,continuity),signal,6000)
+      return session.finish(metrics,compare(measured,reference,true,cycles))
+    }finally{busy=false}
+  }
+
   function describe(report){
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
@@ -377,6 +416,7 @@ globalThis.StudioBenchmark=(()=>{
       if(r.status!=='ok')return label+' · '+r.reason+
         (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
       return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
+        (r.startup?'Clock wait '+r.startup.waitMs+' ms ('+r.startup.policy+') · ':'')+
         (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
         (r.actionToNoticeMs!=null?r.actionToNoticeMs+' ms to notification · ':'')+
         (r.sustainedGuards?r.sustainedGuards+' sustained extensions · ':'')+
@@ -390,5 +430,5 @@ globalThis.StudioBenchmark=(()=>{
         traceWarning([r.traceCheck])
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
+  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
 })()

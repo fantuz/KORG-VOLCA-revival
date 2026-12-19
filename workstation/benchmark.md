@@ -1,5 +1,7 @@
 # Compare the web editor and desktop app
 
+Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).
+
 The [browser driver](test_benchmark.cjs) and each packaged app’s [smoke test](../desktop/main.cjs) run the same [silent timing check](benchmark.js). Each run creates a private score, a fresh Web Audio context for each mode, a Studio mixer and a recorder. The monitor stays at zero gain. No MIDI port, microphone, project or recording from the editor enters this check.
 
 Studio 2.9 adds [the wait to first audio](first-audio.md). In **First attack & timer gaps**, choose **Longest wait to first audio**. The starts CSV adds `actionToAudioMs`, `actionToNoticeMs` and `sustainedGuards`. Older trials have blank fields. A delayed notification can coexist with an on-time note. See [repeated delays](stalls-2.9.md).

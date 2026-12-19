@@ -10,6 +10,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(!['balanced','live','stage'].includes(mode))throw Error('Select Balanced, Live or Stage timing.')
     this.mode=mode
     this.startLead=null
+    this.lastStartup=null
     // Stage trades responsiveness for a prepared arrangement. Even at 240 BPM
     // the fifth step is due 350 ms after a four-step initial scheduling pass.
     this.settings=Object.freeze({
@@ -68,6 +69,38 @@ globalThis.StudioTiming=class StudioTiming {
   }
   warmup(ctx,...args){
     return this.opening(ctx,...args) ? .307 : this.settings.warmup
+  }
+  // The age of a newly created context can include a stalled or suspended
+  // clock. Only shorten the wait after observing sustained forward progress.
+  startupGate(ctx,score,next,ports=null,writing=false){
+    const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
+      ? 0 : this.warmup(ctx,score,next,ports,writing)
+    const started=performance.now(),initial=ctx.currentTime
+    const eligible=this.mode==='balanced'&&!this.startedClocks.has(ctx)&&
+      this.local(ports,writing)&&initial<localLimit
+    let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
+    return (now=performance.now(),armed=writing)=>{
+      const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
+      if(clock>last&&first===null)first=now-started
+      if(now>stamp){
+        checks++
+        if(ctx.state==='running'&&elapsed>=10&&elapsed<=40&&advance>0&&
+            Math.abs(advance-elapsed)<=Math.max(6,elapsed*.35))steady++
+        else steady=0
+        last=clock
+        stamp=now
+      }
+      // The user can still arm overdub while audio is preparing.
+      const local=this.local(ports,armed)
+      const limit=local?localLimit:this.settings.warmup
+      const early=eligible&&local&&this.mode==='balanced'&&
+        !this.startedClocks.has(ctx)&&clock>=.100&&steady>=3&&ctx.state==='running'
+      if(clock<limit&&!early)return null
+      const ms=x=>Math.round(x*1000)/1000
+      return {policy:initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
+        targetMs:ms(limit*1000),clockAgeMs:ms(clock*1000),waitMs:ms(now-started),
+        firstProgressMs:first===null?null:ms(first),checks,steady}
+    }
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false){
     this.origin=null
@@ -251,6 +284,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
+    if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',

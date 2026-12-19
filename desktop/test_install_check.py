@@ -5,6 +5,7 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -104,7 +105,7 @@ class InstallTests(unittest.TestCase):
             upgrade.previous_packages("Linux-X64")
 
         def wrong(*args):
-            self.assertIn("/releases/download/studio-v2.8.0/", args[-1])
+            self.assertIn("/releases/download/studio-v2.9.0/", args[-1])
             args[-2].write_bytes(b"unverified")
         with (patch.object(checks, "check_runner", return_value="macOS-X64"),
               patch.object(pack, "run", side_effect=wrong), patch.object(checks, "install") as installer,
@@ -119,7 +120,8 @@ class InstallTests(unittest.TestCase):
         digests = {name: "f"*64}
         item = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior, toSha256=digests[name],
                     samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
-                    project="a"*64, draft="d"*64)
+                    project="a"*64, draft="d"*64, rolledBack=True, retried=True,
+                    interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64)
         upgrade.verify(runner, digests, {name: item})
         for bad in (None, {}, {"other": item}, {name: []}):
             with self.assertRaises(ValueError):
@@ -128,13 +130,79 @@ class InstallTests(unittest.TestCase):
             bad = {name: {**item, field: "0"*64 if "Sha" in field else False}}
             with self.subTest(field=field), self.assertRaises(ValueError):
                 upgrade.verify(runner, digests, bad)
+        with self.assertRaises(ValueError):
+            upgrade.verify(runner, digests, {name: dict(item, snapshotSha256=None, restoredSha256=None)})
+
+    def test_snapshot_verifies_paths_and_bytes_and_never_merges_profiles(self):
+        source = self.root / "profile"
+        saved = self.root / "snapshot"
+        restored = self.root / "recovered"
+        source.mkdir()
+        with self.assertRaisesRegex(ValueError, "Empty profile"):
+            upgrade.copy_profile(source, saved)
+        (source / "Local Storage").mkdir()
+        (source / "Local Storage" / "draft").write_bytes(b"earlier")
+        (source / "SingletonLock").write_bytes(b"ephemeral")
+        digest = upgrade.copy_profile(source, saved)
+        self.assertFalse((saved / "SingletonLock").exists())
+        (source / "Local Storage" / "draft").write_bytes(b"updated")
+        self.assertEqual(upgrade.copy_profile(saved, restored, digest), digest)
+        self.assertEqual((restored / "Local Storage" / "draft").read_bytes(), b"earlier")
+        self.assertNotEqual(upgrade.profile_digest(source), digest)
+        with self.assertRaises(FileExistsError):
+            upgrade.copy_profile(saved, source, digest)
+        (saved / "Local Storage" / "draft").rename(saved / "moved")
+        with self.assertRaisesRegex(ValueError, "snapshot changed"):
+            upgrade.copy_profile(saved, self.root / "other", digest)
+        self.assertFalse((self.root / "other").exists())
+
+    def test_interruption_requires_the_expected_exit_and_pending_receipt(self):
+        trial = upgrade.Upgrade(self.root / "old.zip", self.root, {})
+        def interrupt(code):
+            return subprocess.CalledProcessError(code, "synthetic")
+        with patch.object(pack, "run") as run:
+            with self.assertRaisesRegex(ValueError, "controlled interruption"):
+                trial.drive("open", pack.VERSION)
+            run.side_effect = interrupt(1)
+            with self.assertRaises(subprocess.CalledProcessError):
+                trial.drive("open", pack.VERSION)
+            run.side_effect = interrupt(upgrade.INTERRUPT_EXIT)
+            with self.assertRaisesRegex(ValueError, "interruption evidence"):
+                trial.drive("open", pack.VERSION)
+            (self.root / "pending.json").write_text("{}")
+            trial.drive("open", pack.VERSION)
+            with self.assertRaises(subprocess.CalledProcessError):
+                trial.drive("restart", pack.VERSION)
+            (self.root / "open.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "interruption evidence"):
+                trial.drive("open", pack.VERSION)
+
+    def test_replacement_rechecks_both_package_digests_on_each_pass(self):
+        old, new = self.root / "old.zip", self.root / "new.zip"
+        old.write_bytes(b"original")
+        new.write_bytes(b"update")
+        trial = upgrade.Upgrade(old, self.root, {p: pack.checksum(p) for p in (old, new)})
+        self.assertEqual(list(checks.versions(new, None)), [(new, pack.VERSION)])
+        steps = [(old, upgrade.PREVIOUS), (new, pack.VERSION)]
+        self.assertEqual(list(checks.versions(new, trial)), steps * 2)
+        for i, (path, _) in enumerate(steps):
+            seq = checks.versions(new, trial)
+            for _ in range(i + 2):
+                next(seq)
+            before = path.read_bytes()
+            path.write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                next(seq)
+            path.write_bytes(before)
 
     def test_second_launch_must_read_the_original_project_and_checkpoint(self):
         app = self.root / "app"
         app.mkdir()
         info = app / "package.json"
         (app / "studio.html").write_bytes(b"earlier editor")
-        trial = upgrade.Upgrade(self.root / "old.zip", self.root)
+        trial = upgrade.Upgrade(self.root / "old.zip", self.root, {})
+        (self.root / "profile").mkdir()
+        (self.root / "profile/draft").write_bytes(b"earlier")
         earlier = dict(checkpoint="c"*64, project="a"*64, draft="d"*64)
         (self.root / "earlier.json").write_text(json.dumps(earlier))
         with (patch.object(trial, "drive") as drive,
@@ -145,26 +213,72 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "original executable"):
                 trial.visit("Other", self.root, pack.VERSION)
             valid = dict(earlier, samples=3)
-            (self.root / "open.json").write_text(json.dumps(valid))
+            (self.root / "pending.json").write_text(json.dumps(valid))
             (self.root / "restart.json").write_text(json.dumps(dict(valid, project="b"*64)))
             with self.assertRaisesRegex(ValueError, "restart"):
                 trial.visit("Studio", self.root, pack.VERSION)
             self.assertEqual([c.args[0] for c in drive.call_args_list], ["seed", "open", "restart"])
 
+    def test_rollback_and_retry_require_verified_song_and_checkpoint(self):
+        app = self.root / "app"
+        app.mkdir()
+        (app / "studio.html").write_bytes(b"prior")
+        old, new = self.root / "old.zip", self.root / "new.zip"
+        old.write_bytes(b"original")
+        new.write_bytes(b"update")
+        earlier = dict(checkpoint="c"*64, project="a"*64, draft="d"*64)
+        for fail in ("rollback", "retry", "retry-restart", None):
+            with self.subTest(fail=fail), TemporaryDirectory(dir=self.root) as temp:
+                work = Path(temp)
+                trial = upgrade.Upgrade(old, work, {p: pack.checksum(p) for p in (old, new)})
+                def driver(action, version):
+                    if action == "seed":
+                        (work / "earlier.json").write_text(json.dumps(earlier))
+                        (work / "profile").mkdir()
+                        (work / "profile/draft").write_bytes(b"earlier")
+                        return
+                    if action == "open":
+                        (work / "profile/draft").write_bytes(b"updated")
+                    if action == "rollback":
+                        self.assertEqual((work / "profile/draft").read_bytes(), b"updated")
+                        self.assertEqual((work / "recovered/draft").read_bytes(), b"earlier")
+                        (work / "recovered/draft").write_bytes(b"reopened")
+                    result = dict(earlier, samples=3)
+                    if fail == action:
+                        result["checkpoint"] = "e"*64
+                    label = "pending" if action == "open" else action
+                    (work / (label + ".json")).write_text(json.dumps(result))
+                def journey():
+                    for _, version in checks.versions(new, trial):
+                        (app / "package.json").write_text(json.dumps({"version": version}))
+                        result = trial.visit("Studio", self.root, version)
+                    return result
+                with (patch.object(trial, "drive", side_effect=driver) as drive,
+                      patch.object(upgrade, "EDITOR_SHA", pack.checksum(app / "studio.html"))):
+                    if fail:
+                        with self.assertRaisesRegex(ValueError, "survive " + fail):
+                            journey()
+                    else:
+                        result = journey()
+                        self.assertEqual(result["snapshotSha256"], result["restoredSha256"])
+                        self.assertTrue(result["rolledBack"] and result["retried"])
+                        self.assertEqual([c.args[0] for c in drive.call_args_list],
+                                         ["seed", "open", "restart", "rollback", "retry", "retry-restart"])
+                        with self.assertRaisesRegex(ValueError, "order"):
+                            trial.visit("Studio", self.root, pack.VERSION)
+
     def test_portable_replacement_at_same_path_drops_retired_files(self):
         target = self.root / "current"
         old = self.root / "old"
         new = self.root / "new"
-        old.mkdir()
-        new.mkdir()
-        (old / "obsolete").touch()
-        (new / "updated").touch()
-        checks.replace_folder(old, target, False)
-        with self.assertRaises(FileExistsError):
-            checks.replace_folder(new, target, False)
-        checks.replace_folder(new, target, True)
-        self.assertTrue((target / "updated").exists())
-        self.assertFalse((target / "obsolete").exists())
+        for step, source in enumerate((old, new, old, new)):
+            source.mkdir()
+            (source / source.name).touch()
+            if step:
+                with self.assertRaises(FileExistsError):
+                    checks.replace_folder(source, target, False)
+            checks.replace_folder(source, target, step)
+            self.assertEqual(list(target.iterdir()), [target / source.name])
 
     def test_no_receipt_after_failed_upgrade(self):
         name, = release.native_files()["macOS-X64"]

@@ -1,5 +1,7 @@
 # Independent recovery review for one Bass or Keys
 
+If intake and return reports exist, [check the identity of both boards](board_records.md). An identical product ID can describe different physical parts.
+
 If two startup reports already exist, [check their power histories](cold_starts.md) separately. A restart can occur with one or both boards still powered.
 
 Use the [service history review](service_history.md) to compare uncertain or missing readback times against startup evidence. It keeps unrelated clocks separate.

@@ -6,6 +6,12 @@
 #timingCompare .tcSources>div{border-top:2px solid var(--mint);padding:8px 0}
 #timingCompare .tcSources>div+div{border-color:var(--on)}
 #timingCompare .actions{gap:6px}
+#tcLongProgress{width:100%;margin-top:10px;accent-color:var(--mint)}
+#tcLong label{min-width:0}
+#tcLong #tcLongEvents{padding:8px;margin-bottom:10px;background:var(--card);border-left:2px solid var(--on)}
+#tcLong #tcLongEvents select{max-width:100%}
+#tcLong table th:first-child{width:15%}
+#tcLong table td:last-child{font-weight:650}
 #timingCompare button{padding:5px 9px}
 #timingCompare select{width:100%;margin:5px 0;background:var(--card)}
 #timingCompare output{display:block;color:var(--sub);margin-top:5px}

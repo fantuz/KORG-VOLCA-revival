@@ -1,5 +1,7 @@
 # Can the service record establish what happened before the first start?
 
+Check [the identity of both boards](board_records.md) separately. An ordered timeline can still describe a replacement.
+
 A Bass report says both controllers were read back before startup. A separate log records the main controller coming back on at 1,000 ms. Which entries support that claim?
 
 | Documented end of a readback | Result for this one comparison |

@@ -1,5 +1,7 @@
 # Compare Studio timing across versions
 
+Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).
+
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
 ## First attack and timer gaps

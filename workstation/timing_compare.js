@@ -20,6 +20,19 @@ globalThis.StudioTimingCompare=(()=>{
     check(typeof text==='string'&&text.length<=160)
     return text.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim()
   }
+  const armParts=['contextMs','graphMs','resumeMs','clockMs','recorderMs']
+  const startupFields=['policy',...armParts,'targetMs','clockAgeMs','waitMs','firstProgressMs','checks','steady']
+  function startup(s){
+    const d=s.startup
+    if(!object(d)||!['steady','warm','fixed','fallback'].includes(d.policy))return
+    if(![...armParts,'targetMs','clockAgeMs','waitMs'].every(k=>number(d[k])&&d[k]>=0)||
+      !integer(d.checks)||!integer(d.steady)||d.steady>d.checks||
+      !(d.firstProgressMs===null||number(d.firstProgressMs)&&d.firstProgressMs>=0&&d.firstProgressMs<=d.waitMs)||
+      d.waitMs>d.clockMs+.002||
+      Math.abs(armParts.reduce((sum,k)=>sum+d[k],0)-s.startupMs)>.005)return
+    if(d.policy==='steady'&&(d.steady<3||d.clockAgeMs<100||d.clockAgeMs>d.targetMs))return
+    return Object.fromEntries(startupFields.map(k=>[k,d[k]]))
+  }
   function take(s,expected,workload){
     check(object(s)&&['ok','incomplete','unavailable'].includes(s.status))
     if(s.status==='unavailable')return {status:s.status,trace:{state:'unavailable'}}
@@ -53,6 +66,8 @@ globalThis.StudioTimingCompare=(()=>{
       lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
     // Rebuild the estimate from the two audio frames. A late port message
     // cannot tell us when the signal began. Older files lack that anchor.
+    const phase=startup(s)
+    if(phase)result.startup=phase
     const pulse=s.firstSignal
     if(s.sustainedGuards!=null&&integer(s.sustainedGuards))result.extensions=s.sustainedGuards
     if(s.status==='ok'&&object(pulse)&&integer(pulse.sample)&&
@@ -168,13 +183,13 @@ globalThis.StudioTimingCompare=(()=>{
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
-      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards']]
+      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields]]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
         t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
         t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
-        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions])
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions,...startupFields.map(k=>t.startup?.[k])])
     }
     return formatCsv(rows)
   }
@@ -675,6 +690,16 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.extensions!=null)line('Sustained extensions',format(t.extensions))
       line('Arm / start lead',format(t.arm)+' / '+format(t.lead))
       line('First detection in WAV',format(t.first))
+      if(t.startup){
+        const d=t.startup
+        line('Clock policy',title(d.policy)).className='tcKey'
+        for(const [i,label] of ['Create audio context','Build mixer','Resume audio','Prepare and wait','Arm recorder'].entries())
+          line(label,format(d[armParts[i]]))
+        line('Clock wait / target',format(d.waitMs)+' / '+format(d.targetMs))
+        line('Clock age at start',format(d.clockAgeMs))
+        line('First observed progress',format(d.firstProgressMs))
+        line('Steady polls / checks',d.steady+' / '+d.checks)
+      }
       for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
         ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
       line('Source shift',format(row.shift),row.shift>0)
@@ -1125,10 +1150,12 @@ globalThis.StudioTimingCompare=(()=>{
       render()
       status('Comparison cleared.')
     }
+    const rehearsal=globalThis.StudioLongRehearsal?.mount(root)
     return {offer(receipt){
       latest=receipt
       for(const side of sections)el('Use'+side).disabled=false
     },busy(value){
+      rehearsal?.busy(value)
       el('Controls').disabled=value
       if(value){
         for(const side of sections)revision[side]++

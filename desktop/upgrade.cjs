@@ -1,4 +1,4 @@
-// CI only. Open two installed versions with a single disposable Electron profile.
+// CI only. The rollback opens a verified copy, leaving the updated profile intact.
 'use strict'
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
@@ -59,7 +59,7 @@ async function exercise(page,work,phase,version){
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
   assert.equal(before.samples,3)
-  if(phase==='open'){
+  if(phase==='open'||phase==='rollback'){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
     // Only after checking autosave, reopen the different saved song through the normal importer.
@@ -78,14 +78,17 @@ async function exercise(page,work,phase,version){
 async function main(){
   const [executablePath,work,version,phase]=process.argv.slice(2)
   assert.equal(process.env.STUDIO_INSTALL_CHECK,'1')
+  assert.equal(process.env.GITHUB_ACTIONS,'true')
   assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
   assert.equal(process.env.GITHUB_REF,'refs/heads/main')
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
-  assert.ok(['seed','open','restart'].includes(phase))
+  assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase))
   assert.equal(path.dirname(fs.realpathSync(work)),fs.realpathSync(path.resolve(__dirname,'../build/desktop')))
-  const profile=path.join(work,'profile')
+  const restored=['rollback','retry','retry-restart'].includes(phase)
+  const profile=path.join(work,restored?'recovered':'profile')
   if(phase==='seed')fs.mkdirSync(profile)
   else assert.ok(fs.statSync(profile).isDirectory())
+  assert.equal(fs.realpathSync(profile),path.join(fs.realpathSync(work),path.basename(profile)))
   const app=await electron.launch({executablePath,chromiumSandbox:true,timeout:60000,
     args:['--mute-audio','--user-data-dir='+profile]})
   let result
@@ -100,6 +103,14 @@ async function main(){
     result=await exercise(page,work,phase,version)
   }finally{
     await app.close()
+  }
+  if(phase==='open'){
+    // The installer and app have exited cleanly. Interrupt the acceptance
+    // driver here, before it can record a normal success. A fresh driver
+    // must reopen the changed draft and the restored profile separately.
+    fs.writeFileSync(path.join(work,'pending.json'),JSON.stringify(result),{flag:'wx'})
+    process.exitCode=75
+    return
   }
   if(result)fs.writeFileSync(path.join(work,phase+'.json'),JSON.stringify(result),{flag:'wx'})
 }

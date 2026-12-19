@@ -1,5 +1,7 @@
 # How long until the first sound?
 
+Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).
+
 **In your song**, stop playback, use the internal clock, then press **Record set**. Stop after the opening notes. The label beside the recorded take estimates the wait from starting Record to the first signal at the stereo master. It includes opening rests, quiet attacks and any effect tails already present. A silent take, recording during playback or waiting for an external clock has no estimate. The measurement starts after confirming any replacement. Save the WAV before closing Studio.
 
 **For a repeatable comparison**, disconnect MIDI, open **MIDI → Timing**, choose a workload and run **Compare timing**. Save results and open the file in **Compare saved timing**. Expand **First attack & timer gaps** and choose **Longest wait to first audio**. Each timed action starts a fresh test context. The second take in a pair has its own starting time. The benchmark times a recorded probe. On a dense run, other voices play on a separate muted bus.

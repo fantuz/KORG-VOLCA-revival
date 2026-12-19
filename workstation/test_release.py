@@ -69,7 +69,9 @@ class ReleaseTests(unittest.TestCase):
                 data["upgrades"] = {
                     n: dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior[n.replace(release.VERSION, upgrade.PREVIOUS)],
                             toSha256=data["digests"][n], samples=3, reopened=True, restarted=True, removed=True,
-                            draft="a"*64, checkpoint="b"*64, project="c"*64) for n in names}
+                            draft="a"*64, checkpoint="b"*64, project="c"*64,
+                            snapshotSha256="d"*64, restoredSha256="d"*64,
+                            interruptedAt=upgrade.INTERRUPTED, rolledBack=True, retried=True) for n in names}
                 receipt.write_text(json.dumps(data), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40}):
                 (build / "failed").mkdir()
@@ -144,8 +146,8 @@ class ReleaseTests(unittest.TestCase):
         tag = release.TAG
         for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
                       "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
-                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md"):
+                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md", "board_records.md"):
             self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
-        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md"):
+        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md", "startup.md", "long-rehearsal.md"):
             self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
         self.assertIn("keys.html", body)

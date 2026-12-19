@@ -59,9 +59,16 @@ def absent(*paths):
 
 
 def versions(package, trial):
-    if trial:
-        yield trial.old, upgrade.PREVIOUS
-    yield package, pack.VERSION
+    if not trial:
+        yield package, pack.VERSION
+        return
+    # In-place install, rollback and retry. Recheck each source immediately
+    # before using it, including the previously installed release.
+    for _ in range(2):
+        for source, version in ((trial.old, upgrade.PREVIOUS), (package, pack.VERSION)):
+            if pack.checksum(source) != trial.packages[source]:
+                raise ValueError("Upgrade package changed before installation")
+            yield source, version
 
 
 def launch(executable, resources, version, trial):
@@ -127,7 +134,11 @@ def replace_folder(source, target, replacing):
     if replacing:
         if target.resolve(strict=True) != target:
             raise RuntimeError("Refusing redirected installation")
-        target.rename(source.parent / "previous")
+        # Keep each retired portable tree separate until its owning
+        # temporary directory is removed. The same name is installed twice.
+        retired = source.parent / f"previous-{replacing}"
+        absent(retired)
+        target.rename(retired)
     else:
         absent(target)
     source.rename(target)
@@ -149,7 +160,7 @@ def macos(image, work, trial=None):
                     pack.run("ditto", Path(mount) / app.name, copy)
                 finally:
                     pack.run("hdiutil", "detach", mount)
-                replace_folder(copy, app, trial and version == pack.VERSION)
+                replace_folder(copy, app, trial and trial.step)
             # Launch only the installed copy, after ejecting the image.
             pack.run("codesign", "--verify", "--deep", "--strict", app)
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
@@ -211,12 +222,12 @@ def portable(archive, work, trial=None):
             if source.suffix == ".zip":
                 with ZipFile(source) as package:
                     package.extractall(extracted)
-                replace_folder(extracted / source.stem, app, trial and version == pack.VERSION)
+                replace_folder(extracted / source.stem, app, trial and trial.step)
                 executable = app / WIN_EXE
             else:
                 with tarfile.open(source) as package:
                     package.extractall(extracted, filter="data")
-                replace_folder(extracted / source.name.removesuffix(".tar.gz"), app, trial and version == pack.VERSION)
+                replace_folder(extracted / source.name.removesuffix(".tar.gz"), app, trial and trial.step)
                 executable = app / pack.SLUG
             result = launch(executable, app / "resources", version, trial)
     absent(extracted)
@@ -248,9 +259,9 @@ def run_upgrades(runner, work, digests):
             raise ValueError("Upgrade package changed before installation")
         print("Checking upgrade", old.name, "to", name, flush=True)
         with TemporaryDirectory(dir=pack.BUILD) as folder:
-            trial = upgrade.Upgrade(old, Path(folder))
+            trial = upgrade.Upgrade(old, Path(folder), {old: prior[old.name], package: digest})
             result = install(package, work, trial)
-            if (pack.checksum(package) != digest
+            if (pack.checksum(package) != digest or pack.checksum(old) != prior[old.name]
                     or pack.checksum(trial.work / "Performance.mid") != result["project"]):
                 raise ValueError("Saved project or package changed during upgrade or removal")
             results[name] = dict(result, fromVersion=upgrade.PREVIOUS, fromSha256=pack.checksum(old),

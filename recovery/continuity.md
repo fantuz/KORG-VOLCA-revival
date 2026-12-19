@@ -1,5 +1,7 @@
 # Does the report identify the same Bass or Keys board?
 
+Use the [offline board worksheet](board_records.md) to compare existing intake and return records against these examples.
+
 **15 December 2026 · Review of existing records only.** Two matching files can belong to the wrong instrument. A service report can also name a larger chip than the one on the board. The following checks apply to the [published 2013 examples](independent.md). The board revisions of both instruments in the collection remain unknown. No instrument was connected.
 
 ## A Keys report that appears twice as large

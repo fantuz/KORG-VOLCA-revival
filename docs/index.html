@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.9</title>
+<title>Volca Revival Studio 2.10</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -973,6 +973,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #timingCompare .tcSources>div{border-top:2px solid var(--mint);padding:8px 0}
 #timingCompare .tcSources>div+div{border-color:var(--on)}
 #timingCompare .actions{gap:6px}
+#tcLongProgress{width:100%;margin-top:10px;accent-color:var(--mint)}
+#tcLong label{min-width:0}
+#tcLong #tcLongEvents{padding:8px;margin-bottom:10px;background:var(--card);border-left:2px solid var(--on)}
+#tcLong #tcLongEvents select{max-width:100%}
+#tcLong table th:first-child{width:15%}
+#tcLong table td:last-child{font-weight:650}
 #timingCompare button{padding:5px 9px}
 #timingCompare select{width:100%;margin:5px 0;background:var(--card)}
 #timingCompare output{display:block;color:var(--sub);margin-top:5px}
@@ -1259,7 +1265,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.9</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.10</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -6886,6 +6892,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(!['balanced','live','stage'].includes(mode))throw Error('Select Balanced, Live or Stage timing.')
     this.mode=mode
     this.startLead=null
+    this.lastStartup=null
     // Stage trades responsiveness for a prepared arrangement. Even at 240 BPM
     // the fifth step is due 350 ms after a four-step initial scheduling pass.
     this.settings=Object.freeze({
@@ -6944,6 +6951,38 @@ globalThis.StudioTiming=class StudioTiming {
   }
   warmup(ctx,...args){
     return this.opening(ctx,...args) ? .307 : this.settings.warmup
+  }
+  // The age of a newly created context can include a stalled or suspended
+  // clock. Only shorten the wait after observing sustained forward progress.
+  startupGate(ctx,score,next,ports=null,writing=false){
+    const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
+      ? 0 : this.warmup(ctx,score,next,ports,writing)
+    const started=performance.now(),initial=ctx.currentTime
+    const eligible=this.mode==='balanced'&&!this.startedClocks.has(ctx)&&
+      this.local(ports,writing)&&initial<localLimit
+    let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
+    return (now=performance.now(),armed=writing)=>{
+      const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
+      if(clock>last&&first===null)first=now-started
+      if(now>stamp){
+        checks++
+        if(ctx.state==='running'&&elapsed>=10&&elapsed<=40&&advance>0&&
+            Math.abs(advance-elapsed)<=Math.max(6,elapsed*.35))steady++
+        else steady=0
+        last=clock
+        stamp=now
+      }
+      // The user can still arm overdub while audio is preparing.
+      const local=this.local(ports,armed)
+      const limit=local?localLimit:this.settings.warmup
+      const early=eligible&&local&&this.mode==='balanced'&&
+        !this.startedClocks.has(ctx)&&clock>=.100&&steady>=3&&ctx.state==='running'
+      if(clock<limit&&!early)return null
+      const ms=x=>Math.round(x*1000)/1000
+      return {policy:initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
+        targetMs:ms(limit*1000),clockAgeMs:ms(clock*1000),waitMs:ms(now-started),
+        firstProgressMs:first===null?null:ms(first),checks,steady}
+    }
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false){
     this.origin=null
@@ -7127,6 +7166,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
+    if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
@@ -7302,9 +7342,10 @@ globalThis.StudioBenchmark=(()=>{
       (loose?' · Check marker alignment in '+quantity(loose):'')
   }
 
-  function compare(take,reference,sustained=false){
+  function compare(take,reference,sustained=false,cycles=1){
     const live=take.attacks,offline=reference.attacks
-    const expected=sustained?longScoreMs:scoreMs
+    const expected=cycles===1?(sustained?longScoreMs:scoreMs):
+      Array.from({length:cycles},(_,j)=>longScoreMs.map(ms=>ms+j*7500)).flat()
     const result={rate:take.rate,attacks:live.length,referenceAttacks:offline.length,
       attackMs:live.map(a=>round(a.ms)),referenceMs:offline.map(a=>round(a.ms)),firstAttackMs:round(live[0]?.ms)}
     // Attribute missing detections without sliding later markers into empty
@@ -7338,9 +7379,14 @@ globalThis.StudioBenchmark=(()=>{
     const deviations=offline.map((a,i)=>a.ms-expected[i])
     if(Math.max(...deviations)-Math.min(...deviations)>4)
       return {...result,status:'incomplete',reason:'Offline reference drifted from the score.'}
-    const offsets=live.map((a,i)=>a.ms-offline[i].ms).sort((a,b)=>a-b)
-    const middle=offsets.length/2,median=(offsets[middle-1]+offsets[middle])/2
+    const offsets=live.map((a,i)=>a.ms-offline[i].ms)
+    const ordered=offsets.slice().sort((a,b)=>a-b)
+    const middle=ordered.length/2,median=(ordered[middle-1]+ordered[middle])/2
     const maxResidual=Math.max(...offsets.map(v=>Math.abs(v-median)))
+    // Use the same unrounded median and offsets for both the whole take and
+    // each four-bar block. A restart cannot be hidden by recentering a block.
+    if(cycles>1)result.blockPeaksMs=Array.from({length:cycles},(_,i)=>
+      round(Math.max(...offsets.slice(20*i,20*(i+1)).map(v=>Math.abs(v-median)))))
     return {...result,status:'ok',medianOffsetMs:round(median),maxResidualMs:round(maxResidual),
       maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
   }
@@ -7359,13 +7405,14 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
-  async function take(song,mode,signal,load,sustained){
+  async function take(song,mode,signal,load,sustained,session=null){
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
-    const {steps,secondsAt}=Score.timeline(song,1,sustained?4:1)
+    const {steps,secondsAt}=Score.timeline(song,1,session?song.chain.length:sustained?4:1)
     const started=performance.now()
     const ctx=new AudioContext({latencyHint:'interactive'})
+    const created=performance.now()
     let interval,recorder,closed=false
     async function capture(){
       const graph=new StudioMix(ctx,song)
@@ -7382,7 +7429,7 @@ globalThis.StudioBenchmark=(()=>{
         loadMeter=ctx.createAnalyser()
         loadMeter.fftSize=2048
         samples=new Float32Array(loadMeter.fftSize)
-        // Keep only the six markers in the recorder. The second mixer is
+        // Keep only the markers in the recorder. The second mixer is
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
@@ -7399,6 +7446,8 @@ globalThis.StudioBenchmark=(()=>{
             const start=mixer.hit(target,i,hit,when,mix,elapsed)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
             timing.observeVoice(due,ready)
+            if(session)session.voice(j,timing.stepVoices,target===song?'probe':roll?'roll':'ordinary',
+              i,hit,due,ready,start,stepMs,wakeMs)
             if(target===load){
               loadVoices++
               if(roll){
@@ -7414,17 +7463,24 @@ globalThis.StudioBenchmark=(()=>{
       let finish
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
+      const connected=performance.now()
       if(ctx.state!=='running')await ctx.resume()
+      const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      const warmup=timing.warmup(ctx,...opening)
-      while(!closed&&ctx.currentTime<warmup)await delay(poll)
+      const gate=timing.startupGate(ctx,...opening)
+      let startup
+      while(!closed&&!(startup=gate()))await delay(poll)
       if(closed)return
+      const ready=performance.now()
       await recorder.start({timing:true,actionAt:started})
       if(closed)return
-      const startupMs=round(performance.now()-started)
+      const armed=performance.now(),startupMs=round(armed-started)
+      Object.assign(startup,{contextMs:round(created-started),graphMs:round(connected-created),
+        resumeMs:round(running-connected),clockMs:round(ready-running),recorderMs:round(armed-ready)})
       const lead=timing.begin(ctx,...opening)
       let when=ctx.currentTime+lead,j=0
+      if(session)session.origin=when
       await new Promise((resolve,reject)=>{
         function pump(){
           try{
@@ -7454,6 +7510,7 @@ globalThis.StudioBenchmark=(()=>{
                 }
                 loadMeter.getFloatTimeDomainData(samples)
                 for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
+                if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               }
               schedule(song,graph,steps[j],steps.length-j,elapsed)
               when+=elapsed(24)
@@ -7473,7 +7530,7 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
         sustainedGuards:timing.sustainedGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -7483,7 +7540,7 @@ globalThis.StudioBenchmark=(()=>{
         wakeGuards:timing.wakeGuards,leadMs:round(lead*1000),baseMs:round(ctx.baseLatency*1000),
         outputMs:round(ctx.outputLatency*1000)}
     }
-    try{return await bounded(capture(),signal,sustained?13000:6000)}
+    try{return await bounded(capture(),signal,session?session.cycles*8000+12000:sustained?13000:6000)}
     finally{
       closed=true
       clearInterval(interval)
@@ -7523,6 +7580,28 @@ globalThis.StudioBenchmark=(()=>{
     }finally{busy=false}
   }
 
+  // One clock and one uninterrupted capture for the entire rehearsal.
+  // The ordinary paired benchmark keeps its original score and receipt.
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress}={}){
+    if(busy)throw Error('A timing check is already running.')
+    const session=StudioLongRehearsal.session(mode,cycles,onProgress)
+    if(signal?.aborted)throw Error('Rehearsal cancelled.')
+    if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
+      throw Error('Rehearsal requires Web Audio, offline rendering and AudioWorklet.')
+    busy=true
+    try{
+      const song=session.repeat(fixture(true)),load=session.repeat(denseFixture(true))
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session)
+      // Reuse one offline four-bar reference. Compare all bars with a
+      // single offset so a mid-song slip survives the block boundaries.
+      const ref=await bounded(StudioMix.render(fixture(true),-1,1,4).then(measure),signal,6000)
+      const reference={attacks:Array.from({length:cycles},(_,j)=>
+        ref.attacks.map(a=>({...a,ms:a.ms+7500*j}))).flat()}
+      const measured=await bounded(measure(wav,trace,continuity),signal,6000)
+      return session.finish(metrics,compare(measured,reference,true,cycles))
+    }finally{busy=false}
+  }
+
   function describe(report){
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
@@ -7530,6 +7609,7 @@ globalThis.StudioBenchmark=(()=>{
       if(r.status!=='ok')return label+' · '+r.reason+
         (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
       return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
+        (r.startup?'Clock wait '+r.startup.waitMs+' ms ('+r.startup.policy+') · ':'')+
         (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
         (r.actionToNoticeMs!=null?r.actionToNoticeMs+' ms to notification · ':'')+
         (r.sustainedGuards?r.sustainedGuards+' sustained extensions · ':'')+
@@ -7543,7 +7623,290 @@ globalThis.StudioBenchmark=(()=>{
         traceWarning([r.traceCheck])
     }).join('\n')
   }
-  return Object.freeze({run,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
+  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
+})()
+</script>
+<script>
+// One uninterrupted, private score on the same mixer and scheduler as the timing pair.
+// No project or device identifiers enter the saved report.
+'use strict'
+globalThis.StudioLongRehearsal=(()=>{
+  const format='studio-rehearsal/1',limit=128,bytes=128*1024
+  const modes=['balanced','live','stage']
+  const sources=['ordinary','roll','probe']
+  const traces=['aligned','offset','unmatched','missing','extra','reference','frame-loss','unknown']
+  const ms=seconds=>Math.round(seconds*1000*1000)/1000
+  const total=b=>b.ordinary+b.roll+b.probe
+  const sum=(blocks,key)=>blocks.reduce((n,b)=>n+b[key],0)
+  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&r.blocks.every(b=>b.signal)
+  const expected=cycles=>({steps:56*cycles,voices:688*cycles,loadVoices:668*cycles,probes:20*cycles})
+  function session(mode,cycles,progress){
+    // The shorter option exercises the full path in tests, without advertising
+    // eight disconnected runs as one long performance.
+    if(!modes.includes(mode)||![1,8].includes(cycles))throw Error('Choose a valid mode and rehearsal length.')
+    const counts=expected(cycles)
+    const blocks=Array.from({length:cycles},()=>({
+      ordinary:0,roll:0,probe:0,minMarginMs:Infinity,signal:false,restarts:0,peakMs:null
+    }))
+    const late=[]
+    let blockStart
+    return {
+      cycles,origin:null,
+      repeat(song){
+        const bars=song.chain.length
+        const timing=Array.from({length:cycles},(_,i)=>
+          song.timing.map(t=>({...t,bar:t.bar+bars*i}))).flat()
+        return {...song,chain:song.chain.repeat(cycles),timing}
+      },
+      voice(index,voice,source,track,hit,due,ready,start,stepMs,wakeMs){
+        const block=blocks[Math.floor(index/56)]
+        block.minMarginMs=Math.min(block.minMarginMs,ms(due-ready))
+        if(ready<=due)return
+        block[source]++
+        if(late.length<limit)late.push({step:index+1,voice,source,track:track+1,
+          note:hit.note,offsetTicks:hit.offset,dueMs:ms(due-this.origin),readyMs:ms(ready-this.origin),
+          marginMs:ms(due-ready),shiftMs:start==null?null:ms(start-due),stepMs,wakeMs})
+      },
+      step(index,restarted,samples,when,now,rate){
+        const block=blocks[Math.floor(index/56)]
+        if(restarted)block.restarts++
+        // The meter looks backwards while the scheduler looks ahead. Require
+        // its entire window to be past the first bar of this actual block,
+        // allowing for a restart and the preceding mixer's release tail.
+        if(index%56===0)blockStart=when
+        if(!block.signal&&now-samples.length/rate>=blockStart+1.875)
+          block.signal=samples.some(x=>x!==0)
+        if(index%14===0)progress?.(index/14+1,4*cycles)
+      },
+      finish(m,r){
+        if(m.voices!==counts.voices||m.loadVoices!==counts.loadVoices||m.steps!==counts.steps||
+          m.lateVoices!==blocks.reduce((n,b)=>n+total(b),0)||m.restarts!==sum(blocks,'restarts'))
+          throw Error('Incomplete scheduling trace. Run the rehearsal again.')
+        const trace=r.traceCheck.state
+        const peak=r.maxResidualMs??null
+        if(trace==='aligned'&&peak!=null){
+          for(const [i,b] of blocks.entries())b.peakMs=cycles===1?peak:r.blockPeaksMs[i]
+        }
+        const report={format,mode,cycles,...counts,rate:r.rate,attacks:r.attacks,
+          referenceAttacks:r.referenceAttacks,trace,maxResidualMs:peak,
+          lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
+          maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
+          minMarginMs:m.minMarginMs,blocks,late}
+        report.status=complete(report)?'ok':'incomplete'
+        return review(report)
+      }
+    }
+  }
+
+  // The file contains numbers and fixed enums only. Validate all cells used
+  // for display and CSV, including totals when the detail list is truncated.
+  const number=x=>Number.isFinite(x)&&Math.abs(x)<1e7
+  const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
+  const exact=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+    fields.length===Object.keys(o).length&&fields.every(k=>Object.hasOwn(o,k))
+  function check(ok){
+    if(!ok)throw Error('Choose a valid Studio rehearsal JSON file.')
+  }
+  function review(r){
+    check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
+      'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
+      'sustainedGuards','minMarginMs','blocks','late','status']))
+    check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
+    const counts=expected(r.cycles)
+    for(const [k,n] of Object.entries(counts))check(r[k]===n)
+    check(traces.includes(r.trace)&&count(r.rate,768000)&&r.rate>=8000&&
+      count(r.attacks,1024)&&count(r.referenceAttacks,1024)&&count(r.lateSteps,r.steps)&&
+      count(r.restarts,r.lateSteps)&&count(r.lateVoices,r.voices)&&count(r.sustainedGuards,r.steps)&&
+      number(r.maxGapMs)&&r.maxGapMs>=0&&number(r.minMarginMs)&&
+      (r.maxResidualMs===null||number(r.maxResidualMs)&&r.maxResidualMs>=0))
+    check(r.attacks!==r.probes?r.trace===(r.attacks<r.probes?'missing':'extra'):
+      r.referenceAttacks!==r.probes?r.trace==='reference':!['missing','extra','reference'].includes(r.trace))
+    check(!['missing','extra','reference','frame-loss'].includes(r.trace)||r.maxResidualMs===null)
+    check(Array.isArray(r.blocks)&&r.blocks.length===r.cycles&&
+      Array.isArray(r.late)&&r.late.length===Math.min(limit,r.lateVoices))
+    const aligned=r.trace==='aligned'&&r.maxResidualMs!=null
+    for(const b of r.blocks){
+      check(exact(b,['ordinary','roll','probe','minMarginMs','signal','restarts','peakMs'])&&
+        count(b.ordinary,324)&&count(b.roll,344)&&count(b.probe,20)&&count(b.restarts,56)&&
+        typeof b.signal==='boolean'&&number(b.minMarginMs)&&
+        (total(b)?b.minMarginMs<=0:b.minMarginMs>=0)&&
+        (aligned?number(b.peakMs)&&b.peakMs>=0:b.peakMs===null))
+    }
+    if(aligned)check(Math.max(...r.blocks.map(b=>b.peakMs))===r.maxResidualMs)
+    check(r.status===(complete(r)?'ok':'incomplete')&&r.restarts===sum(r.blocks,'restarts')&&
+      r.minMarginMs===Math.min(...r.blocks.map(b=>b.minMarginMs))&&
+      r.lateVoices===r.blocks.reduce((n,b)=>n+total(b),0))
+    const remaining=r.blocks.map(b=>({...b}))
+    let prev=0
+    for(const e of r.late){
+      check(exact(e,['step','voice','source','track','note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs'])&&
+        count(e.step,r.steps)&&e.step>0&&count(e.voice,64)&&e.voice>0&&
+        e.step*100+e.voice>prev&&sources.includes(e.source)&&
+        count(e.track,23)&&e.track>0&&count(e.note,127)&&count(e.offsetTicks,23)&&
+        number(e.dueMs)&&e.dueMs>=0&&number(e.readyMs)&&e.readyMs>=e.dueMs&&
+        number(e.marginMs)&&Math.abs(e.dueMs-e.readyMs-e.marginMs)<=.002&&e.marginMs<=0&&
+        number(e.stepMs)&&(e.wakeMs===null||number(e.wakeMs)&&e.wakeMs>=0)&&
+        (e.shiftMs===null||number(e.shiftMs)))
+      const index=Math.floor((e.step-1)/56)
+      check(e.marginMs>=r.blocks[index].minMarginMs&&--remaining[index][e.source]>=0)
+      if(e.source==='probe')check(e.track===1&&StudioBenchmark.markerSteps(true).includes((e.step-1)%56+1))
+      else check((e.source==='roll')===((e.step-1)%7>=5))
+      prev=e.step*100+e.voice
+    }
+    return r
+  }
+  function parse(text){
+    check(typeof text==='string'&&text.length<=bytes)
+    return review(JSON.parse(text))
+  }
+  const trackName=e=>{
+    const track=Score.tracks[e.track-1]
+    return Score.groups[track.group]+' '+track.label
+  }
+  function csv(receipt){
+    const r=review(receipt)
+    const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
+      'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
+      'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
+    r.blocks.forEach((b,i)=>rows.push(['block',r.mode,r.rate,r.status,r.trace,i+1,b.ordinary,b.roll,
+      b.probe,b.restarts,b.signal,b.minMarginMs,b.peakMs,...Array(13)]))
+    for(const e of r.late)rows.push(['late',r.mode,r.rate,r.status,r.trace,Math.ceil(e.step/56),
+      ...Array(7),e.step,e.voice,e.source,e.track,trackName(e),e.note,e.offsetTicks,e.dueMs,
+      e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
+    return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+  }
+
+  function mount(root){
+    const panel=document.createElement('details')
+    panel.className='benchPanel'
+    panel.id='tcLong'
+    panel.innerHTML=`
+      <summary>One-minute rehearsal</summary>
+      <fieldset id="tcLongControls">
+        <p>Check one mode across 32 continuous bars in 7/8 with 23 parts and 160 timing probes. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <div class="actions">
+          <label>Mode <select id="tcLongMode">
+            <option value="balanced">Balanced</option>
+            <option value="live">Live</option>
+            <option value="stage">Stage</option>
+          </select></label>
+          <button id="tcLongRun">Run 60 s</button>
+          <button id="tcLongCancel" hidden>Cancel rehearsal</button>
+          <button id="tcLongOpen">Open rehearsal JSON</button>
+          <input type="file" id="tcLongFile" accept=".json,application/json" hidden>
+        </div>
+        <progress id="tcLongProgress" aria-label="Bars scheduled" max="32" value="0" hidden></progress>
+        <output id="tcLongStatus" role="status"></output>
+        <div id="tcLongDetail" hidden>
+          <p id="tcLongResult"></p>
+          <table aria-label="Timing per four bars">
+            <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
+            <tbody id="tcLongRows"></tbody>
+          </table>
+          <p>Negative margins mean a voice was ready late. Peak is the largest probe deviation after one offset correction for the whole take.</p>
+          <div id="tcLongEvents" hidden>
+            <label><span id="tcLongCount"></span> <select id="tcLongEvent"></select></label>
+            <output id="tcLongVoice"></output>
+          </div>
+          <div class="actions">
+            <button id="tcLongSave">Save rehearsal JSON</button>
+            <button id="tcLongCsv">Export rehearsal CSV</button>
+          </div>
+        </div>
+      </fieldset>`
+    root.prepend(panel)
+    const el=name=>$('tcLong'+name)
+    const status=value=>{el('Status').textContent=value}
+    const level=el('Progress')
+    let current,job,revision=0
+    function detail(){
+      const e=current.late[el('Event').selectedIndex]
+      el('Voice').textContent=e?'Step '+e.step+' · voice '+e.voice+' · '+trackName(e)+' · note '+e.note+
+        ' · due '+e.dueMs+' ms · ready '+e.readyMs+' ms · margin '+e.marginMs+' ms'+
+        (e.shiftMs!=null?' · start shift '+e.shiftMs+' ms':'')+
+        (e.wakeMs!=null?' · wake gap '+e.wakeMs+' ms':''):''
+    }
+    function render(r){
+      current=r
+      el('Detail').hidden=false
+      const incomplete=r.status!=='ok'
+      el('Result').classList.toggle('tcWarning',incomplete||r.lateVoices>0||r.restarts>0)
+      el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
+        r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
+        (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
+        (r.blocks.some(b=>!b.signal)?' · missing load signal':'')+
+        ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+
+        r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'
+      el('Rows').replaceChildren()
+      r.blocks.forEach((b,i)=>{
+        const row=add(el('Rows'),'tr')
+        add(row,'th','',4*i+1+'–'+(4*i+4)).scope='row'
+        for(const value of [b.ordinary,b.roll,b.probe,b.minMarginMs,b.peakMs])
+          add(row,'td','',value??'—')
+      })
+      el('Events').hidden=!r.late.length
+      el('Count').textContent=r.late.length<r.lateVoices?'First '+limit+' of '+r.lateVoices+' late voices':'Late voices'
+      el('Event').replaceChildren()
+      for(const e of r.late)el('Event').add(new Option('Step '+e.step+' · '+e.source+' '+e.voice+' · '+trackName(e)))
+      detail()
+    }
+    el('Event').onchange=detail
+    el('Save').onclick=()=>download('Studio-rehearsal.json',current)
+    el('Csv').onclick=()=>download('Studio-rehearsal.csv',new Blob([csv(current)],{type:'text/csv;charset=utf-8'}))
+    el('Open').onclick=()=>el('File').click()
+    el('File').onchange=async()=>{
+      const file=el('File').files[0]
+      el('File').value=''
+      if(!file||job)return
+      const id=++revision
+      try{
+        check(file.size<=bytes)
+        const report=parse(await file.text())
+        if(id===revision){render(report);status('Opened rehearsal report.')}
+      }catch{
+        if(id===revision)status('Cannot open this file. Choose a Studio rehearsal JSON up to 128 KiB.')
+      }
+    }
+    const cancel=()=>job?.abort()
+    el('Cancel').onclick=cancel
+    $('io').addEventListener('close',cancel)
+    window.addEventListener('pagehide',cancel)
+    el('Run').onclick=async()=>{
+      if(job)return
+      if(playing||recordPending||recorder?.active||ports.input||ports.output||ports.buses.length||
+        ports.opening||testController||$('play').disabled||$('runTiming').disabled||!$('cancelScan').hidden){
+        status('Stop playback and recording, finish other checks and disconnect MIDI first.')
+        return
+      }
+      revision++
+      job=new AbortController()
+      const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
+        'tcLongMode','tcLongRun','tcLongOpen'].map($)
+      const before=locks.map(x=>x.disabled)
+      for(const x of locks)x.disabled=true
+      level.value=0
+      level.hidden=el('Cancel').hidden=false
+      el('Detail').hidden=true
+      status('Running silently. Keep Studio in the foreground…')
+      try{
+        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,
+          onProgress:(bar,count)=>{level.max=count;level.value=bar}})
+        if(!job.signal.aborted){render(report);status('')}
+      }catch(e){status(e.message)}
+      finally{
+        if(job.signal.aborted)status('Rehearsal cancelled.')
+        job=null
+        locks.forEach((x,i)=>x.disabled=before[i])
+        level.hidden=el('Cancel').hidden=true
+        el('Detail').hidden=!current
+      }
+    }
+    return {busy(value){
+      if(value)revision++
+      el('Controls').disabled=value
+    }}
+  }
+  return Object.freeze({format,session,parse,review,csv,mount})
 })()
 </script>
 <script>
@@ -7611,8 +7974,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.9'
-  document.title='Volca Revival Studio 2.9 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.10'
+  document.title='Volca Revival Studio 2.10 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -8370,19 +8733,24 @@ async function readyToPlay(generation,record=false){
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {poll}=timing.settings
-  const warmup=timing.warmup(ctx,p,clock??S.cursor(p),ports,write)
-  if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
+  if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
+  const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write)
+  let startup=gate()
+  if(!startup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
-      while(ctx.currentTime<warmup&&generation===transportGeneration){
+      while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
         await new Promise(resolve=>setTimeout(resolve,poll))
+        startup=gate(performance.now(),write)
       }
     }finally{if($('status').textContent===notice)message(previous)}
   }
-  return generation===transportGeneration
+  if(generation!==transportGeneration)return false
+  timing.lastStartup=startup
+  return true
 }
 function start(){
   if(playing)return
@@ -8964,12 +9332,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.9.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.10.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.9.html'
+    a.download='Volca-Revival-Studio-2.10.html'
     a.click()
   }
 }
@@ -10518,6 +10886,19 @@ globalThis.StudioTimingCompare=(()=>{
     check(typeof text==='string'&&text.length<=160)
     return text.replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim()
   }
+  const armParts=['contextMs','graphMs','resumeMs','clockMs','recorderMs']
+  const startupFields=['policy',...armParts,'targetMs','clockAgeMs','waitMs','firstProgressMs','checks','steady']
+  function startup(s){
+    const d=s.startup
+    if(!object(d)||!['steady','warm','fixed','fallback'].includes(d.policy))return
+    if(![...armParts,'targetMs','clockAgeMs','waitMs'].every(k=>number(d[k])&&d[k]>=0)||
+      !integer(d.checks)||!integer(d.steady)||d.steady>d.checks||
+      !(d.firstProgressMs===null||number(d.firstProgressMs)&&d.firstProgressMs>=0&&d.firstProgressMs<=d.waitMs)||
+      d.waitMs>d.clockMs+.002||
+      Math.abs(armParts.reduce((sum,k)=>sum+d[k],0)-s.startupMs)>.005)return
+    if(d.policy==='steady'&&(d.steady<3||d.clockAgeMs<100||d.clockAgeMs>d.targetMs))return
+    return Object.fromEntries(startupFields.map(k=>[k,d[k]]))
+  }
   function take(s,expected,workload){
     check(object(s)&&['ok','incomplete','unavailable'].includes(s.status))
     if(s.status==='unavailable')return {status:s.status,trace:{state:'unavailable'}}
@@ -10551,6 +10932,8 @@ globalThis.StudioTimingCompare=(()=>{
       lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
     // Rebuild the estimate from the two audio frames. A late port message
     // cannot tell us when the signal began. Older files lack that anchor.
+    const phase=startup(s)
+    if(phase)result.startup=phase
     const pulse=s.firstSignal
     if(s.sustainedGuards!=null&&integer(s.sustainedGuards))result.extensions=s.sustainedGuards
     if(s.status==='ok'&&object(pulse)&&integer(pulse.sample)&&
@@ -10666,13 +11049,13 @@ globalThis.StudioTimingCompare=(()=>{
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
-      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards']]
+      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields]]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
         t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
         t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
-        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions])
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions,...startupFields.map(k=>t.startup?.[k])])
     }
     return formatCsv(rows)
   }
@@ -11173,6 +11556,16 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.extensions!=null)line('Sustained extensions',format(t.extensions))
       line('Arm / start lead',format(t.arm)+' / '+format(t.lead))
       line('First detection in WAV',format(t.first))
+      if(t.startup){
+        const d=t.startup
+        line('Clock policy',title(d.policy)).className='tcKey'
+        for(const [i,label] of ['Create audio context','Build mixer','Resume audio','Prepare and wait','Arm recorder'].entries())
+          line(label,format(d[armParts[i]]))
+        line('Clock wait / target',format(d.waitMs)+' / '+format(d.targetMs))
+        line('Clock age at start',format(d.clockAgeMs))
+        line('First observed progress',format(d.firstProgressMs))
+        line('Steady polls / checks',d.steady+' / '+d.checks)
+      }
       for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
         ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
       line('Source shift',format(row.shift),row.shift>0)
@@ -11623,10 +12016,12 @@ globalThis.StudioTimingCompare=(()=>{
       render()
       status('Comparison cleared.')
     }
+    const rehearsal=globalThis.StudioLongRehearsal?.mount(root)
     return {offer(receipt){
       latest=receipt
       for(const side of sections)el('Use'+side).disabled=false
     },busy(value){
+      rehearsal?.busy(value)
       el('Controls').disabled=value
       if(value){
         for(const side of sections)revision[side]++

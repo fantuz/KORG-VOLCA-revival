@@ -1,0 +1,130 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {test}=require('node:test')
+require('./project.js')
+require('./benchmark.js')
+require('./long_rehearsal.js')
+const {session,parse,csv}=StudioLongRehearsal
+
+// Walk the real synthetic score with deterministic deadlines. Recording and
+// the scheduler's actual clocks are exercised separately in test_long_ui.
+function simulate({miss=()=>false,cycles=1,signal=true,omit=false}={}){
+  const bars=[]
+  const s=session('live',cycles,(bar,total)=>bars.push([bar,total]))
+  s.origin=1
+  const song=s.repeat(StudioBenchmark.fixture(true)),band=s.repeat(StudioBenchmark.denseFixture(true))
+  const a=Score.timeline(song),b=Score.timeline(band)
+  assert.equal(a.steps.length,56*cycles)
+  assert.equal(b.steps.length,a.steps.length)
+  assert.equal(a.seconds,cycles*7.5)
+  assert.equal(b.seconds,a.seconds)
+  const m={steps:a.steps.length,lateVoices:0,loadVoices:0,voices:0,late:0,
+    sustainedGuards:0,restarts:0,minMarginMs:10,maxGapMs:12}
+  const live={attacks:[],trace:[],rate:48000},reference={attacks:[]}
+  for(const [j,step] of b.steps.entries()){
+    const base=a.secondsAt(j*24)
+    assert.equal(base,b.secondsAt(j*24))
+    let voice=0
+    const event=(i,hit,source)=>{
+      const due=s.origin+a.secondsAt(j*24+hit.offset)
+      const late=miss(j+1,source,++voice)
+      const ready=due+(late ? .002 : -.010)
+      s.voice(j,voice,source,i,hit,due,ready,late?due+.001:due,10,j?12:null)
+      if(late){m.lateVoices++;m.minMarginMs=-2}
+      if(source!=='probe')m.loadVoices++
+      m.voices++
+    }
+    for(const [i,part] of band.scenes[step.scene].entries()){
+      for(const hit of Score.events(part,i,Score.timeAt(band,i,step.position),7))
+        event(i,hit,step.position>=5?'roll':'ordinary')
+    }
+    const level=typeof signal==='function'?signal(j):signal
+    s.step(j,false,[level?1:0],1+base,1+base-.12,48000)
+    const {scene,position}=a.steps[j]
+    const note=song.scenes[scene][0].steps[position].note
+    if(note!=null){
+      event(0,{note,offset:0},'probe')
+      const ms=base*1000+25+(j>=56*7?17:0)
+      live.trace.push({step:j+1,dueMs:ms,shiftMs:0})
+      live.attacks.push({ms,db:-10})
+      reference.attacks.push({ms:base*1000,db:-10})
+    }
+  }
+  assert.equal(bars.length,4*cycles)
+  assert.deepEqual(bars.at(-1),[4*cycles,4*cycles])
+  if(omit)live.attacks.pop()
+  return s.finish(m,StudioBenchmark.compare(live,reference,true,cycles))
+}
+
+test('one 60-second score, 448 steps, 5344 load voices and 160 probes share one offset',()=>{
+  const report=simulate({cycles:8})
+  assert.equal(report.status,'ok')
+  assert.equal(report.voices,5504)
+  assert.equal(report.attacks,160)
+  assert.equal(report.maxResidualMs,17,'a slip in the last four bars stays visible')
+  assert.deepEqual(report.blocks.map(b=>b.peakMs),[0,0,0,0,0,0,0,17])
+  assert.deepEqual(parse(JSON.stringify(report)),report)
+})
+
+test('late voices include ordinary steps away from probes and rolls, with per-voice audio timestamps',()=>{
+  const r=simulate({miss:(step,source,n)=>step===47&&n===1||step===6&&source==='probe'||step===7&&n===1})
+  assert.deepEqual(r.late.map(e=>[e.source,e.step,e.marginMs,e.shiftMs]),
+    [['probe',6,-2,1],['roll',7,-2,1],['ordinary',47,-2,1]])
+  assert.equal(r.late.at(-1).voice,1)
+  assert.equal(r.late.at(-1).readyMs-r.late.at(-1).dueMs,2)
+  assert.equal(r.lateSteps,0)
+  assert.equal(r.lateVoices,3)
+  assert.equal(r.status,'ok','capture validity and lateness are separate')
+  const rows=csv(r).trim().split('\r\n')
+  assert.equal(rows.length,5)
+  for(const row of rows)assert.equal(row.split(',').length,26)
+  assert.match(rows.at(-1),/"47","1","ordinary"/)
+})
+
+test('bounded late detail retains complete totals in all eight blocks',()=>{
+  const r=simulate({miss:()=>true,cycles:8})
+  assert.equal(r.late.length,128)
+  assert.equal(r.lateVoices,5504)
+  for(const b of r.blocks)assert.deepEqual([b.ordinary,b.roll,b.probe],[324,344,20])
+  const text=JSON.stringify(r,null,2)
+  assert.ok(text.length<128*1024)
+  assert.deepEqual(parse(text),r)
+})
+
+test('missing probes and silent load cannot masquerade as a complete capture',()=>{
+  const missing=simulate({omit:true})
+  assert.equal(missing.trace,'missing')
+  assert.equal(missing.status,'incomplete')
+  assert.equal(missing.blocks[0].peakMs,null)
+  const silent=simulate({signal:false})
+  assert.equal(silent.status,'incomplete')
+  assert.equal(silent.blocks[0].signal,false)
+})
+
+test('a previous mixer tail during scheduler lookahead does not credit a silent block',()=>{
+  const r=simulate({cycles:8,signal:j=>j<59||j>=112})
+  assert.equal(r.status,'incomplete')
+  assert.deepEqual(r.blocks.map(b=>b.signal),[true,false,true,true,true,true,true,true])
+})
+
+test('rejects wrong report type, oversize input and inconsistent totals, labels or times',()=>{
+  const r=simulate({miss:(step,source,n)=>step===47&&n===1})
+  for(const change of [
+    x=>x.format='studio-timing/1', x=>x.voices--, x=>x.project='private', x=>x.trace='missing',
+    x=>x.status='incomplete', x=>x.late[0].source='=1+1', x=>x.late[0].track=0,
+    x=>x.late[0].dueMs-=2, x=>x.blocks[0].ordinary=0, x=>x.late[0].step=56,
+    x=>x.blocks[0].peakMs='0', x=>x.late[0].shiftMs=Infinity, x=>x.blocks[0].minMarginMs=1
+  ]){
+    const copy=structuredClone(r)
+    change(copy)
+    assert.throws(()=>csv(copy),/valid Studio/)
+  }
+  assert.throws(()=>parse(' '.repeat(131073)+JSON.stringify(r)),/valid Studio/)
+  assert.throws(()=>session('live',40),/valid mode/)
+  assert.throws(()=>session('random',8),/valid mode/)
+})
+
+test('pre-cancelled and unavailable audio checks fail without creating a context',async()=>{
+  await assert.rejects(StudioBenchmark.rehearse({signal:AbortSignal.abort()}),/cancelled/)
+  await assert.rejects(StudioBenchmark.rehearse(),/requires Web Audio/)
+})

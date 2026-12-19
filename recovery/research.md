@@ -1,5 +1,9 @@
 # Independent firmware research
 
+## 19 December 2026 · Do both board identities survive service?
+
+The [2.10 worksheet](board_records.md) distinguishes a provider's product identifier, physical part, individual board and ordinary export size. A Keys FY controller can report an FD prefix. That observation leaves an apparent 512 KiB ordinary export unresolved. Both panels also share identification fields with related parts. The [synthetic checks](test_board_records.py) preserve conflicting evidence even when two reports agree with one another or the service timeline looks complete. No personal unit has been identified or connected.
+
 ## 19 December 2026 · What can a partial service history establish?
 
 The [2.9 review for Bass and Keys](service_history.md) compares four reported service events with the [two-start timeline](cold_starts.md). It retains uncertainty in each source and checks both controllers separately. A missing repair time cannot hide an earlier readback than the recorded failure. A timestamp on a different recorder cannot establish order without a shared origin.

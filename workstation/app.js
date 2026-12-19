@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.9'
-  document.title='Volca Revival Studio 2.9 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.10'
+  document.title='Volca Revival Studio 2.10 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -821,19 +821,24 @@ async function readyToPlay(generation,record=false){
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {poll}=timing.settings
-  const warmup=timing.warmup(ctx,p,clock??S.cursor(p),ports,write)
-  if(!playing&&ports.mode!=='follow'&&ctx.currentTime<warmup){
+  if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
+  const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write)
+  let startup=gate()
+  if(!startup){
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
-      while(ctx.currentTime<warmup&&generation===transportGeneration){
+      while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
         await new Promise(resolve=>setTimeout(resolve,poll))
+        startup=gate(performance.now(),write)
       }
     }finally{if($('status').textContent===notice)message(previous)}
   }
-  return generation===transportGeneration
+  if(generation!==transportGeneration)return false
+  timing.lastStartup=startup
+  return true
 }
 function start(){
   if(playing)return

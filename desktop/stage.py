@@ -39,7 +39,7 @@ def verify_install(path, runner, commit, digests):
                    for r in launches.values())):
         raise ValueError("Unverified installation on " + runner)
     upgrade.verify(runner, digests, data.get("upgrades"))
-    print("Verified installation, upgrade and removal", runner, *digests)
+    print("Verified installation, interruption, rollback, retry and removal", runner, *digests)
 
 
 def stage(build=Path("build")):

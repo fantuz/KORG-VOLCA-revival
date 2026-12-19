@@ -1,0 +1,113 @@
+// node workstation/test_long_ui.cjs studio.html --full --mode=balanced --json=build/rehearsal.json
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const {pathToFileURL}=require('node:url')
+const {chromium,firefox,webkit}=require('playwright')
+require('./project.js')
+require('./benchmark.js')
+require('./long_rehearsal.js')
+
+async function main(){
+  const args=process.argv.slice(2)
+  const flag=key=>args.find(a=>a.startsWith('--'+key+'='))?.slice(key.length+3)
+  const mode=flag('mode')||'balanced',cycles=args.includes('--full')?8:1
+  const browserName=flag('browser')||process.env.STUDIO_BROWSER||'chromium'
+  const engine={chromium,msedge:chromium,chrome:chromium,firefox,webkit}[browserName]
+  const target=args.find(a=>!a.startsWith('--'))||path.join(__dirname,'../studio.html')
+  const url=target.startsWith('https://')?target:pathToFileURL(path.resolve(target)).href
+  assert.ok(['balanced','stage','live'].includes(mode),'Use --mode=balanced, live or stage.')
+  assert.equal(typeof engine?.launch,'function','Unknown browser.')
+  const browser=await engine.launch(engine===chromium?{
+    channel:browserName==='chromium'?undefined:browserName,args:['--mute-audio']
+  }:{})
+  try{
+    const errors=[]
+    const page=await browser.newPage({serviceWorkers:'block'})
+    if(url.startsWith('file:'))await page.route(/^https?:/,r=>r.abort())
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.addInitScript(()=>{
+      window.midiRequests=0
+      Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{
+        window.midiRequests++
+        throw Error('Unexpected MIDI request')
+      }})
+    })
+    const response=await page.goto(url)
+    if(url.startsWith('https:'))assert.ok(response.ok())
+    const snapshot=()=>page.evaluate(()=>JSON.stringify([p,localStorage,!!ports.access,playing,!!ctx,window.midiRequests]))
+    const before=await snapshot()
+    await page.click('#midi')
+    await page.click('#toTest')
+    await page.click('#tcLong summary')
+    await page.selectOption('#tcLongMode',mode)
+    await page.evaluate(()=>{ports.opening=true})
+    await page.click('#tcLongRun')
+    assert.match(await page.textContent('#tcLongStatus'),/disconnect MIDI/)
+    await page.evaluate(()=>{ports.opening=false})
+    await page.click('#tcLongRun')
+    await page.waitForFunction(()=>$('tcLongProgress').value>0&&!$('tcLongProgress').hidden)
+    assert.ok(await page.isDisabled('#runTiming'))
+    assert.ok(await page.isDisabled('#connect'))
+    await page.click('#tcLongCancel')
+    await page.waitForSelector('#tcLongCancel',{state:'hidden'})
+    assert.match(await page.textContent('#tcLongStatus'),/cancelled/)
+    assert.ok(await page.isEnabled('#runTiming'))
+    assert.ok(await page.isHidden('#tcLongDetail'))
+    // CI smoke explicitly shortens the score. A full run uses the unmodified UI.
+    if(cycles===1)await page.evaluate(()=>{
+      const original=StudioBenchmark
+      window.StudioBenchmark={...original,rehearse:args=>original.rehearse({...args,cycles:1})}
+    })
+    await page.click('#tcLongRun')
+    await page.waitForSelector('#tcLongCancel',{state:'hidden',timeout:95000})
+    assert.ok(await page.isVisible('#tcLongDetail'),await page.textContent('#tcLongStatus'))
+    async function save(id){
+      const [file]=await Promise.all([page.waitForEvent('download'),page.click(id)])
+      return fs.readFileSync(await file.path(),'utf8')
+    }
+    const file=await save('#tcLongSave')
+    const receipt=StudioLongRehearsal.parse(file)
+    assert.equal(receipt.mode,mode)
+    assert.equal(receipt.cycles,cycles)
+    assert.equal(receipt.steps,56*cycles)
+    assert.equal(receipt.voices,688*cycles)
+    assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(receipt))
+    const open=async text=>{
+      const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tcLongOpen')])
+      await chooser.setFiles({name:'trial.json',mimeType:'application/json',buffer:Buffer.from(text)})
+    }
+    await open(file)
+    await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Opened'))
+    await open('{"format":"studio-timing/1"}')
+    await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Cannot open'))
+    assert.equal(await save('#tcLongSave'),file,'Invalid files must leave the previous result intact.')
+    await page.setViewportSize({width:360,height:720})
+    if(cycles===1){
+      // Smoke-only display fixture. Never include it in the measured output.
+      const demo=structuredClone(receipt)
+      Object.assign(demo,{lateVoices:1,minMarginMs:-2})
+      Object.assign(demo.blocks[0],{ordinary:1,roll:0,probe:0,minMarginMs:-2})
+      demo.late=[{step:47,voice:1,source:'ordinary',track:3,note:55,offsetTicks:0,
+        dueMs:6212.5,readyMs:6214.5,marginMs:-2,shiftMs:2,stepMs:3,wakeMs:25}]
+      await open(JSON.stringify(demo))
+      await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Opened'))
+      assert.match(await page.textContent('#tcLongVoice'),/Step 47 · voice 1 · Volca Bass VCO 3/)
+      assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(demo))
+      await page.click('#tcLongRun')
+      await page.evaluate(()=>$('io').close())
+      await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('cancelled'))
+      await page.click('#midi')
+      await page.click('#toTest')
+      assert.ok(await page.isVisible('#tcLongVoice'),'A cancellation should keep the last report.')
+    }
+    assert.ok(await page.evaluate(()=>$('tcLong').scrollWidth<=$('tcLong').clientWidth+1),'Panel overflows at 360 px.')
+    assert.equal(await snapshot(),before,'Project, storage, MIDI or playback changed during rehearsal.')
+    assert.deepEqual(errors,[])
+    if(flag('json'))fs.writeFileSync(flag('json'),file,{flag:'wx'})
+    console.log(JSON.stringify(receipt))
+    if(!args.includes('--observe'))assert.equal(receipt.status,'ok','Incomplete rehearsal, see result above.')
+  }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1})

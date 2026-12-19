@@ -288,6 +288,18 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.10 checks
+
+Rebuild with `python -m workstation.bundle`. Use `node --test workstation/test_startup.cjs workstation/test_long.cjs` and `python -m unittest desktop.test_install_check workstation.test_release workstation.test_package recovery.test_board_records`. With local Playwright and Chromium, run these separately on a quiet host.
+
+```sh
+node workstation/test_first_audio_ui.cjs studio.html
+node workstation/test_starts_ui.cjs studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --json=build/rehearsal.json
+```
+
+Use a new output filename for each rehearsal. Compare a [cold start](workstation/startup.md) on the same host in both release orders. Keep [one-minute measurements](workstation/long-rehearsal.md) separate from short timing pairs. For [interruption, rollback and retry](desktop/install_check.md) the workflow uses disposable profiles on dedicated runners. A [board record check](recovery/board_records.md) needs no connection to hardware.
+
 ## Studio 2.9 checks
 
 Build with `python -m workstation.bundle`. Run `node --test workstation/test_first_audio.cjs workstation/test_stalls.cjs workstation/test_starts.cjs` and `python -m unittest desktop.test_install_check workstation.test_release workstation.test_package recovery.test_service_history`. Check [real controls](workstation/first-audio.md) and [repeated stalls](workstation/stalls-2.9.md) with both editors on the same computer. Record injected tests separately. Only the [hosted workflow](desktop/install_check.md) runs native installations and in-place upgrades.

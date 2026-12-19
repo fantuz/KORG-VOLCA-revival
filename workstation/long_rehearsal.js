@@ -1,0 +1,281 @@
+// One uninterrupted, private score on the same mixer and scheduler as the timing pair.
+// No project or device identifiers enter the saved report.
+'use strict'
+globalThis.StudioLongRehearsal=(()=>{
+  const format='studio-rehearsal/1',limit=128,bytes=128*1024
+  const modes=['balanced','live','stage']
+  const sources=['ordinary','roll','probe']
+  const traces=['aligned','offset','unmatched','missing','extra','reference','frame-loss','unknown']
+  const ms=seconds=>Math.round(seconds*1000*1000)/1000
+  const total=b=>b.ordinary+b.roll+b.probe
+  const sum=(blocks,key)=>blocks.reduce((n,b)=>n+b[key],0)
+  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&r.blocks.every(b=>b.signal)
+  const expected=cycles=>({steps:56*cycles,voices:688*cycles,loadVoices:668*cycles,probes:20*cycles})
+  function session(mode,cycles,progress){
+    // The shorter option exercises the full path in tests, without advertising
+    // eight disconnected runs as one long performance.
+    if(!modes.includes(mode)||![1,8].includes(cycles))throw Error('Choose a valid mode and rehearsal length.')
+    const counts=expected(cycles)
+    const blocks=Array.from({length:cycles},()=>({
+      ordinary:0,roll:0,probe:0,minMarginMs:Infinity,signal:false,restarts:0,peakMs:null
+    }))
+    const late=[]
+    let blockStart
+    return {
+      cycles,origin:null,
+      repeat(song){
+        const bars=song.chain.length
+        const timing=Array.from({length:cycles},(_,i)=>
+          song.timing.map(t=>({...t,bar:t.bar+bars*i}))).flat()
+        return {...song,chain:song.chain.repeat(cycles),timing}
+      },
+      voice(index,voice,source,track,hit,due,ready,start,stepMs,wakeMs){
+        const block=blocks[Math.floor(index/56)]
+        block.minMarginMs=Math.min(block.minMarginMs,ms(due-ready))
+        if(ready<=due)return
+        block[source]++
+        if(late.length<limit)late.push({step:index+1,voice,source,track:track+1,
+          note:hit.note,offsetTicks:hit.offset,dueMs:ms(due-this.origin),readyMs:ms(ready-this.origin),
+          marginMs:ms(due-ready),shiftMs:start==null?null:ms(start-due),stepMs,wakeMs})
+      },
+      step(index,restarted,samples,when,now,rate){
+        const block=blocks[Math.floor(index/56)]
+        if(restarted)block.restarts++
+        // The meter looks backwards while the scheduler looks ahead. Require
+        // its entire window to be past the first bar of this actual block,
+        // allowing for a restart and the preceding mixer's release tail.
+        if(index%56===0)blockStart=when
+        if(!block.signal&&now-samples.length/rate>=blockStart+1.875)
+          block.signal=samples.some(x=>x!==0)
+        if(index%14===0)progress?.(index/14+1,4*cycles)
+      },
+      finish(m,r){
+        if(m.voices!==counts.voices||m.loadVoices!==counts.loadVoices||m.steps!==counts.steps||
+          m.lateVoices!==blocks.reduce((n,b)=>n+total(b),0)||m.restarts!==sum(blocks,'restarts'))
+          throw Error('Incomplete scheduling trace. Run the rehearsal again.')
+        const trace=r.traceCheck.state
+        const peak=r.maxResidualMs??null
+        if(trace==='aligned'&&peak!=null){
+          for(const [i,b] of blocks.entries())b.peakMs=cycles===1?peak:r.blockPeaksMs[i]
+        }
+        const report={format,mode,cycles,...counts,rate:r.rate,attacks:r.attacks,
+          referenceAttacks:r.referenceAttacks,trace,maxResidualMs:peak,
+          lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
+          maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
+          minMarginMs:m.minMarginMs,blocks,late}
+        report.status=complete(report)?'ok':'incomplete'
+        return review(report)
+      }
+    }
+  }
+
+  // The file contains numbers and fixed enums only. Validate all cells used
+  // for display and CSV, including totals when the detail list is truncated.
+  const number=x=>Number.isFinite(x)&&Math.abs(x)<1e7
+  const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
+  const exact=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+    fields.length===Object.keys(o).length&&fields.every(k=>Object.hasOwn(o,k))
+  function check(ok){
+    if(!ok)throw Error('Choose a valid Studio rehearsal JSON file.')
+  }
+  function review(r){
+    check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
+      'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
+      'sustainedGuards','minMarginMs','blocks','late','status']))
+    check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
+    const counts=expected(r.cycles)
+    for(const [k,n] of Object.entries(counts))check(r[k]===n)
+    check(traces.includes(r.trace)&&count(r.rate,768000)&&r.rate>=8000&&
+      count(r.attacks,1024)&&count(r.referenceAttacks,1024)&&count(r.lateSteps,r.steps)&&
+      count(r.restarts,r.lateSteps)&&count(r.lateVoices,r.voices)&&count(r.sustainedGuards,r.steps)&&
+      number(r.maxGapMs)&&r.maxGapMs>=0&&number(r.minMarginMs)&&
+      (r.maxResidualMs===null||number(r.maxResidualMs)&&r.maxResidualMs>=0))
+    check(r.attacks!==r.probes?r.trace===(r.attacks<r.probes?'missing':'extra'):
+      r.referenceAttacks!==r.probes?r.trace==='reference':!['missing','extra','reference'].includes(r.trace))
+    check(!['missing','extra','reference','frame-loss'].includes(r.trace)||r.maxResidualMs===null)
+    check(Array.isArray(r.blocks)&&r.blocks.length===r.cycles&&
+      Array.isArray(r.late)&&r.late.length===Math.min(limit,r.lateVoices))
+    const aligned=r.trace==='aligned'&&r.maxResidualMs!=null
+    for(const b of r.blocks){
+      check(exact(b,['ordinary','roll','probe','minMarginMs','signal','restarts','peakMs'])&&
+        count(b.ordinary,324)&&count(b.roll,344)&&count(b.probe,20)&&count(b.restarts,56)&&
+        typeof b.signal==='boolean'&&number(b.minMarginMs)&&
+        (total(b)?b.minMarginMs<=0:b.minMarginMs>=0)&&
+        (aligned?number(b.peakMs)&&b.peakMs>=0:b.peakMs===null))
+    }
+    if(aligned)check(Math.max(...r.blocks.map(b=>b.peakMs))===r.maxResidualMs)
+    check(r.status===(complete(r)?'ok':'incomplete')&&r.restarts===sum(r.blocks,'restarts')&&
+      r.minMarginMs===Math.min(...r.blocks.map(b=>b.minMarginMs))&&
+      r.lateVoices===r.blocks.reduce((n,b)=>n+total(b),0))
+    const remaining=r.blocks.map(b=>({...b}))
+    let prev=0
+    for(const e of r.late){
+      check(exact(e,['step','voice','source','track','note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs'])&&
+        count(e.step,r.steps)&&e.step>0&&count(e.voice,64)&&e.voice>0&&
+        e.step*100+e.voice>prev&&sources.includes(e.source)&&
+        count(e.track,23)&&e.track>0&&count(e.note,127)&&count(e.offsetTicks,23)&&
+        number(e.dueMs)&&e.dueMs>=0&&number(e.readyMs)&&e.readyMs>=e.dueMs&&
+        number(e.marginMs)&&Math.abs(e.dueMs-e.readyMs-e.marginMs)<=.002&&e.marginMs<=0&&
+        number(e.stepMs)&&(e.wakeMs===null||number(e.wakeMs)&&e.wakeMs>=0)&&
+        (e.shiftMs===null||number(e.shiftMs)))
+      const index=Math.floor((e.step-1)/56)
+      check(e.marginMs>=r.blocks[index].minMarginMs&&--remaining[index][e.source]>=0)
+      if(e.source==='probe')check(e.track===1&&StudioBenchmark.markerSteps(true).includes((e.step-1)%56+1))
+      else check((e.source==='roll')===((e.step-1)%7>=5))
+      prev=e.step*100+e.voice
+    }
+    return r
+  }
+  function parse(text){
+    check(typeof text==='string'&&text.length<=bytes)
+    return review(JSON.parse(text))
+  }
+  const trackName=e=>{
+    const track=Score.tracks[e.track-1]
+    return Score.groups[track.group]+' '+track.label
+  }
+  function csv(receipt){
+    const r=review(receipt)
+    const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
+      'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
+      'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
+    r.blocks.forEach((b,i)=>rows.push(['block',r.mode,r.rate,r.status,r.trace,i+1,b.ordinary,b.roll,
+      b.probe,b.restarts,b.signal,b.minMarginMs,b.peakMs,...Array(13)]))
+    for(const e of r.late)rows.push(['late',r.mode,r.rate,r.status,r.trace,Math.ceil(e.step/56),
+      ...Array(7),e.step,e.voice,e.source,e.track,trackName(e),e.note,e.offsetTicks,e.dueMs,
+      e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
+    return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+  }
+
+  function mount(root){
+    const panel=document.createElement('details')
+    panel.className='benchPanel'
+    panel.id='tcLong'
+    panel.innerHTML=`
+      <summary>One-minute rehearsal</summary>
+      <fieldset id="tcLongControls">
+        <p>Check one mode across 32 continuous bars in 7/8 with 23 parts and 160 timing probes. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <div class="actions">
+          <label>Mode <select id="tcLongMode">
+            <option value="balanced">Balanced</option>
+            <option value="live">Live</option>
+            <option value="stage">Stage</option>
+          </select></label>
+          <button id="tcLongRun">Run 60 s</button>
+          <button id="tcLongCancel" hidden>Cancel rehearsal</button>
+          <button id="tcLongOpen">Open rehearsal JSON</button>
+          <input type="file" id="tcLongFile" accept=".json,application/json" hidden>
+        </div>
+        <progress id="tcLongProgress" aria-label="Bars scheduled" max="32" value="0" hidden></progress>
+        <output id="tcLongStatus" role="status"></output>
+        <div id="tcLongDetail" hidden>
+          <p id="tcLongResult"></p>
+          <table aria-label="Timing per four bars">
+            <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
+            <tbody id="tcLongRows"></tbody>
+          </table>
+          <p>Negative margins mean a voice was ready late. Peak is the largest probe deviation after one offset correction for the whole take.</p>
+          <div id="tcLongEvents" hidden>
+            <label><span id="tcLongCount"></span> <select id="tcLongEvent"></select></label>
+            <output id="tcLongVoice"></output>
+          </div>
+          <div class="actions">
+            <button id="tcLongSave">Save rehearsal JSON</button>
+            <button id="tcLongCsv">Export rehearsal CSV</button>
+          </div>
+        </div>
+      </fieldset>`
+    root.prepend(panel)
+    const el=name=>$('tcLong'+name)
+    const status=value=>{el('Status').textContent=value}
+    const level=el('Progress')
+    let current,job,revision=0
+    function detail(){
+      const e=current.late[el('Event').selectedIndex]
+      el('Voice').textContent=e?'Step '+e.step+' · voice '+e.voice+' · '+trackName(e)+' · note '+e.note+
+        ' · due '+e.dueMs+' ms · ready '+e.readyMs+' ms · margin '+e.marginMs+' ms'+
+        (e.shiftMs!=null?' · start shift '+e.shiftMs+' ms':'')+
+        (e.wakeMs!=null?' · wake gap '+e.wakeMs+' ms':''):''
+    }
+    function render(r){
+      current=r
+      el('Detail').hidden=false
+      const incomplete=r.status!=='ok'
+      el('Result').classList.toggle('tcWarning',incomplete||r.lateVoices>0||r.restarts>0)
+      el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
+        r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
+        (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
+        (r.blocks.some(b=>!b.signal)?' · missing load signal':'')+
+        ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+
+        r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'
+      el('Rows').replaceChildren()
+      r.blocks.forEach((b,i)=>{
+        const row=add(el('Rows'),'tr')
+        add(row,'th','',4*i+1+'–'+(4*i+4)).scope='row'
+        for(const value of [b.ordinary,b.roll,b.probe,b.minMarginMs,b.peakMs])
+          add(row,'td','',value??'—')
+      })
+      el('Events').hidden=!r.late.length
+      el('Count').textContent=r.late.length<r.lateVoices?'First '+limit+' of '+r.lateVoices+' late voices':'Late voices'
+      el('Event').replaceChildren()
+      for(const e of r.late)el('Event').add(new Option('Step '+e.step+' · '+e.source+' '+e.voice+' · '+trackName(e)))
+      detail()
+    }
+    el('Event').onchange=detail
+    el('Save').onclick=()=>download('Studio-rehearsal.json',current)
+    el('Csv').onclick=()=>download('Studio-rehearsal.csv',new Blob([csv(current)],{type:'text/csv;charset=utf-8'}))
+    el('Open').onclick=()=>el('File').click()
+    el('File').onchange=async()=>{
+      const file=el('File').files[0]
+      el('File').value=''
+      if(!file||job)return
+      const id=++revision
+      try{
+        check(file.size<=bytes)
+        const report=parse(await file.text())
+        if(id===revision){render(report);status('Opened rehearsal report.')}
+      }catch{
+        if(id===revision)status('Cannot open this file. Choose a Studio rehearsal JSON up to 128 KiB.')
+      }
+    }
+    const cancel=()=>job?.abort()
+    el('Cancel').onclick=cancel
+    $('io').addEventListener('close',cancel)
+    window.addEventListener('pagehide',cancel)
+    el('Run').onclick=async()=>{
+      if(job)return
+      if(playing||recordPending||recorder?.active||ports.input||ports.output||ports.buses.length||
+        ports.opening||testController||$('play').disabled||$('runTiming').disabled||!$('cancelScan').hidden){
+        status('Stop playback and recording, finish other checks and disconnect MIDI first.')
+        return
+      }
+      revision++
+      job=new AbortController()
+      const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
+        'tcLongMode','tcLongRun','tcLongOpen'].map($)
+      const before=locks.map(x=>x.disabled)
+      for(const x of locks)x.disabled=true
+      level.value=0
+      level.hidden=el('Cancel').hidden=false
+      el('Detail').hidden=true
+      status('Running silently. Keep Studio in the foreground…')
+      try{
+        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,
+          onProgress:(bar,count)=>{level.max=count;level.value=bar}})
+        if(!job.signal.aborted){render(report);status('')}
+      }catch(e){status(e.message)}
+      finally{
+        if(job.signal.aborted)status('Rehearsal cancelled.')
+        job=null
+        locks.forEach((x,i)=>x.disabled=before[i])
+        level.hidden=el('Cancel').hidden=true
+        el('Detail').hidden=!current
+      }
+    }
+    return {busy(value){
+      if(value)revision++
+      el('Controls').disabled=value
+    }}
+  }
+  return Object.freeze({format,session,parse,review,csv,mount})
+})()

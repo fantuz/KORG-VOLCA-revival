@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.10 · Cold starts, rollback and longer rehearsals](https://github.com/fantuz/KORG-VOLCA-revival/milestone/31) · 19 December 2026
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [Cold starts](workstation/startup.md) | Press **Play** with local audio in Balanced. Studio can start sooner when the audio clock settles. |
+| [Long rehearsal](workstation/long-rehearsal.md) | In **MIDI → Timing**, play a continuous minute of generated music. Inspect each section for missed attacks and late voice setup. |
+| [Upgrade and rollback](desktop/install_check.md) | Save a project, a set and any takes in 2.9. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
+| [First audio](workstation/first-audio.md) | Compare the first signal with its notification. [Review starts](workstation/timing_compare.md#first-attack-and-timer-gaps) to separate the mixer, clock and recorder waits. |
+| [Sustained playback](workstation/stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
+| [Bass and Keys](recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](recovery/service_history.md). |
+
 ## [Studio 2.9 · Upgrades and first-note latency](https://github.com/fantuz/KORG-VOLCA-revival/milestone/30) · 19 December 2026
 
 | Feature | Try it in Studio |

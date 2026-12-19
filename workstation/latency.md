@@ -1,5 +1,7 @@
 # Timing a performance
 
+Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).
+
 ## Repeated stalls in Studio 2.9
 
 [Late load voices](stalls-2.9.md) can occur while every measured probe sounds on time. During repeated delays Studio can prepare busy local Balanced steps up to 400 ms ahead. A last-second edit may wait for another pass. For live edits, connected ports and overdubs the existing exclusions apply. [Measure the first sound](first-audio.md) separately.
