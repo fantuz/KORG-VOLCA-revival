@@ -300,6 +300,10 @@ node workstation/test_long_ui.cjs studio.html --full --mode=balanced --json=buil
 
 Use a new output filename for each rehearsal. Compare a [cold start](workstation/startup.md) on the same host in both release orders. Keep [one-minute measurements](workstation/long-rehearsal.md) separate from short timing pairs. For [interruption, rollback and retry](desktop/install_check.md) the workflow uses disposable profiles on dedicated runners. A [board record check](recovery/board_records.md) needs no connection to hardware.
 
+Run `node --test workstation/test_studies210.cjs` to audit the published 2.10 timing and installation data without a browser. To measure advance edits in an isolated session, see the [step removal trial](workstation/edit-latency.md). Follow the [comparison procedure](workstation/rc-continuity.md) to check older releases.
+
+If the platform checks pass and the draft step alone fails, see [staging from verified builds](desktop/staging.md).
+
 ## Studio 2.9 checks
 
 Build with `python -m workstation.bundle`. Run `node --test workstation/test_first_audio.cjs workstation/test_stalls.cjs workstation/test_starts.cjs` and `python -m unittest desktop.test_install_check workstation.test_release workstation.test_package recovery.test_service_history`. Check [real controls](workstation/first-audio.md) and [repeated stalls](workstation/stalls-2.9.md) with both editors on the same computer. Record injected tests separately. Only the [hosted workflow](desktop/install_check.md) runs native installations and in-place upgrades.

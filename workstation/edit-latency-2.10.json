@@ -1,0 +1,758 @@
+[
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "live",
+    "rate": 48000,
+    "jumps": 3,
+    "jumpFrames": 768,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 444,
+        "windowMs": 36,
+        "readMs": 25.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.3,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 116,
+        "windowMs": 36,
+        "readMs": 25.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 74.7,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 54.7,
+        "windowMs": 75,
+        "readMs": 36,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 34.7,
+        "windowMs": 75,
+        "readMs": 74.7,
+        "readyMs": 74.7,
+        "committed": true,
+        "onsetMs": -4.2
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 14.7,
+        "windowMs": 75,
+        "readMs": 65.3,
+        "readyMs": 65.3,
+        "committed": true,
+        "onsetMs": -4.3
+      }
+    ]
+  },
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "balanced",
+    "rate": 48000,
+    "jumps": 0,
+    "jumpFrames": 0,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 455,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.7,
+        "windowMs": 75,
+        "readMs": 53.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 113.7,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 75,
+        "windowMs": 75,
+        "readMs": 64.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 55,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": 73.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 35,
+        "windowMs": 75,
+        "readMs": 75,
+        "readyMs": 75,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 15,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": 73.7,
+        "committed": true,
+        "onsetMs": 6.4
+      }
+    ]
+  },
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "stage",
+    "rate": 48000,
+    "jumps": 2,
+    "jumpFrames": 256,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 458.7,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 329.3,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 120,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 78.7,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 58.7,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 38.7,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 18.7,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "balanced",
+    "rate": 48000,
+    "jumps": 1,
+    "jumpFrames": 384,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 455,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.7,
+        "windowMs": 75,
+        "readMs": 64.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 113.7,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 75,
+        "windowMs": 75,
+        "readMs": 64.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 55,
+        "windowMs": 75,
+        "readMs": 65.7,
+        "readyMs": 65.7,
+        "committed": true,
+        "onsetMs": -1.6
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 35,
+        "windowMs": 75,
+        "readMs": 75,
+        "readyMs": 64.3,
+        "committed": true,
+        "onsetMs": -1.6
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 15,
+        "windowMs": 75,
+        "readMs": 73.7,
+        "readyMs": 65.7,
+        "committed": true,
+        "onsetMs": -1.6
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "stage",
+    "rate": 48000,
+    "jumps": 2,
+    "jumpFrames": 256,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 458.7,
+        "windowMs": 400,
+        "readMs": 400,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 329.3,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 120,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 78.7,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 58.7,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 38.7,
+        "windowMs": 400,
+        "readMs": 398.7,
+        "readyMs": 398.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 18.7,
+        "windowMs": 400,
+        "readMs": 378.7,
+        "readyMs": 378.7,
+        "committed": true,
+        "onsetMs": 6.5
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "live",
+    "rate": 48000,
+    "jumps": 4,
+    "jumpFrames": 512,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 454.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.3,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 113.3,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 74.7,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 54.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 34.7,
+        "windowMs": 36,
+        "readMs": 24,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 14.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": 33.3,
+        "committed": true,
+        "onsetMs": 6.4
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "stage",
+    "rate": 48000,
+    "jumps": 6,
+    "jumpFrames": 768,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 458.7,
+        "windowMs": 400,
+        "readMs": 389.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 329.3,
+        "windowMs": 400,
+        "readMs": 388,
+        "readyMs": 388,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 120,
+        "windowMs": 400,
+        "readMs": 389.3,
+        "readyMs": 389.3,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 78.7,
+        "windowMs": 400,
+        "readMs": 388,
+        "readyMs": 388,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 58.7,
+        "windowMs": 400,
+        "readMs": 389.3,
+        "readyMs": 389.3,
+        "committed": true,
+        "onsetMs": 6.5
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 38.7,
+        "windowMs": 400,
+        "readMs": 388,
+        "readyMs": 388,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 18.7,
+        "windowMs": 400,
+        "readMs": 389.3,
+        "readyMs": 389.3,
+        "committed": true,
+        "onsetMs": 6.5
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "live",
+    "rate": 48000,
+    "jumps": 3,
+    "jumpFrames": 640,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 454.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.3,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 113.3,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 74.7,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 54.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 34.7,
+        "windowMs": 36,
+        "readMs": 34.7,
+        "readyMs": 34.7,
+        "committed": true,
+        "onsetMs": -1.5
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 14.7,
+        "windowMs": 36,
+        "readMs": 33.3,
+        "readyMs": 33.3,
+        "committed": true,
+        "onsetMs": -1.6
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "edition": "Volca Revival Studio 2.10",
+    "mode": "balanced",
+    "rate": 48000,
+    "jumps": 4,
+    "jumpFrames": 512,
+    "controls": 3,
+    "nextPassSilent": 7,
+    "rows": [
+      {
+        "step": 3,
+        "targetMs": 460,
+        "clickMs": 455,
+        "windowMs": 75,
+        "readMs": 65.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 5,
+        "targetMs": 330,
+        "clickMs": 325.7,
+        "windowMs": 75,
+        "readMs": 64.3,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 7,
+        "targetMs": 120,
+        "clickMs": 113.7,
+        "windowMs": 75,
+        "readMs": 65.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 9,
+        "targetMs": 84,
+        "clickMs": 75,
+        "windowMs": 75,
+        "readMs": 53.7,
+        "readyMs": null,
+        "committed": false,
+        "onsetMs": null
+      },
+      {
+        "step": 11,
+        "targetMs": 60,
+        "clickMs": 55,
+        "windowMs": 75,
+        "readMs": 65.7,
+        "readyMs": 65.7,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 13,
+        "targetMs": 40,
+        "clickMs": 35,
+        "windowMs": 75,
+        "readMs": 64.3,
+        "readyMs": 64.3,
+        "committed": true,
+        "onsetMs": 6.4
+      },
+      {
+        "step": 15,
+        "targetMs": 22,
+        "clickMs": 15,
+        "windowMs": 75,
+        "readMs": 65.7,
+        "readyMs": 65.7,
+        "committed": true,
+        "onsetMs": 6.4
+      }
+    ]
+  }
+]

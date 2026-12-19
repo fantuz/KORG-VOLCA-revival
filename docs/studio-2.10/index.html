@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Plan a Studio 2.10 upgrade and rollback, explore first-note timing, rehearse a minute in 7/8 and compare Bass and Keys service records.">
+<title>Studio 2.10 · Upgrade and rehearsal guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#9de9c8;--amber:#f3c492;--muted:#bcc9cf;--line:#374146}
+body{margin:0;background:#101518;color:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:24px clamp(16px,4vw,62px)}
+a{color:var(--mint);text-underline-offset:4px}
+a:hover{color:#e9fff6}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+header,header div,.links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+header{justify-content:space-between}
+header b{font-size:14px;letter-spacing:.14em}
+header span{color:var(--mint)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+nav a{display:flex;align-items:center;justify-content:center;gap:10px;flex:auto;border-radius:6px;padding:12px;background:#222a2f;color:white;text-decoration:none;font-weight:650;font-size:15px}
+nav a[aria-current]{background:var(--mint);color:#101518}
+nav a:hover{outline:1px solid var(--mint)}
+nav span{font-size:13px;font-variant-numeric:tabular-nums;opacity:.78}
+article{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(430px,1.8fr);gap:clamp(24px,4vw,62px);align-items:start}
+article[hidden]{display:none}
+article section,figure,article>div{min-width:0}
+article{overflow-wrap:anywhere}
+h1{font-size:clamp(29px,2.8vw,42px);letter-spacing:-.04em;line-height:1.1;margin:10px 0 20px;text-wrap:balance}
+p{color:#dae1e4}
+.path{margin:0;color:var(--amber);font-size:14px;font-weight:650}
+ol{padding-left:24px}
+li{margin-bottom:14px}
+li::marker{color:var(--mint);font-weight:700}
+aside{border-left:3px solid var(--amber);padding-left:16px;margin:22px 0;color:var(--muted);font-size:15px}
+figure{margin:0;align-self:center}
+figure img{object-fit:contain;width:100%;max-height:max(510px,calc(100dvh - 244px));height:auto;display:block;cursor:zoom-in;border-radius:8px}
+figcaption{text-align:center;color:var(--muted);margin-top:12px;font-size:14px}
+#studies,footer{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+h2{margin:0;font-size:24px;letter-spacing:-.02em}
+#studies p{max-width:88ch;margin:8px 0 20px}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.files a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:6px;background:#222a2f;font-weight:650;text-decoration:none}
+.files a:hover{outline:1px solid var(--mint)}
+.files small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+footer{font-size:14px;color:var(--muted);margin-bottom:22px}
+dialog{border:1px solid var(--line);border-radius:10px;background:#151a1e;color:white;padding:8px;max-width:96vw;max-height:94dvh}
+dialog::backdrop{background:rgb(0 0 0/.8)}
+dialog button{position:sticky;top:0;display:block;margin:0 0 8px auto;padding:8px 18px;font:inherit;color:#101518;background:var(--mint);border:0;border-radius:5px;cursor:pointer}
+dialog img{display:block;max-width:none;cursor:zoom-out}
+article[data-page=starts] figure img{max-height:clamp(470px,60dvh,680px)}
+.panel{border:1px solid var(--line);background:#1b2226;border-radius:10px;padding:clamp(16px,2vw,24px)}
+.panel summary{color:var(--mint);cursor:pointer}
+.panel button{border:1px solid #667780;border-radius:5px;padding:8px;background:#101518;color:var(--mint);cursor:pointer;font:inherit;font-size:14px}
+.panel button:hover{border-color:var(--mint)}
+.panel h2{font-size:20px}
+.panel p{font-size:15px}
+.panel label{display:block;font-weight:600}
+.panel select{width:100%;font:inherit;color:#fff;background:#101518;padding:10px 8px;cursor:pointer;border:1px solid #667780;border-radius:5px;margin:6px 0 16px}
+.panel code{display:block;border:1px solid var(--line);background:#101518;line-height:1.55;padding:12px;border-radius:5px;user-select:all}
+.pair{display:flex;gap:12px;flex-wrap:wrap}
+.pair div{flex:1 1 185px}
+.pair small{display:block;font-weight:600;color:var(--muted)}
+.pair b{color:var(--mint);font-size:19px}
+
+
+.primary{border-radius:5px;background:var(--mint);padding:9px 14px;color:#101518;text-decoration:none;font-weight:650;font-size:15px}
+.primary:hover{color:#101518;background:#c4f8e1}
+.mini{font-size:14px;color:var(--muted)}
+figure + .panel,.panel + figure{margin-top:22px}
+.meter{display:flex;width:100%;height:16px;background:#101518;border-radius:4px;overflow:hidden;margin:12px 0}
+.meter span{background:var(--mint)}
+.meter .amber{background:var(--amber)}
+.panel .pair{gap:8px}
+.panel .pair div{flex:1 1 120px}
+.panel .pair b.amber,.amber{color:var(--amber)}
+.panel .compact{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.panel .compact h2{flex:1 1 auto}
+.panel .compact select{width:auto;margin:0}
+fieldset{margin:18px 0 0;border:0;padding:0;min-width:0}
+.panel fieldset label{font-weight:400;padding:7px 0}
+.panel fieldset input{accent-color:var(--mint)}
+legend{font-weight:650}
+#decision{padding:16px;background:#101518;margin-top:18px;border-radius:6px}
+#decision b{color:var(--amber);font-size:20px}
+#decision b[data-state=review]{color:var(--mint)}
+.panel .mini{font-size:14px}
+.panel .compact label{font-weight:500}
+.panel select{max-width:100%}
+.panel select:focus-visible,.panel input:focus-visible{outline-offset:2px}
+.panel fieldset label{cursor:pointer}
+.panel input{margin-right:6px}
+.panel code{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.intro{margin:0 0 16px}
+.choice label{margin-top:16px}
+#signal{font-size:15px;margin:16px 0 0}
+#clockResult,.pair{font-variant-numeric:tabular-nums}
+#bands{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:16px 0 12px}
+#bands button{display:grid;grid-template-rows:60px auto;gap:6px;border-radius:4px;min-width:0;padding:6px 0 4px;text-align:center;line-height:1.2;font-size:13px;font-variant-numeric:tabular-nums}
+#bands button span{display:block;overflow-wrap:normal}
+#bands button i{display:block;width:56%;margin:auto auto 0;background:#638578;border-radius:2px 2px 0 0}
+#bands button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+#bands button[aria-pressed=true] i{background:var(--mint)}
+#bands button:hover i{background:#dafbee}
+table{table-layout:fixed;width:100%;border-collapse:collapse;background:#101518;margin:16px 0 0}
+th,td{padding:10px;text-align:left;font-size:14px;font-weight:500;border:1px solid var(--line)}
+th{color:var(--muted)}
+thead th{color:var(--mint);font-weight:650}
+#compare .issue{color:var(--amber)}
+#actions th:first-child{width:48%}
+#actions td,#actions thead th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#actions td:last-child{font-weight:650;color:var(--mint)}
+#actions caption{margin-bottom:8px;text-align:left;font-size:15px;font-weight:650}
+@media(max-width:560px){
+ .panel .compact h2{flex-basis:100%}
+ .panel .compact select{flex:1}
+ #bands{grid-template-columns:repeat(4,1fr)}
+ #bands button{grid-template-rows:45px auto}
+ th,td{font-size:12px;padding:7px 5px}
+ nav a{flex:1 1 42%;justify-content:flex-start}
+}
+@media(max-width:850px){
+ article{grid-template-columns:1fr}
+ nav{margin:18px 0 22px}
+ nav a{padding:10px;font-size:14px}
+ .files{grid-template-columns:1fr}
+ figure img{max-height:none}
+}
+@media print{
+ body{background:white;color:#101518}
+ main{padding:0}
+ nav,footer,header,dialog,#studies,.links{display:none}
+ article,article[hidden]{display:block;break-after:page}
+ p,aside,li::marker,.path,figcaption{color:#101518}
+ .panel,.panel select,.panel code,table,#decision{background:white}
+ .panel,.panel p,.panel .mini,.panel b,.panel strong,.panel label,.panel select,.panel a,table th,table td,#decision b{color:#101518!important}
+ figure img{max-height:48vh}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <b>VOLCA REVIVAL &nbsp; / &nbsp; <span>STUDIO 2.10</span></b>
+  <div>
+    <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.10.0">Stable downloads ↗</a>
+    <a href="../">Launch Studio ↗</a>
+  </div>
+</header>
+<nav aria-label="Guide topics">
+  <a id="upgrade" href="#upgrade"><span>01</span> Rollback</a>
+  <a id="starts" href="#starts"><span>02</span> Cold starts</a>
+  <a id="rehearsal" href="#rehearsal"><span>03</span> Rehearsal</a>
+  <a id="service" href="#service"><span>04</span> Bass &amp; Keys</a>
+</nav>
+
+<article data-page="upgrade">
+  <section>
+    <p class="path">Desktop · Studio 2.9 → 2.10</p>
+    <h1>Keep a way back to 2.9</h1>
+    <p>Save your music outside Studio’s installation folder. Keep a copy of the earlier profile in case you need the earlier app.</p>
+    <ol>
+      <li>In 2.9, choose <b>Save project</b>. Export sets, recordings and a <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/recovery/librarian.md">Librarian backup</a> separately. Choose <b>Librarian → Backups → Crash recovery → Save checkpoint</b>.</li>
+      <li>Quit Studio before copying the profile. Keep the original backup untouched. Verify the matching 2.10 package against all 64 SHA-256 characters. Stop on any mismatch.</li>
+      <li>Install under the same account, in the same location. Before editing, check the draft and open <b>Review</b> for the checkpoint. Quit and reopen to check again.</li>
+      <li>If the update was interrupted, check which version opens. Before going back, save newer work separately. Open <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.9.0">2.9</a> in a separate account or browser profile using a copy of your earlier data. Keep the upgraded profile intact.</li>
+    </ol>
+    <aside>Checkpoints are local and unencrypted. If you cannot identify the right profile, keep both copies and use your exported project in a fresh profile.</aside>
+    <div class="links">
+      <a href="../Prism-Circuit.mid" download>Practice with Prism Circuit ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/workstation/distribution.md#browser-support-and-upgrades">Backup and rollback ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/desktop/install_check.md">Test procedure ↗</a>
+    </div>
+  </section>
+  <div>
+    <figure>
+      <img src="upgrade.png" width="1163" height="447" alt="Crash recovery lists Prism Circuit and its digest prefix after a successful save.">
+      <figcaption>Save a checkpoint before upgrading. Select Review to inspect the copy.</figcaption>
+    </figure>
+    <section class="panel" aria-label="Download selector">
+    <label for="edition">Studio 2.10 package</label>
+    <select id="edition">
+      <option value="intel">macOS · Intel · DMG</option>
+      <option value="arm">macOS · Apple silicon · DMG</option>
+      <option value="exe">Windows x64 · Installer</option>
+      <option value="zip">Windows x64 · Portable ZIP</option>
+      <option value="deb">Linux amd64 · Debian package</option>
+      <option value="tar">Linux amd64 · Portable tar.gz</option>
+    </select>
+    <div class="links">
+      <a id="download" class="primary" href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.10.0/Volca-Revival-Studio-2.10.0-macos-x64.dmg">Download Intel DMG ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.10.0/SHA256SUMS.txt">SHA-256 list ↓</a>
+    </div>
+    <p id="terminal">Run in Terminal from the download folder.</p>
+    <code id="digest">shasum -a 256 Volca-Revival-Studio-2.10.0-macos-x64.dmg</code>
+    <p id="launch" aria-live="polite">Copy Studio to Applications, eject the disk image, then open the installed app.</p>
+
+      <details>
+        <summary>Where does the interruption happen?</summary>
+        <p id="trial"></p>
+        <p>The test stops the upgrade check after the first clean 2.10 exit. It resumes, checks the draft, samples, checkpoint and exported song, returns to 2.9 on a restored profile copy and retries 2.10. Power loss and interrupting a running installer remain untested.</p>
+      </details>
+      <p class="mini">Desktop builds lack publisher signatures. The Mac apps use ad hoc signatures without notarization. Keep system protections on. If blocked, try the <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.10.0/Volca-Revival-Studio-2.10-portable.zip">offline browser ZIP</a>.</p>
+    </section>
+  </div>
+</article>
+
+<article data-page="starts">
+  <section>
+    <p class="path">MIDI → Timing → Compare saved timing</p>
+    <h1>Where does the first beat wait?</h1>
+    <p>Studio can start a fresh Balanced session earlier when the local audio clock advances steadily. The time reserved to prepare the first notes stays the same.</p>
+    <div class="links">
+      <a class="primary" href="Windows-2.9-vs-2.10.json" download>Save the Windows study ↓</a>
+      <a href="../" target="_blank" rel="noopener">Open Studio ↗</a>
+    </div>
+    <ol>
+      <li>Choose <b>Open A</b> and select the study. Expand <b>First attack &amp; timer gaps</b>. Find a <b>Balanced · Pair 1</b> take labelled <b>Studio 2.10</b>. This list spans all groups.</li>
+      <li>Look for <b>Clock policy</b>. A steady start needs at least 100 ms on the audio clock and three consecutive stable checks. A start on an already running clock can show <b>Warm</b>.</li>
+      <li>Compare <b>Clock wait / target</b> with the estimated time to first audio. Creating the audio context, preparing the mixer and arming the recorder also take time. <b>Save starts CSV</b> includes all takes.</li>
+    </ol>
+    <aside>A clock’s age and the time you wait can differ. The recorded signal is inside the app. Speaker, interface and instrument latency are outside this measurement.</aside>
+    <table id="actions">
+      <caption>Windows · median button to first sound, ms</caption>
+      <thead><tr><th scope="col">Action and opening</th><th scope="col">2.9</th><th scope="col">2.10</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Play · sparse</th><td>500.587</td><td>208.038</td></tr>
+        <tr><th scope="row">Play · dense</th><td>505.792</td><td>285.242</td></tr>
+        <tr><th scope="row">Record · dense</th><td>502.792</td><td>324.192</td></tr>
+      </tbody>
+    </table>
+    <p class="mini">A separate Balanced test used four cold starts per action and version on one computer. With the audio context already open, sparse Play took about 43 ms in both versions.</p>
+    <div class="links">
+      <a href="#studies">Compare release runs ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/workstation/startup.md">Startup policy ↗</a>
+    </div>
+  </section>
+  <div>
+    <section class="panel" aria-label="Balanced startup examples">
+      <div class="compact">
+        <h2>Try a cold start</h2>
+        <label for="opening">First step</label>
+        <select id="opening"><option value="light">One note</option><option value="dense">Eight notes</option></select>
+      </div>
+      <div class="choice">
+        <label for="clock">Balanced playback</label>
+        <select id="clock">
+          <option value="steady">Local · stable at 100 ms</option>
+          <option value="fallback">Local · uneven until the target</option>
+          <option value="fixed">Internal clock with MIDI connected</option>
+        </select>
+      </div>
+      <div class="meter" aria-hidden="true"><span class="amber" id="prep"></span><span id="lead"></span></div>
+      <div id="clockResult" aria-live="polite">
+        <div class="pair">
+          <div><small>Audio clock age</small><b class="amber" id="age"></b></div>
+          <div><small>First-step lead</small><b id="leadTime"></b></div>
+          <div><small>Clock policy</small><b id="policy"></b></div>
+        </div>
+        <p id="signal"></p>
+      </div>
+      <p class="mini">Illustration on a 435 ms scale. These examples assume a fresh clock, exact checks at each threshold and no other setup costs. Live and Stage use their own policies.</p>
+    </section>
+    <figure>
+      <img src="onset.png" width="1068" height="1497" alt="A steady start with five stable checks. Clock wait took 168.8 ms against a target of 307 ms. The first recorded sound came at an estimated 392.429 ms.">
+      <figcaption>Windows Chromium · Sustained · Balanced pair 1 · 48 kHz</figcaption>
+    </figure>
+  </div>
+</article>
+
+<article data-page="rehearsal">
+  <section>
+    <p class="path">MIDI → Timing → One-minute rehearsal</p>
+    <h1>Check a full minute of playback</h1>
+    <p>A silent synthetic score runs for 32 bars in 7/8. While 23 parts play, 160 short test sounds measure timing inside Studio. Your project stays untouched.</p>
+    <div class="links">
+      <a class="primary" href="Rehearsal-2.10.json" download>Save the rehearsal ↓</a>
+      <a href="../" target="_blank" rel="noopener">Open Studio ↗</a>
+    </div>
+    <ol>
+      <li>Choose <b>Open rehearsal JSON</b> in the one-minute panel. Find bars 1–4. This section had the smallest setup margin, with 47.500 ms left.</li>
+      <li>Check all three late counts. A negative margin means a voice was ready too late, even when every test sound was detected. <b>Peak</b> shows how far the test sounds deviated after correcting one offset across the whole take.</li>
+      <li>For your own test, stop playback, select a mode and choose <b>Run 60 s</b>. Keep the tab in front. Compare elapsed time with audio time to spot a slow clock. Save the JSON for reopening or export CSV to compare runs.</li>
+    </ol>
+    <aside>The test sends no MIDI. It checks 5,344 load voices plus the test sounds. Studio keeps counts for the whole minute and individual details for up to 128 late voices.</aside>
+    <div class="links">
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/workstation/long-rehearsal.md">How to read the results ↗</a>
+    </div>
+  </section>
+  <div>
+    <section class="panel" aria-label="Rehearsal timing by bar">
+      <h2>Time left after setup</h2>
+      <p class="intro">Choose four bars to inspect the smallest margin. Taller bars mean more time left.</p>
+      <div id="bands" role="group" aria-label="Four-bar sections"></div>
+      <div class="pair" aria-live="polite">
+        <div><small id="range">Bars</small><b id="margin"></b></div>
+        <div><small>Late voices</small><b id="misses"></b></div>
+        <div><small>Peak deviation</small><b id="peak"></b></div>
+      </div>
+    </section>
+    <figure>
+      <img src="rehearsal.png" width="1107" height="918" alt="Studio’s one-minute rehearsal lists 160 detected test sounds and zero late voices in eight groups of four bars.">
+      <figcaption>One 60-second Balanced run · 48 kHz · 448 steps</figcaption>
+    </figure>
+  </div>
+</article>
+
+<article data-page="service">
+  <section>
+    <p class="path">Bass and Keys · Offline recovery research</p>
+    <h1>Did the same boards come back?</h1>
+    <p>A Keys photo identifies the FY chip. The service tool reports FD. Try the examples to see which differences need more evidence.</p>
+    <ol>
+      <li>Start with <b>Matching records</b>. On Keys the documented Single Boot prefix is shared by two chip types. A 256 KiB ordinary payload fits the published FY example.</li>
+      <li>Choose <b>Different payload size</b>. A report’s address span and a file’s ordinary payload are different quantities. Keep the original file intact and ask the provider what it contains.</li>
+      <li>Switch to <b>Volca Bass</b> and try both panel examples. The same family ID can correspond to different part suffixes. A provider’s explicit statement about replacement matters even if the model matches.</li>
+    </ol>
+    <aside>All records here are fictional. The checker only reviews documentation. Physical recovery remains unverified and no instrument access is needed.</aside>
+    <div class="links">
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/recovery/board_records.md">Board worksheet ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.10.0/recovery/continuity.md">Identification sources ↗</a>
+      <a href="../studio-2.9/#service">Review service order ↗</a>
+    </div>
+  </section>
+  <section class="panel" aria-label="Board record examples">
+    <div class="compact">
+      <h2>Compare the records</h2>
+      <label for="instrument">Instrument</label>
+      <select id="instrument"><option value="keys">Volca Keys</option><option value="bass">Volca Bass</option></select>
+    </div>
+    <table id="compare" aria-label="Fictional intake and return records">
+      <thead><tr><th scope="col">Field</th><th scope="col">Intake</th><th scope="col">Return</th></tr></thead>
+      <tbody id="fields"></tbody>
+    </table>
+    <fieldset id="cases">
+      <legend>What does the return report show?</legend>
+      <label><input type="radio" name="case" value="same" checked> Matching records</label>
+      <label><input type="radio" name="case" value="size"> Different payload size</label>
+      <label><input type="radio" name="case" value="unknown"> Panel family ID only</label>
+      <label><input type="radio" name="case" value="swapped"> Replacement panel</label>
+    </fieldset>
+    <div id="decision" role="status"><b id="state"></b><p id="reason"></p></div>
+    <p class="mini">The offline worksheet checks both boards, their aliases, revisions, provenance and ordinary byte counts. This example assumes that all other required fields agree.</p>
+  </section>
+</article>
+
+<section id="studies">
+  <h2>Compare Studio 2.9 and 2.10</h2>
+  <p>Save a study. Under <b>MIDI → Timing → Compare saved timing</b>, open it in A. Choose <b>Match across releases → Compare editions in A</b> for the same workload, mode and playback order. To reopen a one-minute test, use <a href="#rehearsal">the rehearsal panel</a>.</p>
+  <div class="files">
+    <a download href="Windows-2.9-vs-2.10.json"><span>Windows<small>Same computer</small></span>↓</a>
+    <a download href="Intel-2.9-vs-2.10.json"><span>Intel Mac<small>Same computer</small></span>↓</a>
+    <a download href="Intel-repeat-2.9-vs-2.10.json"><span>Intel Mac<small>Independent repeat</small></span>↓</a>
+    <a download href="Hosted-2.9-vs-2.10.json"><span>Hosted platforms<small>Release builds</small></span>↓</a>
+    <a download href="Repeat-2.9-vs-2.10.json"><span>Hosted platforms<small>Independent repeat</small></span>↓</a>
+  </div>
+  <p><strong>Check the elapsed time too.</strong> In four hosted Mac tests, a minute of audio took 90–125 seconds. One Intel Live run captured 159 of 160 probes. See the <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/170">clock investigation ↗</a> and <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/edit-latency.md">when edits take effect ↗</a>.</p>
+  <p>To examine the buttons themselves, download the <a download href="First-note-Windows.json">Windows Play and Record measurements ↓</a>. These raw action records are for a JSON viewer. The five studies above open in Studio.</p>
+  <p class="mini"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.10.md">Read the results and upgrade checks ↗</a></p>
+</section>
+<footer>Studio 2.10 guide · Use the left and right arrows to change topics. Select a screenshot to enlarge it. <a href="../studio-2.9/">Earlier exercises ↗</a></footer>
+</main>
+<dialog aria-label="Full-size screenshot">
+  <button type="button">Close</button>
+  <img alt="">
+</dialog>
+<script>
+const topics=[...document.querySelectorAll('nav a')]
+const zoom=document.querySelector('dialog'),large=zoom.querySelector('img')
+let current,selected
+function show(){
+  const topic=topics.find(a=>a.hash===location.hash)
+  current=topic||(location.hash==='#studies'&&current)||topics[0]
+  for(const a of topics){
+    if(a===current)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
+  for(const article of document.querySelectorAll('article'))article.hidden=article.dataset.page!==current.id
+  if(topic)window.scrollTo(0,0)
+  if(location.hash==='#studies')document.getElementById('studies').scrollIntoView()
+}
+window.addEventListener('hashchange',show)
+window.addEventListener('keydown',e=>{
+  if(zoom.open||e.target.matches("input,select,textarea")||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const delta=e.key==='ArrowLeft'?-1:1
+  const next=topics[(topics.indexOf(current)+delta+topics.length)%topics.length]
+  e.preventDefault()
+  next.focus()
+  next.click()
+})
+for(const img of document.querySelectorAll('figure img')){
+  img.tabIndex=0
+  img.setAttribute('role','button')
+  img.setAttribute('aria-pressed','false')
+  img.setAttribute('aria-label','Enlarge screenshot. '+img.alt)
+  img.onclick=()=>{
+    selected=img
+    large.src=img.src
+    large.alt=img.alt
+    img.setAttribute('aria-pressed','true')
+    zoom.showModal()
+    zoom.scrollTop=zoom.scrollLeft=0
+  }
+  img.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault()
+      img.click()
+    }
+  }
+}
+zoom.querySelector('button').onclick=large.onclick=()=>zoom.close()
+zoom.onclose=()=>selected.setAttribute('aria-pressed','false')
+
+const get=id=>document.getElementById(id)
+
+const transfer='Quit Studio. Copy the app to its existing Applications folder, replace the previous bundle, eject the image and launch the installed app.'
+const dmg='The Mac exercise checks the app version and ad hoc signature after replacing the installed bundle.'
+const portable='For portable builds, the test keeps the profile and replaces the app at the original path. Your saved project file is the fallback if a different location opens a separate profile.'
+const base='Volca-Revival-Studio-2.10.0-'
+const editions={
+  intel:['Intel DMG',base+'macos-x64.dmg',transfer,dmg],
+  arm:['Apple silicon DMG',base+'macos-arm64.dmg',transfer,dmg],
+  exe:['Windows installer',base+'windows-x64-setup.exe','Run Setup under the same account, keep the original installation folder and open Studio from the Start menu.','The Windows exercise runs the new installer over the per-user 2.9 installation and checks the shortcut and registration.'],
+  zip:['Windows ZIP',base+'windows-x64.zip','Close Studio and extract the full ZIP to a new folder. Keep the old folder intact. If Windows blocks a rename, wait for Studio to exit or use the separate folder. Avoid mixing old and new files.',portable],
+  deb:['Debian package','volca-revival-studio_2.10.0_amd64.deb','Upgrade the existing package with your distribution’s package manager. Open Studio as a regular user.','The Ubuntu exercise upgrades the 2.9 package in place and checks the registered version, icon and launcher.'],
+  tar:['Linux tar.gz',base+'linux-amd64.tar.gz','Extract separately. Keep the previous folder under a different name and put the new folder at the original path. Launch as a regular user.',portable]
+}
+function choosePackage(){
+  const key=get('edition').value
+  const [label,file,hint,check]=editions[key]
+  const windows=key==='exe'||key==='zip'
+  const command=windows?'Get-FileHash -Algorithm SHA256 -LiteralPath .\\':key==='deb'||key==='tar'?'sha256sum ':'shasum -a 256 '
+  get('download').href='https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.10.0/'+file
+  get('download').textContent='Download '+label+' ↓'
+  get('terminal').textContent='Run in '+(windows?'PowerShell':'Terminal')+' from the download folder.'
+  get('digest').textContent=command+file
+  get('launch').textContent=hint
+  get('trial').textContent=check
+}
+get('edition').onchange=choosePackage
+choosePackage()
+
+function clockExample(){
+  const key=get('clock').value
+  const dense=get('opening').value==='dense'&&key!=='fixed'
+  const target=dense?307:400
+  const age=key==='steady'?100:target
+  const lead=dense?128:35
+  get('prep').style.width=(age/4.35)+'%'
+  get('lead').style.width=(lead/4.35)+'%'
+  get('age').textContent=age+' ms'
+  get('leadTime').textContent=lead+' ms'
+  get('policy').textContent=key[0].toUpperCase()+key.slice(1)
+  get('signal').textContent=key==='steady'?
+    'The clock settled early. Studio can start preparing the first step '+(target-age)+' ms before the usual target.':
+    key==='fallback'?'Studio reaches the usual '+target+' ms target before the clock settles.':
+    'A connected MIDI port keeps the standard Balanced warm-up and lead for either opening.'
+}
+get('opening').onchange=get('clock').onchange=clockExample
+clockExample()
+
+// Each row in Rehearsal-2.10.json provides margin, late voice counts and peak.
+const sections=[[47.5,0,0.285],
+  [55.5,0,0.285],
+  [56.833,0,0.285],
+  [55.5,0,0.285],
+  [56.167,0,0.285],
+  [53.667,0,0.285],
+  [56.167,0,0.285],
+  [53.667,0,0.285]]
+function bars(i){return (4*i+1)+'–'+(4*i+4)}
+function inspect(i){
+  for(const [j,button] of [...get('bands').children].entries())button.setAttribute('aria-pressed',i===j)
+  const [margin,misses,peak]=sections[i]
+  get('range').textContent='Bars '+bars(i)
+  get('margin').textContent=margin.toFixed(3)+' ms left'
+  get('misses').textContent=misses
+  get('peak').textContent=peak.toFixed(3)+' ms'
+}
+sections.forEach(([margin],i)=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.setAttribute('aria-label','Bars '+bars(i)+', '+margin+' ms left')
+  const bar=document.createElement('i')
+  bar.style.height=(margin/60*100)+'%'
+  const label=document.createElement('span')
+  label.textContent=bars(i)
+  button.append(bar,label)
+  button.onclick=()=>inspect(i)
+  get('bands').append(button)
+})
+inspect(0)
+
+function decision(){
+  const keys=get('instrument').value==='keys'
+  const scenario=document.querySelector('#cases input:checked').value
+  const size=keys?'256 KiB':'128 KiB'
+  const changed=keys?'512 KiB':'256 KiB'
+  const family=keys?'CY8C20636':'CY8C20436'
+  const rows=[
+    ['Main part',keys?'TMPM330FYFG':'TMPM330FWFG'],
+    ['Boot prefix',keys?'TMPM330FD':'TMPM330FW'],
+    ['Main payload',size,scenario==='size'?changed:size],
+    ['Panel family',family],
+    ['Panel part',family+'A-24LQXIT',scenario==='unknown'?'Unknown':family+'A-24LQXIT'],
+    ['Panel alias','panel-1',scenario==='unknown'?'Unknown':scenario==='swapped'?'panel-2':'panel-1']
+  ]
+  get('fields').replaceChildren()
+  for(const [field,before,after=before] of rows){
+    const row=get('fields').insertRow()
+    const head=document.createElement('th')
+    head.scope='row'
+    head.textContent=field
+    row.append(head)
+    row.insertCell().textContent=before
+    const result=row.insertCell()
+    result.textContent=after
+    if(after!==before)result.className='issue'
+  }
+  const [status,message]={
+    same:['Manual review',keys?
+      'The FY chip can report the FD prefix. The ordinary 256 KiB size fits this Keys example. Check the original reports before drawing conclusions.':
+      'The FW prefix and the 128 KiB size fit this Bass example. Matching labels alone cannot prove the same board returned.'],
+    size:['Conflict',changed+' conflicts with the '+size+' ordinary area in this example. Keep the export intact and ask how its payload was measured.'],
+    unknown:['Missing evidence','The panel family covers A and non-A parts. Request the full marking, board identity and a record of what the shop retained.'],
+    swapped:['Conflict','The shop documented a replacement panel. Its part can match perfectly while the original panel is missing.']
+  }[scenario]
+  get('state').textContent=status
+  get('state').dataset.state=scenario==='same'?'review':'unresolved'
+  get('reason').textContent=message
+}
+get('cases').onchange=get('instrument').onchange=decision
+decision()
+show()
+</script>
+</body>
+</html>

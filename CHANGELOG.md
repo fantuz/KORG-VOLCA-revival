@@ -11,6 +11,8 @@
 | [Sustained playback](workstation/stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
 | [Bass and Keys](recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](recovery/service_history.md). |
 
+[Illustrated guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.10/) · [Verification results](workstation/results-2.10.md) · [Edits during playback](workstation/edit-latency.md)
+
 ## [Studio 2.9 · Upgrades and first-note latency](https://github.com/fantuz/KORG-VOLCA-revival/milestone/30) · 19 December 2026
 
 | Feature | Try it in Studio |

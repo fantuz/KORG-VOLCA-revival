@@ -2,6 +2,12 @@
 
 Use [the latest stable Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new projects. The original comparison below used [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0). Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
 
+## Follow-up in Studio 2.10
+
+In the [six-editor test](continuity-2.10.json), 2.10 opened Project MIDI from both 1.0 candidates and from 2.7, 2.8 and 2.9. Project MIDI and all six sequence export hashes matched across the six versions. Each had 251 attacks and 32 loopback events. The largest difference between any pair of renders was one 16-bit sample unit in the group and part comparisons. The [installation and timing checks](results-2.10.md) cover other areas separately.
+
+To repeat all six, append paths to extracted 2.8, 2.9 and 2.10 editors after the three paths below. The test checks the six editor hashes before using their results. The archived candidates remain available.
+
 ## Follow-up in Studio 2.9
 
 In the [five-editor comparison](continuity-2.9.json), Studio 2.9 opened the four earlier Project MIDI files. The embedded project and all six independent sequence exports matched across all five versions, with 251 attacks and a 32-event internal loopback. The largest difference in either the six groups or the 23 individual parts was one 16-bit sample unit. See the separate [upgrade and timing results](results-2.9.md) for installed apps.
