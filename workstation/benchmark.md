@@ -2,6 +2,8 @@
 
 The [browser driver](test_benchmark.cjs) and each packaged app’s [smoke test](../desktop/main.cjs) run the same [silent timing check](benchmark.js). Each run creates a private score, a fresh Web Audio context for each mode, a Studio mixer and a recorder. The monitor stays at zero gain. No MIDI port, microphone, project or recording from the editor enters this check.
 
+Studio 2.9 adds [the wait to first audio](first-audio.md). In **First attack & timer gaps**, choose **Longest wait to first audio**. The starts CSV adds `actionToAudioMs`, `actionToNoticeMs` and `sustainedGuards`. Older trials have blank fields. A delayed notification can coexist with an on-time note. See [repeated delays](stalls-2.9.md).
+
 ## Run a comparison
 
 [Repeat a timing comparison](repeat.md) with one pair or three. Compare Balanced with either Live or [Stage](stage.md). The default remains a single Balanced and Live pair. For the CLI, add `--stage` to select Balanced and Stage. For archived versions, use [the comparison runner](compare_versions.cjs).

@@ -1,20 +1,20 @@
-# Volca Revival Studio 2.8
+# Volca Revival Studio 2.9
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.8 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.9 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.8** · [Rehearse a busy start](intel.md) and [review first attacks](timing_compare.md#first-attack-and-timer-gaps). Export [changes to the routing plan](routing_checks.md) and thin [multiple controller lanes](automation.md) together. Review [FM performance content](../recovery/archive_compare.md) and [SYNC trends](../recovery/tribe_sync.md) before restoring a backup. See [installation coverage](../desktop/install_check.md).
+**New in 2.9** · [Upgrade from 2.8](distribution.md#browser-support-and-upgrades), [time the first sound](first-audio.md) and [review repeated stalls](stalls-2.9.md).
+
+**From 2.8** · [Rehearse a busy start](intel.md) and [review first attacks](timing_compare.md#first-attack-and-timer-gaps). Export [changes to the routing plan](routing_checks.md) and thin [multiple controller lanes](automation.md) together. Review [FM performance content](../recovery/archive_compare.md) and [SYNC trends](../recovery/tribe_sync.md) before restoring a backup. See [installation coverage](../desktop/install_check.md).
 
 **Downloads** · [One release](distribution.md) includes the offline browser ZIP and all six native packages.
 
 | Feature | Try it in Studio |
 | --- | --- |
-| [First attack](timing_compare.md#first-attack-and-timer-gaps) | Load the [Intel Mac study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/Hosted-2.6-vs-2.7.json) in A under **MIDI → Timing → Compare saved timing**. Compare a late first setup with time left after a long callback gap. |
-| [Clean installation checks](../desktop/install_check.md) | Choose a package for your system. See which files, launches and removal checks run on a fresh host before a draft can be staged. |
-| [Route changes](routing_checks.md#export-routing-changes) | Load a saved plan, compare the current layout and save the differences. Device names and port IDs stay private. |
-| [Thin several lanes](automation.md#thin-several-controller-lanes-together) | In **MIDI → Automation → Thin points**, use **Apply to** to review several curves together and keep the changes with one undo. |
-| [FM takes](../recovery/archive_compare.md#compare-fm-takes-by-content) | Compare recorded settings, steps and CC41 events between backups, including renamed or moved performances. |
-| [Monotribe SYNC](../recovery/tribe_sync.md#spot-changes-between-cycles) | Review changes between adjacent handoffs in each direction. Missing observations break the comparison. |
-| [Bass and Keys](../recovery/cold_starts.md) | Review synthetic evidence for independent cold starts on both controllers. Physical recovery remains unverified. |
+| [Upgrade from 2.8](../desktop/install_check.md) | Save a copy of the project, set and recordings. Check the draft, checkpoint and Project MIDI after updating. |
+| [First audio](first-audio.md) | Start **Record set** while stopped and check the first signal beside the saved take. In **MIDI → Timing**, compare the estimate with the notification time. |
+| [Review starts](timing_compare.md#first-attack-and-timer-gaps) | Choose **Longest wait to first audio**. The starts CSV keeps every take, including records without a clock reading. |
+| [Sustained playback](stalls-2.9.md) | Inspect a dense Balanced roll after repeated scheduling delays. Check late voice setups separately from detected notes. |
+| [Bass and Keys](../recovery/service_history.md) | Check the order of incomplete service records without assuming what happened between observations. |
 
 **Also available** · [Rehearse an entire set](routing_checks.md), [merge a range of two takes](automation.md#merge-a-range-of-two-takes), [review dense roll timing](timing_compare.md#dense-roll-timing), [compare two backups](../recovery/archive_compare.md) and [document a two-unit handoff](../recovery/tribe_sync.md).
 
@@ -48,7 +48,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.8 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.9 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

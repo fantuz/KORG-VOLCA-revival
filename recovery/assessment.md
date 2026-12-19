@@ -2,6 +2,8 @@
 
 If two startup reports already exist, [check their power histories](cold_starts.md) separately. A restart can occur with one or both boards still powered.
 
+Use the [service history review](service_history.md) to compare uncertain or missing readback times against startup evidence. It keeps unrelated clocks separate.
+
 Use [strict review](review.md) to require per-block provenance and corroboration of repeated regions. Try [a disposable archive rehearsal](drill.md) before reviewing personal records.
 
 **13 December 2026 · No hardware verified.** For each of the owner's instruments, the exact board revisions, non-destructive access to both controllers and independent return to service remain open. A working instrument can stay that way. Never cause a failure, perform a write or restart a unit with unsaved music to fill out this review.

@@ -51,6 +51,19 @@ globalThis.StudioTimingCompare=(()=>{
     const result={status:s.status,trace,rate:s.rate,attacks:s.attacks,lead:s.leadMs,arm:s.startupMs,
       first:s.attackMs[0],gap:s.maxGapMs,steps:s.steps,late:s.late,restarts:s.restarts,
       lateVoices:s.lateVoices,unmatched:s.unmatchedMarkers?.slice()}
+    // Rebuild the estimate from the two audio frames. A late port message
+    // cannot tell us when the signal began. Older files lack that anchor.
+    const pulse=s.firstSignal
+    if(s.sustainedGuards!=null&&integer(s.sustainedGuards))result.extensions=s.sustainedGuards
+    if(s.status==='ok'&&object(pulse)&&integer(pulse.sample)&&
+      pulse.sample===Math.round(result.first*s.rate/1000)&&pulse.sample<c?.wavFrames&&
+      number(pulse.armMs)&&pulse.armMs>=0&&pulse.armMs<=s.startupMs+.01){
+      if(number(pulse.deliveryMs)&&pulse.deliveryMs>=pulse.armMs&&pulse.deliveryMs===s.actionToNoticeMs)
+        result.notice=pulse.deliveryMs
+      if(integer(pulse.frame)&&integer(pulse.armFrame)&&pulse.frame>=pulse.armFrame&&
+        number(s.actionToAudioMs)&&s.actionToAudioMs===round(pulse.armMs+(pulse.frame-pulse.armFrame)*1000/s.rate))
+        result.audio=s.actionToAudioMs
+    }
     // The longest timer gap may fall in the recording tail. Keep that
     // distinct from older files with no wake diagnostic.
     const wake=s.longestWake
@@ -155,13 +168,13 @@ globalThis.StudioTimingCompare=(()=>{
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
-      'dueMinusAttackMs','mappedGapMs']]
+      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards']]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
         t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
         t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
-        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs])
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions])
     }
     return formatCsv(rows)
   }
@@ -528,6 +541,7 @@ globalThis.StudioTimingCompare=(()=>{
               <div class="actions">
                 <label>Show <select id="tcStartFilter">
                   <option value="all">Largest first deviations</option>
+                  <option value="audio">Longest wait to first audio</option>
                   <option value="late">Late first setups</option>
                   <option value="gaps">Longest timer gaps</option>
                   <option value="overdue">Overdue after gap</option>
@@ -538,7 +552,7 @@ globalThis.StudioTimingCompare=(()=>{
               <output id="tcStartCount" role="status"></output>
               <select id="tcStartTake" aria-label="First attack take"></select>
               <div id="tcStartDetail" aria-live="polite"></div>
-              <p>All groups in both files. The CSV includes every take, even when filtered. Times in ms. A negative margin means the deadline had passed. A timer gap can occur after the first note.</p>
+              <p>All groups in both files. The CSV includes every take, even when filtered. Times in ms. A negative margin means the deadline had passed. First audio estimates the wait from starting each test to its first recorded signal. Notification includes message delivery. Neither measures device latency. Older results have no action clock.</p>
             </details>
             <details id="tcRolls">
               <summary>Dense roll timing</summary>
@@ -654,6 +668,11 @@ globalThis.StudioTimingCompare=(()=>{
       }
       line('First deviation',signed(row.firstDeviation)).className='tcKey'
       line('Later peak',row.laterPeak==null?'—':row.laterPeak+' at step '+row.laterStep)
+      if(t.audio!=null||t.notice!=null){
+        line('To first audio ≈',format(t.audio)).className='tcKey'
+        line('To notification',format(t.notice))
+      }
+      if(t.extensions!=null)line('Sustained extensions',format(t.extensions))
       line('Arm / start lead',format(t.arm)+' / '+format(t.lead))
       line('First detection in WAV',format(t.first))
       for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
@@ -676,13 +695,13 @@ globalThis.StudioTimingCompare=(()=>{
       if(el('Starts').open&&!el('Analysis').hidden){
         const all=starts(sides.A,sides.B),filter=el('StartFilter').value
         const gap=filter==='gaps'||filter==='overdue'
-        const score=r=>gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
-        startTakes=all.filter(r=>filter==='late'?r.ready<0:filter==='overdue'?r.margin<0:
+        const score=r=>filter==='audio'?r.take.audio:gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
+        startTakes=all.filter(r=>filter==='audio'?r.take.audio!=null:filter==='late'?r.ready<0:filter==='overdue'?r.margin<0:
           filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
         count.textContent=startTakes.length+' of '+all.length+' takes · '+
           all.filter(r=>r.firstDeviation==null).length+' unconfirmed starts overall'
         for(const [i,r] of startTakes.entries()){
-          const value=gap?format(r.take.gap):signed(r.firstDeviation)
+          const value=filter==='audio'?format(r.take.audio):gap?format(r.take.gap):signed(r.firstDeviation)
           put(picker,'option',r.side+' · '+value+' ms · '+title(r.mode)+' · Pair '+r.pair+
             ' · '+title(r.group.workload)+' · '+r.group.source).value=i
         }

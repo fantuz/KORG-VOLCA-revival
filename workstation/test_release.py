@@ -46,7 +46,7 @@ class ReleaseTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
-        from desktop import stage
+        from desktop import stage, upgrade
         with TemporaryDirectory() as tmp:
             build = Path(tmp)
             payload = {package.NAME + ".zip": package.archive(package.payload())}
@@ -65,6 +65,11 @@ class ReleaseTests(unittest.TestCase):
                             commit="a"*40, removed=True, projectPreserved=True,
                             digests={n: sha256((dist / n).read_bytes()).hexdigest() for n in names},
                             launches={n: dict(loop=32, parts=23, restoreTrials=13) for n in names})
+                prior = upgrade.previous_packages(runner)
+                data["upgrades"] = {
+                    n: dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior[n.replace(release.VERSION, upgrade.PREVIOUS)],
+                            toSha256=data["digests"][n], samples=3, reopened=True, restarted=True, removed=True,
+                            draft="a"*64, checkpoint="b"*64, project="c"*64) for n in names}
                 receipt.write_text(json.dumps(data), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40}):
                 (build / "failed").mkdir()
@@ -139,8 +144,8 @@ class ReleaseTests(unittest.TestCase):
         tag = release.TAG
         for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
                       "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
-                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md"):
+                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md"):
             self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
-        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md"):
+        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md"):
             self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
         self.assertIn("keys.html", body)

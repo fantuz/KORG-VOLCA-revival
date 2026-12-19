@@ -1,5 +1,9 @@
 # Timing a performance
 
+## Repeated stalls in Studio 2.9
+
+[Late load voices](stalls-2.9.md) can occur while every measured probe sounds on time. During repeated delays Studio can prepare busy local Balanced steps up to 400 ms ahead. A last-second edit may wait for another pass. For live edits, connected ports and overdubs the existing exclusions apply. [Measure the first sound](first-audio.md) separately.
+
 ## Balanced starts in Studio 2.8
 
 A cold start is the first internal transport start on an audio context. For a busy opening step (eight or more audible events, counting retriggers), Balanced starts setting up voices earlier. It moves 93 ms of its initial wait into scheduling. A newly opened audio clock normally has a 307 ms warm-up target and 128 ms lead in this case, compared with 400 ms and 35 ms previously. Both target 435 ms. This is an audio clock budget. A running context, recording setup, audio drivers, timer resolution and the time taken by the browser can change the actual wait. If the context has already warmed up, expect up to 93 ms extra before that first sound. A live recording can include more pre-roll.

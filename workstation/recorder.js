@@ -8,8 +8,9 @@ globalThis.TakeRecorder = (() => {
         super()
         this.remaining=0
         this.port.onmessage=({data})=>{
-          if(data==='record'||data==='timing'){
+          if(data==='record'||data==='timing'||data==='onset'){
             this.remaining=sampleRate*600
+            this.waiting=data!=='record'
             this.index=0
             this.chunk=new Int16Array(8192)
             this.clock={firstFrame:null,frames:0,emptyFrames:0,jumps:0,jumpFrames:0,driftFrames:0}
@@ -54,6 +55,11 @@ globalThis.TakeRecorder = (() => {
           for(let i=0;i<count;i++){
             this.chunk[this.index++]=l?Math.round(Math.min(1,Math.max(-1,l[i]))*32767):0
             this.chunk[this.index++]=r?Math.round(Math.min(1,Math.max(-1,r[i]))*32767):0
+            // Match the WAV detector on the exact stereo PCM written, once per take.
+            if(this.waiting&&(Math.abs(this.chunk[this.index-2])>=66||Math.abs(this.chunk[this.index-1])>=66)){
+              this.waiting=false
+              this.port.postMessage({onset:clock.frames-count+i,frame:typeof currentFrame==='number'?currentFrame+i:null})
+            }
             if(this.index===this.chunk.length)this.flush()
             if(!--this.remaining){this.finish();break}
           }
@@ -76,19 +82,41 @@ globalThis.TakeRecorder = (() => {
   }
   return class TakeRecorder {
     static wav(rate,chunks){return wav(rate,chunks)}
+    static firstMs(signal,rate){
+      if(!signal||!Number.isSafeInteger(signal.frame)||signal.frame<signal.armFrame||!(rate>0))return null
+      return Math.round((signal.armMs+1000*(signal.frame-signal.armFrame)/rate)*1000)/1000
+    }
     constructor(ctx,bus,finish) {
       this.ctx=ctx
       this.bus=bus
       this.finish=finish
     }
-    async start({timing=false}={}){
+    // Load the processor during an existing warm-up. No input is connected
+    // or recorded until start(). A cancelled warm-up can leave a pending load.
+    prepare(){
       if(!this.ctx.audioWorklet)throw Error('Recording requires Web Audio worklets. Open in a current browser on localhost or HTTPS.')
-      if(!this.node){
+      if(!this.module){
         const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+install.toString()+')()')
-        await this.ctx.audioWorklet.addModule(url)
+        this.module=this.ctx.audioWorklet.addModule(url)
+        this.module.catch(()=>{this.module=null})
+      }
+      return this.module
+    }
+    async start({timing=false,actionAt=null}={}){
+      if(!this.node){
+        await this.prepare()
         const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{channelCount:2,channelCountMode:'explicit'})
         node.port.onmessage=({data})=>{
-          if(data.finished){
+          if(data.onset!=null){
+            if(this.anchor&&!this.firstSignal){
+              const {actionAt,armed,frame}=this.anchor
+              const ms=v=>Math.round(v*1000)/1000
+              // One audio-clock anchor tied to the UI clock. Delivery includes
+              // message dispatch and any time the main thread was occupied.
+              this.firstSignal={sample:data.onset,frame:data.frame,armFrame:frame,
+                armMs:ms(armed-actionAt),deliveryMs:ms(performance.now()-actionAt)}
+            }
+          }else if(data.finished){
             const take=wav(this.ctx.sampleRate,this.chunks)
             this.continuity=data.continuity
             this.chunks=[]
@@ -102,8 +130,11 @@ globalThis.TakeRecorder = (() => {
       this.chunks=[]
       this.continuity=null
       this.active=true
+      this.firstSignal=null
       this.began=this.ctx.currentTime
-      this.node.port.postMessage(timing?'timing':'record')
+      this.anchor=Number.isFinite(actionAt)?{actionAt,armed:performance.now(),
+        frame:Math.round(this.began*this.ctx.sampleRate)}:null
+      this.node.port.postMessage(timing?'timing':this.anchor?'onset':'record')
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')

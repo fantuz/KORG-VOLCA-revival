@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 import time
 from zipfile import ZipFile
 
-from . import pack, release
+from . import pack, release, upgrade
 
 APP_ID = "org.fantuz." + pack.SLUG
 WIN_EXE = "VolcaRevivalStudio.exe"
@@ -58,12 +58,22 @@ def absent(*paths):
             raise FileExistsError(f"Unexpected existing Studio installation or residue at {path}")
 
 
-def launch(executable, resources):
+def versions(package, trial):
+    if trial:
+        yield trial.old, upgrade.PREVIOUS
+    yield package, pack.VERSION
+
+
+def launch(executable, resources, version, trial):
+    if trial and version == upgrade.PREVIOUS:
+        return trial.visit(executable, resources, version)
     # A different version could launch successfully too. Match the release inputs.
     for src in ("studio.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
         file = resources / "app" / Path(src).name
         if file.is_symlink() or pack.checksum(file) != pack.checksum(pack.ROOT / src):
             raise ValueError(f"Installed {src} differs from checkout")
+    if trial:
+        return trial.visit(executable, resources, version)
     return pack.smoke(executable, install_only=True)
 
 
@@ -79,7 +89,7 @@ def windows_registration():
         return winreg.QueryValueEx(key, "DisplayVersion")[0]
 
 
-def windows(setup):
+def windows(setup, trial=None):
     target = Path(os.environ["LOCALAPPDATA"]) / "Programs" / pack.TITLE
     shortcut = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs" / (pack.TITLE + ".lnk")
     uninstaller = target / "unins000.exe"
@@ -88,15 +98,19 @@ def windows(setup):
         raise RuntimeError("Expected an unused per-user install path and registration")
     flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
     # Exercise Inno's default destination and Start menu entry, without overrides.
-    pack.run(setup, "/SP-", *flags)
+    installed = False
     try:
-        if not shortcut.is_file() or windows_registration() != pack.VERSION:
-            raise RuntimeError("Missing Start menu shortcut or wrong installed version")
-        result = launch(target / WIN_EXE, target / "resources")
+        for package, version in versions(setup, trial):
+            pack.run(package, "/SP-", *flags)
+            installed = True
+            if not shortcut.is_file() or windows_registration() != version:
+                raise RuntimeError("Missing Start menu shortcut or wrong installed version")
+            result = launch(target / WIN_EXE, target / "resources", version, trial)
     finally:
-        if uninstaller.resolve(strict=True) != uninstaller:
-            raise RuntimeError("Refusing redirected uninstaller")
-        pack.run(uninstaller, *flags)
+        if installed:
+            if uninstaller.resolve(strict=True) != uninstaller:
+                raise RuntimeError("Refusing redirected uninstaller")
+            pack.run(uninstaller, *flags)
     # Inno can defer deletion of the uninstaller while exiting.
     for _ in range(120):
         if not target.exists() and not shortcut.exists():
@@ -108,31 +122,45 @@ def windows(setup):
     return result
 
 
-def macos(image, work):
+def replace_folder(source, target, replacing):
+    # The old installation has already exited. Never merge two runtime trees.
+    if replacing:
+        if target.resolve(strict=True) != target:
+            raise RuntimeError("Refusing redirected installation")
+        target.rename(source.parent / "previous")
+    else:
+        absent(target)
+    source.rename(target)
+
+
+def macos(image, work, trial=None):
     parent = Path.home() / "Applications"
     parent.mkdir(exist_ok=True)
     app = parent / (pack.TITLE + ".app")
     absent(app, Path("/Applications") / app.name)
     if app.resolve() != app:
         raise RuntimeError("Refusing redirected Applications folder")
-    mount = work / "mounted"
-    mount.mkdir()
-    pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image)
     try:
-        pack.run("ditto", mount / app.name, app)
+        for package, version in versions(image, trial):
+            with TemporaryDirectory(dir=parent) as folder, TemporaryDirectory(dir=work) as mount:
+                copy = Path(folder) / app.name
+                pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, package)
+                try:
+                    pack.run("ditto", Path(mount) / app.name, copy)
+                finally:
+                    pack.run("hdiutil", "detach", mount)
+                replace_folder(copy, app, trial and version == pack.VERSION)
+            # Launch only the installed copy, after ejecting the image.
+            pack.run("codesign", "--verify", "--deep", "--strict", app)
+            info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+            if info["CFBundleIdentifier"] != APP_ID or info["CFBundleShortVersionString"] != version:
+                raise ValueError("Wrong installed macOS bundle")
+            result = launch(app / "Contents/MacOS/Electron", app / "Contents/Resources", version, trial)
     finally:
-        pack.run("hdiutil", "detach", mount)
-    # Launch only the installed copy, after ejecting the image.
-    try:
-        pack.run("codesign", "--verify", "--deep", "--strict", app)
-        info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-        if info["CFBundleIdentifier"] != APP_ID or info["CFBundleShortVersionString"] != pack.VERSION:
-            raise ValueError("Wrong installed macOS bundle")
-        result = launch(app / "Contents/MacOS/Electron", app / "Contents/Resources")
-    finally:
-        if app.resolve(strict=True) != app:
-            raise RuntimeError("Refusing redirected installed bundle")
-        shutil.rmtree(app)
+        if app.exists():
+            if app.resolve(strict=True) != app:
+                raise RuntimeError("Refusing redirected installed bundle")
+            shutil.rmtree(app)
     absent(app)
     return result
 
@@ -146,25 +174,26 @@ def deb_status():
     return status.stdout.strip()
 
 
-def linux(deb):
+def linux(deb, trial=None):
     target = Path("/opt") / pack.SLUG
     shortcut = Path("/usr/share/applications") / (pack.SLUG + ".desktop")
     icon = Path("/usr/share/icons/hicolor/scalable/apps") / (pack.SLUG + ".svg")
     absent(target, shortcut, icon)
     if os.geteuid() == 0 or deb_status() is not None:
         raise RuntimeError("Expected a non-root runner with no Studio registration")
-    for field, expected in (("Package", pack.SLUG), ("Version", pack.VERSION), ("Architecture", "amd64")):
-        value = subprocess.check_output(["dpkg-deb", "--field", deb, field], text=True, timeout=30)
-        if value.strip() != expected:
-            raise ValueError(f"Unexpected DEB {field}")
     try:
-        pack.run("sudo", "-n", "dpkg", "--install", deb)
-        exe = target / pack.SLUG
-        if (deb_status() != f"install ok installed {pack.VERSION} amd64"
-                or f"Exec={exe}" not in shortcut.read_text(encoding="utf-8").splitlines()
-                or not icon.is_file()):
-            raise RuntimeError("Incomplete DEB installation or launcher")
-        result = launch(exe, target / "resources")
+        for package, version in versions(deb, trial):
+            for field, expected in (("Package", pack.SLUG), ("Version", version), ("Architecture", "amd64")):
+                value = subprocess.check_output(["dpkg-deb", "--field", package, field], text=True, timeout=30)
+                if value.strip() != expected:
+                    raise ValueError(f"Unexpected DEB {field}")
+            pack.run("sudo", "-n", "dpkg", "--install", package)
+            exe = target / pack.SLUG
+            if (deb_status() != f"install ok installed {version} amd64"
+                    or f"Exec={exe}" not in shortcut.read_text(encoding="utf-8").splitlines()
+                    or not icon.is_file()):
+                raise RuntimeError("Incomplete DEB installation or launcher")
+            result = launch(exe, target / "resources", version, trial)
     finally:
         if deb_status() is not None:
             pack.run("sudo", "-n", "dpkg", "--purge", pack.SLUG)
@@ -174,22 +203,60 @@ def linux(deb):
     return result
 
 
-def portable(archive, work):
+def portable(archive, work, trial=None):
     with TemporaryDirectory(prefix="Studio portable ", dir=work) as folder:
         extracted = Path(folder)
-        if archive.suffix == ".zip":
-            with ZipFile(archive) as package:
-                package.extractall(extracted)
-            app = extracted / archive.stem
-            executable = app / WIN_EXE
-        else:
-            with tarfile.open(archive) as package:
-                package.extractall(extracted, filter="data")
-            app = extracted / archive.name.removesuffix(".tar.gz")
-            executable = app / pack.SLUG
-        result = launch(executable, app / "resources")
+        app = extracted / "Current"
+        for source, version in versions(archive, trial):
+            if source.suffix == ".zip":
+                with ZipFile(source) as package:
+                    package.extractall(extracted)
+                replace_folder(extracted / source.stem, app, trial and version == pack.VERSION)
+                executable = app / WIN_EXE
+            else:
+                with tarfile.open(source) as package:
+                    package.extractall(extracted, filter="data")
+                replace_folder(extracted / source.name.removesuffix(".tar.gz"), app, trial and version == pack.VERSION)
+                executable = app / pack.SLUG
+            result = launch(executable, app / "resources", version, trial)
     absent(extracted)
     return result
+
+
+def install(package, work, trial=None):
+    if package.suffix == ".exe":
+        return windows(package, trial)
+    if package.suffix == ".dmg":
+        return macos(package, work, trial)
+    if package.suffix == ".deb":
+        return linux(package, trial)
+    return portable(package, work, trial)
+
+
+def run_upgrades(runner, work, digests):
+    if check_runner(os.environ) != runner:
+        raise RuntimeError("Incorrect upgrade runner")
+    if tuple(map(int, pack.VERSION.split("."))) <= tuple(map(int, upgrade.PREVIOUS.split("."))):
+        raise ValueError("Upgrade tests require a newer release")
+    upgrade.fetch_previous(runner, work)
+    prior = upgrade.previous_packages(runner)
+    results = {}
+    for name, digest in digests.items():
+        old = work / name.replace(pack.VERSION, upgrade.PREVIOUS)
+        package = PACKAGE_DIR / name
+        if pack.checksum(old) != prior[old.name] or pack.checksum(package) != digest:
+            raise ValueError("Upgrade package changed before installation")
+        print("Checking upgrade", old.name, "to", name, flush=True)
+        with TemporaryDirectory(dir=pack.BUILD) as folder:
+            trial = upgrade.Upgrade(old, Path(folder))
+            result = install(package, work, trial)
+            if (pack.checksum(package) != digest
+                    or pack.checksum(trial.work / "Performance.mid") != result["project"]):
+                raise ValueError("Saved project or package changed during upgrade or removal")
+            results[name] = dict(result, fromVersion=upgrade.PREVIOUS, fromSha256=pack.checksum(old),
+                                 toSha256=digest, removed=True)
+    upgrade.verify(runner, digests, results)
+    return results
 
 
 def main():
@@ -210,21 +277,17 @@ def main():
         for name in names:
             print("Checking installation and removal", name, flush=True)
             package = PACKAGE_DIR / name
-            if name.endswith(".exe"):
-                result = windows(package)
-            elif name.endswith(".dmg"):
-                result = macos(package, work)
-            elif name.endswith(".deb"):
-                result = linux(package)
-            else:
-                result = portable(package, work)
+            result = install(package, work)
             if pack.checksum(project) != digest or pack.checksum(package) != digests[name]:
                 raise ValueError("Saved project or package changed during installation test")
             launches[name] = result
             print("Verified removal and external project", name, flush=True)
+        upgrades = run_upgrades(runner, work, digests)
+        if pack.checksum(project) != digest:
+            raise ValueError("Saved project changed during upgrade")
     report = dict(format="studio-install/1", version=pack.VERSION, runner=runner,
                   commit=os.environ["GITHUB_SHA"], digests=digests, launches=launches,
-                  removed=True, projectPreserved=True)
+                  upgrades=upgrades, removed=True, projectPreserved=True)
     with RECEIPT.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, separators=(",", ":")), flush=True)

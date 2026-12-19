@@ -1,5 +1,7 @@
 # Was power actually removed from both Volca boards?
 
+If you also have a service log, [check when the readbacks happened](service_history.md) against the same timeline. Each processor can have its own time bounds.
+
 A service report can say “started twice” even if the main controller restarted while the touch panel stayed powered. Review existing records before counting either event as a cold start. Do not reset or power-cycle an instrument to fill in missing details.
 
 ## What the component manuals tell us

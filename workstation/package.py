@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.8.0"
+VERSION = "2.9.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -79,6 +79,14 @@ DOCS = {
     "workstation/maps.md": "maps.md",
     "workstation/preflight.md": "preflight.md",
     "workstation/benchmark.md": "benchmark.md",
+    "docs/studio-2.8/Intel-2.7-vs-2.8.json": "Intel-2.7-vs-2.8.json",
+    "docs/studio-2.8/Windows-2.7-vs-2.8.json": "Windows-2.7-vs-2.8.json",
+    "docs/studio-2.8/Hosted-2.7-vs-2.8.json": "Hosted-2.7-vs-2.8.json",
+    "docs/studio-2.8/Repeat-2.7-vs-2.8.json": "Repeat-2.7-vs-2.8.json",
+    "workstation/first-audio.md": "first-audio.md",
+    "workstation/stalls-2.9.md": "stalls-2.9.md",
+    "recovery/service_history.md": "service_history.md",
+    "desktop/install_check.md": "install_check.md",
     "workstation/stage.md": "stage.md",
     "workstation/repeat.md": "repeat.md",
     "workstation/latency.md": "latency.md",
@@ -116,6 +124,8 @@ Compare Studio-2.1-timing.json and Studio-2.2-timing.json in MIDI > Timing.
 See timing_compare.md to compare the earlier Intel Mac measurements or
 load Studio-2.3-order.json for repeated pairs split by playback order.
 Review a set before a show with routing_checks.md. For range merges see automation.md.
+Read first-audio.md, stalls-2.9.md and install_check.md.
+Try Repeat-2.7-vs-2.8.json for the Intel Mac roll on step 56.
 Try Hosted-2.6-vs-2.7.json to compare first attacks and timer gaps.
 Try Windows-2.5-vs-2.6.json to compare roll starts across releases.
 Use Hosted-2.5-vs-2.6.json and Repeat-2.5-vs-2.6.json for larger studies.

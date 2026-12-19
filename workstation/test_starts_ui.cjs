@@ -72,6 +72,16 @@ async function main(){
     assert.equal(await detail(),'')
     assert.equal(await count(),0)
     assert.equal(await page.inputValue('#tcStartFilter'),'all')
+    const modern=structuredClone(study[0]),t=modern.balanced
+    const sample=Math.round(t.attackMs[0]*t.rate/1000)
+    t.firstSignal={sample,frame:sample+100,armFrame:100,armMs:5,deliveryMs:903}
+    t.actionToAudioMs=Math.round((5+1000*sample/t.rate)*1000)/1000
+    t.actionToNoticeMs=903
+    await load('A','New.json',modern)
+    await choose('audio')
+    assert.equal(await count(),1)
+    assert.match(await detail(),/To first audio ≈.*To notification903/)
+    await click('tcClear')
     assert.deepEqual(await state(),before)
     assert.deepEqual(errors,[])
     console.log('First attacks, late setup, two files, unconfirmed timing, CSV and four widths passed')

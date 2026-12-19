@@ -1,5 +1,19 @@
 # Release notes
 
+## [Studio 2.9 · Upgrades and first-note latency](https://github.com/fantuz/KORG-VOLCA-revival/milestone/30) · 19 December 2026
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [Upgrade from 2.8](desktop/install_check.md) | Save a copy of the project, set and recordings. Check the draft, checkpoint and Project MIDI after updating. |
+| [First audio](workstation/first-audio.md) | Start **Record set** while stopped and check the first signal beside the saved take. In **MIDI → Timing**, compare the estimate with the notification time. |
+| [Review starts](workstation/timing_compare.md#first-attack-and-timer-gaps) | Choose **Longest wait to first audio**. The starts CSV keeps every take, including records without a clock reading. |
+| [Sustained playback](workstation/stalls-2.9.md) | Inspect a dense Balanced roll after repeated scheduling delays. Check late voice setups separately from detected notes. |
+| [Bass and Keys](recovery/service_history.md) | Check the order of incomplete service records without assuming what happened between observations. |
+
+[Download Studio 2.9](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.9.0) · [Backup and upgrade guidance](workstation/distribution.md#browser-support-and-upgrades)
+
+The release workflow checks all six native packages on fresh hosts and tests upgrading from their pinned 2.8 counterparts. Desktop packages still lack publisher signatures. The first-signal readings cover internal audio. Physical MIDI latency and recovery remain unverified.
+
 ## [Studio 2.8 · Timing and clean installations](https://github.com/fantuz/KORG-VOLCA-revival/milestone/29) · 19 December 2026
 
 | Feature | Try it in Studio |

@@ -7,7 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 
 from workstation import package
-from . import release
+from . import release, upgrade
 
 
 MIN_NATIVE_SIZE = 20_000_000
@@ -38,7 +38,8 @@ def verify_install(path, runner, commit, digests):
             or any(r.get("loop") != 32 or r.get("parts") != 23 or r.get("restoreTrials") != 13
                    for r in launches.values())):
         raise ValueError("Unverified installation on " + runner)
-    print("Verified installation and removal", runner, *digests)
+    upgrade.verify(runner, digests, data.get("upgrades"))
+    print("Verified installation, upgrade and removal", runner, *digests)
 
 
 def stage(build=Path("build")):

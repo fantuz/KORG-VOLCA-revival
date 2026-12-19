@@ -63,6 +63,11 @@ async function main(){
           if(args.includes('--observe')||result.status==='unavailable'&&!args.includes('--require-audio'))continue
         }
         assert.equal(result.status,'ok',result.reason)
+        if(result.firstSignal){
+          assert.equal(result.firstSignal.sample,Math.round(result.firstAttackMs*result.rate/1000))
+          assert.ok(result.actionToNoticeMs>=result.firstSignal.armMs)
+          if(result.actionToAudioMs!=null)assert.ok(result.actionToAudioMs>=result.firstSignal.armMs)
+        }
         assert.equal(result.steps,sustained?56:14)
         assert.equal(result.attacks,sustained?20:6)
         assert.equal(result.referenceAttacks,result.attacks)

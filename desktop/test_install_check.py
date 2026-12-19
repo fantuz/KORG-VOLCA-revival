@@ -11,7 +11,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import pack, release
+from . import pack, release, upgrade
 
 
 class InstallTests(unittest.TestCase):
@@ -78,6 +78,7 @@ class InstallTests(unittest.TestCase):
                 with (patch.dict(os.environ, self.github), patch.object(checks, "check_runner", return_value=runner),
                       patch.object(checks, "PACKAGE_DIR", dist), patch.object(checks, "RECEIPT", receipt),
                       patch.object(pack, "BUILD", root / "desktop"),
+                      patch.object(checks, "run_upgrades", return_value={"tested": names}) as updates,
                       patch.multiple(checks, windows=fake, macos=fake, linux=fake, portable=fake)):
                     checks.main()
                     data = json.loads(receipt.read_text(encoding="utf-8"))
@@ -86,17 +87,100 @@ class InstallTests(unittest.TestCase):
                                      (runner, release.VERSION, self.github["GITHUB_SHA"]))
                     self.assertEqual(data["digests"], checks.inventory(dist, names))
                     self.assertEqual(set(data["launches"]), set(names))
+                    self.assertEqual(data["upgrades"]["tested"], names)
+                    updates.assert_called_once()
                     self.assertTrue(data["removed"] and data["projectPreserved"])
                     with self.assertRaises(FileExistsError):
                         checks.main()
         self.assertEqual(observed, {d.name: d.runner for d in release.downloads(release.VERSION) if d.runner})
         self.assertEqual(len(observed), 6)
 
+    def test_requires_pinned_previous_packages_and_rejects_changed_downloads(self):
+        for runner, names in release.native_files().items():
+            expected = {name.replace(pack.VERSION, upgrade.PREVIOUS) for name in names}
+            self.assertEqual(upgrade.previous_packages(runner).keys(), expected)
+        with (patch.object(upgrade, "HISTORY_SHA", "a"*64),
+              self.assertRaisesRegex(ValueError, "receipts")):
+            upgrade.previous_packages("Linux-X64")
+
+        def wrong(*args):
+            self.assertIn("/releases/download/studio-v2.8.0/", args[-1])
+            args[-2].write_bytes(b"unverified")
+        with (patch.object(checks, "check_runner", return_value="macOS-X64"),
+              patch.object(pack, "run", side_effect=wrong), patch.object(checks, "install") as installer,
+              self.assertRaisesRegex(ValueError, "Unverified prior")):
+            checks.run_upgrades("macOS-X64", self.root, {})
+        installer.assert_not_called()
+
+    def test_upgrade_verification_binds_source_target_and_restart(self):
+        runner = "macOS-ARM64"
+        name, = release.native_files()[runner]
+        prior, = upgrade.previous_packages(runner).values()
+        digests = {name: "f"*64}
+        item = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior, toSha256=digests[name],
+                    samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
+                    project="a"*64, draft="d"*64)
+        upgrade.verify(runner, digests, {name: item})
+        for bad in (None, {}, {"other": item}, {name: []}):
+            with self.assertRaises(ValueError):
+                upgrade.verify(runner, digests, bad)
+        for field in item:
+            bad = {name: {**item, field: "0"*64 if "Sha" in field else False}}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                upgrade.verify(runner, digests, bad)
+
+    def test_second_launch_must_read_the_original_project_and_checkpoint(self):
+        app = self.root / "app"
+        app.mkdir()
+        info = app / "package.json"
+        (app / "studio.html").write_bytes(b"earlier editor")
+        trial = upgrade.Upgrade(self.root / "old.zip", self.root)
+        earlier = dict(checkpoint="c"*64, project="a"*64, draft="d"*64)
+        (self.root / "earlier.json").write_text(json.dumps(earlier))
+        with (patch.object(trial, "drive") as drive,
+              patch.object(upgrade, "EDITOR_SHA", pack.checksum(app / "studio.html"))):
+            info.write_text(json.dumps({"version": upgrade.PREVIOUS}))
+            trial.visit("Studio", self.root, upgrade.PREVIOUS)
+            info.write_text(json.dumps({"version": pack.VERSION}))
+            with self.assertRaisesRegex(ValueError, "original executable"):
+                trial.visit("Other", self.root, pack.VERSION)
+            valid = dict(earlier, samples=3)
+            (self.root / "open.json").write_text(json.dumps(valid))
+            (self.root / "restart.json").write_text(json.dumps(dict(valid, project="b"*64)))
+            with self.assertRaisesRegex(ValueError, "restart"):
+                trial.visit("Studio", self.root, pack.VERSION)
+            self.assertEqual([c.args[0] for c in drive.call_args_list], ["seed", "open", "restart"])
+
+    def test_portable_replacement_at_same_path_drops_retired_files(self):
+        target = self.root / "current"
+        old = self.root / "old"
+        new = self.root / "new"
+        old.mkdir()
+        new.mkdir()
+        (old / "obsolete").touch()
+        (new / "updated").touch()
+        checks.replace_folder(old, target, False)
+        with self.assertRaises(FileExistsError):
+            checks.replace_folder(new, target, False)
+        checks.replace_folder(new, target, True)
+        self.assertTrue((target / "updated").exists())
+        self.assertFalse((target / "obsolete").exists())
+
+    def test_no_receipt_after_failed_upgrade(self):
+        name, = release.native_files()["macOS-X64"]
+        (self.dist / name).write_bytes(b"test")
+        with (patch.dict(os.environ, self.github), patch.object(checks, "check_runner", return_value="macOS-X64"),
+              patch.object(checks, "macos", return_value={}),
+              patch.object(checks, "run_upgrades", side_effect=ValueError("lost project"))):
+            with self.assertRaisesRegex(ValueError, "lost project"):
+                checks.main()
+            self.assertFalse(self.receipt.exists())
+
     def test_no_receipt_if_package_or_external_project_changed(self):
         name, = release.native_files()["macOS-ARM64"]
         (self.dist / name).write_bytes(b"test")
         for changed in ("package", "project"):
-            def simulate(archive, work):
+            def simulate(archive, work, trial):
                 victim = archive if changed == "package" else work / "Prism Circuit.mid"
                 victim.write_bytes(b"changed")
             with (self.subTest(changed=changed), patch.dict(os.environ, self.github),

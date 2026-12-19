@@ -4,6 +4,8 @@
 
 ## First attack and timer gaps
 
+Studio 2.9 adds [the wait to first audio](first-audio.md). In **First attack & timer gaps**, choose **Longest wait to first audio**. The starts CSV adds `actionToAudioMs`, `actionToNoticeMs` and `sustainedGuards`. Older trials have blank fields. A delayed notification can coexist with an on-time note. See [repeated delays](stalls-2.9.md).
+
 Use this view to find a late opening note, check whether later notes stayed in time and see what was due after the longest timer gap. It uses saved measurements. Opening a file never starts playback or requests MIDI access.
 
 1. Download the [hosted 2.6 and 2.7 study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/Hosted-2.6-vs-2.7.json). In **MIDI → Timing → Compare saved timing**, choose **Open A**, then expand **First attack & timer gaps**.

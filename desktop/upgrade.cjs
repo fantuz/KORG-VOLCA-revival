@@ -1,0 +1,108 @@
+// CI only. Open two installed versions with a single disposable Electron profile.
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const {createHash}=require('node:crypto')
+const {fileURLToPath}=require('node:url')
+const { _electron: electron }=require('playwright')
+
+const digest=value=>createHash('sha256').update(value).digest('hex')
+const draftTitle='Earlier rehearsal'
+const songTitle='Saved performance'
+
+async function exercise(page,work,phase,version){
+  page.setDefaultTimeout(20000)
+  const file=path.join(work,'Performance.mid')
+  const state=path.join(work,'earlier.json')
+  await page.waitForFunction(()=>!!globalThis.StudioPreservation&&!document.getElementById('prStorage').hasAttribute('aria-busy'))
+  assert.ok((await page.textContent('#edition')).includes('Desktop '+version.replace(/\.0$/,'')))
+  await page.evaluate(()=>{
+    if(ports.access||playing||draftPaused||typeof require!=='undefined')throw Error('Unexpected Studio startup')
+    Object.defineProperty(navigator,'requestMIDIAccess',{value(){throw Error('Unexpected MIDI access')}})
+    // Only replace test music or allow one local checkpoint on this temporary profile.
+    window.confirm=text=>/^Replace the current draft\?|^Store the full song, samples/.test(text)
+  })
+  const inspect=async()=>page.evaluate(async()=>{
+    const points=(await StudioCheckpoints.inspect()).points
+    if(points.length!==1||points[0].invalid||ports.access||draftPaused||playing||unsavedProject)
+      throw Error('Checkpoint, project or isolation check failed')
+    if(localStorage.getItem(storageKey)!==JSON.stringify(p))throw Error('Autosave and active score differ')
+    return {pin:points[0].copy.pin,checkpointName:points[0].name,title:p.name,samples:Score.sampleCount(p),
+      draft:JSON.stringify(p)}
+  })
+  if(phase==='seed'){
+    const bytes=await page.evaluate(async([song,draft])=>{
+      if(localStorage.getItem(storageKey)!==null||(await StudioCheckpoints.inspect()).points.length)
+        throw Error('Expected a fresh profile')
+      $('prism').click()
+      change(()=>{p.name=song})
+      const midi=MidiFile.encode(p,{embed:true})
+      change(()=>{p.name=draft;p.bpm=121})
+      $('prSavePoint').click()
+      return Array.from(midi)
+    },[songTitle,draftTitle])
+    await page.waitForFunction(()=>!document.getElementById('prStorage').hasAttribute('aria-busy')&&
+      document.getElementById('prPointStatus').textContent.includes('saved and verified'))
+    const before=await inspect()
+    assert.equal(before.title,draftTitle)
+    assert.equal(before.checkpointName,draftTitle)
+    assert.equal(before.samples,3)
+    const earlier={project:digest(Buffer.from(bytes)),draft:digest(before.draft),checkpoint:before.pin}
+    fs.writeFileSync(file,Buffer.from(bytes),{flag:'wx'})
+    fs.writeFileSync(state,JSON.stringify(earlier),{flag:'wx'})
+    return
+  }
+  const earlier=JSON.parse(fs.readFileSync(state))
+  assert.equal(digest(fs.readFileSync(file)),earlier.project)
+  const before=await inspect()
+  assert.equal(before.pin,earlier.checkpoint)
+  assert.equal(before.checkpointName,draftTitle)
+  assert.equal(before.samples,3)
+  if(phase==='open'){
+    assert.equal(before.title,draftTitle)
+    assert.equal(digest(before.draft),earlier.draft)
+    // Only after checking autosave, reopen the different saved song through the normal importer.
+    await page.setInputFiles('#file',file)
+    await page.waitForFunction(title=>p.name===title,songTitle)
+  }
+  const result=await inspect()
+  assert.equal(result.title,songTitle)
+  assert.equal(result.samples,3)
+  assert.equal(result.pin,earlier.checkpoint)
+  const saved=await page.evaluate(()=>Array.from(MidiFile.encode(p,{embed:true})))
+  assert.equal(digest(Buffer.from(saved)),earlier.project)
+  return {...earlier,samples:result.samples}
+}
+
+async function main(){
+  const [executablePath,work,version,phase]=process.argv.slice(2)
+  assert.equal(process.env.STUDIO_INSTALL_CHECK,'1')
+  assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
+  assert.equal(process.env.GITHUB_REF,'refs/heads/main')
+  assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
+  assert.ok(['seed','open','restart'].includes(phase))
+  assert.equal(path.dirname(fs.realpathSync(work)),fs.realpathSync(path.resolve(__dirname,'../build/desktop')))
+  const profile=path.join(work,'profile')
+  if(phase==='seed')fs.mkdirSync(profile)
+  else assert.ok(fs.statSync(profile).isDirectory())
+  const app=await electron.launch({executablePath,chromiumSandbox:true,timeout:60000,
+    args:['--mute-audio','--user-data-dir='+profile]})
+  let result
+  try{
+    const page=await app.firstWindow({timeout:30000})
+    const actual=await app.evaluate(({app})=>({version:app.getVersion(),profile:app.getPath('userData'),
+      dir:app.getAppPath()}))
+    assert.equal(actual.version,version)
+    assert.equal(fs.realpathSync(actual.profile),fs.realpathSync(profile))
+    await page.waitForURL('**/studio.html?desktop')
+    assert.equal(fs.realpathSync(fileURLToPath(page.url())),fs.realpathSync(path.join(actual.dir,'studio.html')))
+    result=await exercise(page,work,phase,version)
+  }finally{
+    await app.close()
+  }
+  if(result)fs.writeFileSync(path.join(work,phase+'.json'),JSON.stringify(result),{flag:'wx'})
+}
+
+module.exports={exercise}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

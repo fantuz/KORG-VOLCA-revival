@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.8'
-  document.title='Volca Revival Studio 2.8 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.9'
+  document.title='Volca Revival Studio 2.9 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -732,7 +732,7 @@ $('hearVoice').onclick=async()=>{
 function schedule(firstStamp){
   if(!playing)return
   let now=ctx.currentTime
-  timing.wake(performance.now(),when,now)
+  timing.wake(performance.now(),when,now,ports,write)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
   for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
     if(timing.observeStep(when,now)){
@@ -815,9 +815,10 @@ function playState(){
 // The audio clock can begin before the UI thread finishes opening the audio
 // device. Wait once for the new context to advance before scheduling beat one.
 let transportGeneration=0
-async function readyToPlay(generation){
+async function readyToPlay(generation,record=false){
   await audio()
   if(generation!==transportGeneration)return false
+  if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {poll}=timing.settings
   const warmup=timing.warmup(ctx,p,clock??S.cursor(p),ports,write)
@@ -898,6 +899,10 @@ function saveTake(blob){
   $('listen').src=takeURL
   $('wav').href=takeURL
   $('wav').download=safeName()+'-'+stamp()+'.wav'
+  const wait=TakeRecorder.firstMs(recorder.firstSignal,ctx.sampleRate)
+  $('takeLatency').hidden=wait==null
+  $('takeLatency').textContent=wait==null?'':' · First audio ≈ '+Math.round(wait)+' ms'
+  $('takeLatency').title='From starting Record set to the first master signal, including any rests. Excludes device latency.'
   $('take').hidden=false
   message('Recording complete. Save the WAV before starting another take or closing the tab.')
 }
@@ -908,10 +913,11 @@ $('rec').onclick=async()=>{
   recordPending=true
   try{
     if(takeURL&&!confirm('Replace the previous recording? Save its WAV first to keep it.'))return
+    const actionAt=!playing&&ports.mode!=='follow'?performance.now():null
     $('listen').pause()
     const generation=transportGeneration
-    if(!await readyToPlay(generation))return
-    await recorder.start()
+    if(!await readyToPlay(generation,true))return
+    await recorder.start({actionAt})
     if(generation!==transportGeneration){recorder.stop();return}
     pressed($('rec'),true)
     if(!playing)start()

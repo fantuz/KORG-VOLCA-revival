@@ -19,7 +19,8 @@ class PackageTests(unittest.TestCase):
         with ZipFile(BytesIO(raw)) as archive:
             self.assertEqual(archive.namelist(), sorted(
                 package.NAME + "/" + name for name in (
-                    "START-HERE.txt", "studio.html", "README.md", "distribution.md",
+                    "START-HERE.txt", "studio.html",
+                    "Intel-2.7-vs-2.8.json", "Windows-2.7-vs-2.8.json", "Hosted-2.7-vs-2.8.json", "Repeat-2.7-vs-2.8.json", "first-audio.md", "stalls-2.9.md", "service_history.md", "install_check.md", "README.md", "distribution.md",
                     "restore.html", "keys.html", "fm.html", "replay.html",
                     "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
                     "archive_compare.md", "tribe_sync.md", "routing_checks.md", "Studio-2.5-rolls.json",

@@ -42,6 +42,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.denseGuards=0
     this.previewGuards=0
     this.burstGuards=0
+    this.sustainedGuards=0
+  }
+  local(ports,writing){
+    return !writing&&(!ports||ports.mode==='internal'&&!ports.input&&!ports.output&&!ports.buses.length)
   }
   // The context may have been running for a while before Record finishes
   // arming. Its age alone cannot tell us if the transport has started yet.
@@ -51,7 +55,7 @@ globalThis.StudioTiming=class StudioTiming {
   // delay a live keyboard, external clock, overdub, or subsequent start.
   opening(ctx,score,next,ports=null,writing=false){
     if(!ctx||!score||!next||this.mode!=='balanced'||this.startedClocks.has(ctx)||
-        writing||!score.master||ports&&(ports.mode!=='internal'||ports.input||ports.output||ports.buses.length))return false
+        !score.master||!this.local(ports,writing))return false
     let attacks=0
     for(const [i,part] of score.scenes[next.scene].entries()){
       if(!score.mix[i].level||!Score.audible(score,i))continue
@@ -70,8 +74,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.guard=0
     this.pressure=0
     this.dense=0
-    this.preview=false
+    this.rollPreview=false
     this.burstUntil=null
+    this.sustainedUntil=null
+    this.sustained=false
     this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
@@ -83,10 +89,15 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // Keep the audio clock in charge. A slow JS wake is a reason to queue
   // further ahead before the next deadline, never to move the playhead.
-  wake(now=performance.now(),due=null,audio=null){
+  wake(now=performance.now(),due=null,audio=null,ports=null,writing=false){
     const previous=this.previousWake
     if(!Number.isFinite(now)||now<0)return
     this.previousWake=now
+    const previousHorizon=this.horizon
+    if(this.sustainedUntil!==null&&(now>=this.sustainedUntil||!this.local(ports,writing))){
+      this.sustainedUntil=null
+      this.sustained=false
+    }
     if(previous===null||now<=previous)return
     const gap=now-previous
     if(this.gaps.length===128)this.gaps.shift()
@@ -96,7 +107,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(gap>(this.maxGapMs??0)){
       this.maxGapMs=gap
       const pending=Number.isFinite(due)&&Number.isFinite(audio)
-      this.longestWake={windowMs:Math.round(1000*this.horizon),
+      this.longestWake={windowMs:Math.round(1000*previousHorizon),
         nextStep:pending?this.steps+1:null,
         marginMs:pending?Math.round((due-audio)*1e6)/1000:null}
     }
@@ -109,10 +120,15 @@ globalThis.StudioTiming=class StudioTiming {
     // Cover a short burst, then return to the previous policy.
     if(gap>=50&&this.mode!=='stage'){
       this.protect()
+      const last=this.lastSlowWake
+      // On a busy host even an on-time callback can run for 319 ms
+      // inside a single roll. Give upcoming local chords one second
+      // of extra protection after two slow wakes in half a second.
+      if(this.mode==='balanced'&&last&&now-last.at<=500&&this.local(ports,writing))
+        this.sustainedUntil=now+1000
       // A 112 ms queue leaves 16 ms or less after a 96 ms gap. If
       // substantial delays recur, cover one more interval between them.
       // Use elapsed time so tempo changes don't shorten the protection.
-      const last=this.lastSlowWake
       if(last&&now-last.at<=1000&&Math.max(gap,last.gap)>=96){
         if(this.burstUntil===null)this.burstGuards++
         const interval=now-last.at
@@ -130,7 +146,9 @@ globalThis.StudioTiming=class StudioTiming {
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
+  get preview(){return this.rollPreview||this.sustained}
   get horizon(){
+    if(this.sustained)return .400
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -140,7 +158,9 @@ globalThis.StudioTiming=class StudioTiming {
   observeStep(when,now){
     this.openingWindow=false
     this.steps++
-    this.preview=false
+    this.rollPreview=false
+    if(this.sustained)this.sustainedGuards++
+    this.sustained=false
     this.stepVoices=0
     const lateMs=(now-when)*1000
     if(lateMs>0){
@@ -165,26 +185,29 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
-    this.preview=false
-    if(!this.steps||this.horizon>=.208||!next||writing||
-        ports&&(ports.mode!=='internal'||ports.input||ports.output||ports.buses.length)||
-        !next.step&&next.queued!=null)return
+    this.rollPreview=false
+    this.sustained=false
+    if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
+    const stressed=this.sustainedUntil!==null&&score.master>0
+    const ordinary=this.horizon<.208
+    if(!ordinary&&!stressed)return
     const parts=score.scenes[next.scene]
     const solo=score.mix.some(m=>m.solo)
-    let count=0
+    let count=0,audible=0
     for(let i=0;i<parts.length;i++){
       const mix=score.mix[i]
       if(mix.mute||solo&&!mix.solo)continue
       const n=Score.timeAt(score,i,next.position)
       if(n===null||!Score.active(parts[i].steps[n%parts[i].length],i))continue
       // Gates beyond this step cannot add another onset on it.
-      count+=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
-      if(count>=16){
-        this.preview=true
-        this.previewGuards++
-        return
-      }
+      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
+      count+=events
+      if(mix.level)audible+=events
+      if((!ordinary||count>=16)&&(!stressed||audible>=8))break
     }
+    this.sustained=stressed&&audible>=8
+    this.rollPreview=ordinary&&count>=16
+    if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
   // A step can be on time even if building a voice runs past its start.
   // Read the audio clock after the voice call, using the event's own offset.
@@ -240,6 +263,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
+    if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')
     if(this.delivery.length){

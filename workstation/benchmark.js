@@ -262,11 +262,12 @@ globalThis.StudioBenchmark=(()=>{
       const done=new Promise(resolve=>{finish=resolve})
       recorder=new TakeRecorder(ctx,meter,finish)
       if(ctx.state!=='running')await ctx.resume()
+      recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
       const warmup=timing.warmup(ctx,...opening)
       while(!closed&&ctx.currentTime<warmup)await delay(poll)
       if(closed)return
-      await recorder.start({timing:true})
+      await recorder.start({timing:true,actionAt:started})
       if(closed)return
       const startupMs=round(performance.now()-started)
       const lead=timing.begin(ctx,...opening)
@@ -319,8 +320,8 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,...(band?{rollTrace}:{}),continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
-        pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
+      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        sustainedGuards:timing.sustainedGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),
@@ -356,6 +357,11 @@ globalThis.StudioBenchmark=(()=>{
           const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,sustained)
           reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
           report[mode]={...metrics,...compare(await measure(wav,trace,continuity),reference,sustained)}
+          const result=report[mode],pulse=metrics.firstSignal
+          if(pulse&&result.status==='ok'&&Math.round(result.firstAttackMs*result.rate/1000)===pulse.sample){
+            result.actionToAudioMs=TakeRecorder.firstMs(pulse,result.rate)
+            result.actionToNoticeMs=pulse.deliveryMs
+          }
           if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
         }catch(e){report[mode]={status:'unavailable',reason:e.message}}
@@ -371,6 +377,9 @@ globalThis.StudioBenchmark=(()=>{
       if(r.status!=='ok')return label+' · '+r.reason+
         (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
       return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
+        (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
+        (r.actionToNoticeMs!=null?r.actionToNoticeMs+' ms to notification · ':'')+
+        (r.sustainedGuards?r.sustainedGuards+' sustained extensions · ':'')+
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
         (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+

@@ -288,6 +288,10 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.9 checks
+
+Build with `python -m workstation.bundle`. Run `node --test workstation/test_first_audio.cjs workstation/test_stalls.cjs workstation/test_starts.cjs` and `python -m unittest desktop.test_install_check workstation.test_release workstation.test_package recovery.test_service_history`. Check [real controls](workstation/first-audio.md) and [repeated stalls](workstation/stalls-2.9.md) with both editors on the same computer. Record injected tests separately. Only the [hosted workflow](desktop/install_check.md) runs native installations and in-place upgrades.
+
 ## Studio 2.8 checks
 
 Run `node --test workstation/test_opening.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs` and the matching four `_ui.cjs` scripts after rebuilding. Keep the [injected delay](workstation/intel.md#controlled-audio-experiment) separate from ordinary benchmark data. The older [RC continuity test](workstation/rc-continuity.md) needs three extracted editors, including the pinned Studio 2.7 editor.

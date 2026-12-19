@@ -1,5 +1,11 @@
 # Independent firmware research
 
+## 19 December 2026 · What can a partial service history establish?
+
+The [2.9 review for Bass and Keys](service_history.md) compares four reported service events with the [two-start timeline](cold_starts.md). It retains uncertainty in each source and checks both controllers separately. A missing repair time cannot hide an earlier readback than the recorded failure. A timestamp on a different recorder cannot establish order without a shared origin.
+
+[W3C PROV §6.2](https://www.w3.org/TR/prov-constraints/) describes the difference between ordering constraints and observations on different timelines. [RFC 5424 §7.1](https://www.rfc-editor.org/rfc/rfc5424.html#section-7.1) gives distinct fields for synchronization and accuracy. For future written service requests, ask which clocks were used, what the times describe and whether a bound on uncertainty survives. Keep each source with the original case. The [tests](test_service_history.py) use invented events. No physical restore has been demonstrated.
+
 ## 19 December 2026 · Do two reported starts establish persistence?
 
 For Studio 2.8, the [Bass and Keys cold-start review](cold_starts.md) adds an offline check for two existing service records. [Toshiba's reset chapter](https://toshiba.semicon-storage.com/info/TMPM330FYFG_datasheet_en_20230731.pdf?did=586&prodName=TMPM330FYFG) describes a warm reset while the main controller remains powered. On the separate panel controller, [Infineon's PORS description](https://www.infineon.com/assets/row/public/documents/30/57/infineon-psoc-cy8c20xx6a-as-l-family-technical-reference-manual-trm-additionaltechnicalinformation-en.pdf#page=140) allows both external and power-on reset. Two distinct report labels or two reset events cannot establish that both boards were off together.
