@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.6</title>
+<title>Volca Revival Studio 2.7</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -142,7 +142,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.6</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.7</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -151,7 +151,7 @@
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">Desktop preview ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -322,7 +322,11 @@
  <p>Each turn shows eight full positions. Skipped pads, rolls and Half Tempo can affect what you hear. Matching edges alone cannot confirm a handoff.</p>
  <h3>Handoff observations</h3>
  <p>For each direction, read the last step start and the next unit’s first step start from one timebase. Enter an expected interval only if known. Half Tempo is recorded separately.</p>
+ <div class="actions"><label>Observation<select id="tsCycle"></select></label>
+  <button id="tsAdd">Add cycle</button><button id="tsRemove">Remove cycle</button></div>
+ <p>Each direction uses one expected gap for all cycles. Leave missing times blank. Incomplete and reversed pairs are excluded from averages.</p>
  <div id="tsTimes"></div>
+ <div id="tsTotals" aria-live="polite"></div>
  <label>Reference for this session<input id="tsRef" maxlength="160" autocomplete="off" placeholder="Optional recording or log reference"></label>
  <p>Only this private worksheet saves the snapshot, timing observations and reference. Keep the original evidence separately.</p>
  <div class="actions"><button id="tsSave">Save worksheet</button><button id="tsOpen">Open worksheet</button></div>

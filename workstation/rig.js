@@ -5,6 +5,7 @@ globalThis.StudioRig=(()=>{
   let scan=null,trial=null,receipt=null
   function invalidate(){
     scan?.abort()
+    plans.invalidate()
     $('rigStatus').textContent=''
     $('rigResults').hidden=true
     $('rigResults').replaceChildren()
@@ -109,13 +110,130 @@ globalThis.StudioRig=(()=>{
     ;(port.disabled?profile:port).focus()
   }
   function extra(){return rows.map(r=>r.read())}
+  const plans=(()=>{
+    const panel=document.createElement('details')
+    panel.id='rigPlan'
+    $('scanHint').after(panel)
+    const title=add(panel,'summary',null,'Routing plan')
+    add(panel,'p',null,'Check a song or set, then save the proposed outputs. A reference compares both plans on the same music. No settings are applied.')
+    const bar=add(panel,'div','actions')
+    const save=add(bar,'button',null,'Save plan'),hold=add(bar,'button',null,'Use as reference')
+    const open=add(bar,'button',null,'Open plan'),clear=add(bar,'button',null,'Clear reference')
+    save.id='saveRoutePlan';hold.id='holdRoutePlan';open.id='openRoutePlan';clear.id='clearRoutePlan'
+    const file=add(panel,'input')
+    Object.assign(file,{type:'file',id:'routePlanFile',hidden:true,accept:'.json'})
+    // Choosing a local file must not notify the live input/change handlers.
+    panel.oninput=panel.onchange=e=>e.stopPropagation()
+    const status=add(panel,'output')
+    status.id='rigPlanStatus';status.setAttribute('role','status')
+    const saved=add(panel,'details'),diff=add(panel,'div')
+    diff.id='rigPlanDiff'
+    add(panel,'p',null,'Port groups show shared outputs only. Names, identifiers, songs and permission states stay out of the file. A reference lasts until cleared or reloaded.')
+    let reference=null,last=null,read=0
+    function buttons(){
+      hold.disabled=save.disabled=!last
+      open.disabled=!!scan
+      clear.disabled=!!scan||!reference
+      saved.hidden=!reference
+      title.textContent='Routing plan'+(reference?' · reference loaded':'')
+    }
+    function invalidate(){
+      read++;last=null;diff.replaceChildren()
+      status.textContent=reference?'Check a song or set to compare this reference.':'Check a song or set to save a plan.'
+      buttons()
+    }
+    function describe(output){
+      if(!output)return 'No output'
+      const {group,cable,clock,profile,channels}=output
+      const fields=[group?'Port group '+group:cable?'Cable '+cable:'Unassigned']
+      if(profile){
+        fields.push(MidiDevices.profiles.find(d=>d.id===profile.id).label)
+        if(profile.track!==null)fields.push(nameOf(profile.track))
+        if(profile.channel)fields.push('Ch '+profile.channel)
+        if(profile.transpose)fields.push('transpose '+profile.transpose)
+        if(profile.velocity)fields.push('fixed velocity '+profile.velocity)
+      }else if(channels)fields.push('Studio channels '+channels.join(', '))
+      else fields.push('notes off')
+      if(clock)fields.push('clock')
+      return fields.join(' · ')
+    }
+    const settings=p=>(p.follow?'Follow input clock':p.outputs[0].clock?'Send clock':'Internal clock')+
+      ' · Studio CCs '+(p.controls?'on':'off')
+    function replace(plan){
+      read++;reference=plan
+      saved.replaceChildren()
+      diff.replaceChildren()
+      buttons()
+      if(!plan){
+        status.textContent='Reference cleared.'
+        return
+      }
+      add(saved,'summary',null,'Reference outputs · '+plan.outputs.length)
+      add(saved,'p',null,settings(plan))
+      plan.outputs.forEach((output,i)=>add(saved,'p',null,'Out '+(i+1)+' · '+describe(output)))
+      if(last)check(last.set)
+      else status.textContent='Reference ready. Check a song or set to compare.'
+    }
+    function pair(out,label,a,b){
+      const line=add(out,'div','rigPair')
+      add(line,'strong',null,label)
+      add(line,'span',null,'Reference · '+a)
+      add(line,'span',null,'Proposed · '+b)
+    }
+    const count=(n,label)=>n+' '+label+(n===1?'':'s')
+    function forecast(result,i){
+      const {notes,dropped,filtered,muted}=result.songs[i],d=result.review.songs[i]
+      const warnings=d.overlaps.filter(o=>o.active.length||o.clock).length
+      return [count(notes,'note'),dropped+' dropped',filtered+' filtered',muted+' muted',
+        count(d.lanes.filter(l=>l.status==='ready').length,'eligible CC'),count(d.carry.length,'held CC'),
+        count(warnings,'active conflict')].join(' · ')
+    }
+    function compare(songs,{reference,proposed,changed,same,before,after}){
+      status.textContent=same?'Same output plan. Physical ports are not identified.':'Output plan changed.'
+      if(same)return
+      if(settings(reference)!==settings(proposed))pair(diff,'Transport and CCs',settings(reference),settings(proposed))
+      for(const i of changed)pair(diff,'Out '+i,describe(reference.outputs[i-1]),describe(proposed.outputs[i-1]))
+      const totals=r=>[count(r.notes,'note'),count(r.conflicts.length,'conflict'),count(r.review.carry,'possible held CC')].join(' · ')
+      pair(diff,'One pass over the same music',totals(before),totals(after))
+      const list=add(diff,'details')
+      add(list,'summary',null,'Song forecasts · '+songs.length)
+      for(const [i,s] of songs.entries())pair(list,'Song '+(i+1)+' · '+s.name,forecast(before,i),forecast(after,i))
+    }
+    function checked(set,songs,routes,options,comparison){
+      try{
+        last={set,plan:comparison?.proposed??StudioPreflight.routePlan(routes,options)}
+        if(comparison)compare(songs,comparison)
+        else status.textContent='Ready to save or compare.'
+      }catch(e){status.textContent=e.message}
+      buttons()
+    }
+    hold.onclick=()=>{if(last)replace(last.plan)}
+    clear.onclick=()=>replace(null)
+    save.onclick=()=>{if(last)download('Studio-routing-plan.json',last.plan)}
+    open.onclick=()=>file.click()
+    file.onchange=async()=>{
+      const chosen=file.files[0]
+      file.value=''
+      if(!chosen||scan)return
+      const revision=++read
+      try{
+        if(!chosen.size||chosen.size>StudioPreflight.planLimit)throw Error()
+        const text=new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer())
+        if(revision===read)replace(StudioPreflight.parsePlan(text))
+      }catch{
+        if(revision===read)status.textContent='Invalid plan. Choose Studio routing JSON up to 64 KiB. Reference unchanged.'
+      }
+    }
+    invalidate()
+    return {invalidate,checked,buttons,get reference(){return reference}}
+  })()
   function drawReview(out,songs,result){
     const review=add(out,'div'),{lanes,ready,carry}=result.review
     review.id='rigReview'
     const reasons={outside:'outside song',muted:'muted or soloed out','notes-off':'Output 1 notes off',
       profile:'instrument profile','cc-off':'Studio CCs off',ready:'if armed'}
     if(lanes){
-      add(review,'p','routeCheck',ready+' of '+lanes+' saved CC lanes eligible · '+carry+' possible held values')
+      add(review,'p','routeCheck',ready+' of '+lanes+' saved CC lanes eligible · '+carry+' possible held value'+(carry===1?'':'s'))
       add(review,'p',null,'Forecast from the start of each song. Send all lanes requires separate arming after each load. Checks never arm it.')
     }
     for(const [i,detail] of result.review.songs.entries()){
@@ -158,6 +276,7 @@ globalThis.StudioRig=(()=>{
       return
     }
     const job=scan=new AbortController()
+    plans.buttons()
     $('cancelScan').hidden=false
     try{
       const songs=set?StudioSetlist.scores():[p]
@@ -172,8 +291,11 @@ globalThis.StudioRig=(()=>{
         if(!r.id)r.cable=choices.get(port)
       }
       $('rigStatus').textContent='Checking '+songs.length+' song(s)…'
-      const result=await StudioPreflight.routing(songs,proposals,{signal:job.signal,controls})
+      const options={signal:job.signal,controls,follow:$('sync').value==='follow'}
+      const comparison=plans.reference?await StudioPreflight.comparePlan(songs,plans.reference,proposals,options):null
+      const result=comparison?.after??await StudioPreflight.routing(songs,proposals,options)
       if(job.signal.aborted)return
+      plans.checked(set,songs,proposals,options,comparison)
       if(!proposals.some(r=>r.notes||r.clock))
         result.issues.push('All outputs are off. Enable notes or clock to preview a route without ports.')
       for(const row of result.routes.slice(1))if(!row.notes&&!row.clock)
@@ -196,7 +318,7 @@ globalThis.StudioRig=(()=>{
       drawReview(out,songs,result)
       out.scrollTop=0
     }catch(e){if(!job.signal.aborted)$('rigStatus').textContent=e.message}
-    finally{if(job===scan){scan=null;$('cancelScan').hidden=true}}
+    finally{if(job===scan){scan=null;plans.buttons();$('cancelScan').hidden=true}}
   }
   $('checkSong').onclick=()=>check(false)
   $('checkSet').onclick=()=>check(true)

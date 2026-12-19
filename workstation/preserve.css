@@ -22,6 +22,11 @@
 #preserve .prPairCard label{display:grid;gap:4px;font-size:12px}
 #preserve .prPairCard input{min-width:0;width:100%}
 #prCompareBackups .actions{flex-wrap:wrap}
+#prUnitChanges .prPairGrid,#prUnitFields{margin:8px 12px}
+#prUnitChanges label{display:grid;min-width:0;gap:5px}
+#prUnitChanges select{min-width:0;width:100%}
+#prUnitFields{max-height:320px;overflow:auto;white-space:pre-wrap}
+#prUnitFields>div>div{min-width:0;overflow-wrap:anywhere}
 #prPairActions[hidden]{display:none}
 #prPairRows{max-height:45vh;overflow:auto}
 #prPairRows .prList{padding:0 10px}

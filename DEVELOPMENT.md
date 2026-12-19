@@ -288,6 +288,25 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.7 checks
+
+Use [the single release template](workstation/RELEASE.md) and [staging notes](desktop/RELEASE.md) for new releases. Studio 2.7 replaces the separate desktop and browser release jobs with one stable tag. The same four runners build and launch native packages. Use the [historical browser audit](workstation/history-2.7.md) for earlier versions.
+
+~~~sh
+python -m recovery.restore_page
+python -m desktop.release --update
+python -m workstation.bundle
+node --test workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs
+node workstation/test_route_plan_ui.cjs studio.html
+node workstation/test_thin_ui.cjs studio.html
+node workstation/test_roll_matches_ui.cjs studio.html
+node workstation/test_detail_cycles_ui.cjs studio.html
+python -m workstation.package
+python -m unittest workstation.test_package workstation.test_release
+~~~
+
+The browser scripts use synthetic projects, muted Chromium and fake or disabled MIDI. For a hosted check substitute the Pages URL. The staging test uses a temporary four-platform fixture, rejects deliberately undersized packages, then verifies one inventory with a test-only size threshold. Production still checks each native package against the full size floor. Examine the timing data and warnings separately before publishing.
+
 ## Studio 2.6 checks
 
 Run these from the repository root. Each browser check uses Playwright Chromium. Substitute the published HTTPS address for studio.html to test Pages.

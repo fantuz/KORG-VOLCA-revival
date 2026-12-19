@@ -32,7 +32,7 @@
 #ccAudition #ccArmRange[aria-pressed=true]{background:#b33544;border-color:var(--red)}
 #ccAudition #ccFrom,#ccAudition #ccTo{width:120px}
 #ccAudition #ccProgress{width:100%;accent-color:var(--mint)}
-#ccEditor #ccCompare{color:var(--mint)}
+#ccEditor #ccCompare,#ccEditor #ccThin{color:var(--mint)}
 #ccEditor #ccPresets{border-color:#434c57;background:#20262e}
 #ccEditor #ccPresets select,#ccEditor #ccPresetName{max-width:100%;width:190px}
 #ccEditor #ccPresetInfo,#ccEditor #ccTakeInfo{color:#f6ce72}
@@ -46,7 +46,9 @@
 #ccPair #ccMerge,#ccPair #ccMergeSource,#ccPair #ccMergeInfo{color:var(--mint)}
 #ccPair #ccMergeFrom,#ccPair #ccMergeTo{width:118px}
 #ccPair #ccMergeWarning{color:#f6ce72}
-#ccEditor:has(#ccMergePanel:not([hidden])) #ccPlot{cursor:default;touch-action:auto}
+#ccPair #ccThinLimit{width:85px}
+#ccEditor #ccPair #ccThinInfo{font-size:14px;color:var(--mint)}
+#ccEditor:has(#ccMergePanel:not([hidden]),#ccThinPanel:not([hidden])) #ccPlot{cursor:default;touch-action:auto}
 @media(max-width:540px){
   #ccEditor #ccHead{scroll-margin-top:44px}
   #ccEditor label{font-size:13px}

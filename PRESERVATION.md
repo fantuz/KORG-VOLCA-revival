@@ -1,5 +1,7 @@
 # Preserving a performance
 
+Studio 2.7 adds [position-level backup comparisons](recovery/archive_compare.md#inspect-changed-instruments) and [several Monotribe cycles](recovery/tribe_sync.md#compare-several-cycles). Keep routing plans and private worksheets separately from project files.
+
 Studio 2.6 can [compare two verified backups](recovery/archive_compare.md) without loading them and [document handoffs between two Monotribes](recovery/tribe_sync.md). The SYNC worksheet is a separate private file.
 
 [Studio 2.5 backup histories](recovery/archive_history.md) help you verify copied files and check that earlier entries are unchanged. [Compare each Monotribe](recovery/record_compare.md) against its own earlier records. See [the evidence limits](recovery/research.md).

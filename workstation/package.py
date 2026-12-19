@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -27,6 +27,9 @@ DOCS = {
     "recovery/archive_compare.md": "archive_compare.md",
     "recovery/tribe_sync.md": "tribe_sync.md",
     "workstation/routing_checks.md": "routing_checks.md",
+    "docs/studio-2.6/Windows-2.5-vs-2.6.json": "Windows-2.5-vs-2.6.json",
+    "docs/studio-2.6/Hosted-2.5-vs-2.6.json": "Hosted-2.5-vs-2.6.json",
+    "docs/studio-2.6/Repeat-2.5-vs-2.6.json": "Repeat-2.5-vs-2.6.json",
     "docs/Studio-2.5-rolls.json": "Studio-2.5-rolls.json",
     "recovery/check_history.py": "check_history.py",
     "docs/Studio-2.4-matched.json": "Studio-2.4-matched.json",
@@ -110,6 +113,8 @@ Compare Studio-2.1-timing.json and Studio-2.2-timing.json in MIDI > Timing.
 See timing_compare.md to compare the earlier Intel Mac measurements or
 load Studio-2.3-order.json for repeated pairs split by playback order.
 Review a set before a show with routing_checks.md. For range merges see automation.md.
+Try Windows-2.5-vs-2.6.json to compare roll starts across releases.
+Use Hosted-2.5-vs-2.6.json and Repeat-2.5-vs-2.6.json for larger studies.
 Use Studio-2.5-rolls.json with timing_compare.md for roll timing.
 See archive_compare.md for two backups and tribe_sync.md for a pair of Monotribes.
 Use Studio-2.4-matched.json to try matched comparisons across versions.

@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 19 December 2026 · Repeatability across cycles and archive generations
+
+An unchanged backup is useful only if the relevant records are present. Studio 2.7 matches an instrument by unit ID and slot or Live position. An older format without private records gives no observation at that position. An FM take can move in a list while every individual slot keeps the same content. Compare both the ordered slot list and the per-slot performances. The [archive tests](../workstation/test_detail_cycles.cjs) include that case.
+
+For a paired Monotribe recording, keep one shared timing source and a separately justified reference interval per direction. [KORG's description of Link Sequence and Half Tempo](https://www.korg.com/us/products/dj/monotribe/page_1.php) explains why the eighth main position and clock selection matter. Label each cycle in capture order. Use a new worksheet after changing roles, clock mode, edge settings or tempo. Leave unobserved starts blank and check reversed timestamps. Review the largest discrepancy and range as well as the mean. Opposite timing errors can cancel in an average.
+
+A synthetic A8 → B1 series of 125 and 129 ms has a 127 ms mean, a 4 ms spread and a +2 ms mean difference from a 125 ms reference. A B8 → A1 interval with one missing endpoint contributes no sample. These [worksheet results](tribe_sync.md) do not establish physical synchronization or verify onboard firmware. The [independent board assessment](independent.md) still needs evidence tied to the actual units.
+
 ## 19 December 2026 · From a matching file to a repeatable handoff
 
 Use three independent checks when recovering a two-unit set. A file can pass one check and fail another.

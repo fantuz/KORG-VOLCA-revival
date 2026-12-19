@@ -319,6 +319,96 @@ globalThis.StudioTimingCompare=(()=>{
     }
     return rows
   }
+  // Match whole attempts first. A quiet position carries setup evidence but
+  // cannot become a zero-error probe. A take contributes at most one peak.
+  function startSummary(side,step,positions,probes){
+    if(!side)return null
+    const {group,mode,first,rate,total}=side
+    const hits=[],setups=[],peaks=[]
+    group.pairs.forEach((pair,i)=>{
+      const t=pair[mode]
+      if(pair.first!==first||(t.rate??null)!==rate)return
+      let peak
+      for(const e of t.events??[]){
+        if(e.phase!=='first'||(step&&e.step!==step))continue
+        if(e.setup)setups.push(e.setup)
+        if(e.deviation==null)continue
+        hits.push(e)
+        const value=Math.abs(e.deviation)
+        if(!peak||value>peak.value)peak={pair:i+1,step:e.step,value}
+      }
+      if(peak)peaks.push(peak)
+    })
+    const high=peaks.reduce((a,b)=>!a||b.value>a.value?b:a,null)
+    const sum=k=>setups.length?setups.reduce((n,e)=>n+Number(e[k]),0):null
+    const ready=hits.map(e=>e.readyMs).filter(number)
+    const planned=(step?Number(probes.includes(step)):probes.length)*total
+    const starts=(step?1:positions.length)*total
+    return {group,mode,first,rate,total,good:side.good,late:side.late,lateVoices:side.lateVoices,
+      restarts:side.restarts,offsets:side.offsets,unknown:side.unknown,loose:side.loose,
+      probes:hits.length,planned,starts,tracked:setups.length,
+      median:median(peaks.map(p=>p.value)),worst:high?.value??null,
+      peakPair:high?.pair??null,peakStep:high?.step??null,
+      minReadyMs:ready.length?Math.min(...ready):null,ready:ready.length,
+      minMarginMs:setups.length?Math.min(...setups.map(e=>e.minMarginMs)):null,
+      early:sum('preview'),voices:sum('voices'),lateLoads:sum('lateVoices')}
+  }
+  function rollMatches(a,b){
+    const rows=[]
+    for(const match of matched(a,b)){
+      const {group:g}=match.left||match.right
+      if(g.workload==='reference')continue
+      const long=g.workload==='sustained'
+      const positions=Array.from({length:long?8:2},(_,i)=>6+7*i)
+      const probes=StudioBenchmark.markerSteps(long).filter(step=>positions.includes(step))
+      function at(step){
+        const left=startSummary(match.left,step,positions,probes)
+        const right=startSummary(match.right,step,positions,probes)
+        const sides=[left,right].filter(Boolean),delta={}
+        const incomplete=sides.some(s=>s.probes!==s.planned)
+        const tracked=sides.every(s=>s.tracked===s.starts)
+        const reason=match.reason||(sides.some(s=>s.restarts)?'Restart in take':
+          incomplete?'Incomplete probe evidence':!sides[0].planned&&!tracked?'Setup evidence unavailable':'')
+        if(!reason){
+          const keys=[]
+          if(left.planned){
+            keys.push('median','worst')
+            if(sides.every(s=>s.ready===s.planned))keys.push('minReadyMs')
+          }
+          if(tracked)keys.push('minMarginMs','lateLoads','early')
+          for(const key of keys)delta[key]=round(right[key]-left[key])
+        }
+        const warning=match.warning||incomplete||sides.some(s=>
+          s.tracked>0&&s.tracked<s.starts||s.minReadyMs<0||s.lateLoads)
+        return {step,left,right,reason,delta,warning}
+      }
+      rows.push({...at(null),positions:positions.map(at)})
+    }
+    return rows
+  }
+  function rollMatchesCsv(a,b){
+    const times={median:'medianPeakMs',worst:'worstPeakMs',minReadyMs:'minProbeReadyMs',
+      minMarginMs:'minLoadMarginMs',lateLoads:'lateStartVoices',early:'earlyStarts'}
+    const fields={good:'complete',total:'attempts',probes:'measuredProbes',planned:'plannedProbes',
+      ready:'probeMargins',tracked:'trackedStarts',starts:'plannedStarts',voices:'startVoices',...times,
+      peakPair:'peakPair',peakStep:'peakStep',late:'takeLateSteps',lateVoices:'takeLateVoices',
+      restarts:'takeRestarts',offsets:'traceOffset',loose:'traceUnmatched',unknown:'noTrace'}
+    const header=(side,keys)=>Object.values(keys).map(k=>side+'_'+k)
+    const values=(s,keys)=>Object.keys(keys).map(k=>s?.[k])
+    const source=s=>s?.group.source?'Studio · '+s.group.source:''
+    const rows=[['sourceA','sourceB','workload','injectedGapMs','alternate','firstMode','mode',
+      'rate','step','comparison','warning','runtimeReported',...header('A',fields),
+      ...header('B',fields),...header('B_minus_A',times)]]
+    for(const group of rollMatches(a,b)){
+      for(const {step,left,right,reason,delta,warning} of [group,...group.positions]){
+        const s=left||right,g=s.group
+        rows.push([source(left),source(right),g.workload,g.gap,g.other,s.first,s.mode,s.rate,
+          step??'All starts',reason||'Matched',warning,g.identified,...values(left,fields),
+          ...values(right,fields),...values(delta,times)])
+      }
+    }
+    return formatCsv(rows)
+  }
   function matchedCsv(a,b){
     const times={median:'medianWorstMs',p95:'p95WorstMs',worst:'worstMs',start:'medianFirstMs',
       gap:'maxGapMs',late:'lateSteps',lateVoices:'lateVoices',restarts:'restarts'}
@@ -404,6 +494,15 @@ globalThis.StudioTimingCompare=(()=>{
               <output id="tcMatchNote" role="status"></output>
               <div id="tcMatchControls" hidden>
                 <div class="actions">
+                  <label>Measure <select id="tcMatchMetric">
+                    <option value="take">Whole takes</option>
+                    <option value="roll">Roll starts</option>
+                  </select></label>
+                  <label>Played first <select id="tcMatchOrder">
+                    <option value="all">Both orders</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="other">Live or Stage</option>
+                  </select></label>
                   <label>Show <select id="tcMatchFilter">
                     <option value="all">All groups</option>
                     <option value="changed">Changed peaks</option>
@@ -413,6 +512,7 @@ globalThis.StudioTimingCompare=(()=>{
                   <button id="tcMatchedCsv">Save matched CSV</button>
                 </div>
                 <select id="tcMatchGroup" aria-label="Timing comparison group"></select>
+                <select id="tcRollPosition" aria-label="Compare roll start step" hidden></select>
                 <div id="tcMatchRow" aria-live="polite"></div>
               </div>
             </details>
@@ -606,8 +706,9 @@ globalThis.StudioTimingCompare=(()=>{
     }
     const sourceGroups=id=>sides[id]?.filter(g=>g.sourceId===selected(id)?.sourceId)
     let matches=[]
-    function renderMatch(){
-      const target=el('MatchRow'),row=matches[el('MatchGroup').value]
+    function renderMatchStep(){
+      const target=el('MatchRow'),group=matches[el('MatchGroup').value]
+      const row=group?.positions?.[el('RollPosition').value]??group
       target.replaceChildren()
       if(!row)return
       const {left,right,reason,delta}=row
@@ -626,10 +727,28 @@ globalThis.StudioTimingCompare=(()=>{
         put(tr,'td',signed(delta[key]))
       }
       line('OK / all',null,s=>s.good+'/'+s.total)
-      line('Attacks',null,s=>s.attacks==null?null:s.attacks+'/'+s.expected)
-      for(const [key,name] of [['median','Median peak'],['p95','P95 peak'],['worst','Worst peak'],
-        ['start','First attack'],['gap','Longest gap'],['late','Late steps'],
-        ['lateVoices','Late setups'],['restarts','Restarts']])line(name,key)
+      if(group.positions){
+        line('Probes',null,s=>s.planned?s.probes+'/'+s.planned:null)
+        line('Median peak','median')
+        line('Worst peak','worst')
+        line('Peak pair / step',null,s=>s.peakPair?s.peakPair+' / '+s.peakStep:null)
+        line('Probe ready','minReadyMs')
+        line('Starts tracked',null,s=>s.tracked+'/'+s.starts)
+        line('Load ready','minMarginMs')
+        line('Load voices','voices')
+        line('Late loads','lateLoads')
+        line('Early starts','early')
+        if(!s.planned)put(target,'p','No probe planned here. Only load setup timing can be compared.')
+        if([left,right].some(x=>x&&x.tracked<x.starts))
+          put(target,'p','Some load traces are unavailable. Only recorded starts contribute to setup counts.')
+        if([left,right].some(x=>x?.total===1))
+          put(target,'p','Only one take in this order on at least one side. Repeat before drawing conclusions.')
+      }else{
+        line('Attacks',null,s=>s.attacks==null?null:s.attacks+'/'+s.expected)
+        for(const [key,name] of [['median','Median peak'],['p95','P95 peak'],['worst','Worst peak'],
+          ['start','First attack'],['gap','Longest gap'],['late','Late steps'],
+          ['lateVoices','Late setups'],['restarts','Restarts']])line(name,key)
+      }
       if(reason)put(target,'p',reason+' · No difference calculated.').className='tcWarning'
       for(const [side,item] of [['A',left],['B',right]])if(item){
         const warnings=[]
@@ -640,14 +759,33 @@ globalThis.StudioTimingCompare=(()=>{
           if(item[key])warnings.push(item[key]+' '+name)
         }
         if(item.good!==item.total)warnings.unshift((item.total-item.good)+' incomplete or unavailable')
-        if(warnings.length)put(target,'p',side+' · '+warnings.join(' · ')).className='tcWarning'
+        if(warnings.length)put(target,'p',side+(group.positions?' · Whole takes':'')+' · '+warnings.join(' · ')).className='tcWarning'
+      }
+      if(group.positions){
+        put(target,'p','Peaks use one maximum absolute probe deviation per measured take. Ready is the smallest setup margin. Negative means late. B − A is the change in ms or counts. Dashes mean unavailable.')
+        put(target,'p','The CSV includes every dense and sustained group for these sources, both orders and all start steps.')
+        return
       }
       put(target,'p','Times in ms. Peaks use each complete take’s worst absolute deviation. Positive B − A means a larger value in B. The CSV includes all groups for both sources.')
+    }
+    function renderMatch(){
+      const picker=el('RollPosition'),group=matches[el('MatchGroup').value]
+      picker.replaceChildren()
+      picker.hidden=!group?.positions
+      if(group?.positions){
+        picker.add(new Option('All roll starts','all'))
+        for(const [i,r] of group.positions.entries()){
+          const detail=(r.left||r.right).planned?r.reason||signed(r.delta.worst)+' ms peak change':'No probe'
+          picker.add(new Option('Roll '+(i+1)+' · Step '+r.step+' · '+detail,i))
+        }
+      }
+      renderMatchStep()
     }
     function renderMatches(){
       const a=selected('A'),b=selected('B'),note=el('MatchNote')
       matches=[]
       el('MatchGroup').replaceChildren()
+      el('RollPosition').replaceChildren()
       el('MatchRow').replaceChildren()
       el('MatchControls').hidden=true
       el('PairFile').hidden=true
@@ -659,19 +797,28 @@ globalThis.StudioTimingCompare=(()=>{
           'Use the next edition from this file as B, or load another file.'
         return
       }
-      const rows=matched(sourceGroups('A'),sourceGroups('B')),filter=el('MatchFilter').value
+      const rolling=el('MatchMetric').value==='roll',order=el('MatchOrder').value
+      const filter=el('MatchFilter').value
+      const all=(rolling?rollMatches:matched)(sourceGroups('A'),sourceGroups('B'))
+      const rows=all.filter(r=>{
+        const s=r.left||r.right
+        return order==='all'||s.first===(order==='other'?s.group.other:order)
+      })
+      el('MatchedCsv').textContent=rolling?'Save roll matches CSV':'Save matched CSV'
+      el('MatchedCsv').disabled=!all.length
       const ready=rows.filter(r=>!r.reason).length
       const summary=[ready+'/'+rows.length+' groups matched',rows.filter(r=>r.warning).length+' with warnings']
+      if(rolling&&!all.length)summary.push('Open dense or sustained checks to compare roll starts')
       if(a.environment!==b.environment)summary.push('Runtime or host details differ')
       else if(!a.identified)summary.push('Runtime details limited. Verify the host and renderer')
       if(a.edition===b.edition)summary.push(a.edition?'Same edition label':'Edition labels unavailable')
       el('MatchControls').hidden=false
       matches=rows.filter(r=>filter==='all'||filter==='unmatched'&&r.reason||
-        filter==='warning'&&r.warning||filter==='changed'&&r.delta.worst)
+        filter==='warning'&&r.warning||filter==='changed'&&(r.delta.worst||r.positions?.some(p=>p.delta.worst)))
       const list=el('MatchGroup')
       for(const [i,row] of matches.entries()){
         const s=row.left||row.right,g=s.group
-        const label=[(i+1)+'/'+matches.length,title(g.workload),title(s.mode),title(s.first)+' first',
+        const label=[(i+1)+'/'+matches.length,title(g.workload),title(s.mode),'vs '+title(s.mode==='balanced'?g.other:'balanced'),title(s.first)+' first',
           s.rate?s.rate+' Hz':'rate unknown',g.gap?'injected '+g.gap+' ms':'',
           row.reason||signed(row.delta.worst)+' ms',row.warning?'Warning':'']
         list.add(new Option(label.filter(Boolean).join(' · '),i))
@@ -801,9 +948,16 @@ globalThis.StudioTimingCompare=(()=>{
       new Blob([orderCsv(sides.A,sides.B)],{type:'text/csv;charset=utf-8'}))
     el('Matched').ontoggle=renderMatches
     el('MatchFilter').onchange=renderMatches
+    el('MatchMetric').onchange=renderMatches
+    el('MatchOrder').onchange=renderMatches
     el('MatchGroup').onchange=renderMatch
-    el('MatchedCsv').onclick=()=>download('Studio-timing-matched.csv',
-      new Blob([matchedCsv(sourceGroups('A'),sourceGroups('B'))],{type:'text/csv;charset=utf-8'}))
+    el('RollPosition').onchange=renderMatchStep
+    el('MatchedCsv').onclick=()=>{
+      const rolling=el('MatchMetric').value==='roll'
+      const data=(rolling?rollMatchesCsv:matchedCsv)(sourceGroups('A'),sourceGroups('B'))
+      download(rolling?'Studio-timing-roll-matches.csv':'Studio-timing-matched.csv',
+        new Blob([data],{type:'text/csv;charset=utf-8'}))
+    }
     el('PairFile').onclick=()=>{
       const a=selected('A')
       if(!a||selected('B'))return
@@ -815,6 +969,8 @@ globalThis.StudioTimingCompare=(()=>{
     el('Clear').onclick=()=>{
       el('OrderFilter').value='all'
       el('MatchFilter').value='all'
+      el('MatchMetric').value='take'
+      el('MatchOrder').value='all'
       for(const side of sections){
         revision[side]++
         delete sides[side]
@@ -838,5 +994,6 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,rolls,rollCsv,...(root?mount(root):{})})
+  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,rolls,rollCsv,
+    rollMatches,rollMatchesCsv,...(root?mount(root):{})})
 })()

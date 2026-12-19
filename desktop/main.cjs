@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url')
 const { mkdtempSync, writeFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 
-const page = pathToFileURL(join(__dirname, 'studio.html')).href + '?desktop-preview'
+const page = pathToFileURL(join(__dirname, 'studio.html')).href + '?desktop'
 const smoke = process.argv.includes('--studio-smoke')
 if (smoke) {
   app.setPath('userData', mkdtempSync(join(tmpdir(), 'studio-smoke-')))
@@ -60,8 +60,8 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.6 Preview 1')"))
-    throw Error('Missing desktop preview label')
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.7')"))
+    throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
@@ -128,6 +128,16 @@ app.whenReady().then(async () => {
     if(!control('ccMerge') || typeof CCAutomation.TakePair.prototype.merge!=='function' ||
         !control('tcRolls') || typeof StudioTimingCompare.rolls!=='function' || typeof StudioPreflight.routing!=='function')
       throw Error('Missing range, roll or routing review')
+    const earlierPlan=StudioPreflight.routePlan([{id:'synthetic',notes:true,clock:false}])
+    const recalledPlan=StudioPreflight.parsePlan(JSON.stringify(earlierPlan))
+    const curve=Score.make()
+    for(const tick of [0,24000,48000])CCAutomation.put(curve,1,74,tick,55)
+    const lighter=new CCAutomation.TakePair(curve,1,74).thin(curve,Score.timeline(curve),0,96,0)
+    const repeatedSync=TribeSync.series(TribeSync.append(TribeSync.example()))
+    if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
+        typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
+        repeatedSync[0].missing!==1 || archivePair26.instruments().length)
+      throw Error('Studio 2.7 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -142,7 +152,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.6 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.7 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

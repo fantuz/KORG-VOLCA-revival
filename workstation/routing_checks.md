@@ -14,6 +14,27 @@ Stop playback and recording first. Checks need no MIDI permission. They never op
 
 Cable numbers are temporary labels for unassigned outputs. They do not create virtual MIDI ports. A selected MIDI port takes precedence. Clearing the port restores that row’s offline choice. Studio keeps these choices out of project files and live routing.
 
+## Save and compare a routing plan
+
+Suppose you want to know whether moving Keys onto another cable would solve a channel conflict for tomorrow's set. You can test the proposal without granting MIDI access.
+
+1. Check the original setup using **Check song** or **Check set**. Expand **Routing plan** and choose **Save plan** to download a separate JSON file. **Use as reference** keeps the checked settings in this tab for a quick comparison.
+2. Change the proposed cable for Keys, then choose **Check set**. The comparison shows the reference above the proposal for each changed output. Moving one of two conflicting outputs to a separate cable should clear their collision without reducing the note count.
+3. Open **Song forecasts**. Check the numbers of notes, out-of-range pitches, filtered and muted parts, eligible controller lanes, possible held values and active conflicts. Each pair of outputs sharing a reserved channel or clock counts as one conflict in the overall total. A song counts that pair as active only if both use a common channel or both send clock.
+4. For another rehearsal, open your next set and choose **Set lists → Check routing → Routing plan → Open plan**. If a check is already current, Studio compares immediately. After any change to the proposal, run the check again. **Reference outputs** lists every saved row for manual setup. **Clear reference** or reloading the tab forgets the reference.
+
+Both plans run against the **same current music**, including the same set order and mute choices. This isolates routing differences. To compare the songs themselves, use [two backups](../recovery/archive_compare.md). Saving always exports the most recently checked **proposal**, including any unresolved conflicts. Opening a plan never applies it or arms a send.
+
+| Saved in a plan | Left out |
+| --- | --- |
+| Output order, active profile and source settings, Studio channel map when used, note and clock choices, Follow input clock and Studio CC switches | MIDI input settings other than clock following, live connections, controller assignments, arming and permissions |
+| Offline cable numbers and anonymous port groups, numbered as ports first appear | Port names, identifiers, availability and hardware identity |
+| Fixed velocity and transpose when enabled | Songs, titles, pitches, notes, recorded CC values and samples |
+
+For example, two outputs using one selected interface appear as **Port group 1** on both rows. Replacing that interface with a different shared port leaves the plan equivalent. Confirm the physical ports independently. A rehearsal cable and a port group are distinct even when their numbers match.
+
+Studio accepts up to 64 outputs in a plan and a 64 KiB UTF-8 file. Invalid JSON, repeated keys, unknown fields and incompatible settings leave the existing reference intact. See [plan tests](test_route_plan.cjs) and [browser checks](test_route_plan_ui.cjs).
+
 ## Read a song
 
 | Finding | What to check |

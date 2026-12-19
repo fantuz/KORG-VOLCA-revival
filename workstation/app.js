@@ -60,10 +60,10 @@ if(missingAudio.length){
   $('audioWarning').textContent='This browser lacks Web Audio support for '+missingAudio.join(', ')+
     '. Project and MIDI files still work. Try a current desktop version of Chrome, Edge or Firefox for audio.'
 }
-const desktopPreview=location.protocol==='file:'&&location.search==='?desktop-preview'
-if(desktopPreview){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.6 Preview 1'
-  document.title='Volca Revival Studio 2.6 · Desktop Preview 1'
+const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
+if(desktopApp){
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.7'
+  document.title='Volca Revival Studio 2.7 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){

@@ -197,5 +197,5 @@ globalThis.RestorePreview=(()=>{
     })
     return rows
   }
-  return {compare,sounds,explainFM,archives}
+  return {compare,sounds,explainFM,archives,same}
 })()

@@ -1,0 +1,103 @@
+// Synthetic archives and worksheet only. Refuse all device requests.
+'use strict'
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const fs=require('node:fs/promises')
+const {pathToFileURL}=require('node:url')
+const file=process.argv[2]||'studio.html',url=file.startsWith('https://')?file:pathToFileURL(file).href
+const fixture=require('./test_detail_cycles.cjs')
+
+async function main(){
+  const {left,right}=await fixture()
+  const browser=await chromium.launch({args:['--mute-audio']})
+  try{
+    const page=await browser.newPage({viewport:{width:320,height:760},serviceWorkers:'block'})
+    const errors=[]
+    page.setDefaultTimeout(12000)
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('request',r=>{if(r.url()!==url)errors.push(r.url())})
+    await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{value(){throw Error('Unexpected MIDI access')}}))
+    await page.goto(url)
+    const click=id=>page.click('#'+id)
+    const fill=(id,v)=>page.fill('#'+id,v)
+    const state=()=>page.evaluate(()=>JSON.stringify([p,localStorage,sessionStorage]))
+    const wait=(id,text)=>page.waitForFunction(([id,s])=>document.getElementById(id).textContent.includes(s),[id,text])
+    async function choose(id,data,ext='json'){
+      const [picker]=await Promise.all([page.waitForEvent('filechooser'),click(id)])
+      await picker.setFiles({name:'copy.'+ext,mimeType:'application/octet-stream',buffer:Buffer.from(data)})
+    }
+    async function save(id){
+      const [d]=await Promise.all([page.waitForEvent('download'),click(id)])
+      return fs.readFile(await d.path())
+    }
+    async function widths(id){
+      for(const width of [320,390,820,1140]){
+        await page.setViewportSize({width,height:790})
+        assert.ok(await page.locator('#'+id).evaluate(el=>el.scrollWidth<=el.clientWidth+1),id+' overflow at '+width)
+      }
+    }
+    const before=await state()
+    await click('openPreserve')
+    const initialRecords=await save('prExport')
+    await click('prTabBackup')
+    await click('prCompareBackups summary')
+    for(const [side,x] of [['A',left],['B',right]]){
+      await fill('prPairDigest'+side,x.pin)
+      await choose('prPairChoose'+side,x.data)
+      await wait('prPairLabel'+side,'Plain')
+    }
+    await click('prUnitChanges summary')
+    await page.selectOption('#prUnitModel','keys')
+    await wait('prUnitFields','B · <b>Private movement</b>')
+    assert.equal(await page.locator('#prUnitFields b b,#prUnitFields div div b').count(),0)
+    await page.selectOption('#prUnitModel','bass')
+    await wait('prUnitFields','Step 16')
+    assert.equal(await page.inputValue('#prUnitArea'),'live')
+    await widths('preserve')
+    await click('prPairSwap')
+    await click('prUnitChanges summary')
+    await page.selectOption('#prUnitModel','keys')
+    await wait('prUnitFields','A · <b>Private movement</b>')
+    const report=(await save('prPairExport')).toString()
+    assert.ok(!report.includes('Private movement'))
+    await click('prPairClear')
+    assert.equal(await page.locator('#prUnitChanges').count(),0)
+    await click('prTabInventory')
+    await click('prTribeOpen')
+    await click('tsExample')
+    await click('tsAdd')
+    await wait('tsTotals','1/2 measured')
+    await fill('tsABlast','2875')
+    await fill('tsABnext','3004')
+    await wait('tsTotals','Mean gap 127 ms')
+    await fill('tsBAexpected','0')
+    assert.ok(await page.isDisabled('#tsAdd'))
+    assert.ok(await page.isDisabled('#tsSave'))
+    await fill('tsBAexpected','125')
+    const bytes=await save('tsSave')
+    assert.equal(JSON.parse(bytes).format,'revival-monotribe-sync/2')
+    await click('tsClose')
+    await click('prTribeOpen')
+    await choose('tsOpen',bytes)
+    await wait('tsTotals','2/2 measured')
+    await page.selectOption('#tsCycle','1')
+    assert.equal(await page.inputValue('#tsABnext'),'3004')
+    await fill('tsABexpected','126')
+    await page.selectOption('#tsCycle','0')
+    assert.equal(await page.inputValue('#tsABexpected'),'126')
+    await wait('tsTotals','Mean difference +1 ms')
+    await widths('tribeSync')
+    page.once('dialog',d=>d.accept())
+    await click('tsRemove')
+    assert.equal(await page.inputValue('#tsABnext'),'3004')
+    await wait('tsTotals','1/1 measured')
+    const single=JSON.parse((await save('tsSave')).toString())
+    assert.equal(single.format,'revival-monotribe-sync/1')
+    await click('tsClose')
+    assert.deepEqual(await save('prExport'),initialRecords)
+    assert.equal(await state(),before)
+    assert.deepEqual(errors,[])
+    console.log('Archive field comparison, privacy and repeated SYNC worksheet passed at four widths')
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

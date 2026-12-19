@@ -1,5 +1,18 @@
 # Release notes
 
+## [Studio 2.7 · Repeatable rehearsals and unified releases](https://github.com/fantuz/KORG-VOLCA-revival/milestone/28) · 19 December 2026
+
+| Area | Changes |
+| --- | --- |
+| [Stable downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0) | One release and checksum list for the offline web ZIP, Windows installer and portable ZIP, both Mac architectures, Linux DEB and tar.gz. Native packages remain unsigned by a publisher. [Older installers and 21 browser checks](workstation/history-2.7.md). |
+| [Routing plans](workstation/routing_checks.md#save-and-compare-a-routing-plan) | Check a set, save its routing plan and compare the same songs with a new layout. The comparison leaves ports and output permissions alone. |
+| [Thin controller points](workstation/automation.md#thin-a-controller-lane) | Choose **MIDI → Automation → Thin points**. Set an error limit, audition the result and keep one undoable edit. Start at zero to remove repeated values. |
+| [Matched roll starts](workstation/timing_compare.md#compare-roll-starts-across-runs) | Open the [Windows study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/Windows-2.5-vs-2.6.json) under **MIDI → Timing → Compare saved timing**. Match the editions in A and choose **Measure → Roll starts**. |
+| [Inspect instrument changes](recovery/archive_compare.md#inspect-changed-instruments) | In **Librarian → Backups**, compare A and B and select an instrument and position. Review observations alongside changes to virtual steps without restoring either file. |
+| [Monotribe cycles](recovery/tribe_sync.md#compare-several-cycles) | In **Librarian → Inventory**, open the SYNC worksheet. Try the example, then add another cycle. Review each direction separately and save the private file. |
+
+The timing probes keep the original scheduler. Test results measure internal audio. [Recovery](recovery/research.md) remains virtual and the two Monotribe clocks use manual observations.
+
 ## [Studio 2.6 · Set rehearsal and recovery comparisons](https://github.com/fantuz/KORG-VOLCA-revival/milestone/27) · 19 December 2026
 
 | Area | What changed |

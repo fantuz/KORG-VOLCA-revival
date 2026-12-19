@@ -13,9 +13,10 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(set(native), {"Windows-X64", "macOS-X64", "macOS-ARM64", "Linux-X64"})
         files = {name: 135_456_123 for names in native.values() for name in names}
         self.assertEqual(len(files), 6)
+        files[package.NAME + ".zip"] = 535_321
         files["SHA256SUMS.txt"] = 808
         title, body = release.render(files)
-        self.assertIn("Desktop Preview ", title)
+        self.assertNotIn("Preview", title)
         self.assertNotIn("-beta.", title)
         self.assertNotIn("](../", body)
         self.assertNotIn(release.START, body)
@@ -24,26 +25,58 @@ class ReleaseTests(unittest.TestCase):
         links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", body)
         self.assertCountEqual(links, [base + name for name in files])
         self.assertEqual(body.count("135.5 MB"), 6)
-        self.assertNotIn(package.NAME + ".zip", body)
-
-    def test_web_draft_is_stable_and_independent(self):
-        files = {package.NAME + ".zip": 535_321, release.CHECKSUMS: 90}
-        title, body = release.render(files, web=True)
-        self.assertIn(" Web ", title)
-        self.assertNotIn("Preview", title)
-        self.assertNotIn("-beta", release.WEB_TAG)
-        self.assertIn(f"/blob/{release.WEB_TAG}/workstation/README.md", body)
+        self.assertIn(package.NAME + ".zip", body)
         self.assertIn("535 KB", body)
-        base = f"{release.REPO}/releases/download/{release.WEB_TAG}/"
-        links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", body)
-        self.assertCountEqual(links, [base + name for name in files])
+        self.assertEqual(release.VERSION, package.VERSION)
+        self.assertRegex(release.TAG, r"^studio-v\d+\.\d+\.\d+$")
+        self.assertIn("synthetic", body.lower())
+
+    def test_web_only_and_native_only_inventories_are_rejected(self):
+        files = {d.name: 120 for d in release.downloads(release.VERSION)}
+        files[release.CHECKSUMS] = 90
+        for name in files:
+            with self.subTest(missing=name), self.assertRaises(ValueError):
+                release.render({k: v for k, v in files.items() if k != name})
         with self.assertRaises(ValueError):
-            release.render(files)
-        with self.assertRaises(ValueError):
-            release.render({**files, "installer.exe": 500}, web=True)
+            release.render({package.NAME + ".zip": 535_321, release.CHECKSUMS: 90})
+
+    def test_synthetic_four_runner_stage(self):
+        from hashlib import sha256
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from desktop import stage
+        with TemporaryDirectory() as tmp:
+            build = Path(tmp)
+            payload = {package.NAME + ".zip": package.archive(package.payload())}
+            for runner, names in release.native_files().items():
+                root = build / "checks" / ("studio-" + runner)
+                sums = root / "releases" / package.DEST.name / "sample" / release.CHECKSUMS
+                sums.parent.mkdir(parents=True)
+                sums.write_bytes(package.checksums(payload))
+                dist = root / "desktop/dist"
+                dist.mkdir(parents=True)
+                for name in names:
+                    (dist / name).write_bytes(("Synthetic " + name).encode())
+            with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary")}):
+                (build / "failed").mkdir()
+                from shutil import copytree
+                copytree(build / "checks", build / "failed" / "checks")
+                with self.assertRaisesRegex(ValueError, "undersized"):
+                    stage.stage(build / "failed")
+                # The real stage keeps the production size floor. This fixture
+                # substitutes small bytes for the six native files only.
+                with patch.object(stage, "MIN_NATIVE_SIZE", 16):
+                    stage.stage(build)
+            folder = build / "review"
+            paths = [folder / d.name for d in release.downloads(release.VERSION)]
+            expected = [sha256(f.read_bytes()).hexdigest() + "  " + f.name for f in sorted(paths)]
+            self.assertEqual((folder / release.CHECKSUMS).read_text().splitlines(), expected)
+            self.assertEqual((build / "summary").read_text().splitlines()[0], "tag=" + release.TAG)
+            self.assertEqual((build / "RELEASE.md").read_text(encoding="utf-8").count("/releases/download/"), 8)
 
     def test_missing_extra_or_empty_assets_stop_generation(self):
-        files = {d.name: 120 for d in release.downloads(release.VERSION) if d.runner}
+        files = {d.name: 120 for d in release.downloads(release.VERSION)}
         good = {**files, release.CHECKSUMS: 90}
         for bad in (files, {**good, "unexpected.exe": 5}, {**good, release.CHECKSUMS: 0}):
             with self.assertRaises(ValueError):
@@ -53,10 +86,8 @@ class ReleaseTests(unittest.TestCase):
         for version, browser in (("2.0.0", "2.0"), ("1.0.0-rc.2", "1.0-rc.2"), ("1.2.0-beta.1", "1.2-beta.1"),
                                  ("1.3.0", "1.3"), ("1.3.1", "1.3.1")):
             table = release.download_table(version)
-            self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 7)
-            web = release.download_table(version, web=True)
-            self.assertEqual(web.count(f"/releases/download/studio-v{version}/"), 2)
-            self.assertIn(f"/Volca-Revival-Studio-{browser}-portable.zip)", web)
+            self.assertEqual(table.count(f"/releases/download/studio-v{version}/"), 8)
+            self.assertIn(f"/Volca-Revival-Studio-{browser}-portable.zip)", table)
             self.assertIn(f"/Volca-Revival-Studio-{version}-windows-x64-setup.exe)", table)
             self.assertIn(f"/volca-revival-studio_{version}_amd64.deb)", table)
         with self.assertRaises(ValueError):
@@ -72,19 +103,16 @@ class ReleaseTests(unittest.TestCase):
                 release.update_table(bad, "New")
 
     def test_downloads_and_preservation_notes_use_the_same_release(self):
-        for web, version, tag in ((True, package.VERSION, release.WEB_TAG),
-                                  (False, release.VERSION, release.TAG)):
-            files = {d.name: 1_200_000 for d in release.downloads(version) if bool(d.runner) != web}
-            files[release.CHECKSUMS] = 400
-            title, body = release.render(files, web=web)
-            self.assertIn(package.PUBLIC, title)
-            for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
-                          "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
-                          "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md"):
-                self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
-            self.assertIn(f"/releases/tag/{release.TAG if web else release.WEB_TAG}", body)
-            for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md"):
-                self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
-            self.assertIn("keys.html", body)
-            if not web:
-                self.assertIn("lack publisher signatures", body)
+        files = {d.name: 1_200_000 for d in release.downloads(release.VERSION)}
+        files[release.CHECKSUMS] = 620
+        title, body = release.render(files)
+        self.assertIn(package.PUBLIC, title)
+        self.assertIn("lack publisher signatures", body)
+        tag = release.TAG
+        for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
+                      "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
+                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md"):
+            self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
+        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md"):
+            self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
+        self.assertIn("keys.html", body)

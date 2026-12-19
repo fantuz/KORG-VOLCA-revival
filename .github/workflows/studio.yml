@@ -1,4 +1,4 @@
-name: Studio web release and desktop preview
+name: Studio stable release
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ on:
           - macos-26
           - macos-15
       draft:
-        description: Stage separate web and desktop preview drafts after all four native checks pass
+        description: Stage one release draft after all four native checks pass
         type: boolean
         default: false
 permissions:
@@ -37,7 +37,7 @@ jobs:
       - name: Check the page and portable package
         run: python -m unittest workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -84,15 +84,11 @@ jobs:
       - name: Verify four builds and render the linked release notes
         id: release
         run: python -m desktop.stage
-      - name: Create separate drafts for manual review
+      - name: Create one draft for manual review
         env:
           GH_TOKEN: ${{ github.token }}
           STUDIO_TAG: ${{ steps.release.outputs.tag }}
           STUDIO_TITLE: ${{ steps.release.outputs.title }}
-          WEB_TAG: ${{ steps.release.outputs.web_tag }}
-          WEB_TITLE: ${{ steps.release.outputs.web_title }}
         run: |
-          gh release create "$STUDIO_TAG" --draft --prerelease --target "$GITHUB_SHA" \
+          gh release create "$STUDIO_TAG" --draft --target "$GITHUB_SHA" \
             --title "$STUDIO_TITLE" --notes-file build/RELEASE.md build/review/*
-          gh release create "$WEB_TAG" --draft --target "$GITHUB_SHA" \
-            --title "$WEB_TITLE" --notes-file build/WEB-RELEASE.md build/web-review/*

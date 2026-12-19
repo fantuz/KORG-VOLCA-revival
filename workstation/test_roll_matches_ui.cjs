@@ -1,0 +1,95 @@
+'use strict'
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const {readFile}=require('node:fs/promises')
+require('./benchmark.js')
+require('./timing_compare.js')
+const study=require('../docs/studio-2.6/Windows-2.5-vs-2.6.json')
+const file=process.argv[2]||'studio.html'
+const url=file.startsWith('https://')?file:pathToFileURL(file).href
+async function main(){
+  const browser=await chromium.launch({args:['--mute-audio']})
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:800},serviceWorkers:'block'})
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    page.on('request',r=>{if(r.url()!==url&&!r.url().startsWith('blob:'))errors.push(r.url())})
+    page.setDefaultTimeout(12000)
+    await page.addInitScript(()=>{
+      window.accesses=0
+      Object.defineProperty(navigator,'requestMIDIAccess',{value(){accesses++;throw Error('Unexpected MIDI access')}})
+    })
+    await page.goto(url)
+    const state=()=>page.evaluate(()=>JSON.stringify([p,playing,ports.access,!!ctx,window.accesses,localStorage]))
+    const before=await state()
+    const click=id=>page.click('#'+id)
+    const text=id=>page.textContent('#tc'+id)
+    const choose=(id,v)=>page.selectOption('#tc'+id,v)
+    const count=id=>page.locator('#tc'+id+' option').count()
+    const load=async(side,name,data)=>{
+      const [picker]=await Promise.all([page.waitForEvent('filechooser'),click('tcOpen'+side)])
+      await picker.setFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+      await page.waitForFunction(([side,name])=>document.getElementById('tcName'+side).textContent===name,[side,name])
+    }
+    await click('midi')
+    await click('toTest')
+    await click('tcPanel summary')
+    await load('A','Windows.json',study)
+    await click('tcMatched summary')
+    await click('tcPairFile')
+    await choose('MatchMetric','roll')
+    assert.match(await text('MatchNote'),/4\/4 groups matched/)
+    assert.equal(await count('RollPosition'),9)
+    await choose('MatchOrder','other')
+    assert.equal(await count('MatchGroup'),2)
+    await choose('MatchGroup','1')
+    assert.match(await text('MatchRow'),/Live first/)
+    assert.match(await text('MatchRow'),/142.333/)
+    assert.match(await text('MatchRow'),/-0.002/)
+    await choose('RollPosition','6')
+    assert.match(await text('MatchRow'),/2 \/ 48/)
+    assert.match(await text('MatchRow'),/2\/2/)
+    for(const width of [320,390,820,1140]){
+      await page.setViewportSize({width,height:810})
+      assert.ok(await page.evaluate(()=>['io','tcPanel','tcMatched','tcMatchControls','tcMatchRow'].every(id=>{
+        const n=document.getElementById(id)
+        return n.scrollWidth<=n.clientWidth+1
+      })),'Overflow at '+width)
+    }
+    await choose('RollPosition','1')
+    assert.match(await text('MatchRow'),/No probe planned/)
+    assert.match(await text('MatchRow'),/Setup evidence unavailable/)
+    await choose('MatchOrder','balanced')
+    await choose('MatchFilter','changed')
+    assert.equal(await count('MatchGroup'),1)
+    assert.match(await text('RollPosition'),/Step 6 · \+0.002 ms/)
+    await choose('MatchFilter','warning')
+    assert.equal(await count('MatchGroup'),0)
+    assert.ok(await page.isHidden('#tcRollPosition'))
+    const [item]=await Promise.all([page.waitForEvent('download'),click('tcMatchedCsv')])
+    assert.equal(item.suggestedFilename(),'Studio-timing-roll-matches.csv')
+    assert.equal(await readFile(await item.path(),'utf8'),
+      StudioTimingCompare.rollMatchesCsv(...StudioTimingCompare.review(study)))
+    const altered=structuredClone(study.filter(x=>x.edition==='Studio 2.6'))
+    altered[0].live.markerTrace[0].attackMs=null
+    await load('B','Misaligned.json',altered)
+    assert.equal(await count('MatchGroup'),1)
+    assert.match(await text('MatchRow'),/Incomplete probe evidence/)
+    const ref=require('../docs/Studio-2.5-rolls.json').find(x=>x.workload==='reference')
+    await load('B','Other.json',ref)
+    await load('A','Original.json',ref)
+    assert.match(await text('MatchNote'),/Open dense or sustained/)
+    assert.ok(await page.isDisabled('#tcMatchedCsv'))
+    await choose('MatchMetric','take')
+    assert.ok(!await page.isDisabled('#tcMatchedCsv'))
+    await click('tcClear')
+    assert.equal(await text('MatchRow'),'')
+    assert.equal(await page.inputValue('#tcMatchOrder'),'all')
+    assert.equal(await page.inputValue('#tcMatchMetric'),'take')
+    assert.deepEqual(await state(),before)
+    assert.deepEqual(errors,[])
+    console.log('Matched roll starts, mixed trace quality, both orders, complete CSV, clear and four widths passed')
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

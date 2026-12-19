@@ -35,7 +35,7 @@ jobs:
         env:
           STUDIO_BROWSER: chromium
         run: |
-          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs
           node workstation/test_archive_ui.cjs studio.html
           node workstation/test_instrument_records_ui.cjs studio.html
           node workstation/test_protected_ui.cjs studio.html
@@ -50,6 +50,10 @@ jobs:
           node workstation/test_routing_checks_ui.cjs studio.html
           node workstation/test_take_merge_ui.cjs studio.html
           node workstation/test_rolls_ui.cjs studio.html
+          node workstation/test_route_plan_ui.cjs studio.html
+          node workstation/test_thin_ui.cjs studio.html
+          node workstation/test_roll_matches_ui.cjs studio.html
+          node workstation/test_detail_cycles_ui.cjs studio.html
           node workstation/test_audition_ui.cjs studio.html
           node workstation/test_timing_order_ui.cjs studio.html
           node workstation/test_rhythm_compare_ui.cjs studio.html

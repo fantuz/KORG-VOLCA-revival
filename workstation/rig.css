@@ -14,6 +14,15 @@
 #io #scanHint,#io .benchPanel p{font-size:13px;color:#c0c8d1;margin:3px 0 6px}
 #rigResults{max-height:min(48vh,385px);overflow:auto;overflow-wrap:anywhere;scrollbar-gutter:stable}
 #rigCables{margin:8px 0}
+#rigPlan{margin:9px 0;font-size:13px;overflow-wrap:anywhere}
+#rigPlan summary{cursor:pointer;padding:5px 0;color:var(--mint)}
+#rigPlan[open]{border:1px solid var(--line);border-radius:8px;padding:4px 12px 6px}
+#io #rigPlan p{margin:4px 0 8px;color:#cbd2db}
+#rigPlanStatus{display:block;margin:8px 0;color:var(--mint)}
+#rigPlanDiff{max-height:min(45vh,420px);overflow:auto}
+#rigPlan .rigPair{display:grid;gap:3px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#rigPlan .rigPair span:first-of-type{color:#edbd8c}
+#rigPlan .rigPair span:last-of-type{color:var(--mint)}
 #rigCables summary,#rigReview summary{font-size:13px;line-height:1.5;cursor:pointer}
 #rigReview .rigSong{border-top:1px solid var(--line);padding:6px 0;margin:0}
 #rigReview .rigSong[open] summary{color:var(--mint)}

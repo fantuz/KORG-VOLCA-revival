@@ -84,6 +84,48 @@ globalThis.CCAutomation=(()=>{
     return {key,format,validate,decode,update,merge}
   })()
 
+  // CC values hold until the next message. At each input tick, a valid
+  // subsequence can either keep holding its last value or send this point.
+  // Paths with the same held value have identical future options. Retain
+  // the cheapest one per value (fewest points, then least error × time).
+  // Work is bounded by 128 states per point, even on a full project.
+  function thinPoints(points,limit){
+    if(points.length<3)return points
+    const active=new Int32Array(128).fill(-1),area=new Float64Array(128)
+    const cost=new Uint16Array(points.length),previous=new Uint16Array(points.length)
+    active[points[0][1]]=0
+    cost[0]=1
+    for(let i=1;i<points.length;i++){
+      const [time,value]=points[i],duration=(points[i+1]?.[0]??time)-time
+      let best=-1,error=0
+      for(let held=0;held<128;held++){
+        const last=active[held]
+        if(last<0)continue
+        // Sending at this tick is always allowed. Only the option to
+        // skip it must satisfy the error bound until the next input.
+        if(best<0||cost[last]<cost[best]||cost[last]===cost[best]&&area[held]<error){
+          best=last
+          error=area[held]
+        }
+        const delta=Math.abs(held-value)
+        if(delta>limit)active[held]=-1
+        else area[held]+=delta*duration
+      }
+      previous[i]=best
+      cost[i]=cost[best]+1
+      const last=active[value]
+      if(last<0||cost[i]<cost[last]||cost[i]===cost[last]&&error<area[value]){
+        active[value]=i
+        area[value]=error
+      }
+    }
+    // Always send the final message, including a repeated value.
+    const keep=[]
+    for(let i=points.length-1;i>0;i=previous[i])keep.push(points[i])
+    keep.push(points[0])
+    return keep.reverse()
+  }
+
   // Two isolated, single-lane scratch scores reuse normal point editing.
   // A commit always targets the original lane and rechecks its live budget.
   class TakePair {
@@ -124,8 +166,28 @@ globalThis.CCAutomation=(()=>{
         throw Error('This take would exceed 8,192 project points.')
       if(JSON.stringify(lane.points)===this.original)return null
       const out=[...(song.automation??[])]
-      out[existing?out.indexOf(existing):out.length]=Score.clone(lane)
-      return out
+      out[existing?out.indexOf(existing):out.length]=lane
+      return Score.clone(out)
+    }
+    // Thin the saved lane in the selected view. Preserve points outside
+    // it, including those beyond the current arrangement.
+    thin(song,map,startTick,endTick,limit){
+      if(!Number.isInteger(limit)||limit<0||limit>127)
+        throw Error('Choose a whole number from 0 to 127 for the maximum error.')
+      const [start,end]=interval(map,startTick,endTick)
+      const original=JSON.parse(this.original)
+      const i=lower(original,start),j=lower(original,end)
+      const kept=thinPoints(original.slice(i,j),limit)
+      let peak=0,worst=null,k=0
+      for(let n=i;n<j;n++){
+        const [t,value]=original[n]
+        if(t===kept[k+1]?.[0])k++
+        const held=kept[k][1],error=Math.abs(value-held)
+        if(error>peak){peak=error;worst={tick:t/1000,value,held}}
+      }
+      const lane={channel:this.channel,cc:this.cc,points:original.slice(0,i).concat(kept,original.slice(j))}
+      const automation=this.#plan(song,lane)
+      return {lane,automation,startTick,endTick,limit,peak,worst,before:j-i,after:kept.length,removed:j-i-kept.length}
     }
     // Preview a splice without changing either scratch score or the song.
     // Points at the right edge always belong to the outside lane.

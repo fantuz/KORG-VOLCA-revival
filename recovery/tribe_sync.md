@@ -21,3 +21,11 @@ Change the B1 start to 998.5 ms. The first difference becomes −1.5 ms. The sec
 4. Add a short reference to the source recording or log. **Save worksheet** writes a separate, unencrypted private JSON file. Keep that file and your original evidence. **Open worksheet** reads the snapshot as saved, independently of today's records. The worksheet is outside project, MIDI and backup files. It contains no recordings, aliases, freeform instrument notes or song data.
 
 The comparison calculates next start minus previous start, then subtracts the expected gap. It cannot infer the gap from a pulse width, a drum sound or the song tempo. A quiet position, a skipped step or a roll may make the transition ambiguous. See [recovery research](research.md) and [KORG's description of Link Sequence and Half Tempo](https://www.korg.com/us/products/dj/monotribe/page_1.php).
+
+## Compare several cycles
+
+Choose **Add cycle** after noting the two directions. Use **Observation** to revisit any cycle. **Remove cycle** asks before deleting it. Each direction shares its own expected gap across the worksheet. Changing that reference recalculates all its cycles. Record up to 32 cycles for one setup and choose a new worksheet for a change in tempo, direction roles, polarity or clock mode.
+
+Try the example, then add a cycle and enter 2875 and 3004 ms for A8 and B1. The two intervals are 125 and 129 ms. Their mean is 127 ms, the width of the range is 4 ms and the largest absolute difference from the 125 ms reference is 4 ms. B → A still has only one complete interval. Missing or reversed pairs are counted separately. The range needs two valid intervals. No expected gap means no reference-based differences.
+
+One cycle retains the original version 1 format. Two or more cycles use version 2. Keep Studio 2.7 or later to reopen these private worksheets. A saved example remains marked synthetic.

@@ -1,4 +1,4 @@
-# MIDI automation in Studio 2.6
+# MIDI automation in Studio 2.7
 
 Open **MIDI → Automation** to draw controller movements without enabling MIDI. A lane holds one controller number on one Studio channel. Its points follow the arrangement across scene repeats, tempo changes and meter changes.
 
@@ -33,6 +33,27 @@ Check the receiving instrument's controller assignments before arming output. St
 4. With focus on the graph, use left and right arrows to select, up and down to change value, and Delete to remove a point. **Clear lane** asks before removing the whole lane. Close MIDI for Studio's Undo and Redo.
 
 The tick field is absolute from the song start, even in a zoomed bar. At 96 ticks per quarter note a sixteenth lasts 24 ticks and the second 4/4 bar begins at 384. Whole-song view shows the active arrangement. Turning Chain off plays one bar. Later points stay in the project when you shorten a song. Extending it reveals them again. Changing meter moves the bar lines around existing tick positions.
+
+## Thin a controller lane
+
+To reduce a dense recording, open **MIDI → Automation** with playback stopped and sending and recording disarmed. Choose a saved lane, then **Whole song** or a bar under **View**. **Thin points** becomes available when at least three points are visible.
+
+1. Choose **Thin points**. The mint line previews the result over the dashed original. Start with **Maximum error** at 0 to remove only repeats.
+2. Set a limit from 0 to 127 in controller units. The preview shows the old and new counts for this view, the largest error and, when it differs, the first tick where that error occurs. Changing **View** recalculates from the original points.
+3. Choose **Listen to original** and **Listen to preview** to compare the same passage with a local reference tone. Use **Stop** between them. Listening sends no MIDI.
+4. Choose **Apply thinning** to make one edit. Close MIDI to use **Undo** or **Redo**. **Cancel** or closing MIDI before applying leaves the lane unchanged.
+
+For example, draw a small change followed by a jump. In this seven-point passage a limit of 1 leaves three messages.
+
+| Tick | 0 | 24 | 48 | 72 | 96 | 120 | 144 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original CC value | 0 | 0 | 1 | 2 | 1 | 0 | 100 |
+| Messages kept | 0 | — | 1 | — | — | — | 100 |
+| Value held after thinning | 0 | 0 | 1 | 1 | 1 | 1 | 100 |
+
+Studio compares the held controller value at every original message. Between messages both values remain constant. The first and last points in view always keep their times and values. Points outside that view, including a point at the start of the next bar or beyond playback, are untouched. Of all valid subsets Studio keeps the fewest points. Ties favor smaller absolute errors over longer spans of ticks.
+
+Use this on continuous controls. Even a small change can cross a switch threshold, and some devices react to every repeated message. The limit describes the stored CC values. Instrument response and export rounding can differ.
 
 ## Compare two takes before saving
 
@@ -126,6 +147,8 @@ Projects can store up to 32 lanes and 8,192 points total. Each lane contains `ch
 Run `node --test workstation/test_take_merge.cjs` for merge boundaries, held values, conflicts, hidden points and project limits. Run `node workstation/test_take_merge_ui.cjs studio.html` for a muted browser check covering preview, cancel, undo, redo, four screen widths and silence on a simulated MIDI output. The browser test also accepts the deployed HTTPS URL.
 
 Run `node --test workstation/test_presets.cjs workstation/test_takes.cjs` for preset validation, conflicts, isolated takes, point budgets, tempo changes and window boundaries. Run `node workstation/test_presets_ui.cjs studio.html` for export and recall across reload, local comparison, simulated MIDI capture, cancellation, disconnection and undo. Substitute the deployed HTTPS address for the local file to verify Pages.
+
+Run `node --test workstation/test_thin.cjs` for exhaustive small-curve comparisons, the full project point budget, exact endpoints and Project MIDI recall. Use `node workstation/test_thin_ui.cjs studio.html` to check local previews, one-step undo, cancellation, changed destinations and a silent synthetic MIDI output.
 
 Run `node --test workstation/test_automation.cjs` for validation, tempo and loop conversion, routing, queue management, project recall and an independent MIDI event check. Run `node workstation/test_automation_ui.cjs studio.html` with Playwright and Chromium for mobile editing and simulated input and output. These tests exercise scheduled timestamps and software behavior. Physical MIDI latency and device-specific CC handling still need a hardware test.
 

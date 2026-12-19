@@ -2,6 +2,33 @@
 
 [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Run a silent comparison](benchmark.md) · [Intel Mac measurements](intel.md) · [Trace alignment investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/118)
 
+## Compare roll starts across runs
+
+Studio 2.7 shows whether a change affects one roll or the whole passage. You can practice without an instrument. Download the [Windows 2.5 and 2.6 study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/Windows-2.5-vs-2.6.json) and open **MIDI → Timing → Compare saved timing**.
+
+1. **Open A**, select the study and expand **Match across releases**. Choose **Compare editions in A**. You can also open a different timing file in B. The source selectors above choose the two editions and runtimes. Each source contributes all of its dense and sustained checks.
+2. Set **Measure** to **Roll starts** and **Played first** to **Live or Stage**. Choose the sustained **Live** group. There are two Live-first takes per side. Each take has eight roll starts, four with a recorded probe.
+3. Compare **All roll starts**, then **Roll 7 · Step 48**. A's peak at that step was 0.025 ms, B's was 0.023 ms. The change was −0.002 ms. **Roll 2 · Step 13** has no probe. B has setup evidence there, while A predates the load traces.
+4. Switch to **Balanced** under **Played first**. Choose **Changed peaks** and the **Live** group. The overall peak is 0.025 ms on both sides. Steps 6 and 34 each show a 0.002 ms increase. The filter includes groups in which any individual step's peak changed.
+5. **Save roll matches CSV** includes every dense and sustained group for the two sources, regardless of filter or order. The first row for each group summarizes all starts. Subsequent rows give every start separately. Sum counts on one level only. For a single take, use [Dense roll timing](#dense-roll-timing).
+
+### Read the roll comparison
+
+| Field | Interpretation |
+| --- | --- |
+| OK / all | Complete takes and total attempts. A complete recording can still have a displaced trace. |
+| Probes | Measured and planned probe onsets. A dash means no probe was scheduled. Reference-only checks do not contain rolls. |
+| Median peak and Worst peak | Each measured take contributes one maximum absolute deviation in ms after its median offset is removed. At a single step this is the absolute deviation of that probe. Peak pair / step points to the first maximum in file order. |
+| Probe ready and Load ready | Smallest recorded setup margin in ms for the probes and the silent load mixer respectively. Negative means late. |
+| Starts tracked | Start steps with load setup observations and all planned start steps. Late loads counts individual late voices at those starts. Early starts counts uses of the early scheduling window. |
+| B − A | Signed change in ms or counts. A positive peak change means more deviation in B. A positive readiness change means more setup time to spare. |
+
+The comparison uses the [same matching rules](#match-two-releases) as whole takes, including playback order. Restarts and incomplete probe evidence also block timing differences. Load differences require a trace for every compared start on both sides. Unprobed positions can still compare two complete load traces. Partial observations remain visible with their counts. Blank CSV cells and dashes indicate unavailable evidence. Warnings about the whole take may refer to voices outside these rolls.
+
+For another rehearsal, load the [hosted run](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/Hosted-2.5-vs-2.6.json) in A and the [independent repeat](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.6/Repeat-2.5-vs-2.6.json) in B. Select the same edition and runtime on both sides. Check the host descriptions in the [study notes](https://github.com/fantuz/KORG-VOLCA-revival/issues/141). Matching labels on shared runners cannot guarantee the same physical computer. Small differences on a few runs cannot establish a speedup. The measurements cover internal audio only.
+
+Run `node --test workstation/test_roll_matches.cjs` and, with Playwright Chromium, `node workstation/test_roll_matches_ui.cjs studio.html`.
+
 ## Dense roll timing
 
 Open **MIDI → Timing → Compare saved timing → Open A** and select the [Intel Mac 2.4 and 2.5 timings](../docs/Studio-2.5-rolls.json). These are the eight sustained desktop pairs and the first short dense and reference pairs from [Studio 2.4](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/49693709278/job/153073577591) and [Studio 2.5](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50513596679/job/155863078804). The file contains timing data only. You can also run **Dense** or **Sustained** locally and use the last check.

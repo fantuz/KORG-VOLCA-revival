@@ -5,6 +5,42 @@ globalThis.TribeSync=(()=>{
   const choices={handoff:['First','Following','Unlinked'],syncIn:['Rising','Falling'],
     syncOut:['Rising','Falling'],startup:['Saved','Initial','Demo'],half:['On','Off']}
   const empty=()=>({last:null,next:null,expected:null})
+  const repeated='revival-monotribe-sync/2',maxCycles=32
+  const cycles=w=>[w.transitions,...(w.cycles||[])]
+  function append(w){
+    validate(w)
+    check(cycles(w).length<maxCycles)
+    return {...structuredClone(w),format:repeated,cycles:[...structuredClone(w.cycles||[]),
+      {AB:{last:null,next:null},BA:{last:null,next:null}}]}
+  }
+  function remove(w,index){
+    validate(w)
+    check(w.format===repeated&&Number.isInteger(index)&&index>=0&&index<w.cycles.length+1)
+    const next=structuredClone(w),rows=cycles(next)
+    rows.splice(index,1)
+    for(const key of links)Object.assign(next.transitions[key],rows[0][key])
+    next.cycles=rows.slice(1)
+    if(!next.cycles.length){delete next.cycles;next.format=format}
+    return validate(next)
+  }
+  function series(w){
+    validate(w)
+    return links.map(key=>{
+      const expected=w.transitions[key].expected
+      const values=cycles(w).map(row=>{
+        const {last,next}=row[key]
+        return last===null||next===null?null:next<last?'reversed':next-last
+      })
+      const intervals=values.filter(Number.isFinite)
+      const n=intervals.length,avg=n?intervals.reduce((s,x)=>s+x,0)/n:null
+      const round=x=>Math.round(x*1000)/1000
+      return {key,expected,valid:n,total:values.length,missing:values.filter(v=>v===null).length,
+        reversed:values.filter(v=>v==='reversed').length,average:n?round(avg):null,
+        difference:n&&expected!==null?round(avg-expected):null,
+        spread:n>1?round(Math.max(...intervals)-Math.min(...intervals)):null,
+        worst:n&&expected!==null?round(Math.max(...intervals.map(i=>Math.abs(i-expected)))):null}
+    })
+  }
   function source(records,side,position){
     const record=records?.['monotribe-'+side.toLowerCase()+'/'+position]
     return {position,present:!!record,handoff:record?.handoff??null,syncIn:record?.syncIn??null,
@@ -28,8 +64,9 @@ globalThis.TribeSync=(()=>{
     check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)))
   }
   function validate(w){
-    fields(w,['format','example','reference','units','transitions'])
-    check(w.format===format&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
+    const multi=w?.format===repeated
+    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[])])
+    check((multi||w.format===format)&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
       w.reference.length<=160&&!/[\x00-\x1f\x7f\ud800-\udfff]/u.test(w.reference))
     fields(w.units,sides);fields(w.transitions,links)
     for(const k of sides){
@@ -39,15 +76,20 @@ globalThis.TribeSync=(()=>{
       for(const [key,values] of Object.entries(choices))
         check(unit[key]===null||(unit.present||key==='half')&&values.includes(unit[key]))
     }
-    for(const timing of Object.values(w.transitions)){
-      fields(timing,['last','next','expected'])
-      for(const [key,v] of Object.entries(timing))
-        check(v===null||Number.isFinite(v)&&v>=0&&v<=86400000&&(key!=='expected'||v>0))
+    if(multi)check(Array.isArray(w.cycles)&&w.cycles.length>0&&w.cycles.length<maxCycles)
+    else check(!w.cycles)
+    for(const row of cycles(w)){
+      fields(row,links)
+      for(const timing of Object.values(row)){
+        fields(timing,row===w.transitions?['last','next','expected']:['last','next'])
+        for(const [key,v] of Object.entries(timing))
+          check(v===null||Number.isFinite(v)&&v>=0&&v<=86400000&&(key!=='expected'||v>0))
+      }
     }
     return w
   }
   function parse(text){
-    check(typeof text==='string'&&text.length<=8192)
+    check(typeof text==='string'&&text.length<=24576)
     return validate(RecoveryRig.parse(text))
   }
   function review(w){
@@ -70,11 +112,56 @@ globalThis.TribeSync=(()=>{
   }
   function mount(records){
     const dialog=$('tribeSync'),note=$('tsStatus')
-    let w,edited=false,loading=false
+    let w,selected=0,edited=false,loading=false,validInput=true
     const msg=(s,bad=false)=>{note.textContent=s;note.classList.toggle('tsBad',bad)}
     const replace=()=>!edited||confirm('Discard this unsaved worksheet? The instrument records stay unchanged.')
+    const active=()=>cycles(w)[selected]
+    function populate(){
+      const picker=$('tsCycle')
+      picker.replaceChildren()
+      cycles(w).forEach((row,i)=>picker.add(new Option('Cycle '+(i+1),i)))
+      picker.value=String(selected)
+      for(const key of links)for(const [k,n] of Object.entries({...w.transitions[key],...active()[key]}))
+        $('ts'+key+k).value=n??''
+      draw()
+    }
+    function refreshControls(valid){
+      validInput=valid
+      $('tsCycle').disabled=!valid
+      $('tsAdd').disabled=!valid||cycles(w).length===maxCycles
+      $('tsRemove').disabled=!valid||cycles(w).length===1
+      $('tsSave').disabled=!valid
+    }
+    function totals(){
+      const root=$('tsTotals')
+      root.replaceChildren()
+      for(const r of series(w)){
+        const items=[r.key[0]+' → '+r.key[1]+' · '+r.valid+'/'+r.total+' measured']
+        if(r.missing)items.push(r.missing+' incomplete')
+        if(r.reversed)items.push(r.reversed+' reversed')
+        if(r.average!==null)items.push('Mean gap '+r.average+' ms')
+        if(r.spread!==null)items.push('Range width '+r.spread+' ms')
+        if(r.difference!==null)items.push('Mean difference '+(r.difference>0?'+':'')+r.difference+' ms','Largest absolute difference '+r.worst+' ms')
+        add(root,'p','',items.join(' · '))
+      }
+    }
+    $('tsCycle').onchange=()=>{selected=Number($('tsCycle').value);populate()}
+    $('tsAdd').onclick=()=>{
+      w=append(w);selected=w.cycles.length;edited=true
+      populate();msg('New cycle · both expected gaps apply to every cycle.')
+      $('tsABlast').focus()
+    }
+    $('tsRemove').onclick=()=>{
+      if(!confirm('Remove cycle '+(selected+1)+'? The reference intervals stay the same.'))return
+      w=remove(w,selected);selected=Math.min(selected,cycles(w).length-1);edited=true
+      populate();msg('Cycle removed. Save the updated worksheet to keep this change.')
+    }
     function draw(){
-      const {order,problem,directions}=review(w)
+      const current=structuredClone(w)
+      if(selected)for(const key of links)Object.assign(current.transitions[key],active()[key])
+      const {order,problem,directions}=review(current)
+      refreshControls(true)
+      totals()
       $('tsMode').textContent=w.example?'Synthetic example · no measurements':'Private worksheet · manual evidence'
       const timeline=$('tsTimeline')
       timeline.replaceChildren()
@@ -99,14 +186,13 @@ globalThis.TribeSync=(()=>{
       }
     }
     function use(next){
-      w=validate(next);edited=false;$('tsSave').disabled=false
+      w=validate(next);edited=false;selected=0
       $('tsRef').value=w.reference
       for(const k of sides){
         $('tsPosition'+k).value=w.units[k].position
         $('tsHalf'+k).value=w.units[k].half||''
       }
-      for(const key of links)for(const [k,n] of Object.entries(w.transitions[key]))$('ts'+key+k).value=n??''
-      draw()
+      populate()
     }
     function refresh(){
       if(!replace())return
@@ -122,7 +208,8 @@ globalThis.TribeSync=(()=>{
         for(const key of links)for(const k of Object.keys(next.transitions[key])){
           const field=$('ts'+key+k)
           check(!field.validity.badInput)
-          next.transitions[key][k]=field.value===''?null:field.valueAsNumber
+          const row=k==='expected'?next.transitions:cycles(next)[selected]
+          row[key][k]=field.value===''?null:field.valueAsNumber
         }
         w=validate(next)
         draw();msg('Unsaved · save a separate private worksheet before closing.')
@@ -130,7 +217,8 @@ globalThis.TribeSync=(()=>{
       }catch{
         for(const key of links)$('tsResult'+key).textContent='Check the time fields.'
         msg('Use non-negative times up to 24 hours in ms and a positive reference interval, or leave blank.',true)
-        $('tsSave').disabled=true
+        $('tsTotals').replaceChildren()
+        refreshControls(false)
       }
     }
     for(const k of sides){
@@ -172,11 +260,11 @@ globalThis.TribeSync=(()=>{
       const controls=[...dialog.querySelectorAll('button:enabled,select:enabled,input:enabled')]
       controls.forEach(el=>el.disabled=true)
       try{
-        check(file.size<=8192)
+        check(file.size<=24576)
         const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
         use(parse(text));msg('Saved worksheet opened. Its snapshot is separate from current records.')
       }catch{msg('Invalid worksheet. Current observations unchanged.',true)}
-      finally{controls.forEach(el=>el.disabled=false);loading=false}
+      finally{controls.forEach(el=>el.disabled=false);loading=false;refreshControls(validInput)}
     }
     dialog.oncancel=e=>{if(loading||!replace())e.preventDefault()}
     $('tsClose').onclick=()=>{if(!loading&&replace())dialog.close()}
@@ -189,5 +277,5 @@ globalThis.TribeSync=(()=>{
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount}
+  return {sheet,example,review,parse,mount,append,remove,series,maxCycles}
 })()

@@ -55,6 +55,7 @@ globalThis.StudioAutomation=(()=>{
       <button id="ccSend" aria-pressed="false">Send all lanes</button>
       <button id="ccPlay" class="light">Play</button><button id="ccStop">Stop</button>
       <button id="ccCompare">Compare takes</button>
+      <button id="ccThin" title="Select a lane with at least three points in this view">Thin points</button>
     </div>
     <p id="ccRoute"></p>
     <p id="ccInfo" role="status"></p>
@@ -99,6 +100,23 @@ globalThis.StudioAutomation=(()=>{
         <button id="ccMergeStop" disabled>Stop</button>
         <button id="ccMergeCancel">Back to takes</button>
         <button id="ccMergeKeep" class="light">Keep merged lane</button>
+      </div>
+     </div>
+     <div id="ccThinPanel" hidden>
+      <div class="actions">
+        <label>Maximum error <input id="ccThinLimit" type="number" min="0" max="127" step="1" value="0" aria-describedby="ccThinHelp"></label>
+        <span>CC units · 0–127</span>
+      </div>
+      <p id="ccThinInfo" role="status"></p>
+      <p id="ccThinHelp">Zero removes only repeated values. The first and last points in this view stay in place. Keep repeated messages if your receiver uses them as triggers.</p>
+      <div class="actions">
+        <button id="ccThinOriginal">Listen to original</button>
+        <button id="ccThinListen">Listen to preview</button>
+        <button id="ccThinStop" disabled>Stop</button>
+      </div>
+      <div class="actions">
+        <button id="ccThinCancel">Cancel</button>
+        <button id="ccThinKeep" class="light">Apply thinning</button>
       </div>
      </div>
      <progress id="ccTakeProgress" aria-label="Take progress" hidden></progress>
@@ -157,9 +175,10 @@ globalThis.StudioAutomation=(()=>{
   const channel=()=>+$('ccChannel').value,cc=()=>+$('ccNumber').value
   const points=()=>A.find(pair?.current??p,channel(),cc())?.points??[]
   const info=text=>$('ccInfo').textContent=text
-  let selected=null,capture,playback,timer,entry,drag,audition,pair,takeRecording,merging=false,mergePlan
+  let selected=null,capture,playback,timer,entry,drag,audition,pair,takeRecording,merging=false,mergePlan,thinning
   const armed=()=>!!(capture||playback||audition||takeRecording)
-  const locked=()=>playing||armed()||merging
+  const previewing=()=>merging||!!thinning
+  const locked=()=>playing||armed()||previewing()
   const busy=()=>playing||armed()||recorder?.active||recordPending||$('play').disabled
   let review,opening=0
   const pageSize=6
@@ -539,7 +558,11 @@ globalThis.StudioAutomation=(()=>{
     endRange();rangeInfo('');rangeUI()
   }
   panel.ontoggle=()=>{if(panel.open)rangeUI();else if(!pair)endRange()}
-  $('io').addEventListener('close',()=>{drag=null;presetLoad++;stopPreview();pair=null;merging=false;mergePlan=null})
+  function clearPair(){
+    pair=thinning=mergePlan=null
+    merging=false
+  }
+  $('io').addEventListener('close',()=>{drag=null;presetLoad++;stopPreview();clearPair()})
   $('routes').addEventListener('input',()=>{stopPreview();transport()})
   $('play').addEventListener('click',stopPreview,true)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPreview()})
@@ -550,6 +573,69 @@ globalThis.StudioAutomation=(()=>{
   function takeWindow(){
     const [a,b]=bounds()
     return [a/1000,b/1000]
+  }
+  function previewThin(){
+    if(thinning.map!==arrangementMap())throw Error('The arrangement changed. Cancel and try again.')
+    return pair.thin(p,thinning.map,...takeWindow(),$('ccThinLimit').valueAsNumber)
+  }
+  function thinUI(){
+    const plan=thinning.plan,blocked=!!busy()
+    $('ccHelp').textContent='Mint shows the preview. The dashed line shows the original. Listening uses a local tone and sends no MIDI.'
+    $('ccSummary').textContent='Preview · ticks '+takeWindow().join('–')
+    $('ccThinLimit').disabled=$('ccThinCancel').disabled=blocked
+    $('ccThinListen').disabled=$('ccThinOriginal').disabled=blocked||!plan?.before
+    $('ccThinKeep').disabled=blocked||!plan?.automation
+    $('ccThinStop').disabled=!audition
+  }
+  function updateThin(){
+    if(!thinning||busy())return
+    const out=$('ccThinInfo')
+    takeInfo('')
+    thinning.plan=null
+    try{
+      const plan=thinning.plan=previewThin()
+      const {before,after,removed,peak,worst}=plan
+      out.textContent=before+' → '+quantity(after,'point')+' in view · '+removed+' removed · peak error '+peak+
+        (worst?' at tick '+worst.tick+' (original '+worst.value+', preview '+worst.held+')':'')+'.'+
+        (before<3?' Choose a view with at least three points.':!removed?' No change at this limit.':'')
+    }catch(e){out.textContent=e.message}
+    thinUI();draw()
+  }
+  $('ccThin').onclick=()=>{
+    if(pair||busy()||review)return
+    pair=new A.TakePair(p,channel(),cc())
+    thinning={map:arrangementMap()}
+    drag=null
+    $('ccThinLimit').value=0
+    transport();updateThin()
+    $('ccThinLimit').focus()
+  }
+  $('ccThinLimit').oninput=updateThin
+  for(const id of ['ccThinOriginal','ccThinListen'])$(id).onclick=()=>{
+    if(!thinning?.plan||busy())return
+    const lane=id==='ccThinOriginal'?pair.lane('A'):thinning.plan.lane
+    try{listen(A.range(lane,thinning.map,...takeWindow()),true)}catch(e){takeInfo(e.message)}
+  }
+  $('ccThinStop').onclick=()=>{if(thinning)stopPreview()}
+  $('ccThinCancel').onclick=()=>{
+    if(!thinning||busy())return
+    clearPair();refresh()
+    info('Thinning cancelled. The project is unchanged.')
+    $('ccThin').focus()
+  }
+  $('ccThinKeep').onclick=()=>{
+    if(!thinning?.plan?.automation||busy())return
+    try{
+      const next=previewThin()
+      if(JSON.stringify(next)!==JSON.stringify(thinning.plan)){
+        updateThin()
+        return takeInfo('The preview changed. Review the new result before applying.')
+      }
+      clearPair()
+      change(()=>{p.automation=next.automation})
+      refresh()
+      info('Removed '+quantity(next.removed,'point')+' · peak error '+next.peak+'. Close MIDI to undo.')
+    }catch(e){takeInfo(e.message)}
   }
   function useMergeView(){
     const [left,right]=takeWindow()
@@ -594,7 +680,7 @@ globalThis.StudioAutomation=(()=>{
     $('ccMergeStop').disabled=!audition
   }
   $('ccMerge').onclick=()=>{
-    if(!pair||busy()||merging)return
+    if(!pair||busy()||previewing())return
     drag=null;merging=true
     $('ccMergeBase').value='other'
     useMergeView()
@@ -647,11 +733,14 @@ globalThis.StudioAutomation=(()=>{
   }
   function takeUI(){
     $('ccPair').hidden=!pair
-    $('ccTakeEdit').hidden=$('ccPointTools').hidden=merging
+    $('ccTakeEdit').hidden=$('ccPointTools').hidden=previewing()
     $('ccMergePanel').hidden=!merging
+    $('ccThinPanel').hidden=!thinning
     for(const id of ['ccNormal','ccRoute','ccInfo','ccAudition'])$(id).hidden=!!pair
     if(!pair)return
+    $('ccPair').setAttribute('aria-label',thinning?'Thin controller points':'Compare automation takes')
     $('ccTakeProgress').hidden=!takeRecording&&!audition
+    if(thinning)return thinUI()
     if(merging)return mergeUI()
     const {side}=pair,blocked=!!busy(),[left,right]=takeWindow()
     $('ccHelp').textContent='Editing temporary take '+side+' in mint. The dashed line shows '+opposite()+'. The project stays unchanged until Keep.'
@@ -695,10 +784,10 @@ globalThis.StudioAutomation=(()=>{
     $('ccPair').scrollIntoView({block:'nearest'})
   }
   for(const side of ['A','B'])$('ccTake'+side).onclick=()=>{
-    if(pair&&!merging&&!busy())chooseSide(side)
+    if(pair&&!previewing()&&!busy())chooseSide(side)
   }
   $('ccListenTake').onclick=()=>{
-    if(!pair||merging||busy())return
+    if(!pair||previewing()||busy())return
     try{listen(A.range(pair.lane(),arrangementMap(),...takeWindow()),true)}
     catch(e){takeInfo(e.message)}
   }
@@ -715,7 +804,7 @@ globalThis.StudioAutomation=(()=>{
     if(audition)endRange()
   }
   $('ccRecordTake').onclick=()=>{
-    if(!pair||merging||busy()||!takeReady())return
+    if(!pair||previewing()||busy()||!takeReady())return
     const run=takeRecording=new A.TakeCapture(pair,arrangementMap(),...takeWindow(),performance.now())
     const meter=$('ccTakeProgress')
     meter.max=run.duration
@@ -734,7 +823,7 @@ globalThis.StudioAutomation=(()=>{
   }
   $('ccStopTake').onclick=stopPreview
   $('ccKeepTake').onclick=()=>{
-    if(!pair||merging||busy())return
+    if(!pair||previewing()||busy())return
     try{
       const next=pair.plan(p),side=pair.side
       pair=null
@@ -744,7 +833,7 @@ globalThis.StudioAutomation=(()=>{
     }catch(e){takeInfo(e.message)}
   }
   $('ccDiscardTakes').onclick=()=>{
-    if(!pair||merging||takeRecording||audition)return
+    if(!pair||previewing()||takeRecording||audition)return
     pair=null;refresh()
     info('Discarded both temporary takes. Project unchanged.')
   }
@@ -796,6 +885,11 @@ globalThis.StudioAutomation=(()=>{
       g.beginPath();g.moveTo(px,y(127));g.lineTo(px,y(0));g.stroke()
       if(!(i%stride))g.fillText(inBar?marks[i]:'Bar '+(i+1),px,h-6)
     }
+    if(thinning){
+      drawLane(data,left,right,x,y,true)
+      if(thinning.plan)drawLane(thinning.plan.lane.points,left,right,x,y,false)
+      return
+    }
     if(merging){
       if(!mergePlan)return
       const start=x(mergePlan.startTick*1000),end=x(mergePlan.endTick*1000)
@@ -832,6 +926,8 @@ globalThis.StudioAutomation=(()=>{
     const send=ports.output&&ports.controls&&!ports.device
     const data=points(),index=A.lower(data,selected)
     const chosen=selected!=null&&data[index]?.[0]===selected
+    const [left,right]=bounds()
+    $('ccThin').disabled=!!busy()||!!pair||A.lower(data,right)-A.lower(data,left)<3
     for(const key of ['Channel','Number','Lanes'])$('cc'+key).disabled=locked()||!!pair
     for(const key of ['Add','Tick','Value'])$('cc'+key).disabled=locked()
     $('ccView').disabled=!!(takeRecording||audition)
@@ -876,7 +972,7 @@ globalThis.StudioAutomation=(()=>{
     // pointer is still captured. Its eventual release must not commit an edit.
     drag=null
     stopPreview()
-    if(pair&&pair.song!==p){pair=null;merging=false;mergePlan=null}
+    if(pair&&pair.song!==p)clearPair()
     const lanes=$('ccLanes'),view=$('ccView'),bar=+view.value
     lanes.replaceChildren();option('ccLanes','','Choose lane')
     for(const {channel,cc,points} of p.automation??[])
@@ -907,6 +1003,7 @@ globalThis.StudioAutomation=(()=>{
     const point=points()[A.lower(points(),lo)]
     if(point&&point[0]<hi)select(point[0])
     else{selected=null;$('ccTick').value=lo/1000;transport();draw()}
+    if(thinning)updateThin()
   }
   function put(t,value,previous){
     if(locked())return

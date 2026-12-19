@@ -165,12 +165,32 @@ globalThis.StudioPreflight=(()=>{
     const controllers=sorted(generated.keys()).map(wire=>({wire,cc:sorted(generated.get(wire))}))
     return {lanes,carry,overlaps,inactive,controllers}
   }
-  async function check(songs,routes,{signal,review=false,controls=false}={}){
-    checkAbort(signal)
-    if(!Array.isArray(songs)||!songs.length||songs.length>32)throw Error('Choose 1–32 songs.')
+  function forecast(routes,review,controls){
     const rows=plan(routes,review),result=inspectPlan(rows),held=new Map()
     if(review)result.review={songs:[],lanes:0,ready:0,carry:0}
     Object.assign(result,{songs:[],lines:[],bars:0,steps:0,notes:0,filtered:0,muted:0,dropped:0})
+    function record(index,project,map,bank){
+      const song={index:index+1,bars:map.bars.length,steps:map.steps.length,...measure(bank,rows)}
+      if(review){
+        const detail=reviewSong(project,map.ticks,bank,song,rows,result.conflicts,controls,held)
+        result.review.songs.push(detail)
+        result.review.lanes+=detail.lanes.length
+        result.review.ready+=detail.lanes.filter(l=>l.status==='ready').length
+        result.review.carry+=detail.carry.length
+      }
+      result.songs.push(song)
+      for(const key of ['bars','steps','notes','filtered','muted','dropped'])result[key]+=song[key]
+      const destinations=song.routes.filter((_,i)=>rows[i].info.notes)
+        .map(r=>'Out '+r.index+' · '+r.notes+(r.channels.length?' on Ch '+r.channels.join(', '):'')+
+          (r.dropped?' ('+r.dropped+' out of range)':''))
+      result.lines.push(['Song '+song.index,describe(song),...destinations].join(' · '))
+    }
+    return {result,record}
+  }
+  // Tally the notes once. Both forecasts read the very same snapshot of each
+  // song, but track their own held controllers across the set.
+  async function scan(songs,forecasts,signal){
+    if(!Array.isArray(songs)||!songs.length||songs.length>32)throw Error('Choose 1–32 songs.')
     let start=performance.now()
     for(const [index,score] of [...songs].entries()){
       // Hold one private snapshot per scan. Preserve the set order if it changes.
@@ -187,24 +207,84 @@ globalThis.StudioPreflight=(()=>{
           start=performance.now()
         }
       }
-      const song={index:index+1,bars:map.bars.length,steps:map.steps.length,...measure(bank,rows)}
-      if(review){
-        const detail=reviewSong(project,map.ticks,bank,song,rows,result.conflicts,controls,held)
-        result.review.songs.push(detail)
-        result.review.lanes+=detail.lanes.length
-        result.review.ready+=detail.lanes.filter(l=>l.status==='ready').length
-        result.review.carry+=detail.carry.length
-      }
-      result.songs.push(song)
-      for(const key of ['bars','steps','notes','filtered','muted','dropped'])result[key]+=song[key]
-      const destinations=song.routes.filter((_,i)=>rows[i].info.notes)
-        .map(r=>'Out '+r.index+' · '+r.notes+(r.channels.length?' on Ch '+r.channels.join(', '):'')+
-          (r.dropped?' ('+r.dropped+' out of range)':''))
-      result.lines.push(['Song '+song.index,describe(song),...destinations].join(' · '))
+      for(const item of forecasts)item.record(index,project,map,bank)
     }
-    result.summary=quantity(result.songs.length,'song')+' · '+describe(result)
-    return result
+    for(const {result} of forecasts)result.summary=quantity(result.songs.length,'song')+' · '+describe(result)
+  }
+  async function check(songs,routes,{signal,review=false,controls=false}={}){
+    checkAbort(signal)
+    const item=forecast(routes,review,controls)
+    await scan(songs,[item],signal)
+    return item.result
   }
   const routing=(songs,routes,options)=>check(songs,routes,{...options,review:true})
-  return Object.freeze({inspect,check,routing})
+
+  // Plans contain output settings only. Port groups record which rows share
+  // one destination, with no names, identifiers or remembered permission.
+  const format='studio-routing-plan/1',maxOutputs=64,planLimit=65536
+  function expect(ok){
+    if(!ok)throw Error('Invalid routing plan. Choose a Studio routing plan JSON file.')
+  }
+  function fields(obj,names){
+    expect(obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+      Object.keys(obj).length===names.length&&names.every(key=>Object.hasOwn(obj,key)))
+  }
+  function validatePlan(file){
+    fields(file,['format','controls','follow','outputs'])
+    const {controls,follow,outputs}=file
+    expect(file.format===format&&typeof controls==='boolean'&&typeof follow==='boolean'&&
+      Array.isArray(outputs)&&outputs.length>0&&outputs.length<=maxOutputs)
+    let groups=0
+    const rows=Array.from(outputs,(row,i)=>{
+      fields(row,['group','cable','clock','profile','channels'])
+      const {group,cable,clock,profile,channels}=row
+      expect(Number.isInteger(group)&&group>=0&&group<=groups+1&&
+        Number.isInteger(cable)&&cable>=0&&cable<=maxOutputs&&!(group&&cable)&&
+        typeof clock==='boolean'&&!(i===0&&clock&&follow))
+      if(group>groups)groups=group
+      let config=null
+      if(profile!==null){
+        const keys=['id','track','channel','transpose','velocity']
+        fields(profile,keys)
+        config=MidiDevices.prepare(profile)
+        // Do not retain hidden or ignored fields from a disabled control.
+        expect(keys.every(k=>profile[k]===config[k]))
+      }
+      expect(channels===null||(!profile&&Array.isArray(channels)))
+      return {group,cable,clock,profile:config,channels:channels===null?null:LiveMidi.validateChannels(channels)}
+    })
+    return {format,controls,follow,outputs:rows}
+  }
+  function routePlan(routes,{controls=false,follow=false}={}){
+    if(!Array.isArray(routes)||!routes.length||routes.length>maxOutputs)
+      throw Error('Routing plans support 1–'+maxOutputs+' outputs.')
+    const ports=new Map()
+    const outputs=plan(routes,true).map(({id,cable,config,map,info})=>{
+      if(id&&!ports.has(id))ports.set(id,ports.size+1)
+      return {group:ports.get(id)??0,cable:cable??0,clock:info.clock,profile:config,channels:map}
+    })
+    return validatePlan({format,controls,follow,outputs})
+  }
+  function parsePlan(text){
+    expect(typeof text==='string'&&text.length<=planLimit)
+    return validatePlan(RecoveryRig.parse(text))
+  }
+  async function comparePlan(songs,saved,routes,options={}){
+    checkAbort(options.signal)
+    const reference=validatePlan(saved),proposed=routePlan(routes,options)
+    // Evaluate both plans on the same ordered set. Group numbers are
+    // synthetic keys for inspectPlan, never passed to LiveMidi or a port.
+    const previous=reference.outputs.map(({group,cable,clock,profile,channels})=>({
+      id:group?String(group):'',cable,clock,config:profile,channels,notes:!!(profile||channels)
+    }))
+    const a=forecast(previous,true,reference.controls),b=forecast(routes,true,proposed.controls)
+    await scan(songs,[a,b],options.signal)
+    const changed=[]
+    for(let i=0;i<Math.max(previous.length,proposed.outputs.length);i++){
+      if(JSON.stringify(reference.outputs[i])!==JSON.stringify(proposed.outputs[i]))changed.push(i+1)
+    }
+    const same=!changed.length&&reference.follow===proposed.follow&&reference.controls===proposed.controls
+    return {reference,proposed,before:a.result,after:b.result,changed,same}
+  }
+  return Object.freeze({inspect,check,routing,routePlan,parsePlan,comparePlan,planLimit})
 })()

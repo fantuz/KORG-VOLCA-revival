@@ -17,3 +17,11 @@ Open [Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) 
 **Studio song** includes automation by MIDI channel and CC. A move to another tick counts as one removal and one addition. **Virtual set** includes saved positions, working states and FM sound references. **Private records** covers personal observations and evidence. When only one copy has this section, the older format provides no evidence of its contents. Compare [individual instrument records](record_compare.md) separately for detailed steps.
 
 The screen can contain sensitive information. The counts file records only the format, two identity flags, fixed section names, change flags and numbers of displayed details. A detail can summarize many edits. The counts cannot identify the original files, prove authorship, recreate the song or recover an instrument. Save the original archives and [private file history](archive_history.md) separately. For an independent migration check use the [standalone reader](open_backup.py).
+
+## Inspect changed instruments
+
+Select **Inspect changed instruments** above the summary. Choose an instrument and a changed slot, Live position, settings or FM sounds. Each row places A above B. Virtual step and motion values come from the software rig. Settings, observations and coverage come from the private section, when available.
+
+A gap in an observation is distinct from a recorded Off value. A missing private section cannot tell you whether a physical instrument was empty. Check the recorded alias before interpreting a change. Monotribes A and B are independent, even when their step patterns match. FM includes virtual program links and the order of takes across slots. A changed sound is flagged without exporting patch bytes.
+
+This private view can display note text. Clear both copies before sharing the screen. **Save counts only** excludes all these field values and positions.
