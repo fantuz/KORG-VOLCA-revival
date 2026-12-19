@@ -1,8 +1,8 @@
-// Offline parity test for the three released browser bundles. Node 22.2+,
+// Offline parity test for the released browser bundles. Node 22.2+,
 // Playwright and its Chromium. Supply extracted studio.html files in order:
-// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0>
-// No arguments uses build/history28/studio-v1.0.0-rc.{1,2}/studio.html and
-// studio.html in the 2.7.0 checkout. Output is JSON. No ports or DAW hosts.
+// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0]
+// By default use build/history28/studio-v<tag>/studio.html for the first
+// three editors and studio.html for 2.8.0. No ports or DAW hosts.
 'use strict'
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
@@ -239,7 +239,8 @@ async function exercise({rc2,projectMidi,current,sweep}){
 
 async function main(){
   const paths=process.argv.slice(2)
-  if(paths.length)assert.equal(paths.length,3,'Supply both RC pages then Studio 2.7.0')
+  assert.ok([0,3,4].includes(paths.length),'Supply both RC pages, Studio 2.7.0 and optionally 2.8.0')
+  if(paths.length!==3)releases.push(['2.8.0','b3e07fe4591c05f79a11e59c36a8c3bc0503e5739344d93e10271b6844e7d6d6'])
   const browser=await chromium.launch({args:['--mute-audio']})
   const guide=readFileSync(require('node:path').join(__dirname,'../docs/studio-2.7/index.html'),'utf8')
   const sweep=guide.match(/data:audio\/midi;base64,([^"]+)/)[1]
@@ -248,7 +249,7 @@ async function main(){
   let notes,midiHashes
   try{
     for(const [i,[tag,expected]] of releases.entries()){
-      const path=paths[i]??(i===2?'studio.html':'build/history28/studio-v'+tag+'/studio.html')
+      const path=paths[i]??(i===3?'studio.html':'build/history28/studio-v'+tag+'/studio.html')
       assert.equal(sha(readFileSync(path)),expected,'Use the extracted '+tag+' browser file')
       const ctx=await browser.newContext({offline:true,serviceWorkers:'block'})
       const page=await ctx.newPage(),url=pathToFileURL(path).href,errors=[]
@@ -263,7 +264,7 @@ async function main(){
         Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{window.midiRequests++;throw Error('Blocked MIDI')}})
       })
       await page.goto(url)
-      const result=await page.evaluate(exercise,{rc2:i>0,current:i===2,projectMidi:previous,sweep})
+      const result=await page.evaluate(exercise,{rc2:i>0,current:i>=2,projectMidi:previous,sweep})
       const hashes={}
       for(const {format,ppq,data} of result.sequences){
         const bytes=Buffer.from(data,'base64')
@@ -276,7 +277,7 @@ async function main(){
       assert.deepEqual(hashes,midiHashes)
       const summary=report.releases[tag]={htmlSha256:expected,projectMidiSha256:sha(Buffer.from(result.project,'base64')),
         priorProjects:previous.length,sequenceSha256:hashes,attacks:notes.length,loopback:result.loopback,
-        stepTapAndBeatgrid:i>0,ccThinning:i===2,controller:result.controller}
+        stepTapAndBeatgrid:i>0,ccThinning:i>=2,controller:result.controller}
       if(i)assert.equal(result.project,previous[0])
       previous.push(result.project)
       for(const mode of ['groups','parts']){

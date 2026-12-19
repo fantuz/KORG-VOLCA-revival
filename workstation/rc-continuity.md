@@ -1,6 +1,12 @@
 # Studio 2.7 and the two 1.0 release candidates
 
-Use [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0) for new projects. Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
+Use [the latest stable Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new projects. The original comparison below used [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0). Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
+
+## Follow-up in Studio 2.8
+
+The [four-editor comparison](continuity-2.8.json) adds [Studio 2.8](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.8.0). The 251-attack Project MIDI file and six sequence exports still match across every edition. Studio 2.8 reopened all three prior copies. All 32 internal loopback events matched. In both the six-group and 23-part exports, every cross-version sample difference was at most one 16-bit unit. Both 2.7 and 2.8 preserved all 33 controller events and the optional 18-point edit.
+
+To rerun this extension, add a fourth argument, the extracted `studio.html` from 2.8, to the command below. The original three-file command still checks 2.7. These offline runs check continuity of the rehearsed examples. See the separate [2.8 timing and installation results](results-2.8.md) for native package checks.
 
 ## Where 2.7 does better
 

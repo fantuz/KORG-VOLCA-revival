@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay an Intel Mac timing trace, compare startup budgets, choose a desktop build and try four MIDI and instrument exercises in Volca Revival Studio 2.8.">
+<title>Studio 2.8 · Timing and rehearsal guide</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#9de9c8;--amber:#f3c492;--muted:#bcc9cf;--line:#374146}
+body{margin:0;background:#101518;color:#f2f5f4;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1380px;margin:auto;padding:24px clamp(16px,4vw,62px)}
+a{color:var(--mint);text-underline-offset:4px}
+a:hover{color:#e9fff6}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+header,header div,.links{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+header{justify-content:space-between}
+header b{font-size:14px;letter-spacing:.14em}
+header span{color:var(--mint)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+nav a{display:flex;align-items:center;justify-content:center;gap:10px;flex:auto;border-radius:6px;padding:12px;background:#222a2f;color:white;text-decoration:none;font-weight:650;font-size:15px}
+nav a[aria-current]{background:var(--mint);color:#101518}
+nav a:hover{outline:1px solid var(--mint)}
+nav span{font-size:13px;font-variant-numeric:tabular-nums;opacity:.78}
+article{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(430px,1.8fr);gap:clamp(24px,4vw,62px);align-items:start}
+article[hidden]{display:none}
+article section,figure,article>div{min-width:0}
+article{overflow-wrap:anywhere}
+h1{font-size:clamp(29px,2.8vw,42px);letter-spacing:-.04em;line-height:1.1;margin:10px 0 20px;text-wrap:balance}
+p{color:#dae1e4}
+.path{margin:0;color:var(--amber);font-size:14px;font-weight:650}
+ol{padding-left:24px}
+li{margin-bottom:14px}
+li::marker{color:var(--mint);font-weight:700}
+aside{border-left:3px solid var(--amber);padding-left:16px;margin:22px 0;color:var(--muted);font-size:15px}
+figure{margin:0;align-self:center}
+figure img{object-fit:contain;width:100%;max-height:max(510px,calc(100dvh - 244px));height:auto;display:block;cursor:zoom-in;border-radius:8px}
+figcaption{text-align:center;color:var(--muted);margin-top:12px;font-size:14px}
+#studies,footer{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+h2{margin:0;font-size:24px;letter-spacing:-.02em}
+#studies p{max-width:88ch;margin:8px 0 20px}
+.files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.files a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:6px;background:#222a2f;font-weight:650;text-decoration:none}
+.files a:hover{outline:1px solid var(--mint)}
+.files small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+footer{font-size:14px;color:var(--muted);margin-bottom:22px}
+dialog{border:1px solid var(--line);border-radius:10px;background:#151a1e;color:white;padding:8px;max-width:96vw;max-height:94dvh}
+dialog::backdrop{background:rgb(0 0 0/.8)}
+dialog button{position:sticky;top:0;display:block;margin:0 0 8px auto;padding:8px 18px;font:inherit;color:#101518;background:var(--mint);border:0;border-radius:5px;cursor:pointer}
+dialog img{display:block;max-width:none;cursor:zoom-out}
+article[data-page=starts] figure img{max-height:clamp(470px,60dvh,680px)}
+.panel{border:1px solid var(--line);background:#1b2226;border-radius:10px;padding:clamp(16px,2vw,24px)}
+.panel h2{font-size:20px}
+.panel p{font-size:15px}
+.panel label{display:block;font-weight:600}
+.panel select{width:100%;font:inherit;color:#fff;background:#101518;padding:10px 8px;cursor:pointer;border:1px solid #667780;border-radius:5px;margin:6px 0 16px}
+.panel code{display:block;border:1px solid var(--line);background:#101518;line-height:1.55;padding:12px;border-radius:5px;user-select:all}
+.panel hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+.budget{margin-top:18px;padding:16px 18px}
+.budget label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.budget input{width:100%;margin:8px 0;accent-color:var(--mint);cursor:pointer}
+.budget p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.budget output,.pair{font-variant-numeric:tabular-nums}
+.pair{display:flex;gap:12px;flex-wrap:wrap}
+.pair div{flex:1 1 185px}
+.pair small{display:block;font-weight:600;color:var(--muted)}
+.pair b{color:var(--mint);font-size:19px}
+.pair b.late{color:var(--amber)}
+.primary,.pin button{border-radius:5px;background:var(--mint);padding:9px 14px;color:#101518;text-decoration:none;font-weight:650;font-size:15px}
+.primary:hover,.pin button:hover{color:#101518;background:#c4f8e1}
+.pin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin-top:8px}
+.pin button{font-family:inherit;cursor:pointer;border:0;background:#263338;color:var(--mint)}
+.pin input{min-width:0;width:100%;padding:8px;border:1px solid var(--line);background:#101518;border-radius:5px;font:14px monospace;color:var(--muted)}
+.pin input:focus{color:white}
+.mini{font-size:14px;color:var(--muted)}
+#service{margin-top:20px}
+#service summary{color:var(--mint);cursor:pointer}
+#service p{max-width:84ch}
+@media(max-width:420px){.pin{grid-template-columns:1fr auto}.pin input{grid-row:2;grid-column:1/-1}}
+@media(max-width:850px){
+ article{grid-template-columns:1fr}
+ nav{margin:18px 0 22px}
+ nav a{padding:10px;font-size:14px}
+ .files{grid-template-columns:1fr}
+ figure img{max-height:none}
+}
+@media print{
+ body{background:white;color:#101518}
+ main{padding:0}
+ nav,footer,header,dialog,#studies,.links{display:none}
+ article,article[hidden]{display:block;break-after:page}
+ p,aside,li::marker,.path,figcaption{color:#101518}
+ figure img{max-height:48vh}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <b>VOLCA REVIVAL &nbsp; / &nbsp; <span>STUDIO 2.8</span></b>
+  <div>
+    <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.8.0">Stable downloads ↗</a>
+    <a href="../">Launch Studio ↗</a>
+  </div>
+</header>
+<nav aria-label="Guide topics">
+  <a id="starts" href="#starts"><span>01</span> First attack</a>
+  <a id="install" href="#install"><span>02</span> Clean install</a>
+  <a id="routes" href="#routes"><span>03</span> Route changes</a>
+  <a id="lanes" href="#lanes"><span>04</span> CC lanes</a>
+  <a id="fm" href="#fm"><span>05</span> FM takes</a>
+  <a id="sync" href="#sync"><span>06</span> Monotribe SYNC</a>
+</nav>
+
+<article data-page="starts">
+  <section>
+    <p class="path">MIDI → Timing → Compare saved timing</p>
+    <h1>Which note was late?</h1>
+    <p>All six attacks were present in this Intel Mac Chromium recording from Studio 2.7. Open it in 2.8 to isolate the first note.</p>
+    <div class="links">
+      <a class="primary" href="../studio-2.7/Hosted-2.6-vs-2.7.json" download>Save the example ↓</a>
+      <a href="../" target="_blank" rel="noopener">Open Studio ↗</a>
+    </div>
+    <ol>
+      <li>Choose <b>Open A</b> and load the example. Expand <b>First attack &amp; timer gaps</b>. Under <b>Show</b>, select <b>Late first setups</b>.</li>
+      <li>The first attack was <b>83.617 ms late</b> relative to the take’s median offset. The largest deviation among the next five was just 0.193 ms.</li>
+      <li>Check the margins. The first test note started setup 81.1 ms past its deadline. After the longest timer gap, 433.8 ms, there were still 183.18 ms to spare before step 3.</li>
+    </ol>
+    <aside>Studio 2.8 gives a dense opening step more setup time on the first internal Balanced start. A fresh audio context normally trades 93 ms of warm-up for this lead. An already warm context can add up to 93 ms of wait.</aside>
+    <div class="links">
+      <a href="#studies">Compare 2.7 and 2.8 ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/workstation/latency.md#balanced-starts-in-studio-28">Timing policy ↗</a>
+    </div>
+  </section>
+  <div>
+    <figure>
+      <img src="starts.png" width="1065" height="884" alt="Late first setups isolates one of 384 takes. The first attack deviated by 83.617 ms. A 433.8 ms gap left 183.18 ms before step 3.">
+      <figcaption>Studio 2.7 recording · Dense pair 2, Balanced after Stage · 44.1 kHz</figcaption>
+    </figure>
+    <section class="panel budget" aria-label="Simulate the first step">
+      <label for="cost">Simulated setup time <output id="elapsed" for="cost">116.1 ms</output></label>
+      <input id="cost" type="range" min="0" max="180" step="0.1" value="116.1">
+      <div class="pair">
+        <div><small>2.7 · 35 ms lead</small><b id="old" class="late">81.1 ms late</b></div>
+        <div><small>2.8 · 128 ms lead</small><b id="new">11.9 ms left</b></div>
+      </div>
+      <p>At 140 ms, both versions finish setup late. This model subtracts setup time from the lead. It cannot predict an actual onset.</p>
+    </section>
+  </div>
+</article>
+
+<article data-page="install">
+  <section>
+    <p class="path">Desktop → Install → Launch → Remove</p>
+    <h1>Start with a fresh copy</h1>
+    <p>Choose a package for your computer. Save projects and backups outside the application folder before switching versions.</p>
+    <ol>
+      <li>Download the package and its checksum list. Check the exact filename and all 64 SHA-256 characters before opening it. Stop if they differ.</li>
+      <li>Try the sample <a href="../Prism-Circuit.mid" download>Prism Circuit project ↓</a> with MIDI disconnected. Keep the original and save an edited copy in a separate folder.</li>
+      <li>Close Studio, relaunch and open the edited copy. Check that your change survived before returning to your own projects.</li>
+    </ol>
+    <aside>Desktop builds lack publisher signatures. Mac copies use ad hoc signing without Apple notarization. Keep system protections enabled. If a package is blocked, use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.8.0/Volca-Revival-Studio-2.8-portable.zip">offline browser ZIP</a>.</aside>
+    <div class="links">
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/workstation/distribution.md#check-the-download-before-opening-it">Verification guide ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/desktop/install_check.md">Installation checks ↗</a>
+    </div>
+  </section>
+  <div class="panel">
+    <label for="edition">Studio 2.8 package</label>
+    <select id="edition">
+      <option value="intel">macOS · Intel · DMG</option>
+      <option value="arm">macOS · Apple silicon · DMG</option>
+      <option value="exe">Windows x64 · Installer</option>
+      <option value="zip">Windows x64 · Portable ZIP</option>
+      <option value="deb">Linux amd64 · Debian package</option>
+      <option value="tar">Linux amd64 · Portable tar.gz</option>
+    </select>
+    <div class="links">
+      <a id="download" class="primary" href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.8.0/Volca-Revival-Studio-2.8.0-macos-x64.dmg">Download Intel DMG ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.8.0/SHA256SUMS.txt">SHA-256 list ↓</a>
+    </div>
+    <p id="terminal">Run in Terminal from the download folder.</p>
+    <code id="digest">shasum -a 256 Volca-Revival-Studio-2.8.0-macos-x64.dmg</code>
+    <p id="launch" aria-live="polite">Copy Studio to Applications, eject the disk image, then open the installed app.</p>
+    <hr>
+    <h2>What the clean test checks</h2>
+    <p id="trial"></p>
+    <p>Each native test uses a fresh hosted runner, a temporary profile and muted audio. It checks that a separate copy of Prism Circuit survives unchanged. Existing profiles, browser download warnings and physical MIDI are outside that test.</p>
+  </div>
+</article>
+
+<article data-page="routes">
+  <section>
+    <p class="path">Set lists → Check routing → Routing plan</p>
+    <h1>Share just the routing changes</h1>
+    <p>Rehearse the Evening set without opening a MIDI port. Both synths can stay on channel 1 if they use separate cables.</p>
+    <ol>
+      <li>Open the Evening set and choose <b>Check routing</b>. Set Output 1 to <b>Volca Bass</b> with notes enabled. Add <b>Volca Keys</b> on Output 2. Leave both on channel 1.</li>
+      <li>Under <b>Rehearse shared cables offline</b>, choose Cable 1 for both. Select <b>Check set</b>, then <b>Routing plan → Use as reference</b>.</li>
+      <li>Move Output 2 to Cable 2. Check the set again and choose <b>Save changes</b>. The report shows one changed output. Both plans route 452 notes across three songs.</li>
+    </ol>
+    <aside>Save changes leaves port names, identifiers and song titles out of the report. To reuse a layout, choose <b>Save plan</b> instead.</aside>
+    <div class="links">
+      <a href="../#evening" target="_blank" rel="noopener">Open Evening set ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/workstation/routing_checks.md#export-routing-changes">Routing guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="routes.png" width="1101" height="929" alt="The reference and proposal both route 452 notes. Moving Volca Keys from Cable 1 to Cable 2 clears the single conflict.">
+    <figcaption>Expand Song forecasts to check each of the three songs before saving.</figcaption>
+  </figure>
+</article>
+
+<article data-page="lanes">
+  <section>
+    <p class="path">MIDI → Automation → Thin points</p>
+    <h1>Edit two curves in one pass</h1>
+    <p>Try a 50-point MIDI example with two independent controls on channel 1. Keep output and recording off.</p>
+    <ol>
+      <li>In a fresh song, choose <b>Import MIDI CCs</b> and open the example. Choose <b>Select new curves</b>, then <b>Apply import</b>.</li>
+      <li>Choose <b>Thin points</b>. Under <b>Apply to</b>, select <b>All saved lanes</b>. Set <b>Maximum error</b> to 6. CC74 keeps 14 points and CC71 keeps 12.</li>
+      <li>Review the peak error for each lane. Choose <b>Apply to 2 lanes</b>, close MIDI and undo once to restore all 50 points.</li>
+    </ol>
+    <aside>The graph and audition follow the current lane only. All selected lanes use the same held-value error limit. Keep repeated messages if your receiver uses them as triggers.</aside>
+    <div class="links">
+      <a class="primary" href="data:audio/midi;base64,TVRoZAAAAAYAAAABAGBNVHJrAAAAzACwShAAsEdSD7BKEgCwR1MPsEoWALBHVg+wSiEAsEdLD7BKJQCwR0cPsEoyALBHRQ+wSjQAsEc3D7BKOQCwRzUPsEpGALBHMg+wSkkAsEcrD7BKVgCwRyYPsEpdALBHIQ+wSmMAsEcgD7BKXgCwRyYPsEpaALBHMQ+wSkwAsEczD7BKRwCwRzgPsEpEALBHPQ+wSjUAsEdAD7BKMwCwR08PsEouALBHVQ+wSiYAsEdWD7BKIgCwR1EPsEoeALBHTg+wShgAsEdIAP8vAA==" download="Studio-two-lanes.mid">Save both lanes ↓</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/workstation/automation.md">Automation guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="lanes.png" width="1113" height="782" alt="Two CC lanes. Thinning leaves 26 of 50 points, with a maximum error of six on both lanes.">
+    <figcaption>The mint preview follows CC74. The dashed line shows its original values.</figcaption>
+  </figure>
+</article>
+
+<article data-page="fm">
+  <section>
+    <p class="path">Librarian → Backups → Compare two backups</p>
+    <h1>Follow a renamed FM take</h1>
+    <p>Save the two synthetic archives. Each has two takes. The slot numbers and titles alone can lead you to the wrong comparison.</p>
+    <div class="pin">
+      <a href="FM-practice-A.json" download>Save A ↓</a>
+      <input aria-label="SHA-256 of practice copy A" readonly value="c0389f39e2a50888ad51b2671e78fd465202acc73f651d2d3ef45cb18e7dcf45">
+      <button type="button">Copy SHA-256</button>
+    </div>
+    <div class="pin">
+      <a href="FM-practice-B.json" download>Save B ↓</a>
+      <input aria-label="SHA-256 of practice copy B" readonly value="6bcb3be15b0bc6dca5959dbfbbef0ffbb70710b5b17cc48978ec025c85d57322">
+      <button type="button">Copy SHA-256</button>
+    </div>
+    <ol>
+      <li>Under <b>Compare two backups</b>, paste the SHA-256 for A and choose the matching file. Repeat for B. No restore is needed.</li>
+      <li>Expand <b>Compare FM takes by content</b>. Moonrise in slot 1 matches Opening in slot 4, including the repeated CC41 message.</li>
+      <li>Choose Coda on each side. The second CC41 event changes from 65 to 62. Step 6 is unknown in B. A missing observation cannot tell you whether a step was switched off.</li>
+    </ol>
+    <div class="links">
+      <a href="../#librarian" target="_blank" rel="noopener">Open Librarian ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/recovery/archive_compare.md">Comparison guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="fm.png" width="1118" height="701" alt="Coda in two copies. One controller event differs and one step observation is missing.">
+    <figcaption>Matching settings can help find a take. Keep the original recordings to verify its identity.</figcaption>
+  </figure>
+</article>
+
+<article data-page="sync">
+  <section>
+    <p class="path">Librarian → Inventory → Monotribe SYNC</p>
+    <h1>Same average, different handoffs</h1>
+    <p>Can two Monotribes have the same mean gap and still change at different times? Try these three cycles in a fresh worksheet. All times are in milliseconds.</p>
+    <ol>
+      <li>Choose <b>Try example</b> for cycle 1. Leave both expected gaps at 125. Choose <b>Add cycle</b>.</li>
+      <li>In cycle 2 enter <b>2875 and 3004</b> for A8 → B1, then <b>3879 and 4001</b> for B8 → A1.</li>
+      <li>Add cycle 3. Enter <b>4875 and 4998</b>, then <b>5877 and 6004</b>. Expand <b>Gap changes by cycle</b>. Both directions average 125.667 ms.</li>
+    </ol>
+    <aside>The return gap shortens by 6 ms in cycle 2. The outgoing gap shortens by 6 ms one cycle later. Clear one cycle 2 time to see how it interrupts both adjacent comparisons in that direction.</aside>
+    <div class="links">
+      <a href="../#librarian" target="_blank" rel="noopener">Open Librarian ↗</a>
+      <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/recovery/tribe_sync.md">SYNC guide ↗</a>
+    </div>
+  </section>
+  <figure>
+    <img src="sync.png" width="966" height="873" alt="Cycle 3. A to B changes by minus 6 ms and B to A changes by plus 5 ms. Both means are 125.667 ms.">
+    <figcaption>The worksheet uses invented times. It sends no pulses and requires no equipment.</figcaption>
+  </figure>
+</article>
+
+<section id="studies" aria-labelledby="timing-title">
+  <h2 id="timing-title">Compare Studio 2.7 with 2.8</h2>
+  <p>Each file holds both editions. Open one in A under <b>MIDI → Timing → Compare saved timing</b>. Try <b>First attack &amp; timer gaps</b> for individual takes. Choose <b>Match across releases → Compare editions in A</b> for groups with the same workload, mode, rate and playback order.</p>
+  <p><b>On one Intel Mac</b>, all 208 attacks per version were present. The worst ordinary Balanced deviations were 0.249 ms in 2.7 and 0.283 ms in 2.8. In a separate test that delayed the first note’s setup, the worst deviation fell from 86.519 ms to 0.283 ms. That test measures tolerance to a delay. It does not show how often the delay occurs.</p>
+  <div class="files">
+    <a download href="Intel-2.7-vs-2.8.json"><span>Intel Mac<small>Same computer</small></span>↓</a>
+    <a download href="Windows-2.7-vs-2.8.json"><span>Windows<small>Same computer</small></span>↓</a>
+    <a download href="Hosted-2.7-vs-2.8.json"><span>Hosted platforms<small>Release builds</small></span>↓</a>
+    <a download href="Repeat-2.7-vs-2.8.json"><span>Hosted platforms<small>Independent repeat</small></span>↓</a>
+  </div>
+  <p class="mini"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.8.md">Read the results and installation checks ↗</a></p>
+  <p class="mini">Internal audio tests exclude physical MIDI and speaker latency. Use <b>Save starts CSV</b> for all takes, including those outside the current filter. A dash means the evidence is unavailable. <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/workstation/timing_compare.md#first-attack-and-timer-gaps">Understand the readings ↗</a></p>
+</section>
+<details id="service">
+  <summary>Recovery research · Bass and Keys</summary>
+  <p>Two reports can describe two restarts even if the panel stayed powered. The <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/recovery/cold_starts.md">offline review</a> checks whether both boards were off together in each of two existing service records and whether the first checks finished before the second start. Try the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.8.0/recovery/test_cold_starts.py">synthetic cases</a> without touching a device.</p>
+  <p>A clean desktop install and a successful virtual restore leave <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/9">physical instrument recovery</a> unverified. Keep working instruments unchanged.</p>
+</details>
+<footer>Studio 2.8 guide · Use the left and right arrows to change topic. Select a screenshot to enlarge it. <a href="../studio-2.7/">Earlier exercises ↗</a></footer>
+</main>
+<dialog aria-label="Full-size screenshot">
+  <button type="button">Close</button>
+  <img alt="">
+</dialog>
+<script>
+const topics=[...document.querySelectorAll('nav a')]
+const zoom=document.querySelector('dialog'),large=zoom.querySelector('img')
+let current,selected
+function show(){
+  const topic=topics.find(a=>a.hash===location.hash)
+  current=topic||(location.hash==='#studies'&&current)||topics[0]
+  for(const a of topics){
+    if(a===current)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
+  for(const article of document.querySelectorAll('article'))article.hidden=article.dataset.page!==current.id
+  if(topic)window.scrollTo(0,0)
+  if(location.hash==='#studies')document.getElementById('studies').scrollIntoView()
+}
+window.addEventListener('hashchange',show)
+window.addEventListener('keydown',e=>{
+  if(zoom.open||e.target.matches("input,select,textarea")||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  const delta=e.key==='ArrowLeft'?-1:1
+  const next=topics[(topics.indexOf(current)+delta+topics.length)%topics.length]
+  e.preventDefault()
+  next.focus()
+  next.click()
+})
+for(const img of document.querySelectorAll('figure img')){
+  img.tabIndex=0
+  img.setAttribute('role','button')
+  img.setAttribute('aria-pressed','false')
+  img.setAttribute('aria-label','Enlarge screenshot. '+img.alt)
+  img.onclick=()=>{
+    selected=img
+    large.src=img.src
+    large.alt=img.alt
+    img.setAttribute('aria-pressed','true')
+    zoom.showModal()
+    zoom.scrollTop=zoom.scrollLeft=0
+  }
+  img.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault()
+      img.click()
+    }
+  }
+}
+zoom.querySelector('button').onclick=large.onclick=()=>zoom.close()
+zoom.onclose=()=>selected.setAttribute('aria-pressed','false')
+
+const get=id=>document.getElementById(id)
+function calculate(){
+  const cost=Math.round(get('cost').valueAsNumber*10)
+  get('elapsed').textContent=(cost/10).toFixed(1)+' ms'
+  for(const [id,lead] of [['old',350],['new',1280]]){
+    const margin=lead-cost
+    get(id).textContent=margin===0?'At deadline':(Math.abs(margin)/10).toFixed(1)+(margin>0?' ms left':' ms late')
+    get(id).classList.toggle('late',margin<0)
+  }
+}
+get('cost').oninput=calculate
+calculate()
+const transfer='Copy Studio to Applications, eject the disk image, then open the installed app.'
+const dmg='The Mac test checks the bundle identity, version and ad hoc signature on the copied app. It launches after ejecting the disk image and removes the copy after the app exits.'
+const portable='The portable test extracts to a fresh path containing spaces. It runs the unpacked app, checks the editor files and removes the temporary folder.'
+const base='Volca-Revival-Studio-2.8.0-'
+const editions={
+  intel:['Intel DMG',base+'macos-x64.dmg',transfer,dmg],
+  arm:['Apple silicon DMG',base+'macos-arm64.dmg',transfer,dmg],
+  exe:['Windows installer',base+'windows-x64-setup.exe','Install for your account, then open Studio from the Start menu.','The Windows test installs into a fresh user account, checks the shortcut and installed version, and launches the installed app. After uninstall it checks for a leftover app folder, shortcut or registration.'],
+  zip:['Windows ZIP',base+'windows-x64.zip','Extract the entire ZIP to a new folder and run Studio from there.',portable],
+  deb:['Debian package','volca-revival-studio_2.8.0_amd64.deb','Install the package through your distribution’s package manager. Open Studio as a regular user.','The Ubuntu test checks package identity, installed state, icon and launcher. It runs Studio as a regular user, then checks that removing the package clears these files and its registration.'],
+  tar:['Linux tar.gz',base+'linux-amd64.tar.gz','Extract to a new folder and run the included app as a regular user.',portable]
+}
+function choosePackage(){
+  const key=get('edition').value
+  const [label,file,hint,check]=editions[key]
+  const windows=key==='exe'||key==='zip'
+  const command=windows?'Get-FileHash -Algorithm SHA256 -LiteralPath .\\':key==='deb'||key==='tar'?'sha256sum ':'shasum -a 256 '
+  get('download').href='https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.8.0/'+file
+  get('download').textContent='Download '+label+' ↓'
+  get('terminal').textContent='Run in '+(windows?'PowerShell':'Terminal')+' from the download folder.'
+  get('digest').textContent=command+file
+  get('launch').textContent=hint
+  get('trial').textContent=check
+}
+get('edition').onchange=choosePackage
+choosePackage()
+for(const btn of document.querySelectorAll('.pin button')){
+  const input=btn.previousElementSibling
+  input.onclick=()=>input.select()
+  btn.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(input.value)
+      btn.textContent='Copied'
+    }catch{
+      input.select()
+      btn.textContent='Copy manually'
+    }
+    setTimeout(()=>btn.textContent='Copy SHA-256',2200)
+  }
+}
+show()
+</script>
+</body>
+</html>
