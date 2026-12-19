@@ -364,5 +364,10 @@ globalThis.StudioRehearsal=(()=>{
       animate(r)
     }catch(error){if(run===r){stop();notice('Preview unavailable. '+error.message)}}
   }
-  return {...helpers,click,stop,reset,silence,updateLamp}
+  // The monitor gain belongs to one AudioContext, even across loop previews.
+  function disposeAudio(){
+    clickBus?.disconnect()
+    clickBus=sounds=null
+  }
+  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio}
 })()

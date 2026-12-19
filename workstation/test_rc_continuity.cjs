@@ -2,7 +2,7 @@
 // Playwright and its Chromium. Supply extracted studio.html files in order:
 // node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0] [2.9.0] [2.10.0]
 // By default use build/history28/studio-v<tag>/studio.html for the first
-// three editors, build/editor28 , build/editor29 and build/editor210 for the next three, and studio.html for 2.11.0.
+// three editors, build/editor28, build/editor29 and build/editor210 for the next three, and studio.html for 2.11.0.
 'use strict'
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
@@ -243,7 +243,7 @@ async function main(){
   if(paths.length!==3)releases.push(['2.8.0','b3e07fe4591c05f79a11e59c36a8c3bc0503e5739344d93e10271b6844e7d6d6'])
   if(!paths.length||paths.length>=5)releases.push(['2.9.0','cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7'])
   if(!paths.length||paths.length>=6)releases.push(['2.10.0','b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3'])
-  if(!paths.length||paths.length===7)releases.push(['2.11.0','b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5'])
+  if(!paths.length||paths.length===7)releases.push(['2.11.0','d80ae3c8147017f18a6be7c73d05f0f3a6bb12328f8bab1d5539675410d77f24'])
   const browser=await chromium.launch({args:['--mute-audio']})
   const guide=readFileSync(require('node:path').join(__dirname,'../docs/studio-2.7/index.html'),'utf8')
   const sweep=guide.match(/data:audio\/midi;base64,([^"]+)/)[1]

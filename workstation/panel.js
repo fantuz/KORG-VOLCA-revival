@@ -370,7 +370,7 @@ function inputControl(channel,number,value,time,i,key){
   if(knobTimer===null)knobTimer=setTimeout(flushKnobs,16)
   $('undo').disabled=false;$('redo').disabled=true
 }
-const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
+const ports=new LiveMidi({beforeInput:()=>health?.check(),note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
   automation:(...args)=>globalThis.StudioAutomation?.receive(...args),
   automated:(wire,cc)=>globalThis.StudioAutomation?.owns(wire,cc),
   disarm:()=>globalThis.StudioAutomation?.stop(),

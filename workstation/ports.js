@@ -178,6 +178,8 @@ globalThis.LiveMidi=class LiveMidi {
     }
   }
   receive(data,time){
+    // A queued packet can arrive before the wake timer. Do not overdub it.
+    if(this.handlers.beforeInput?.()===false)return
     this.stats.rx++
     if(!data||data.length<1||data.length>3||!Number.isInteger(data[0])){
       this.stats.ignored++
@@ -312,7 +314,7 @@ globalThis.LiveMidi=class LiveMidi {
     bus.sent.set(key,Math.max(bus.sent.get(key)??0,end))
     this.send([0x80|ch,note,0],end,bus)
   }
-  drain(stopClock){
+  drain(stopClock,interrupted=false){
     // Cancel scheduled attacks before issuing immediate releases. Do not clear
     // twice on Stop followed by disconnect or discard the new releases.
     let ok=true
@@ -326,7 +328,7 @@ globalThis.LiveMidi=class LiveMidi {
         catch{this.stats.errors++;ok=false}
       }
       const now=performance.now()
-      for(const [key,end] of bus.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
+      for(const [key,end] of bus.sent)if(interrupted||end>=now-100)immediate([0x80|(key>>7),key&127,0])
       if(stopClock&&bus.started)immediate([0xfc])
       bus.sent.clear();bus.cc.clear()
       if(stopClock)bus.started=false
@@ -334,8 +336,8 @@ globalThis.LiveMidi=class LiveMidi {
     if(stopClock)this.started=false
     return ok
   }
-  silence(stopClock=true){
-    if(!this.drain(stopClock))this.lost('MIDI queue or note release failed. Check the receiver.')
+  silence(stopClock=true,interrupted=false){
+    if(!this.drain(stopClock,interrupted))this.lost('MIDI queue or note release failed. Check the receiver.')
   }
   panic(){
     this.stats.panics++

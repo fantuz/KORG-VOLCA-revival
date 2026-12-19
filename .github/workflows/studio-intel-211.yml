@@ -24,7 +24,7 @@ jobs:
         run: |
           test "$(uname -m)" = x86_64
           echo "b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3  build/previous/studio.html" | shasum -a 256 -c -
-          echo "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5  studio.html" | shasum -a 256 -c -
+          echo "d80ae3c8147017f18a6be7c73d05f0f3a6bb12328f8bab1d5539675410d77f24  studio.html" | shasum -a 256 -c -
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
       - name: Alternate release order and play each mode first

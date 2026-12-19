@@ -518,7 +518,7 @@ $('rhythm').onclick=()=>{
       await audio()
       if(audition!==run||!dialog.open)return
       // A dry, single pass bypasses the project mixer, recording bus and MIDI.
-      const test=S.clone(row),out=ctx.createGain()
+      const owner=ctx,test=S.clone(row),out=ctx.createGain()
       out.gain.value=p.master/160
       out.connect(ctx.destination)
       run.voices=new Voices(ctx,null,voices.noise)
@@ -532,6 +532,7 @@ $('rhythm').onclick=()=>{
       })
       function tick(){
         if(audition!==run)return
+        if(ctx!==owner){silence();return}
         const step=Math.floor((ctx.currentTime-first)/delta)
         if(step>=row.length){silence();return}
         for(const [n,cell] of [...strip.children].entries())cell.classList.toggle('now',n===step)
@@ -680,6 +681,7 @@ let health,paintFrame
 async function audio(rebuild=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
+  if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
   if(!ctx){
     const owner=ctx=new AudioContext({latencyHint:'interactive'})
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
@@ -885,7 +887,7 @@ async function readyToPlay(generation,record=false){
   return true
 }
 function start(){
-  if(playing)return
+  if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
   const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write)
@@ -897,17 +899,18 @@ function start(){
   }else{
     const stamp=timing.stamp(when,now)
     ports.start(resume,stamp)
-    schedule(stamp);timer=setInterval(schedule,timing.settings.poll)
+    schedule(stamp)
+    if(playing)timer=setInterval(schedule,timing.settings.poll)
   }
   playState()
 }
-function halt(reset){
+function halt(reset,interrupted=false){
   globalThis.StudioPad?.release?.()
   globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
-  ports.silence()
+  ports.silence(true,interrupted)
   stopInput()
   if(!reset&&frames.length){
     clock={...frames[0],queued:clock.queued}
@@ -973,6 +976,7 @@ $('rec').onclick=async()=>{
     if(generation!==transportGeneration){take.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
+    if(!playing)return
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
   }catch(err){message('Recording unavailable. '+err.message)}
   finally{recordPending=false;$('rec').disabled=false}

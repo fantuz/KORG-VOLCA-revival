@@ -5175,6 +5175,8 @@ globalThis.LiveMidi=class LiveMidi {
     }
   }
   receive(data,time){
+    // A queued packet can arrive before the wake timer. Do not overdub it.
+    if(this.handlers.beforeInput?.()===false)return
     this.stats.rx++
     if(!data||data.length<1||data.length>3||!Number.isInteger(data[0])){
       this.stats.ignored++
@@ -5309,7 +5311,7 @@ globalThis.LiveMidi=class LiveMidi {
     bus.sent.set(key,Math.max(bus.sent.get(key)??0,end))
     this.send([0x80|ch,note,0],end,bus)
   }
-  drain(stopClock){
+  drain(stopClock,interrupted=false){
     // Cancel scheduled attacks before issuing immediate releases. Do not clear
     // twice on Stop followed by disconnect or discard the new releases.
     let ok=true
@@ -5323,7 +5325,7 @@ globalThis.LiveMidi=class LiveMidi {
         catch{this.stats.errors++;ok=false}
       }
       const now=performance.now()
-      for(const [key,end] of bus.sent)if(end>=now-100)immediate([0x80|(key>>7),key&127,0])
+      for(const [key,end] of bus.sent)if(interrupted||end>=now-100)immediate([0x80|(key>>7),key&127,0])
       if(stopClock&&bus.started)immediate([0xfc])
       bus.sent.clear();bus.cc.clear()
       if(stopClock)bus.started=false
@@ -5331,8 +5333,8 @@ globalThis.LiveMidi=class LiveMidi {
     if(stopClock)this.started=false
     return ok
   }
-  silence(stopClock=true){
-    if(!this.drain(stopClock))this.lost('MIDI queue or note release failed. Check the receiver.')
+  silence(stopClock=true,interrupted=false){
+    if(!this.drain(stopClock,interrupted))this.lost('MIDI queue or note release failed. Check the receiver.')
   }
   panic(){
     this.stats.panics++
@@ -8613,7 +8615,7 @@ $('rhythm').onclick=()=>{
       await audio()
       if(audition!==run||!dialog.open)return
       // A dry, single pass bypasses the project mixer, recording bus and MIDI.
-      const test=S.clone(row),out=ctx.createGain()
+      const owner=ctx,test=S.clone(row),out=ctx.createGain()
       out.gain.value=p.master/160
       out.connect(ctx.destination)
       run.voices=new Voices(ctx,null,voices.noise)
@@ -8627,6 +8629,7 @@ $('rhythm').onclick=()=>{
       })
       function tick(){
         if(audition!==run)return
+        if(ctx!==owner){silence();return}
         const step=Math.floor((ctx.currentTime-first)/delta)
         if(step>=row.length){silence();return}
         for(const [n,cell] of [...strip.children].entries())cell.classList.toggle('now',n===step)
@@ -8775,6 +8778,7 @@ let health,paintFrame
 async function audio(rebuild=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
+  if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
   if(!ctx){
     const owner=ctx=new AudioContext({latencyHint:'interactive'})
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
@@ -8980,7 +8984,7 @@ async function readyToPlay(generation,record=false){
   return true
 }
 function start(){
-  if(playing)return
+  if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
   const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write)
@@ -8992,17 +8996,18 @@ function start(){
   }else{
     const stamp=timing.stamp(when,now)
     ports.start(resume,stamp)
-    schedule(stamp);timer=setInterval(schedule,timing.settings.poll)
+    schedule(stamp)
+    if(playing)timer=setInterval(schedule,timing.settings.poll)
   }
   playState()
 }
-function halt(reset){
+function halt(reset,interrupted=false){
   globalThis.StudioPad?.release?.()
   globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()
   transportGeneration++
   clearInterval(timer);clearTimeout(watchdog)
-  ports.silence()
+  ports.silence(true,interrupted)
   stopInput()
   if(!reset&&frames.length){
     clock={...frames[0],queued:clock.queued}
@@ -9068,6 +9073,7 @@ $('rec').onclick=async()=>{
     if(generation!==transportGeneration){take.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
+    if(!playing)return
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
   }catch(err){message('Recording unavailable. '+err.message)}
   finally{recordPending=false;$('rec').disabled=false}
@@ -9494,7 +9500,7 @@ function inputControl(channel,number,value,time,i,key){
   if(knobTimer===null)knobTimer=setTimeout(flushKnobs,16)
   $('undo').disabled=false;$('redo').disabled=true
 }
-const ports=new LiveMidi({note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
+const ports=new LiveMidi({beforeInput:()=>health?.check(),note:inputNote,release:releaseInput,transport:realtime,ports:refreshPorts,
   automation:(...args)=>globalThis.StudioAutomation?.receive(...args),
   automated:(wire,cc)=>globalThis.StudioAutomation?.owns(wire,cc),
   disarm:()=>globalThis.StudioAutomation?.stop(),
@@ -9741,7 +9747,8 @@ function suspendStudio(reason){
   const interrupted=recorder?.active
   const recovered=recorder?.interrupt()
   health?.dispose()
-  halt(true)
+  halt(true,true)
+  globalThis.StudioRehearsal?.disposeAudio()
   portsOff()
   write=false
   pressed($('write'),false)
@@ -13410,7 +13417,12 @@ globalThis.StudioRehearsal=(()=>{
       animate(r)
     }catch(error){if(run===r){stop();notice('Preview unavailable. '+error.message)}}
   }
-  return {...helpers,click,stop,reset,silence,updateLamp}
+  // The monitor gain belongs to one AudioContext, even across loop previews.
+  function disposeAudio(){
+    clickBus?.disconnect()
+    clickBus=sounds=null
+  }
+  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio}
 })()
 </script>
 <script>

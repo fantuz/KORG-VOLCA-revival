@@ -44,10 +44,16 @@ async function main(){
     await click('connect')
     await wait(()=>!!ports.output)
     await page.evaluate(()=>$('io').close())
+    await page.evaluate(()=>$('clickOn').click())
     await click('write')
     await click('play')
     await wait(()=>playing&&wire.some(m=>m[0]===250))
-    await page.evaluate(()=>document.dispatchEvent(new Event('freeze')))
+    await page.evaluate(()=>{
+      ports.buses[0].sent.set(119,-500)
+      document.dispatchEvent(new Event('freeze'))
+    })
+    assert.ok(await page.evaluate(()=>wire.some(m=>m[0]===128&&m[1]===119)))
+    await page.evaluate(()=>{$('clickOn').click();$('clickOn').click()})
     await stopped()
     assert.ok(await page.evaluate(()=>wire.some(m=>m[0]===252)&&clears>0&&outputPort.connection==='closed'))
     const count=await page.evaluate(()=>wire.length)
@@ -93,6 +99,23 @@ async function main(){
     await wait(()=>playing&&shown)
     await click('stop')
     assert.equal(await page.evaluate(()=>wire.length),count)
+    // On wake a key or Play can arrive before the periodic health poll.
+    assert.equal(await page.evaluate(()=>{
+      const before=ports.stats.rx
+      health.lastUpdate-=6100
+      ports.receive([0x90,70,110],performance.now())
+      return ports.stats.rx-before
+    }),0)
+    await stopped()
+    await restore()
+    assert.equal(await page.evaluate(()=>{
+      let sent=false
+      ports.start=()=>{sent=true}
+      health.lastUpdate-=6100
+      start()
+      return sent
+    }),false)
+    await stopped()
     assert.deepEqual(errors,[])
     console.log('Freeze, synthetic MIDI stop, explicit restore, partial WAV, closed device, cancelled recording start and stale clock passed.')
   }finally{await browser.close()}

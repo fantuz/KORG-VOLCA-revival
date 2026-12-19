@@ -164,7 +164,8 @@ function suspendStudio(reason){
   const interrupted=recorder?.active
   const recovered=recorder?.interrupt()
   health?.dispose()
-  halt(true)
+  halt(true,true)
+  globalThis.StudioRehearsal?.disposeAudio()
   portsOff()
   write=false
   pressed($('write'),false)
