@@ -2,6 +2,12 @@
 
 Use [the latest stable Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new projects. The original comparison below used [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0). Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
 
+## Follow-up in Studio 2.9
+
+In the [five-editor comparison](continuity-2.9.json), Studio 2.9 opened the four earlier Project MIDI files. The embedded project and all six independent sequence exports matched across all five versions, with 251 attacks and a 32-event internal loopback. The largest difference in either the six groups or the 23 individual parts was one 16-bit sample unit. See the separate [upgrade and timing results](results-2.9.md) for installed apps.
+
+For the full comparison, pass the 2.8 and 2.9 editors after the three paths below. The first three and first four paths still work on their own.
+
 ## Follow-up in Studio 2.8
 
 The [four-editor comparison](continuity-2.8.json) adds [Studio 2.8](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.8.0). The 251-attack Project MIDI file and six sequence exports still match across every edition. Studio 2.8 reopened all three prior copies. All 32 internal loopback events matched. In both the six-group and 23-part exports, every cross-version sample difference was at most one 16-bit unit. Both 2.7 and 2.8 preserved all 33 controller events and the optional 18-point edit.

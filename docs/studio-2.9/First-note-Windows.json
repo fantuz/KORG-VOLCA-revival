@@ -1,0 +1,436 @@
+[
+  {
+    "browser": "chromium",
+    "version": "151.0.7922.34",
+    "platform": "win32",
+    "arch": "x64",
+    "run": 1,
+    "format": "studio-timing/1",
+    "first": "balanced",
+    "workload": "dense",
+    "balanced": {
+      "firstSignal": {
+        "sample": 6467,
+        "frame": 22339,
+        "armFrame": 15872,
+        "armMs": 475.7,
+        "deliveryMs": 625.5
+      },
+      "rollTrace": [
+        {
+          "step": 6,
+          "stepMs": 198.833,
+          "preview": true,
+          "restarted": false,
+          "voices": 20,
+          "lateVoices": 0,
+          "minMarginMs": 196.167
+        },
+        {
+          "step": 7,
+          "stepMs": 197.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 192.333
+        },
+        {
+          "step": 13,
+          "stepMs": 182.333,
+          "preview": true,
+          "restarted": false,
+          "voices": 20,
+          "lateVoices": 0,
+          "minMarginMs": 179.667
+        },
+        {
+          "step": 14,
+          "stepMs": 195.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 187.333
+        }
+      ],
+      "startupMs": 475.7,
+      "steps": 14,
+      "late": 0,
+      "restarts": 0,
+      "sustainedGuards": 0,
+      "pressureGuards": 0,
+      "loadVoices": 167,
+      "loadPeak": 0.486,
+      "voices": 173,
+      "lateVoices": 0,
+      "firstMarginMs": 128,
+      "minMarginMs": 54.833,
+      "worstMs": 0,
+      "maxGapMs": 22,
+      "p95GapMs": 21.2,
+      "denseGuards": 2,
+      "previewGuards": 2,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": 8,
+        "marginMs": 218.667
+      },
+      "wakeGuards": 0,
+      "leadMs": 128,
+      "baseMs": 10,
+      "outputMs": 40,
+      "rate": 48000,
+      "attacks": 6,
+      "referenceAttacks": 6,
+      "attackMs": [
+        134.729,
+        421.896,
+        871.896,
+        1259.417,
+        1634.292,
+        1884.479
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1756.508
+      ],
+      "firstAttackMs": 134.729,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 128,
+          "entryMs": 128,
+          "readyMs": 128,
+          "shiftMs": 0,
+          "dueMs": 138.667,
+          "peak": 0.07605,
+          "attackMs": 134.729
+        },
+        {
+          "step": 3,
+          "wakeMs": 20.1,
+          "stepMs": 66.167,
+          "entryMs": 66.167,
+          "readyMs": 66.167,
+          "shiftMs": 0,
+          "dueMs": 426.167,
+          "peak": 0.045074,
+          "attackMs": 421.896
+        },
+        {
+          "step": 6,
+          "wakeMs": 19.2,
+          "stepMs": 198.833,
+          "entryMs": 196.167,
+          "readyMs": 196.167,
+          "shiftMs": 0,
+          "dueMs": 876.167,
+          "peak": 0.059967,
+          "attackMs": 871.896
+        },
+        {
+          "step": 9,
+          "wakeMs": 19.4,
+          "stepMs": 191.667,
+          "entryMs": 189,
+          "readyMs": 186.333,
+          "shiftMs": 0,
+          "dueMs": 1263.667,
+          "peak": 0.036743,
+          "attackMs": 1259.417
+        },
+        {
+          "step": 12,
+          "wakeMs": 19.9,
+          "stepMs": 60,
+          "entryMs": 57.333,
+          "readyMs": 57.333,
+          "shiftMs": 0,
+          "dueMs": 1638.667,
+          "peak": 0.068268,
+          "attackMs": 1634.292
+        },
+        {
+          "step": 14,
+          "wakeMs": 19.3,
+          "stepMs": 195.333,
+          "entryMs": 187.333,
+          "readyMs": 187.333,
+          "shiftMs": 0,
+          "dueMs": 1888.667,
+          "peak": 0.053833,
+          "attackMs": 1884.479
+        }
+      ],
+      "continuity": {
+        "firstFrame": 15360,
+        "frames": 100352,
+        "emptyFrames": 0,
+        "jumps": 11,
+        "jumpFrames": 1792,
+        "driftFrames": 512,
+        "frameChanges": [
+          [
+            128,
+            16000
+          ],
+          [
+            19840,
+            35584
+          ],
+          [
+            19968,
+            35840
+          ],
+          [
+            22784,
+            38528
+          ],
+          [
+            22912,
+            38784
+          ],
+          [
+            24448,
+            40192
+          ],
+          [
+            24576,
+            40448
+          ],
+          [
+            67328,
+            83072
+          ],
+          [
+            67456,
+            83328
+          ],
+          [
+            77312,
+            93056
+          ],
+          [
+            77440,
+            93312
+          ]
+        ],
+        "wavFrames": 100352
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": 4.26,
+        "mappedGapMs": -6.406
+      },
+      "status": "ok",
+      "medianOffsetMs": 128.003,
+      "maxResidualMs": 0.053,
+      "maxLevelDifferenceDb": 0.158,
+      "actionToAudioMs": 610.429,
+      "actionToNoticeMs": 625.5
+    },
+    "live": {
+      "firstSignal": {
+        "sample": 1477,
+        "frame": 4421,
+        "armFrame": 2944,
+        "armMs": 84.5,
+        "deliveryMs": 147.5
+      },
+      "rollTrace": [
+        {
+          "step": 6,
+          "stepMs": 182.833,
+          "preview": true,
+          "restarted": false,
+          "voices": 20,
+          "lateVoices": 0,
+          "minMarginMs": 177.5
+        },
+        {
+          "step": 7,
+          "stepMs": 200.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 197.667
+        },
+        {
+          "step": 13,
+          "stepMs": 155.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 20,
+          "lateVoices": 0,
+          "minMarginMs": 150.333
+        },
+        {
+          "step": 14,
+          "stepMs": 203.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 200.667
+        }
+      ],
+      "startupMs": 84.5,
+      "steps": 14,
+      "late": 0,
+      "restarts": 0,
+      "sustainedGuards": 0,
+      "pressureGuards": 0,
+      "loadVoices": 167,
+      "loadPeak": 0.486,
+      "voices": 173,
+      "lateVoices": 0,
+      "firstMarginMs": 24,
+      "minMarginMs": 23.5,
+      "worstMs": 0,
+      "maxGapMs": 12.3,
+      "p95GapMs": 9.3,
+      "denseGuards": 2,
+      "previewGuards": 2,
+      "burstGuards": 0,
+      "longestWake": {
+        "windowMs": 208,
+        "nextStep": null,
+        "marginMs": null
+      },
+      "wakeGuards": 0,
+      "leadMs": 24,
+      "baseMs": 10,
+      "outputMs": 40,
+      "rate": 48000,
+      "attacks": 6,
+      "referenceAttacks": 6,
+      "attackMs": [
+        30.771,
+        317.896,
+        767.896,
+        1155.417,
+        1530.292,
+        1780.479
+      ],
+      "referenceMs": [
+        6.712,
+        293.946,
+        743.9,
+        1131.406,
+        1506.281,
+        1756.508
+      ],
+      "firstAttackMs": 30.771,
+      "unmatchedMarkers": [],
+      "markerTrace": [
+        {
+          "step": 1,
+          "wakeMs": null,
+          "stepMs": 24,
+          "entryMs": 24,
+          "readyMs": 24,
+          "shiftMs": 0,
+          "dueMs": 24,
+          "peak": 0.066711,
+          "attackMs": 30.771
+        },
+        {
+          "step": 3,
+          "wakeMs": 8.7,
+          "stepMs": 31.5,
+          "entryMs": 23.5,
+          "readyMs": 23.5,
+          "shiftMs": 0,
+          "dueMs": 311.5,
+          "peak": 0.046539,
+          "attackMs": 317.896
+        },
+        {
+          "step": 6,
+          "wakeMs": 8,
+          "stepMs": 182.833,
+          "entryMs": 174.833,
+          "readyMs": 172.167,
+          "shiftMs": 0,
+          "dueMs": 761.5,
+          "peak": 0.064575,
+          "attackMs": 767.896
+        },
+        {
+          "step": 9,
+          "wakeMs": 8.6,
+          "stepMs": 202.333,
+          "entryMs": 202.333,
+          "readyMs": 202.333,
+          "shiftMs": 0,
+          "dueMs": 1149,
+          "peak": 0.038452,
+          "attackMs": 1155.417
+        },
+        {
+          "step": 12,
+          "wakeMs": 8.5,
+          "stepMs": 33.333,
+          "entryMs": 33.333,
+          "readyMs": 30.667,
+          "shiftMs": 0,
+          "dueMs": 1524,
+          "peak": 0.068268,
+          "attackMs": 1530.292
+        },
+        {
+          "step": 14,
+          "wakeMs": 6.9,
+          "stepMs": 203.333,
+          "entryMs": 200.667,
+          "readyMs": 198,
+          "shiftMs": 0,
+          "dueMs": 1774,
+          "peak": 0.053833,
+          "attackMs": 1780.479
+        }
+      ],
+      "continuity": {
+        "firstFrame": 2944,
+        "frames": 95488,
+        "emptyFrames": 0,
+        "jumps": 2,
+        "jumpFrames": 256,
+        "driftFrames": 0,
+        "frameChanges": [
+          [
+            13568,
+            16384
+          ],
+          [
+            13696,
+            16640
+          ]
+        ],
+        "wavFrames": 95488
+      },
+      "traceCheck": {
+        "state": "aligned",
+        "unmatched": 0,
+        "dueMinusAttackMs": -6.406,
+        "mappedGapMs": -6.406
+      },
+      "status": "ok",
+      "medianOffsetMs": 24.003,
+      "maxResidualMs": 0.056,
+      "maxLevelDifferenceDb": 0.716,
+      "actionToAudioMs": 115.271,
+      "actionToNoticeMs": 147.5
+    }
+  }
+]

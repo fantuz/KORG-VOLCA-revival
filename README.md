@@ -43,6 +43,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.9
 
+**[Interactive 2.9 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.9/)** · [Upgrade checks and timing data](workstation/results-2.9.md) · [Trace a late voice](workstation/late-voices.md)
+
 **[Previous interactive 2.8 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.8/)** · [Timing and clean installation results](workstation/results-2.8.md)
 
 [Previous illustrated guide and 2.6–2.7 timing studies](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.7/) · [What carried over from both 1.0 release candidates](workstation/rc-continuity.md)

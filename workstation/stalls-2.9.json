@@ -1,0 +1,192 @@
+{
+  "source": "Two delayed callbacks and a minimum 319.274 ms setup on step 56. Independent of ordinary timing runs. 2.8, 2.9, 2.9, 2.8.",
+  "intelJob": 155926687932,
+  "windows": [
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 48000,
+      "guard": false,
+      "active": false,
+      "elapsedMs": 320,
+      "roll": {
+        "step": 56,
+        "stepMs": 196.333,
+        "preview": false,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 5,
+        "minMarginMs": -126.333
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 5,
+      "leadMs": 128,
+      "protectedSteps": 0,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 48000,
+      "guard": true,
+      "active": true,
+      "elapsedMs": 320,
+      "roll": {
+        "step": 56,
+        "stepMs": 383,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 63
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 0,
+      "leadMs": 128,
+      "protectedSteps": 4,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 48000,
+      "guard": true,
+      "active": true,
+      "elapsedMs": 320,
+      "roll": {
+        "step": 56,
+        "stepMs": 383,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 63
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 0,
+      "leadMs": 128,
+      "protectedSteps": 4,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 48000,
+      "guard": false,
+      "active": false,
+      "elapsedMs": 320,
+      "roll": {
+        "step": 56,
+        "stepMs": 201.667,
+        "preview": false,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 5,
+        "minMarginMs": -118.333
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 5,
+      "leadMs": 128,
+      "protectedSteps": 0,
+      "restarts": 0
+    }
+  ],
+  "intel": [
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 44100,
+      "guard": false,
+      "active": false,
+      "elapsedMs": 319.274,
+      "roll": {
+        "step": 56,
+        "stepMs": 188.714,
+        "preview": false,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 5,
+        "minMarginMs": -130.56
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 5,
+      "leadMs": 128,
+      "protectedSteps": 0,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 44100,
+      "guard": true,
+      "active": true,
+      "elapsedMs": 319.274,
+      "roll": {
+        "step": 56,
+        "stepMs": 374.474,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 55.2
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 0,
+      "leadMs": 128,
+      "protectedSteps": 20,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 44100,
+      "guard": true,
+      "active": true,
+      "elapsedMs": 319.274,
+      "roll": {
+        "step": 56,
+        "stepMs": 374.474,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 55.2
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 0,
+      "leadMs": 128,
+      "protectedSteps": 30,
+      "restarts": 0
+    },
+    {
+      "fault": "Two 60 ms delays and at least 319.274 ms for final roll",
+      "version": "151.0.7922.34",
+      "rate": 44100,
+      "guard": false,
+      "active": false,
+      "elapsedMs": 319.274,
+      "roll": {
+        "step": 56,
+        "stepMs": 194.519,
+        "preview": false,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 5,
+        "minMarginMs": -124.755
+      },
+      "attacks": 20,
+      "loadVoices": 668,
+      "lateVoices": 5,
+      "leadMs": 128,
+      "protectedSteps": 0,
+      "restarts": 0
+    }
+  ]
+}

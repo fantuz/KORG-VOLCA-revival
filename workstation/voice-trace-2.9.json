@@ -1,0 +1,119 @@
+[
+  {
+    "format": "studio-voice-diagnostic/1",
+    "run": 1,
+    "sha256": "cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7",
+    "inject": false,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "arch": "x64",
+    "balanced": {
+      "seen": 688,
+      "ordinary": 324,
+      "roll": 344,
+      "probe": 20,
+      "late": [],
+      "summary": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "lateVoices": 0,
+        "loadVoices": 668,
+        "attacks": 20,
+        "restarts": 0,
+        "minMarginMs": 48.833
+      },
+      "rollLate": 0,
+      "probeLate": 0
+    },
+    "live": {
+      "seen": 688,
+      "ordinary": 324,
+      "roll": 344,
+      "probe": 20,
+      "late": [],
+      "summary": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "lateVoices": 0,
+        "loadVoices": 668,
+        "attacks": 20,
+        "restarts": 0,
+        "minMarginMs": 13.333
+      },
+      "rollLate": 0,
+      "probeLate": 0
+    }
+  },
+  {
+    "format": "studio-voice-diagnostic/1",
+    "run": 1,
+    "sha256": "cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7",
+    "inject": true,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "arch": "x64",
+    "balanced": {
+      "seen": 688,
+      "ordinary": 324,
+      "roll": 344,
+      "probe": 20,
+      "late": [
+        {
+          "step": 47,
+          "voice": 9,
+          "source": "ordinary",
+          "track": 22,
+          "group": "Volca Beats",
+          "part": "Crash",
+          "note": 49,
+          "offsetTicks": 0,
+          "windowMs": 75,
+          "wakeGapMs": 20.100000023841858,
+          "stepMarginMs": 60.5,
+          "restarted": false,
+          "setupElapsedMs": 130.667,
+          "readyMarginMs": -70.167,
+          "startShiftMs": 67.5,
+          "holdMs": 122.667
+        }
+      ],
+      "summary": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "lateVoices": 1,
+        "loadVoices": 668,
+        "attacks": 20,
+        "restarts": 0,
+        "minMarginMs": -70.167
+      },
+      "rollLate": 0,
+      "probeLate": 0
+    },
+    "live": {
+      "seen": 688,
+      "ordinary": 324,
+      "roll": 344,
+      "probe": 20,
+      "late": [],
+      "summary": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "lateVoices": 0,
+        "loadVoices": 668,
+        "attacks": 20,
+        "restarts": 0,
+        "minMarginMs": 13.333
+      },
+      "rollLate": 0,
+      "probeLate": 0
+    }
+  }
+]
