@@ -303,6 +303,44 @@ class InstallTests(unittest.TestCase):
                 checks.rename_folder(new, old)
         self.assertTrue(new.is_dir())
 
+    @unittest.skipUnless(os.name == "nt", "Windows directory sharing")
+    def test_real_windows_handle_delays_the_portable_swap(self):
+        import ctypes
+        from ctypes import wintypes
+
+        target, source = self.root / "Current", self.root / "replacement"
+        target.mkdir()
+        source.mkdir()
+        (target / "earlier").touch()
+        (source / "updated").touch()
+        # Hold a handle on our own disposable directory without FILE_SHARE_DELETE.
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        acquire, close = kernel.CreateFileW, kernel.CloseHandle
+        acquire.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                            wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+        acquire.restype = wintypes.HANDLE
+        close.argtypes = [wintypes.HANDLE]
+        close.restype = wintypes.BOOL
+        handle = acquire(str(target), 0x80000000, 3, None, 3, 0x02000000, None)
+        if handle == wintypes.HANDLE(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        def release(_):
+            nonlocal handle
+            self.assertTrue((target / "earlier").is_file())
+            self.assertTrue(close(handle))
+            handle = None
+
+        try:
+            with patch.object(checks.time, "sleep", side_effect=release) as pause:
+                checks.replace_folder(source, target, 1)
+                pause.assert_called_once_with(0.25)
+        finally:
+            if handle is not None:
+                close(handle)
+        self.assertTrue((target / "updated").is_file())
+        self.assertTrue((self.root / "previous-1" / "earlier").is_file())
+
     def test_permanent_lock_leaves_the_installed_copy_intact(self):
         target, source = self.root / "Current", self.root / "replacement"
         target.mkdir()
