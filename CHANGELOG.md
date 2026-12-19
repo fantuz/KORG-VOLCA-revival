@@ -2,6 +2,8 @@
 
 ## [Studio 2.11 · Live edits and audio recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/32) · 20 December 2026
 
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.11/) · [Cross-platform measurements and installation results](workstation/results-2.11.md) · [Recovery start times](workstation/resume-2.11.md)
+
 Studio now cancels queued local attacks when you remove a step before it sounds. You can recover a partial take after an interruption, then rebuild the audio connection and start again when ready.
 
 | Feature | Try it in Studio |

@@ -290,6 +290,8 @@ The last experiment requires Playwright Chromium and a complete HTML bundle. The
 
 ## Studio 2.11 checks
 
+To audit [published results](workstation/results-2.11.md) offline use `node --test workstation/test_studies211.cjs workstation/test_performance211.cjs`. To repeat the [idle and restored start study](workstation/resume-2.11.md), run `node workstation/test_resume_ui.cjs studio.html --runs=3` in a quiet environment. Use `node workstation/test_edit_latency_ui.cjs studio.html --two-minutes` for live edits. These tests generate local audio in muted Chromium and require Playwright. The [Intel workflow](.github/workflows/studio-intel-211.yml) checks both editor hashes before alternating the release order.
+
 Rebuild with `python -m workstation.bundle` and `python -m workstation.package`. Run the hosted smoke tests on disposable profiles. Keep portable folders separate from everyday files.
 
 ```sh

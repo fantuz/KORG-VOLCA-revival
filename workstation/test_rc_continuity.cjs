@@ -1,6 +1,6 @@
 // Offline parity test for the released browser bundles. Node 22.2+,
 // Playwright and its Chromium. Supply extracted studio.html files in order:
-// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0] [2.9.0] [2.10.0]
+// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0] [2.9.0] [2.10.0] [2.11.0]
 // By default use build/history28/studio-v<tag>/studio.html for the first
 // three editors, build/editor28, build/editor29 and build/editor210 for the next three, and studio.html for 2.11.0.
 'use strict'

@@ -43,6 +43,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.11
 
+**[Interactive 2.11 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.11/)** · [Clock and installation results](workstation/results-2.11.md) · [After sleep or device changes](workstation/audio-recovery.md)
+
 **[Previous interactive 2.10 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.10/)** · [Installation, rollback and timing results](workstation/results-2.10.md) · [How late can I remove a step?](workstation/edit-latency.md)
 
 **[Previous interactive 2.9 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.9/)** · [Upgrade checks and timing data](workstation/results-2.9.md) · [Trace a late voice](workstation/late-voices.md)

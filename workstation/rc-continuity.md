@@ -2,6 +2,12 @@
 
 Use [the latest stable Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new projects. The original comparison below used [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0). Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
 
+## Follow-up in Studio 2.11
+
+The [seven-editor test](continuity-2.11.json) covers both 1.0 release candidates and Studio 2.7 through 2.11. Each standalone editor is checked against its expected SHA-256 before loading. All earlier Project MIDI files opened in 2.11. Sequence exports, loopback and the rendered mix and parts were compared separately. The archived downloads remain in place. See [installation and timing results](results-2.11.md) for platform checks.
+
+To repeat this run, pass the seven standalone HTML paths in release order to `node workstation/test_rc_continuity.cjs` with Playwright Chromium installed.
+
 ## Follow-up in Studio 2.10
 
 In the [six-editor test](continuity-2.10.json), 2.10 opened Project MIDI from both 1.0 candidates and from 2.7, 2.8 and 2.9. Project MIDI and all six sequence export hashes matched across the six versions. Each had 251 attacks and 32 loopback events. The largest difference between any pair of renders was one 16-bit sample unit in the group and part comparisons. The [installation and timing checks](results-2.10.md) cover other areas separately.

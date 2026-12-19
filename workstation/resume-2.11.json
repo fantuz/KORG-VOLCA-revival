@@ -1,0 +1,824 @@
+[
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5117.7,
+    "restoreMs": 296.7,
+    "nextClickMs": 99.9,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 531,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 152,
+        "waitMs": 336.7,
+        "firstProgressMs": 212.5,
+        "checks": 17,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 9285,
+      "audioMs": 572.438,
+      "noticeMs": 582.2
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.4,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5400,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 5829,
+      "audioMs": 41.838,
+      "noticeMs": 53
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63.1,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 192,
+        "waitMs": 62.6,
+        "firstProgressMs": 0,
+        "checks": 4,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 11205,
+      "audioMs": 104.538,
+      "noticeMs": 107.7
+    }
+  },
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5186.1,
+    "restoreMs": 217.4,
+    "nextClickMs": 78.7,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 443.5,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 112,
+        "waitMs": 355,
+        "firstProgressMs": 231,
+        "checks": 17,
+        "steady": 4
+      },
+      "leadMs": 35,
+      "initialSilence": 7365,
+      "audioMs": 484.938,
+      "noticeMs": 492.6,
+      "recordEstimateMs": 483.938
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.8,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5621.333,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 6341,
+      "audioMs": 42.238,
+      "noticeMs": 47.5,
+      "recordEstimateMs": 41.738
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 62.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 152,
+        "waitMs": 61.5,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 9285,
+      "audioMs": 104.237,
+      "noticeMs": 108.9,
+      "recordEstimateMs": 103.638
+    }
+  },
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5117.4,
+    "restoreMs": 294.9,
+    "nextClickMs": 229.6,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 358.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 112,
+        "waitMs": 308.5,
+        "firstProgressMs": 226.8,
+        "checks": 15,
+        "steady": 4
+      },
+      "leadMs": 128,
+      "initialSilence": 11810,
+      "audioMs": 492.842,
+      "noticeMs": 500.6
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.7,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5440,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 6194,
+      "audioMs": 41.742,
+      "noticeMs": 43.8
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 62.2,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 301.333,
+        "waitMs": 61.6,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 20898,
+      "audioMs": 196.242,
+      "noticeMs": 198
+    }
+  },
+  {
+    "run": 1,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5239.9,
+    "restoreMs": 288.6,
+    "nextClickMs": 115.9,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 464.6,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 101.333,
+        "waitMs": 368.4,
+        "firstProgressMs": 284.9,
+        "checks": 15,
+        "steady": 5
+      },
+      "leadMs": 128,
+      "initialSilence": 11298,
+      "audioMs": 598.642,
+      "noticeMs": 603.9,
+      "recordEstimateMs": 597.242
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 1.1,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5821.333,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 6834,
+      "audioMs": 42.142,
+      "noticeMs": 45,
+      "recordEstimateMs": 41.442
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63.7,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 170.667,
+        "waitMs": 62.4,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 14626,
+      "audioMs": 197.742,
+      "noticeMs": 200.4,
+      "recordEstimateMs": 197.342
+    }
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5146.2,
+    "restoreMs": 167.6,
+    "nextClickMs": 67,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 394.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 112,
+        "waitMs": 336.8,
+        "firstProgressMs": 233.1,
+        "checks": 15,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 7365,
+      "audioMs": 436.238,
+      "noticeMs": 440.7,
+      "recordEstimateMs": 435.138
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.8,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5570.667,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4805,
+      "audioMs": 42.238,
+      "noticeMs": 45,
+      "recordEstimateMs": 41.738
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63.4,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 152,
+        "waitMs": 62.2,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 9285,
+      "audioMs": 104.838,
+      "noticeMs": 108.9,
+      "recordEstimateMs": 104.238
+    }
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5070.7,
+    "restoreMs": 187.7,
+    "nextClickMs": 75.9,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 319,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 101.333,
+        "waitMs": 266,
+        "firstProgressMs": 183.5,
+        "checks": 13,
+        "steady": 5
+      },
+      "leadMs": 128,
+      "initialSilence": 11298,
+      "audioMs": 453.042,
+      "noticeMs": 453.8
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.5,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5392,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4400,
+      "audioMs": 41.5,
+      "noticeMs": 50.3
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63.9,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 160,
+        "waitMs": 63.1,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 14112,
+      "audioMs": 197.9,
+      "noticeMs": 195.8
+    }
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5112.8,
+    "restoreMs": 110.1,
+    "nextClickMs": 77.1,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 247.3,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 104,
+        "waitMs": 210.5,
+        "firstProgressMs": 125.7,
+        "checks": 11,
+        "steady": 5
+      },
+      "leadMs": 128,
+      "initialSilence": 11810,
+      "audioMs": 381.342,
+      "noticeMs": 398.4,
+      "recordEstimateMs": 380.342
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.8,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5560,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4274,
+      "audioMs": 41.842,
+      "noticeMs": 50.2,
+      "recordEstimateMs": 41.342
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 62.5,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 170.667,
+        "waitMs": 61.4,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 14626,
+      "audioMs": 196.542,
+      "noticeMs": 201.3,
+      "recordEstimateMs": 196.042
+    }
+  },
+  {
+    "run": 2,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5064.1,
+    "restoreMs": 187.2,
+    "nextClickMs": 61.8,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 202.9,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 120,
+        "waitMs": 174.2,
+        "firstProgressMs": 71.4,
+        "checks": 9,
+        "steady": 4
+      },
+      "leadMs": 35,
+      "initialSilence": 7749,
+      "audioMs": 244.337,
+      "noticeMs": 252.3
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.4,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5290.667,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 3909,
+      "audioMs": 41.837,
+      "noticeMs": 46.1
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63.5,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 141.333,
+        "waitMs": 62.9,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 8773,
+      "audioMs": 104.938,
+      "noticeMs": 105.3
+    }
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5080.1,
+    "restoreMs": 195.7,
+    "nextClickMs": 102.5,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 242.1,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 112,
+        "waitMs": 202.2,
+        "firstProgressMs": 117.4,
+        "checks": 10,
+        "steady": 4
+      },
+      "leadMs": 128,
+      "initialSilence": 11810,
+      "audioMs": 376.142,
+      "noticeMs": 377.2
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.5,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5400,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4272,
+      "audioMs": 41.5,
+      "noticeMs": 45.2
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 64.1,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 181.333,
+        "waitMs": 63.3,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 15138,
+      "audioMs": 198.142,
+      "noticeMs": 201.7
+    }
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "dense",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5154.9,
+    "restoreMs": 172.6,
+    "nextClickMs": 75.8,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 261.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 112,
+        "waitMs": 216.9,
+        "firstProgressMs": 131,
+        "checks": 11,
+        "steady": 5
+      },
+      "leadMs": 128,
+      "initialSilence": 11810,
+      "audioMs": 395.842,
+      "noticeMs": 397.8,
+      "recordEstimateMs": 394.842
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 1,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5621.333,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4914,
+      "audioMs": 42.042,
+      "noticeMs": 51.7,
+      "recordEstimateMs": 41.442
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 62.7,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 307,
+        "clockAgeMs": 160,
+        "waitMs": 61.5,
+        "firstProgressMs": 0,
+        "checks": 4,
+        "steady": 3
+      },
+      "leadMs": 128,
+      "initialSilence": 14112,
+      "audioMs": 196.7,
+      "noticeMs": 198.1,
+      "recordEstimateMs": 196.2
+    }
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Play",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5071.8,
+    "restoreMs": 245.5,
+    "nextClickMs": 69.5,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 224.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 112,
+        "waitMs": 184.7,
+        "firstProgressMs": 100.4,
+        "checks": 9,
+        "steady": 4
+      },
+      "leadMs": 35,
+      "initialSilence": 7365,
+      "audioMs": 266.238,
+      "noticeMs": 270.7
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.6,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5312,
+        "waitMs": 0.1,
+        "firstProgressMs": 0,
+        "checks": 1,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4933,
+      "audioMs": 42.038,
+      "noticeMs": 54.7
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 63,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 160,
+        "waitMs": 62.4,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 9669,
+      "audioMs": 104.438,
+      "noticeMs": 111.3
+    }
+  },
+  {
+    "run": 3,
+    "chromium": "151.0.7922.34",
+    "platform": "win32",
+    "sha256": "b1cc85a8383ecce647b8bfadc70d1754878a521f155406b2b72f657b722a55c5",
+    "button": "Record",
+    "chord": "sparse",
+    "requestedIdleMs": 5000,
+    "edition": "Volca Revival Studio 2.11",
+    "idleMs": 5133.6,
+    "restoreMs": 136.5,
+    "nextClickMs": 62.5,
+    "cold": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 235.3,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 101.333,
+        "waitMs": 187.6,
+        "firstProgressMs": 104.6,
+        "checks": 10,
+        "steady": 5
+      },
+      "leadMs": 35,
+      "initialSilence": 6853,
+      "audioMs": 276.738,
+      "noticeMs": 282.6,
+      "recordEstimateMs": 275.338
+    },
+    "idle": {
+      "context": 1,
+      "rate": 48000,
+      "armMs": 0.9,
+      "clock": {
+        "policy": "warm",
+        "targetMs": 0,
+        "clockAgeMs": 5560,
+        "waitMs": 0,
+        "firstProgressMs": 0,
+        "checks": 0,
+        "steady": 0
+      },
+      "leadMs": 35,
+      "initialSilence": 4293,
+      "audioMs": 42.337,
+      "noticeMs": 49.2,
+      "recordEstimateMs": 41.838
+    },
+    "restored": {
+      "context": 2,
+      "rate": 48000,
+      "armMs": 65.8,
+      "clock": {
+        "policy": "steady",
+        "targetMs": 400,
+        "clockAgeMs": 160,
+        "waitMs": 64.7,
+        "firstProgressMs": 0,
+        "checks": 3,
+        "steady": 3
+      },
+      "leadMs": 35,
+      "initialSilence": 9669,
+      "audioMs": 107.238,
+      "noticeMs": 114.5,
+      "recordEstimateMs": 106.738
+    }
+  }
+]
