@@ -1,0 +1,194 @@
+[
+  {
+    "run": 50655001330,
+    "job": 156311147699,
+    "attempt": 1,
+    "commit": "bf9ed9ced70123feee92b22c8f17496db50d06bf",
+    "observed": [
+      {
+        "at": "2026-12-20T17:31:23.767+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.16.0",
+        "observerDelayMs": 20,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:23.767+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.16.0",
+        "observerDelayMs": 20,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:23.767+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.16.0",
+        "observerDelayMs": 20,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:28.994+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.16.0",
+        "observerDelayMs": 7,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:28.994+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.16.0",
+        "observerDelayMs": 7,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:28.994+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.16.0",
+        "observerDelayMs": 7,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:43.912+00:00",
+        "phase": "exit-read",
+        "state": "still-busy",
+        "stage": "open",
+        "version": "2.17.0",
+        "observerDelayMs": 12,
+        "fileRole": "executable",
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "samplesMs": [
+          0,
+          109,
+          203,
+          312,
+          406,
+          515,
+          609,
+          718,
+          812,
+          906,
+          1015,
+          1109,
+          1218,
+          1312,
+          1422,
+          1515,
+          1609,
+          1718,
+          1812,
+          1922,
+          2000
+        ],
+        "result": "still-busy"
+      },
+      {
+        "at": "2026-12-20T17:31:43.912+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.17.0",
+        "observerDelayMs": 12,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-20T17:31:43.912+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.17.0",
+        "observerDelayMs": 12,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      }
+    ]
+  }
+]

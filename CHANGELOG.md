@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.17 · Opening chords, clock progress and loop edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/38) · 20 December 2026
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.17.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/intel.html) · [Results and limitations](workstation/results-2.17.md)
+
+- Live prepares a dense opening chord before scheduling it and reports the margin of the last voice. [Opening chords](workstation/chord-preparation.md) explains when preparation applies.
+- [Clock progress](workstation/long-rehearsal.md) compares the first and last 15 seconds of a one-minute take. Save the readings as CSV. [Probe evidence](workstation/probe-spacing.md) distinguishes a late opening from a possible masked note.
+- [Deferred edits](workstation/edit-feedback.md#follow-a-step-across-scenes) follow the original step through queued scene changes. Separate A/B rehearsal leaves the pending edit alone.
+- [Windows Setup checks](desktop/install_check.md) reopen the previous project after a refused update and measure exclusive file access at seven exits. The [first interrupted run](workstation/windows-stopped-2.17.json) remains in the record.
+- [Bass and Keys range review](recovery/range_sources.md) identifies which previous reports agree, conflict, partially overlap or leave a range unsupported. This offline comparison cannot establish physical recoverability.
+
 ## [Studio 2.16 · Play after preview, missed probes and deferred edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/37) · 20 December 2026
 
 [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.16.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.16/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.16/intel.html) · [Results and limitations](workstation/results-2.16.md)

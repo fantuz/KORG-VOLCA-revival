@@ -43,6 +43,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.17
 
+**[Interactive 2.17 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/intel.html) · [2.16 vs 2.17 results](workstation/results-2.17.md)
+
 [Opening chords](workstation/chord-preparation.md) · [Clock progress](workstation/long-rehearsal.md) · [Deferred edits](workstation/edit-feedback.md) · [Windows exits](desktop/install_check.md) · [Bass and Keys ranges](recovery/range_sources.md)
 
 ## Try Studio 2.16

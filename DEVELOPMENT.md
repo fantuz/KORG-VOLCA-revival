@@ -288,6 +288,29 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.17 checks
+
+For a matched run use the [2.17 build source](https://github.com/fantuz/KORG-VOLCA-revival/tree/bf9ed9ced70123feee92b22c8f17496db50d06bf) and copy the [2.16 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/8ebd5ef374b93038674c0f79c0aac76838672696/studio.html) to `build/editor216/studio.html`. Run the retained-data and field guide checks on the documentation revision. Use Python 3.12, Node 24 and Playwright 1.62.1 with Chromium. Time each test separately on a quiet machine. All use internal audio or synthetic inputs.
+
+```sh
+python -m unittest desktop.test_install_check recovery.test_range_sources
+node --test workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_edit_feedback.cjs workstation/test_rehearsal.cjs
+node workstation/test_first_audio_ui.cjs --live --warm-series build/editor216/studio.html studio.html
+node workstation/test_first_audio_ui.cjs --live --warm-series --sounding build/editor216/studio.html studio.html
+node workstation/test_live_stall_ui.cjs build/editor216/studio.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=pair build/editor216/studio.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=none build/editor216/studio.html studio.html
+node workstation/test_probe_spacing_ui.cjs studio.html
+node workstation/test_edit_feedback_ui.cjs studio.html
+node --test workstation/test_live_stall.cjs workstation/test_studies216.cjs workstation/test_studies217.cjs
+node workstation/test_guide217_ui.cjs
+node workstation/test_intel217_ui.cjs
+```
+
+To check whether score density or a prior cancellation changes Mac clock speed, run `node workstation/test_clock_controls217.cjs` on a quiet host and again with `CONTROL_ORDER=reverse`. Run `--smoke` for a four-bar functional check only. The [dedicated workflow](.github/workflows/studio-clock-controls-217.yml) preserves interrupted reports without changing the release job's timeout.
+
+The [warm starts](.github/workflows/studio-warm-217.yml), [Mac clocks](.github/workflows/studio-macs-217.yml), [Intel probes](.github/workflows/studio-intel-217.yml) and [paired Intel apps](.github/workflows/studio-intel-apps-217.yml) pin the inputs for each comparison. Use a disposable runner for the [Windows lock cases](.github/workflows/studio-guard.yml). Preserve the failed observer journal even if a fresh host passes. [Results and raw files](workstation/results-2.17.md) distinguish these attempts.
+
 ## Studio 2.16 checks
 
 The [distribution checkpoint](https://github.com/fantuz/KORG-VOLCA-revival/tree/8ebd5ef374b93038674c0f79c0aac76838672696) pins the editor, package sources and build tests. The [Mac browser](.github/workflows/studio-macs-216.yml) and [Intel](.github/workflows/studio-intel-216.yml) comparisons check both editor digests before timing. The [paired Intel workflow](.github/workflows/studio-intel-apps-216.yml) also pins the disk images. Runner artifacts expire. The [measurement tables](workstation/results-2.16.md) link to the retained data.
