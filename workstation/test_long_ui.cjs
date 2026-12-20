@@ -144,7 +144,9 @@ async function main(){
       demo.late=[{step:47,voice:1,source:'ordinary',track:3,note:55,offsetTicks:0,
         dueMs:6212.5,readyMs:6214.5,marginMs:-2,shiftMs:2,stepMs:3,wakeMs:25}]
       await open(JSON.stringify(demo))
-      await page.waitForFunction(()=>!$('tcLongClocks').hidden)
+      // The previous imported minute already shows clock rows. Wait for
+      // the new, single-block file to replace it before checking voice 1.
+      await page.waitForFunction(()=>$('tcLongClockRows').rows.length===1&&!$('tcLongEvents').hidden)
       assert.match(await page.textContent('#tcLongVoice'),/Step 47 · voice 1 · Volca Bass VCO 3/)
       assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(demo))
       await page.click('#tcLongRun')
