@@ -1,0 +1,162 @@
+{
+  "format": "studio-rehearsal/1",
+  "mode": "live",
+  "cycles": 8,
+  "steps": 448,
+  "voices": 160,
+  "loadVoices": 0,
+  "probes": 160,
+  "rate": 48000,
+  "attacks": 160,
+  "referenceAttacks": 160,
+  "trace": "aligned",
+  "maxResidualMs": 0.285,
+  "lateSteps": 0,
+  "lateVoices": 0,
+  "restarts": 0,
+  "maxGapMs": 83,
+  "sustainedGuards": 0,
+  "minMarginMs": 18.667,
+  "blocks": [
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 18.667,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 36,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 76,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 85.833,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 64.333,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 55.667,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 59,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    },
+    {
+      "ordinary": 0,
+      "roll": 0,
+      "probe": 0,
+      "minMarginMs": 60,
+      "signal": false,
+      "restarts": 0,
+      "peakMs": 0.285
+    }
+  ],
+  "late": [],
+  "playbackMs": 129925.4,
+  "audioClockMs": 60130.667,
+  "clocks": [
+    {
+      "maxGapMs": 73.8,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7520.4,
+      "audioClockMs": 7525.333
+    },
+    {
+      "maxGapMs": 69.4,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7808.7,
+      "audioClockMs": 7498.667
+    },
+    {
+      "maxGapMs": 82.4,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 21590.8,
+      "audioClockMs": 7509.333
+    },
+    {
+      "maxGapMs": 83,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 35235.3,
+      "audioClockMs": 7504
+    },
+    {
+      "maxGapMs": 78.4,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 35172.7,
+      "audioClockMs": 7493.333
+    },
+    {
+      "maxGapMs": 72.9,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7505.6,
+      "audioClockMs": 7509.333
+    },
+    {
+      "maxGapMs": 72.5,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7529.6,
+      "audioClockMs": 7530.667
+    },
+    {
+      "maxGapMs": 69.8,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7562.3,
+      "audioClockMs": 7560
+    }
+  ],
+  "workload": "reference",
+  "status": "ok",
+  "recorder": {
+    "frames": 2886144,
+    "wavFrames": 2886144,
+    "jumps": 61
+  }
+}

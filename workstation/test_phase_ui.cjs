@@ -1,4 +1,5 @@
 // node workstation/test_phase_ui.cjs previous.html studio.html
+// Append --step172 to replay the later 2.20 Intel schedule observation.
 // Muted local replay. The real transport renders a 32-bar marker score.
 // The audio clock during setup is modeled. Rendering uses the original clock.
 'use strict'
@@ -63,6 +64,8 @@ async function replay(plan){
     attacks:result.attacks,trace:result.traceCheck.state,blockPeaksMs:result.blockPeaksMs,
     endShiftMs:ms(when-lead-map.seconds),finalResidualMs:
       +(result.attackMs.at(-1)-result.referenceMs.at(-1)-result.medianOffsetMs).toFixed(3),
+    ...(plan.step===172?{changeFromOpeningMs:+((result.attackMs.at(-1)-result.attackMs[0])-
+      (result.referenceMs.at(-1)-result.referenceMs[0])).toFixed(3)}:{}),
     untouched:!ports.access&&snapshot===JSON.stringify(p)}
 }
 
@@ -77,6 +80,18 @@ async function main(){
       wakeMs:intel.report.maxGapMs,rate:intel.report.rate,placement:'modeled'}
   ]
   const files=process.argv.slice(2)
+  if(files.at(-1)==='--step172'){
+    files.pop()
+    const {job,report}=require('./rehearsals-2.20.json').find(t=>
+      t.host==='Intel Mac Electron'&&t.report.mode==='live')
+    const e=report.late[0]
+    assert.equal(e.step,172)
+    assert.ok(report.late.every(r=>r.step===e.step&&r.stepMs===e.stepMs&&r.wakeMs===e.wakeMs))
+    // All six late voices were ordinary notes. Apply only the measured
+    // scheduler interruption to the marker track, without synthesizing late voices.
+    plans.splice(0,plans.length,{job,step:e.step,lateMs:-e.stepMs,setupMs:0,
+      wakeMs:e.wakeMs,rate:report.rate,placement:'recorded'})
+  }
   assert.equal(files.length,2)
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
@@ -93,8 +108,15 @@ async function main(){
       assert.deepEqual([row.steps,row.restarts,row.lateSteps,row.lateVoices,row.attacks,row.trace,row.untouched],
         [448,1,1,plan.setupMs?1:0,160,'aligned',true])
       assert.equal(row.endShiftMs,version?0:plan.lateMs+12)
-      assert.ok(Math.abs(row.finalResidualMs-row.endShiftMs)<1)
-      assert.ok(Math.abs(Math.max(...row.blockPeaksMs)-(plan.lateMs+12+plan.setupMs))<1)
+      if(plan.step===172){
+        // Most markers follow the early stall. Centering on the median
+        // can hide a permanent shift, so compare to the opening marker.
+        assert.ok(Math.abs(row.changeFromOpeningMs-row.endShiftMs)<1)
+        if(version)assert.ok(row.blockPeaksMs.slice(4).every(x=>x<1))
+      }else{
+        assert.ok(Math.abs(row.finalResidualMs-row.endShiftMs)<1)
+        assert.ok(Math.abs(Math.max(...row.blockPeaksMs)-(plan.lateMs+12+plan.setupMs))<1)
+      }
       if(version)assert.ok(row.settled>plan.step&&row.settled<448)
       else assert.equal(row.settled,null)
     }

@@ -16,6 +16,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5a2b6638b4b972ba5c08e1225e4dc77139ebce0e
+          path: build/baseline
+          persist-credentials: false
+      - name: Verify the previous Studio editor for paired replays
+        run: echo "a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75  build/baseline/studio.html" | sha256sum -c -
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
@@ -25,21 +32,24 @@ jobs:
           package-manager-cache: false
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
-      - name: Verify Studio 2.18 and 2.19 measurements and stall replay
-        run: node --test workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs
+      - name: Verify Studio 2.18 through 2.20 measurements and stall replay
+        run: node --test workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
-      - name: Replay probe delays and the sparse opening, then verify the 2.19 guide and worksheet
+      - name: Replay stalls, scenes and openings, then verify the 2.20 guide and worksheet
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
-          node workstation/test_scene_transition220_ui.cjs studio.html
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --step172
+          node workstation/test_scene_transition220_ui.cjs build/baseline/studio.html studio.html
+          node workstation/test_onset220_ui.cjs studio.html
           node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
-          node workstation/test_guide219_ui.cjs
-          node workstation/test_intel219_ui.cjs
+          node workstation/test_guide220_ui.cjs
+          node workstation/test_intel220_ui.cjs
       - name: Check the standalone web app
         run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
       - name: Check live routes with synthetic ports only

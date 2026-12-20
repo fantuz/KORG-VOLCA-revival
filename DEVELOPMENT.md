@@ -288,6 +288,40 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.20 checks
+
+The [distribution revision](https://github.com/fantuz/KORG-VOLCA-revival/tree/83ab0a82868c19a25a8f946267492178418a1dbc) is the source for the published editor and packages. The first clock, start and matched Chromium comparisons used the [timing build](https://github.com/fantuz/KORG-VOLCA-revival/tree/c7d8a9b0b37c945fc3eb26559ec299f683674a5b). The check in `test_studies220.cjs` verifies that restoring just two label assignments reproduces the earlier HTML hash. The correction suppresses the timing label during playback and MIDI Follow, when the detector is off. Use [Studio 2.19](https://github.com/fantuz/KORG-VOLCA-revival/blob/5a2b6638b4b972ba5c08e1225e4dc77139ebce0e/studio.html) as `previous.html`. The [report](workstation/results-2.20.md), guide and evidence checks are on main. The hosted setup uses Python 3.12, Node 24 and Playwright 1.62.1. Install Chromium including the headless shell. Use a display for windowed trials. Keep timing studies serial on a given host. All MIDI and recovery examples use generated material.
+
+```sh
+python -m unittest desktop.test_install_check desktop.test_guard_transitions recovery.test_range_sources
+node --test workstation/test_phase.cjs workstation/test_recovery220.cjs workstation/test_long.cjs workstation/test_sound.cjs
+node workstation/test_phase_ui.cjs previous.html studio.html
+node workstation/test_phase_ui.cjs previous.html studio.html --step172
+node workstation/test_onset220_ui.cjs studio.html
+node workstation/test_scene_transition220_ui.cjs previous.html studio.html
+node workstation/test_sparse_probe218_ui.cjs previous.html studio.html
+node workstation/test_opening_restart_ui.cjs previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --study220 --cold-series previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --study220 --warm-series previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --study220 --warm-series --sounding previous.html studio.html
+node workstation/test_clock_restarts220.cjs previous.html studio.html
+node workstation/test_clock_restarts220.cjs previous.html studio.html --pause-study
+node workstation/test_mac_browser.cjs previous.html studio.html 2.19 2.20
+node workstation/test_intel_stalls_ui.cjs previous.html studio.html
+node workstation/test_live_stall_ui.cjs previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=pair previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=none previous.html studio.html
+node --test workstation/test_studies220.cjs workstation/test_traces220.cjs
+node workstation/test_guide220_ui.cjs
+node workstation/test_intel220_ui.cjs
+```
+
+The [Mac comparison](.github/workflows/studio-clock-restarts-220.yml) alternates full scores and markers with and without a preceding cancel. Set `CONTROL_ORDER=reverse` for the other order. `--smoke` shortens the second score to one cycle for a functional check. Keep the original 150-second limit for the full exercise. A clock crossing is measured at a block boundary or interruption, so it only bounds when the change occurred.
+
+The [pause study](.github/workflows/studio-pause-220.yml) keeps both editor hashes pinned and runs only the dense 2.20 score. After cancellation, it alternates immediate restarts with a requested 1.5-second wait. Compare the actual interval from closing the first audio context to opening the second. Keep unfinished clocks in the trial order. The delay applies only to this experiment.
+
+The [Windows preflight](.github/workflows/studio-guard.yml) uses disposable reader processes and text packages. The [real package workflow](.github/workflows/studio.yml) separately exercises upgrades. [Range disputes](recovery/range_sources.md#trace-a-disagreement-to-its-source) can be reviewed with fictional records offline.
+
 ## Studio 2.19 checks
 
 Use the [2.19 distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/5a2b6638b4b972ba5c08e1225e4dc77139ebce0e) and fetch [2.18 HTML](https://github.com/fantuz/KORG-VOLCA-revival/blob/1bf06c46b38419f86f231f5ad6ca3faa6f04caf9/studio.html) as `previous.html` in the root. The [evidence and field guide](workstation/results-2.19.md) live on main. Use Python 3.12, Node 24, Playwright 1.62.1 and Chromium. Run browser timings one at a time. The project examples are synthetic and the MIDI callbacks are simulated.

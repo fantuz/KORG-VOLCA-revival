@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.20 · Clock recovery, first notes and scene changes](https://github.com/fantuz/KORG-VOLCA-revival/milestone/41) · 21 December 2026
+
+[Seven downloads and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.20.0) · **[Interactive 2.20 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.20/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.20/intel.html) · [Measurements and exceptions](workstation/results-2.20.md)
+
+- After an isolated stall in local Live mode, Studio can [return gradually to the original beat](workstation/phase-recovery.md). In two simulated delays the final offset fell below 0.01 ms. The original late attack remains in the measurements. The Intel restart position is modeled.
+- The [clock display](workstation/long-rehearsal.md) shows cumulative delay and recovery for full and interrupted rehearsals. [First and last voice margins](workstation/live-start.md) are now visible. A recording starting on an active frame retains its audio without claiming an attack time. Joining playback or following MIDI leaves this measurement blank.
+- [Scene changes](workstation/edit-feedback.md) retain committed bars, meter and tempo after repeated pauses. Local rendering and synthetic MIDI verify the replacement bar independently.
+- [Windows Setup](desktop/install_check.md) holds earlier file checks while it inspects the remaining files. A separate portable upgrade test checks all three file roles before retiring a directory. A second reader can still block the change.
+- [Bass and Keys](recovery/range_sources.md#trace-a-disagreement-to-its-source) can trace conflicting declarations across sessions without exposing private identifiers. Physical restoration remains unverified.
+
 ## [Studio 2.19 · First notes, restart clocks and scene timing](https://github.com/fantuz/KORG-VOLCA-revival/milestone/40) · 20 December 2026
 
 [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.19.0) · **[Interactive 2.19 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.19/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.19/intel.html) · [2.18 vs 2.19 results](workstation/results-2.19.md)

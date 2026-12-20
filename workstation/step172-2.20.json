@@ -1,0 +1,70 @@
+[
+  {
+    "edition": "Volca Revival Studio 2.19",
+    "plan": {
+      "job": 156415954421,
+      "step": 172,
+      "lateMs": 78.817,
+      "setupMs": 0,
+      "wakeMs": 315.7,
+      "rate": 44100,
+      "placement": "recorded"
+    },
+    "settled": null,
+    "steps": 448,
+    "restarts": 1,
+    "lateSteps": 1,
+    "lateVoices": 0,
+    "firstLate": null,
+    "attacks": 160,
+    "trace": "aligned",
+    "blockPeaksMs": [
+      90.884,
+      90.884,
+      90.884,
+      90.862,
+      0.249,
+      0.272,
+      0.295,
+      0.317
+    ],
+    "endShiftMs": 90.817,
+    "finalResidualMs": 0.227,
+    "changeFromOpeningMs": 90.952,
+    "untouched": true
+  },
+  {
+    "edition": "Volca Revival Studio 2.20",
+    "plan": {
+      "job": 156415954421,
+      "step": 172,
+      "lateMs": 78.817,
+      "setupMs": 0,
+      "wakeMs": 315.7,
+      "rate": 44100,
+      "placement": "recorded"
+    },
+    "settled": 224,
+    "steps": 448,
+    "restarts": 1,
+    "lateSteps": 1,
+    "lateVoices": 0,
+    "firstLate": null,
+    "attacks": 160,
+    "trace": "aligned",
+    "blockPeaksMs": [
+      0.295,
+      0.295,
+      0.295,
+      86.44,
+      0.295,
+      0.295,
+      0.295,
+      0.295
+    ],
+    "endShiftMs": 0,
+    "finalResidualMs": -0.001,
+    "changeFromOpeningMs": 0.135,
+    "untouched": true
+  }
+]
