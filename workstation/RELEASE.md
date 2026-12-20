@@ -1,4 +1,4 @@
-# Prepare cold starts, trace stalls and time live edits
+# Protect opening notes, show scene targets and check restart clocks
 
 **[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Installation and rollback](../workstation/distribution.md#browser-support-and-upgrades)**
 
