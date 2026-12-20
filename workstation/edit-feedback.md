@@ -156,6 +156,20 @@ before read** remains final even if the rehearsal repeatedly plays
 that step in the current version or pinned reference. Resume the main
 transport and make another live edit to follow a new read.
 
+## Replacing a scene near the downbeat
+
+A scene choice applies to the **next unscheduled bar**. If you choose B, then change your mind and choose C, the relevant time is when Studio reads B’s downbeat. A slow last chord can bring that read forward. Choose the replacement early, especially when the timing display reports protected steps.
+
+The [offline scene test](test_scene_deadline218_ui.cjs) starts A at 40 BPM, queues B, then clicks C. The last chord and the new downbeat each have eight attacks. The test exercises the actual scene buttons, scheduler and audio graph with a simulated clock.
+
+| Requested C before the next beat | Normal setup, read 32 ms early | 25 ms setup, read 383 ms early |
+| --- | --- | --- |
+| 420 ms | A → C → C | A → C → C |
+| 360 ms | A → C → C | A → B → C |
+| 10 ms | A → B → C | A → B → C |
+
+The playhead accepts the request when it advances out of A. By the time the scheduler considers extra preparation, the pending request has cleared. A dense B can then get the longer window. A later choice of C still takes effect at the first available bar. These times describe this exercise only.
+
 ## Check it offline
 
 Run from the repository root with Node, Playwright and Chromium.

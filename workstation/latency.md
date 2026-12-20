@@ -28,7 +28,7 @@ The [Studio 2.4 Intel Mac measurements](https://github.com/fantuz/KORG-VOLCA-rev
 
 During local Live or Balanced playback, Studio now checks one upcoming step for 16 or more voice starts, counting active parts, chord notes and repeated hits. A busy step can use the existing 208 ms scheduling window before its first note. Previously, the scheduler could only react after building those voices. The silent dense and sustained benchmarks use the same check on the load mixer and keep the same score, detection, start lead and callback limits. The new `previewGuards` count in a saved probe reports how often the scheduler requested that window in advance. The actual queue can be shorter.
 
-The check skips the first step, Stage, step writing, pending scene changes at the downbeat and connections to MIDI inputs or outputs. The scheduler still reads the score when it queues the step. Once queued, edits to that step can take effect later. The early window ends at that step. Existing protection for later steps and recurring timer gaps remains active. A surprise stall, especially on the opening note, can still cause a late setup.
+The check skips the first step, Stage, step writing, a still-pending request at the downbeat and connections to MIDI inputs or outputs. The playhead can already have consumed a scene request by this check. See [replacing a scene near the downbeat](edit-feedback.md#replacing-a-scene-near-the-downbeat). The scheduler still reads the score when it queues the step. Once queued, edits to that step can take effect later. The early window ends at that step. Existing protection for later steps and recurring timer gaps remains active. A surprise stall, especially on the opening note, can still cause a late setup.
 
 ### Controlled comparison
 
