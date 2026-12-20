@@ -26,7 +26,7 @@ One stable release covers the browser, Windows, Linux and both Mac architectures
 | --- | --- |
 | [Late additions](../workstation/late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
 | [Reconnect devices](../workstation/reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
-| [Mac clocks](../workstation/clock-stability.md) | Compare elapsed and audio time under load. Busy local steps gain extra preparation time during sustained drift. |
+| [Mac clocks](../workstation/clock-stability.md) | Compare elapsed and audio time under load. Live and Balanced can prepare busy local steps earlier during sustained clock drift. |
 | [Readback coverage](../recovery/coverage_review.md) | Look for gaps hidden by duplicate ranges in Bass and Keys service reports. |
 | [Live edits](../workstation/live-edits.md) | Switch off a step before the beat. Notes already sounding and MIDI already sent are left alone. |
 | [Audio recovery](../workstation/audio-recovery.md) | After sleep or an interruption, save any partial WAV and choose **Restore audio**. Check MIDI and start again manually. |
@@ -39,7 +39,7 @@ One stable release covers the browser, Windows, Linux and both Mac architectures
 | [Sustained playback](../workstation/stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
 | [Bass and Keys](../recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](../recovery/service_history.md). |
 
-A steady clock can shorten the first wait for local Balanced playback. Dense chords keep 128 ms of setup time. Live, Stage and external MIDI keep their existing rules. See [playback timing](../workstation/latency.md).
+A steady clock can shorten the first wait for local Balanced playback. Dense chords keep 128 ms of setup time. Live, Stage and external MIDI keep their existing startup rules. See [playback timing](../workstation/latency.md).
 
 ### Synthetic checks
 

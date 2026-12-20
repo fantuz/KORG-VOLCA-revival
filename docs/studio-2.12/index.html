@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practice late note additions, reconnect MIDI, check Mac clock drift, verify Studio 2.12 downloads and review fictional Bass and Keys recovery evidence.">
+<title>Volca Revival Studio 2.12 · Field guide</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#b8bed2;--line:#3b4359;--panel:#202739;--dark:#101522;--mint:#bdc8ff;--gold:#ffb783;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 75vw 590px at 18% 0,#242844,transparent),#101522;font:16px/1.52 system-ui,sans-serif}
+main{max-width:1360px;margin:auto;padding:0 clamp(18px,4.5vw,64px)}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover{color:#edf0ff}
+button,input,select{font:inherit;color:inherit;accent-color:var(--mint);cursor:pointer}
+button,select{font-weight:600;border:1px solid var(--line);border-radius:7px;background:var(--dark);padding:10px 15px}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+header,header div,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header{padding-block:26px}
+.brand{gap:12px;font-size:17px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.brand span{border:1px solid #5968a0;padding:3px 8px;border-radius:6px;letter-spacing:.03em;color:var(--mint);font:600 14px var(--mono)}
+header a{font-size:15px;font-weight:600;text-decoration:none}
+.launch{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;color:#13162c;background:var(--mint)}
+.launch:hover{background:#dfe4ff;color:#13162c}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;background:var(--dark);border:1px solid #38435d;border-radius:12px}
+nav a{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:7px;color:var(--dim);font-size:15px;line-height:1.2;font-weight:650;text-decoration:none;min-height:48px;padding:8px}
+nav a span{font:13px var(--mono);color:#9aabb3}
+nav a:hover{background:var(--panel)}
+nav [aria-current]{background:#2e355b;color:var(--mint);box-shadow:inset 0 0 0 1px #6674aa}
+nav [aria-current] span{color:inherit}
+article{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.38fr);align-items:start;gap:clamp(30px,5vw,76px);margin:clamp(34px,4.5vw,62px) 0}
+.eyebrow{color:var(--gold);font:600 13px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.046em;margin:12px 0 22px}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:17px}
+p,ol{color:#dbe3e7;margin:15px 0}
+ol{padding-left:23px}
+li{padding-left:4px;margin-bottom:12px}
+li::marker{font-weight:650;color:var(--mint)}
+aside{border-left:3px solid var(--gold);margin:22px 0;padding-left:16px;font-size:15px;color:var(--dim)}
+strong{color:var(--ink)}
+.small,figcaption,footer{color:var(--dim);font-size:14px}
+figure{margin:0;position:relative}
+.zoom{width:100%;display:block;padding:0;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.zoom::after{content:"";position:absolute;inset:0}
+.zoom img{display:block;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0 0}
+figcaption span{color:var(--mint);white-space:nowrap}
+dialog{max-width:95vw;max-height:93dvh;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--dark)}
+dialog::backdrop{background:#000c}
+dialog form{display:flex;justify-content:end;position:sticky;top:0;left:0;margin-bottom:8px}
+dialog button{color:var(--mint)}
+dialog img{display:block;cursor:zoom-out;max-width:none}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#222a40,#1a2030);border-radius:12px;padding:clamp(16px,2.1vw,28px)}
+figure+.panel{margin-top:23px}
+.panel h2{font-size:20px}
+.panel p:last-child,.panel aside:last-child{margin-bottom:0}
+.panel hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+select{max-width:100%;font-size:15px}
+label{display:block;font-weight:600}
+.wide{width:100%;margin-top:7px}
+.modes{display:flex;gap:4px;border-radius:8px;background:var(--dark);padding:4px}
+.modes button{font-size:14px;font-weight:600;min-width:44px;padding:8px 11px;flex-grow:1;border-color:transparent}
+.modes button:hover{color:var(--mint)}
+.modes [aria-pressed=true]{color:var(--mint);background:#383f6a}
+.reading{background:var(--dark);border-radius:8px;padding:17px;margin-top:18px;overflow-wrap:anywhere}
+.reading h3,.reading b{color:var(--mint)}
+.reading p{margin:6px 0 0;font-size:15px}
+input[type=range]{width:100%;margin:5px 0 8px;min-height:36px}
+.band{height:4px;border-radius:5px;margin:-6px 8px 9px}
+#lead+.band{background:linear-gradient(90deg,var(--gold) 16.667%,var(--mint) 16.667%) left center/100% 100% no-repeat}
+#first+.band,#second+.band{background:linear-gradient(90deg,var(--gold) 40%,var(--mint) 40% 80%,var(--gold) 80%) left center/100% 100% no-repeat}
+output{color:var(--mint);font:600 17px var(--mono)}
+#hash{display:block;user-select:all;color:var(--gold);font:14px/1.55 var(--mono)}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,70px)}
+.shelf,footer{border-top:1px solid var(--line);padding:28px 0}
+.shelf p{font-size:15px;max-width:60ch;color:var(--dim)}
+.shelf ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0}
+.shelf li{margin:0;padding:0}
+.shelf li a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);padding:12px 14px;border-radius:6px;font-size:14px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px;height:100%}
+.shelf li a:hover{outline:1px solid var(--mint);color:var(--mint)}
+.shelf small{font:12px var(--mono);color:var(--mint);white-space:nowrap}
+footer{justify-content:flex-start}
+footer span{margin-right:auto}
+@media(max-width:995px){
+ article{grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:28px}
+ nav a{gap:7px}
+
+ .shelf li a{padding:10px}
+}
+@media(max-width:825px){
+ main{max-width:720px}
+ header{padding-block:18px}
+ nav{display:flex;flex-wrap:wrap}
+ nav a{flex:1 1 28%;min-height:44px}
+ article,.shelf{grid-template-columns:minmax(0,1fr)}
+ article{margin:32px 0;gap:24px}
+ h1{font-size:clamp(32px,6vw,42px);margin:8px 0 14px}
+ aside{margin:18px 0}
+}
+@media(max-width:560px){
+ header div:not(.brand){width:100%}
+ nav a{gap:5px;padding:5px;font-size:14px}
+ nav a span{display:none}
+ .brand{width:100%;gap:6px;font-size:clamp(12px,3.95vw,16px);letter-spacing:.065em;flex-wrap:nowrap}
+ .brand svg{width:26px}
+ .brand span{font-size:13px}
+ footer span{width:100%}
+ .modes{width:100%;gap:2px}
+ .modes button{padding-inline:4px;font-size:13px}
+ .shelf ul{grid-template-columns:minmax(0,1fr);gap:7px}
+ .shelf li a{padding:10px 14px}
+}
+.tag{font:600 12px var(--mono);color:var(--mint);border:1px solid #51597d;background:#282f50;border-radius:50px;padding:4px 10px}
+.gap{margin-top:18px}
+.ends{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font:13px/1.4 var(--mono)}
+.ends span:last-child{text-align:right}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tools button:first-child{background:var(--mint);color:#141a32;border-color:transparent}
+.tools button:first-child:hover{background:#e8eaff}
+.reading{border-left:3px solid var(--mint)}
+.reading.wait{border-color:var(--gold)}
+.reading.wait h3{color:var(--gold)}
+.map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:22px 0 12px}
+.map span{background:#41476d;color:#ecedff;display:grid;place-items:center;min-height:24px;aspect-ratio:1;border-radius:4px;font:600 13px var(--mono)}
+.map .problem{color:#22160f;background:var(--gold)}
+output{font-size:20px}
+a:not(.launch):not(nav a){overflow-wrap:anywhere}
+@media(max-width:1040px){.map{grid-template-columns:repeat(8,minmax(0,1fr))}.map span{aspect-ratio:auto;min-height:28px}}
+@media(max-width:520px){.tools button{width:100%}.map span{min-height:23px}.panel h2{font-size:19px}.ends{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.12</span>
+ </div>
+ <div><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0">Release notes</a><a class="launch" href="../">Open Studio <span aria-hidden="true">↗</span></a></div>
+</header>
+<nav aria-label="Guide chapters">
+ <a href="#edits" aria-current="page"><span>01</span>Late notes</a>
+ <a href="#devices"><span>02</span>Reconnect</a>
+ <a href="#clocks"><span>03</span>Mac timing</a>
+ <a href="#upgrade"><span>04</span>Upgrades</a>
+ <a href="#research"><span>05</span>Bass &amp; Keys</a>
+</nav>
+<article data-page="edits">
+ <section>
+  <p class="eyebrow">Volca Bass &nbsp; / &nbsp; VCO 1 &nbsp; / &nbsp; 60 BPM</p>
+  <h1>Catch the next step</h1>
+  <p>Studio can add a note to a step it already prepared. Try slipping a Bass note between the playhead and the next beat.</p>
+  <ol>
+   <li>Disconnect MIDI and leave <strong>Overdub</strong> off. In <strong>MIDI → Timing</strong>, set Response to <strong>Stage</strong>.</li>
+   <li>At 60 BPM, add notes on 1, 5, 9 and 13. Press <strong>Play</strong>. Each sixteenth note lasts a quarter of a second.</li>
+   <li>When step 7 lights up, tap the empty cell at 8. Listen for the extra note <strong>on 8</strong>. Try switching it off again before it sounds.</li>
+  </ol>
+  <aside>This also works in Live and Balanced. Studio needs more than 6 ms of audio time left when preparation starts. Input delay can use up part of that margin.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/late-additions.md">See the rules for rolls, ties and loops</a>
+ </section>
+ <div>
+  <figure>
+   <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot. Studio at 60 BPM. The playhead underlines step 7 and a white outline marks the new C2 on step 8 of Volca Bass VCO 1."><img src="bass.png" width="1775" height="555" alt="Studio at 60 BPM. The playhead underlines step 7 and a white outline marks the new C2 on step 8 of Volca Bass VCO 1."></button>
+   <figcaption>Step 7 is playing. The new C2 is on 8. <span aria-hidden="true">Enlarge ↗</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="addTitle">
+   <div class="row"><h2 id="addTitle">Will it play this time?</h2><span class="tag">Simulation</span></div>
+   <p class="small">One empty step is already queued. Move the slider across the 6 ms boundary or change the setup.</p>
+   <div class="row"><label for="lead">Time before step 8</label><output id="leadText" for="lead">18 ms</output></div>
+   <input id="lead" aria-describedby="leadHelp" type="range" min="0" max="36" step="1" value="18">
+   <div class="band" aria-hidden="true"></div>
+   <div class="ends" aria-hidden="true"><span>On the beat</span><span>36 ms early</span></div>
+   <label for="case" class="gap">Playback setup</label>
+   <select id="case" class="wide">
+    <option value="local">Local · plain step</option>
+    <option value="midi">MIDI route active</option>
+    <option value="overdub">Overdub on</option>
+    <option value="tie">Next step ties or slides</option>
+   </select>
+   <div id="noteStatus" class="reading" aria-live="polite" aria-atomic="true">
+    <h3 id="noteTitle">Eligible on this pass</h3>
+    <p id="noteBody">Studio can schedule the note for step 8.</p>
+   </div>
+   <p class="small" id="leadHelp">The orange segment marks 6 ms or less. This simulation stays silent and leaves your project alone.</p>
+  </section>
+ </div>
+</article>
+<article data-page="devices" hidden>
+ <section>
+  <p class="eyebrow">MIDI &nbsp; / &nbsp; Live MIDI</p>
+  <h1>Bring a port back</h1>
+  <p>If a MIDI port disappears, Studio disconnects the routes and disarms Overdub. Internal playback can continue. A song following an external clock pauses.</p>
+  <ol>
+   <li>Check the receiver for held notes. Reconnect the interface. If the editor offers <strong>Restore audio</strong>, use it first.</li>
+   <li>Open <strong>MIDI → Live MIDI</strong>. Choose <strong>Review previous ports</strong>. Check every input, output and cable.</li>
+   <li>Stop playback and finish recording. Choose <strong>Apply routing</strong>. Start the transport and re-enable Overdub separately if needed.</li>
+  </ol>
+  <aside>If you still hear your mix after an audio device change, choose <strong>Keep audio</strong>. Otherwise stop, save any take, check the system output and choose <strong>Reset audio</strong>, then <strong>Restore audio</strong>.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/reconnect.md">What Studio remembers in this window</a>
+ </section>
+ <div>
+  <figure>
+   <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot. Studio reports MIDI off and offers Review previous ports and Forget ports for a returning Bass interface."><img src="ports.png" width="1113" height="347" alt="Studio reports MIDI off and offers Review previous ports and Forget ports for a returning Bass interface."></button>
+   <figcaption>A simulated output has returned. MIDI is off. <span aria-hidden="true">Enlarge ↗</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="routeTitle">
+   <div class="row"><h2 id="routeTitle">Try a reconnection</h2><span class="tag">Simulation</span></div>
+   <p class="small">The guide uses a fictional Bass output. It never requests MIDI access.</p>
+   <label for="situation">What came back?</label>
+   <select class="wide" id="situation">
+    <option value="same">All port details match</option>
+    <option value="id">Same name, different ID</option>
+    <option value="missing">One output is missing</option>
+    <option value="swap">Port replaced after review</option>
+   </select>
+   <div class="reading" aria-live="polite" aria-atomic="true">
+    <h3 id="routeHead">MIDI off</h3>
+    <p id="routeBody">Review the route before opening any ports.</p>
+   </div>
+   <div class="tools"><button id="routeNext">Review previous ports</button><button id="routeAgain">Start over</button></div>
+   <p class="small">Studio compares port ID, direction, name and manufacturer. Verify the physical device even when those fields match.</p>
+  </section>
+ </div>
+</article>
+<article data-page="clocks" hidden>
+ <section>
+  <p class="eyebrow">MIDI &nbsp; / &nbsp; Timing &nbsp; / &nbsp; Audio clock</p>
+  <h1>Read both clocks</h1>
+  <p>A complete recording can still play slowly. Check how far the audio clock advances during each second on the computer.</p>
+  <ol>
+   <li>Play a local song. Open <strong>MIDI → Timing</strong> and find <strong>Audio clock</strong>. A reading of 50% means a second of audio took two seconds.</li>
+   <li>Run <strong>One-minute rehearsal</strong> with the backing parts and again with probes alone. Compare elapsed and audio time in each four-bar block.</li>
+   <li>On a Mac, try the app and Chromium on the same output. If the warning persists, check the output device before performing.</li>
+  </ol>
+  <aside>The Mac app requests protection against app suspension while audio is audible. The screen can still sleep. Giving a busy step more preparation time cannot speed up a slow output.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/clock-stability.md">How clock protection works</a>
+ </section>
+ <div>
+  <figure>
+   <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot. The Timing and activity view shows the Stage response and Audio clock percentage in the status text."><img src="timing.png" width="1113" height="318" alt="The Timing and activity view shows the Stage response and Audio clock percentage in the status text."></button>
+   <figcaption>Stage in muted Windows Chromium. <span aria-hidden="true">Enlarge ↗</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="clockTitle">
+   <div class="row"><h2 id="clockTitle">Two clock samples</h2><span class="tag">Simulation</span></div>
+   <p class="small">The orange segments mark unusually low or high readings. Try two local readings with eight events on the next step and no other safeguards.</p>
+   <div class="modes" role="group" aria-label="Response">
+    <button aria-pressed="false">Live</button><button aria-pressed="true">Balanced</button><button aria-pressed="false">Stage</button>
+   </div>
+   <div class="row gap"><label for="first">Previous reading</label><output id="firstText" for="first">65%</output></div>
+   <input id="first" type="range" min="40" max="140" step="5" value="65">
+   <div class="band" aria-hidden="true"></div>
+   <div class="row"><label for="second">Current reading</label><output id="secondText" for="second">75%</output></div>
+   <input id="second" type="range" min="40" max="140" step="5" value="75">
+   <div class="band" aria-hidden="true"></div>
+   <div id="clockResult" class="reading" aria-live="polite" aria-atomic="true">
+    <h3 id="clockHead">Two slow samples</h3>
+    <p id="clockBody">Balanced can prepare a busy step up to 400 ms ahead.</p>
+   </div>
+   <p class="small">Two readings below 80% or two above 120% trigger a warning. One healthy sample clears the protection.</p>
+  </section>
+ </div>
+</article>
+<article data-page="upgrade" hidden>
+ <section>
+  <p class="eyebrow">From Studio 2.11 · Windows and more</p>
+  <h1>Keep a way back</h1>
+  <p>On Windows, Setup and the portable ZIP now have independent installation checks and upgrade records. Keep using the same edition to protect your working setup.</p>
+  <ol>
+   <li>Save your project, sets and recordings outside the app folder. Make a <strong>Librarian</strong> backup. Verify your copies before closing Studio.</li>
+   <li>Wait for Studio to exit. Run Setup over the existing installation, or unpack the portable ZIP in a fresh folder.</li>
+   <li>Open a copy in 2.12. Check the notes, sample clips, tempo changes and set order. Restart and check again.</li>
+  </ol>
+  <aside>If the update fails, keep both copies. Use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.11.0">2.11 package</a> and a separate account or browser profile with your pre-upgrade files.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/desktop/install_check.md">How the upgrade test works</a>
+ </section>
+ <section class="panel">
+  <h2>Verify your download</h2>
+  <p><label for="package">Which package are you updating?</label>
+  <select class="wide" id="package">
+   <option value="0">Desktop browser · Offline (ZIP)</option>
+   <option value="1" selected>Windows x64 · Setup (EXE)</option>
+   <option value="2">Windows x64 · Portable (ZIP)</option>
+   <option value="3">Mac · Apple silicon (DMG)</option>
+   <option value="4">Mac · Intel (DMG)</option>
+   <option value="5">Linux amd64 · Debian (DEB)</option>
+   <option value="6">Linux amd64 · Portable (tar.gz)</option>
+  </select></p>
+  <div class="row">
+   <a id="file" href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-windows-x64-setup.exe">Download EXE</a>
+   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  </div>
+  <div class="reading" aria-live="polite">
+   <h3 id="shell">PowerShell</h3>
+   <p>Run this in the download folder.</p>
+   <code id="hash">Get-FileHash -Algorithm SHA256 .\Volca-Revival-Studio-2.12.0-windows-x64-setup.exe</code>
+   <p>Compare every character with the matching entry in the checksum list. If they differ, stop.</p>
+  </div>
+  <p id="otherShells" class="small" hidden>For Mac and Linux commands, see <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/distribution.md#check-the-download-before-opening-it">other verification methods</a>.</p>
+  <p id="install">Close Studio. Run Setup under the same user account and keep the original installation path.</p>
+  <hr>
+  <p class="small">Desktop builds lack publisher signatures. Mac apps use ad hoc signing without notarization. Keep system protections on.</p>
+  <p class="small">Checks cover a simulated interruption after Studio exits, rollback and retry. Power loss during installation remains untested.</p>
+ </section>
+</article>
+<article data-page="research" hidden>
+ <section>
+  <p class="eyebrow">Bass and Keys &nbsp; / &nbsp; Theoretical recovery</p>
+  <h1>Find a missing block</h1>
+  <p>Two ranges in a service report can add up to the expected byte count while describing the same bytes twice.</p>
+  <ol>
+   <li>Keep the original documents private. Check the board identities and service records first.</li>
+   <li>Review the <strong>main board</strong> and <strong>panel</strong> separately. Ask for the view, starting offset, length and state of each range within one pass.</li>
+   <li>Record unknowns explicitly. Request clarification about repeated, missing, omitted or substituted bytes.</li>
+  </ol>
+  <aside>The reviewer reads descriptions only. Complete ranges cannot verify the bytes, calibration, saved music or a physical restore. Never interrupt power or create faults to fill gaps.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/coverage_review.md">Use the offline coverage reviewer</a>
+ </section>
+ <section class="panel" aria-labelledby="panelTitle">
+  <div class="row"><h2 id="panelTitle">8,192 panel bytes</h2><span class="tag">Fictional report</span></div>
+  <p>The first range lists 8,064 bytes at offset 0. Each square represents 128 bytes. Change the final entry to see which blocks the report covers.</p>
+  <label for="range">Last 128 bytes reported</label>
+  <select id="range" class="wide">
+   <option value="duplicate">Read at offset 0</option>
+   <option value="complete">Read at offset 8,064</option>
+   <option value="omitted">Omitted at offset 8,064</option>
+   <option value="substituted">Substituted at offset 8,064</option>
+   <option value="unknown">Unknown state at offset 8,064</option>
+  </select>
+  <div class="map" id="blocks" aria-hidden="true"></div>
+  <div class="ends" aria-hidden="true"><span>First block · 0</span><span>Last block · 63</span></div>
+  <div class="reading" id="coverage" aria-live="polite" aria-atomic="true">
+   <h3 id="finding">7,936 bytes read once</h3>
+   <p id="details">The first 128 bytes appear twice. The final 128 bytes are missing.</p>
+  </div>
+  <p class="small">This example uses one panel profile. Different board revisions require confirmation. This exercise accepts no private records.</p>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/record_reconciliation.md">Check a service history first</a>
+ </section>
+</article>
+<div class="shelf">
+ <section id="studies">
+  <h2>Compare 2.11 and 2.12</h2>
+  <p>In <strong>MIDI → Timing → Compare saved timing</strong>, open a study in A. Select <strong>Match across releases → Compare editions in A</strong>. For the minute, use <strong>Open rehearsal JSON</strong> in One-minute rehearsal.</p>
+  <ul>
+   <li><a href="Windows-2.11-vs-2.12.json" download>Local Windows <small>JSON ↓</small></a></li>
+   <li><a href="Hosted-2.11-vs-2.12.json" download>Hosted platforms <small>JSON ↓</small></a></li>
+   <li><a href="Repeat-2.11-vs-2.12.json" download>Hosted repeat <small>JSON ↓</small></a></li>
+   <li><a href="Intel-2.11-vs-2.12.json" download>Intel Mac <small>JSON ↓</small></a></li>
+   <li><a href="Intel-repeat-2.11-vs-2.12.json" download>Intel Mac repeat <small>JSON ↓</small></a></li>
+   <li><a href="Rehearsal-2.12.json" download>One-minute rehearsal <small>JSON ↓</small></a></li>
+  </ul>
+  <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.12.md">Read the measurements and limits</a></p>
+ </section>
+ <section id="downloads">
+  <h2>Get Studio 2.12</h2>
+  <p>Use the <a href="../">web editor</a> or choose a local copy. Check the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/distribution.md">installation guide</a> before opening a download. Desktop apps lack publisher signatures and Mac notarization.</p>
+  <ul>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12-portable.zip" data-package="0">Desktop browser · Offline <small>ZIP ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-windows-x64-setup.exe" data-package="1">Windows x64 · Setup <small>EXE ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-windows-x64.zip" data-package="2">Windows x64 · Portable <small>ZIP ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-macos-arm64.dmg" data-package="3">Mac · Apple silicon <small>DMG ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-macos-x64.dmg" data-package="4">Mac · Intel <small>DMG ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/volca-revival-studio_2.12.0_amd64.deb" data-package="5">Linux amd64 · Debian <small>DEB ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-linux-amd64.tar.gz" data-package="6">Linux amd64 · Portable <small>tar.gz ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/SHA256SUMS.txt">SHA-256 checksums <small>TXT ↓</small></a></li>
+  </ul>
+ </section>
+</div>
+<footer>
+ <span>Volca Revival Studio · 2.12</span>
+ <a href="../studio-2.11/">Previous guide</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/README.md">Handbook</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival">GitHub</a>
+</footer>
+</main>
+<dialog aria-label="Enlarged screenshot">
+ <form method="dialog"><button>Close</button></form>
+ <img alt="">
+</dialog>
+<script>
+'use strict'
+const id=name=>document.getElementById(name)
+const all=selector=>[...document.querySelectorAll(selector)]
+const pages=all('article')
+const nav=all('nav a')
+const dialog=document.querySelector('dialog')
+function chapter(){
+  if(dialog.open)dialog.close()
+  const page=pages.find(p=>p.dataset.page===location.hash.slice(1))||pages[0]
+  for(const p of pages)p.hidden=p!==page
+  for(const link of nav){
+    if(link.hash==='#'+page.dataset.page)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+  document.title=page.querySelector('h1').textContent+' · Studio 2.12'
+}
+addEventListener('hashchange',chapter)
+chapter()
+nav.forEach((link,i)=>link.addEventListener('keydown',e=>{
+  const next={ArrowRight:(i+1)%nav.length,ArrowLeft:(i+nav.length-1)%nav.length,Home:0,End:nav.length-1}[e.key]
+  if(!Number.isInteger(next))return
+  e.preventDefault()
+  nav[next].focus()
+  nav[next].click()
+}))
+const large=dialog.querySelector('img')
+const compact=matchMedia('(max-width:825px)')
+const figures=all('article figure').map(image=>({image,column:image.parentElement,intro:image.closest('article').querySelector('h1+p')}))
+function placeFigures(){
+  for(const {image,column,intro} of figures){
+    if(compact.matches)intro.after(image)
+    else column.prepend(image)
+  }
+}
+compact.addEventListener('change',placeFigures)
+placeFigures()
+all('.zoom').forEach(button=>button.addEventListener('click',()=>{
+  const image=button.querySelector('img')
+  large.src=image.src
+  large.alt=image.alt
+  dialog.showModal()
+  dialog.scrollTo(0,0)
+}))
+large.addEventListener('click',()=>dialog.close())
+const live=(target,fn)=>{id(target).addEventListener('input',fn)}
+function insertion(){
+  const remaining=Number(id('lead').value)
+  const setup=id('case').value
+  const open=remaining>6&&setup==='local'
+  const reason={
+    local:remaining===0?'The step is due now.':remaining<=6?'Studio needs more than 6 ms to add a new attack.':'',
+    midi:'An active MIDI route keeps the existing schedule.',
+    overdub:'Overdub follows its own input path.',
+    tie:'Inserting just before a tie or slide could change a note already sounding.'
+  }[setup]
+  id('leadText').textContent=remaining+' ms'
+  id('lead').setAttribute('aria-valuetext',remaining?remaining+' milliseconds before step 8':'On step 8')
+  id('noteStatus').classList.toggle('wait',!open)
+  id('noteTitle').textContent=open?'Eligible on this pass':'Wait for the next pass'
+  id('noteBody').textContent=open?
+    'Studio can add the note at step 8. Switch it off before its attack to cancel it.':
+    reason+' The edit stays in the pattern for the next eligible occurrence.'
+}
+for(const control of ['lead','case'])live(control,insertion)
+insertion()
+
+let phase=0
+function connection(){
+  const situation=id('situation').value
+  const manual=['missing','id'].includes(situation)
+  const [label,description,next]=manual?[
+    'Choose ports manually',situation==='id'?'The name matches, but the port ID changed. Choose Forget ports in Studio and check the physical cable.':'All selected ports must return. Reconnect the missing output or choose Forget ports and make a new route.',null]:
+    phase===0?['MIDI off','The previous ports are available. Review the menus without sending notes.','Review previous ports']:
+    phase===1?['MIDI off · review selections','Check the Bass interface in the output menu. The menu is filled and the port is still closed.',situation==='swap'?'Simulate a swap':'Apply routing']:
+    situation==='swap'&&phase===2?['Review expired','The port object changed. Studio cleared the selections. Review the new port before continuing.','Review again']:
+    phase===3?['MIDI off · reviewed again','Check the replacement and its physical cable before applying.','Apply routing']:
+    ['Route applied in this example','Playback and Overdub remain off. In Studio, start and arm them separately when ready.',null]
+  id('routeHead').textContent=label
+  id('routeBody').textContent=description
+  id('routeNext').hidden=!next
+  id('routeNext').textContent=next||''
+  id('routeHead').parentElement.classList.toggle('wait',manual||phase===2&&situation==='swap')
+}
+const restart=()=>{phase=0;connection()}
+id('routeNext').onclick=()=>{
+  phase++
+  connection()
+  if(id('routeNext').hidden)id('routeAgain').focus({preventScroll:true})
+}
+id('routeAgain').onclick=restart
+live('situation',restart)
+connection()
+
+const modes=all('.modes button')
+function timing(){
+  const selected=modes.find(b=>b.getAttribute('aria-pressed')==='true').textContent
+  const readings=['first','second'].map(key=>{
+    const value=Number(id(key).value)
+    id(key+'Text').textContent=value+'%'
+    id(key).setAttribute('aria-valuetext',value+'% of elapsed time')
+    return value
+  })
+  const low=readings.every(t=>t<80),high=readings.every(t=>t>120)
+  id('clockResult').classList.toggle('wait',low||high)
+  id('clockHead').textContent=low?'Two slow samples':high?'Two fast samples':'No sustained drift warning'
+  id('clockBody').textContent=selected==='Stage'?
+    'Stage keeps its fixed 400 ms window.':
+    !low&&!high?'The drift check leaves the '+selected+' window alone.':
+    selected+' can prepare this busy step up to '+(selected==='Balanced'?400:208)+' ms ahead on the audio clock.'
+}
+for(const button of modes)button.onclick=()=>{
+  for(const other of modes)other.setAttribute('aria-pressed',String(other===button))
+  timing()
+}
+for(const control of ['first','second'])live(control,timing)
+timing()
+
+const instructions=[
+  "Extract to a fresh folder and open studio.html in your browser.",
+  "Close Studio. Run Setup under the same user account and keep the original installation path.",
+  "Extract the entire ZIP into a fresh folder. Keep the old folder intact. If files are in use, wait for Studio to exit before moving either folder.",
+  "Quit Studio, open the Apple silicon image and copy the entire app to Applications. Eject the image.",
+  "Quit Studio, open the Intel image and copy the entire app to Applications. Eject the image.",
+  "Close Studio and use your system package manager to update the Debian or Ubuntu installation.",
+  "Extract the complete archive into a fresh folder. Keep the existing folder intact until the new one opens your files."
+]
+function choose(){
+  const i=Number(id('package').value),link=all('[data-package]')[i]
+  const name=link.href.split('/').pop()
+  id('file').href=link.href
+  id('file').textContent='Download '+link.querySelector('small').textContent
+  const [shell,command]=i<3?['PowerShell','Get-FileHash -Algorithm SHA256 .\\']:i<5?['Mac Terminal','shasum -a 256 ']:['Linux terminal','sha256sum ']
+  id('shell').textContent=shell
+  id('hash').textContent=command+name
+  id('install').textContent=instructions[i]
+  id('otherShells').hidden=i!==0
+}
+id('package').addEventListener('change',choose)
+const blocks=Array.from({length:64},()=>{
+  const block=document.createElement('span')
+  block.textContent='✓'
+  id('blocks').append(block)
+  return block
+})
+function review(){
+  const mode=id('range').value
+  const [total,mark,detail]={
+    duplicate:['7,936','?', 'The first 128 bytes appear twice. The final 128 bytes are missing. The lengths still add up to 8,192.'],
+    complete:['8,192','✓','All 64 blocks have one declared read. Check the main board and the remaining evidence separately.'],
+    omitted:['8,064','–','The report explicitly omits the last 128 bytes. Ask why and keep the omission visible.'],
+    substituted:['8,064','S','The final 128 bytes came from a substitute source. Ask the provider to identify that source.'],
+    unknown:['8,064','?','The last range is listed without a state. Its 128 bytes remain unknown.']
+  }[mode]
+  blocks[0].textContent=mode==='duplicate'?'2×':'✓'
+  blocks[0].classList.toggle('problem',mode==='duplicate')
+  blocks[63].textContent=mark
+  blocks[63].classList.toggle('problem',mode!=='complete')
+  id('coverage').classList.toggle('wait',mode!=='complete')
+  id('finding').textContent=total+' bytes read once'
+  id('details').textContent=detail
+}
+live('range',review)
+choose()
+review()
+</script>
+</body>
+</html>

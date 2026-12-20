@@ -2,13 +2,15 @@
 
 ## [Studio 2.12 · Late notes and device reconnection](https://github.com/fantuz/KORG-VOLCA-revival/milestone/33) · 20 December 2026
 
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.12/) · [Installation and playback measurements](workstation/results-2.12.md)
+
 Windows setup and the portable ZIP now have independent upgrade checks. The Mac app requests protection against app suspension during audio playback.
 
 | Feature | Try it in Studio |
 | --- | --- |
 | [Late additions](workstation/late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
 | [Reconnect devices](workstation/reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
-| [Mac clocks](workstation/clock-stability.md) | Compare elapsed and audio time under load. Busy local steps gain extra preparation time during sustained drift. |
+| [Mac clocks](workstation/clock-stability.md) | Compare elapsed and audio time under load. Live and Balanced can prepare busy local steps earlier during sustained clock drift. |
 | [Readback coverage](recovery/coverage_review.md) | Look for gaps hidden by duplicate ranges in Bass and Keys service reports. |
 
 ## [Studio 2.11 · Live edits and audio recovery](https://github.com/fantuz/KORG-VOLCA-revival/milestone/32) · 20 December 2026

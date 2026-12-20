@@ -290,6 +290,10 @@ The last experiment requires Playwright Chromium and a complete HTML bundle. The
 
 ## Studio 2.12 checks
 
+Use `node --test workstation/test_studies212.cjs` to audit the saved [Studio 2.12 results](workstation/results-2.12.md). The [Intel workflow](.github/workflows/studio-intel-212.yml) verifies both standalone editors before the alternating comparisons. The [packaged Mac comparison](.github/workflows/studio-macs-212.yml) runs both releases on each architecture. The two versions share a host within each job.
+
+The [additional setup workflow](.github/workflows/studio-setup-212.yml) uses the original Studio Windows artifacts on Server 2022. It checks both archive digests before running the same installation code on separate machines. The pinned build artifacts expire after seven days. The installer digests and the successful run records remain in the results.
+
 Build the page with `python -m workstation.bundle`. Run the new regressions with simulated MIDI and muted audio. The two-minute test needs an idle host. It reports the time each click reached the audio clock, including any late clicks.
 
 ```sh

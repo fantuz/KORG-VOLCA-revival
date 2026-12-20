@@ -43,6 +43,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.12
 
+**[Interactive 2.12 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.12/)** · [Live edits, timing and installation results](workstation/results-2.12.md) · [Review returning MIDI ports](workstation/reconnect.md)
+
 **[Previous interactive 2.11 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.11/)** · [Clock and installation results](workstation/results-2.11.md) · [After sleep or device changes](workstation/audio-recovery.md)
 
 **[Previous interactive 2.10 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.10/)** · [Installation, rollback and timing results](workstation/results-2.10.md) · [How late can I remove a step?](workstation/edit-latency.md)
@@ -57,7 +59,7 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 | --- | --- |
 | [Late additions](workstation/late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
 | [Reconnect devices](workstation/reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
-| [Mac clocks](workstation/clock-stability.md) | Compare elapsed and audio time under load. Busy local steps gain extra preparation time during sustained drift. |
+| [Mac clocks](workstation/clock-stability.md) | Compare elapsed and audio time under load. Live and Balanced can prepare busy local steps earlier during sustained clock drift. |
 | [Readback coverage](recovery/coverage_review.md) | Look for gaps hidden by duplicate ranges in Bass and Keys service reports. |
 | [Live edits](workstation/live-edits.md) | Switch off a step before the beat. Notes already sounding and MIDI already sent are left alone. |
 | [Audio recovery](workstation/audio-recovery.md) | After sleep or an interruption, save any partial WAV and choose **Restore audio**. Check MIDI and start again manually. |

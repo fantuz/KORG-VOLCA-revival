@@ -18,7 +18,7 @@
 | --- | --- |
 | [Late additions](late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
 | [Reconnect devices](reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
-| [Mac clocks](clock-stability.md) | Compare elapsed and audio time under load. Busy local steps gain extra preparation time during sustained drift. |
+| [Mac clocks](clock-stability.md) | Compare elapsed and audio time under load. Live and Balanced can prepare busy local steps earlier during sustained clock drift. |
 | [Readback coverage](../recovery/coverage_review.md) | Look for gaps hidden by duplicate ranges in Bass and Keys service reports. |
 | [Live edits](live-edits.md) | Switch off a step before the beat. Notes already sounding and MIDI already sent are left alone. |
 | [Audio recovery](audio-recovery.md) | After sleep or an interruption, save any partial WAV and choose **Restore audio**. Check MIDI and start again manually. |

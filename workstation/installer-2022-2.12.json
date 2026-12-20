@@ -1,0 +1,75 @@
+{
+  "release": {
+    "job": 156027901515,
+    "source": "3b546530ff99188c5cc86195586234310db0fe01",
+    "build": 50561644926,
+    "receipt": {
+      "format": "studio-install/1",
+      "version": "2.12.0",
+      "runner": "Windows-X64",
+      "commit": "aa35342ee10df2381d06911ca1de3ff04d0057a6",
+      "digests": {
+        "Volca-Revival-Studio-2.12.0-windows-x64-setup.exe": "cca37cac8999f125b870844fc2aaafcdb5aaba104feae42eb1a2e13803a79eec"
+      },
+      "launches": {
+        "Volca-Revival-Studio-2.12.0-windows-x64-setup.exe": {
+          "profiles": 13,
+          "restoreTrials": 13,
+          "rollbacks": 10,
+          "interruptionVerified": true,
+          "fmReferences": 16,
+          "routes": 2,
+          "scanned": 23,
+          "parts": 23,
+          "midi": 153577,
+          "wav": 668160,
+          "webMidi": true,
+          "rehearsal": 26460,
+          "halfSpeed": 52920,
+          "csvRows": 3,
+          "cues": 4,
+          "pitch": "C3",
+          "songs": 3,
+          "loop": 32,
+          "stems": 3290898,
+          "sequence": 331,
+          "bars": 4,
+          "platform": "win32",
+          "arch": "x64",
+          "runtime": "45.7.0",
+          "chromium": "156.0.8078.129"
+        }
+      },
+      "upgrades": {
+        "Volca-Revival-Studio-2.12.0-windows-x64-setup.exe": {
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+          "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+          "samples": 3,
+          "reopened": true,
+          "restarted": true,
+          "verifiedExits": [
+            "seed",
+            "open",
+            "restart",
+            "rollback",
+            "retry",
+            "retry-restart"
+          ],
+          "interruptedAt": "after-first-close",
+          "snapshotSha256": "96f1bfc59c0f506d7ff11fd7ab9688509d4eaf118f8b5e0b45f95160c6983718",
+          "restoredSha256": "96f1bfc59c0f506d7ff11fd7ab9688509d4eaf118f8b5e0b45f95160c6983718",
+          "rolledBack": true,
+          "retried": true,
+          "fromVersion": "2.11.0",
+          "fromSha256": "5aafa64d497e10dcc8cf8181785895dbacdc7762962b645f20a2c57315724d9a",
+          "toSha256": "cca37cac8999f125b870844fc2aaafcdb5aaba104feae42eb1a2e13803a79eec",
+          "removed": true
+        }
+      },
+      "removed": true,
+      "projectPreserved": true,
+      "edition": "setup"
+    }
+  }
+}
