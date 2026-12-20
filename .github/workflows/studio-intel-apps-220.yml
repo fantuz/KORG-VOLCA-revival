@@ -1,0 +1,110 @@
+name: Studio 2.19 and 2.20 Live on one Intel Mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: macos-15-intel
+    timeout-minutes: 46
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5a2b6638b4b972ba5c08e1225e4dc77139ebce0e
+          path: build/previous
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Fetch both pinned disk images
+        env:
+          BUILD_ID: "50687666008"
+          GH_TOKEN: ${{ github.token }}
+          CPU: x64
+        run: |
+          [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "c7d8a9b0b37c945fc3eb26559ec299f683674a5b:.github/workflows/studio.yml"
+          mkdir -p build/desktop
+          fetch_release() {
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if gh release download "$1" --repo "$GITHUB_REPOSITORY" --pattern "*-macos-$CPU.dmg" --dir build --clobber; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          fetch_release studio-v2.19.0
+          gh run download "$BUILD_ID" --repo "$GITHUB_REPOSITORY" --name "studio-macOS-X64" --dir build/ci
+      - name: Verify both checksums and compare the packaged Live probes
+        env:
+          CPU: x64
+          PREVIOUS: 458489636a70f96e1879d1db256baee7699dfc680f6f2e5005d8e9bf232f5927
+          CURRENT: 75392633914cfbe42a0864e856bc376bf0c4d289356d688c313284feb6fe0212
+          STUDIO_LONG_MODE: live
+        shell: python
+        run: |
+          import hashlib, os, platform, plistlib
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from desktop import pack
+          cpu = os.environ["CPU"]
+          if platform.machine() != {"arm64": "arm64", "x64": "x86_64"}[cpu]:
+              raise RuntimeError("Wrong host architecture")
+          versions = ["2.19.0", "2.20.0"]
+          images = {}
+          for version, key in zip(versions, ["PREVIOUS", "CURRENT"]):
+              folder = Path("build")
+              if key == "CURRENT" and (folder / "ci").is_dir():
+                  folder = folder / "ci"
+              image, = folder.rglob(f"Volca-Revival-Studio-{version}-macos-{cpu}.dmg")
+              image = image.resolve()
+              with image.open("rb") as src:
+                  if hashlib.file_digest(src, "sha256").hexdigest() != os.environ[key]:
+                      raise ValueError("Unexpected DMG")
+              images[version] = image
+          for index, version in enumerate(versions + versions[::-1] + versions):
+              print("Native comparison", version, cpu, flush=True)
+              mount = Path("build", str(index), "disk").resolve()
+              mount.mkdir(parents=True)
+              name = pack.TITLE + ".app"
+              app = mount.parent / name
+              pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, images[version], timeout=60)
+              try:
+                  pack.run("ditto", mount / name, app, timeout=90)
+              finally:
+                  pack.run("hdiutil", "detach", mount, timeout=45)
+              pack.run("codesign", "--verify", "--deep", "--strict", app, timeout=60)
+              info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+              if info["CFBundleShortVersionString"] != version:
+                  raise ValueError("Wrong bundle version")
+              print("DMG", pack.checksum(images[version]), flush=True)
+              pack.smoke(app / "Contents/MacOS/Electron")
+      - name: Alternate the two browser versions on the same Intel host
+        run: |
+          echo "a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75  build/previous/studio.html" | shasum -a 256 -c -
+          echo "a2d8686965611644c4cfa640639cafd20e458d5e58a266e38a86c565ab5b585f  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+          for edition in 2.20 2.19 2.19 2.20; do
+            file=studio.html
+            if [[ "$edition" = 2.19 ]]; then file=build/previous/studio.html; fi
+            echo "Same host browser $edition"
+            node workstation/test_benchmark.cjs "$file" --browser=chromium --sustained --runs=2 --observe
+            node workstation/test_long_ui.cjs "$file" --full --mode=live --observe
+          done
+      - name: Replay two measured roll setup times with a hypothetical earlier warning
+        run: |
+          node --test workstation/test_live_stall.cjs
+          node workstation/test_live_stall_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html
+          node workstation/test_live_stall_ui.cjs --scenario=pair build/previous/studio.html studio.html
+          node workstation/test_live_stall_ui.cjs --scenario=none build/previous/studio.html studio.html
