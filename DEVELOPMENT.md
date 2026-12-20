@@ -288,6 +288,28 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.13 checks
+
+Run `node --test workstation/test_studies213.cjs` on the checkout containing the [published observations](workstation/results-2.13.md). It checks the study files, installer receipts, Mac disk image hashes and edit counts offline. The tested app commit precedes the evidence commit.
+
+These additional checks use the generated standalone editor. The browser tests need Playwright and Chromium. The MIDI devices are simulated. Run each two-minute session in a foreground browser on an otherwise idle host.
+
+```sh
+python -m workstation.bundle
+node --test workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs workstation/test_multi.cjs
+node workstation/test_output_ui.cjs studio.html
+node workstation/test_queued_phrases_ui.cjs studio.html
+node workstation/test_edit_latency_ui.cjs studio.html --two-minutes
+node workstation/test_reconnect_ui.cjs studio.html
+python -m unittest desktop.test_install_check recovery.test_coverage_compare
+```
+
+For the earlier queue, use `node workstation/test_queued_phrases_ui.cjs path/to/2.12/studio.html --baseline`. Alternate the two-minute tests in 2.13, 2.12, 2.12, 2.13 order. Compare the recorded onsets with the click times and the repeats. Keep discontinuities and failed attempts visible.
+
+For the fictional service reports, follow the [coverage comparison example](recovery/coverage_compare.md). Keep real records private.
+
+The [short output experiment](.github/workflows/studio-output-213.yml) uses the previous release. The [Intel study](.github/workflows/studio-intel-213.yml) alternates both editors. The [Mac app study](.github/workflows/studio-macs-213.yml) requires the build run ID and verified SHA-256 of each new disk image while the build artifacts remain available. Review all eight blocks of each minute, including the Playback controls. [Windows setup](desktop/install_check.md) requires the final receipt as well as the intermediate checkpoints.
+
 ## Studio 2.12 checks
 
 Use `node --test workstation/test_studies212.cjs` to audit the saved [Studio 2.12 results](workstation/results-2.12.md). The [Intel workflow](.github/workflows/studio-intel-212.yml) verifies both standalone editors before the alternating comparisons. The [packaged Mac comparison](.github/workflows/studio-macs-212.yml) runs both releases on each architecture. The two versions share a host within each job.

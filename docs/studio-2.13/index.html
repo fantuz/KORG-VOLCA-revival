@@ -142,6 +142,51 @@ tbody tr.picked{background:#184c46;color:var(--mint)}
 td.outside{color:var(--gold)}
 .map{margin:14px 0}
 @media(max-width:380px){td,th{padding:7px 5px;font-size:14px}.modes button{font-size:12px}.tag{font-size:11px}}
+#macChart{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px clamp(24px,4vw,60px)}
+#macChart .macFoot{grid-column:1/-1;border-top:1px solid var(--line);margin:0;padding-top:14px}
+#macChart h2{font-size:clamp(21px,2.1vw,27px);letter-spacing:-.03em}
+.macOptions{display:flex;gap:10px;margin:18px 0 12px;flex-wrap:wrap}
+.macOptions label{flex:1 1 112px;font-size:14px}
+.macOptions label:first-child{flex-grow:1.5}
+.macOptions select{display:block;width:100%;margin-top:5px;padding-inline:8px}
+#macChart table{margin:12px 0 8px}
+#macChart td{font-variant-numeric:tabular-nums}
+#macChart tbody th{padding:0}
+#macChart tbody label{display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:9px;padding:10px;cursor:pointer}
+#macChart tbody label:hover{color:var(--mint)}
+#macChart tbody input{margin:0;width:16px;height:16px}
+#macChart tbody label span{font-size:14px}
+#macChart tbody label b{font-weight:700}
+#macChart .small{line-height:1.45}
+#macTitle{font-size:17px}
+.macPlot{min-width:0;align-self:center}
+.macPlot .row{gap:8px}
+.macScale{font:13px var(--mono);color:var(--dim)}
+.macScale::before{content:"";display:inline-block;height:.92em;border-left:2px solid var(--gold);margin-right:6px;vertical-align:middle}
+#macBlocks{display:grid;gap:3px;margin:14px 0 0}
+#macBlocks button{width:100%;display:grid;align-items:center;gap:12px;grid-template-columns:77px minmax(0,1fr) 62px;background:var(--dark);padding:8px;border:1px solid transparent;text-align:left;font:13px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+#macBlocks button:nth-child(5){margin-top:9px}
+#macBlocks button:hover{border-color:var(--mint)}
+#macBlocks button[aria-pressed=true]{background:#184c46;border-color:#5eb2a6}
+#macBlocks button b{text-align:right;font-weight:600}
+.macTrack{position:relative;display:block;height:12px;border-radius:3px;background:#2b3a44}
+.macTrack::before,.macTrack::after{position:absolute;content:"";top:0;bottom:0;left:0}
+.macTrack::before{background:#62b8ad;border-radius:3px;width:var(--extent)}
+[aria-pressed=true] .macTrack::before{background:var(--mint)}
+.macTrack::after{left:var(--target);border-left:2px solid var(--gold);top:-3px;bottom:-3px;box-shadow:-1px 0 #101b24}
+#macReadout{display:block;color:var(--ink);font:14px/1.45 system-ui,sans-serif;min-height:2.9em;margin-top:12px}
+@media(max-width:920px){#macChart{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:570px){
+ #macBlocks button{font-size:12px;grid-template-columns:72px minmax(0,1fr) 46px;gap:7px;min-height:38px;padding:6px}
+ #macChart td,#macChart thead th{padding:6px 4px;font-size:12px}
+ #macChart tbody label{padding:8px 4px;column-gap:7px}
+ #macChart tbody label span{display:grid;font-size:13px}
+ #macChart tbody input{width:14px;height:14px}
+ #macChart .macOptions label{flex-basis:84px}
+ #macChart .macOptions label:first-child{flex-basis:130px}
+ .macOptions select{padding-inline:4px;font-size:14px}
+ .macScale{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -199,6 +244,27 @@ td.outside{color:var(--gold)}
    <p class="small">Studio suggests the first setting with both readings from 97% through 103%. Audio buffer and sequencer Response are separate controls.</p>
   </section>
  </div>
+ <section id="macChart" class="panel" aria-labelledby="macHeading" hidden>
+  <div>
+   <div class="row"><h2 id="macHeading">Mac clocks over 32 bars</h2><span class="tag">Hosted tests</span></div>
+   <p>Start with <strong>Interactive</strong>. On the same Apple silicon Mac, a minute took 110–116 seconds in 2.12 and 60–63 seconds in 2.13. Select a row, then choose a four-bar block.</p>
+   <div class="macOptions">
+    <label>Mac<select id="macCPU"><option value="arm64">Apple silicon</option><option value="x64">Intel</option></select></label>
+    <label>Observation<select id="macPass"><option value="1">Pass 1</option><option value="2">Pass 2</option></select></label>
+   </div>
+   <table aria-label="Clock speed by release and audio buffer">
+    <thead><tr><th scope="col">Studio · buffer</th><th scope="col">Bars 1–16</th><th scope="col">Bars 17–32</th></tr></thead>
+    <tbody id="macRows"></tbody>
+   </table>
+   <p class="small">Each percentage compares audio time with elapsed time across those bars. Playback is a separate 2.13 buffer request used as a control.</p>
+  </div>
+  <div class="macPlot">
+   <div class="row"><h3 id="macTitle">Clock speed</h3><span class="macScale">100% · real time</span></div>
+   <div id="macBlocks" role="group" aria-labelledby="macTitle"></div>
+   <output id="macReadout" aria-live="polite"></output>
+  </div>
+  <p class="small macFoot">These silent desktop runs measure the audio clock. Two separate Chromium tests on macOS 15 timed out after 150 seconds each. Test a full minute on your own interface. These figures cannot predict speaker latency. <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.13.md">Test conditions and results</a></p>
+ </section>
 </article>
 <article data-page="edits" hidden>
  <section>
@@ -364,14 +430,14 @@ td.outside{color:var(--gold)}
  <section id="studies">
   <h2>Check the measurements</h2>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.13.md">Studio 2.13 results and limitations</a></p>
-  <p>The downloads below compare 2.11 and 2.12. In <strong>MIDI → Timing → Compare saved timing</strong>, open a study in A. Select <strong>Match across releases → Compare editions in A</strong>. For the minute, use <strong>Open rehearsal JSON</strong> in One-minute rehearsal.</p>
+  <p>The downloads below compare 2.12 and 2.13. In <strong>MIDI → Timing → Compare saved timing</strong>, open a study in A. Select <strong>Match across releases → Compare editions in A</strong>. For the minute, use <strong>Open rehearsal JSON</strong> in One-minute rehearsal.</p>
   <ul>
-   <li><a href="../studio-2.12/Windows-2.11-vs-2.12.json" download>Local Windows <small>JSON ↓</small></a></li>
-   <li><a href="../studio-2.12/Hosted-2.11-vs-2.12.json" download>Hosted platforms <small>JSON ↓</small></a></li>
-   <li><a href="../studio-2.12/Repeat-2.11-vs-2.12.json" download>Hosted repeat <small>JSON ↓</small></a></li>
-   <li><a href="../studio-2.12/Intel-2.11-vs-2.12.json" download>Intel Mac <small>JSON ↓</small></a></li>
-   <li><a href="../studio-2.12/Intel-repeat-2.11-vs-2.12.json" download>Intel Mac repeat <small>JSON ↓</small></a></li>
-   <li><a href="../studio-2.12/Rehearsal-2.12.json" download>One-minute rehearsal <small>JSON ↓</small></a></li>
+   <li><a href="Windows-2.12-vs-2.13.json" download>Local Windows <small>JSON ↓</small></a></li>
+   <li><a href="Hosted-2.12-vs-2.13.json" download>Hosted platforms <small>JSON ↓</small></a></li>
+   <li><a href="Repeat-2.12-vs-2.13.json" download>Hosted repeat <small>JSON ↓</small></a></li>
+   <li><a href="Intel-2.12-vs-2.13.json" download>Intel Mac <small>JSON ↓</small></a></li>
+   <li><a href="Intel-repeat-2.12-vs-2.13.json" download>Intel Mac repeat <small>JSON ↓</small></a></li>
+   <li><a href="Rehearsal-2.13.json" download>One-minute rehearsal <small>JSON ↓</small></a></li>
   </ul>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.12.md">Read the 2.12 baseline</a></p>
  </section>
@@ -447,6 +513,104 @@ all('.zoom').forEach(button=>button.addEventListener('click',()=>{
 }))
 large.addEventListener('click',()=>dialog.close())
 const live=(target,fn)=>{id(target).addEventListener('input',fn)}
+const macRuns=[{"cpu":"x64","version":"2.13","hint":"interactive","pass":1,"clocks":[{"playbackMs":7562,"audioClockMs":7531.973},{"playbackMs":7670.6,"audioClockMs":7500.045},{"playbackMs":7896.8,"audioClockMs":7502.948},{"playbackMs":7620.1,"audioClockMs":7511.655},{"playbackMs":7494.8,"audioClockMs":7485.533},{"playbackMs":7508.8,"audioClockMs":7497.143},{"playbackMs":7503.7,"audioClockMs":7502.948},{"playbackMs":7584.2,"audioClockMs":7575.51}]},{"cpu":"x64","version":"2.13","hint":"playback","pass":1,"clocks":[{"playbackMs":7542.1,"audioClockMs":7546.485},{"playbackMs":7496.8,"audioClockMs":7500.045},{"playbackMs":7497.8,"audioClockMs":7500.045},{"playbackMs":7676,"audioClockMs":7500.045},{"playbackMs":14180.9,"audioClockMs":7500.045},{"playbackMs":11983.1,"audioClockMs":7500.045},{"playbackMs":8500.2,"audioClockMs":7500.045},{"playbackMs":14968.8,"audioClockMs":7569.705}]},{"cpu":"x64","version":"2.12","hint":"interactive","pass":1,"clocks":[{"playbackMs":7531.7,"audioClockMs":7529.07},{"playbackMs":7500.8,"audioClockMs":7502.948},{"playbackMs":7499.7,"audioClockMs":7497.143},{"playbackMs":7540.1,"audioClockMs":7502.948},{"playbackMs":16436.2,"audioClockMs":7497.143},{"playbackMs":17397.1,"audioClockMs":7500.045},{"playbackMs":18381,"audioClockMs":7505.85},{"playbackMs":18276.9,"audioClockMs":7569.705}]},{"cpu":"x64","version":"2.12","hint":"interactive","pass":2,"clocks":[{"playbackMs":7530.9,"audioClockMs":7531.973},{"playbackMs":7501.3,"audioClockMs":7502.948},{"playbackMs":7499.7,"audioClockMs":7497.143},{"playbackMs":7579.8,"audioClockMs":7497.143},{"playbackMs":17593.2,"audioClockMs":7505.85},{"playbackMs":18279.2,"audioClockMs":7497.143},{"playbackMs":18166.3,"audioClockMs":7497.143},{"playbackMs":18956.8,"audioClockMs":7575.51}]},{"cpu":"x64","version":"2.13","hint":"playback","pass":2,"clocks":[{"playbackMs":7546.1,"audioClockMs":7546.485},{"playbackMs":7500.6,"audioClockMs":7500.045},{"playbackMs":7497.9,"audioClockMs":7488.435},{"playbackMs":7696.9,"audioClockMs":7497.143},{"playbackMs":16699.2,"audioClockMs":7537.778},{"playbackMs":14652.7,"audioClockMs":7476.825},{"playbackMs":16279.9,"audioClockMs":7500.045},{"playbackMs":15663.2,"audioClockMs":7569.705}]},{"cpu":"x64","version":"2.13","hint":"interactive","pass":2,"clocks":[{"playbackMs":7528.8,"audioClockMs":7529.07},{"playbackMs":7503.8,"audioClockMs":7505.85},{"playbackMs":7616.7,"audioClockMs":7517.46},{"playbackMs":7505.7,"audioClockMs":7479.728},{"playbackMs":7506.8,"audioClockMs":7508.753},{"playbackMs":7493.2,"audioClockMs":7491.338},{"playbackMs":7505.7,"audioClockMs":7502.948},{"playbackMs":7599.2,"audioClockMs":7569.705}]},{"cpu":"arm64","version":"2.12","hint":"interactive","pass":1,"clocks":[{"playbackMs":7817.9,"audioClockMs":7530.667},{"playbackMs":7498,"audioClockMs":7498.667},{"playbackMs":8004.4,"audioClockMs":7509.333},{"playbackMs":9127.9,"audioClockMs":7490.667},{"playbackMs":20451.7,"audioClockMs":7501.333},{"playbackMs":21382.6,"audioClockMs":7493.333},{"playbackMs":20394.7,"audioClockMs":7506.667},{"playbackMs":21529.1,"audioClockMs":7576}]},{"cpu":"arm64","version":"2.13","hint":"interactive","pass":1,"clocks":[{"playbackMs":7777.2,"audioClockMs":7546.667},{"playbackMs":7823.7,"audioClockMs":7485.333},{"playbackMs":7691.6,"audioClockMs":7506.667},{"playbackMs":9382.5,"audioClockMs":7488},{"playbackMs":8087.2,"audioClockMs":7506.667},{"playbackMs":7497.6,"audioClockMs":7498.667},{"playbackMs":7506.1,"audioClockMs":7506.667},{"playbackMs":7567.5,"audioClockMs":7568}]},{"cpu":"arm64","version":"2.13","hint":"playback","pass":1,"clocks":[{"playbackMs":7554.2,"audioClockMs":7533.333},{"playbackMs":7507.3,"audioClockMs":7506.667},{"playbackMs":7487.8,"audioClockMs":7488},{"playbackMs":7585.3,"audioClockMs":7509.333},{"playbackMs":14721.9,"audioClockMs":7488},{"playbackMs":14647.7,"audioClockMs":7506.667},{"playbackMs":17001.1,"audioClockMs":7512},{"playbackMs":17872.6,"audioClockMs":7562.667}]},{"cpu":"arm64","version":"2.13","hint":"playback","pass":2,"clocks":[{"playbackMs":7593.2,"audioClockMs":7533.333},{"playbackMs":7498,"audioClockMs":7506.667},{"playbackMs":7494.6,"audioClockMs":7488},{"playbackMs":7681.3,"audioClockMs":7509.333},{"playbackMs":17361.6,"audioClockMs":7488},{"playbackMs":18612.3,"audioClockMs":7504},{"playbackMs":17729.3,"audioClockMs":7514.667},{"playbackMs":17604.7,"audioClockMs":7573.333}]},{"cpu":"arm64","version":"2.13","hint":"interactive","pass":2,"clocks":[{"playbackMs":7530.1,"audioClockMs":7530.667},{"playbackMs":7504.7,"audioClockMs":7501.333},{"playbackMs":7513,"audioClockMs":7501.333},{"playbackMs":7495.1,"audioClockMs":7496},{"playbackMs":7504,"audioClockMs":7504},{"playbackMs":7510.3,"audioClockMs":7490.667},{"playbackMs":7504.6,"audioClockMs":7504},{"playbackMs":7575.6,"audioClockMs":7576}]},{"cpu":"arm64","version":"2.12","hint":"interactive","pass":2,"clocks":[{"playbackMs":7827.5,"audioClockMs":7530.667},{"playbackMs":7582.9,"audioClockMs":7498.667},{"playbackMs":7503.4,"audioClockMs":7501.333},{"playbackMs":8158.5,"audioClockMs":7501.333},{"playbackMs":19488.2,"audioClockMs":7498.667},{"playbackMs":19360.4,"audioClockMs":7498.667},{"playbackMs":20295.6,"audioClockMs":7504},{"playbackMs":19613.4,"audioClockMs":7573.333}]}]
+if(macRuns.length){
+  const available=macRuns.filter(r=>r.clocks?.length===8&&r.clocks.every(c=>
+    Number.isFinite(c.playbackMs)&&c.playbackMs>=0&&Number.isFinite(c.audioClockMs)&&c.audioClockMs>=0))
+  const setups=[['2.12','interactive'],['2.13','interactive'],['2.13','playback']]
+  const cpu=id('macCPU'),pass=id('macPass'),rows=id('macRows'),blocks=id('macBlocks')
+  const speed=c=>c.playbackMs?100*c.audioClockMs/c.playbackMs:null
+  const percent=s=>s===null?'—':s.toFixed(1)+'%'
+  const seconds=ms=>(ms/1000).toFixed(2)+' s'
+  // Add durations before dividing. A slow block occupies more elapsed time.
+  function speedOf(clocks){
+    const total=key=>clocks.reduce((sum,c)=>sum+c[key],0)
+    return percent(speed({audioClockMs:total('audioClockMs'),playbackMs:total('playbackMs')}))
+  }
+  const maximum=Math.max(110,10*Math.ceil(Math.max(...available.flatMap(r=>r.clocks.map(speed)))/10))
+  blocks.style.setProperty('--target',(10000/maximum)+'%')
+  const ranges=Array.from({length:8},(_,i)=>(4*i+1)+'–'+(4*i+4))
+  let selected=0,block=0,runs=[]
+  const radios=setups.map(([version,hint],i)=>{
+    const row=rows.insertRow(),heading=document.createElement('th')
+    heading.scope='row'
+    row.append(heading)
+    row.insertCell()
+    row.insertCell()
+    const label=document.createElement('label'),input=document.createElement('input')
+    input.type='radio'
+    input.name='macRun'
+    input.onchange=()=>{selected=i;draw()}
+    const description=document.createElement('span'),number=document.createElement('b')
+    number.textContent=version
+    description.append(number,' '+hint[0].toUpperCase()+hint.slice(1))
+    label.append(input,description)
+    heading.append(label)
+    return input
+  })
+  const buttons=ranges.map((range,i)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    const label=document.createElement('span'),track=document.createElement('span')
+    label.textContent='Bars '+range
+    track.className='macTrack'
+    button.append(label,track,document.createElement('b'))
+    button.onclick=()=>{block=i;detail()}
+    button.onkeydown=e=>{
+      const to={ArrowDown:(i+1)%8,ArrowUp:(i+7)%8,Home:0,End:7}[e.key]
+      if(!Number.isInteger(to))return
+      e.preventDefault()
+      buttons[to].focus()
+      buttons[to].click()
+    }
+    blocks.append(button)
+    return button
+  })
+  function detail(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===block)))
+    const c=runs[selected].clocks[block]
+    id('macReadout').textContent='Bars '+ranges[block]+' · '+seconds(c.audioClockMs)+' of audio in '+seconds(c.playbackMs)+' elapsed.'
+  }
+  function draw(){
+    radios.forEach((input,i)=>{
+      input.checked=i===selected
+      rows.rows[i].classList.toggle('picked',input.checked)
+    })
+    id('macTitle').textContent='Studio '+radios[selected].parentElement.textContent
+    const run=runs[selected]
+    buttons.forEach((button,i)=>{
+      const value=speed(run.clocks[i])
+      button.style.setProperty('--extent',((value??0)*100/maximum)+'%')
+      button.lastElementChild.textContent=percent(value)
+      button.setAttribute('aria-label','Bars '+ranges[i]+' · '+(value===null?'No elapsed time':percent(value)+' of real time'))
+    })
+    detail()
+  }
+  function refresh(){
+    runs=setups.map(([version,hint])=>available.find(r=>r.cpu===cpu.value&&r.pass===Number(pass.value)&&r.version===version&&r.hint===hint))
+    runs.forEach((r,i)=>{
+      radios[i].disabled=!r
+      const cells=rows.rows[i].cells
+      cells[1].textContent=r?speedOf(r.clocks.slice(0,4)):'—'
+      cells[2].textContent=r?speedOf(r.clocks.slice(4)):'—'
+    })
+    if(!runs[selected])selected=runs.findIndex(Boolean)
+    if(selected>=0)draw()
+  }
+  function chooseHost(){
+    for(const option of pass.options)
+      option.disabled=!available.some(r=>r.cpu===cpu.value&&r.pass===Number(option.value))
+    if(pass.selectedOptions[0]?.disabled)pass.value=[...pass.options].find(o=>!o.disabled)?.value||''
+    refresh()
+  }
+  for(const option of cpu.options)option.disabled=!available.some(r=>r.cpu===option.value)
+  if(cpu.selectedOptions[0]?.disabled)cpu.value=[...cpu.options].find(o=>!o.disabled)?.value||''
+  cpu.onchange=chooseHost
+  pass.onchange=refresh
+  chooseHost()
+  id('macChart').hidden=selected<0
+}
+
 const modes=all('.modes button')
 const requests=['Interactive','Balanced','Playback']
 const examples=[

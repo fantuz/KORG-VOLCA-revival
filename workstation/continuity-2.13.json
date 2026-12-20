@@ -1,0 +1,1410 @@
+{
+  "chromium": "151.0.7922.34",
+  "releases": {
+    "1.0.0-rc.1": {
+      "htmlSha256": "e493a9a8d9e8cd2e6e1d1d8222cf7190c7fb8e7994b8883b9f3104d9a1103b32",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 0,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": false,
+      "ccThinning": false,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": false
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "fba5bdca581ed3f5236dd24e0efb1010d869e2bd716c642ee153bd141054ad4e",
+        "versus": {},
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "ba478d9993324d385ac1cb2129a5a88565daa9d53261147f61dedba7800a046d",
+        "versus": {},
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "1.0.0-rc.2": {
+      "htmlSha256": "9bc43447a117ed1fe534180a8684ac715a68301d83af4adc15a2a9c4b4174a29",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 1,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": false,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": false
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "364392f8f4e511669d85a05bb5c68add9bed564d6aa52b8cdf6f4b0c6a87d584",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 47,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "187ab8ba76762b45f48fbf989011d7c83bb1c963134d3c1ef9508d6277d770ad",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 12,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.7.0": {
+      "htmlSha256": "d76c4e724e5f71e79e5832fe742e4127e7fab01fbe2b7dd88a4997f5e7b3e1f9",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 2,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "f4486ee4847108bc7bb14880be4d255dceb39369a869fb1453a98ef74fcc66ad",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 26,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 37,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "e3dc01ecfe2e2fe1a7a562d6f67550517e79857a4313fc202aaebf812108f206",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 11,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 17,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.8.0": {
+      "htmlSha256": "b3e07fe4591c05f79a11e59c36a8c3bc0503e5739344d93e10271b6844e7d6d6",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 3,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "a3e25b9a92c26d04b53379d06a2c19391ba41acbf3f34c5de4057f0f73ad8e56",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 10,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 47,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 28,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "cc298f8d02882b11afdb11b24ff5b9979b41e403a9048c2fb95f875e5325390f",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 6,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 12,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 15,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.9.0": {
+      "htmlSha256": "cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 4,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "e5bd8d3e138e40c14a67d2909726175227b9ae9da94db02bdceaa8b27e64b101",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 14,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 55,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 34,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 3016440,
+            "different": 16,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "2a6e6354c43be3db303c023bcaa613ed5d163e6372ac47595707413c0f629c71",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 22,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 22,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 25,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 11563020,
+            "different": 26,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.10.0": {
+      "htmlSha256": "b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 5,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "f04238e7ad04f6e9d4744fd69652cc25cd7bf7d842b0462c007fc8aa76b6b135",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 25,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 66,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 43,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 3016440,
+            "different": 27,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 3016440,
+            "different": 31,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "a8b6f46bbe9a38b10c5118dd76ad3e159ac333e7a6a588574e9ad8452b7c066d",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 26,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 28,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 25,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 11563020,
+            "different": 28,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 11563020,
+            "different": 10,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.11.0": {
+      "htmlSha256": "d80ae3c8147017f18a6be7c73d05f0f3a6bb12328f8bab1d5539675410d77f24",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 6,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "5f01b459edea502dacd244ec769a978cb5ea8a4003f396f98b8e9f77f96b8b22",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 25,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 36,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 45,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 3016440,
+            "different": 29,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 3016440,
+            "different": 29,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 3016440,
+            "different": 40,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "d5b3be93c422e3dea7e6b06772c912b4b4f6a0a74a52bf444c243af43f8c9bc0",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 6,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 8,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 13,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 11563020,
+            "different": 6,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 11563020,
+            "different": 20,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 11563020,
+            "different": 24,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.12.0": {
+      "htmlSha256": "9c8b7199e698b5c484bdaeeb9667ff44acc647d34b44b890afe929659759c052",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 7,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "c736d24af576561b72e691f98c314cbd404a137cdbeafe0bddac9d007d4e9349",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 19,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 58,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 37,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 3016440,
+            "different": 15,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 3016440,
+            "different": 29,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 3016440,
+            "different": 36,
+            "maxDelta": 1
+          },
+          "2.11.0": {
+            "samples": 3016440,
+            "different": 38,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "87e964fed03684d96e5d844612ce3570601688da1fd0f33aa3b82598cfb9b065",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 9,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 11,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 14,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 11563020,
+            "different": 7,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 11563020,
+            "different": 19,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 11563020,
+            "different": 21,
+            "maxDelta": 1
+          },
+          "2.11.0": {
+            "samples": 11563020,
+            "different": 7,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    },
+    "2.13.0": {
+      "htmlSha256": "81f074ac4288f6e52934dafc871381dde80e17ff530d2ad98ca8539971385660",
+      "projectMidiSha256": "7150b9407683bbdab198cdfd4cde29ba6e6fdddb20e0523d3688468a8ffd4397",
+      "priorProjects": 8,
+      "sequenceSha256": {
+        "0/96": "56d72a12ea51f2072b9f2dd00e0494c553b2af65badc869ebf387584ed6fda56",
+        "0/480": "e30208e6d8b447ffcb3d6a048901ff50c39a883e046d07673c8dfaaa6ab9d3f2",
+        "0/960": "6062b7c72204404048c59d69142c2cff9d000e673bf81000c4ab6ca3d3919bb5",
+        "1/96": "c8975e22c78543ddfda134892fd204e15c9a18fd81c79db3c63053f53bfa7545",
+        "1/480": "50a14bd2064228d302b32c10fef712592a8f2869295f14283f67cbe04442152b",
+        "1/960": "8cf21b4ce88d1d7fb731e21d30fc1d1d9332eafb88b07b34ee21eb863b1d4940"
+      },
+      "attacks": 251,
+      "loopback": 32,
+      "stepTapAndBeatgrid": true,
+      "ccThinning": true,
+      "controller": {
+        "warnings": [
+          "No playable note events in this selection.",
+          "17 controller events were omitted or combined."
+        ],
+        "dedicatedImport": true,
+        "unedited": 33,
+        "thinned": 18,
+        "peak": 6
+      },
+      "groups": {
+        "count": 6,
+        "frames": 251370,
+        "audible": 6,
+        "pcmSha256": "abce1483c391e32d82e0fe84eded2558acc9426f635517799aee289aa06e7a47",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 3016440,
+            "different": 15,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 3016440,
+            "different": 56,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 3016440,
+            "different": 37,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 3016440,
+            "different": 15,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 3016440,
+            "different": 21,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 3016440,
+            "different": 36,
+            "maxDelta": 1
+          },
+          "2.11.0": {
+            "samples": 3016440,
+            "different": 34,
+            "maxDelta": 1
+          },
+          "2.12.0": {
+            "samples": 3016440,
+            "different": 28,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      },
+      "parts": {
+        "count": 23,
+        "frames": 251370,
+        "audible": 20,
+        "pcmSha256": "158ba791bf058bd43ec3d9dfa538a3e226cb36e7e6d66b5fca734f7698bad4c1",
+        "versus": {
+          "1.0.0-rc.1": {
+            "samples": 11563020,
+            "different": 20,
+            "maxDelta": 1
+          },
+          "1.0.0-rc.2": {
+            "samples": 11563020,
+            "different": 24,
+            "maxDelta": 1
+          },
+          "2.7.0": {
+            "samples": 11563020,
+            "different": 23,
+            "maxDelta": 1
+          },
+          "2.8.0": {
+            "samples": 11563020,
+            "different": 20,
+            "maxDelta": 1
+          },
+          "2.9.0": {
+            "samples": 11563020,
+            "different": 34,
+            "maxDelta": 1
+          },
+          "2.10.0": {
+            "samples": 11563020,
+            "different": 34,
+            "maxDelta": 1
+          },
+          "2.11.0": {
+            "samples": 11563020,
+            "different": 20,
+            "maxDelta": 1
+          },
+          "2.12.0": {
+            "samples": 11563020,
+            "different": 17,
+            "maxDelta": 1
+          }
+        },
+        "sequenceSha256": "d560cb192c14e04e51cc9b9d323d58e8512e7b46342dbbb88c6965b1152016dc",
+        "markers": [
+          [
+            0,
+            "A"
+          ],
+          [
+            1.3,
+            "B"
+          ],
+          [
+            2.7,
+            "C"
+          ]
+        ],
+        "timing": [
+          [
+            0,
+            100,
+            262147
+          ],
+          [
+            0.3,
+            150,
+            0
+          ],
+          [
+            1.3,
+            150,
+            524295
+          ],
+          [
+            2.7,
+            120,
+            262148
+          ]
+        ]
+      }
+    }
+  }
+}

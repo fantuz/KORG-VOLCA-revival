@@ -29,7 +29,7 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/33">2.13 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/34">2.13 milestone</a>
 </p>
 
 | Studio 2.13 | Choose your download |
@@ -43,7 +43,7 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.13
 
-**[Interactive 2.13 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/)** · [Clock and installation investigation](https://github.com/fantuz/KORG-VOLCA-revival/milestone/34)
+**[Interactive 2.13 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/)** · [Clock measurements and installation results](workstation/results-2.13.md)
 
 **[Previous interactive 2.12 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.12/)** · [Live edits, timing and installation results](workstation/results-2.12.md) · [Review returning MIDI ports](workstation/reconnect.md)
 

@@ -43,9 +43,10 @@ step, including an offset chord or roll.
   is already scheduled after it, if the lane length or Monotribe link
   has changed, or if Undo has replaced the project since scheduling.
   Inactive cells beyond the lane length stay stored.
-- **Other edits.** Changing pitch, rewriting a whole lane and undoing
-  a change still take effect as Studio reads subsequent steps. Only
-  turning a cell on or off updates the existing local queue.
+- **Other edits.** In 2.12, turning a cell on or off was the only way
+  to update the existing local queue. Studio 2.13 also supports selected
+  [Keys, Kick and Beats edits](queued-phrases.md) before the first attack.
+  Whole-lane changes and undo still take effect as Studio reads later steps.
 
 ## Reproduce the checks
 

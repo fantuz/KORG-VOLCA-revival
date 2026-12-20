@@ -1,0 +1,268 @@
+[
+  {
+    "job": 156056822278,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "setup",
+    "completed": false,
+    "steps": [
+      {
+        "action": "prepare",
+        "elapsedMs": 1640
+      },
+      {
+        "action": "clean",
+        "elapsedMs": 15578
+      },
+      {
+        "action": "seed",
+        "elapsedMs": 10109
+      },
+      {
+        "action": "update",
+        "elapsedMs": 10969
+      }
+    ],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      }
+    ]
+  },
+  {
+    "job": 156064586918,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "setup",
+    "completed": false,
+    "steps": [
+      {
+        "action": "prepare",
+        "elapsedMs": 2500
+      },
+      {
+        "action": "clean",
+        "elapsedMs": 21781
+      },
+      {
+        "action": "seed",
+        "elapsedMs": 15157
+      },
+      {
+        "action": "update",
+        "elapsedMs": 16922
+      },
+      {
+        "action": "rollback",
+        "elapsedMs": 15641
+      }
+    ],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "rollback",
+        "version": "2.12.0"
+      }
+    ]
+  },
+  {
+    "job": 156056822232,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "portable",
+    "completed": true,
+    "steps": [],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "rollback",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "retry",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "retry-restart",
+        "version": "2.13.0"
+      }
+    ]
+  },
+  {
+    "job": 156071325946,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "setup",
+    "completed": true,
+    "steps": [
+      {
+        "action": "prepare",
+        "elapsedMs": 2047
+      },
+      {
+        "action": "clean",
+        "elapsedMs": 17485
+      },
+      {
+        "action": "seed",
+        "elapsedMs": 12344
+      },
+      {
+        "action": "update",
+        "elapsedMs": 13453
+      },
+      {
+        "action": "rollback",
+        "elapsedMs": 12781
+      },
+      {
+        "action": "retry",
+        "elapsedMs": 14219
+      }
+    ],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "rollback",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "retry",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "retry-restart",
+        "version": "2.13.0"
+      }
+    ]
+  },
+  {
+    "job": 156070208177,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "setup",
+    "completed": true,
+    "steps": [
+      {
+        "action": "prepare",
+        "elapsedMs": 3500
+      },
+      {
+        "action": "clean",
+        "elapsedMs": 16594
+      },
+      {
+        "action": "seed",
+        "elapsedMs": 10813
+      },
+      {
+        "action": "update",
+        "elapsedMs": 11234
+      },
+      {
+        "action": "rollback",
+        "elapsedMs": 10156
+      },
+      {
+        "action": "retry",
+        "elapsedMs": 12516
+      }
+    ],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "rollback",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "retry",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "retry-restart",
+        "version": "2.13.0"
+      }
+    ]
+  },
+  {
+    "job": 156070208198,
+    "commit": "f5666a57ab82f73633022b3341f2a75c60e612fd",
+    "edition": "portable",
+    "completed": true,
+    "steps": [],
+    "exits": [
+      {
+        "stage": "seed",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "open",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "restart",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "rollback",
+        "version": "2.12.0"
+      },
+      {
+        "stage": "retry",
+        "version": "2.13.0"
+      },
+      {
+        "stage": "retry-restart",
+        "version": "2.13.0"
+      }
+    ]
+  }
+]

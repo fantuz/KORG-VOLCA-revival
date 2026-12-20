@@ -2,7 +2,7 @@
 
 ## [Studio 2.13 · Audio buffers and queued edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/34) · 20 December 2026
 
-[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0)
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0) · [Performance and installation results](workstation/results-2.13.md)
 
 Compare output clocks before a set. Windows setup now retains separate progress between installer visits. The portable ZIP has its own upgrade check.
 
