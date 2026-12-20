@@ -303,7 +303,14 @@ async function run(){
   await wait('probes')
   assert.equal(json.length,12)
   assert.equal(await page.locator('#macChart a[href="intel.html"]').count(),1)
+  // Keep a fast runner from issuing all twelve downloads in a single burst.
+  // Still require a real click and an exact byte match for every file.
+  let lastClick=0
   for(const file of downloads){
+    const pause=150-(performance.now()-lastClick)
+    if(pause>0)await new Promise(resolve=>setTimeout(resolve,pause))
+    lastClick=performance.now()
+    console.log('Checking study download',file)
     assert.ok(fs.existsSync(path.join(root,file)),'Missing local copy of '+file)
     const [download]=await Promise.all([page.waitForEvent('download',{timeout:40000}),item('#studies a[href="'+file+'"]').click()])
     const buf=fs.readFileSync(await download.path())
