@@ -288,6 +288,34 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.18 checks
+
+For matched tests, use the [distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/1bf06c46b38419f86f231f5ad6ca3faa6f04caf9) and save the [previous editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/bf9ed9ced70123feee92b22c8f17496db50d06bf/studio.html) as `previous.html`. Run the data checks, sparse replay and field guide tests from this documentation revision. Use Python 3.12, Node 24, Playwright 1.62.1 and Chromium. Keep timing runs separate, with other applications quiet. These checks use software audio and generated material.
+
+```sh
+python -m unittest desktop.test_install_check recovery.test_range_sources
+node --test workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_edit_feedback.cjs workstation/test_rehearsal.cjs
+node workstation/test_first_audio_ui.cjs --live --cold-series previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --warm-series previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --warm-series --sounding previous.html studio.html
+node workstation/test_intel_stalls_ui.cjs previous.html studio.html
+node workstation/test_live_stall_ui.cjs previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=pair previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=none previous.html studio.html
+node workstation/test_edit_feedback_ui.cjs studio.html
+node workstation/test_scene_deadline218_ui.cjs studio.html
+node workstation/test_sparse_probe218_ui.cjs previous.html studio.html
+node --test workstation/test_live_stall.cjs workstation/test_studies217.cjs workstation/test_studies218.cjs
+node workstation/test_guide218_ui.cjs
+node workstation/test_intel218_ui.cjs
+```
+
+The [cold and warm starts](.github/workflows/studio-warm-218.yml), [Intel probes](.github/workflows/studio-intel-218.yml), [paired apps](.github/workflows/studio-intel-apps-218.yml), [Mac browser clocks](.github/workflows/studio-macs-218.yml) and [workload controls](.github/workflows/studio-clock-controls-218.yml) specify the same-host comparisons. The app job requires the exact build artifacts while they are retained on GitHub. The short offline replays use injected delays and can run without Mac hardware. In the sparse test the unmodified restart intentionally reproduces a missing attack. A pass means the control cases agree with the archived trace.
+
+The [restart study](.github/workflows/studio-clock-restarts-218.yml) adds a second controlled comparison. Run `node workstation/test_clock_controls218.cjs --restart` with `CONTROL_ORDER=forward` and again with `CONTROL_ORDER=reverse`. Each run cancels a rehearsal in a fresh browser before restarting immediately or after a two-second wait. Add `--smoke` for a short functional check. This option cannot substitute for a full clock trace.
+
+Use a disposable runner for the [Windows reader and installer tests](.github/workflows/studio-guard.yml). Retain each journal, including failures where access becomes possible after the cutoff. See [results and exceptions](workstation/results-2.18.md) for the measurements.
+
 ## Studio 2.17 checks
 
 For a matched run use the [2.17 build source](https://github.com/fantuz/KORG-VOLCA-revival/tree/bf9ed9ced70123feee92b22c8f17496db50d06bf) and copy the [2.16 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/8ebd5ef374b93038674c0f79c0aac76838672696/studio.html) to `build/editor216/studio.html`. Run the retained-data and field guide checks on the documentation revision. Use Python 3.12, Node 24 and Playwright 1.62.1 with Chromium. Time each test separately on a quiet machine. All use internal audio or synthetic inputs.

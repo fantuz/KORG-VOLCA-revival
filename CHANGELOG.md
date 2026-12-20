@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.18 · Cold Play, slow passages and last-minute edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/39) · 20 December 2026
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.18.0) · **[Interactive 2.18 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.18/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.18/intel.html) · [2.17 vs 2.18 results](workstation/results-2.18.md)
+
+- On cold Live playback, Studio can prepare a dense local chord while the audio clock starts. When a chord takes unusually long to prepare, Studio can give an upcoming step more time. [Check when these changes apply](workstation/chord-preparation.md).
+- [One-minute rehearsal](workstation/long-rehearsal.md) shows both middle sections and identifies the slowest completed four bars. Earlier reports still open.
+- [Edit history](workstation/edit-feedback.md) shows how close a change came to Studio’s last read of a step. The scheduler receives the change before Studio copies the full undo state.
+- The [Windows installer checks](desktop/install_check.md) time app exit and file access separately. A sharing violation at two seconds still fails the test, even if the file becomes readable later.
+- [Bass and Keys preservation](recovery/range_sources.md) distinguishes missing byte coverage from conflicts between reports. This remains an offline evidence check.
+
 ## [Studio 2.17 · Opening chords, clock progress and loop edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/38) · 20 December 2026
 
 [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.17.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.17/intel.html) · [Results and limitations](workstation/results-2.17.md)

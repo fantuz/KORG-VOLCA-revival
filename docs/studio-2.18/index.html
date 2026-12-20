@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Rehearse a first chord, replay near-deadline edits, locate slow Mac clock blocks, follow long Windows file locks and review gaps in fictional Bass and Keys reports.">
+<title>Volca Revival Studio 2.18 · Field guide</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#b8bed2;--line:#3b4359;--panel:#252942;--dark:#11131f;--mint:#86ead1;--gold:#ffbc88;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 80vw 630px at 17% 0,#203648,transparent),#11131f;font:16px/1.52 system-ui,sans-serif}
+main{max-width:1360px;margin:auto;padding:0 clamp(18px,4.5vw,64px)}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover{color:#edf0ff}
+button,input,select{font:inherit;color:inherit;accent-color:var(--mint);cursor:pointer}
+button,select{font-weight:600;border:1px solid var(--line);border-radius:7px;background:var(--dark);padding:10px 15px}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+header,header div,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header{padding-block:26px}
+.brand{gap:12px;font-size:17px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.brand span{border:1px solid #5968a0;padding:3px 8px;border-radius:6px;letter-spacing:.03em;color:var(--mint);font:600 14px var(--mono)}
+header a{font-size:15px;font-weight:600;text-decoration:none}
+.launch{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;color:#13162c;background:var(--mint)}
+.launch:hover{background:#dfe4ff;color:#13162c}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;background:var(--dark);border:1px solid #38435d;border-radius:12px}
+nav a{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:7px;color:var(--dim);font-size:15px;line-height:1.2;font-weight:650;text-decoration:none;min-height:48px;padding:8px}
+nav a span{font:13px var(--mono);color:#9aabb3}
+nav a:hover{background:var(--panel)}
+nav [aria-current]{background:#203f4a;color:var(--mint);box-shadow:inset 0 0 0 1px #3a786c}
+nav [aria-current] span{color:inherit}
+article{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.38fr);align-items:start;gap:clamp(30px,5vw,76px);margin:clamp(34px,4.5vw,62px) 0}
+.eyebrow{color:var(--gold);font:600 13px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.046em;margin:12px 0 22px}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:17px}
+p,ol{color:#dbe3e7;margin:15px 0}
+ol{padding-left:23px}
+li{padding-left:4px;margin-bottom:12px}
+li::marker{font-weight:650;color:var(--mint)}
+aside{border-left:3px solid var(--gold);margin:22px 0;padding-left:16px;font-size:15px;color:var(--dim)}
+strong{color:var(--ink)}
+.small,figcaption,footer{color:var(--dim);font-size:14px}
+figure{margin:0;position:relative}
+.zoom{width:100%;display:block;padding:0;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.zoom::after{content:"";position:absolute;inset:0}
+.zoom img{display:block;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0 0}
+figcaption span{color:var(--mint);white-space:nowrap}
+dialog{max-width:95vw;max-height:93dvh;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--dark)}
+dialog::backdrop{background:#000c}
+dialog form{display:flex;justify-content:end;position:sticky;top:0;left:0;margin-bottom:8px}
+dialog button{color:var(--mint)}
+dialog img{display:block;cursor:zoom-out;max-width:none}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#242c48,#191d30);border-radius:12px;padding:clamp(16px,2.1vw,28px)}
+figure+.panel,.panel+.panel{margin-top:23px}
+.panel h2{font-size:20px}
+.panel p:last-child,.panel aside:last-child{margin-bottom:0}
+.panel hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+select{max-width:100%;font-size:15px}
+label{display:block;font-weight:600}
+.wide{width:100%;margin-top:7px}
+
+.reading{background:var(--dark);border-radius:8px;padding:17px;margin-top:18px;overflow-wrap:anywhere}
+.reading h3,.reading b{color:var(--mint)}
+.reading p{margin:6px 0 0;font-size:15px}
+input[type=range]{width:100%;margin:5px 0 8px;min-height:36px}
+
+output{color:var(--mint);font:600 17px var(--mono)}
+#hash{display:block;user-select:all;color:var(--gold);font:14px/1.55 var(--mono)}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,70px)}
+.shelf,footer{border-top:1px solid var(--line);padding:28px 0}
+.shelf p{font-size:15px;max-width:60ch;color:var(--dim)}
+.shelf ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0}
+.shelf li{margin:0;padding:0}
+.shelf li a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);padding:12px 14px;border-radius:6px;font-size:14px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px;height:100%}
+.shelf li a:hover{outline:1px solid var(--mint);color:var(--mint)}
+.shelf small{font:12px var(--mono);color:var(--mint);white-space:nowrap}
+footer{justify-content:flex-start}
+footer span{margin-right:auto}
+@media(max-width:995px){
+ article{grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:28px}
+ nav a{gap:7px}
+
+ .shelf li a{padding:10px}
+}
+@media(max-width:825px){
+ main{max-width:720px}
+ header{padding-block:18px}
+ nav{display:flex;flex-wrap:wrap}
+ nav a{flex:1 1 28%;min-height:44px}
+ article,.shelf{grid-template-columns:minmax(0,1fr)}
+ article{margin:32px 0;gap:24px}
+ h1{font-size:clamp(32px,6vw,42px);margin:8px 0 14px}
+ aside{margin:18px 0}
+}
+@media(max-width:560px){
+ header div:not(.brand){width:100%}
+ nav a{gap:5px;padding:5px;font-size:14px}
+ nav a span{display:none}
+ .brand{width:100%;gap:6px;font-size:clamp(12px,3.95vw,16px);letter-spacing:.065em;flex-wrap:nowrap}
+ .brand svg{width:26px}
+ .brand span{font-size:13px}
+ footer span{width:100%}
+ .shelf ul{grid-template-columns:minmax(0,1fr);gap:7px}
+ .shelf li a{padding:10px 14px}
+}
+.tag{font:600 12px var(--mono);color:var(--mint);border:1px solid #405675;background:#203048;border-radius:50px;padding:4px 10px}
+.gap{margin-top:18px}
+.ends{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font:13px/1.4 var(--mono)}
+.ends span:last-child{text-align:right}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tools button:first-child{background:var(--mint);color:#141a32;border-color:transparent}
+.tools button:first-child:hover{background:#e8eaff}
+.reading{border-left:3px solid var(--mint)}
+.reading.wait{border-color:var(--gold)}
+.reading.wait h3{color:var(--gold)}
+output{font-size:20px}
+a:not(.launch):not(nav a){overflow-wrap:anywhere}
+@media(max-width:520px){.tools button{width:100%}.map span{min-height:23px}.panel h2{font-size:19px}.ends{font-size:12px}}
+table{width:100%;border-collapse:separate;border-spacing:0 4px;margin:12px 0 16px}
+td,th{padding:7px 11px;font-size:15px;text-align:right}
+td{font:600 15px var(--mono)}
+tr>*:first-child{text-align:left;border-radius:6px 0 0 6px}
+tr>*:last-child{border-radius:0 6px 6px 0}
+thead th{color:var(--dim);font-size:13px}
+tbody tr{background:var(--dark)}
+tbody tr.picked{background:#203f4a;color:var(--mint)}
+td.outside{color:var(--gold)}
+@media(max-width:380px){td,th{padding:7px 5px;font-size:14px}.tag{font-size:11px}}
+#macChart{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px clamp(24px,4vw,60px)}
+#macChart .macFoot{grid-column:1/-1;border-top:1px solid var(--line);margin:0;padding-top:14px}
+#macChart h2{font-size:clamp(21px,2.1vw,27px);letter-spacing:-.03em}
+.macOptions{display:flex;gap:10px;margin:18px 0 12px;flex-wrap:wrap}
+.macOptions label{flex:1 1 112px;font-size:14px}
+.macOptions label:first-child{flex-grow:1.5}
+.macOptions select{display:block;width:100%;margin-top:5px;padding-inline:8px}
+#macChart table{margin:12px 0 8px}
+#macChart td{font-variant-numeric:tabular-nums}
+#macChart tbody th{padding:0}
+#macChart tbody label{display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:9px;padding:10px;cursor:pointer}
+#macChart tbody label:hover{color:var(--mint)}
+#macChart tbody input{margin:0;width:16px;height:16px}
+#macChart tbody label span{font-size:14px}
+#macChart tbody label b{font-weight:700}
+#macChart .small{line-height:1.45}
+#macTitle{font-size:17px}
+.macPlot{min-width:0;align-self:center}
+.macPlot .row{gap:8px}
+.macScale{font:13px var(--mono);color:var(--dim)}
+.macScale::before{content:"";display:inline-block;height:.92em;border-left:2px solid var(--gold);margin-right:6px;vertical-align:middle}
+#macBlocks{display:grid;gap:3px;margin:14px 0 0}
+#macBlocks button{width:100%;display:grid;align-items:center;gap:12px;grid-template-columns:77px minmax(0,1fr) 62px;background:var(--dark);padding:8px;border:1px solid transparent;text-align:left;font:13px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+#macBlocks button:nth-child(5){margin-top:9px}
+#macBlocks button:hover{border-color:var(--mint)}
+#macBlocks button[aria-pressed=true]{background:#203f4a;border-color:#6396ba}
+#macBlocks button b{text-align:right;font-weight:600}
+.macTrack{position:relative;display:block;height:12px;border-radius:3px;background:#2d354e}
+.macTrack::before,.macTrack::after{position:absolute;content:"";top:0;bottom:0;left:0}
+.macTrack::before{background:#52b6ac;border-radius:3px;width:var(--extent)}
+[aria-pressed=true] .macTrack::before{background:var(--mint)}
+.macTrack::after{left:var(--target);border-left:2px solid var(--gold);top:-3px;bottom:-3px;box-shadow:-1px 0 #101b24}
+#macReadout{display:block;color:var(--ink);font:14px/1.45 system-ui,sans-serif;min-height:2.9em;margin-top:12px}
+@media(max-width:920px){#macChart{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(max-width:570px){
+ #macBlocks button{font-size:12px;grid-template-columns:72px minmax(0,1fr) 46px;gap:7px;min-height:38px;padding:6px}
+ #macChart td,#macChart thead th{padding:6px 4px;font-size:12px}
+ #macChart tbody label{padding:8px 4px;column-gap:7px}
+ #macChart tbody label span{display:grid;font-size:13px}
+ #macChart tbody input{width:14px;height:14px}
+ #macChart .macOptions label{flex-basis:84px}
+ #macChart .macOptions label:first-child{flex-basis:130px}
+ .macOptions select{padding-inline:4px;font-size:14px}
+ .macScale{font-size:12px}
+}
+.segments{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;list-style:none;margin:16px 0;padding:0}
+.segments span{display:grid;place-items:center;min-height:37px;border-radius:5px;font:600 13px var(--mono);background:var(--dark);color:#8b93aa}
+.segments span:nth-child(4){margin-right:4px}
+.segments .ready{background:var(--mint);color:#0e1525}
+.segments .miss{background:var(--gold);color:#0e1525}
+#editSteps span{min-height:42px}
+#editSteps .selected{outline:2px solid var(--gold);outline-offset:2px;color:var(--ink)}
+#editSteps .selected.ready{color:var(--dark)}
+#macBlocks .noData{color:var(--dim)}
+#macChart .macOptions label{flex:1 1 100%}
+div.row > h2{flex:1 1 auto}
+@media(max-width:390px){
+ .segments{gap:4px}
+}
+@media(max-width:560px){.wide{padding-inline:6px;font-size:14px}}
+
+#timingIntro{align-self:center}
+#timingIntro .tools a{font-size:15px;padding:10px 14px;border-radius:7px;background:var(--mint);color:var(--dark);font-weight:700;text-decoration:none}
+#timingIntro .tools a+a{background:transparent;color:var(--mint);border:1px solid #527178}
+#timingIntro .tools a:hover{box-shadow:0 0 0 1px var(--mint)}
+.opening{padding:clamp(18px,2.3vw,34px)}
+.opening hr{margin:18px 0}
+.opening output{font-size:17px}
+#voiceGrid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:12px}
+#voiceGrid span{min-height:16px;border-radius:3px;background:#3b475e}
+#voiceGrid .attack{background:var(--mint)}
+#voiceGrid .delayed{background:repeating-linear-gradient(120deg,var(--gold) 0 4px,#845636 4px 8px)}
+#voiceGrid span:nth-child(8){box-shadow:0 0 0 2px #192139,0 0 0 3px var(--gold)}
+#voiceGrid span:nth-child(4n){margin-right:5px}
+#voiceGrid span:last-child{margin-right:0}
+.budget{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px 12px;align-items:center;margin:18px 0}
+.budget output{font-size:14px;text-align:right;color:var(--ink)}
+.budget b{font:650 15px var(--mono)}
+.budget b:first-of-type{color:var(--dim)}
+.timeline{width:100%;background:var(--dark);display:flex;align-items:stretch;height:36px;border-radius:5px;overflow:hidden}
+.timeline span{display:grid;place-items:center;font:600 14px var(--mono);color:#1a2131}
+.timeline .age{background:#aeb6d3}
+.timeline .lead{background:var(--mint)}
+.timeline .late{background:repeating-linear-gradient(120deg,var(--gold) 0 4px,#845636 4px 8px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--dim);font-size:14px}
+.legend span:before{display:inline-block;content:'';width:11px;height:11px;background:#aeb6d3;border-radius:3px;margin-right:8px}
+.legend span+span:before{background:var(--mint)}
+#clockLesson{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:start;gap:12px clamp(26px,5vw,70px)}
+#clockLesson>div{align-self:center}
+#clockLesson p:first-of-type{margin-top:10px}
+#reviewBar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:24px 0 8px}
+#reviewBar label{display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+#reviewBar input{height:17px;width:17px;margin:0}
+#reviewBar output{margin-right:auto;font-size:14px}
+#examples{list-style:none;padding:0;max-height:195px;overflow:auto;margin:8px 0 0}
+#examples li{padding:10px 0;margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 9px;font-size:14px;border-top:1px solid var(--line)}
+#examples .where{font:13px/1.6 var(--mono);color:var(--dim)}
+#examples .result{color:var(--mint)}
+#examples .deferred .result{color:var(--gold)}
+#examples .address{display:block;color:var(--dim);font-size:13px}
+#examples .result b{display:block;color:var(--ink);margin-bottom:2px}
+#exampleEmpty{color:var(--gold);font-size:14px}
+#examples .visit{display:block;color:var(--ink);margin-top:4px}
+.timeline span{white-space:nowrap}
+#readerLab,#setupLab{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center;gap:8px clamp(26px,5vw,70px)}
+#attempts{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:14px 0}
+#attempts span{padding:9px 0;display:grid;gap:5px;text-align:center;border-radius:5px;color:var(--gold);background:var(--dark);font:600 14px var(--mono)}
+#attempts span.ready{color:var(--mint)}
+#attempts span.unknown{color:var(--dim)}
+#attempts span small{font:12px var(--mono);color:var(--dim)}
+@media(max-width:1160px){#attempts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#installResult{min-height:8.7em;margin-top:10px}
+#installText{color:var(--dim)}
+@media(max-width:920px){#clockLesson,#readerLab,#setupLab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){
+ #examples li{grid-template-columns:minmax(0,1fr);gap:3px}
+ #reviewBar output{width:100%}
+ #voiceGrid{gap:3px}
+ .timeline span{font-size:12px}
+ .budget{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+ .budget output,.budget b{font-size:12px}
+ #attempts span small{font-size:11px}
+}
+#clockRows{display:grid;gap:12px;margin:20px 0}
+#clockRows div{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:14px}
+#clockRows small{grid-column:1/-1;font-size:13px;color:var(--dim)}
+#clockRows b{font:600 14px var(--mono);color:var(--mint)}
+#clockRows .wait b{color:var(--gold)}
+#clockRows i{display:block;grid-column:1/-1;height:8px;border-radius:3px;background:var(--dark);overflow:hidden}
+#clockRows i::before{content:"";display:block;width:var(--percent);height:100%;background:var(--mint)}
+#clockRows .wait i::before{background:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.18</span>
+ </div>
+ <div><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.18.0">Release notes</a><a class="launch" href="../">Open Studio <span aria-hidden="true">↗</span></a></div>
+</header>
+<nav aria-label="Guide chapters">
+ <a href="#clocks" aria-current="page"><span>01</span>Cold Play</a>
+ <a href="#edits"><span>02</span>Live edits</a>
+ <a href="#probes"><span>03</span>Clock windows</a>
+ <a href="#upgrade"><span>04</span>Upgrades</a>
+ <a href="#research"><span>05</span>Bass &amp; Keys</a>
+</nav>
+<article data-page="clocks">
+ <section id="timingIntro">
+  <p class="eyebrow">01 &nbsp; / &nbsp; Live timing</p>
+  <h1>Prepare the chord while the clock starts</h1>
+  <p>On the first Play, Studio 2.18 can use the audio clock’s warmup to prepare a dense local opening. Check how long the first sound took and how much time remained for the last voice.</p>
+  <ol>
+   <li>Choose <strong>Live</strong> in <strong>MIDI → Timing</strong>, leave MIDI disconnected and turn off <strong>Overdub</strong>.</li>
+   <li>Start with eight or more audible attacks. Try a three-note Keys chord, three Bass notes, kick and snare. Studio can prepare audio nodes while it waits for the clock. It still reads the notes at playback.</li>
+   <li>Check <strong>Opening step</strong> in Timing. A negative minimum means at least one voice was ready late. Repeat after previewing a sound.</li>
+  </ol>
+  <aside>Preparation can move work earlier. It cannot guarantee a faster start. Use the same output and compare a fresh start, Play after a sounding preview and a restart after sleep.</aside>
+  <div class="tools"><a href="intel.html">Test your Intel Mac ↗</a><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.18.md">Read the results</a></div>
+ </section>
+ <section class="panel opening" aria-labelledby="openingTitle">
+  <div class="row"><h2 id="openingTitle">First step in Live</h2><span class="tag">Simulation</span></div>
+  <div class="row gap"><label for="attacks">Audible attacks</label><output id="voices" for="attacks"></output></div>
+  <div id="voiceGrid" aria-hidden="true"></div>
+  <input id="attacks" type="range" min="1" max="16" value="12">
+  <div class="ends"><span>1 attack</span><span>8 · threshold</span><span>16</span></div>
+  <div class="gap"><label for="context">Start condition</label>
+   <select id="context" class="wide">
+    <option value="preview">First Play after preview</option>
+    <option value="new" selected>First local start on a new clock</option>
+    <option value="overdub">First start with Overdub</option>
+    <option value="ports">First start with MIDI output</option>
+    <option value="again">Restart on a warm clock</option>
+   </select>
+  </div>
+  <hr>
+  <div class="row"><label for="cost">Time to prepare all voices</label><output id="costText" for="cost"></output></div>
+  <input type="range" id="cost" min="1" max="60" value="39">
+  <div class="legend"><span>Clock wait</span><span>Preparation</span></div>
+  <div class="budget">
+   <b>Target</b><div class="timeline" id="targetBar" aria-hidden="true"><span class="age"></span><span class="lead"></span></div><output id="targetTime" for="attacks context"></output>
+   <b>Ready</b><div class="timeline" id="readyBar" aria-hidden="true"><span class="age"></span><span class="lead"></span><span class="late"></span></div><output id="readyTime" for="attacks context cost"></output>
+  </div>
+  <p class="small"><strong id="startTitle"></strong> · <span id="startBody"></span></p>
+  <div class="reading" aria-live="polite" aria-atomic="true">
+   <h3 id="marginTitle"></h3><p id="marginNote"></p>
+  </div>
+  <p class="small">This example gives every voice the same deadline. Only the last voice can be late. A preview uses the same clock, already running for at least 60 ms. <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/chord-preparation.md">Check voice preparation</a> or <a href="intel.html#preview">compare warm starts</a>.</p>
+ </section>
+ <section id="clockLesson" class="panel" aria-labelledby="takeTitle">
+  <div>
+   <div class="row"><h2 id="takeTitle">Check a full minute</h2><span class="tag">Example</span></div>
+   <p>Each block here contains 7.5 seconds of audio. After bar 16, each takes 10 seconds to play. Move the slider and watch the gap grow.</p>
+   <div class="row"><label for="complete">Completed blocks</label><output id="count" for="complete">5 / 8</output></div>
+   <input id="complete" type="range" min="1" max="8" value="5" aria-describedby="ratio">
+   <div class="segments" id="blocks" aria-hidden="true"></div>
+   <div class="reading" id="take" aria-live="polite" aria-atomic="true">
+    <h3 id="ratio"></h3><p id="duration"></p>
+   </div>
+  </div>
+  <div>
+   <h2>Compare Chrome and the Intel app</h2>
+   <p>Use the same Mac, output, power source and audio settings for both runs. Stop playback and recording and disconnect MIDI first.</p>
+   <p>In <strong>MIDI → Timing → One-minute rehearsal</strong>, select <strong>Live</strong> and <strong>23 parts</strong>. Choose <strong>Run 60 s</strong> and keep Studio in front. Save each rehearsal JSON. An interrupted capture with readings offers <strong>Save partial JSON</strong>.</p>
+   <p><a href="intel.html">Compare the two reports locally</a>. Check the first step and the full minute separately. Notes can line up even when the audio clock falls behind.</p>
+   <p class="small">To inspect an earlier timeout, <a href="../studio-2.14/Partial-macOS-15.json" download>download the 2.14 Mac example</a>. Choose <strong>Open rehearsal JSON</strong> and expand <strong>Block times</strong>.</p>
+  </div>
+ </section>
+ <section id="macChart" class="panel" aria-labelledby="macHeading" hidden>
+  <div>
+   <div class="row"><h2 id="macHeading">Mac clocks over 32 bars</h2><span class="tag">Hosted tests</span></div>
+   <p>Choose a Mac and a test run. Compare Chromium running without a window (headless) with the same browser in a window. Select any four bars for the underlying times.</p>
+   <div class="macOptions">
+    <label>Host system<select id="macCPU"></select></label>
+   </div>
+   <table aria-label="Clock speed by release and Chromium window mode">
+    <thead><tr><th scope="col">Studio · mode</th><th scope="col">Bars 1–16</th><th scope="col">Bars 17–32</th></tr></thead>
+    <tbody id="macRows"></tbody>
+   </table>
+   <p class="small">Each percentage divides total audio time by total elapsed time for the full 16 bars. A dash means there is no complete reading for that span.</p>
+  </div>
+  <div class="macPlot">
+   <div class="row"><h3 id="macTitle">Clock speed</h3><span class="macScale">100% · real time</span></div>
+   <div id="macBlocks" role="group" aria-labelledby="macTitle"></div>
+   <output id="macReadout" aria-live="polite"></output>
+  </div>
+  <p class="small macFoot"><strong>Read this chart alongside the recording.</strong> The audio clock can keep up on average even with a missed attack or a scheduler restart. <a href="#probes">Compare the clock windows</a> or <a href="intel.html">compare a browser and the desktop app</a> using local rehearsal files.</p>
+ </section>
+</article>
+<article data-page="edits" hidden>
+ <section>
+  <p class="eyebrow">02 &nbsp; / &nbsp; Live edit history</p>
+  <h1>How late was the edit?</h1>
+  <p>Studio had already read Bass step 15 when two additions arrived 14.7 ms before the beat. Both played one loop late in <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.17.md#deferred-edits-through-loops">the 2.17 Windows test</a>.</p>
+  <ol>
+   <li>Open <strong>Live edits</strong>. In this replay, <strong>Last read 04.15</strong> means Studio read bar 4, step 15 before the edit.</li>
+   <li>The first interval, <strong>58.6 ms</strong>, is the time from that read to the edit. The remaining <strong>14.7 ms</strong> is the time from the edit to the scheduled step.</li>
+   <li>Studio checks the live queue before copying the whole project for Undo. A local step still needs more than 6 ms remaining when checked.</li>
+  </ol>
+  <aside>The last read in a short loop can be a later repetition than the one governing the decision. The audio clock measures software timing. A queued attack cannot confirm speaker or MIDI delivery.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/edit-feedback.md#measure-the-previous-read">Understand the timestamps</a>
+  <section class="panel" aria-labelledby="launchTitle">
+   <div class="row"><h2 id="launchTitle">Replace a scene</h2><span class="tag">Replay</span></div>
+   <p>At 40 BPM, A is playing and B is queued. A slow last chord can make Studio read B early. A replacement always takes the next unscheduled bar.</p>
+   <label for="launchTime">When do you choose C?</label>
+   <select class="wide" id="launchTime">
+    <option value="420">420 ms before the downbeat</option>
+    <option value="360" selected>360 ms before the downbeat</option>
+    <option value="10">10 ms before the downbeat</option>
+   </select>
+   <div class="reading" aria-live="polite"><h3 id="launchNormal"></h3><p id="launchSlow"></p></div>
+   <p class="small">In these <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/edit-feedback.md#replacing-a-scene-near-the-downbeat">six simulated launches</a>, Studio read the downbeat 32 ms early normally and 383 ms early after a 25 ms chord setup.</p>
+  </section>
+ </section>
+ <div>
+  <figure>
+   <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge screenshot of the Live edits history"><img src="history.png" width="1124" height="462" alt="Controlled replay of Bass step 15. Studio read it 58.6 ms before the edit. The edit was queued with 14.7 ms to that step."></button>
+   <figcaption>Studio 2.18 replay with controlled clock readings. <span aria-hidden="true">Enlarge ↗</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="readTitle">
+   <div class="row"><h2 id="readTitle">Replay step 15</h2><span class="tag">Simulation</span></div>
+   <label class="gap" for="editBar">Recorded Windows addition</label>
+   <select class="wide" id="editBar">
+    <option value="4">Bar 4 · read 73.3 ms before beat</option>
+    <option value="16">Bar 16 · read 33.3 ms before beat</option>
+   </select>
+   <p id="readAge"></p>
+   <div class="row"><label for="copyMs">Example Undo copy</label><output id="copyLabel" for="copyMs"></output></div>
+   <input type="range" id="copyMs" min="0" max="14" step=".1" value="10">
+   <div class="ends"><span>0 ms</span><span>14 ms</span></div>
+   <div class="reading" aria-live="polite">
+    <h3 id="copyFirst"></h3>
+    <p id="queueFirst"></p>
+   </div>
+   <p class="small">This simulation varies only copy time. The original recordings cannot identify the cause of the misses. Studio still protects MIDI, Overdub and other ineligible steps.</p>
+  </section>
+  <section class="panel" aria-labelledby="tryEdit">
+   <div class="row"><h2 id="tryEdit">Try a Keys chord</h2><span class="tag">Simulation</span></div>
+   <div class="segments" id="editSteps" aria-hidden="true"></div>
+   <label for="edit">When do you change step 08?</label>
+   <select id="edit" class="wide">
+    <option value="future">Before Studio reads it</option>
+    <option value="queued" selected>While it is queued</option>
+    <option value="past">After the playhead passes</option>
+    <option value="del">Remove the pending chord</option>
+    <option value="midi">Turn off after a MIDI send</option>
+   </select>
+   <div id="leadBox" class="gap" hidden>
+    <div class="row"><label for="lead">Time left</label><output id="leadText" for="lead"></output></div>
+    <input id="lead" type="range" min="1" max="20" value="6">
+    <div class="ends"><span>1 ms</span><span>20 ms</span></div>
+   </div>
+   <div class="reading" id="editReport" aria-live="polite" aria-atomic="true">
+    <h3 id="editResult"></h3><p id="editBody"></p>
+   </div>
+   <div id="followBox" class="gap">
+    <label for="follow">What happens before the next visit?</label>
+    <select id="follow" class="wide">
+     <option value="chain">Play B, then return to A</option>
+     <option value="replace">Replace B with C before launch</option>
+     <option value="read">The pattern loops unchanged</option>
+     <option value="changed">A pad records a different note</option>
+     <option value="edit">A second live edit replaces it</option>
+     <option value="stop">The player stops</option>
+     <option value="wait">The scene has yet to return</option>
+    </select>
+    <p id="followResult" aria-live="polite"></p>
+   </div>
+   <p class="small">Compare 6 ms with 7 ms. Add each trial separately to see which decisions have a second line.</p>
+   <div class="tools"><button id="sampleAdd">Add example</button><button id="sampleClear">Clear history</button></div>
+   <div id="reviewBar"><output id="sampleTotal"></output><label><input type="checkbox" id="onlyDeferred">Deferred only</label></div>
+   <ol id="examples" role="list" tabindex="0" aria-label="Example edit history, newest first"></ol>
+   <p id="exampleEmpty"></p>
+  </section>
+ </div>
+</article>
+<article data-page="probes" hidden>
+ <section>
+  <p class="eyebrow">03 &nbsp; / &nbsp; Mac timing</p>
+  <h1>Find the slowest four bars</h1>
+  <p>A rehearsal can start on time, then stall in the middle. In this archived Mac timeout, bars 1–8 ran at 100.02% of real time. By bars 17–24 the clock had slowed to 19.91%.</p>
+  <ol>
+   <li>Open <strong>MIDI → Timing → One-minute rehearsal</strong>. Choose <strong>Open rehearsal JSON</strong> and load the <a href="../studio-2.17/Partial-macOS-15.json" download>first Mac timeout</a>.</li>
+   <li>Compare all four eight-bar windows. Expand <strong>Block times</strong> to see how bars 17–20 needed 38.79 seconds to advance just 7.50 seconds of audio.</li>
+   <li>Keep clock speed, longest wake gap, probe alignment and recorder jumps separate. The interrupted capture has no verified recording. Its unfinished tail cannot supply a missing window.</li>
+  </ol>
+  <aside>These examples came from different runs. To compare loads, try probes alone and then all 23 parts on the same system and output device.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/long-rehearsal.md">Read rehearsal results</a>
+ </section>
+ <div>
+  <figure>
+   <button class="zoom" type="button" aria-haspopup="dialog" aria-label="Enlarge the archived Mac timeout"><img src="probes.png" width="692" height="417" alt="Studio 2.18 timing viewer. Six complete blocks. Slowest bars 17–20 ran at 19.33 percent. Bars 25–32 unavailable."></button>
+   <figcaption>Interrupted Apple silicon trial from Studio 2.17. <span aria-hidden="true">Enlarge ↗</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="windowTitle">
+   <div class="row"><h2 id="windowTitle">Audio clock progress</h2><span class="tag">Mac trials</span></div>
+   <label for="windowRun" class="gap">Saved rehearsal</label>
+   <select id="windowRun" class="wide">
+    <option value="partial">2.17 · First timeout · probes only</option>
+    <option value="retry">2.17 · Second timeout · probes only</option>
+    <option value="full">2.17 · Full minute · 23 parts</option>
+    <option value="current">2.18 · First timeout · probes only</option>
+    <option value="again">2.18 · Second timeout · probes only</option>
+    <option value="fourth">2.18 · Timeout 4 · 23 parts</option>
+    <option value="third">2.18 · Timeout 3 · probes only</option>
+   </select>
+   <div id="clockSeries" aria-live="polite">
+    <div id="clockRows"></div>
+    <div class="reading"><h3 id="slowest"></h3><p id="slowStats"></p></div>
+   </div>
+   <p class="small">Each percentage divides total audio time by total elapsed time. The bars show progress up to 100%. The slowest block covers four bars. <a href="../studio-2.17/Rehearsal-2.17.json" download>Download the complete example</a>.</p>
+  </section>
+  <section class="panel" aria-labelledby="gapTitle">
+   <div class="row"><h2 id="gapTitle">Prepare for the next busy step</h2><span class="tag">Simulation</span></div>
+   <p>Try a timer gap during local Live playback. Change the next step and see when Studio can extend the preparation window.</p>
+   <div class="row"><label for="gap">Timer gap</label><output id="gapText" for="gap"></output></div>
+   <input type="range" id="gap" min="50" max="500" value="208">
+   <div class="ends"><span>50 ms</span><span>500 ms</span></div>
+   <label class="gap"><input id="priorWake" type="checkbox"> A 100 ms gap ended 500 ms earlier</label>
+   <label for="nextStep" class="gap">Next step within one second</label>
+   <select id="nextStep" class="wide">
+    <option value="dense">Eight local attacks</option>
+    <option value="sparse">Seven local attacks</option>
+    <option value="scene">Request still pending at the check</option>
+    <option value="armed">Overdub or MIDI connected</option>
+   </select>
+   <div class="reading" id="guard" aria-live="polite" aria-atomic="true">
+    <h3 id="guardTitle"></h3><p id="guardBody"></p>
+   </div>
+   <p class="small">Extra time can help only after a warning. It also means some <a href="#edits">edits may have to wait</a>. Compare successive trials with the same output settings in the <a href="intel.html">Intel Mac worksheet</a>.</p>
+  </section>
+ </div>
+</article>
+<article data-page="upgrade" hidden>
+ <section>
+  <p class="eyebrow">04 &nbsp; / &nbsp; Upgrade from 2.17</p>
+  <h1>When did the lock clear?</h1>
+  <p>An app can exit before every file becomes available. Studio’s Windows test now records when the application exits, when the driver finishes and when an exclusive read first succeeds.</p>
+  <ol>
+   <li>Save your project, sets and recordings outside the app folder. Make a <strong>Librarian</strong> backup. Verify your copies before closing Studio.</li>
+   <li>Wait for Studio to exit. If a file remains locked, close the program using it before retrying. Run Setup over the existing installation, or unpack the portable ZIP in a fresh folder.</li>
+   <li>Open a copy in 2.18. Check the notes, sample clips, tempo changes and set order. Restart and check again.</li>
+  </ol>
+  <aside>If the update fails, keep both copies. Use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.17.0">2.17 package</a> and a separate account or browser profile with your pre-upgrade files.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/desktop/install_check.md">How the upgrade test works</a>
+ </section>
+ <section class="panel">
+  <h2>Verify your download</h2>
+  <p><label for="package">Which package are you updating?</label>
+  <select class="wide" id="package">
+   <option value="0">Desktop browser · Offline (ZIP)</option>
+   <option value="1" selected>Windows x64 · Setup (EXE)</option>
+   <option value="2">Windows x64 · Portable (ZIP)</option>
+   <option value="3">Mac · Apple silicon (DMG)</option>
+   <option value="4">Mac · Intel (DMG)</option>
+   <option value="5">Linux amd64 · Debian (DEB)</option>
+   <option value="6">Linux amd64 · Portable (tar.gz)</option>
+  </select></p>
+  <div class="row">
+   <a id="file" href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-windows-x64-setup.exe">Download EXE</a>
+   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  </div>
+  <div class="reading" aria-live="polite">
+   <h3 id="shell">PowerShell</h3>
+   <p>Run this in the download folder.</p>
+   <code id="hash">Get-FileHash -Algorithm SHA256 .\Volca-Revival-Studio-2.18.0-windows-x64-setup.exe</code>
+   <p>Compare every character with the matching entry in the checksum list. If they differ, stop.</p>
+  </div>
+  <p id="otherShells" class="small" hidden>For Mac and Linux commands, see <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/distribution.md#check-the-download-before-opening-it">other verification methods</a>.</p>
+  <p id="install">Close Studio. Run Setup under the same user account and keep the original installation path.</p>
+  <hr>
+  <p class="small">Desktop builds lack publisher signatures. Mac apps use ad hoc signing without notarization. Keep system protections on.</p>
+  <p class="small">The Windows test covers occupied files, update, rollback, restore and retry. Power loss during installation remains untested.</p>
+ </section>
+ <section class="panel" id="readerLab" aria-labelledby="readerTitle">
+  <div>
+   <div class="row"><h2 id="readerTitle">Follow a three-second lock</h2><span class="tag">Windows test</span></div>
+   <p>A reader deliberately held a disposable file open. The initial check ended after 21 attempts. Separate read-only observations continued every 250 ms.</p>
+   <label for="recheck">Choose an observation</label>
+   <input id="recheck" type="range" min="0" max="4" step="1" value="4" aria-describedby="recheckTime">
+   <div class="ends"><span>2,016 ms</span><span>3,016 ms</span></div>
+  </div>
+  <div>
+   <div class="reading" aria-live="polite">
+    <h3 id="recheckTime"></h3><p id="recheckDetail"></p>
+    <p><strong>Initial result · failed at 2,016 ms</strong></p>
+   </div>
+   <p class="small">The <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50664853438/job/156335588692">hosted preflight</a> preserves the original failure. The first successful read gives an upper bound for this example. Setup still has its own retry rules below.</p>
+  </div>
+ </section>
+ <section id="setupLab" class="panel" aria-labelledby="setupTitle">
+  <div>
+   <div class="row"><h2 id="setupTitle">Read a Setup message</h2><span class="tag">Windows</span></div>
+   <p>Setup tries to open each existing file for exclusive reading. It normally checks up to five times, 150 ms apart. Only repeated sharing violations (32) extend the limit to nine.</p>
+   <label for="role">Which file?</label>
+   <select id="role" class="wide">
+    <option value="executable">Studio executable</option>
+    <option value="editor">Editor</option>
+    <option value="metadata">App metadata</option>
+   </select>
+   <label for="reason" class="gap">What happened?</label>
+   <select id="reason" class="wide">
+    <option value="32">32 · File in use</option>
+    <option value="33">33 · Lock conflict</option>
+    <option value="5">5 · Access denied</option>
+    <option value="move" selected>Reader moves to editor</option>
+    <option value="retry">Reader leaves after 906 ms</option>
+    <option value="mixed">32, then 33 on attempt six</option>
+    <option value="unknown">Only Setup exit code 7</option>
+   </select>
+  </div>
+  <div>
+   <div class="row gap"><strong>Simulated attempts</strong><span class="tag">One file</span></div>
+   <div id="attempts" aria-hidden="true"></div>
+   <div class="reading" id="installResult" aria-live="polite" aria-atomic="true">
+    <h3 id="installState"></h3><p id="installText"></p>
+   </div>
+   <p class="small">In a <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50654383810/job/156302862829">controlled preflight</a>, the executable became available, but a reader held the editor through nine checks. Setup exited with code 7 before replacing files. The diagram uses ideal intervals.</p>
+  </div>
+ </section>
+</article>
+<article data-page="research" hidden>
+ <section>
+  <p class="eyebrow">05 &nbsp; / &nbsp; Bass and Keys · Theoretical recovery</p>
+  <h1>Which bytes still lack a comparison?</h1>
+  <p>A backup report can cover every byte while leaving whole ranges without a comparable digest. The latest review checks each target interval against every earlier report.</p>
+  <ol>
+   <li>Keep service records private. Compare two to sixteen reports for the same instrument and revision. Put the target last.</li>
+   <li>Separate ranges the target never reported from those that lack a comparable earlier entry. Matching offsets and lengths are essential.</li>
+   <li>Preserve conflicts even if several other reports agree. Check unresolved identities and source histories separately for the main and panel controllers.</li>
+  </ol>
+  <aside>A missing target size leaves coverage unknown. These fictional examples cannot verify independent reads, byte equality or a working physical restore. No instrument or firmware is involved.</aside>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/range_sources.md">Review Bass and Keys ranges offline</a>
+ </section>
+ <section class="panel" aria-labelledby="panelTitle">
+  <div class="row"><h2 id="panelTitle">Account for 256 bytes</h2><span class="tag">Fictional</span></div>
+  <p>Two target intervals each cover 128 bytes. Change the available evidence for each interval. Watch all three totals.</p>
+  <div id="rangeChoices"></div>
+  <div class="segments" id="coverage" aria-hidden="true"></div>
+  <div class="reading" aria-live="polite">
+   <h3 id="ledger"></h3><p id="gapReasons"></p>
+  </div>
+  <p class="small">Each block represents 32 bytes. A split digest and a missing digest can both leave a range uncompared. Their reasons differ.</p>
+  <hr>
+  <div class="row"><h2>Inspect one 64-byte Keys range</h2><span class="tag">Fictional</span></div>
+  <p>Report 3 is the target. Report 1 lists the same range and digest. Choose what report 2 contributes.</p>
+  <label for="range">Report 2 · digest coverage</label>
+  <select id="range" class="wide">
+   <option value="partial">160–223 · partially overlaps</option>
+   <option value="whole">0–8191 · whole panel</option>
+   <option value="split">128–159 and 160–191</option>
+   <option value="same">128–191 · same digest</option>
+   <option value="different">128–191 · different digest</option>
+   <option value="missing">192–255 · adjacent range</option>
+   <option value="unresolved">Unresolved unit identity</option>
+  </select>
+  <div class="segments" id="ranges" aria-hidden="true"></div>
+  <div class="ends"><span>128</span><span>8 bytes per block</span><span>191</span></div>
+  <div class="reading" id="evidence" aria-live="polite" aria-atomic="true">
+   <h3 id="finding"></h3><p id="records"></p>
+  </div>
+  <hr>
+  <label for="source">How did report 1 get its matching digest?</label>
+  <select id="source" class="wide">
+   <option value="same">The same input as report 3</option>
+   <option value="copy">A copy of the same export</option>
+   <option value="unknown">No history available</option>
+   <option value="separate">Separate reads documented</option>
+  </select>
+  <div class="reading" aria-live="polite">
+   <h3 id="independence"></h3><p id="origin"></p>
+  </div>
+  <p class="small"><a href="../studio-2.16/#research">Compare all three sessions in pairs</a> to check for shared sources outside the target report.</p>
+ </section>
+</article>
+<div class="shelf">
+ <section id="studies">
+  <h2>Check the measurements</h2>
+  <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.18.md">Studio 2.18 results and limitations</a></p>
+  <p>These studies compare 2.17 and 2.18. In <strong>MIDI → Timing → Compare saved timing</strong>, open a study in A. Select <strong>Match across releases → Compare editions in A</strong>. For the full minute or the interrupted trial, use <strong>Open rehearsal JSON</strong> in One-minute rehearsal.</p>
+  <ul>
+   <li><a href="Windows-2.17-vs-2.18.json" download>Windows · Edge <small>JSON ↓</small></a></li>
+   <li><a href="Edge-repeat-2.17-vs-2.18.json" download>Windows · Edge reverse order <small>JSON ↓</small></a></li>
+   <li><a href="Hosted-2.17-vs-2.18.json" download>Hosted platforms <small>JSON ↓</small></a></li>
+   <li><a href="Repeat-2.17-vs-2.18.json" download>Hosted repeat <small>JSON ↓</small></a></li>
+   <li><a href="Intel-2.17-vs-2.18.json" download>Intel Mac <small>JSON ↓</small></a></li>
+   <li><a href="Intel-repeat-2.17-vs-2.18.json" download>Intel Mac repeat <small>JSON ↓</small></a></li>
+   <li><a href="Partial-macOS-15.json" download>Interrupted Apple silicon trial · 2.18 <small>JSON ↓</small></a></li>
+   <li><a href="Partial-macOS-15-retry.json" download>Interrupted Apple silicon repeat · 2.18 <small>JSON ↓</small></a></li>
+   <li><a href="Partial-macOS-15-third.json" download>Interrupted Apple silicon trial 3 · 2.18 <small>JSON ↓</small></a></li>
+   <li><a href="Partial-macOS-15-fourth.json" download>Interrupted Apple silicon trial 4 · 2.18 <small>JSON ↓</small></a></li>
+   <li><a href="../studio-2.17/Partial-macOS-15.json" download>Interrupted Apple silicon trial · 2.17 <small>JSON ↓</small></a></li>
+   <li><a href="../studio-2.17/Partial-macOS-15-retry.json" download>Interrupted Apple silicon repeat · 2.17 <small>JSON ↓</small></a></li>
+   <li><a href="../studio-2.16/Partial-macOS-15.json" download>Interrupted Apple silicon trial · 2.16 <small>JSON ↓</small></a></li>
+   <li><a href="../studio-2.14/Partial-macOS-15.json" download>Interrupted Mac trial · 2.14 <small>JSON ↓</small></a></li>
+   <li><a href="Rehearsal-2.18.json" download>One-minute rehearsal <small>JSON ↓</small></a></li>
+  </ul>
+  <p>On a macOS 15 Apple silicon runner, the 2.18 reference clock advanced about 45 seconds in 129 seconds of elapsed time. Open the 2.18 partial report to inspect six completed blocks and the unfinished tail. A second 2.18 run reached four blocks in 123 seconds. Neither interrupted test has a final attack count.</p>
+  <p>The <a href="First-note-Windows.json" download>Windows first-note measurements</a> contain individual Play and Record readings. View these as data in a text editor. The timing importer reads the paired studies above.</p>
+  <p><a href="../studio-2.17/#clocks">Open the 2.17 guide and Mac baseline</a> or <a href="../studio-2.15/#devices">practice MIDI wake and reconnect</a>.</p>
+ </section>
+ <section id="downloads">
+  <h2>Get Studio 2.18</h2>
+  <p>Use the <a href="../">web editor</a> or choose a local copy. Check the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/distribution.md">installation guide</a> before opening a download. Desktop apps lack publisher signatures and Mac notarization.</p>
+  <ul>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18-portable.zip" data-package="0">Desktop browser · Offline <small>ZIP ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-windows-x64-setup.exe" data-package="1">Windows x64 · Setup <small>EXE ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-windows-x64.zip" data-package="2">Windows x64 · Portable <small>ZIP ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-macos-arm64.dmg" data-package="3">Mac · Apple silicon <small>DMG ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-macos-x64.dmg" data-package="4">Mac · Intel <small>DMG ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/volca-revival-studio_2.18.0_amd64.deb" data-package="5">Linux amd64 · Debian <small>DEB ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/Volca-Revival-Studio-2.18.0-linux-amd64.tar.gz" data-package="6">Linux amd64 · Portable <small>tar.gz ↓</small></a></li>
+   <li><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.18.0/SHA256SUMS.txt">SHA-256 checksums <small>TXT ↓</small></a></li>
+  </ul>
+ </section>
+</div>
+<footer>
+ <span>Volca Revival Studio · 2.18</span>
+ <a href="../studio-2.17/">Previous guide</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/README.md">Handbook</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/39">Milestone 37</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival">GitHub</a>
+</footer>
+</main>
+<dialog aria-label="Enlarged screenshot">
+ <form method="dialog"><button>Close</button></form>
+ <img alt="">
+</dialog>
+<script>
+'use strict'
+const id=name=>document.getElementById(name)
+const all=selector=>[...document.querySelectorAll(selector)]
+const pages=all('article')
+const nav=all('nav a')
+const dialog=document.querySelector('dialog')
+function chapter(){
+  if(dialog.open)dialog.close()
+  const page=pages.find(p=>p.dataset.page===location.hash.slice(1))||pages[0]
+  for(const p of pages)p.hidden=p!==page
+  for(const link of nav){
+    if(link.hash==='#'+page.dataset.page)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+  document.title=page.querySelector('h1').textContent+' · Studio 2.18'
+}
+addEventListener('hashchange',chapter)
+chapter()
+nav.forEach((link,i)=>link.addEventListener('keydown',e=>{
+  const next={ArrowRight:(i+1)%nav.length,ArrowLeft:(i+nav.length-1)%nav.length,Home:0,End:nav.length-1}[e.key]
+  if(!Number.isInteger(next))return
+  e.preventDefault()
+  nav[next].focus()
+  nav[next].click()
+}))
+const large=dialog.querySelector('img')
+const compact=matchMedia('(max-width:825px)')
+const figures=all('article figure').map(image=>({image,column:image.parentElement,intro:image.closest('article').querySelector('h1+p')}))
+function placeFigures(){
+  for(const {image,column,intro} of figures){
+    if(compact.matches)intro.after(image)
+    else column.prepend(image)
+  }
+}
+compact.addEventListener('change',placeFigures)
+placeFigures()
+all('.zoom').forEach(button=>button.addEventListener('click',()=>{
+  const image=button.querySelector('img')
+  large.src=image.src
+  large.alt=image.alt
+  dialog.showModal()
+  dialog.scrollTo(0,0)
+}))
+large.addEventListener('click',()=>dialog.close())
+const live=(target,fn)=>{id(target).addEventListener('input',fn)}
+const macRuns=[{"host":"macOS 15 · Apple silicon","mode":"headless","version":"2.17","clocks":[{"playbackMs":7546.1,"audioClockMs":7544},{"playbackMs":7503.5,"audioClockMs":7506.667},{"playbackMs":7496.4,"audioClockMs":7493.333},{"playbackMs":7503.4,"audioClockMs":7504},{"playbackMs":7496.9,"audioClockMs":7496},{"playbackMs":7503.4,"audioClockMs":7506.667},{"playbackMs":7580.8,"audioClockMs":7493.333},{"playbackMs":7599.2,"audioClockMs":7605.333}]},{"host":"macOS 15 · Apple silicon","mode":"headless","version":"2.18","clocks":[{"playbackMs":7561,"audioClockMs":7557.333},{"playbackMs":7488.3,"audioClockMs":7493.333},{"playbackMs":7499.5,"audioClockMs":7493.333},{"playbackMs":7749.8,"audioClockMs":7506.667},{"playbackMs":7496.3,"audioClockMs":7493.333},{"playbackMs":7502.2,"audioClockMs":7506.667},{"playbackMs":7633.3,"audioClockMs":7493.333},{"playbackMs":7584.5,"audioClockMs":7586.667}]},{"host":"macOS 15 · Apple silicon","mode":"window","version":"2.18","clocks":[{"playbackMs":7656.3,"audioClockMs":7544},{"playbackMs":7498.2,"audioClockMs":7501.333},{"playbackMs":7509.9,"audioClockMs":7504},{"playbackMs":7497.4,"audioClockMs":7501.333},{"playbackMs":7498.1,"audioClockMs":7496},{"playbackMs":7504.2,"audioClockMs":7506.667},{"playbackMs":7500.6,"audioClockMs":7490.667},{"playbackMs":7586.9,"audioClockMs":7584}]},{"host":"macOS 15 · Apple silicon","mode":"window","version":"2.17","clocks":[{"playbackMs":7555.4,"audioClockMs":7552},{"playbackMs":7574.7,"audioClockMs":7493.333},{"playbackMs":7540.3,"audioClockMs":7498.667},{"playbackMs":7508.8,"audioClockMs":7509.333},{"playbackMs":7494.7,"audioClockMs":7496},{"playbackMs":7505.2,"audioClockMs":7504},{"playbackMs":7497.7,"audioClockMs":7496},{"playbackMs":7579.7,"audioClockMs":7581.333}]},{"host":"macOS 26 · Apple silicon","mode":"window","version":"2.17","clocks":[{"playbackMs":7645.8,"audioClockMs":7544},{"playbackMs":7531.9,"audioClockMs":7506.667},{"playbackMs":7496.9,"audioClockMs":7493.333},{"playbackMs":7504.4,"audioClockMs":7506.667},{"playbackMs":7495,"audioClockMs":7493.333},{"playbackMs":7504.2,"audioClockMs":7506.667},{"playbackMs":7496.6,"audioClockMs":7493.333},{"playbackMs":7584.4,"audioClockMs":7589.333}]},{"host":"macOS 26 · Apple silicon","mode":"window","version":"2.18","clocks":[{"playbackMs":7547.5,"audioClockMs":7546.667},{"playbackMs":7504.1,"audioClockMs":7504},{"playbackMs":7497.8,"audioClockMs":7493.333},{"playbackMs":7515.8,"audioClockMs":7520},{"playbackMs":7482,"audioClockMs":7480},{"playbackMs":7511.1,"audioClockMs":7509.333},{"playbackMs":7490.8,"audioClockMs":7490.667},{"playbackMs":7584.2,"audioClockMs":7584}]},{"host":"macOS 26 · Apple silicon","mode":"headless","version":"2.18","clocks":[{"playbackMs":7576.6,"audioClockMs":7549.333},{"playbackMs":7500.3,"audioClockMs":7501.333},{"playbackMs":7496.6,"audioClockMs":7493.333},{"playbackMs":7516.9,"audioClockMs":7520},{"playbackMs":7560.8,"audioClockMs":7488},{"playbackMs":7498.1,"audioClockMs":7493.333},{"playbackMs":7503.6,"audioClockMs":7498.667},{"playbackMs":7579.7,"audioClockMs":7584}]},{"host":"macOS 26 · Apple silicon","mode":"headless","version":"2.17","clocks":[{"playbackMs":7568.9,"audioClockMs":7568},{"playbackMs":7863.7,"audioClockMs":7482.667},{"playbackMs":7500.9,"audioClockMs":7493.333},{"playbackMs":7613,"audioClockMs":7509.333},{"playbackMs":7489.8,"audioClockMs":7490.667},{"playbackMs":7510,"audioClockMs":7509.333},{"playbackMs":7491.1,"audioClockMs":7490.667},{"playbackMs":7591.4,"audioClockMs":7594.667}]},{"host":"macOS 15 · Intel","mode":"window","version":"2.17","clocks":[{"playbackMs":7552.9,"audioClockMs":7552.29},{"playbackMs":7499,"audioClockMs":7497.143},{"playbackMs":7501.3,"audioClockMs":7502.948},{"playbackMs":7603.3,"audioClockMs":7500.045},{"playbackMs":7981.3,"audioClockMs":7502.948},{"playbackMs":7541.6,"audioClockMs":7491.338},{"playbackMs":7762.1,"audioClockMs":7505.85},{"playbackMs":7975.7,"audioClockMs":7578.413}]},{"host":"macOS 15 · Intel","mode":"window","version":"2.18","clocks":[{"playbackMs":7736.4,"audioClockMs":7546.485},{"playbackMs":7505,"audioClockMs":7505.85},{"playbackMs":7527.9,"audioClockMs":7494.24},{"playbackMs":7512.9,"audioClockMs":7505.85},{"playbackMs":7561.9,"audioClockMs":7500.045},{"playbackMs":7525.2,"audioClockMs":7494.24},{"playbackMs":7520,"audioClockMs":7502.948},{"playbackMs":7579.9,"audioClockMs":7578.413}]},{"host":"macOS 15 · Intel","mode":"headless","version":"2.18","clocks":[{"playbackMs":7601.1,"audioClockMs":7552.29},{"playbackMs":7671.9,"audioClockMs":7500.045},{"playbackMs":7521.2,"audioClockMs":7494.24},{"playbackMs":7630.7,"audioClockMs":7505.85},{"playbackMs":7688.9,"audioClockMs":7494.24},{"playbackMs":7607.5,"audioClockMs":7500.045},{"playbackMs":7712.2,"audioClockMs":7505.85},{"playbackMs":7778.4,"audioClockMs":7575.51}]},{"host":"macOS 15 · Intel","mode":"headless","version":"2.17","clocks":[{"playbackMs":8121,"audioClockMs":7552.29},{"playbackMs":7507.1,"audioClockMs":7494.24},{"playbackMs":8297.3,"audioClockMs":7500.045},{"playbackMs":8452.7,"audioClockMs":7500.045},{"playbackMs":8319.8,"audioClockMs":7505.85},{"playbackMs":7834.5,"audioClockMs":7494.24},{"playbackMs":7638.6,"audioClockMs":7500.045},{"playbackMs":7770.7,"audioClockMs":7584.218}]}]
+if(macRuns.length){
+  const available=macRuns.filter(r=>typeof r.host==='string'&&Array.isArray(r.clocks)&&r.clocks.length<=8&&r.clocks.every(c=>
+    Number.isFinite(c.playbackMs)&&c.playbackMs>=0&&Number.isFinite(c.audioClockMs)&&c.audioClockMs>=0))
+  const setups=[['2.17','headless'],['2.18','headless'],['2.17','window'],['2.18','window']]
+  const cpu=id('macCPU'),rows=id('macRows'),blocks=id('macBlocks')
+  const speed=c=>c?.playbackMs?100*c.audioClockMs/c.playbackMs:null
+  const percent=s=>s===null?'—':s.toFixed(1)+'%'
+  const seconds=ms=>(ms/1000).toFixed(2)+' s'
+  // Add durations before dividing. A slow block occupies more elapsed time.
+  function speedOf(clocks){
+    if(clocks.length!==4)return '—'
+    const total=key=>clocks.reduce((sum,c)=>sum+c[key],0)
+    return percent(speed({audioClockMs:total('audioClockMs'),playbackMs:total('playbackMs')}))
+  }
+  const maximum=Math.max(110,10*Math.ceil(Math.max(...available.flatMap(r=>r.clocks.map(speed)))/10))
+  blocks.style.setProperty('--target',(10000/maximum)+'%')
+  const ranges=Array.from({length:8},(_,i)=>(4*i+1)+'–'+(4*i+4))
+  let selected=1,block=0,runs=[]
+  const radios=setups.map(([version,mode],i)=>{
+    const row=rows.insertRow(),heading=document.createElement('th')
+    heading.scope='row'
+    row.append(heading)
+    row.insertCell()
+    row.insertCell()
+    const label=document.createElement('label'),input=document.createElement('input')
+    input.type='radio'
+    input.name='macRun'
+    input.onchange=()=>{selected=i;draw()}
+    const description=document.createElement('span'),number=document.createElement('b')
+    number.textContent=version
+    description.append(number,' '+(mode==='window'?'Window':'Headless'))
+    label.append(input,description)
+    heading.append(label)
+    return input
+  })
+  const buttons=ranges.map((range,i)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    const label=document.createElement('span'),track=document.createElement('span')
+    label.textContent='Bars '+range
+    track.className='macTrack'
+    button.append(label,track,document.createElement('b'))
+    button.onclick=()=>{block=i;detail()}
+    button.onkeydown=e=>{
+      const to={ArrowDown:(i+1)%8,ArrowUp:(i+7)%8,Home:0,End:7}[e.key]
+      if(!Number.isInteger(to))return
+      e.preventDefault()
+      buttons[to].focus()
+      buttons[to].click()
+    }
+    blocks.append(button)
+    return button
+  })
+  function detail(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===block)))
+    const c=runs[selected].clocks[block]
+    const status=runs[selected].reason?' · '+runs[selected].reason:''
+    id('macReadout').textContent='Bars '+ranges[block]+' · '+(c?seconds(c.audioClockMs)+' of audio in '+seconds(c.playbackMs)+' elapsed':'No full block recorded')+status+'.'
+  }
+  function draw(){
+    radios.forEach((input,i)=>{
+      input.checked=i===selected
+      rows.rows[i].classList.toggle('picked',input.checked)
+    })
+    id('macTitle').textContent='Studio '+radios[selected].parentElement.textContent
+    const run=runs[selected]
+    buttons.forEach((button,i)=>{
+      const value=speed(run.clocks[i])
+      button.classList.toggle('noData',value===null)
+      button.style.setProperty('--extent',((value??0)*100/maximum)+'%')
+      button.lastElementChild.textContent=percent(value)
+      button.setAttribute('aria-label','Bars '+ranges[i]+' · '+(value===null?'No complete reading':percent(value)+' of real time'))
+    })
+    detail()
+  }
+  function refresh(){
+    runs=setups.map(([version,mode])=>available.find(r=>r.host===cpu.value&&r.version===version&&r.mode===mode))
+    runs.forEach((r,i)=>{
+      radios[i].disabled=!r
+      const cells=rows.rows[i].cells
+      cells[1].textContent=r?speedOf(r.clocks.slice(0,4)):'—'
+      cells[2].textContent=r?speedOf(r.clocks.slice(4)):'—'
+    })
+    if(!runs[selected])selected=runs.findIndex(Boolean)
+    if(selected>=0)draw()
+  }
+  for(const host of new Set(available.map(r=>r.host)))cpu.add(new Option(host,host))
+  cpu.onchange=refresh
+  refresh()
+  id('macChart').hidden=selected<0
+}
+
+function squares(target,count=8){
+  return Array.from({length:count},(_,i)=>{
+    const el=document.createElement('span')
+    el.textContent=i+1
+    id(target).append(el)
+    return el
+  })
+}
+const voices=squares('voiceGrid',16)
+function opening(){
+  const attacks=Number(id('attacks').value),condition=id('context').value
+  const warm=condition==='again',preview=condition==='preview'
+  const dense=(condition==='new'||preview)&&attacks>=8
+  id('voices').textContent=attacks+' / 16'
+  voices.forEach((cell,i)=>{
+    cell.textContent=''
+    cell.classList.remove('delayed')
+    cell.classList.toggle('attack',i<attacks)
+  })
+  const age=warm||preview?0:dense?40:60
+  const lead=warm?12:preview?24:dense?44:24
+  const cost=Number(id('cost').value),margin=lead-cost
+  const full=age+Math.max(lead,cost)
+  for(const [key,parts] of [['target',[age,lead]],['ready',[age,Math.min(lead,cost),Math.max(0,-margin)]]]){
+    const bar=id(key+'Bar')
+    parts.forEach((ms,i)=>bar.children[i].style.width=100*ms/full+'%')
+    id(key+'Time').textContent=parts.reduce((a,b)=>a+b)+' ms'
+  }
+  const [title,body]=warm?['12 ms lead','The next Live start on this clock keeps its normal lead.']:
+    preview?['24 ms lead','The clock is already running. The first Play after preview keeps the same lead as 2.17.']:
+    dense?['40 + 44 = 84 ms','On a new clock, Studio reserves 44 ms to prepare a dense chord.']:
+    ['60 + 24 = 84 ms',condition==='new'?'Fewer than eight attacks. Studio uses the ordinary first-start budget.':
+      'Overdub and MIDI connections keep their existing settings.']
+  id('costText').textContent=cost+' ms'
+  id('marginTitle').textContent='Opening step · '+(margin<0?1:0)+'/'+attacks+' late · minimum '+margin+' ms'
+  id('marginNote').textContent=(dense?'Preparation can use the clock warmup on a new local mixer. ':'')+
+    (margin<0?'The last voice missed its target.':margin?'All voices were ready before the target.':'The last voice was ready exactly on the deadline.')
+  id('marginTitle').parentElement.classList.toggle('wait',margin<0)
+  voices[attacks-1].classList.toggle('delayed',margin<0)
+  id('startTitle').textContent=title
+  id('startBody').textContent=body
+}
+live('cost',opening)
+live('attacks',opening)
+live('context',opening)
+opening()
+
+const blocks=squares('blocks')
+function clock(){
+  const n=Number(id('complete').value),audio=n*7.5,elapsed=audio+Math.max(n-4,0)*2.5
+  id('count').textContent=n+' / 8'
+  blocks.forEach((square,i)=>{square.className=i>=n?'':i<4?'ready':'miss'})
+  id('take').classList.toggle('wait',n>4)
+  id('ratio').textContent=(100*audio/elapsed).toFixed(1)+'% of real time · '+n*4+' bars'
+  id('duration').textContent=audio+' s of audio in '+elapsed+' s elapsed. '+
+    (n<=4?'The clocks agree so far. ':'The gap is now '+(elapsed-audio)+' s. ')+
+    (n===8?'All blocks are present. Verify the recording separately.':'Stopping here would leave a partial report.')
+}
+live('complete',clock)
+clock()
+
+function replayEdit(){
+  const read=Number(id('editBar').value)===4?733:333
+  const copy=Math.round(Number(id('copyMs').value)*10),remaining=147-copy
+  id('readAge').textContent=((read-147)/10).toFixed(1)+' ms from the read to the edit · 14.7 ms to the step'
+  id('copyLabel').textContent=(copy/10).toFixed(1)+' ms'
+  id('copyFirst').textContent='Copy first · '+(remaining/10).toFixed(1)+' ms left · '+(remaining<=60?'defer':'eligible')
+  id('queueFirst').textContent='Queue first · 14.7 ms left · eligible'
+  id('copyFirst').parentElement.classList.toggle('wait',remaining<=60)
+}
+live('editBar',replayEdit)
+live('copyMs',replayEdit)
+replayEdit()
+
+const lane=squares('editSteps')
+function edit(){
+  const kind=id('edit').value,ms=Number(id('lead').value),removed=['del','midi'].includes(kind)
+  id('leadBox').hidden=kind!=='queued'
+  id('leadText').textContent=ms+' ms'
+  const text={
+    future:['In pattern · on next read','Studio has the new chord in the score. It can still play on this pass.'],
+    queued:ms>6?['Queued','Studio has prepared the new chord for the upcoming beat.']:
+      ['Next loop · too close to beat','At 6 ms or less, Studio leaves the immediate attack alone. Listen on the next eligible pass.'],
+    past:['Next loop · step passed','The playhead has reached or passed this step. Listen when the lane returns.'],
+    del:['Removed pending hits','Studio dropped the upcoming local notes. Any sound already ringing can finish.'],
+    midi:['In pattern · MIDI queue unchanged','The step is off in the score. Already sent notes and their local sounds stay together.']
+  }[kind]
+  lane[7].textContent=removed?'–':'C4'
+  lane[7].className=removed?'selected':'selected ready'
+  id('editResult').textContent=text[0]
+  id('editBody').textContent='Scene A · Volca Keys Chords · step 08. '+text[1]
+  const deferred=kind==='past'||kind==='midi'||kind==='queued'&&ms<=6
+  id('editReport').classList.toggle('wait',deferred)
+  id('followBox').hidden=!deferred
+  id('followResult').textContent=deferred?{
+    chain:'Read 05.08 · '+(kind==='midi'?'step off':'3 attacks')+' · A → B → A',
+    replace:'Read 05.08 · '+(kind==='midi'?'step off':'3 attacks')+' · A → C → A',
+    read:'Read 04.08 · '+(kind==='midi'?'step off':'3 attacks'),
+    changed:'Read 04.08 · changed · 3 attacks',
+    edit:'Edited again before read',stop:'Stopped before read',wait:'Waiting for read · A → B'
+  }[id('follow').value]:''
+}
+live('edit',edit)
+live('follow',edit)
+live('lead',edit)
+edit()
+
+// Store the example decision once, like the editor. Changing the controls
+// previews another example without changing any already recorded decisions.
+const trialRows=[]
+let trialNumber=0
+function drawTrials(){
+  const only=id('onlyDeferred').checked
+  const deferred=trialRows.filter(e=>e.deferred)
+  id('sampleTotal').textContent=trialRows.length+' recent · '+deferred.length+' deferred'
+  const selected=only?deferred:trialRows
+  const list=id('examples')
+  list.replaceChildren()
+  for(const e of selected){
+    const row=document.createElement('li')
+    row.classList.toggle('deferred',e.deferred)
+    const when=document.createElement('span'),result=document.createElement('div')
+    when.className='where'
+    when.textContent='#'+e.number+' · '+e.at
+    result.className='result'
+    const what=document.createElement('b'),where=document.createElement('span')
+    what.textContent=e.action
+    where.className='address'
+    where.textContent='Scene A · Keys · step 08'
+    result.append(what,where,e.text)
+    if(e.visit){
+      const visit=document.createElement('span')
+      visit.className='visit'
+      visit.textContent=e.visit
+      result.append(visit)
+    }
+    row.append(when,result)
+    list.append(row)
+  }
+  list.scrollTop=0
+  list.hidden=!selected.length
+  id('exampleEmpty').hidden=!list.hidden
+  id('exampleEmpty').textContent=trialRows.length?'No deferred examples in the last 32 edits.':'Add an example to start the list.'
+}
+function addTrial(){
+  const kind=id('edit').value
+  const action=kind==='del'||kind==='midi'?'Step off':'Chord · Major'
+  const at=kind==='past'?'03.09':kind==='future'?'03.02':'03.07'
+  trialRows.unshift({number:++trialNumber,action,at,text:id('editResult').textContent,
+    visit:id('followResult').textContent,deferred:id('editReport').classList.contains('wait')})
+  if(trialRows.length>32)trialRows.pop()
+  drawTrials()
+}
+id('sampleAdd').onclick=addTrial
+id('sampleClear').onclick=()=>{
+  trialRows.length=trialNumber=0
+  id('onlyDeferred').checked=false
+  drawTrials()
+}
+live('onlyDeferred',drawTrials)
+drawTrials()
+
+// [elapsed, audio, longest wake] in ms. Keep the unfinished tail separate.
+const savedWindows={
+  fourth:[[7552.4,7552,53.3],[7504.3,7501.333,69.9],[24114.8,7490.667,79.2],[19455.9,7504,82.2],[37805.6,7498.667,85.9],[38850,7506.667,83.3],[7491.9,7490.667,71.1]],
+  third:[[7524.9,7525.333,58.1],[7502.7,7504,68.4],[28624.2,7498.667,81.2],[35481.4,7498.667,76],[36494.7,7498.667,85.7]],
+  again:[[12411.7,7536,101.9],[38829.2,7509.333,84.5],[36795.4,7498.667,82.7],[17811.7,7493.333,81.6],[33933,7509.333,83.1]],
+  current:[[7526.8,7525.333,40.2],[32692.2,7498.667,167],[22901,7504,82.5],[19463.5,7509.333,82],[38834.3,7488,85.9]],
+  partial:[[7576.6,7578.667,71.9],[7445,7445.333,80.2],[22100.2,7506.667,82.2],[16645.1,7496,80.2],[38794,7498.667,82.7],[36534.2,7498.667,83.8]],
+  retry:[[11290.2,7530.667,72.6],[37673.7,7504,82.3],[38063.9,7493.333,85],[36052.9,7509.333,90.7]],
+  full:[[7552.4,7552,9.9],[7495.9,7498.667,34.5],[7505.3,7501.333,27.3],[7495.7,7496,36.9],[7503,7504,11],[7506.1,7509.333,21],[7494.1,7490.667,20.9],[7584,7578.667,27.2]]
+}
+function showWindows(){
+  const blocks=savedWindows[id('windowRun').value]
+  const speed=r=>r[1]/r[0]
+  const percent=r=>(speed(r)*100).toFixed(2)+'%'
+  const describe=r=>(r[1]/1000).toFixed(2)+' s audio in '+(r[0]/1000).toFixed(2)+' s · '+r[2]+' ms longest wake'
+  const rows=id('clockRows')
+  rows.replaceChildren()
+  for(let i=0;i<8;i+=2){
+    const a=blocks[i],b=blocks[i+1]
+    const r=a&&b?[a[0]+b[0],a[1]+b[1],Math.max(a[2],b[2])]:null
+    const row=document.createElement('div'),bar=document.createElement('i')
+    const title=document.createElement('strong'),value=document.createElement('b'),detail=document.createElement('small')
+    title.textContent='Bars '+(4*i+1)+'–'+(4*i+8)
+    value.textContent=r?percent(r):'Unavailable'
+    row.classList.toggle('wait',!r||speed(r)<.95)
+    detail.textContent=r?describe(r):'This window was incomplete.'
+    bar.style.setProperty('--percent',r?Math.min(100,100*speed(r))+'%':'0%')
+    row.append(title,value,bar,detail)
+    rows.append(row)
+  }
+  const slowest=blocks.reduce((a,b)=>speed(b)<speed(a)?b:a)
+  const start=blocks.indexOf(slowest)*4
+  id('slowest').textContent='Slowest block · bars '+(start+1)+'–'+(start+4)+' · '+percent(slowest)
+  id('slowStats').textContent=describe(slowest)
+}
+live('windowRun',showWindows)
+showWindows()
+
+function gapDemo(){
+  const gap=Number(id('gap').value),step=id('nextStep').value
+  const qualifies=gap>=208||gap>=96&&id('priorWake').checked
+  const extend=qualifies&&step==='dense'
+  id('gapText').textContent=gap+' ms'
+  id('guard').classList.toggle('wait',!extend)
+  id('guardTitle').textContent=extend?'Up to 400 ms ahead':'No extra window from this rule'
+  id('guardBody').textContent=!qualifies?'One gap needs 208 ms. Two gaps of at least 96 ms can qualify if the second ends within 500 ms of the first.':
+    {dense:'This gap qualifies. The next busy step can get extra time for one second. Another qualifying gap renews the interval.',
+     sparse:'This step has fewer than eight audible attacks. Studio keeps the usual timing rules.',
+     scene:'A pending request skips this check. Once the playhead enters the new scene, a busy downbeat can get extra time.',
+     armed:'The longer window applies to local playback with Overdub off.'}[step]
+}
+function launchDemo(){
+  const lead=Number(id('launchTime').value)
+  const bars=read=>lead>read?'A → C → C':'A → B → C'
+  id('launchNormal').textContent='Normal setup · '+bars(32)
+  id('launchSlow').textContent='Slow chord · '+bars(383)
+}
+live('launchTime',launchDemo)
+launchDemo()
+live('priorWake',gapDemo)
+live('gap',gapDemo)
+live('nextStep',gapDemo)
+gapDemo()
+
+const instructions=[
+  "Extract to a fresh folder and open studio.html in your browser.",
+  "Close Studio. Run Setup under the same user account and keep the original installation path.",
+  "Extract the entire ZIP into a fresh folder. Keep the old folder intact. If files are in use, wait for Studio to exit before moving either folder.",
+  "Quit Studio, open the Apple silicon image and copy the entire app to Applications. Eject the image.",
+  "Quit Studio, open the Intel image and copy the entire app to Applications. Eject the image.",
+  "Close Studio and use your system package manager to update the Debian or Ubuntu installation.",
+  "Extract the complete archive into a fresh folder. Keep the existing folder intact until the new one opens your files."
+]
+function choose(){
+  const i=Number(id('package').value),link=all('[data-package]')[i]
+  const name=link.href.split('/').pop()
+  id('file').href=link.href
+  id('file').textContent='Download '+link.querySelector('small').textContent
+  const [shell,command]=i<3?['PowerShell','Get-FileHash -Algorithm SHA256 .\\']:i<5?['Mac Terminal','shasum -a 256 ']:['Linux terminal','sha256sum ']
+  id('shell').textContent=shell
+  id('hash').textContent=command+name
+  id('install').textContent=instructions[i]
+  id('otherShells').hidden=i!==0
+}
+id('package').addEventListener('change',choose)
+choose()
+
+function reader(){
+  const i=Number(id('recheck').value)
+  const observed=[2016,2266,2516,2766,3016][i]
+  id('recheckTime').textContent=observed.toLocaleString('en-US')+' ms · '+(i===4?'Exclusive read succeeded':'Sharing error 32')
+  id('recheckDetail').textContent=i===0?'The two-second check ended with the file still in use.':
+    i===4?'The file became available sometime after 2,766 ms and by 3,016 ms. The test did not retry the upgrade.':
+    'The follow-up still sees a reader. This observation does not extend the original deadline.'
+  id('recheckTime').parentElement.classList.toggle('wait',i!==4)
+}
+live('recheck',reader)
+reader()
+function diagnosis(){
+  const code=id('reason').value,role=id('role').value
+  const unknown=code==='unknown',retry=code==='retry',mixed=code==='mixed'
+  const moved=code==='move'
+  const limit=unknown?0:retry?8:mixed?6:code==='32'||moved?9:5
+  id('role').disabled=unknown||moved
+  if(moved)id('role').value='editor'
+  id('attempts').hidden=unknown
+  id('attempts').replaceChildren()
+  for(let i=0;i<9;i++){
+    const ms=i*150,probe=document.createElement('span'),time=document.createElement('small')
+    time.textContent=ms+' ms'
+    const result=i>=limit?'–':moved?'32':retry?(i===7?'OK':'32'):mixed?(i===5?'33':'32'):code
+    probe.className=result==='OK'?'ready':result==='–'?'unknown':''
+    probe.append(time,result)
+    id('attempts').append(probe)
+  }
+  if(moved){
+    id('installResult').classList.add('wait')
+    id('installState').textContent='Stopped · editor'
+    id('installText').textContent='The executable passed after release. The editor still returned Windows error 32 on all nine attempts. Close the program using the editor and retry.'
+    return
+  }
+  const busy=mixed||code==='32'||code==='33'
+  const outcome=busy?'The Studio '+role+' file is in use. Close Studio and other apps using it, then try again.':
+    'Windows denied access to the Studio '+role+' file. Check file and folder permissions.'
+  id('installResult').classList.toggle('wait',!retry)
+  id('installState').textContent=unknown?'Cause unknown':retry?'Check passed at 1,050 ms':'Stopped · '+role
+  id('installText').textContent=unknown?'Exit code 7 alone cannot tell you which file or Windows error stopped Setup. Look for the message in Setup.':
+    retry?'In this example, a reader releases the '+role+' after 906 ms. The eighth attempt succeeds. Setup can continue its remaining checks.':
+    (mixed?'The sixth check returned a different error and ended the extra retries. ':limit+' attempts. ')+
+    outcome+' Windows error '+(mixed?'33':code)+'.'
+}
+live('role',diagnosis)
+live('reason',diagnosis)
+diagnosis()
+
+const coverage=squares('coverage')
+const rangeOptions=[
+  ['agree','Exact agreement','agree','✓'],
+  ['conflict','One exact disagreement','conflict','!'],
+  ['split','Earlier digests split','no exact interval','–'],
+  ['missing','Target omitted the range','target unreported','–'],
+  ['unknown','Earlier identity unresolved','unresolved comparison','?']
+]
+const choices=[0,1].map(i=>{
+  const label=document.createElement('label'),select=document.createElement('select')
+  label.className='gap'
+  label.textContent=i?'Bytes 128–255':'Bytes 0–127'
+  select.id='chunk'+i
+  select.className='wide'
+  rangeOptions.forEach(([value,caption])=>select.add(new Option(caption,value)))
+  select.value=i?'conflict':'split'
+  label.append(select)
+  id('rangeChoices').append(label)
+  select.oninput=account
+  return select
+})
+function account(){
+  let agree=0,conflict=0
+  const reasons=[]
+  choices.forEach((select,i)=>{
+    const [kind,,reason,symbol]=rangeOptions[select.selectedIndex]
+    if(kind==='agree')agree+=128
+    else if(kind==='conflict')conflict+=128
+    reasons.push((i?'128–255':'0–127')+' · '+reason)
+    for(const block of coverage.slice(i*4,i*4+4)){
+      block.textContent=symbol
+      block.className=kind==='agree'?'ready':kind==='conflict'?'miss':''
+    }
+  })
+  id('ledger').textContent=agree+' agree · '+conflict+' conflict · '+(256-agree-conflict)+' uncompared'
+  id('gapReasons').textContent=reasons.join(' / ')
+}
+account()
+
+const ranges=squares('ranges')
+function compareRange(){
+  const choice=id('range').value
+  const [title,body,mark]={
+    partial:['Overlap · 32 bytes','Only 160–191 overlaps the target. Ask for a digest of the exact target range.','~'],
+    whole:['Overlap · 64 bytes','One large range covers every target byte. Its boundaries differ, so agreement is unknown.','~'],
+    split:['Two overlaps · 32 bytes each','Adjacent ranges cover the target, but their two digests cannot be compared directly with one digest.','~'],
+    same:['Agree · 64 bytes','The reported offset, length and digest all match. Check source histories before counting any independent evidence.','✓'],
+    different:['Disagree · 64-byte range','The reported digests conflict. Agreement with report 1 cannot resolve this. The mismatch does not identify individual changed bytes.','!'],
+    missing:['Missing · 0 bytes overlap','The next byte after 191 is 192. A range starting there contributes no evidence for this target.','–'],
+    unresolved:['Unresolved','Check unit and revision records before comparing these ranges.','?']
+  }[choice]
+  ranges.forEach((cell,i)=>{
+    const symbol=choice==='partial'&&i<4?'–':mark
+    cell.className=symbol==='✓'?'ready':symbol==='–'?'':'miss'
+    cell.textContent=symbol
+  })
+  id('finding').textContent=title
+  id('records').textContent=body
+  id('evidence').classList.toggle('wait',choice!=='same')
+}
+function reports(){
+  const [title,description]={
+    same:['Same input','Report 1 repeats the final input label in report 3. Check the file history.'],
+    copy:['Shared source','Different filenames can still trace back to one export.'],
+    unknown:['Origin unknown','The digest agrees. The documentation cannot identify the acquisition.'],
+    separate:['Separate reads reported','The records describe two captures. Verify the claims against the private evidence.']
+  }[id('source').value]
+  id('independence').textContent=title
+  id('origin').textContent=description
+}
+live('source',reports)
+live('range',compareRange)
+reports()
+compareRange()
+</script>
+</body>
+</html>
