@@ -116,6 +116,37 @@ test('probes alone have separate counts, and invalid clock measurements cannot b
   assert.throws(()=>csv(r),/valid Studio/)
 })
 
+test('first and last 15 seconds keep clock speed, wake gaps, offset and jump counts independent',()=>{
+  const {clockWindows,clockCsv,review}=StudioLongRehearsal
+  const r=simulate({cycles:8,stamp:t=>t+Math.max(0,t-45000)})
+  Object.assign(r,{status:'incomplete',trace:'offset',recorder:{frames:2880000,wavFrames:2880000,jumps:12}})
+  r.blocks.forEach(b=>{b.peakMs=null})
+  const parsed=parse(JSON.stringify(r))
+  assert.deepEqual(parsed,r)
+  const {first,last,change}=clockWindows(parsed)
+  assert.equal(first.speed,100)
+  assert.equal(last.speed,50)
+  assert.equal(change,-50)
+  assert.equal(first.visible,false)
+  assert.equal(last.maxGapMs,300)
+  const rows=clockCsv(parsed).trim().split('\r\n')
+  assert.equal(rows.length,11)
+  assert.ok(rows.every(row=>row.split(',').length===19))
+  assert.match(rows[1],/"first","1","8","true","live","dense","incomplete","offset"/)
+  assert.match(rows[2],/"last","25","32".*"30000","15000","50","300".*"12","2880000","2880000"/)
+  assert.equal(clockWindows(simulate({})),null)
+  for(const bad of [{frames:-1},{jumps:1.5},{frames:2,wavFrames:2},{wavFrames:2880001},
+    {jumps:'=1+1'},{private:'device'}]){
+    const input={...r,recorder:{...r.recorder,...bad}}
+    assert.throws(()=>review(input))
+    assert.throws(()=>clockCsv(input))
+    assert.throws(()=>csv(input))
+  }
+  const lost={...r,trace:'frame-loss',maxResidualMs:null,recorder:{...r.recorder,wavFrames:2879872}}
+  assert.deepEqual(review(lost),lost)
+  assert.throws(()=>review({...lost,recorder:r.recorder}))
+})
+
 test('late voices include ordinary steps away from probes and rolls, with per-voice audio timestamps',()=>{
   const r=simulate({miss:(step,source,n)=>step===47&&n===1||step===6&&source==='probe'||step===7&&n===1})
   assert.deepEqual(r.late.map(e=>[e.source,e.step,e.marginMs,e.shiftMs]),

@@ -273,3 +273,28 @@ test('cell removal discards queued parts of a roll or chord without cutting soun
   }
   assert.equal(engine.live.size,0)
 })
+
+test('opening stock is disconnected, single-use, bounded and specific to a context',()=>{
+  const engine=new Voices(ctx),unrelated=new Voices(ctx)
+  engine.prepareOpening()
+  const bank=engine.reserve,stock=()=>[...bank.gains,...bank.filters,...Array.from(bank.tones.values()).flat()]
+  const nodes=stock()
+  assert.equal(nodes.length,77)
+  assert.equal(new Set(nodes).size,nodes.length)
+  assert.equal(unrelated.reserve,undefined)
+  assert.ok(nodes.every(n=>n.target===undefined&&n.startAt===undefined))
+  for(let i=0;i<28;i++)engine.hit(track,1,.05,36,104,'kick_bass')
+  const notes=Array.from(engine.live)
+  assert.equal(notes.length,28)
+  assert.equal(new Set(notes.map(n=>n.bus)).size,28)
+  assert.equal(bank.gains.length,0)
+  assert.ok(!stock().includes(notes[0].bus)&&nodes.includes(notes[0].bus))
+  assert.ok(notes.every(n=>n.sources.every(s=>s.startAt===1)))
+  engine.prepareOpening()
+  assert.equal(engine.reserve,bank)
+  assert.equal(bank.gains.length,0)
+  const limited=new Voices({...ctx,createOscillator(){throw Error('unavailable')}})
+  limited.prepareOpening()
+  assert.equal(limited.reserve,undefined)
+  assert.equal(limited.live.size,0)
+})

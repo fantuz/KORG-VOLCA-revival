@@ -97,6 +97,14 @@ async function main(){
     assert.match(await detail(),/Probe 2 WAV \/ meter peak0\.039307 \/ —/)
     assert.match(await detail(),/19\/20 attacks · Missing attacks.*Probe 2 · WAV window signal · upstream meter unavailable/)
     assert.match(await detail(),/57 worklet clock jumps · WAV frame count matches recorder/)
+    assert.match(await detail(),/Probe 1 source shifted 153\.37 ms later. Probe 2 spacing is inconclusive/)
+    await click('tcClear')
+    const electron=require('../docs/studio-2.16/Hosted-2.15-vs-2.16.json').find(r=>
+      r.edition==='Studio 2.16'&&r.arch==='x64'&&r.platform==='darwin'&&r.browser==='electron'&&
+      r.workload==='dense'&&r.first==='balanced'&&r.balanced.status==='incomplete')
+    await load('A','IntelDesktop.json',electron)
+    await choose('uncertain')
+    assert.match(await detail(),/5\/6 attacks .*91\.95 ms separation .*Probe 1 source shifted 141\.932 ms later.*tail could mask probe 2/)
     await click('tcClear')
     assert.deepEqual(await state(),before)
     assert.deepEqual(errors,[])

@@ -31,6 +31,32 @@ globalThis.Voices = class Voices {
     }
   }
 
+  // A fixed allowance for the opening chord. Each node belongs to this
+  // context and is consumed only once. No connections, automation, tuning
+  // or starts until we read the current pattern. Never refill during play.
+  prepareOpening() {
+    if (this.reserve) return
+    const ctx = this.ctx
+    const stock = {gains:[], filters:[], tones:new Map()}
+    try {
+      for (let i=0; i<40; i++) stock.gains.push(ctx.createGain())
+      for (let i=0; i<12; i++) stock.filters.push(ctx.createBiquadFilter())
+      for (const [type,count] of [['sine',16],['sawtooth',3],['triangle',3],['square',3]]) {
+        const nodes = []
+        for (let i=0; i<count; i++) {
+          const osc = ctx.createOscillator()
+          osc.type = type
+          nodes.push(osc)
+        }
+        stock.tones.set(type,nodes)
+      }
+      this.reserve = stock
+    } catch {
+      // Optional preparation can fail before any sound has been requested.
+      // Ordinary allocation will surface any persistent error at the hit.
+    }
+  }
+
   hit(destination, when, seconds, midi, velocity, timbre, options = {}, retry = true) {
     if (![when, seconds, midi, velocity].every(Number.isFinite) || seconds <= 0 || velocity <= 0) return
     const ctx = this.ctx
@@ -44,13 +70,15 @@ globalThis.Voices = class Voices {
     const hz = f => Math.min(ctx.sampleRate * .46, Math.max(5, f))
     const pitch = key => 440 * 2 ** ((key - 69) / 12)
     const root = pitch(midi)
-    const bus = ctx.createGain()
+    const stock = this.reserve
+    const makeGain = () => stock?.gains.pop() ?? ctx.createGain()
+    const bus = makeGain()
     bus.gain.value = .90 * level  // Reserve headroom for coincident attacks.
     const sources = []
     let end
 
     function filter(type, frequency, q, target = bus) {
-      const node = ctx.createBiquadFilter()
+      const node = stock?.filters.pop() ?? ctx.createBiquadFilter()
       node.type = type
       node.frequency.setValueAtTime(hz(frequency), t)
       node.Q.value = q
@@ -59,14 +87,14 @@ globalThis.Voices = class Voices {
     }
 
     function tone(type, frequency) {
-      const osc = ctx.createOscillator()
-      osc.type = type
+      const osc = stock?.tones.get(type)?.pop() ?? ctx.createOscillator()
+      if (osc.type !== type) osc.type = type
       osc.frequency.setValueAtTime(hz(frequency), t)
       return osc
     }
 
     function layer(source, target, peak, attack) {
-      const amp = ctx.createGain()
+      const amp = makeGain()
       if (Array.isArray(source)) {
         for (const osc of source) osc.connect(amp)
         sources.push(...source)
@@ -121,7 +149,7 @@ globalThis.Voices = class Voices {
       if (voice === 'modular') {
         const shape = ctx.createWaveShaper()
         shape.curve = StudioSynth.foldCurve
-        const input = ctx.createGain(), output = ctx.createGain(), amp = ctx.createGain()
+        const input = makeGain(), output = makeGain(), amp = makeGain()
         const osc = pitchedTone(patch.wave, patch.ratio)
         osc.connect(input).connect(shape).connect(output).connect(amp).connect(lowpass)
         sources.push(osc)
@@ -155,7 +183,7 @@ globalThis.Voices = class Voices {
             pitch:[osc.detune, 600], fold:[input.gain, .36],
             filter:[lowpass.detune, 2400], amplitude:[amp.gain, .05]
           }[target]
-          const amount = ctx.createGain()
+          const amount = makeGain()
           amount.gain.value = depth / 100 * scale
           modulators.get(source).connect(amount).connect(param)
         }

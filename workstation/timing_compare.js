@@ -160,6 +160,7 @@ globalThis.StudioTimingCompare=(()=>{
 
   // A probe's setup and a delayed callback have separate clocks. Never
   // attribute a recorded onset to the first step when marker matching failed.
+  const spacing=t=>StudioBenchmark.probeSpacing(t.evidence,t.events?.[0]?.shiftMs,t.trace.state)
   function starts(a,b){
     const rows=[]
     for(const [side,groups] of [['A',a],['B',b]])if(groups){
@@ -186,7 +187,7 @@ globalThis.StudioTimingCompare=(()=>{
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
       'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields,
-      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k))]]
+      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k)),'probeSpacing']]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
@@ -196,7 +197,7 @@ globalThis.StudioTimingCompare=(()=>{
         t.evidence?.jumps,t.evidence?.frameDelta,...[0,1].flatMap(i=>{
           const p=t.evidence?.probes[i]
           return [p?.beforeMs,p?.setupMs,p?.wavPeak,p?.quietMs,p?.monitor?.peak,p?.monitor?.attack]
-        })])
+        }),spacing(t)])
     }
     return formatCsv(rows)
   }
@@ -670,7 +671,8 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.state==='offset')parts.push('Scheduled time minus observed onset '+signed(t.dueMinusAttackMs)+' ms')
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
-      if(s.evidence&&t.state==='missing')parts.push(StudioBenchmark.probeSummary(s.evidence))
+      if(s.evidence&&t.state==='missing')
+        parts.push(...[StudioBenchmark.probeSummary(s.evidence),spacing(s)].filter(Boolean))
       return parts.join(' · ')
     }
     let startTakes=[]

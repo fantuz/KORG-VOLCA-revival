@@ -45,6 +45,7 @@ def verify_install(path, runner, commit, digests, edition="all", *, require_step
     if require_steps:
         setup, = data["upgrades"].values()
         setup_steps.verify_busy(data.get("busyDestination"), setup["snapshotSha256"])
+        setup_steps.verify_exit_reads(data.get("exitReads"))
     print("Verified installation, interruption, rollback, retry and removal", runner, *digests)
 
 

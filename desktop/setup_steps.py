@@ -1,11 +1,14 @@
 """One guarded Windows setup visit per Actions step on the same disposable host."""
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
+from threading import Event
+import time
 
 from . import install_check as checks
 from . import guard, pack, release, upgrade
@@ -17,13 +20,74 @@ DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 100, "update": 3
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
 GUARD = guard.BUSY
-EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 1, 3, 3, 4, 5, 6, 6], strict=True))
+EXIT_ORDER = ["seed", "reopen", *upgrade.STAGES[1:]]
+EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 2, 4, 4, 5, 6, 7, 7], strict=True))
+
+
+def exit_version(stage):
+    return upgrade.PREVIOUS if stage in ("seed", "reopen", "rollback") else pack.VERSION
+
+
+def verify_exit_reads(readings):
+    if not isinstance(readings, list) or len(readings) != len(EXIT_ORDER):
+        raise ValueError("Incomplete Windows exit reads")
+    for stage, item in zip(EXIT_ORDER, readings, strict=True):
+        if (not isinstance(item, dict)
+                or set(item) != {"stage", "version", "observerDelayMs", "files", "lastAvailableMs"}
+                or item["stage"] != stage or item["version"] != exit_version(stage)
+                or type(item["observerDelayMs"]) is not int or item["observerDelayMs"] < 0
+                or type(item["lastAvailableMs"]) is not int
+                or not isinstance(item["files"], list) or len(item["files"]) != len(guard.ROLES)
+                or not all(guard.released(row, role) for row, role in zip(item["files"], guard.ROLES, strict=True))
+                or item["lastAvailableMs"] != item["observerDelayMs"] + max(
+                    row["samplesMs"][-1] for row in item["files"])):
+            raise ValueError("Unverified Windows exit reads")
+
+
+class ObservedUpgrade(upgrade.Upgrade):
+    """Observe the installed files as soon as Node sees the Electron child exit."""
+
+    def __init__(self, *args, app, readings):
+        super().__init__(*args)
+        self.app = app
+        self.readings = readings
+
+    def observe_exit(self, stamp, done):
+        # Start watching before Electron starts. The stamp is published with
+        # an atomic rename. A driver failure cannot leave a watcher spinning.
+        while not stamp.is_file():
+            if done.wait(.01) and not stamp.is_file():
+                raise ValueError("Missing Windows exit timestamp")
+        observed = int(stamp.read_text(encoding="ascii"))
+        start = time.time_ns() // 1_000_000
+        if not 0 < observed <= start:
+            raise ValueError("Windows exit clock changed")
+        return start - observed, guard.observe_roles(self.app.probe_paths())
+
+    def drive(self, phase, version):
+        stamp = self.work / (phase + "-exit-ms")
+        checks.absent(stamp)
+        done = Event()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            watch = pool.submit(self.observe_exit, stamp, done)
+            try:
+                super().drive(phase, version)
+            finally:
+                done.set()
+            delay, rows = watch.result()
+        for row in rows:
+            event("exit-read", row["result"], stage=phase, version=version, observerDelayMs=delay, **row)
+        if not all(guard.released(row, role) for row, role in zip(rows, guard.ROLES, strict=True)):
+            raise ValueError("Exclusive access unavailable after Windows exit")
+        self.readings.append(dict(stage=phase, version=version, observerDelayMs=delay, files=rows,
+                                  lastAvailableMs=delay + max(row["samplesMs"][-1] for row in rows)))
 
 
 def verify_busy(record, snapshot):
     if (not isinstance(record, dict) or record.get("exitCode") != 7
             or record.get("probe") != guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)
             or not guard.released(record.get("recheck"))
+            or record.get("projectReopened") is not True
             or record.get("guard") != GUARD or not isinstance(record.get("before"), dict)
             or record["before"] != record.get("after") or record["before"].get("profileSha256") != snapshot
             or any(not isinstance(record["before"].get(key), str)
@@ -39,15 +103,33 @@ def capture_original(app, work):
                 shortcutSha256=pack.checksum(app.shortcut))
 
 
-def busy_destination(app, setup, work, snapshot):
+def busy_destination(app, setup, work, snapshot, trial):
     """Exercise the actual installer while a reader prevents exclusive access."""
     with phase("busy-destination", package=setup.name):
         before = capture_original(app, work)
-        # An ordinary reader conflicts with a second handle denying read sharing.
-        with app.executable.open("rb"):
-            probe = app.setup(setup, pack.VERSION, busy=True)
+        upgrade.copy_profile(work / "snapshot", work / "reopened", snapshot)
+        checks.absent(work / "project-open", work / "setup-ended")
+        # Keep the real application open. A separate reader gives us a
+        # deterministic sharing violation regardless of Windows image caching.
+        app.flags = (*app.flags, "/NOCLOSEAPPLICATIONS")
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            visit = pool.submit(trial.drive, "reopen", upgrade.PREVIOUS)
+            try:
+                while not (work / "project-open").is_file():
+                    if visit.done():
+                        visit.result()
+                        raise ValueError("Project did not reopen before Setup")
+                    time.sleep(.025)
+                with app.executable.open("rb"):
+                    probe = app.setup(setup, pack.VERSION, busy=True)
+            finally:
+                (work / "setup-ended").touch(exist_ok=False)
+            visit.result()
+        if (json.loads((work / "reopen.json").read_bytes()) != dict(trial.before, samples=3)
+                or pack.checksum(work / "Performance.mid") != trial.before["project"]):
+            raise ValueError("Reopened project changed during Setup")
         recheck = app.recheck(setup, "executable")
-        record = dict(exitCode=7, guard=GUARD, probe=probe, recheck=recheck,
+        record = dict(exitCode=7, guard=GUARD, probe=probe, recheck=recheck, projectReopened=True,
                       before=before, after=capture_original(app, work))
         verify_busy(record, snapshot)
         event("busy-destination", "refused", exitCode=7, originalIntact=True)
@@ -57,7 +139,8 @@ def busy_destination(app, setup, work, snapshot):
 def visit(step, state, setup, old, work):
     """Resume the verified installation in place. Never recreate an interrupted visit."""
     app = checks.WindowsInstall()
-    trial = upgrade.Upgrade(old, work, {setup: state["current"], old: state["prior"]})
+    trial = ObservedUpgrade(old, work, {setup: state["current"], old: state["prior"]},
+                            app=app, readings=state.setdefault("exitReads", []))
     if step == "seed":
         app.unused()
     else:
@@ -72,7 +155,7 @@ def visit(step, state, setup, old, work):
                 or upgrade.profile_digest(work / "snapshot") != trial.saved):
             raise ValueError("Saved upgrade evidence changed between steps")
         if step == "busy":
-            state["busy"] = busy_destination(app, setup, work, trial.saved)
+            state["busy"] = busy_destination(app, setup, work, trial.saved, trial)
             return
         verify_busy(state["busy"], trial.saved)
         if step == "update":
@@ -112,13 +195,12 @@ def visit(step, state, setup, old, work):
 
 
 def exit_log(path, step):
-    expected = upgrade.STAGES[:EXIT_COUNTS[step]]
+    expected = EXIT_ORDER[:EXIT_COUNTS[step]]
     if not expected:
         checks.absent(path)
         return None
     rows = [json.loads(line) for line in path.read_bytes().splitlines()]
-    expected_versions = [(name, upgrade.PREVIOUS if name in ("seed", "rollback") else pack.VERSION)
-                         for name in expected]
+    expected_versions = [(name, exit_version(name)) for name in expected]
     if [(row["stage"], row["version"]) for row in rows if row["state"] == "exited"] != expected_versions:
         raise ValueError("Incomplete or repeated Windows process exits")
     return pack.checksum(path)
@@ -182,9 +264,12 @@ def main(step):
                 result = visit(step, state, setup, old, work)
             verify_inputs()
             state["exitLog"] = exit_log(exits, step)
+            if [r["stage"] for r in state.get("exitReads", [])] != EXIT_ORDER[:EXIT_COUNTS[step]]:
+                raise ValueError("Missing exclusive reads after Windows exit")
             state["completed"].append(step)
             if final:
                 upgrades = {name: result}
+                verify_exit_reads(state["exitReads"])
                 upgrade.verify(RUNNER, digests, upgrades)
                 if work.resolve(strict=True) != work:
                     raise RuntimeError("Refusing redirected test folder")
@@ -192,7 +277,8 @@ def main(step):
                     shutil.rmtree(work)
         if final:
             checks.write_receipt(RUNNER, "setup", digests, {name: state["launch"]}, upgrades,
-                                 setupSteps=state["completed"], busyDestination=state["busy"])
+                                 setupSteps=state["completed"], busyDestination=state["busy"],
+                                 exitReads=state["exitReads"])
         else:
             checkpoint = work / ("step-" + step + ".json")
             state["journal"] = pack.checksum(journal)

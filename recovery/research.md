@@ -1,5 +1,21 @@
 # Independent firmware research
 
+## 20 December 2026 · When do two declarations cover the same bytes?
+
+The [W3C Web Annotation Data Model §4.2.6](https://www.w3.org/TR/annotation-model/#data-position-selector)
+defines positions in a byte stream by counting from zero and excluding the
+end boundary. Applying that convention to a service declaration gives an
+end position of offset plus length. A 128-byte range starting at zero and a
+second starting at 128 are adjacent.
+
+The [Bass and Keys range review](range_sources.md) compares only claims
+with identical boundaries. It records shorter or longer intersections
+separately and preserves the declared source history. In the
+[fictional reports](test_range_sources.py), two adjacent entries can cover
+the target span without supplying a comparable digest for the whole span.
+The tool cannot establish whether a technician made independent reads, or
+verify either controller on [physical hardware](https://github.com/fantuz/KORG-VOLCA-revival/issues/9).
+
 ## 20 December 2026 · Does one export recur across service sessions?
 
 W3C [PROV-DM §5.4.1](https://www.w3.org/TR/prov-dm/#term-bundle) describes

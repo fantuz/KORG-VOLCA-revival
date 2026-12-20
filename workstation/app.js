@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.16'
-  document.title='Volca Revival Studio 2.16 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.17'
+  document.title='Volca Revival Studio 2.17 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -309,21 +309,31 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
 const liveEdits=new StudioEditHistory()
 const editAddress=e=>'Scene '+S.letters[e.scene]+' · '+nameOf(e.part)+' · step '+fmt(e.step+1)
-function visitLabel(visit){
-  if(typeof visit==='string')return visit
+function visitLabel({visit,route,scene}){
+  const path=!route||route===S.letters[scene]?'':' · '+(route.length===1?'in '+route:[...route].join(' → '))
+  if(typeof visit==='string')return visit+path
   const count=visit.attacks
   const result=count?count+(count===1?' attack':' attacks'):visit.active?'no attack':'step off'
-  return 'Read '+fmt(visit.bar+1)+'.'+fmt(visit.step+1)+' · '+(visit.changed?'changed · ':'')+result
+  return 'Read '+fmt(visit.bar+1)+'.'+fmt(visit.step+1)+' · '+(visit.changed?'changed · ':'')+result+path
 }
 // Apply read results on paint, without replacing a focused list, scrolling
 // to its beginning or repeating the edit announcement on every pass.
 function paintEditVisits(){
+  const promoted=liveEdits.promoted
+  liveEdits.promoted=false
   liveEdits.dirty=false
   if($('editHistory').hidden)return
+  if(promoted){
+    // A previously hidden next-read row now belongs in Deferred only.
+    const list=$('editList'),top=list.scrollTop
+    showLiveEdits()
+    list.scrollTop=top
+    return
+  }
   for(const entry of liveEdits.entries){
     if(!entry.deferred)continue
     const node=$('visit-'+entry.number)
-    const label=visitLabel(entry.visit)
+    const label=visitLabel(entry)
     if(node&&node.textContent!==label)node.textContent=label
   }
 }
@@ -334,7 +344,7 @@ function editRow(e){
   add(row,'span','editWhat',editAddress(e))
   add(row,'strong','',e.action)
   const result=add(row,'span','editResult',e.text)
-  if(e.deferred)add(result,'span','editVisit',visitLabel(e.visit)).id='visit-'+e.number
+  if(e.deferred)add(result,'span','editVisit',visitLabel(e)).id='visit-'+e.number
   return row
 }
 function showLiveEdits(latest){
@@ -792,6 +802,7 @@ async function audio(rebuild=false){
       levels=new Float32Array(meter.fftSize)
       graph.output.connect(meter);meter.connect(ctx.destination)
       voices=graph.voices
+      if(timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       recorder=new TakeRecorder(ctx,meter,saveTake)
       applyMix()
       paintFrame=requestAnimationFrame(update)
@@ -936,6 +947,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
+    if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -158,12 +159,13 @@ class InstallTests(unittest.TestCase):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         original = dict(treeSha256="1"*64, profileSha256="b"*64, shortcutSha256="2"*64)
         recheck = dict(fileRole="executable", codes=[32, 0], samplesMs=[0, 104], result="available")
-        busy = dict(exitCode=7, guard=setup_steps.GUARD, before=original, after=original,
+        busy = dict(exitCode=7, guard=setup_steps.GUARD, projectReopened=True, before=original, after=original,
                     probe=guard.decision("executable", "refused", [32]*9), recheck=recheck)
         for wrong in [None, dict(busy, exitCode=0), dict(busy, guard="other"), dict(busy, after={}),
                       dict(busy, probe=None), dict(busy, probe=guard.decision("metadata", "refused", [32]*9)),
                       dict(busy, probe=guard.decision("executable", "refused", [32]*5)),
-                      dict(busy, recheck=None), dict(busy, recheck=dict(recheck, codes=[32, 32])),
+                      dict(busy, projectReopened=False), dict(busy, recheck=None),
+                      dict(busy, recheck=dict(recheck, codes=[32, 32])),
                       dict(busy, recheck=dict(recheck, codes=[5, 0])),
                       dict(busy, recheck=dict(recheck, samplesMs=[0])),
                       dict(busy, recheck=dict(recheck, samplesMs=[101, 100])),
@@ -176,7 +178,18 @@ class InstallTests(unittest.TestCase):
             setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS, busyDestination=wrong)))
             with self.assertRaisesRegex(ValueError, "busy Windows destination"):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
-        setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS, busyDestination=busy)))
+        files = [dict(fileRole=r, codes=[0], samplesMs=[4], result="available") for r in guard.ROLES]
+        reads = [dict(stage=s, version=setup_steps.exit_version(s), observerDelayMs=5, lastAvailableMs=9,
+                      files=files) for s in setup_steps.EXIT_ORDER]
+        verified = dict(setup, setupSteps=setup_steps.STEPS, busyDestination=busy)
+        for wrong in (None, reads[:-1], reads[::-1],
+                      [dict(reads[0], lastAvailableMs=5), *reads[1:]],
+                      [dict(reads[0], files=files[::-1]), *reads[1:]],
+                      [dict(reads[0], files=[dict(files[0], codes=[5]), *files[1:]]), *reads[1:]]):
+            setup_record.write_text(json.dumps(dict(verified, exitReads=wrong)))
+            with self.assertRaisesRegex(ValueError, "Windows exit reads"):
+                stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
+        setup_record.write_text(json.dumps(dict(verified, exitReads=reads)))
         stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         for key, wrong in (("edition", "setup"), ("commit", "a"*40), ("digests", full), ("upgrades", {})):
             receipt.write_text(json.dumps({**data, key: wrong}))
@@ -243,6 +256,8 @@ class InstallTests(unittest.TestCase):
             if timeout == 60:
                 self.assertEqual(path, setup)
                 self.assertEqual(self.registration, upgrade.PREVIOUS)
+                self.assertTrue((pack.BUILD / "setup-test/project-open").is_file())
+                self.assertFalse((pack.BUILD / "setup-test/setup-ended").exists())
                 if self.busy_mutation:
                     self.busy_mutation(target)
                 log.write_text(self.busy_message, encoding="utf-16")
@@ -267,6 +282,17 @@ class InstallTests(unittest.TestCase):
 
         def fake_driver(trial, phase, version):
             work = trial.work
+            if phase == "reopen":
+                self.assertEqual((work / "reopened/song").read_bytes(), b"earlier")
+                (work / "project-open").touch()
+                deadline = time.monotonic() + 5
+                while not (work / "setup-ended").exists():
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.005)
+            stamp = work / (phase + "-exit-ms")
+            scratch = stamp.with_suffix(".tmp")
+            scratch.write_text(str(time.time_ns() // 1_000_000))
+            scratch.rename(stamp)
             with (self.build / "exit-progress.jsonl").open("a") as handle:
                 print(json.dumps(dict(state="exited", stage=phase, version=version)), file=handle)
             if phase == "seed":
@@ -391,10 +417,28 @@ class InstallTests(unittest.TestCase):
 
     def test_busy_control_with_no_confirmed_release_fails(self):
         self.through_setup_step("seed")
-        self.read_probe.return_value = 2
+        self.read_probe.side_effect = [0, 0, 0, 2]
         with self.assertRaisesRegex(ValueError, "busy Windows destination"):
             self.run_setup_step("busy")
         self.assertFalse(self.receipt.exists())
+
+    def test_observer_rechecks_only_roles_still_busy(self):
+        self.read_probe.side_effect = [32, 0, 33, 32, 0, 0]
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.side_effect = [0, 0, 0, 0, .1, .1, .2]
+            rows = guard.observe_roles(dict(zip(guard.ROLES, ["exe", "html", "json"], strict=True)))
+        self.assertEqual([r["samplesMs"] for r in rows], [[0, 100, 200], [0], [0, 100]])
+        self.assertEqual([c.args[0] for c in self.read_probe.call_args_list],
+                         ["exe", "html", "json", "exe", "json", "exe"])
+
+    def test_after_exit_denial_preserves_evidence_and_stops_check(self):
+        self.through_setup_step("clean")
+        self.read_probe.side_effect = [0, 5, 0]
+        with self.assertRaisesRegex(ValueError, "Exclusive access unavailable"):
+            self.run_setup_step("seed")
+        summary = progress.summary(self.build / "install-progress.jsonl")
+        self.assertIn("seed · editor | failed", summary)
+        self.assertFalse((pack.BUILD / "setup-test/step-seed.json").exists())
 
     def test_exit_seven_after_restore_retains_denial_without_paths(self):
         self.through_setup_step("restore")
@@ -484,7 +528,7 @@ class InstallTests(unittest.TestCase):
         self.through_setup_step("retry")
         log = self.build / "exit-progress.jsonl"
         exits = log.read_text().splitlines()
-        self.assertEqual([json.loads(row)["stage"] for row in exits], upgrade.STAGES[:-1])
+        self.assertEqual([json.loads(row)["stage"] for row in exits], setup_steps.EXIT_ORDER[:-1])
         log.write_text("\n".join(exits + [exits[-1]]) + "\n")
         with self.assertRaisesRegex(ValueError, "Windows process exits"):
             self.run_setup_step("restart")
@@ -532,6 +576,12 @@ class InstallTests(unittest.TestCase):
         data = json.loads(self.receipt.read_bytes())
         self.assertEqual(data["setupSteps"], setup_steps.STEPS)
         self.assertEqual(data["busyDestination"]["before"], data["busyDestination"]["after"])
+        self.assertTrue(data["busyDestination"]["projectReopened"])
+        self.assertEqual([x["stage"] for x in data["exitReads"]], setup_steps.EXIT_ORDER)
+        for x in data["exitReads"]:
+            self.assertEqual(x["lastAvailableMs"], x["observerDelayMs"] + max(
+                row["samplesMs"][-1] for row in x["files"]))
+            self.assertEqual([row["fileRole"] for row in x["files"]], list(guard.ROLES))
         self.assertEqual(data["upgrades"][setup.name]["verifiedExits"], upgrade.STAGES)
         stage.verify_install(self.receipt, upgrade.WINDOWS, self.github["GITHUB_SHA"],
                              {setup.name: pack.checksum(setup)}, "setup", require_steps=True)

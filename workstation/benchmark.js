@@ -200,6 +200,20 @@ globalThis.StudioBenchmark=(()=>{
       (loose?' · Check marker alignment in '+quantity(loose)+' with full attack counts':'')
   }
 
+  // A shifted source is a setup observation. Inspect the second window
+  // independently, without assigning a missing note to the next detection.
+  function probeSpacing(evidence,shiftMs,state){
+    const [a,b]=evidence?.probes??[]
+    if(state!=='missing'||!b?.missing)return ''
+    const first=Number.isFinite(shiftMs)&&shiftMs>0?'Probe 1 source shifted '+shiftMs+' ms later. ':''
+    if(a.missing||evidence.frameDelta!==0||!(b.wavPeak>=.002)||b.quietMs==null)
+      return first+'Probe 2 spacing is inconclusive.'
+    if(b.quietMs>=100)return first+'Probe 2 met the 100 ms separation rule. Check alignment.'
+    if(!b.monitor||b.monitor.peak<.002||b.monitor.attack)
+      return first+'WAV separation below 100 ms. Meter evidence is inconclusive.'
+    return first+'WAV separation below 100 ms. The preceding tail could mask probe 2.'
+  }
+
   // Rebuild these observations for prior files too. A clock discontinuity
   // is neither a count of missing samples nor proof that a note was lost.
   function probeEvidence(r){
@@ -361,6 +375,7 @@ globalThis.StudioBenchmark=(()=>{
       const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
+      if(band&&timing.opening(ctx,...opening))band.voices.prepareOpening()
       const gate=timing.startupGate(ctx,...opening)
       let startup
       while(!closed&&!(startup=gate()))await delay(poll)
@@ -513,9 +528,13 @@ globalThis.StudioBenchmark=(()=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
       const counts=r.attacks==null?'':r.attacks+'/'+(report.workload==='sustained'?20:6)+' attacks'+traceWarning([r.traceCheck])+' · '
-      if(r.status!=='ok')return label+' · '+counts+r.reason+
-        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
-        (r.attacks!=null?' '+probeSummary(probeEvidence(r)):'')
+      if(r.status!=='ok'){
+        const evidence=probeEvidence(r)
+        return (label+' · '+counts+r.reason+
+          (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
+          ' '+[probeSummary(evidence),probeSpacing(evidence,r.markerTrace?.[0]?.shiftMs,r.traceCheck?.state)]
+            .filter(Boolean).join(' · ')).trimEnd()
+      }
       return label+' · '+r.rate+' Hz · '+counts+r.startupMs+' ms to arm · '+
         (r.startup?'Clock wait '+r.startup.waitMs+' ms ('+r.startup.policy+') · ':'')+
         (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
@@ -531,5 +550,5 @@ globalThis.StudioBenchmark=(()=>{
     }).join('\n')
   }
   return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
-    observeOpening,probeEvidence,probeSummary})
+    observeOpening,probeEvidence,probeSummary,probeSpacing})
 })()

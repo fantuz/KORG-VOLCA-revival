@@ -1,0 +1,37 @@
+name: Studio 2.16 and 2.17 dense Live Play on a running Mac clock
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8ebd5ef374b93038674c0f79c0aac76838672696
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify both editors and install Chromium
+        run: |
+          echo "ca863ffa2109bb6096c2529998e9dc530f03cb2a0d867e44760f286d5c40be1a  build/baseline/studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+
+          echo "891c353ec01c3b06101a85ff7da4864b99bcbbc0ac67a6d906e769a8aee4841d  studio.html" | shasum -a 256 -c -
+      - name: Alternate running-clock starts in fresh pages
+        run: node workstation/test_first_audio_ui.cjs --live --warm-series build/baseline/studio.html studio.html
+      - name: Repeat with a verified local note before Play
+        run: node workstation/test_first_audio_ui.cjs --live --warm-series --sounding build/baseline/studio.html studio.html

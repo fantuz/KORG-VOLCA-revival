@@ -22,6 +22,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.begin()
   }
   reset(){
+    this.openingStep=null
     this.steps=0
     this.late=0
     this.worstMs=0
@@ -121,6 +122,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
     this.origin=null
+    this.openingStep=null
     this.guard=0
     this.pressure=0
     this.dense=0
@@ -135,6 +137,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.startedClocks.add(ctx)
     return this.startLead
   }
@@ -182,7 +185,11 @@ globalThis.StudioTiming=class StudioTiming {
       // A single wake beyond the normal roll window is already a severe
       // interruption in Live. Protect only busy local steps, including the
       // one previewed before this wake. Preserve the actual time of any miss.
-      if(this.mode==='live'&&this.steps&&gap>=208&&this.local(ports,writing)){
+      // A second substantial gap within half a second can exhaust a busy
+      // step before either interval reaches 208 ms. Require a local warning
+      // on both callbacks, never an earlier MIDI or recording interval.
+      const repeated=last?.local&&gap>=96&&last.gap>=96&&now-last.at<=500
+      if(this.mode==='live'&&this.steps&&(gap>=208||repeated)&&this.local(ports,writing)){
         this.sustainedUntil=now+1000
         this.sustained=this.busyLive
       }
@@ -194,7 +201,7 @@ globalThis.StudioTiming=class StudioTiming {
         const interval=now-last.at
         this.burstUntil=Math.max(this.burstUntil??0,now+Math.min(1000,interval+this.settings.poll))
       }
-      this.lastSlowWake={at:now,gap}
+      this.lastSlowWake={at:now,gap,local:this.local(ports,writing)}
     }
   }
   // Compare clocks over whole seconds. A single long JS callback during which
@@ -311,6 +318,12 @@ globalThis.StudioTiming=class StudioTiming {
   observeVoice(when,now){
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
+    const first=this.openingStep
+    if(first&&this.steps===first.step){
+      first.voices++
+      if(margin<0)first.late++
+      first.minimumMs=Math.min(first.minimumMs??margin,margin)
+    }
     this.voices++
     // Protect the next three steps after a large chord or simultaneous rolls.
     // A 176 ms stall can arrive without warning while these voices are playing.
@@ -353,6 +366,9 @@ globalThis.StudioTiming=class StudioTiming {
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
+    const opening=this.openingStep
+    if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
+      'minimum '+opening.minimumMs.toFixed(1)+' ms')
     if(this.gaps.length){
       rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms')
       if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')

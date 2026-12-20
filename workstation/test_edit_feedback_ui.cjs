@@ -203,6 +203,83 @@ async function main(){
     })
     assert.equal((await visits())[0],'Stopped before read')
     assert.equal(await page.evaluate(()=>liveEdits.pending.size),0)
+    // One sixteenth per bar. The same address in scene B must never
+    // consume scene A's pending edit. Repeat with the return already queued.
+    await page.evaluate(()=>{
+      window.shortSong=chain=>{
+        const song=Score.make()
+        song.chaining=chain
+        song.chain='AB'
+        song.timing=[{bar:1,tick:0,meter:'1/16'}]
+        if(!project(song))throw Error('Cannot open short song')
+        playing=true
+        clock=Score.cursor(p)
+        scheduleOne(ctx.currentTime)
+      }
+      shortSong(true)
+      toggle(3,0)
+      scheduleOne(ctx.currentTime+20)
+    })
+    await page.waitForFunction(()=>$('visit-1')?.textContent.endsWith('A → B'))
+    assert.deepEqual(await visits(),['Waiting for read · A → B'])
+    await page.evaluate(()=>scheduleOne(ctx.currentTime+21))
+    await page.waitForFunction(()=>$('visit-1').textContent.startsWith('Read'))
+    assert.deepEqual(await visits(),['Read 03.01 · 3 attacks · A → B → A'])
+    await page.evaluate(()=>{
+      halt(true)
+      shortSong(true)
+      scheduleOne(ctx.currentTime+20)
+      scheduleOne(ctx.currentTime+21)
+      toggle(3,0)
+    })
+    assert.match(await status.textContent(),/^Queued for scene return/)
+    assert.deepEqual(await visits(),['Read 03.01 · 3 attacks · A → B → A'])
+    // A queued launch may be replaced before any new scene has been read.
+    // This edit is initially ahead of the playhead and outside the filter.
+    await page.evaluate(()=>{halt(true);shortSong(false);toggle(0,1)})
+    await only.check()
+    assert.equal(await rows.count(),0)
+    await page.evaluate(()=>{bank[1].click();bank[2].click()})
+    assert.equal(await count.textContent(),'1 recent · 0 deferred')
+    assert.ok(await only.evaluate(el=>el===document.activeElement))
+    await page.evaluate(()=>{
+      scheduleOne(ctx.currentTime+20)
+      scheduleOne(ctx.currentTime+21)
+    })
+    await page.waitForFunction(()=>$('visit-1')?.textContent.endsWith('A → C'))
+    assert.deepEqual(await visits(),['Waiting for read · A → C'])
+    assert.equal(await count.textContent(),'1 recent · 1 deferred')
+    assert.match(await status.textContent(),/^In pattern · on next read/)
+    assert.ok(await only.evaluate(el=>el===document.activeElement))
+    await page.evaluate(()=>{
+      bank[0].click()
+      scheduleOne(ctx.currentTime+22)
+      scheduleOne(ctx.currentTime+23)
+      halt(true)
+    })
+    assert.deepEqual(await visits(),['Read 05.01 · 1 attack · A → C → A'])
+    // The A/B tool renders snapshots independently. Its range crosses the
+    // A/B chain boundary here and plays the target, but cannot confirm a
+    // live read ended by Pause, even after alternating both snapshots.
+    await page.evaluate(()=>{
+      shortSong(true)
+      toggle(3,0)
+      scheduleOne(ctx.currentTime+20)
+      $('openLoop').click()
+      if($('rehearsal').open)throw Error('Unexpected rehearsal during playback')
+      halt(false)
+    })
+    assert.deepEqual(await visits(),['Paused before read · A → B'])
+    const saved=await before()
+    await page.click('#openLoop')
+    await page.fill('#loopLength','2')
+    await page.click('#loopKeep')
+    await page.click('[data-hear=alternate]')
+    await page.click('#loopPlay')
+    await page.waitForFunction(()=>$('loopStatus').textContent.includes('current · alternating'))
+    await page.keyboard.press('Escape')
+    assert.deepEqual(await visits(),['Paused before read · A → B'])
+    assert.deepEqual(await before(),saved)
     assert.equal(await page.evaluate(()=>window.midiRequests),0)
     assert.deepEqual(errors,[])
     console.log(JSON.stringify({chromium:browser.version(),log}))

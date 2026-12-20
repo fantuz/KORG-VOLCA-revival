@@ -93,6 +93,29 @@ test('middle gaps, actual missing attacks and late sources cannot become clean b
   assert.match(C.csv(a,b),/unavailable/)
 })
 
+test('a second detection masked by short separation stays incomplete and uncertain readings stay separate',()=>{
+  const data=structuredClone(require('../docs/studio-2.16/Hosted-2.15-vs-2.16.json').find(r=>
+    r.edition==='Studio 2.16'&&r.arch==='x64'&&r.platform==='darwin'&&r.browser==='electron'&&
+    r.workload==='dense'&&r.first==='balanced'&&r.balanced.status==='incomplete'))
+  const t=data.balanced,m=t.markerTrace[1]
+  const text=()=>C.startsCsv(C.review(data))
+  assert.match(text(),/probeSpacing/)
+  assert.match(text(),/Probe 1 source shifted 141\.932 ms later. WAV separation below 100 ms.*tail could mask probe 2/)
+  assert.match(B.describe(data),/tail could mask probe 2/)
+  assert.deepEqual(t.unmatchedMarkers,[2])
+  m.monitor.attack=true
+  assert.match(text(),/Meter evidence is inconclusive/)
+  delete m.monitor
+  assert.doesNotMatch(text(),/tail could mask/)
+  m.wavQuietMs=100
+  assert.match(text(),/met the 100 ms separation rule/)
+  m.windowComplete=false
+  assert.match(text(),/Probe 2 spacing is inconclusive/)
+  m.windowComplete=true
+  t.continuity.frames++
+  assert.match(text(),/Probe 2 spacing is inconclusive/)
+})
+
 test('only comparable samples receive time deltas, with mixed files kept in separate groups',()=>{
   const base=pair(probe({shift:82}))
   const [before]=C.review(base)

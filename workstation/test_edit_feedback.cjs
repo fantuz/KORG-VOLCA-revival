@@ -39,7 +39,7 @@ test('a late paint uses the audio playhead, including short loops, scene changes
   assert.equal(text([frame(1,1)],1,shown),'Next loop · step passed')
   assert.equal(text([frame(2,.99),frame(5,1.3)],1,shown),'Queued for next loop')
   assert.equal(text([frame(4,.99)],1,frame(3,.89)),'In pattern · on next read')
-  assert.equal(text([],1,frame(3,.99,1)),'In pattern · on next read')
+  assert.equal(text([],1,frame(3,.99,1)),'Waiting for scene return')
   assert.equal(text([],4,shown),'In pattern · outside loop')
 })
 
@@ -107,7 +107,7 @@ test('history snapshots the audio position without retaining frames, the score o
   due.step=12
   p.scenes[0][0].length=1
   assert.deepEqual(row,{bar:4,beat:2,scene:0,part:0,step:2,number:1,action:'Step on',
-    text:'Next loop · step passed',deferred:true,visit:'Waiting for read'})
+    text:'Next loop · step passed',deferred:true,route:'A',visit:'Waiting for read'})
   const lead=StudioMix.editDecision(p,[next],null,1,0,0,0,'queued')
   assert.equal(lead.bar,null)
   assert.equal(lead.beat,null)
@@ -205,4 +205,63 @@ test('the newest 32 decisions share one limit including deferred rows and clear 
   assert.deepEqual(log.entries,[])
   assert.equal(log.deferred,0)
   assert.equal(log.add({deferred:false},'Step off').number,1)
+})
+
+test('a queued A/B/A return records the accepted A frame, excluding the protected A before the cut',()=>{
+  const {p,lane,frame,text,hits}=rig()
+  lane.steps[1].note=43
+  const head=frame(0,.9),b=frame(1,1.2,1),a=frame(1,1.3)
+  const accepted=[]
+  assert.equal(text([b,a],1,head),'Queued for scene return')
+  assert.equal(text([frame(1,1.1),b,frame(1,1.4)],1,head,
+    {onRead:f=>accepted.push(f.when)}),'Next loop · queued step unchanged')
+  assert.deepEqual(accepted,[1.4])
+  assert.deepEqual(hits.map(h=>h.when),[1.3,1.4])
+  const decision=StudioMix.editDecision(p,[b,a],head,1,0,0,1,'queued')
+  assert.deepEqual([decision.deferred,decision.route],[true,'ABA'])
+  // A stale grid does not add a phantom visit to A at the time of the edit.
+  const late=StudioMix.editDecision(p,[b,a],head,1.2,0,0,1,'queued')
+  assert.equal(late.route,'BA')
+})
+
+test('an actual scene cut defers an unread step, keeping the initial decision and both addresses independent',()=>{
+  const {p,lane,frame}=rig()
+  const log=new StudioEditHistory()
+  lane.steps[1].note=43
+  const a=log.add(StudioMix.editDecision(p,[],frame(0,.9),1,0,0,1),'Step on',lane.steps[1])
+  assert.equal(a.deferred,false)
+  log.enterScene(0)
+  assert.equal(log.deferred,0)
+  log.enterScene(1)
+  const b=log.add(StudioMix.editDecision(p,[],frame(1,.9,1),1,1,0,1),'Step off',p.scenes[1][0].steps[1])
+  log.read({scene:1,bar:1,step:1},0,p.scenes[1][0],1,0)
+  assert.equal(b.visit.active,false)
+  assert.equal(a.visit,'Waiting for read')
+  assert.equal(a.text,'In pattern · on next read')
+  assert.equal(log.deferred,2)
+  log.enterScene(1)
+  log.enterScene(0)
+  log.read({scene:0,bar:2,step:1},0,lane,1,1)
+  assert.equal(a.visit.bar,2)
+  assert.equal(a.route,'ABA')
+  assert.equal(b.route,'B')
+  assert.equal(log.pending.size,0)
+})
+
+test('a normal read ends the watch, while long waits keep a bounded trail and never imply playback',()=>{
+  const {p,lane,frame}=rig()
+  const log=new StudioEditHistory()
+  const add=()=>log.add(StudioMix.editDecision(p,[],frame(0,.9),1,0,0,1),'Step on',lane.steps[1])
+  const done=add()
+  log.read({scene:0,bar:0,step:1},0,lane,1,0)
+  assert.equal(log.pending.size,0)
+  const waiting=add()
+  for(let n=0;n<200;n++)log.enterScene(n%2?1:2)
+  assert.equal(waiting.route,'…BCBCB')
+  assert.equal(log.deferred,1)
+  assert.equal(done.deferred,false)
+  log.end('Paused before read')
+  log.enterScene(0)
+  assert.equal(waiting.visit,'Paused before read')
+  assert.equal(waiting.route,'…BCBCB')
 })

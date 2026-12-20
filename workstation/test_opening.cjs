@@ -133,3 +133,22 @@ test('only Play on the same running Live preview clock can omit the extra lead',
   assert.equal(t.preopened(other),null)
   assert.equal(t.begin({...ctx},band,first,idle,false,preview),.128)
 })
+
+test('opening report retains the whole first scheduled step and follows a restart',()=>{
+  const t=new StudioTiming(),ctx={}
+  t.select('live')
+  t.begin(ctx)
+  t.observeStep(.024,0)
+  t.observeVoice(.024,.01)
+  t.observeVoice(.024,.026)
+  t.observeStep(.2,.18)
+  t.observeVoice(.2,.211)
+  assert.match(t.report(),/Opening step · 1.2 late · minimum -2.0 ms/)
+  t.begin(ctx)
+  assert.doesNotMatch(t.report(),/Opening step/)
+  t.observeStep(.3,.28)
+  t.observeVoice(.3,.29)
+  assert.match(t.report(),/Opening step · 0.1 late · minimum 10.0 ms/)
+  t.reset()
+  assert.doesNotMatch(t.report(),/Opening step/)
+})

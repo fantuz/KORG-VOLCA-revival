@@ -190,3 +190,23 @@ test('Live protects the next busy local step after a severe wake and then expire
   assert.equal(late.sustainedUntil,null)
   assert.equal(late.busyLive,false)
 })
+
+test('two local 96 ms gaps can warn of a busy Live step before a severe stall',()=>{
+  const run=(gap,prior=null,step=steps[5])=>{
+    const t=new StudioTiming()
+    t.select('live');t.begin({});t.wake(0);t.observeStep(0,0)
+    t.previewNext(song,step)
+    t.wake(96,.4,.096,prior)
+    t.wake(96+gap,.4,(96+gap)/1000)
+    return t
+  }
+  assert.equal(run(96).horizon,.4)
+  assert.ok(run(95.9).horizon<=.208)
+  assert.ok(run(96,{mode:'send'}).horizon<=.208)
+  assert.ok(run(96,null,steps[1]).horizon<=.208)
+  const t=run(96)
+  t.observeStep(.4,.192)
+  assert.equal(t.sustainedGuards,1)
+  t.begin({})
+  assert.equal(t.lastSlowWake,null)
+})

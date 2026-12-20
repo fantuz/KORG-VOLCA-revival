@@ -25,6 +25,29 @@ limit of 150 seconds bounds capture of the full minute.
 
 ### Compare the clocks
 
+Studio 2.17 compares the **first 15 seconds** (bars 1–8) with the
+**last 15 seconds** (bars 25–32). Each window uses two completed four-bar
+blocks. Speed divides total audio progress by total elapsed time. A change
+from 100% to 80% means the clock lost 20 percentage points. The score
+defines the windows, so a slow clock can take longer than 15 seconds to
+finish one. A timeout leaves any unfinished window unavailable.
+
+Read the longest scheduler wake gap in each window alongside clock speed.
+New full reports also count recorder clock jumps for the entire take and
+compare processed frames with the WAV length. A clock jump can occur
+with matching frame counts. Even 160/160 attacks can have a misaligned
+trace. Keep these observations separate when comparing **23 parts** and
+**Probes only** under the same conditions.
+
+**Export clock CSV** saves both windows and each completed block. Use
+**Export partial clock CSV** after a timeout or cancellation. The unfinished
+tail has its own row and never substitutes for bars 25–32. Unavailable
+windows and unknown recorder counts have blank measurements. The original
+**Export rehearsal CSV** keeps its existing block and voice columns.
+Previous reports still open. New full JSON files add a validated
+`recorder` object with `frames`, `wavFrames` and `jumps`. Use Studio
+2.17 or later to open these files.
+
 For each group of four bars, compare **Elapsed s** with **Audio s**. Studio
 samples both clocks in the same scheduler callback. A block ends at the
 first observation past the next actual downbeat. The first includes setup

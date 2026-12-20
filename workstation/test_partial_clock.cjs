@@ -4,6 +4,29 @@ const assert=require('node:assert/strict')
 require('./long_rehearsal')
 const {session,reviewPartial,review,parse}=StudioLongRehearsal
 
+test('a real timeout keeps its first window and an unfinished tail, never a substitute last window',()=>{
+  const {clockWindows,clockCsv}=StudioLongRehearsal
+  const r=require('../docs/studio-2.16/Partial-macOS-15.json')
+  const {first,last,change}=clockWindows(r)
+  assert.equal(first.speed,100*15040/44026)
+  assert.equal(first.maxGapMs,84.8)
+  assert.equal(last,null)
+  assert.equal(change,null)
+  const rows=clockCsv(r).trimEnd().split('\r\n')
+  assert.equal(rows.length,8)
+  assert.match(rows[1],/"first","1","8","true","live","reference","timeout"/)
+  assert.match(rows[2],/"last","25","32","false","live","reference","timeout"(,""){12}$/)
+  assert.match(rows.at(-1),/"tail","17","","true".*"26158.4","5018.667"/)
+  const incomplete={...r,clocks:Array(7).fill(r.clocks[0])}
+  assert.equal(clockWindows(incomplete).last,null)
+  const empty={playbackMs:0,audioClockMs:0,visible:true,focused:true,maxGapMs:0}
+  const unavailable={...r,clocks:Array(8).fill(empty),tail:null}
+  assert.equal(clockWindows(unavailable).first.speed,null)
+  assert.equal(clockWindows(unavailable).change,null)
+  assert.doesNotMatch(clockCsv(unavailable),/Infinity|NaN|undefined|null/)
+  assert.throws(()=>clockCsv({...r,reason:'=1+1'}))
+})
+
 test('a queued downbeat does not close a clock block and previous snapshots stay independent',()=>{
   const shown=[],s=session('stage',8,undefined,'reference',r=>shown.push(r))
   assert.equal(s.snapshot('interrupted'),null)

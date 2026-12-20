@@ -11,12 +11,14 @@ const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
 
-async function closeAndWait(app,timeout=20000){
+async function closeAndWait(app,timeout=20000,onExit=null){
   // Playwright closing the window alone is insufficient for replacing a portable folder.
   const child=app.process()
   const exited=new Promise((resolve,reject)=>{
     function check(code,signal){
-      if(code===0&&!signal)resolve()
+      if(code===0&&!signal){
+        try{onExit?.(Date.now());resolve()}catch(error){reject(error)}
+      }
       else reject(Error('Unexpected Electron exit '+code+' '+signal))
     }
     if(child.exitCode!==null||child.signalCode!==null)check(child.exitCode,child.signalCode)
@@ -81,12 +83,26 @@ async function exercise(page,work,phase,version){
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
   assert.equal(before.samples,3)
-  if(phase==='open'||phase==='rollback'){
+  if(phase==='open'||phase==='rollback'||phase==='reopen'){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
     // Only after checking autosave, reopen the different saved song through the normal importer.
     await page.setInputFiles('#file',file)
     await page.waitForFunction(title=>p.name===title,songTitle)
+  }
+  if(phase==='reopen'){
+    // Hold a real, reopened Project MIDI on a disposable profile copy while
+    // the Python driver exercises Setup. Inspect the same page after refusal.
+    const opened=await inspect()
+    assert.equal(opened.title,songTitle)
+    assert.equal(opened.pin,earlier.checkpoint)
+    fs.writeFileSync(path.join(work,'project-open'),'ready',{flag:'wx'})
+    const deadline=performance.now()+70000
+    while(!fs.existsSync(path.join(work,'setup-ended'))){
+      if(performance.now()>deadline)throw Error('Setup did not finish the busy control')
+      await new Promise(resolve=>setTimeout(resolve,25))
+    }
+    assert.deepEqual(await inspect(),opened)
   }
   const result=await inspect()
   assert.equal(result.title,songTitle)
@@ -104,10 +120,12 @@ async function main(){
   assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
   assert.equal(process.env.GITHUB_REF,'refs/heads/main')
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
-  assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase))
+  const setup=process.platform==='win32'&&process.env.STUDIO_INSTALL_EDITION==='setup'
+  assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase)||
+    (setup&&phase==='reopen'))
   assert.equal(path.dirname(fs.realpathSync(work)),fs.realpathSync(path.resolve(__dirname,'../build/desktop')))
   const restored=['rollback','retry','retry-restart'].includes(phase)
-  const profile=path.join(work,restored?'recovered':'profile')
+  const profile=path.join(work,phase==='reopen'?'reopened':restored?'recovered':'profile')
   if(phase==='seed')fs.mkdirSync(profile)
   else assert.ok(fs.statSync(profile).isDirectory())
   assert.equal(fs.realpathSync(profile),path.join(fs.realpathSync(work),path.basename(profile)))
@@ -129,7 +147,11 @@ async function main(){
     result=await exercise(page,work,phase,version)
   }finally{
     progress('closing')
-    await closeAndWait(app)
+    await closeAndWait(app,20000,setup?at=>{
+      const file=path.join(work,phase+'-exit-ms')
+      fs.writeFileSync(file+'.tmp',String(at),{flag:'wx'})
+      fs.renameSync(file+'.tmp',file)
+    }:null)
     progress('exited')
     fs.writeFileSync(path.join(work,phase+'-exit.json'),JSON.stringify({stage:phase,version,exitCode:0}),{flag:'wx'})
   }

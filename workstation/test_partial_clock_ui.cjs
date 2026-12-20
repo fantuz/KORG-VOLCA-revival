@@ -41,6 +41,18 @@ async function run(){
     await open({...r,privateNote:'reject'})
     await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Cannot open'))
     assert.deepEqual(await save('tcLongPartialSave'),r)
+    const mac=require('../docs/studio-2.16/Partial-macOS-15.json')
+    await open(mac)
+    await page.waitForFunction(()=>$('tcLongPartialWindows').textContent.includes('34.16%'))
+    const progress=await page.textContent('#tcLongPartialWindows')
+    assert.match(progress,/First 15 s .*34\.16%.*84\.8 ms longest wake gap/)
+    assert.match(progress,/Last 15 s .*unavailable/)
+    assert.doesNotMatch(progress,/percentage points/)
+    assert.equal(await page.locator('#tcLongBlocks li').count(),5)
+    const [d]=await Promise.all([page.waitForEvent('download'),click('tcLongPartialCsv')])
+    assert.equal(d.suggestedFilename(),'Studio-partial-clock.csv')
+    assert.equal(fs.readFileSync(await d.path(),'utf8'),StudioLongRehearsal.clockCsv(mac))
+    assert.deepEqual(await save('tcLongSave'),complete)
     // Shorten only the capture deadline in this test window. Exercise the
     // production timeout, cleanup, download and original report side by side.
     await page.evaluate(()=>{

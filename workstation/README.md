@@ -1,8 +1,10 @@
-# Volca Revival Studio 2.16
+# Volca Revival Studio 2.17
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.16 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.17 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.16** · [Warm Play and missed notes](warm-start.md), [deferred edits](edit-feedback.md), [Windows file locks](../desktop/install_check.md) and [Bass and Keys session comparisons](../recovery/collections_review.md).
+**New in 2.17** · [Opening chords](chord-preparation.md), [clock progress](long-rehearsal.md), [deferred edits across scenes](edit-feedback.md), [Windows exits](../desktop/install_check.md) and [Bass and Keys ranges](../recovery/range_sources.md).
+
+**From 2.16** · [Warm Play and missed notes](warm-start.md), [deferred edits](edit-feedback.md), [Windows file locks](../desktop/install_check.md) and [Bass and Keys session comparisons](../recovery/collections_review.md).
 
 **From 2.15** · [Dense Live starts](live-start.md), [recent edits](edit-feedback.md#review-a-busy-passage), [repeated MIDI wake](midi-wake.md), [Windows diagnostics](../desktop/install_check.md) and [acquisition histories](../recovery/acquisitions.md).
 
@@ -75,7 +77,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.15 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.17 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

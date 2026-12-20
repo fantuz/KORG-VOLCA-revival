@@ -26,10 +26,11 @@ async function experiment(plan){
   const ms=seconds=>+(1000*seconds).toFixed(3)
   const injection={blockedMs:null,wake:null,roll:null,voices:[]}
   let origin=null,voice=0
+  if(plan.scenario)injection.warnings=[]
   T.previewNext=function(...args){
     previewNext.apply(this,args)
     if(this.mode!=='live')return
-    if(this.steps===plan.delayAfterStep){
+    if(plan.scenario==='pair'?[48,51].includes(this.steps):plan.delayMs>0&&this.steps===plan.delayAfterStep){
       const start=performance.now()
       while(performance.now()-start<plan.delayMs){}
       injection.blockedMs=+(performance.now()-start).toFixed(3)
@@ -37,6 +38,8 @@ async function experiment(plan){
     if(this.steps===plan.rollStep)origin=null
   }
   T.wake=function(stamp,due,now,...args){
+    if(this.mode==='live'&&plan.scenario&&this.previousWake!==null&&stamp-this.previousWake>=96)
+      injection.warnings.push({step:this.steps+1,gapMs:+(stamp-this.previousWake).toFixed(3)})
     if(this.mode!=='live'||injection.blockedMs===null||injection.wake)
       return wake.call(this,stamp,due,now,...args)
     // The current pump can schedule more than one step. Record which one
@@ -92,7 +95,7 @@ function totals(take){
 function failures(plan,{injection,live,balanced,unchanged}){
   const errors=[]
   if(!unchanged)errors.push('Unexpected Studio session changes or MIDI request')
-  if(!(injection.blockedMs>=plan.delayMs&&injection.wake?.gapMs>=plan.delayMs))
+  if(plan.delayMs&&!(injection.blockedMs>=plan.delayMs&&injection.wake?.gapMs>=plan.delayMs))
     errors.push('Did not observe the delayed wake')
   if(!injection.roll||plan.floors.some((target,i)=>{
     const observed=injection.voices[i]
@@ -114,6 +117,14 @@ function failures(plan,{injection,live,balanced,unchanged}){
 async function main(files){
   const {chromium}=require('playwright')
   const plan=intelPlan()
+  const flag=files.find(v=>v.startsWith('--scenario='))
+  if(flag){
+    plan.scenario=flag.split('=')[1]
+    if(!['pair','none'].includes(plan.scenario))throw Error('Choose pair or none.')
+    plan.delayMs=plan.scenario==='pair'?100:0
+    plan.delayAfterStep=plan.scenario==='pair'?[48,51]:null
+    files=files.filter(f=>f!==flag)
+  }
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     for(const [i,file] of files.entries()){

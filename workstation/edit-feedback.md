@@ -17,6 +17,8 @@ on the control and does not speak on each beat.
 | **In pattern · on next read** | The score changed. Studio has no pending step to update yet. It can still play on this pass. |
 | **Queued** | Studio prepared the local sound for an upcoming step it had already read. |
 | **Queued for next loop** | The playhead reached this position and Studio has already prepared the updated sound for a later pass. |
+| **Queued for scene return** | Another scene intervened. Studio already prepared the updated local sound in the returning scene. |
+| **Waiting for scene return** | The scheduler moved to another scene before the edit could be read. It may stay there until you launch the original scene. |
 | **Queued rest** | A pass condition leaves this occurrence silent. |
 | **Removed pending hits** | Studio cancelled one or more future local attacks. Sounding notes can ring out. |
 | **Next loop · too close to beat** | The upcoming step had at most 6 ms left for preparation. Another occurrence may already hold the edit. |
@@ -42,8 +44,8 @@ newest first. You can leave this panel closed while you play. Studio adds
 no history rows to the page until you open it.
 
 1. Choose **Deferred only** to find steps that have passed, edits too
-   close to the beat, protected steps, edits queued for the next loop and
-   removals that left a MIDI queue unchanged. The filter applies to the same
+   close to the beat, protected steps, edits waiting across scene changes
+   and removals that left a MIDI queue unchanged. The filter applies to the same
    32 entries. Older edits eventually drop out, even with the filter on.
 2. Read the edit number and the playhead position. For example, **#8 ·
    03.07** is the eighth edit, made at bar 3, step 7. **Lead-in** means
@@ -93,6 +95,40 @@ Undo and Redo leave previous decisions in the list. Opening another
 project or reloading Studio clears the history. It stays out of autosave,
 project files and exports.
 
+## Follow a step across scenes
+
+Try a two-bar **AB** chain. Turn on Keys step 1 just after the playhead
+passes it in scene A. Open **Live edits** and select **Deferred only**.
+
+1. **Waiting for read · A → B** means the scheduler reached B. Even if
+   Keys step 1 plays there, the edit belongs to A.
+2. **Read 03.01 · 3 attacks · A → B → A** means Studio found the chord
+   on the return to A, at bar 3, step 1. If the entire transition fits in
+   the queue, you may see the completed read immediately.
+3. To try a manual launch, turn off **Chain**. While A plays, queue B
+   and quickly replace it with C. If C reaches the scheduler first, the
+   row shows **A → C**. Launch A to revisit the original step.
+
+The arrows show the sequence Studio prepared. Repeated visits to the
+same scene share one letter. **…** marks earlier changes omitted from
+a long route. **In B** means the scheduler was already in B when the
+grid still showed your target in A. Preparing a scene can precede
+playback, and stopping can still cancel its sound.
+
+A short bar may end before a step that looked on time. When a new
+scene interrupts that wait, the row joins **Deferred only**. Its
+original **In pattern · on next read** message stays visible. Queueing
+a scene alone never cancels the edit. A read on the original lane
+before the scene change ends the wait normally.
+
+### A/B rehearsal
+
+The [A/B rehearsal tool](rehearsal.md) plays local snapshots on a
+separate loop. Pause the main transport before opening it. **Paused
+before read** remains final even if the rehearsal repeatedly plays
+that step in the current version or pinned reference. Resume the main
+transport and make another live edit to follow a new read.
+
 ## Check it offline
 
 Run from the repository root with Node, Playwright and Chromium.
@@ -104,10 +140,12 @@ node workstation/test_edit_feedback_ui.cjs studio.html
 
 The [clock tests](test_edit_feedback.cjs) exercise the deadline, multiple
 queued occurrences, exact beat boundaries, changing scenes, pass
-conditions, linked phases, changed cells, repeated edits and history eviction. The
+conditions, linked phases, scene changes, long routes, changed cells,
+repeated edits and history eviction. The
 [muted browser test](test_edit_feedback_ui.cjs) checks keyboard focus,
 live-region attributes, the deferred filter, five screen widths, project
-changes, short loops, queued chords and actual pending voice counts.
+changes, short loops, queued chords, pending voice counts, chained
+scene returns, replacement launches and an alternating A/B rehearsal.
 It uses a synthetic queue and simulates the MIDI routing flag while
 denying MIDI access. Spoken output, physical latency and hardware
 delivery need separate tests.

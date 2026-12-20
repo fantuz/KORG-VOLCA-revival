@@ -96,6 +96,13 @@ async function main(){
     assert.equal(await page.locator('#tcLongClockRows tr').count(),cycles)
     if(reference)assert.match(await page.textContent('#tcLongResult'),/probes only/)
     assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(receipt))
+    // The comparison runner also opens older versions without clock CSV.
+    if(await page.locator('#tcLongClockCsv').count()){
+      assert.ok(Number.isSafeInteger(receipt.recorder.jumps))
+      assert.match(await page.textContent('#tcLongRecorder'),/worklet clock jumps across the take/)
+      assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(receipt))
+      assert.equal(await page.isVisible('#tcLongWindows'),cycles===8)
+    }
     const open=async text=>{
       const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tcLongOpen')])
       await chooser.setFiles({name:'trial.json',mimeType:'application/json',buffer:Buffer.from(text)})
@@ -122,6 +129,15 @@ async function main(){
       await page.waitForFunction(()=>$('tcLongResult').textContent.includes('Check marker alignment'))
       assert.match(await page.textContent('#tcLongResult'),/160\/160 probes · offset · Check marker alignment.*Block deviations withheld/)
       assert.ok(await page.locator('#tcLongResult').evaluate(n=>n.classList.contains('tcWarning')))
+      if(await page.locator('#tcLongClockCsv').count()){
+        assert.ok(await page.isHidden('#tcLongClockCsv'))
+        const clocked=require('../docs/studio-2.16/Rehearsal-2.16.json')
+        await open(JSON.stringify(clocked))
+        await page.waitForSelector('#tcLongWindows')
+        assert.match(await page.textContent('#tcLongWindows'),/First 15 s .*\nLast 15 s .*\nChange · .*percentage points/)
+        assert.match(await page.textContent('#tcLongRecorder'),/unavailable/)
+        assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(clocked))
+      }
       const demo=structuredClone(receipt)
       Object.assign(demo,{lateVoices:1,minMarginMs:-2})
       Object.assign(demo.blocks[0],{ordinary:1,roll:0,probe:0,minMarginMs:-2})

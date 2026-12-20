@@ -6,6 +6,7 @@ const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
 const live=process.argv.includes('--live')
 const series=process.argv.includes('--warm-series')
+const sounding=process.argv.includes('--sounding')
 async function trial(browser,file,dense,record,warm){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
   const errors=[]
@@ -16,7 +17,7 @@ async function trial(browser,file,dense,record,warm){
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -92,6 +93,28 @@ async function trial(browser,file,dense,record,warm){
           window.tap=tap
         })()
       }
+      const instrumented=audio
+      if(sounding){
+        // Exercise the local preview path before connecting the onset tap.
+        // Require actual output and let its tail fall silent before Play.
+        audio=setup
+        await preview(0,0)
+        const pcm=new Float32Array(meter.fftSize)
+        const limit=performance.now()+6000
+        let peak=0,quiet=null
+        for(;;){
+          meter.getFloatTimeDomainData(pcm)
+          const level=pcm.reduce((a,v)=>Math.max(a,Math.abs(v)),0)
+          peak=Math.max(peak,level)
+          if(level>=.0002)quiet=null
+          else if(peak>=.002)quiet??=ctx.currentTime
+          if(quiet!==null&&ctx.currentTime-quiet>=.25)break
+          if(performance.now()>limit)throw Error('Preview not detected or never settled.')
+          await new Promise(r=>setTimeout(r,8))
+        }
+        window.previewPeak=round(peak)
+        audio=instrumented
+      }
       if(warm){
         await audio()
         await attached
@@ -114,7 +137,7 @@ async function trial(browser,file,dense,record,warm){
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series})
+    },{dense,record,warm,live,series,sounding})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
@@ -122,6 +145,15 @@ async function trial(browser,file,dense,record,warm){
     assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
     if(series){
       result.opening=await page.evaluate(()=>window.opening)
+      result.previewPeak=await page.evaluate(()=>window.previewPeak??null)
+      result.prepared=await page.evaluate(()=>!!voices.reserve)
+      if(result.edition.endsWith('2.17')){
+        const {step,voices,late,minimumMs}=await page.evaluate(()=>timing.openingStep)
+        assert.equal(step,1)
+        assert.deepEqual({voices,late,minimumMs:+minimumMs.toFixed(3)},result.opening)
+      }
+      if(sounding)assert.ok(result.previewPeak>=.002)
+      if(result.edition.endsWith('2.17'))assert.equal(result.prepared,true)
       assert.ok(result.opening.voices>=8)
       assert.equal(result.opening.minimumMs<0,result.opening.late>0)
     }
@@ -161,7 +193,8 @@ async function trial(browser,file,dense,record,warm){
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>f!=='--live'&&f!=='--warm-series')
+  const files=process.argv.slice(2).filter(f=>f!=='--live'&&f!=='--warm-series'&&f!=='--sounding')
+  if(sounding)assert.ok(series,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     if(series){

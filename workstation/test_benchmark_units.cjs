@@ -223,16 +223,19 @@ test('fresh probe captures the first voice setup margin independently of the ste
   }
   assert.match(describe(pair),/1\/6 late voice setups · -5 ms minimum margin/)
   Object.assign(sandbox,{StudioSynth,StudioSamples,Float32Array})
-  sandbox.StudioMix.prototype.voices={stop(){}}
+  let prepared=0
+  sandbox.StudioMix.prototype.voices={stop(){},prepareOpening(){prepared++}}
   // Silence on the load bus must invalidate an otherwise perfect marker run.
   node.getFloatTimeDomainData=buffer=>buffer.fill(0)
   const silent=await sandbox.StudioBenchmark.run({dense:true})
+  assert.equal(prepared,2,'prepare each dense opening once')
   assert.equal(silent.workload,'dense')
   assert.equal(silent.balanced.status,'incomplete')
   assert.match(silent.balanced.reason,/dense mix/)
   assert.equal(node.gain.value,0,'both monitors stay at zero gain')
   node.getFloatTimeDomainData=buffer=>buffer.fill(-.25)
   const loaded=await sandbox.StudioBenchmark.run({dense:true})
+  assert.equal(prepared,4,'the next pair gets its own prepared voices')
   for(const result of [loaded.live,loaded.balanced]){
     assert.equal(result.status,'ok',result.reason)
     assert.equal(result.attacks,6)

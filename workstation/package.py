@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.16.0"
+VERSION = "2.17.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -119,6 +119,16 @@ DOCS = {
     "docs/studio-2.13/Hosted-2.12-vs-2.13.json": "Hosted-2.12-vs-2.13.json",
     "docs/studio-2.13/Repeat-2.12-vs-2.13.json": "Repeat-2.12-vs-2.13.json",
     "docs/studio-2.13/Rehearsal-2.13.json": "Rehearsal-2.13.json",
+    "docs/studio-2.16/Windows-2.15-vs-2.16.json": "Windows-2.15-vs-2.16.json",
+    "docs/studio-2.16/Edge-repeat-2.15-vs-2.16.json": "Edge-repeat-2.15-vs-2.16.json",
+    "docs/studio-2.16/Intel-2.15-vs-2.16.json": "Intel-2.15-vs-2.16.json",
+    "docs/studio-2.16/Intel-repeat-2.15-vs-2.16.json": "Intel-repeat-2.15-vs-2.16.json",
+    "docs/studio-2.16/Hosted-2.15-vs-2.16.json": "Hosted-2.15-vs-2.16.json",
+    "docs/studio-2.16/Repeat-2.15-vs-2.16.json": "Repeat-2.15-vs-2.16.json",
+    "docs/studio-2.16/Rehearsal-2.16.json": "Rehearsal-2.16.json",
+    "workstation/chord-preparation.md": "chord-preparation.md",
+    "workstation/probe-spacing.md": "probe-spacing.md",
+    "recovery/range_sources.md": "range_sources.md",
     "docs/studio-2.15/Windows-2.14-vs-2.15.json": "Windows-2.14-vs-2.15.json",
     "docs/studio-2.15/Intel-2.14-vs-2.15.json": "Intel-2.14-vs-2.15.json",
     "docs/studio-2.15/Intel-repeat-2.14-vs-2.15.json": "Intel-repeat-2.14-vs-2.15.json",

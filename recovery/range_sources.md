@@ -1,0 +1,56 @@
+# Which reports support a particular byte range?
+
+A Keys panel report lists a digest for its first 128 ordinary bytes. One
+earlier report gives the same digest for the same interval. Another covers
+the full 8,192 bytes in a single entry. Only the first claim can be compared
+directly. The longer entry overlaps all 128 bytes but gives no separate
+digest for them. Neither report establishes an independent physical read.
+
+The [offline review](range_sources.py) accepts the same private folders as
+the [Bass and Keys collection review](collections_review.md). It reads JSON
+declarations only. It never opens a firmware image or contacts an instrument.
+
+## Choose the report to examine
+
+Use two to sixteen folders for the same unit and revision. Put the report
+you want to examine **last**. Numbers identify argument positions starting
+at 1. The order expresses your choice of reference, without inferring dates.
+
+```sh
+python -m recovery.range_sources --session ../A --session ../B --session ../C
+python -m unittest -v recovery.test_range_sources
+```
+
+Keep folders, aliases and results outside the checkout. The output removes
+paths, digest values and private references. Treat offsets and counts as
+private too.
+
+## Read the result
+
+The full collection review remains available in `pairs`. Start with any
+failures and gaps. Under `range_sources`, examine `main` and `panel`
+separately. Each `ranges` row covers one reported digest from the last
+session. An interval at offset 128 with length 64 covers bytes 128 through
+191. A range beginning at 192 has no overlap.
+
+| Field | Earlier reports in this category |
+| --- | --- |
+| `agree` | Identical offset, length and reported digest. |
+| `disagree` | Identical offset and length with a different reported digest. |
+| `overlap` | Different boundaries. Each entry shows the session number and the intersection's offset and length. Even adjacent entries covering the whole interval cannot settle a digest comparison. |
+| `missing` | The report supplied no overlapping digest for this interval. |
+| `unresolved` | The pair review could not establish comparable records for this controller. |
+
+Cross-check each number against `source_groups` for that controller.
+Agreement may come from the same input, a shared source or a history with
+missing links. `distinct_documented` describes what the records claim.
+A missing source history stays unknown even when the digest reports agree.
+`target_unreported_bytes` counts ordinary bytes outside the target digest
+list when the view size is known. Missing target entries never produce
+invented ranges.
+
+Exit 0 calls for manual review. Exit 1 retains gaps or conflicts from any
+pair, including two earlier reports. Exit 2 means an invalid collection or
+unreadable input. A majority cannot resolve conflicting evidence. The
+[research notes](research.md) explain why exact range boundaries matter.
+Physical recovery and whole-instrument coverage remain unverified.

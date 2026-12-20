@@ -124,7 +124,11 @@ globalThis.StudioLongRehearsal=(()=>{
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
           minMarginMs:m.minMarginMs,blocks,late,...elapsed}
         report.status=complete(report)?'ok':'incomplete'
-        return review(report)
+        if(r.continuity&&report.clocks){
+          const {frames,wavFrames,jumps}=r.continuity
+          report.recorder={frames,wavFrames,jumps}
+        }
+        return reviewCapture(report)
       }
     }
   }
@@ -229,14 +233,70 @@ globalThis.StudioLongRehearsal=(()=>{
   }
   function parse(text){
     check(typeof text==='string'&&text.length<=bytes)
-    return review(JSON.parse(text))
+    return reviewCapture(JSON.parse(text))
+  }
+  // Keep the historical validation shared with the archived worksheets.
+  // New completed captures may also report whole-take recorder counts.
+  function reviewCapture(r){
+    if(!r||!Object.hasOwn(r,'recorder'))return review(r)
+    const {recorder:c,...base}=r
+    review(base)
+    check(base.clocks&&exact(c,['frames','wavFrames','jumps'])&&
+      count(c.frames,base.rate*600)&&count(c.wavFrames,base.rate*600)&&c.wavFrames>=r.attacks&&
+      count(c.jumps,c.frames))
+    if(!['missing','extra','reference'].includes(base.trace))
+      check((c.frames!==c.wavFrames)===(base.trace==='frame-loss'))
+    return r
+  }
+
+  // Two fixed four-bar observations span 15 seconds of score time. Take
+  // ratios of totals. A partial tail never completes a missing observation.
+  function interval(clocks){
+    const playbackMs=sum(clocks,'playbackMs'),audioClockMs=sum(clocks,'audioClockMs')
+    return {playbackMs,audioClockMs,speed:playbackMs?100*audioClockMs/playbackMs:null,
+      maxGapMs:Math.max(...clocks.map(c=>c.maxGapMs)),visible:clocks.every(c=>c.visible),
+      focused:clocks.every(c=>c.focused)}
+  }
+  function clockWindows(r){
+    if(!r.clocks||r.cycles!==8)return null
+    const first=r.clocks.length>=2?interval(r.clocks.slice(0,2)):null
+    const last=r.clocks.length===8?interval(r.clocks.slice(6,8)):null
+    return {first,last,change:first?.speed!=null&&last?.speed!=null?last.speed-first.speed:null}
+  }
+  function windowText(r){
+    const w=clockWindows(r)
+    if(!w)return ''
+    const describe=c=>!c?'unavailable':(c.speed===null?'speed unavailable':c.speed.toFixed(2)+'%')+
+      ' · '+(c.audioClockMs/1000).toFixed(2)+' s audio in '+(c.playbackMs/1000).toFixed(2)+
+      ' s elapsed · '+c.maxGapMs+' ms longest wake gap'+(!c.visible?' · hidden':!c.focused?' · lost focus':'')
+    return 'First 15 s (bars 1–8) · '+describe(w.first)+'\nLast 15 s (bars 25–32) · '+describe(w.last)+
+      (w.change===null?'':'\nChange · '+(Math.round(w.change*100)/100).toFixed(2)+' percentage points')
+  }
+  function clockCsv(receipt){
+    const r=receipt?.format===partialFormat?reviewPartial(receipt):reviewCapture(receipt)
+    check(r.clocks)
+    const rows=[['row','firstBar','lastBar','available','mode','workload','status','trace','rate',
+      'elapsedMs','audioMs','speedPercent','maxWakeGapMs','visible','focused',
+      'takeWorkletJumps','takeRecorderFrames','takeWavFrames','takeRestarts']]
+    const put=(kind,first,last,c)=>rows.push([kind,first,last,!!c,r.mode,r.workload,r.status??r.reason,
+      r.trace,r.rate,c?ms(c.playbackMs/1000):null,c?ms(c.audioClockMs/1000):null,
+      c?.speed==null?null:Math.round(c.speed*1000)/1000,c?.maxGapMs,c?.visible,c?.focused,
+      r.recorder?.jumps,r.recorder?.frames,r.recorder?.wavFrames,r.restarts])
+    const w=clockWindows(r)
+    if(w){
+      put('first',1,8,w.first)
+      put('last',25,32,w.last)
+    }
+    r.clocks.forEach((c,i)=>put('block',i*4+1,i*4+4,interval([c])))
+    if(r.tail)put('tail',r.clocks.length*4+1,null,interval([r.tail]))
+    return rows.map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n')+'\r\n'
   }
   const trackName=e=>{
     const track=Score.tracks[e.track-1]
     return Score.groups[track.group]+' '+track.label
   }
   function csv(receipt){
-    const r=review(receipt)
+    const r=reviewCapture(receipt)
     const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
       'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
       'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
@@ -285,17 +345,23 @@ globalThis.StudioLongRehearsal=(()=>{
         <p id="tcLongNow" hidden></p>
         <section id="tcLongPartial" hidden>
           <p id="tcLongPartialText" class="tcWarning"></p>
+          <p id="tcLongPartialWindows"></p>
           <details><summary>Block times</summary><ol id="tcLongBlocks"></ol></details>
-          <button id="tcLongPartialSave">Save partial JSON</button>
+          <div class="actions">
+            <button id="tcLongPartialSave">Save partial JSON</button>
+            <button id="tcLongPartialCsv">Export partial clock CSV</button>
+          </div>
         </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
           <div id="tcLongClocks" hidden>
+            <p id="tcLongWindows"></p>
+            <p id="tcLongRecorder"></p>
             <table aria-label="Clock progress per four bars">
               <thead><tr><th scope="col">Bars</th><th scope="col">Elapsed s</th><th scope="col">Audio s</th><th scope="col">Wake ms</th><th scope="col">Window</th></tr></thead>
               <tbody id="tcLongClockRows"></tbody>
             </table>
-            <p>Wake is the longest time between scheduler calls. Highlighted rows differ by over 125 ms between clocks.</p>
+            <p>Speed compares audio progress with elapsed time. Wake measures the longest gap between scheduler calls. Worklet jumps count changes in the recorder’s clock position. Highlighted rows differ by over 125 ms between clocks.</p>
           </div>
           <table aria-label="Timing per four bars">
             <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
@@ -309,6 +375,7 @@ globalThis.StudioLongRehearsal=(()=>{
           <div class="actions">
             <button id="tcLongSave">Save rehearsal JSON</button>
             <button id="tcLongCsv">Export rehearsal CSV</button>
+            <button id="tcLongClockCsv">Export clock CSV</button>
           </div>
         </div>
       </fieldset>`
@@ -317,10 +384,17 @@ globalThis.StudioLongRehearsal=(()=>{
     const status=value=>{el('Status').textContent=value}
     const level=el('Progress')
     let current,partial,job,revision=0
+    function windows(name,r){
+      const out=el(name)
+      out.style.whiteSpace='pre-line'
+      out.textContent=windowText(r)
+      out.hidden=!out.textContent
+    }
     function showPartial(r){
       partial=r
       el('Partial').hidden=!r
       if(!r)return
+      windows('PartialWindows',r)
       el('PartialText').textContent='Partial · '+r.reason+' · '+r.mode+' · '+
         (r.workload==='dense'?'23 parts':'probes only')+' · '+r.buffer+' · '+clockText(r)+
         '. No verified recording.'+(current?' The previous report below is separate.':'')
@@ -334,6 +408,9 @@ globalThis.StudioLongRehearsal=(()=>{
       }
     }
     el('PartialSave').onclick=()=>{if(partial)download('Studio-partial-clock.json',partial)}
+    const saveClock=(name,r)=>download(name,new Blob([clockCsv(r)],{type:'text/csv;charset=utf-8'}))
+    el('PartialCsv').onclick=()=>{if(partial)saveClock('Studio-partial-clock.csv',partial)}
+    el('ClockCsv').onclick=()=>{if(current?.clocks)saveClock('Studio-rehearsal-clock.csv',current)}
     function detail(){
       const e=current.late[el('Event').selectedIndex]
       el('Voice').textContent=e?'Step '+e.step+' · voice '+e.voice+' · '+trackName(e)+' · note '+e.note+
@@ -360,6 +437,12 @@ globalThis.StudioLongRehearsal=(()=>{
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
         (warning?' · '+warning:'')
       el('Clocks').hidden=!r.clocks
+      el('ClockCsv').hidden=!r.clocks
+      windows('Windows',r)
+      const c=r.recorder
+      el('Recorder').textContent=c?c.jumps+' worklet clock jumps across the take · '+
+        (c.wavFrames===c.frames?'WAV frame count matches recorder':'WAV frame difference '+(c.wavFrames-c.frames)):
+        'Recorder frame counts unavailable in this report.'
       el('ClockRows').replaceChildren()
       r.clocks?.forEach((c,i)=>{
         const row=add(el('ClockRows'),'tr')
@@ -450,5 +533,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review,reviewPartial,csv,mount,clockState})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv})
 })()

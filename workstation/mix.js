@@ -129,9 +129,16 @@ globalThis.StudioMix = class StudioMix {
       if(frame.when>now)break
       head=frame
     }
+    // Playback can be in B while the grid still shows A, or a short A/B/A
+    // chain can fit in one queue. Only include frames the scheduler has read.
+    let route=head?Score.letters[head.scene]:''
+    for(const frame of frames)if(frame.when>now)
+      route=StudioEditHistory.transition(route,frame.scene)
+    const away=route.length>1||route.length===1&&route!==Score.letters[scene]
     // Copy scalar coordinates only. Frames can reference a whole earlier score.
-    const decision=(text,deferred=false)=>({scene,part:i,step:n,text,deferred,
-      bar:head?.bar??null,beat:head?.step??null})
+    const decision=(text,deferred=false,watch=false)=>({scene,part:i,step:n,text,deferred,
+      bar:head?.bar??null,beat:head?.step??null,...(watch||deferred?{route}:{}),
+      ...(watch?{awaiting:true}:{})})
     if(n>=p.scenes[scene][i].length)return decision('In pattern · outside loop')
     if(outcome==='off')return decision('In pattern · step off')
     if(outcome==='midi')return decision('In pattern · MIDI queue unchanged',true)
@@ -140,9 +147,11 @@ globalThis.StudioMix = class StudioMix {
     if(outcome==='unchanged')return decision('Next loop · queued step unchanged',true)
     const pos=head?.scene===scene?Score.timeAt(p,i,head.position):null
     const passed=pos!==null&&n<=pos%p.scenes[scene][i].length
-    if(outcome==='queued')return passed?decision('Queued for next loop',true):decision('Queued')
-    if(outcome==='rest')return decision('Queued rest · pass condition')
-    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read')
+    if(outcome==='queued')return away?decision('Queued for scene return',true):
+      passed?decision('Queued for next loop',true):decision('Queued')
+    if(outcome==='rest')return decision('Queued rest · pass condition',away)
+    if(away)return decision('Waiting for scene return',true)
+    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read',false,true)
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
@@ -257,20 +266,26 @@ globalThis.StudioMix = class StudioMix {
 // One bounded log per open score. Never retain a voice, a frame or a project.
 globalThis.StudioEditHistory=class StudioEditHistory {
   constructor(){this.clear()}
+  static transition(route,scene){
+    const letter=Score.letters[scene]
+    if(route.endsWith(letter))return route
+    return (route.length<6?route:'…'+route.slice(-4))+letter
+  }
   clear(){
     this.entries=[];this.serial=0;this.deferred=0
     this.pending=new Map()
-    this.dirty=false
+    this.dirty=this.promoted=false
   }
   finish(entry,visit){
-    entry.visit=visit
     this.pending.delete(entry)
+    if(!entry.deferred)return
+    entry.visit=visit
     this.dirty=true
   }
   end(reason){
     for(const entry of this.pending.keys())this.finish(entry,reason)
   }
-  add(decision,action,cell,prepared){
+  add({awaiting,...decision},action,cell,prepared){
     const entry={...decision,action,number:++this.serial}
     for(const prior of this.pending.keys()){
       if(prior.scene===entry.scene&&prior.part===entry.part&&prior.step===entry.step)
@@ -280,8 +295,11 @@ globalThis.StudioEditHistory=class StudioEditHistory {
     if(entry.deferred){
       this.deferred++
       entry.visit=prepared??'Waiting for read'
-      if(!prepared)this.pending.set(entry,JSON.stringify(cell))
     }
+    // An ordinary next-read edit can become deferred when a scene cuts
+    // across a lane. Until then it stays out of the deferred filter.
+    if(!prepared&&(entry.deferred||awaiting))
+      this.pending.set(entry,JSON.stringify(cell))
     if(this.entries.length>32){
       const oldest=this.entries.pop()
       if(oldest.deferred)this.deferred--
@@ -289,14 +307,28 @@ globalThis.StudioEditHistory=class StudioEditHistory {
     }
     return entry
   }
+  enterScene(scene){
+    for(const entry of this.pending.keys()){
+      const route=StudioEditHistory.transition(entry.route??'',scene)
+      if(route===entry.route)continue
+      entry.route=route
+      if(!entry.deferred&&entry.scene!==scene){
+        entry.deferred=this.promoted=true
+        entry.visit='Waiting for read'
+        this.deferred++
+      }
+      if(entry.deferred)this.dirty=true
+    }
+  }
   // Use the scheduler's actual lane position and events. Do not predict
   // visits from song bars, replay attacks or ask a MIDI port what it sent.
   read(cursor,i,lane,n,attacks){
-    for(const [entry,original] of this.pending){
+    for(const entry of this.pending.keys()){
       if(entry.scene!==cursor.scene||entry.part!==i||entry.step!==n%lane.length)continue
+      if(!entry.deferred){this.pending.delete(entry);continue}
       const cell=lane.steps[entry.step]
       this.finish(entry,{bar:cursor.bar,step:cursor.step,attacks,
-        active:Score.active(cell,i),changed:JSON.stringify(cell)!==original})
+        active:Score.active(cell,i),changed:JSON.stringify(cell)!==this.pending.get(entry)})
     }
   }
 }

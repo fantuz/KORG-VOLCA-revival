@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.16</title>
+<title>Volca Revival Studio 2.17</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1261,7 +1261,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   </div>
   <p id="editEmpty"></p>
   <ol id="editList" role="list" tabindex="0" aria-label="Live edit decisions, newest first" aria-describedby="editHelp" hidden></ol>
-  <p id="editHelp">Last 32 edits, newest first. Bar.step marks the playhead at edit time. Read shows the next pattern result. Audio and MIDI delivery are unverified.</p>
+  <p id="editHelp">Last 32 edits, newest first. Bar.step marks the playhead at edit time. Read shows the next pattern result. Arrows trace scheduled scenes. Audio and MIDI delivery are unverified.</p>
  </section>
 </div>
 <section class="editor box">
@@ -1316,7 +1316,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.16</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.17</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -5997,6 +5997,32 @@ globalThis.Voices = class Voices {
     }
   }
 
+  // A fixed allowance for the opening chord. Each node belongs to this
+  // context and is consumed only once. No connections, automation, tuning
+  // or starts until we read the current pattern. Never refill during play.
+  prepareOpening() {
+    if (this.reserve) return
+    const ctx = this.ctx
+    const stock = {gains:[], filters:[], tones:new Map()}
+    try {
+      for (let i=0; i<40; i++) stock.gains.push(ctx.createGain())
+      for (let i=0; i<12; i++) stock.filters.push(ctx.createBiquadFilter())
+      for (const [type,count] of [['sine',16],['sawtooth',3],['triangle',3],['square',3]]) {
+        const nodes = []
+        for (let i=0; i<count; i++) {
+          const osc = ctx.createOscillator()
+          osc.type = type
+          nodes.push(osc)
+        }
+        stock.tones.set(type,nodes)
+      }
+      this.reserve = stock
+    } catch {
+      // Optional preparation can fail before any sound has been requested.
+      // Ordinary allocation will surface any persistent error at the hit.
+    }
+  }
+
   hit(destination, when, seconds, midi, velocity, timbre, options = {}, retry = true) {
     if (![when, seconds, midi, velocity].every(Number.isFinite) || seconds <= 0 || velocity <= 0) return
     const ctx = this.ctx
@@ -6010,13 +6036,15 @@ globalThis.Voices = class Voices {
     const hz = f => Math.min(ctx.sampleRate * .46, Math.max(5, f))
     const pitch = key => 440 * 2 ** ((key - 69) / 12)
     const root = pitch(midi)
-    const bus = ctx.createGain()
+    const stock = this.reserve
+    const makeGain = () => stock?.gains.pop() ?? ctx.createGain()
+    const bus = makeGain()
     bus.gain.value = .90 * level  // Reserve headroom for coincident attacks.
     const sources = []
     let end
 
     function filter(type, frequency, q, target = bus) {
-      const node = ctx.createBiquadFilter()
+      const node = stock?.filters.pop() ?? ctx.createBiquadFilter()
       node.type = type
       node.frequency.setValueAtTime(hz(frequency), t)
       node.Q.value = q
@@ -6025,14 +6053,14 @@ globalThis.Voices = class Voices {
     }
 
     function tone(type, frequency) {
-      const osc = ctx.createOscillator()
-      osc.type = type
+      const osc = stock?.tones.get(type)?.pop() ?? ctx.createOscillator()
+      if (osc.type !== type) osc.type = type
       osc.frequency.setValueAtTime(hz(frequency), t)
       return osc
     }
 
     function layer(source, target, peak, attack) {
-      const amp = ctx.createGain()
+      const amp = makeGain()
       if (Array.isArray(source)) {
         for (const osc of source) osc.connect(amp)
         sources.push(...source)
@@ -6087,7 +6115,7 @@ globalThis.Voices = class Voices {
       if (voice === 'modular') {
         const shape = ctx.createWaveShaper()
         shape.curve = StudioSynth.foldCurve
-        const input = ctx.createGain(), output = ctx.createGain(), amp = ctx.createGain()
+        const input = makeGain(), output = makeGain(), amp = makeGain()
         const osc = pitchedTone(patch.wave, patch.ratio)
         osc.connect(input).connect(shape).connect(output).connect(amp).connect(lowpass)
         sources.push(osc)
@@ -6121,7 +6149,7 @@ globalThis.Voices = class Voices {
             pitch:[osc.detune, 600], fold:[input.gain, .36],
             filter:[lowpass.detune, 2400], amplitude:[amp.gain, .05]
           }[target]
-          const amount = ctx.createGain()
+          const amount = makeGain()
           amount.gain.value = depth / 100 * scale
           modulators.get(source).connect(amount).connect(param)
         }
@@ -6691,9 +6719,16 @@ globalThis.StudioMix = class StudioMix {
       if(frame.when>now)break
       head=frame
     }
+    // Playback can be in B while the grid still shows A, or a short A/B/A
+    // chain can fit in one queue. Only include frames the scheduler has read.
+    let route=head?Score.letters[head.scene]:''
+    for(const frame of frames)if(frame.when>now)
+      route=StudioEditHistory.transition(route,frame.scene)
+    const away=route.length>1||route.length===1&&route!==Score.letters[scene]
     // Copy scalar coordinates only. Frames can reference a whole earlier score.
-    const decision=(text,deferred=false)=>({scene,part:i,step:n,text,deferred,
-      bar:head?.bar??null,beat:head?.step??null})
+    const decision=(text,deferred=false,watch=false)=>({scene,part:i,step:n,text,deferred,
+      bar:head?.bar??null,beat:head?.step??null,...(watch||deferred?{route}:{}),
+      ...(watch?{awaiting:true}:{})})
     if(n>=p.scenes[scene][i].length)return decision('In pattern · outside loop')
     if(outcome==='off')return decision('In pattern · step off')
     if(outcome==='midi')return decision('In pattern · MIDI queue unchanged',true)
@@ -6702,9 +6737,11 @@ globalThis.StudioMix = class StudioMix {
     if(outcome==='unchanged')return decision('Next loop · queued step unchanged',true)
     const pos=head?.scene===scene?Score.timeAt(p,i,head.position):null
     const passed=pos!==null&&n<=pos%p.scenes[scene][i].length
-    if(outcome==='queued')return passed?decision('Queued for next loop',true):decision('Queued')
-    if(outcome==='rest')return decision('Queued rest · pass condition')
-    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read')
+    if(outcome==='queued')return away?decision('Queued for scene return',true):
+      passed?decision('Queued for next loop',true):decision('Queued')
+    if(outcome==='rest')return decision('Queued rest · pass condition',away)
+    if(away)return decision('Waiting for scene return',true)
+    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read',false,true)
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
@@ -6819,20 +6856,26 @@ globalThis.StudioMix = class StudioMix {
 // One bounded log per open score. Never retain a voice, a frame or a project.
 globalThis.StudioEditHistory=class StudioEditHistory {
   constructor(){this.clear()}
+  static transition(route,scene){
+    const letter=Score.letters[scene]
+    if(route.endsWith(letter))return route
+    return (route.length<6?route:'…'+route.slice(-4))+letter
+  }
   clear(){
     this.entries=[];this.serial=0;this.deferred=0
     this.pending=new Map()
-    this.dirty=false
+    this.dirty=this.promoted=false
   }
   finish(entry,visit){
-    entry.visit=visit
     this.pending.delete(entry)
+    if(!entry.deferred)return
+    entry.visit=visit
     this.dirty=true
   }
   end(reason){
     for(const entry of this.pending.keys())this.finish(entry,reason)
   }
-  add(decision,action,cell,prepared){
+  add({awaiting,...decision},action,cell,prepared){
     const entry={...decision,action,number:++this.serial}
     for(const prior of this.pending.keys()){
       if(prior.scene===entry.scene&&prior.part===entry.part&&prior.step===entry.step)
@@ -6842,8 +6885,11 @@ globalThis.StudioEditHistory=class StudioEditHistory {
     if(entry.deferred){
       this.deferred++
       entry.visit=prepared??'Waiting for read'
-      if(!prepared)this.pending.set(entry,JSON.stringify(cell))
     }
+    // An ordinary next-read edit can become deferred when a scene cuts
+    // across a lane. Until then it stays out of the deferred filter.
+    if(!prepared&&(entry.deferred||awaiting))
+      this.pending.set(entry,JSON.stringify(cell))
     if(this.entries.length>32){
       const oldest=this.entries.pop()
       if(oldest.deferred)this.deferred--
@@ -6851,14 +6897,28 @@ globalThis.StudioEditHistory=class StudioEditHistory {
     }
     return entry
   }
+  enterScene(scene){
+    for(const entry of this.pending.keys()){
+      const route=StudioEditHistory.transition(entry.route??'',scene)
+      if(route===entry.route)continue
+      entry.route=route
+      if(!entry.deferred&&entry.scene!==scene){
+        entry.deferred=this.promoted=true
+        entry.visit='Waiting for read'
+        this.deferred++
+      }
+      if(entry.deferred)this.dirty=true
+    }
+  }
   // Use the scheduler's actual lane position and events. Do not predict
   // visits from song bars, replay attacks or ask a MIDI port what it sent.
   read(cursor,i,lane,n,attacks){
-    for(const [entry,original] of this.pending){
+    for(const entry of this.pending.keys()){
       if(entry.scene!==cursor.scene||entry.part!==i||entry.step!==n%lane.length)continue
+      if(!entry.deferred){this.pending.delete(entry);continue}
       const cell=lane.steps[entry.step]
       this.finish(entry,{bar:cursor.bar,step:cursor.step,attacks,
-        active:Score.active(cell,i),changed:JSON.stringify(cell)!==original})
+        active:Score.active(cell,i),changed:JSON.stringify(cell)!==this.pending.get(entry)})
     }
   }
 }
@@ -7242,6 +7302,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.begin()
   }
   reset(){
+    this.openingStep=null
     this.steps=0
     this.late=0
     this.worstMs=0
@@ -7341,6 +7402,7 @@ globalThis.StudioTiming=class StudioTiming {
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
     this.origin=null
+    this.openingStep=null
     this.guard=0
     this.pressure=0
     this.dense=0
@@ -7355,6 +7417,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.startedClocks.add(ctx)
     return this.startLead
   }
@@ -7402,7 +7465,11 @@ globalThis.StudioTiming=class StudioTiming {
       // A single wake beyond the normal roll window is already a severe
       // interruption in Live. Protect only busy local steps, including the
       // one previewed before this wake. Preserve the actual time of any miss.
-      if(this.mode==='live'&&this.steps&&gap>=208&&this.local(ports,writing)){
+      // A second substantial gap within half a second can exhaust a busy
+      // step before either interval reaches 208 ms. Require a local warning
+      // on both callbacks, never an earlier MIDI or recording interval.
+      const repeated=last?.local&&gap>=96&&last.gap>=96&&now-last.at<=500
+      if(this.mode==='live'&&this.steps&&(gap>=208||repeated)&&this.local(ports,writing)){
         this.sustainedUntil=now+1000
         this.sustained=this.busyLive
       }
@@ -7414,7 +7481,7 @@ globalThis.StudioTiming=class StudioTiming {
         const interval=now-last.at
         this.burstUntil=Math.max(this.burstUntil??0,now+Math.min(1000,interval+this.settings.poll))
       }
-      this.lastSlowWake={at:now,gap}
+      this.lastSlowWake={at:now,gap,local:this.local(ports,writing)}
     }
   }
   // Compare clocks over whole seconds. A single long JS callback during which
@@ -7531,6 +7598,12 @@ globalThis.StudioTiming=class StudioTiming {
   observeVoice(when,now){
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
+    const first=this.openingStep
+    if(first&&this.steps===first.step){
+      first.voices++
+      if(margin<0)first.late++
+      first.minimumMs=Math.min(first.minimumMs??margin,margin)
+    }
     this.voices++
     // Protect the next three steps after a large chord or simultaneous rolls.
     // A 176 ms stall can arrive without warning while these voices are playing.
@@ -7573,6 +7646,9 @@ globalThis.StudioTiming=class StudioTiming {
       this.restarts+' re-timings')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
+    const opening=this.openingStep
+    if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
+      'minimum '+opening.minimumMs.toFixed(1)+' ms')
     if(this.gaps.length){
       rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms')
       if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')
@@ -7939,6 +8015,20 @@ globalThis.StudioBenchmark=(()=>{
       (loose?' · Check marker alignment in '+quantity(loose)+' with full attack counts':'')
   }
 
+  // A shifted source is a setup observation. Inspect the second window
+  // independently, without assigning a missing note to the next detection.
+  function probeSpacing(evidence,shiftMs,state){
+    const [a,b]=evidence?.probes??[]
+    if(state!=='missing'||!b?.missing)return ''
+    const first=Number.isFinite(shiftMs)&&shiftMs>0?'Probe 1 source shifted '+shiftMs+' ms later. ':''
+    if(a.missing||evidence.frameDelta!==0||!(b.wavPeak>=.002)||b.quietMs==null)
+      return first+'Probe 2 spacing is inconclusive.'
+    if(b.quietMs>=100)return first+'Probe 2 met the 100 ms separation rule. Check alignment.'
+    if(!b.monitor||b.monitor.peak<.002||b.monitor.attack)
+      return first+'WAV separation below 100 ms. Meter evidence is inconclusive.'
+    return first+'WAV separation below 100 ms. The preceding tail could mask probe 2.'
+  }
+
   // Rebuild these observations for prior files too. A clock discontinuity
   // is neither a count of missing samples nor proof that a note was lost.
   function probeEvidence(r){
@@ -8100,6 +8190,7 @@ globalThis.StudioBenchmark=(()=>{
       const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
+      if(band&&timing.opening(ctx,...opening))band.voices.prepareOpening()
       const gate=timing.startupGate(ctx,...opening)
       let startup
       while(!closed&&!(startup=gate()))await delay(poll)
@@ -8252,9 +8343,13 @@ globalThis.StudioBenchmark=(()=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
       const counts=r.attacks==null?'':r.attacks+'/'+(report.workload==='sustained'?20:6)+' attacks'+traceWarning([r.traceCheck])+' · '
-      if(r.status!=='ok')return label+' · '+counts+r.reason+
-        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
-        (r.attacks!=null?' '+probeSummary(probeEvidence(r)):'')
+      if(r.status!=='ok'){
+        const evidence=probeEvidence(r)
+        return (label+' · '+counts+r.reason+
+          (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
+          ' '+[probeSummary(evidence),probeSpacing(evidence,r.markerTrace?.[0]?.shiftMs,r.traceCheck?.state)]
+            .filter(Boolean).join(' · ')).trimEnd()
+      }
       return label+' · '+r.rate+' Hz · '+counts+r.startupMs+' ms to arm · '+
         (r.startup?'Clock wait '+r.startup.waitMs+' ms ('+r.startup.policy+') · ':'')+
         (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
@@ -8270,7 +8365,7 @@ globalThis.StudioBenchmark=(()=>{
     }).join('\n')
   }
   return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
-    observeOpening,probeEvidence,probeSummary})
+    observeOpening,probeEvidence,probeSummary,probeSpacing})
 })()
 </script>
 <script>
@@ -8400,7 +8495,11 @@ globalThis.StudioLongRehearsal=(()=>{
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
           minMarginMs:m.minMarginMs,blocks,late,...elapsed}
         report.status=complete(report)?'ok':'incomplete'
-        return review(report)
+        if(r.continuity&&report.clocks){
+          const {frames,wavFrames,jumps}=r.continuity
+          report.recorder={frames,wavFrames,jumps}
+        }
+        return reviewCapture(report)
       }
     }
   }
@@ -8505,14 +8604,70 @@ globalThis.StudioLongRehearsal=(()=>{
   }
   function parse(text){
     check(typeof text==='string'&&text.length<=bytes)
-    return review(JSON.parse(text))
+    return reviewCapture(JSON.parse(text))
+  }
+  // Keep the historical validation shared with the archived worksheets.
+  // New completed captures may also report whole-take recorder counts.
+  function reviewCapture(r){
+    if(!r||!Object.hasOwn(r,'recorder'))return review(r)
+    const {recorder:c,...base}=r
+    review(base)
+    check(base.clocks&&exact(c,['frames','wavFrames','jumps'])&&
+      count(c.frames,base.rate*600)&&count(c.wavFrames,base.rate*600)&&c.wavFrames>=r.attacks&&
+      count(c.jumps,c.frames))
+    if(!['missing','extra','reference'].includes(base.trace))
+      check((c.frames!==c.wavFrames)===(base.trace==='frame-loss'))
+    return r
+  }
+
+  // Two fixed four-bar observations span 15 seconds of score time. Take
+  // ratios of totals. A partial tail never completes a missing observation.
+  function interval(clocks){
+    const playbackMs=sum(clocks,'playbackMs'),audioClockMs=sum(clocks,'audioClockMs')
+    return {playbackMs,audioClockMs,speed:playbackMs?100*audioClockMs/playbackMs:null,
+      maxGapMs:Math.max(...clocks.map(c=>c.maxGapMs)),visible:clocks.every(c=>c.visible),
+      focused:clocks.every(c=>c.focused)}
+  }
+  function clockWindows(r){
+    if(!r.clocks||r.cycles!==8)return null
+    const first=r.clocks.length>=2?interval(r.clocks.slice(0,2)):null
+    const last=r.clocks.length===8?interval(r.clocks.slice(6,8)):null
+    return {first,last,change:first?.speed!=null&&last?.speed!=null?last.speed-first.speed:null}
+  }
+  function windowText(r){
+    const w=clockWindows(r)
+    if(!w)return ''
+    const describe=c=>!c?'unavailable':(c.speed===null?'speed unavailable':c.speed.toFixed(2)+'%')+
+      ' · '+(c.audioClockMs/1000).toFixed(2)+' s audio in '+(c.playbackMs/1000).toFixed(2)+
+      ' s elapsed · '+c.maxGapMs+' ms longest wake gap'+(!c.visible?' · hidden':!c.focused?' · lost focus':'')
+    return 'First 15 s (bars 1–8) · '+describe(w.first)+'\nLast 15 s (bars 25–32) · '+describe(w.last)+
+      (w.change===null?'':'\nChange · '+(Math.round(w.change*100)/100).toFixed(2)+' percentage points')
+  }
+  function clockCsv(receipt){
+    const r=receipt?.format===partialFormat?reviewPartial(receipt):reviewCapture(receipt)
+    check(r.clocks)
+    const rows=[['row','firstBar','lastBar','available','mode','workload','status','trace','rate',
+      'elapsedMs','audioMs','speedPercent','maxWakeGapMs','visible','focused',
+      'takeWorkletJumps','takeRecorderFrames','takeWavFrames','takeRestarts']]
+    const put=(kind,first,last,c)=>rows.push([kind,first,last,!!c,r.mode,r.workload,r.status??r.reason,
+      r.trace,r.rate,c?ms(c.playbackMs/1000):null,c?ms(c.audioClockMs/1000):null,
+      c?.speed==null?null:Math.round(c.speed*1000)/1000,c?.maxGapMs,c?.visible,c?.focused,
+      r.recorder?.jumps,r.recorder?.frames,r.recorder?.wavFrames,r.restarts])
+    const w=clockWindows(r)
+    if(w){
+      put('first',1,8,w.first)
+      put('last',25,32,w.last)
+    }
+    r.clocks.forEach((c,i)=>put('block',i*4+1,i*4+4,interval([c])))
+    if(r.tail)put('tail',r.clocks.length*4+1,null,interval([r.tail]))
+    return rows.map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n')+'\r\n'
   }
   const trackName=e=>{
     const track=Score.tracks[e.track-1]
     return Score.groups[track.group]+' '+track.label
   }
   function csv(receipt){
-    const r=review(receipt)
+    const r=reviewCapture(receipt)
     const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
       'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
       'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
@@ -8561,17 +8716,23 @@ globalThis.StudioLongRehearsal=(()=>{
         <p id="tcLongNow" hidden></p>
         <section id="tcLongPartial" hidden>
           <p id="tcLongPartialText" class="tcWarning"></p>
+          <p id="tcLongPartialWindows"></p>
           <details><summary>Block times</summary><ol id="tcLongBlocks"></ol></details>
-          <button id="tcLongPartialSave">Save partial JSON</button>
+          <div class="actions">
+            <button id="tcLongPartialSave">Save partial JSON</button>
+            <button id="tcLongPartialCsv">Export partial clock CSV</button>
+          </div>
         </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
           <div id="tcLongClocks" hidden>
+            <p id="tcLongWindows"></p>
+            <p id="tcLongRecorder"></p>
             <table aria-label="Clock progress per four bars">
               <thead><tr><th scope="col">Bars</th><th scope="col">Elapsed s</th><th scope="col">Audio s</th><th scope="col">Wake ms</th><th scope="col">Window</th></tr></thead>
               <tbody id="tcLongClockRows"></tbody>
             </table>
-            <p>Wake is the longest time between scheduler calls. Highlighted rows differ by over 125 ms between clocks.</p>
+            <p>Speed compares audio progress with elapsed time. Wake measures the longest gap between scheduler calls. Worklet jumps count changes in the recorder’s clock position. Highlighted rows differ by over 125 ms between clocks.</p>
           </div>
           <table aria-label="Timing per four bars">
             <thead><tr><th scope="col">Bars</th><th scope="col">Late parts</th><th scope="col">Late rolls</th><th scope="col">Late probes</th><th scope="col">Margin ms</th><th scope="col">Peak ms</th></tr></thead>
@@ -8585,6 +8746,7 @@ globalThis.StudioLongRehearsal=(()=>{
           <div class="actions">
             <button id="tcLongSave">Save rehearsal JSON</button>
             <button id="tcLongCsv">Export rehearsal CSV</button>
+            <button id="tcLongClockCsv">Export clock CSV</button>
           </div>
         </div>
       </fieldset>`
@@ -8593,10 +8755,17 @@ globalThis.StudioLongRehearsal=(()=>{
     const status=value=>{el('Status').textContent=value}
     const level=el('Progress')
     let current,partial,job,revision=0
+    function windows(name,r){
+      const out=el(name)
+      out.style.whiteSpace='pre-line'
+      out.textContent=windowText(r)
+      out.hidden=!out.textContent
+    }
     function showPartial(r){
       partial=r
       el('Partial').hidden=!r
       if(!r)return
+      windows('PartialWindows',r)
       el('PartialText').textContent='Partial · '+r.reason+' · '+r.mode+' · '+
         (r.workload==='dense'?'23 parts':'probes only')+' · '+r.buffer+' · '+clockText(r)+
         '. No verified recording.'+(current?' The previous report below is separate.':'')
@@ -8610,6 +8779,9 @@ globalThis.StudioLongRehearsal=(()=>{
       }
     }
     el('PartialSave').onclick=()=>{if(partial)download('Studio-partial-clock.json',partial)}
+    const saveClock=(name,r)=>download(name,new Blob([clockCsv(r)],{type:'text/csv;charset=utf-8'}))
+    el('PartialCsv').onclick=()=>{if(partial)saveClock('Studio-partial-clock.csv',partial)}
+    el('ClockCsv').onclick=()=>{if(current?.clocks)saveClock('Studio-rehearsal-clock.csv',current)}
     function detail(){
       const e=current.late[el('Event').selectedIndex]
       el('Voice').textContent=e?'Step '+e.step+' · voice '+e.voice+' · '+trackName(e)+' · note '+e.note+
@@ -8636,6 +8808,12 @@ globalThis.StudioLongRehearsal=(()=>{
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
         (warning?' · '+warning:'')
       el('Clocks').hidden=!r.clocks
+      el('ClockCsv').hidden=!r.clocks
+      windows('Windows',r)
+      const c=r.recorder
+      el('Recorder').textContent=c?c.jumps+' worklet clock jumps across the take · '+
+        (c.wavFrames===c.frames?'WAV frame count matches recorder':'WAV frame difference '+(c.wavFrames-c.frames)):
+        'Recorder frame counts unavailable in this report.'
       el('ClockRows').replaceChildren()
       r.clocks?.forEach((c,i)=>{
         const row=add(el('ClockRows'),'tr')
@@ -8726,7 +8904,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review,reviewPartial,csv,mount,clockState})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv})
 })()
 </script>
 <script>
@@ -8794,8 +8972,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.16'
-  document.title='Volca Revival Studio 2.16 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.17'
+  document.title='Volca Revival Studio 2.17 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -9041,21 +9219,31 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
 const liveEdits=new StudioEditHistory()
 const editAddress=e=>'Scene '+S.letters[e.scene]+' · '+nameOf(e.part)+' · step '+fmt(e.step+1)
-function visitLabel(visit){
-  if(typeof visit==='string')return visit
+function visitLabel({visit,route,scene}){
+  const path=!route||route===S.letters[scene]?'':' · '+(route.length===1?'in '+route:[...route].join(' → '))
+  if(typeof visit==='string')return visit+path
   const count=visit.attacks
   const result=count?count+(count===1?' attack':' attacks'):visit.active?'no attack':'step off'
-  return 'Read '+fmt(visit.bar+1)+'.'+fmt(visit.step+1)+' · '+(visit.changed?'changed · ':'')+result
+  return 'Read '+fmt(visit.bar+1)+'.'+fmt(visit.step+1)+' · '+(visit.changed?'changed · ':'')+result+path
 }
 // Apply read results on paint, without replacing a focused list, scrolling
 // to its beginning or repeating the edit announcement on every pass.
 function paintEditVisits(){
+  const promoted=liveEdits.promoted
+  liveEdits.promoted=false
   liveEdits.dirty=false
   if($('editHistory').hidden)return
+  if(promoted){
+    // A previously hidden next-read row now belongs in Deferred only.
+    const list=$('editList'),top=list.scrollTop
+    showLiveEdits()
+    list.scrollTop=top
+    return
+  }
   for(const entry of liveEdits.entries){
     if(!entry.deferred)continue
     const node=$('visit-'+entry.number)
-    const label=visitLabel(entry.visit)
+    const label=visitLabel(entry)
     if(node&&node.textContent!==label)node.textContent=label
   }
 }
@@ -9066,7 +9254,7 @@ function editRow(e){
   add(row,'span','editWhat',editAddress(e))
   add(row,'strong','',e.action)
   const result=add(row,'span','editResult',e.text)
-  if(e.deferred)add(result,'span','editVisit',visitLabel(e.visit)).id='visit-'+e.number
+  if(e.deferred)add(result,'span','editVisit',visitLabel(e)).id='visit-'+e.number
   return row
 }
 function showLiveEdits(latest){
@@ -9524,6 +9712,7 @@ async function audio(rebuild=false){
       levels=new Float32Array(meter.fftSize)
       graph.output.connect(meter);meter.connect(ctx.destination)
       voices=graph.voices
+      if(timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       recorder=new TakeRecorder(ctx,meter,saveTake)
       applyMix()
       paintFrame=requestAnimationFrame(update)
@@ -9668,6 +9857,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
+    if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
@@ -10329,12 +10519,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.16.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.17.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.16.html'
+    a.download='Volca-Revival-Studio-2.17.html'
     a.click()
   }
 }
@@ -12208,6 +12398,7 @@ globalThis.StudioTimingCompare=(()=>{
 
   // A probe's setup and a delayed callback have separate clocks. Never
   // attribute a recorded onset to the first step when marker matching failed.
+  const spacing=t=>StudioBenchmark.probeSpacing(t.evidence,t.events?.[0]?.shiftMs,t.trace.state)
   function starts(a,b){
     const rows=[]
     for(const [side,groups] of [['A',a],['B',b]])if(groups){
@@ -12234,7 +12425,7 @@ globalThis.StudioTimingCompare=(()=>{
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
       'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields,
-      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k))]]
+      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k)),'probeSpacing']]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
@@ -12244,7 +12435,7 @@ globalThis.StudioTimingCompare=(()=>{
         t.evidence?.jumps,t.evidence?.frameDelta,...[0,1].flatMap(i=>{
           const p=t.evidence?.probes[i]
           return [p?.beforeMs,p?.setupMs,p?.wavPeak,p?.quietMs,p?.monitor?.peak,p?.monitor?.attack]
-        })])
+        }),spacing(t)])
     }
     return formatCsv(rows)
   }
@@ -12718,7 +12909,8 @@ globalThis.StudioTimingCompare=(()=>{
       if(t.state==='offset')parts.push('Scheduled time minus observed onset '+signed(t.dueMinusAttackMs)+' ms')
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
-      if(s.evidence&&t.state==='missing')parts.push(StudioBenchmark.probeSummary(s.evidence))
+      if(s.evidence&&t.state==='missing')
+        parts.push(...[StudioBenchmark.probeSummary(s.evidence),spacing(s)].filter(Boolean))
       return parts.join(' · ')
     }
     let startTakes=[]

@@ -147,11 +147,13 @@ class WindowsInstall:
             exc.cmd = package.name
             raise
 
-    def recheck(self, package, role):
+    def probe_paths(self):
         # Derive the target locally. Never use a path read from the native log.
-        paths = {"executable": self.executable, "editor": self.resources / "app/studio.html",
-                 "metadata": self.resources / "app/package.json"}
-        observation = guard.observe(paths[role], role)
+        return {"executable": self.executable, "editor": self.resources / "app/studio.html",
+                "metadata": self.resources / "app/package.json"}
+
+    def recheck(self, package, role):
+        observation = guard.observe(self.probe_paths()[role], role)
         event("setup-recheck", observation["result"], package=package.name, **observation)
         return observation
 
@@ -168,7 +170,9 @@ class WindowsInstall:
                 raw = log.read_bytes()
             except OSError:
                 raw = b""
-            rows = guard.parse(raw, legacy=version == upgrade.PREVIOUS)
+            # Starting with 2.16, both the prior and current installers can
+            # extend an uninterrupted sequence of sharing violations.
+            rows = guard.parse(raw)
             marker = guard.BUSY in guard.decode(raw)
         for row in rows:
             event("setup-probe", row["decision"], package=package.name, **row)

@@ -15,15 +15,15 @@ The test also saves a separate copy of [Prism Circuit](../docs/Prism-Circuit.mid
 
 ## Interrupted upgrade, rollback and retry
 
-Each runner downloads the matching [2.15 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.15.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.15.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.15 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/8d417fde79d3e6ea9b6bb4ff114cb9294e593c34/studio.html) before opening it.
+Each runner downloads the matching [2.16 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.16.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.16.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.16 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/8ebd5ef374b93038674c0f79c0aac76838672696/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.15 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.16 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.16 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.15 package. Check the snapshot again and restore it to a separate, empty location. Open 2.15 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.16 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.16 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.17 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.17 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.16 package. Check the snapshot again and restore it to a separate, empty location. Open 2.16 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.17 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
@@ -37,9 +37,29 @@ Before installing files, the [Windows installer](install_guard.iss) attempts an 
 
 If a key file is still inaccessible, Inno Setup stops at [Preparing to Install](https://jrsoftware.org/inno-setup/documentation/topic_scriptevents.htm). This check covers those three files at that instant. A file can still become busy after the check. The test does not cover every possible lock or a power failure during installation.
 
-The [hosted test](setup_steps.py) keeps a read handle on the 2.15 EXE while the actual 2.16 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
+The [hosted test](setup_steps.py) keeps a read handle on the 2.16 EXE while the actual 2.17 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
 
 The receipt's `busyDestination` record compares SHA-256 measurements from each side of that refused upgrade. They cover every directory name, relative filename and file content under the installation, the bytes of the Start menu shortcut and the profile digest described above. Setup must leave the old version registered and the executable and editor in place. The gate also matches the profile digest to the original saved snapshot. These checks omit registry values other than the displayed version, timestamps and permissions.
+
+### Reopening a project during an upgrade
+
+On a disposable Windows runner the [driver](upgrade.cjs) opens a verified copy of the original profile in the prior edition. It checks the saved draft and checkpoint, imports the three-sample Project MIDI and keeps the app running. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). The controlled reader remains necessary because a running copy of Studio alone does not establish a sharing conflict.
+
+After Setup exits, the same open page must still have the identical score, checkpoint and autosaved draft. It must export the original Project MIDI bytes. The test checks the saved file and untouched profile separately and records `busyDestination.projectReopened`. Only then can a normal upgrade start. This tests a project open through a refusal. Close Studio before upgrading on your own computer.
+
+### Measuring access after an exit
+
+The observer starts before each launch. When Node sees a successful [Electron child exit](https://nodejs.org/api/child_process.html#event-exit), it publishes a timestamp to the test driver. The driver samples the executable, editor and metadata in one pass and repeats only pending sharing or lock conflicts. A persistent conflict, missing file or access error stops this test before the next visit. The journal keeps the `exit-read` readings even on a refusal.
+
+The Windows Setup receipt contains seven `exitReads` entries in order, `seed`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The extra `reopen` visit uses the previous release and stays separate from the six standard upgrade visits. Each entry includes the following measurements.
+
+| Field | Interpretation |
+| --- | --- |
+| `observerDelayMs` | Time from the child exit notification to the start of sampling, measured on the same host clock. |
+| `files` | One trace per role. Elapsed sample times use the same monotonic start. A first code of zero means no conflict was observed. |
+| `lastAvailableMs` | Observer delay plus the latest first successful read among the three roles. Includes scheduling and probe startup. |
+
+These measurements bound when access was first observed. They cannot identify a process, determine the exact unlock instant or rule out a new lock after the check.
 
 ### What the installer checks
 
@@ -54,7 +74,7 @@ Setup reports which file it could not read. The **executable** runs Studio, the 
 
 For every check Setup uses [CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) with read access, no sharing and `OPEN_EXISTING`. It reads the result with [DLLGetLastError](https://jrsoftware.org/inno-setup/documentation/topic_isxfunc_dllgetlasterror.htm). A missing file or path on the first attempt is expected for a fresh install. A disappearance after a conflict cannot clear that check. Windows reports whether the probe succeeded, without identifying the application holding a file.
 
-The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. Missing, incomplete or ambiguous evidence is marked `unconfirmed`. A successful 2.16 setup with no complete probe record fails the test. Rollback uses the five-attempt 2.15 rules. Full logs stay in temporary folders on the disposable runner.
+The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. Missing, incomplete or ambiguous evidence is marked `unconfirmed`. A successful 2.17 setup with no complete probe record fails the test. The previous 2.16 installer uses the same sharing policy. Full logs stay in temporary folders on the disposable runner.
 
 After a confirmed refusal for code 32 or 33 on a disposable test host, `setup-recheck` records up to 21 exclusive read attempts at roughly 100 ms intervals over a two-second window. `samplesMs` lists elapsed milliseconds from the start of observation after Setup exits. The last sample includes scheduling and read time. A result of `available` gives the first observed success, `still-busy` means the file stayed occupied through sampling and `failed` stops on another error (−1 if no code was available). A successful read cannot reverse a failed upgrade or trigger an automatic retry.
 
@@ -71,6 +91,8 @@ The [fixture](guard_fixture.py) compiles the same guard with a tiny installer th
 Holding each file until Setup exited produced nine code 32 results and exit 7 in 2.16. Releasing the executable immediately afterward yielded a successful first check at 203 ms, including probe startup. Releasing the editor after 250 ms gave three busy samples followed by success at 312 ms. Keeping metadata occupied produced 21 busy samples through 2,000 ms.
 
 A directory occupying the metadata location produced code 5 on all five attempts without changing any permissions. An unlocked control succeeded on the first attempt for all three files. The test checks the original contents and the presence or absence of the sample. These injected conflicts do not establish the frequency of real locks.
+
+The [2.17 preflight](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50654383810/job/156302862829) added two cases. A new editor reader arrived while Setup waited for the executable. The executable became available on attempt two after a 78 ms hold. Setup then refused the editor after nine sharing violations and left the originals and destination unchanged. In a separate staggered release, the observer first obtained access to the editor at 0 ms, metadata at 313 ms and executable at 516 ms. The three files shared one observation window.
 
 ### Hosted upgrade sequence
 
@@ -91,7 +113,7 @@ On Windows Server 2025, one host carries out ten steps. Each step checks the sou
 
 The [checkpoint action](../.github/actions/windows-install/action.yml) saves cumulative phase and exit logs before each subsequent step. For example, after `rollback` on attempt 1 look for `checkpoint-Windows-X64-setup-1-rollback`. If the host disappears while restoring, that artifact still identifies the last completed operation. Check the step's status and last event. An interrupted upload can leave a partial record. The artifacts expire after seven days and exclude profiles, the installer log and package bytes.
 
-Only `remove` can write the final success receipt. Hosted staging requires all ten names in `setupSteps` in order, the busy destination evidence, six clean application exits and the independent ZIP receipt. Retrying a job starts from an empty host with the same original build. Missing or altered checkpoints stop the check.
+Only `remove` can write the final success receipt. Hosted staging requires all ten names in `setupSteps` in order, the busy destination evidence, six upgrade exits plus the reopened project control, all seven file checks and the independent ZIP receipt. Retrying a job starts from an empty host with the same original build. Missing or altered checkpoints stop the check.
 
 ## Diagnose a stalled check
 
