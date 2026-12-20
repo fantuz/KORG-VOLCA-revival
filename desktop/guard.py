@@ -78,30 +78,40 @@ def exclusive_error(path):
 
 def observe(path, role):
     """Bounded read-only follow-up. This cannot change Setup's exit status."""
-    codes, times = [], []
+    return observe_roles({role: path})[0]
+
+
+def observe_roles(paths):
+    """Interleave pending checks so one busy file cannot hide earlier releases."""
+    rows = {role: dict(fileRole=role, codes=[], samplesMs=[], result="still-busy") for role in paths}
     start = time.monotonic()
-    for _ in range(RECHECK_MS // POLL_MS + 1):
-        try:
-            code = exclusive_error(path)
-        except OSError:
-            code = -1
-        codes.append(code)
-        elapsed = (time.monotonic() - start) * 1000
-        times.append(round(elapsed))
-        if code not in (32, 33) or times[-1] >= RECHECK_MS:
+    for attempt in range(RECHECK_MS // POLL_MS + 1):
+        for role, row in rows.items():
+            if row["result"] != "still-busy":
+                continue
+            try:
+                code = exclusive_error(paths[role])
+            except OSError:
+                code = -1
+            row["codes"].append(code)
+            elapsed = (time.monotonic() - start) * 1000
+            row["samplesMs"].append(round(elapsed))
+            if code not in (32, 33):
+                row["result"] = "available" if code == 0 else "failed"
+        if (all(row["result"] != "still-busy" for row in rows.values())
+                or round(elapsed) >= RECHECK_MS or attempt == RECHECK_MS // POLL_MS):
             break
         time.sleep(min(POLL_MS, RECHECK_MS - elapsed) / 1000)
-    result = "available" if code == 0 else "still-busy" if code in (32, 33) else "failed"
-    return dict(fileRole=role, codes=codes, samplesMs=times, result=result)
+    return list(rows.values())
 
 
-def released(observation):
-    """Require one complete read trace after releasing the held executable."""
+def released(observation, role="executable"):
+    """Require one complete read trace for the expected file."""
     if not isinstance(observation, dict):
         return False
     codes, times = observation.get("codes"), observation.get("samplesMs")
     return (set(observation) == {"fileRole", "result", "codes", "samplesMs"}
-            and observation["fileRole"] == "executable" and observation["result"] == "available"
+            and observation["fileRole"] == role and observation["result"] == "available"
             and isinstance(codes, list) and isinstance(times, list)
             and 1 <= len(codes) == len(times) <= RECHECK_MS // POLL_MS + 1
             and all(type(c) is int for c in codes) and codes[-1] == 0

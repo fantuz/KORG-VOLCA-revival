@@ -1,6 +1,7 @@
 """Controlled Windows sharing conflicts in a hosted, disposable text installation."""
 
 import json
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import shutil
@@ -13,9 +14,9 @@ import time
 from . import guard
 
 
-def hold_reader(command, root, path, role, log, delay):
+def hold_reader(command, root, path, role, log, delay, reopen=None):
     """Start timing at the first observed conflict, excluding installer startup."""
-    with path.open("rb") as reader, subprocess.Popen(command, cwd=root) as process:
+    with ExitStack() as extra, path.open("rb") as reader, subprocess.Popen(command, cwd=root) as process:
         try:
             until = time.monotonic() + 30
             marker = f"{guard.MARKER}{role} waiting 1 32"
@@ -26,6 +27,9 @@ def hold_reader(command, root, path, role, log, delay):
                     raise RuntimeError("Missing live sharing conflict marker")
                 time.sleep(.01)
             start = time.monotonic()
+            if reopen:
+                # A new reader arrives on the next file while Setup waits.
+                extra.enter_context(reopen.open("rb"))
             time.sleep(delay / 1000)
             reader.close()
             held = round(1000 * (time.monotonic() - start))
@@ -36,7 +40,7 @@ def hold_reader(command, root, path, role, log, delay):
             raise
 
 
-def trial(root, label, index=None, delay=None, denied=False):
+def trial(root, label, index=None, delay=None, denied=False, reopen=False):
     target = root / label
     paths = [target / name for name in ("VolcaRevivalStudio.exe", "resources/app/studio.html", "resources/app/package.json")]
     log = root / (label + ".log")
@@ -51,7 +55,9 @@ def trial(root, label, index=None, delay=None, denied=False):
            "/DIR=" + str(target), "/LOG=" + str(log)]
     held = None
     recheck = None
-    if index is None or denied:
+    if reopen:
+        rc, held = hold_reader(cmd, root, paths[0], guard.ROLES[0], log, 80, paths[index])
+    elif index is None or denied:
         rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
     elif delay is None:
         with paths[index].open("rb") as reader:
@@ -93,12 +99,35 @@ def trial(root, label, index=None, delay=None, denied=False):
                 or rows[-1] != guard.decision(guard.ROLES[index], "refused", errors)
                 or (guard.BUSY in guard.decode(raw)) == denied):
             raise ValueError("Unexpected refusal or write")
+        if reopen and (len(rows) != 2 or rows[0]["codes"][:1] != [32] or rows[0]["decision"] != "ready"):
+            raise ValueError("Expected an executable release before the new editor refusal")
         if recheck:
             codes = recheck["codes"]
             if ((index == 0 and codes != [0])
                     or (index == 1 and (codes[0] != 32 or codes[-1] != 0))
                     or (index == 2 and (set(codes) != {32} or recheck["samplesMs"][-1] < guard.RECHECK_MS))):
                 raise ValueError("Unexpected post-refusal observation")
+
+
+def staggered(root):
+    paths = {role: root / ("sample-" + role) for role in guard.ROLES}
+    for path in paths.values():
+        path.write_bytes(b"old")
+    with paths["executable"].open("rb") as exe, paths["metadata"].open("rb") as meta:
+        timers = [Timer(.50, exe.close), Timer(.25, meta.close)]
+        for timer in timers:
+            timer.start()
+        try:
+            rows = guard.observe_roles(paths)
+        finally:
+            for timer in timers:
+                timer.join()
+    print(json.dumps(dict(fixture="staggered-releases", observations=rows)), flush=True)
+    if (not all(guard.released(row, role) for row, role in zip(rows, paths, strict=True))
+            or [row["codes"][0] for row in rows] != [32, 0, 32]
+            or rows[2]["samplesMs"][-1] >= rows[0]["samplesMs"][-1]
+            or any(p.read_bytes() != b"old" for p in paths.values())):
+        raise ValueError("Role release observations incomplete")
 
 
 def main():
@@ -132,6 +161,8 @@ Source: "sample.txt"; DestDir: "{{app}}"
         for i, delay in enumerate((80, 300, 900)):
             trial(root, "reader-" + str(delay), i, delay)
         trial(root, "unlocked")
+        trial(root, "editor-opened-during-setup", 1, reopen=True)
+        staggered(root)
 
 
 if __name__ == "__main__":
