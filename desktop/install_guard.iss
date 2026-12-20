@@ -17,9 +17,11 @@ function StudioCheck(FileName, Role: String): String;
 var
   Attempt, Code: Integer;
   Probe: Integer;
+  SharingOnly: Boolean;
 begin
   Result := '';
-  for Attempt := 1 to 5 do
+  SharingOnly := True;
+  for Attempt := 1 to 9 do
   begin
     // GENERIC_READ, no sharing, OPEN_EXISTING. Never create or write a target.
     Probe := StudioOpen(FileName, $80000000, 0, 0, 3, 0, 0);
@@ -42,13 +44,20 @@ begin
       StudioReport(Role, 'absent', Attempt, Code);
       Exit;
     end;
-    if Attempt < 5 then
+    // Four extra waits only for uninterrupted ERROR_SHARING_VIOLATION.
+    if Code <> 32 then
+      SharingOnly := False;
+    if (Attempt < 5) or ((Attempt < 9) and SharingOnly) then
     begin
       StudioReport(Role, 'waiting', Attempt, Code);
       Sleep(150);
+    end
+    else
+    begin
+      StudioReport(Role, 'refused', Attempt, Code);
+      Break;
     end;
   end;
-  StudioReport(Role, 'refused', 5, Code);
   if (Code = 32) or (Code = 33) then
   begin
     Log('Studio setup guard: busy destination');

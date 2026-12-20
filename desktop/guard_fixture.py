@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from threading import Timer
 import time
 
 from . import guard
@@ -49,32 +50,55 @@ def trial(root, label, index=None, delay=None, denied=False):
     cmd = [root / "probe.exe", "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
            "/DIR=" + str(target), "/LOG=" + str(log)]
     held = None
+    recheck = None
     if index is None or denied:
         rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
     elif delay is None:
-        with paths[index].open("rb"):
+        with paths[index].open("rb") as reader:
             rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
+            # The same refusal can be followed by immediate availability,
+            # delayed release, or a lock lasting beyond the observation window.
+            if index == 0:
+                reader.close()
+            if index == 1:
+                release = Timer(.25, reader.close)
+                release.start()
+            try:
+                recheck = guard.observe(paths[index], guard.ROLES[index])
+            finally:
+                if index == 1:
+                    release.join()
     else:
         rc, held = hold_reader(cmd, root, paths[index], guard.ROLES[index], log, delay)
     raw = log.read_bytes()
     rows = guard.parse(raw)
-    print(json.dumps(dict(fixture=label, exitCode=rc, readerMs=held, decisions=rows)), flush=True)
+    print(json.dumps(dict(fixture=label, exitCode=rc, readerMs=held, decisions=rows,
+                          recheck=recheck)), flush=True)
     if not rows or any(not (p.is_dir() if denied and i == index else p.read_bytes() == b"old")
                        for i, p in enumerate(paths)):
         raise ValueError("Missing probe or changed original")
     result = target / "sample.txt"
-    if index is None or (delay is not None and delay < 600):
+    if index is None or delay is not None:
         if (rc != 0 or result.read_bytes() != b"new" or len(rows) != 3
                 or any(d["decision"] != "ready" for d in rows)):
             raise ValueError("Available file was not accepted")
         if delay is not None and (rows[index]["attempts"] < 2
                                   or rows[index]["codes"][:-1] != [32] * (rows[index]["attempts"] - 1)):
             raise ValueError("Wrong transient conflict code")
+        if delay == 900 and rows[index]["attempts"] <= 5:
+            raise ValueError("Extended sharing check was not exercised")
     else:
+        errors = [5] * 5 if denied else [32] * guard.SHARING_ATTEMPTS
         if (rc != 7 or result.exists()
-                or rows[-1] != guard.decision(guard.ROLES[index], "refused", [5 if denied else 32] * 5)
+                or rows[-1] != guard.decision(guard.ROLES[index], "refused", errors)
                 or (guard.BUSY in guard.decode(raw)) == denied):
             raise ValueError("Unexpected refusal or write")
+        if recheck:
+            codes = recheck["codes"]
+            if ((index == 0 and codes != [0])
+                    or (index == 1 and (codes[0] != 32 or codes[-1] != 0))
+                    or (index == 2 and (set(codes) != {32} or recheck["samplesMs"][-1] < guard.RECHECK_MS))):
+                raise ValueError("Unexpected post-refusal observation")
 
 
 def main():
