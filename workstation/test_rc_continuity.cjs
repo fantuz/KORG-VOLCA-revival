@@ -252,7 +252,7 @@ async function main(){
   if(!paths.length||paths.length>=13)releases.push(['2.17.0','891c353ec01c3b06101a85ff7da4864b99bcbbc0ac67a6d906e769a8aee4841d'])
   if(!paths.length||paths.length>=14)releases.push(['2.18.0','8e7e8d12ac47f4c9bcdbd47bc414968e49777945edad79fcf35912ca959b3b92'])
   if(!paths.length||paths.length>=15)releases.push(['2.19.0','a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75'])
-  if(!paths.length||paths.length===16)releases.push(['2.20.0','a2d8686965611644c4cfa640639cafd20e458d5e58a266e38a86c565ab5b585f'])
+  if(!paths.length||paths.length===16)releases.push(['2.20.0','20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f'])
   const browser=await chromium.launch({args:['--mute-audio']})
   const guide=readFileSync(require('node:path').join(__dirname,'../docs/studio-2.7/index.html'),'utf8')
   const sweep=guide.match(/data:audio\/midi;base64,([^"]+)/)[1]

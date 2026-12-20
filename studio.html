@@ -10332,8 +10332,10 @@ function saveTake(blob,partial=false){
   const onset=TakeRecorder.openingEvidence(recorder.firstSignal,ctx.sampleRate)
   const label={quiet:'No signal detected',unobserved:'Audio present · onset unconfirmed',
     unavailable:'Audio present · clock unavailable',observed:'First audio ≈ '+Math.round(onset.ms)+' ms'}
-  $('takeLatency').hidden=partial
-  $('takeLatency').textContent=partial?'':' · '+label[onset.state]
+  // Mid-playback and MIDI Follow recordings don't arm the onset detector.
+  const hideOnset=partial||!recorder.anchor
+  $('takeLatency').hidden=hideOnset
+  $('takeLatency').textContent=hideOnset?'':' · '+label[onset.state]
   $('takeLatency').title=onset.state==='unobserved'?
     'Fewer than 128 quiet frames before the first signal. The recording cannot confirm the attack time.':
     'From starting Record set to the first master signal, including any rests. Excludes device latency.'

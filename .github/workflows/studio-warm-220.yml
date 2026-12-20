@@ -30,7 +30,7 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
 
-          echo "a2d8686965611644c4cfa640639cafd20e458d5e58a266e38a86c565ab5b585f  studio.html" | shasum -a 256 -c -
+          echo "20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f  studio.html" | shasum -a 256 -c -
       - name: Alternate running-clock starts in fresh pages
         run: node workstation/test_first_audio_ui.cjs --live --study220 --warm-series build/baseline/studio.html studio.html
       - name: Repeat with a verified local note before Play
