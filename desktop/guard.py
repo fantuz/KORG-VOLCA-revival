@@ -11,6 +11,8 @@ LINE = re.compile(r"(executable|editor|metadata) (waiting|refused|absent|ready|c
 SHARING_ATTEMPTS = 9
 RECHECK_MS = 2000
 POLL_MS = 100
+FOLLOW_END_MS = 10000
+FOLLOW_INTERVAL_MS = 250
 
 
 def decode(data):
@@ -81,28 +83,53 @@ def observe(path, role):
     return observe_roles({role: path})[0]
 
 
-def observe_roles(paths):
+def _sample(path, row, start, busy_codes):
+    try:
+        code = exclusive_error(path)
+    except OSError:
+        code = -1
+    row["codes"].append(code)
+    elapsed = (time.monotonic() - start) * 1000
+    row["samplesMs"].append(round(elapsed))
+    if code not in busy_codes:
+        row["result"] = "available" if code == 0 else "failed"
+    return elapsed
+
+
+def observe_roles(paths, *, start=None):
     """Interleave pending checks so one busy file cannot hide earlier releases."""
     rows = {role: dict(fileRole=role, codes=[], samplesMs=[], result="still-busy") for role in paths}
-    start = time.monotonic()
+    if start is None:
+        start = time.monotonic()
     for attempt in range(RECHECK_MS // POLL_MS + 1):
         for role, row in rows.items():
             if row["result"] != "still-busy":
                 continue
-            try:
-                code = exclusive_error(paths[role])
-            except OSError:
-                code = -1
-            row["codes"].append(code)
-            elapsed = (time.monotonic() - start) * 1000
-            row["samplesMs"].append(round(elapsed))
-            if code not in (32, 33):
-                row["result"] = "available" if code == 0 else "failed"
+            elapsed = _sample(paths[role], row, start, (32, 33))
         if (all(row["result"] != "still-busy" for row in rows.values())
                 or round(elapsed) >= RECHECK_MS or attempt == RECHECK_MS // POLL_MS):
             break
         time.sleep(min(POLL_MS, RECHECK_MS - elapsed) / 1000)
     return list(rows.values())
+
+
+def follow_sharing(paths, gate, start):
+    """Observe only outstanding sharing violations. Never alter the gate traces."""
+    rows = {r["fileRole"]: dict(fileRole=r["fileRole"], codes=[], samplesMs=[], result="still-busy")
+            for r in gate if r["result"] == "still-busy" and r["codes"][-1] == 32}
+    # Use the original monotonic origin. A delayed wake must not start a
+    # fresh ten-second budget. Stop sampling a file on any change of code.
+    for _ in range((FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS):
+        if all(row["result"] != "still-busy" for row in rows.values()):
+            break
+        left = FOLLOW_END_MS - (time.monotonic() - start) * 1000
+        if left <= 0:
+            break
+        time.sleep(min(left, FOLLOW_INTERVAL_MS) / 1000)
+        for role, row in rows.items():
+            if row["result"] == "still-busy":
+                _sample(paths[role], row, start, (32,))
+    return [row for row in rows.values() if row["codes"]]
 
 
 def released(observation, role="executable"):

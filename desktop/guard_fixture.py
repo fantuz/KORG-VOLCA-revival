@@ -130,6 +130,28 @@ def staggered(root):
         raise ValueError("Role release observations incomplete")
 
 
+def long_reader(root):
+    """Known three-second reader. Its later release must leave the gate failed."""
+    path = root / "held-after-exit.txt"
+    path.write_bytes(b"old")
+    paths = {"executable": path}
+    with path.open("rb") as reader:
+        release = Timer(3, reader.close)
+        start = time.monotonic()
+        release.start()
+        try:
+            gate = guard.observe_roles(paths, start=start)
+            later = guard.follow_sharing(paths, gate, start)
+        finally:
+            release.join()
+    print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later)), flush=True)
+    if (gate[0]["result"] != "still-busy" or set(gate[0]["codes"]) != {32} or guard.released(gate[0])
+            or len(later) != 1 or later[0]["result"] != "available" or later[0]["codes"][-1] != 0
+            or later[0]["samplesMs"][0] <= gate[0]["samplesMs"][-1]
+            or path.read_bytes() != b"old"):
+        raise ValueError("Long reader did not survive the initial gate and clear afterward")
+
+
 def main():
     if (os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or sys.platform != "win32"
             or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
@@ -163,6 +185,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         trial(root, "unlocked")
         trial(root, "editor-opened-during-setup", 1, reopen=True)
         staggered(root)
+        long_reader(root)
 
 
 if __name__ == "__main__":
