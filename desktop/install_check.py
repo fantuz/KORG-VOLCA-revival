@@ -109,68 +109,67 @@ def windows_registration():
         return winreg.QueryValueEx(key, "DisplayVersion")[0]
 
 
-def windows(setup, trial=None, *, one_step=False):
-    if one_step and (trial is None or not 0 <= trial.step < 4):
-        raise ValueError("Expected one of four Windows upgrade visits")
-    target = Path(os.environ["LOCALAPPDATA"]) / "Programs" / pack.TITLE
-    shortcut = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs" / (pack.TITLE + ".lnk")
-    uninstaller = target / "unins000.exe"
+class WindowsInstall:
+    """Forward and rollback visits all use the same per-user installation."""
 
-    def verify_installed(version):
-        if (not shortcut.is_file() or windows_registration() != version
-                or target.resolve(strict=True) != target or not (target / WIN_EXE).is_file()):
+    flags = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART")
+
+    def __init__(self):
+        self.target = Path(os.environ["LOCALAPPDATA"]) / "Programs" / pack.TITLE
+        self.shortcut = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs" / (pack.TITLE + ".lnk")
+        self.executable = self.target / WIN_EXE
+        self.resources = self.target / "resources"
+
+    def unused(self):
+        absent(self.target, self.shortcut)
+        if windows_registration() is not None or self.target.resolve() != self.target:
+            raise RuntimeError("Expected an unused per-user install path and registration")
+
+    def verify(self, version):
+        if (not self.shortcut.is_file() or self.shortcut.resolve(strict=True) != self.shortcut
+                or windows_registration() != version
+                or not self.executable.is_file() or self.executable.resolve(strict=True) != self.executable):
             raise RuntimeError("Missing or unexpected installed version, app or shortcut")
-
-    continuing = one_step and trial.step > 0
-    if continuing:
-        prior = upgrade.PREVIOUS if trial.step % 2 else pack.VERSION
-        verify_installed(prior)
-        if trial.executable != target / WIN_EXE or trial.executable.resolve(strict=True) != trial.executable:
-            raise RuntimeError("Installed path changed between Windows steps")
-        app = target / "resources/app"
+        app = self.resources / "app"
         editor = app / "studio.html"
         metadata = app / "package.json"
-        expected = upgrade.EDITOR_SHA if prior == upgrade.PREVIOUS else pack.checksum(pack.ROOT / "studio.html")
+        expected = upgrade.EDITOR_SHA if version == upgrade.PREVIOUS else pack.checksum(pack.ROOT / "studio.html")
         if (editor.resolve(strict=True) != editor or metadata.resolve(strict=True) != metadata
-                or json.loads(metadata.read_bytes())["version"] != prior or pack.checksum(editor) != expected):
+                or json.loads(metadata.read_bytes())["version"] != version or pack.checksum(editor) != expected):
             raise ValueError("Installed Studio changed between Windows steps")
-    else:
-        absent(target, shortcut)
-        if windows_registration() is not None or target.resolve() != target:
-            raise RuntimeError("Expected an unused per-user install path and registration")
-    flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
-    # Exercise Inno's default destination and Start menu entry, without overrides.
+
+    def install(self, package, version):
+        with phase("setup", package=package.name):
+            pack.run(package, "/SP-", *self.flags, timeout=120)
+            self.verify(version)
+
+    def remove(self, setup):
+        uninstaller = self.target / "unins000.exe"
+        if uninstaller.resolve(strict=True) != uninstaller:
+            raise RuntimeError("Refusing redirected uninstaller")
+        with phase("uninstall", package=setup.name):
+            pack.run(uninstaller, *self.flags, timeout=90)
+        # Inno can defer deletion of the uninstaller while exiting.
+        with phase("cleanup", 35, area="registration"):
+            for _ in range(120):
+                if not self.target.exists() and not self.shortcut.exists():
+                    break
+                time.sleep(0.25)
+            self.unused()
+
+
+def windows(setup, trial=None):
+    app = WindowsInstall()
+    app.unused()
     installed = False
-    keep = False
     try:
-        for i, (package, version) in enumerate(versions(setup, trial)):
-            if one_step and i != trial.step:
-                continue
-            with phase("setup", package=package.name):
-                pack.run(package, "/SP-", *flags, timeout=120)
+        for package, version in versions(setup, trial):
+            app.install(package, version)
             installed = True
-            verify_installed(version)
-            result = launch(target / WIN_EXE, target / "resources", version, trial)
-            if one_step:
-                keep = trial.step < 4
-                break
+            result = launch(app.executable, app.resources, version, trial)
     finally:
-        if installed and not keep:
-            if uninstaller.resolve(strict=True) != uninstaller:
-                raise RuntimeError("Refusing redirected uninstaller")
-            with phase("uninstall", package=setup.name):
-                pack.run(uninstaller, *flags, timeout=90)
-    if keep:
-        return result
-    # Inno can defer deletion of the uninstaller while exiting.
-    with phase("cleanup", 35, area="registration"):
-        for _ in range(120):
-            if not target.exists() and not shortcut.exists():
-                break
-            time.sleep(0.25)
-        absent(target, shortcut)
-        if windows_registration() is not None:
-            raise RuntimeError("Uninstall registration still present")
+        if installed:
+            app.remove(setup)
     return result
 
 

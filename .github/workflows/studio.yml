@@ -37,7 +37,7 @@ jobs:
       - name: Check the page and portable package
         run: python -m unittest desktop.test_install_check workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
       - name: Exercise MIDI, audio and library exchange
-        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs desktop/test_power.cjs workstation/test_long.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
+        run: node --test workstation/test_project.cjs workstation/test_sound.cjs workstation/test_midi.cjs workstation/test_import.cjs workstation/test_ports.cjs workstation/test_loopback.cjs workstation/test_stems.cjs workstation/test_lmms.cjs workstation/test_beatgrid.cjs workstation/test_rehearsal.cjs workstation/test_setlist.cjs workstation/test_pad.cjs workstation/test_devices.cjs workstation/test_perform.cjs workstation/test_latency.cjs workstation/test_multi.cjs workstation/test_preflight.cjs workstation/test_maps.cjs workstation/test_benchmark_units.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs workstation/test_edit_feedback.cjs workstation/test_partial_clock.cjs desktop/test_power.cjs workstation/test_long.cjs workstation/test_voices.cjs workstation/test_synth.cjs workstation/test_samples.cjs workstation/test_studio17.cjs
         env:
           PYTHON: python
       - name: Build and launch the native app
@@ -113,7 +113,7 @@ jobs:
         run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
       - name: Verify the Windows EXE and download the previous installer
         if: matrix.edition == 'setup'
-        timeout-minutes: 8
+        timeout-minutes: 6
         uses: ./.github/actions/windows-install
         with:
           phase: prepare
@@ -125,28 +125,52 @@ jobs:
           phase: clean
       - name: Install the previous Windows app and snapshot its profile
         if: matrix.edition == 'setup'
-        timeout-minutes: 8
+        timeout-minutes: 7
         uses: ./.github/actions/windows-install
         with:
           phase: seed
+      - name: Attempt Setup with a busy EXE and verify the original installation
+        if: matrix.edition == 'setup'
+        timeout-minutes: 4
+        uses: ./.github/actions/windows-install
+        with:
+          phase: busy
       - name: Upgrade Windows in place, interrupt the driver and restart
         if: matrix.edition == 'setup'
         timeout-minutes: 8
         uses: ./.github/actions/windows-install
         with:
           phase: update
-      - name: Roll back Windows and verify the restored profile
+      - name: Install the prior Windows version over the upgrade
         if: matrix.edition == 'setup'
-        timeout-minutes: 8
+        timeout-minutes: 5
         uses: ./.github/actions/windows-install
         with:
           phase: rollback
-      - name: Retry the Windows upgrade, restart and verify removal
+      - name: Restore the snapshot and reopen the prior Windows version
         if: matrix.edition == 'setup'
-        timeout-minutes: 8
+        timeout-minutes: 6
+        uses: ./.github/actions/windows-install
+        with:
+          phase: restore
+      - name: Retry the Windows upgrade on the recovered profile
+        if: matrix.edition == 'setup'
+        timeout-minutes: 7
         uses: ./.github/actions/windows-install
         with:
           phase: retry
+      - name: Restart the upgraded Windows app and compare project data
+        if: matrix.edition == 'setup'
+        timeout-minutes: 5
+        uses: ./.github/actions/windows-install
+        with:
+          phase: restart
+      - name: Remove Windows Studio and verify the complete receipt
+        if: matrix.edition == 'setup'
+        timeout-minutes: 6
+        uses: ./.github/actions/windows-install
+        with:
+          phase: remove
       - name: Check clean installation, interrupted upgrade, rollback, retry and removal
         if: runner.os != 'Linux' && matrix.edition != 'setup'
         timeout-minutes: 12

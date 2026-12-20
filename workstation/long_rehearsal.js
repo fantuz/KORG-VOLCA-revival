@@ -20,7 +20,7 @@ globalThis.StudioLongRehearsal=(()=>{
     if(Math.abs(diff)>1000)return diff>0?'slow':'fast'
     return r.clocks?.some(c=>Math.abs(c.playbackMs-c.audioClockMs)>125)?'uneven':'steady'
   }
-  function session(mode,cycles,progress,workload='dense'){
+  function session(mode,cycles,progress,workload='dense',onClock){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
     if(!modes.includes(mode)||![1,8].includes(cycles)||!['dense','reference'].includes(workload))
@@ -39,20 +39,41 @@ globalThis.StudioLongRehearsal=(()=>{
       anchor={clock,stamp}
       blockClock=sample()
     }
-    let lastClock=-1,lastAdvance,elapsed
+    let lastClock=-1,lastAdvance,elapsed,observed,buffer,lastUi=-Infinity
+    function snapshot(reason){
+      if(!anchor||previous==null)return null
+      const tail=clocks.length===cycles?null:{...blockClock,
+        playbackMs:ms(((previous??anchor.stamp)-anchor.stamp)/1000),audioClockMs:ms(observed-anchor.clock)}
+      return {format:partialFormat,reason,mode,workload,cycles,buffer,clocks:clocks.map(c=>({...c})),tail}
+    }
     return {
-      arm(clock,stamp){anchor={clock,stamp}},
+      snapshot,
+      arm(clock,stamp,hint='interactive'){
+        anchor={clock,stamp}
+        buffer=hint
+        observed=clock
+      },
       observeClock(clock,stamp,visible=true,focused=true){
         if(clock>lastClock){lastClock=clock;lastAdvance=stamp}
-        else if(stamp-lastAdvance>=10000)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
-        if(!anchor)return
+        const stalled=stamp-lastAdvance>=10000
+        if(!anchor){
+          if(stalled)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
+          return
+        }
+        observed=clock
         if(previous!=null)blockClock.maxGapMs=Math.max(blockClock.maxGapMs,Math.round((stamp-previous)*1000)/1000)
         previous=stamp
         blockClock.visible&&=visible
         blockClock.focused&&=focused
         // Cut on the first observed audio time past the actual downbeat,
         // never on the scheduler's lookahead or an assumed wall-clock beat.
+        const n=clocks.length
         while(clock>=boundaries[clocks.length+1])closeBlock(clock,stamp)
+        if(stalled)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
+        if(onClock&&(n!==clocks.length||stamp-lastUi>=1000)){
+          lastUi=stamp
+          onClock(snapshot('running'))
+        }
       },
       elapsed(start,stop,a,b){
         elapsed={playbackMs:ms((stop-start)/1000),audioClockMs:ms(b-a)}
@@ -117,6 +138,32 @@ globalThis.StudioLongRehearsal=(()=>{
   function check(ok){
     if(!ok)throw Error('Choose a valid Studio rehearsal JSON file.')
   }
+  // Never count a block as complete on lookahead alone. Only the last observed
+  // quantum belongs in an interrupted run. WAV alignment is unavailable.
+  const partialFormat='studio-clock-partial/1'
+  function reviewPartial(r){
+    check(exact(r,['format','reason','mode','workload','cycles','buffer','clocks','tail']))
+    check(r.format===partialFormat&&['cancelled','timeout','stopped','interrupted'].includes(r.reason))
+    check(modes.includes(r.mode)&&['dense','reference'].includes(r.workload)&&[1,8].includes(r.cycles))
+    check(['interactive','balanced','playback'].includes(r.buffer))
+    check(Array.isArray(r.clocks)&&r.clocks.length<=r.cycles)
+    check((r.tail===null)===(r.clocks.length===r.cycles))
+    for(const c of r.tail?[...r.clocks,r.tail]:r.clocks){
+      check(exact(c,['playbackMs','audioClockMs','maxGapMs','visible','focused'])&&
+        number(c.playbackMs)&&c.playbackMs>=0&&number(c.audioClockMs)&&c.audioClockMs>=0&&
+        number(c.maxGapMs)&&c.maxGapMs>=0&&c.maxGapMs<=c.playbackMs+.002&&
+        typeof c.visible==='boolean'&&typeof c.focused==='boolean')
+    }
+    return r
+  }
+  function clockText(r){
+    const blocks=r.tail?[...r.clocks,r.tail]:r.clocks
+    const real=sum(blocks,'playbackMs'),audio=sum(blocks,'audioClockMs')
+    return (audio/1000).toFixed(1)+' s audio / '+(real/1000).toFixed(1)+' s elapsed'+
+      (real>=1000?' · '+(100*audio/real).toFixed(1)+'%':'')+
+      ' · '+r.clocks.length+'/'+r.cycles+' blocks complete'
+  }
+
   function review(r){
     const elapsed=r&&Object.hasOwn(r,'playbackMs')
     const sampled=r&&Object.hasOwn(r,'clocks')
@@ -235,6 +282,12 @@ globalThis.StudioLongRehearsal=(()=>{
         </div>
         <progress id="tcLongProgress" aria-label="Bars scheduled" max="32" value="0" hidden></progress>
         <output id="tcLongStatus" role="status"></output>
+        <p id="tcLongNow" hidden></p>
+        <section id="tcLongPartial" hidden>
+          <p id="tcLongPartialText" class="tcWarning"></p>
+          <details><summary>Block times</summary><ol id="tcLongBlocks"></ol></details>
+          <button id="tcLongPartialSave">Save partial JSON</button>
+        </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
           <div id="tcLongClocks" hidden>
@@ -263,7 +316,24 @@ globalThis.StudioLongRehearsal=(()=>{
     const el=name=>$('tcLong'+name)
     const status=value=>{el('Status').textContent=value}
     const level=el('Progress')
-    let current,job,revision=0
+    let current,partial,job,revision=0
+    function showPartial(r){
+      partial=r
+      el('Partial').hidden=!r
+      if(!r)return
+      el('PartialText').textContent='Partial · '+r.reason+' · '+r.mode+' · '+
+        (r.workload==='dense'?'23 parts':'probes only')+' · '+r.buffer+' · '+clockText(r)+
+        '. No verified recording.'+(current?' The previous report below is separate.':'')
+      el('Blocks').replaceChildren()
+      for(const c of r.tail?[...r.clocks,r.tail]:r.clocks){
+        const li=document.createElement('li')
+        li.textContent=(c===r.tail?'Partial · ':'')+(c.audioClockMs/1000).toFixed(2)+' s audio / '+
+          (c.playbackMs/1000).toFixed(2)+' s elapsed · '+c.maxGapMs+' ms longest gap'+
+          (c.visible?'':' · hidden')+(c.focused?'':' · lost focus')
+        el('Blocks').append(li)
+      }
+    }
+    el('PartialSave').onclick=()=>{if(partial)download('Studio-partial-clock.json',partial)}
     function detail(){
       const e=current.late[el('Event').selectedIndex]
       el('Voice').textContent=e?'Step '+e.step+' · voice '+e.voice+' · '+trackName(e)+' · note '+e.note+
@@ -273,6 +343,7 @@ globalThis.StudioLongRehearsal=(()=>{
     }
     function render(r){
       current=r
+      showPartial(null)
       el('Detail').hidden=false
       const incomplete=r.status!=='ok'
       const warning={slow:'audio clock ran slowly',fast:'audio clock ran fast',uneven:'uneven audio clock'}[clockState(r)]
@@ -319,8 +390,16 @@ globalThis.StudioLongRehearsal=(()=>{
       const id=++revision
       try{
         check(file.size<=bytes)
-        const report=parse(await file.text())
-        if(id===revision){render(report);status('Opened rehearsal report.')}
+        const raw=await file.text()
+        if(id!==revision)return
+        const input=JSON.parse(raw)
+        if(input?.format===partialFormat){
+          showPartial(reviewPartial(input))
+          status('Opened partial clock readings.')
+        }else{
+          render(parse(raw))
+          status('Opened rehearsal report.')
+        }
       }catch{
         if(id===revision)status('Cannot open this file. Choose a Studio rehearsal JSON up to 128 KiB.')
       }
@@ -343,18 +422,23 @@ globalThis.StudioLongRehearsal=(()=>{
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
+      el('Partial').hidden=el('Now').hidden=true
       level.hidden=el('Cancel').hidden=false
       el('Detail').hidden=true
       status('Running silently. Keep Studio in the foreground…')
       try{
         const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
-          onProgress:(bar,count)=>{level.max=count;level.value=bar}})
+          onProgress:(bar,count)=>{level.max=count;level.value=bar},
+          onClock:r=>{el('Now').hidden=false;el('Now').textContent=clockText(r)},
+          onPartial:r=>showPartial(r)})
         if(!job.signal.aborted){render(report);status('')}
       }catch(e){status(e.message)}
       finally{
         if(job.signal.aborted)status('Rehearsal cancelled.')
         job=null
         locks.forEach((x,i)=>x.disabled=before[i])
+        el('Now').hidden=true
+        el('Partial').hidden=!partial
         level.hidden=el('Cancel').hidden=true
         el('Detail').hidden=!current
       }
@@ -364,5 +448,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review,csv,mount,clockState})
+  return Object.freeze({format,session,parse,review,reviewPartial,csv,mount,clockState})
 })()

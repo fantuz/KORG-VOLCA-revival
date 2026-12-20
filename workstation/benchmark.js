@@ -218,7 +218,8 @@ globalThis.StudioBenchmark=(()=>{
     const {poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,session?song.chain.length:sustained?4:1)
     const started=performance.now()
-    const ctx=new AudioContext({latencyHint:globalThis.StudioOutput?.current??'interactive'})
+    const buffer=globalThis.StudioOutput?.current??'interactive'
+    const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
     let interval,recorder,closed=false
     async function capture(){
@@ -290,7 +291,7 @@ globalThis.StudioBenchmark=(()=>{
       let when=startClock+lead,j=0
       if(session){
         session.origin=when
-        session.arm(startClock,armed)
+        session.arm(startClock,armed,buffer)
       }
       await new Promise((resolve,reject)=>{
         function pump(){
@@ -395,9 +396,9 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress,workload='dense'}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
-    const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload)
+    const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload,onClock)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
     if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
       throw Error('Rehearsal requires Web Audio, offline rendering and AudioWorklet.')
@@ -412,6 +413,12 @@ globalThis.StudioBenchmark=(()=>{
         ref.attacks.map(a=>({...a,ms:a.ms+7500*j}))).flat()}
       const measured=await bounded(measure(wav,trace,continuity),signal,6000)
       return session.finish(metrics,compare(measured,reference,true,cycles))
+    }catch(error){
+      const reason=signal?.aborted?'cancelled':error.message?.startsWith('Audio timed out')?'timeout':
+        error.message?.startsWith('Audio clock stopped')?'stopped':'interrupted'
+      const partial=session.snapshot(reason)
+      if(partial)onPartial?.(partial)
+      throw error
     }finally{busy=false}
   }
 

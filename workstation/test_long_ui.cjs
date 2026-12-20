@@ -73,6 +73,11 @@ async function main(){
     },15000)
     try{await page.waitForSelector('#tcLongCancel',{state:'hidden',timeout:175000})}
     finally{clearInterval(trace)}
+    if(await page.isVisible('#tcLongPartialSave')){
+      const partial=StudioLongRehearsal.reviewPartial(JSON.parse(await save('#tcLongPartialSave')))
+      console.error('Interrupted rehearsal '+JSON.stringify(partial))
+      throw Error('Rehearsal interrupted: '+partial.reason)
+    }
     assert.ok(await page.isVisible('#tcLongDetail'),await page.textContent('#tcLongStatus'))
     async function save(id){
       const [file]=await Promise.all([page.waitForEvent('download'),page.click(id)])

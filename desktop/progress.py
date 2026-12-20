@@ -107,7 +107,7 @@ def summary(path):
         return "No complete installation event available for this attempt."
     head = rows[0]
     output = [f"### Studio · {head['runner']} · {head['edition']}", "",
-              "| Phase | Package or action | State | Time | Failure |", "| --- | --- | --- | --- | --- |"]
+              "| Phase | Package or action | State | Time | Details |", "| --- | --- | --- | --- | --- |"]
     for row in rows:
         if row["state"] == "start" and row is not rows[-1]:
             continue
@@ -116,6 +116,8 @@ def summary(path):
         label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
         duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
         detail = row.get("error", "")
+        if row.get("originalIntact") is True:
+            detail = "Original installation preserved"
         if "exitCode" in row:
             detail += f" (exit {row['exitCode']})"
         if "limitSeconds" in row and row["state"] in ("failed", "timeout"):

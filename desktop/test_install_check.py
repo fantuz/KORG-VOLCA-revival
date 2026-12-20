@@ -147,7 +147,15 @@ class InstallTests(unittest.TestCase):
             setup_record.write_text(json.dumps(dict(setup, setupSteps=steps)))
             with self.assertRaisesRegex(ValueError, "Windows setup steps"):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
-        setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS)))
+        original = dict(treeSha256="1"*64, profileSha256="b"*64, shortcutSha256="2"*64)
+        busy = dict(exitCode=7, guard=setup_steps.GUARD, before=original, after=original)
+        for wrong in [None, dict(busy, exitCode=0), dict(busy, guard="other"), dict(busy, after={}),
+                      dict(busy, after=dict(original, treeSha256="0"*64)),
+                      dict(busy, after=dict(original, shortcutSha256="0"*64))]:
+            setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS, busyDestination=wrong)))
+            with self.assertRaisesRegex(ValueError, "busy Windows destination"):
+                stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
+        setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS, busyDestination=busy)))
         stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         for key, wrong in (("edition", "setup"), ("commit", "a"*40), ("digests", full), ("upgrades", {})):
             receipt.write_text(json.dumps({**data, key: wrong}))
@@ -195,6 +203,9 @@ class InstallTests(unittest.TestCase):
         shortcut.parent.mkdir(parents=True)
         self.installs = []
         self.registration = None
+        self.busy_result = 7
+        self.busy_message = setup_steps.GUARD
+        self.busy_mutation = None
         self.enterContext(patch.object(checks, "windows_registration", side_effect=lambda: self.registration))
 
         def fake_inno(path, *flags, timeout):
@@ -205,6 +216,15 @@ class InstallTests(unittest.TestCase):
                 self.registration = None
                 return
             self.assertIn(path.name, (setup.name, old))
+            if flags[-1].startswith("/LOG="):
+                self.assertEqual(path, setup)
+                self.assertEqual(self.registration, upgrade.PREVIOUS)
+                if self.busy_mutation:
+                    self.busy_mutation(target)
+                Path(flags[-1][5:]).write_text(self.busy_message, encoding="utf-16")
+                if self.busy_result:
+                    raise subprocess.CalledProcessError(self.busy_result, "synthetic")
+                return
             self.registration = pack.VERSION if path == setup else upgrade.PREVIOUS
             self.installs.append(self.registration)
             app = target / "resources/app"
@@ -220,6 +240,8 @@ class InstallTests(unittest.TestCase):
 
         def fake_driver(trial, phase, version):
             work = trial.work
+            with (self.build / "exit-progress.jsonl").open("a") as handle:
+                print(json.dumps(dict(state="exited", stage=phase, version=version)), file=handle)
             if phase == "seed":
                 (work / "Performance.mid").write_bytes(b"external file")
                 (work / "profile").mkdir()
@@ -237,9 +259,100 @@ class InstallTests(unittest.TestCase):
 
     def run_setup_step(self, step):
         setup_steps.main(step)
-        if step != "retry":
+        if step != "remove":
             key, value = (self.root / "handoff").read_text().splitlines()[-1].split("=")
             os.environ[key] = value
+
+    def through_setup_step(self, step):
+        self.setup_host()
+        for current in setup_steps.STEPS[:setup_steps.STEPS.index(step) + 1]:
+            self.run_setup_step(current)
+
+    def test_busy_probe_rejects_an_ordinary_success(self):
+        self.through_setup_step("seed")
+        self.busy_result = 0
+        with self.assertRaisesRegex(ValueError, "unexpectedly accepted"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_probe_rejects_an_unrelated_exit(self):
+        self.through_setup_step("seed")
+        self.busy_result = 5
+        with self.assertRaises(subprocess.CalledProcessError) as err:
+            self.run_setup_step("busy")
+        self.assertEqual(err.exception.returncode, 5)
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_probe_requires_the_preflight_marker(self):
+        self.through_setup_step("seed")
+        self.busy_message = "Different preparation failure"
+        with self.assertRaisesRegex(ValueError, "did not identify"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_probe_rejects_unrelated_new_file_in_the_installed_tree(self):
+        self.through_setup_step("seed")
+        # Even a name ignored by profile checks belongs to the program tree.
+        self.busy_mutation = lambda target: (target / "SingletonCookie").write_bytes(b"unexpected")
+        with self.assertRaisesRegex(ValueError, "changed installation"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_probe_rejects_a_modified_profile(self):
+        self.through_setup_step("seed")
+        profile = pack.BUILD / "setup-test/profile/song"
+        self.busy_mutation = lambda _: profile.write_bytes(b"unexpected")
+        with self.assertRaisesRegex(ValueError, "changed installation"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_changed_installation_after_busy_check_cannot_be_overwritten(self):
+        self.through_setup_step("busy")
+        (self.root / "Programs" / pack.TITLE / "extra.dll").touch()
+        with self.assertRaisesRegex(ValueError, "Original installation changed"):
+            self.run_setup_step("update")
+        self.assertEqual(self.installs[-1], upgrade.PREVIOUS)
+        self.assertFalse(self.receipt.exists())
+
+    def test_rollback_alone_cannot_authorize_retry(self):
+        self.through_setup_step("rollback")
+        self.assertEqual(self.registration, upgrade.PREVIOUS)
+        self.assertFalse((pack.BUILD / "setup-test/recovered").exists())
+        with self.assertRaises(FileNotFoundError):
+            self.run_setup_step("retry")
+        self.assertFalse(self.receipt.exists())
+
+    def test_changed_exit_evidence_cannot_authorize_restart(self):
+        self.through_setup_step("retry")
+        log = self.build / "exit-progress.jsonl"
+        exits = log.read_text().splitlines()
+        self.assertEqual([json.loads(row)["stage"] for row in exits], upgrade.STAGES[:-1])
+        log.write_text("\n".join(exits + [exits[-1]]) + "\n")
+        with self.assertRaisesRegex(ValueError, "Windows process exits"):
+            self.run_setup_step("restart")
+        self.assertFalse(self.receipt.exists())
+
+    def test_failed_restart_cannot_trigger_removal_or_a_receipt(self):
+        self.through_setup_step("retry")
+        installs = self.installs.copy()
+        with (patch.object(upgrade.Upgrade, "drive", side_effect=RuntimeError("failed restart")),
+              self.assertRaisesRegex(RuntimeError, "failed restart")):
+            self.run_setup_step("restart")
+        with self.assertRaises(FileNotFoundError):
+            self.run_setup_step("remove")
+        self.assertEqual(self.installs, installs)
+        self.assertFalse(self.receipt.exists())
+
+    def test_removal_timeout_cannot_create_a_receipt(self):
+        self.through_setup_step("restart")
+        journal = self.build / "install-progress.jsonl"
+        restart = journal.read_bytes()
+        with (patch.object(pack, "run", side_effect=subprocess.TimeoutExpired("uninstall", 90)),
+              self.assertRaises(subprocess.TimeoutExpired)):
+            self.run_setup_step("remove")
+        self.assertTrue(journal.read_bytes().startswith(restart))
+        self.assertIn("| setup-step | remove | failed |", progress.summary(journal))
+        self.assertFalse(self.receipt.exists())
 
     def test_windows_step_boundaries_preserve_all_six_exits_and_one_receipt(self):
         setup = self.setup_host()
@@ -249,14 +362,18 @@ class InstallTests(unittest.TestCase):
             self.run_setup_step(step)
             summary = progress.summary(journal)
             self.assertIn(f"| setup-step | {step} | complete |", summary)
-            if step != "retry":
+            if step != "remove":
                 self.assertIn("Check incomplete", summary)
+                self.assertEqual(len(self.installs), {"prepare": 0, "clean": 2, "seed": 3, "busy": 3,
+                                                     "update": 4, "rollback": 5, "restore": 5,
+                                                     "retry": 6, "restart": 6}[step])
         self.assertEqual(self.installs, [pack.VERSION, "uninstall", upgrade.PREVIOUS, pack.VERSION,
                                          upgrade.PREVIOUS, pack.VERSION, "uninstall"])
         self.assertIn("| job | — | complete", summary)
         self.assertFalse((pack.BUILD / "setup-test").exists())
         data = json.loads(self.receipt.read_bytes())
         self.assertEqual(data["setupSteps"], setup_steps.STEPS)
+        self.assertEqual(data["busyDestination"]["before"], data["busyDestination"]["after"])
         self.assertEqual(data["upgrades"][setup.name]["verifiedExits"], upgrade.STAGES)
         stage.verify_install(self.receipt, upgrade.WINDOWS, self.github["GITHUB_SHA"],
                              {setup.name: pack.checksum(setup)}, "setup", require_steps=True)
@@ -277,7 +394,7 @@ class InstallTests(unittest.TestCase):
 
     def test_changed_setup_package_cannot_start_an_upgrade(self):
         setup = self.setup_host()
-        for step in ["prepare", "clean", "seed"]:
+        for step in ["prepare", "clean", "seed", "busy"]:
             self.run_setup_step(step)
         setup.write_bytes(b"different")
         with self.assertRaisesRegex(ValueError, "package or Project MIDI"):
@@ -288,7 +405,7 @@ class InstallTests(unittest.TestCase):
 
     def test_changed_installed_editor_blocks_the_next_setup_step(self):
         self.setup_host()
-        for step in ["prepare", "clean", "seed"]:
+        for step in ["prepare", "clean", "seed", "busy"]:
             self.run_setup_step(step)
         (self.root / "Programs" / pack.TITLE / "resources/app/studio.html").write_text("changed")
         with self.assertRaisesRegex(ValueError, "Installed Studio changed"):
@@ -298,7 +415,7 @@ class InstallTests(unittest.TestCase):
 
     def test_rollback_checks_installed_version_before_launching_installer(self):
         self.setup_host()
-        for step in ["prepare", "clean", "seed", "update"]:
+        for step in ["prepare", "clean", "seed", "busy", "update"]:
             self.run_setup_step(step)
         self.registration = "different"
         with self.assertRaisesRegex(RuntimeError, "unexpected installed version"):
@@ -308,9 +425,9 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "progress log"):
             self.run_setup_step("rollback")
 
-    def test_windows_stalled_update_retains_seed_and_refuses_to_advance(self):
+    def test_windows_stalled_update_retains_busy_check_and_refuses_to_advance(self):
         self.setup_host()
-        for step in ["prepare", "clean", "seed"]:
+        for step in ["prepare", "clean", "seed", "busy"]:
             self.run_setup_step(step)
         journal = self.build / "install-progress.jsonl"
         seed = journal.read_bytes()
@@ -326,7 +443,7 @@ class InstallTests(unittest.TestCase):
 
     def test_windows_altered_snapshot_cannot_reach_retry(self):
         self.setup_host()
-        for step in ["prepare", "clean", "seed", "update", "rollback"]:
+        for step in ["prepare", "clean", "seed", "busy", "update", "rollback", "restore"]:
             self.run_setup_step(step)
         (pack.BUILD / "setup-test/snapshot/song").write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "Saved upgrade evidence changed"):

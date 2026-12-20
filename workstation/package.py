@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.13.0"
+VERSION = "2.14.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -109,6 +109,16 @@ DOCS = {
     "docs/studio-2.12/Hosted-2.11-vs-2.12.json": "Hosted-2.11-vs-2.12.json",
     "docs/studio-2.12/Windows-2.11-vs-2.12.json": "Windows-2.11-vs-2.12.json",
     "docs/studio-2.12/Rehearsal-2.12.json": "Rehearsal-2.12.json",
+    "workstation/partial-clock.md": "partial-clock.md",
+    "workstation/midi-wake.md": "midi-wake.md",
+    "workstation/edit-feedback.md": "edit-feedback.md",
+    "recovery/byte_comparison.md": "byte_comparison.md",
+    "docs/studio-2.13/Windows-2.12-vs-2.13.json": "Windows-2.12-vs-2.13.json",
+    "docs/studio-2.13/Intel-2.12-vs-2.13.json": "Intel-2.12-vs-2.13.json",
+    "docs/studio-2.13/Intel-repeat-2.12-vs-2.13.json": "Intel-repeat-2.12-vs-2.13.json",
+    "docs/studio-2.13/Hosted-2.12-vs-2.13.json": "Hosted-2.12-vs-2.13.json",
+    "docs/studio-2.13/Repeat-2.12-vs-2.13.json": "Repeat-2.12-vs-2.13.json",
+    "docs/studio-2.13/Rehearsal-2.13.json": "Rehearsal-2.13.json",
     "workstation/output-check.md": "output-check.md",
     "workstation/queued-phrases.md": "queued-phrases.md",
     "recovery/coverage_compare.md": "coverage_compare.md",

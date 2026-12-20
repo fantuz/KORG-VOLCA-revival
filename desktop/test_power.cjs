@@ -10,9 +10,11 @@ const source=fs.readFileSync(require.resolve('./main.cjs'),'utf8')
 async function launch(platform='darwin',mode='normal'){
   const web=new EventEmitter(),powerMonitor=new EventEmitter(),held=new Set(),history=[]
   let page
+  const calls=[]
   Object.assign(web,{
     setWindowOpenHandler(){}, isDestroyed:()=>false, getURL:()=>page,
     async executeJavaScript(expression){
+      calls.push(expression)
       if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
       const buffer=expression.match(/^StudioOutput\.apply\("(interactive|playback)"\); StudioBenchmark\.rehearse\(/)
       if(buffer)history.push(['probe',held.size,buffer[1]])
@@ -40,8 +42,25 @@ async function launch(platform='darwin',mode='normal'){
   vm.runInNewContext(source,{require:key=>modules[key],__dirname,
     process:{platform,arch:'arm64',argv:mode==='normal'?[]:['--studio-smoke'],env,versions:{}}})
   await new Promise(resolve=>setImmediate(resolve))
-  return {web,powerMonitor,history,held}
+  return {web,powerMonitor,history,held,calls}
 }
+
+test('desktop sleep, missed suspend and repeated resume disarm only the Studio page',async()=>{
+  for(const platform of ['win32','darwin','linux']){
+    const {web,powerMonitor,calls}=await launch(platform)
+    const resume="suspendStudio('System resumed. Check audio and MIDI.')"
+    const sleep="suspendStudio('System sleep interrupted Studio.')"
+    for(const event of ['resume','suspend','resume','resume'])powerMonitor.emit(event)
+    assert.deepEqual(calls,[resume,sleep,resume,resume])
+    const active=web.getURL
+    web.getURL=()=>'about:blank'
+    powerMonitor.emit('resume')
+    web.getURL=active
+    web.isDestroyed=()=>true
+    powerMonitor.emit('suspend')
+    assert.equal(calls.length,4)
+  }
+})
 
 test('Mac audio holds only one application assertion and releases on interruption or loss',async()=>{
   const {web,powerMonitor,history,held}=await launch()

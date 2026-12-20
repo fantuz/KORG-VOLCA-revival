@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.13</title>
+<title>Volca Revival Studio 2.14</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -90,7 +90,7 @@
    <div class="gridline headings"><div>Instrument</div><div class="partHead">Part</div><div>Mix</div><div>Level</div><div id="ruler" class="cells"></div></div>
   </div>
  </div>
- <div class="strip"><span id="status" role="status">Tap a step to toggle it. Shift-click or right-click to inspect.</span><div class="actions"><button id="draft" title="Export the current scene as a partial legacy sketch">Scene sketch</button><button id="fullDraft" title="Export the full project for the librarian">Full library</button></div></div>
+ <div class="strip"><div><span id="status" role="status">Tap a step to toggle it. Shift-click or right-click to inspect.</span><span id="editFeedback" role="status" aria-live="polite" aria-atomic="true"></span></div><div class="actions"><button id="draft" title="Export the current scene as a partial legacy sketch">Scene sketch</button><button id="fullDraft" title="Export the full project for the librarian">Full library</button></div></div>
 </div>
 <section class="editor box">
  <div class="controls">
@@ -144,7 +144,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.13</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.14</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -493,7 +493,7 @@
  <p id="portInfo" role="status">Choose Chrome or Edge for live MIDI. Preview a destination without connecting. No SysEx or input echo.</p>
  <div id="reconnect" hidden>
   <p id="reconnectInfo" role="status"></p>
-  <div class="actions"><button id="reviewPorts">Review previous ports</button><button id="forgetPorts">Forget ports</button></div>
+  <div class="actions"><button id="refreshPorts">Refresh ports</button><button id="reviewPorts">Review previous ports</button><button id="forgetPorts">Forget ports</button></div>
  </div>
  <div id="routes">
   <div class="routeGrid">

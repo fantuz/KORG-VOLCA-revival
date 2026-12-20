@@ -63,25 +63,35 @@ globalThis.StudioMix = class StudioMix {
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
   }
-  editQueued(p,frames,scene,i,n,add,origin,{replace=false}={}){
+  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false}={}){
     const lane=p.scenes[scene][i]
-    if(n>=lane.length||replace&&(origin==null||!add||i!==3&&i<12))return
+    if(n>=lane.length)return 'outside'
+    if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
     // A tie or slide depends on an adjacent voice whose envelope may have
     // already been built. Let the normal scheduler handle those transitions.
     const cell=lane.steps[n],next=lane.steps[(n+1)%lane.length]
-    if(add&&(cell.tie||next.tie||cell.slide||next.slide))return
+    if(add&&(cell.tie||next.tie||cell.slide||next.slide))blocked=true
     // A scene cut already scheduled on the mixer cannot trim a new voice.
     // Only insert in the final run of this scene, earliest due step first.
     let first=frames.length
     while(first&&frames[first-1].scene===scene)first--
-    for(let k=first;k<frames.length;k++){
-      const {when,position,edit}=frames[k]
-      if(!edit||edit.score!==p||edit.linked!==p.linked||edit.lengths[i]!==lane.length)continue
+    // Report the earliest pending occurrence. A later repetition in the same
+    // queue may still accept an edit that missed the upcoming beat.
+    let outcome
+    for(let k=0;k<frames.length;k++){
+      const {scene:target,when,position,edit}=frames[k]
+      if(target!==scene)continue
       const pos=Score.timeAt(p,i,position)
       if(pos===null||pos%lane.length!==n)continue
+      if(add&&when<=this.ctx.currentTime)continue
+      if(k<first||blocked||!edit||edit.score!==p||edit.linked!==p.linked||edit.lengths[i]!==lane.length){
+        outcome??='unchanged'
+        continue
+      }
       if(!add){edit.occupied.delete(i);continue}
       const occupied=edit.occupied.has(i)
-      if((occupied&&!replace)||this.ctx.state!=='running'||when<=this.ctx.currentTime+.006)continue
+      if((occupied&&!replace)||this.ctx.state!=='running'){outcome??='unchanged';continue}
+      if(when<=this.ctx.currentTime+.006){outcome??='late';continue}
       const events=Score.events(lane,i,pos,pos+edit.remaining,{linked:p.linked})
       if(occupied){
         // An origin can recur several times in one queue. Only replace
@@ -89,19 +99,41 @@ globalThis.StudioMix = class StudioMix {
         // A roll already underway keeps every pulse, even future ones.
         const until=frames[k+1]?.when??when+edit.elapsed(24)
         const now=this.ctx.currentTime
-        if(when<=now+.006)continue
+        if(when<=now+.006){outcome??='late';continue}
         for(const note of this.voices.live)
           if(note.origin===origin&&note.t>=when&&note.t<until)this.voices.discard(note,now)
         // A new Beats pass condition can deliberately leave this slot empty.
         edit.occupied.delete(i)
       }
-      if(!events.length)continue
+      if(!events.length){outcome??='rest';continue}
       // Each frame admits at most one batch per part. No transport advance,
       // automation, metronome tick, MIDI send or replay of the other parts.
       edit.occupied.add(i)
       const mix=Score.params(p,scene,i,pos)
       for(const event of events)this.hit(p,i,event,when,mix,edit.elapsed,origin)
+      outcome??='queued'
     }
+    return outcome
+  }
+  static editFeedback(p,frames,shown,now,scene,i,n,outcome){
+    if(n>=p.scenes[scene][i].length)return 'In pattern · outside loop'
+    if(outcome==='off')return 'In pattern · step off'
+    if(outcome==='midi')return 'In pattern · MIDI queue unchanged'
+    if(outcome==='removed')return 'Removed pending hits'
+    if(outcome==='late')return 'Next loop · too close to beat'
+    if(outcome==='unchanged')return 'Next loop · queued step unchanged'
+    // Paint can be one or more steps behind the audio clock. A step that
+    // started before the click may still be waiting to move into shown.
+    let head=shown
+    for(const frame of frames){
+      if(frame.when>now)break
+      head=frame
+    }
+    const pos=head?.scene===scene?Score.timeAt(p,i,head.position):null
+    const passed=pos!==null&&n<=pos%p.scenes[scene][i].length
+    if(outcome==='queued')return passed?'Queued for next loop':'Queued'
+    if(outcome==='rest')return 'Queued rest · pass condition'
+    return passed?'Next loop · step passed':'In pattern · on next read'
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,

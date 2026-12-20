@@ -82,6 +82,9 @@ class ReleaseTests(unittest.TestCase):
                             record[field] = upgrade.select_packages(runner, data[field], edition)
                     if edition == "setup":
                         record["setupSteps"] = setup_steps.STEPS
+                        original = dict(treeSha256="1"*64, profileSha256="d"*64, shortcutSha256="2"*64)
+                        record["busyDestination"] = dict(exitCode=7, guard=setup_steps.GUARD,
+                                                         before=original, after=original)
                     receipt.write_text(json.dumps(record), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40,
                                            "STUDIO_SPLIT_WINDOWS": "1"}):

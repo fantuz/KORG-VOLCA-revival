@@ -1,5 +1,17 @@
 # Release notes
 
+## [Studio 2.14 · Live feedback and MIDI after sleep](https://github.com/fantuz/KORG-VOLCA-revival/milestone/35) · 20 December 2026
+
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0)
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [Live edit feedback](workstation/edit-feedback.md) | See when a step is queued and when a change has to wait. |
+| [Interrupted rehearsal](workstation/partial-clock.md) | Compare audio time to elapsed time and save the clock readings even after cancellation or timeout. |
+| [MIDI after sleep](workstation/midi-wake.md) | Refresh the ports after wake and confirm the route before restarting. |
+| [Windows setup](desktop/install_check.md) | Close the running copy before updating. Setup checks for an occupied installation. |
+| [Compare reported bytes](recovery/byte_comparison.md) | Distinguish agreement on memory ranges from agreement on their reported contents. |
+
 ## [Studio 2.13 · Audio buffers and queued edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/34) · 20 December 2026
 
 [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0) · [Performance and installation results](workstation/results-2.13.md)

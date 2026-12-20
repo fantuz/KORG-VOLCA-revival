@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.13'
-  document.title='Volca Revival Studio 2.13 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.14'
+  document.title='Volca Revival Studio 2.14 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -166,6 +166,7 @@ function historyMove(src,dest){
     halt(true)
   }
   dest.push(p);p=src.pop()
+  $('editFeedback').textContent=''
   if(!clock)scene=p.scene
   persist();render()
 }
@@ -304,13 +305,23 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 // Use score coordinates so an Undo that replaces the score doesn't orphan
 // queued voices. Each lane has its own loop length and Monotribe phase.
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
+// One polite message per edit. The moving playhead never refreshes it.
+function reportEdit(outcome){
+  const text=StudioMix.editFeedback(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
+  $('editFeedback').textContent=text+' · Scene '+S.letters[scene]+' · '+nameOf(part)+' · step '+fmt(selected+1)
+}
+function queueEdit(replace){
+  const blocked=ports.notes||!timing.local(ports,write)
+  return graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{replace,blocked})
+}
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
   part=i;selected=n
+  let outcome
   // Do this before copying history or autosaving. Never clear a MIDI port
   // to retract one note. Keep transmitted notes and their local sound paired.
   if(playing&&!ports.notes&&S.active(step(),i)){
-    voices.cancelCell(cellId(scene,i,n))
+    if(voices.cancelCell(cellId(scene,i,n)))outcome='removed'
     graph.editQueued(p,frames,scene,i,n,false)
   }
   change(()=>{
@@ -320,11 +331,11 @@ function toggle(i,n){
       cell.note=null
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
-    if(playing&&S.active(cell,i)&&!ports.notes&&timing.local(ports,write))
-      graph.editQueued(p,frames,scene,i,n,true,cellId(scene,i,n))
+    if(playing)reportEdit(S.active(cell,i)?queueEdit(false):ports.notes?'midi':outcome)
   })
+  if(playing)return
   if(n>=lane().length)message('This note is stored outside the active loop. Increase Length to hear it.')
-  else if(!playing && S.active(step(),part))preview(part,n)
+  else if(S.active(step(),part))preview(part,n)
 }
 for(let j=0;j<16;j++)ruler.push(button($('ruler'),'',j+1,'Inspect step '+(j+1),()=>{
   if(j<S.tracks[part].size)focusPart(part,j)
@@ -562,8 +573,7 @@ $('rhythm').onclick=()=>{
 function changePhrase(fn){
   change(()=>{
     fn()
-    if(playing&&(part===3||part>=12)&&S.active(step(),part)&&!ports.notes&&timing.local(ports,write))
-      graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{replace:true})
+    if(playing)reportEdit(S.active(step(),part)?queueEdit(true):'off')
   })
 }
 $('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent)
@@ -737,6 +747,7 @@ $('restoreAudio').onclick=async()=>{
     }),3000)
     if(owner===health&&generation===transportGeneration){
       $('audioRecovery').hidden=true
+      checkRoute()
       message('Audio restored. Press Play when ready. Reapply any MIDI routes separately.')
     }
   }catch(err){
@@ -925,6 +936,7 @@ function start(){
   playState()
 }
 function halt(reset,interrupted=false){
+  $('editFeedback').textContent=''
   globalThis.StudioPad?.release?.()
   globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()

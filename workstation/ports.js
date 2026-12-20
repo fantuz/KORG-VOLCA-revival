@@ -69,9 +69,27 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.lastClock=time
   }
-  async enable(){
+  cancelAccess(){
+    const request=this.request
+    this.request=null
+    request?.cancel()
+  }
+  async enable(ready=()=>true){
     if(!navigator.requestMIDIAccess)throw Error('Web MIDI is unavailable here. Use HTTPS in a supported browser or work with MIDI files.')
-    const access=await navigator.requestMIDIAccess({sysex:false})
+    if(this.request)throw Error('A MIDI permission request is in progress.')
+    // A browser prompt can outlive sleep or a closed dialog. Detach from
+    // the old request immediately and never install its delayed response.
+    const request=this.request={}
+    let access
+    try{
+      access=await new Promise((resolve,reject)=>{
+        request.cancel=()=>resolve(null)
+        Promise.resolve(navigator.requestMIDIAccess({sysex:false})).then(resolve,reject)
+      })
+      if(!access||this.request!==request||!ready())return false
+    }finally{
+      if(this.request===request)this.request=null
+    }
     if(this.access&&this.access!==access){
       this.disconnect()
       this.access.onstatechange=null
@@ -81,6 +99,7 @@ globalThis.LiveMidi=class LiveMidi {
       if(this.access===access)this.portsChanged()
     }
     this.handlers.ports?.()
+    return true
   }
   portsChanged(){
     // A port can disappear and return as the same object before open()
@@ -191,9 +210,10 @@ globalThis.LiveMidi=class LiveMidi {
       for(const port of staged)if(!active(port))this.closePort(port)
     }
   }
-  install({input,output,buses,mode,notes,controls,routes,player,device,available}){
+  install({input,output,buses,mode,notes,controls,routes,player,device,available,afterWake}){
     if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
-    this.activeCheck=available
+    const opened=[input,...buses.map(b=>b.port)].filter(port=>port?.connection==='open')
+    this.activeCheck=()=>available()&&opened.every(port=>port.connection==='open')
     this.buses=buses
     this.sent=buses[0]?.sent??new Map()
     this.cc=buses[0]?.cc??new Map()
@@ -204,8 +224,14 @@ globalThis.LiveMidi=class LiveMidi {
     this.input=input||null;this.output=output||null
     this.notes=notes;this.controls=controls
     if(input){
+      const armedAt=afterWake?performance.now():null
       const message=e=>{
-        if(this.input===input&&input.onmidimessage===message)this.receive(e.data,e.timeStamp)
+        if(this.input!==input||input.onmidimessage!==message)return
+        if(armedAt!==null&&(!Number.isFinite(e.timeStamp)||e.timeStamp<armedAt)){
+          this.stats.ignored++
+          return
+        }
+        this.receive(e.data,e.timeStamp)
       }
       input.onmidimessage=message
     }
@@ -383,6 +409,7 @@ globalThis.LiveMidi=class LiveMidi {
     catch{this.stats.errors++}
   }
   disconnect(keep=[]){
+    this.cancelAccess()
     this.cancelOpen()
     this.activeCheck=null
     this.handlers.disarm?.()

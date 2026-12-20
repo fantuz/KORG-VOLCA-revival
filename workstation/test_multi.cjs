@@ -235,6 +235,62 @@ test('changed device metadata invalidates the selected plan and the active route
   assert.equal(lost[0][1],true)
 })
 
+test('late access permissions cannot replace a newer MIDI inventory after another sleep',async t=>{
+  const {live,access}=rig()
+  const calls=[],waiting=[]
+  const prior=Object.getOwnPropertyDescriptor(globalThis,'navigator')
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{
+    requestMIDIAccess:opts=>{calls.push(opts);return new Promise(resolve=>waiting.push(resolve))}
+  }})
+  t.after(()=>{
+    if(prior)Object.defineProperty(globalThis,'navigator',prior)
+    else delete globalThis.navigator
+  })
+  const first=live.enable()
+  await assert.rejects(live.enable(),/permission request/)
+  live.disconnect()
+  assert.equal(await first,false)
+  const second=live.enable()
+  const current={inputs:new Map(),outputs:new Map()}
+  waiting[1](current)
+  assert.equal(await second,true)
+  waiting[0](access)
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(live.access,current)
+  assert.equal(access.onstatechange,null)
+  const closed=live.enable(()=>false)
+  waiting[2](access)
+  assert.equal(await closed,false)
+  assert.equal(live.access,current)
+  assert.deepEqual(calls,Array.from({length:3},()=>({sysex:false})))
+})
+
+test('a connected device whose driver closes its active port disarms MIDI',async()=>{
+  for(const target of ['input','b']){
+    const fixture=rig()
+    const {live,plan,input,lost}=fixture
+    await live.arm(plan([row('b',bass())],'follow'))
+    const packet=input.onmidimessage
+    fixture[target].connection='closed'
+    live.portsChanged()
+    assert.equal(lost.length,1)
+    assert.equal(live.input,null)
+    assert.equal(live.buses.length,0)
+    packet({data:[0x90,68,88],timeStamp:performance.now()})
+    assert.deepEqual(fixture.notes,[])
+  }
+})
+
+test('a post-wake input rejects packets created before arming without silencing fresh notes',async()=>{
+  const {live,plan,input,notes}=rig()
+  await live.arm({...plan([]),afterWake:true})
+  const fresh=performance.now()
+  for(const timeStamp of [-1,NaN,undefined,fresh])
+    input.onmidimessage({data:[0x90,60,80],timeStamp})
+  assert.deepEqual(notes,[[0,60,80,fresh]])
+  assert.equal(live.stats.ignored,3)
+})
+
 test('unplugging a secondary destination releases all surviving ports and ignores stale input',async()=>{
   const {live,access,plan,hit,input,a,b,c,at,notes,lost}=rig()
   const original=Object.getOwnPropertyDescriptor(globalThis,'navigator')

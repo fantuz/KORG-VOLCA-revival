@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.13.0"
+VERSION = "2.14.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -164,6 +164,7 @@ SolidCompression=yes
 Source: "{base}\*"; DestDir: "{{app}}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{{autoprograms}}\{TITLE}"; Filename: "{{app}}\{exe}"
+#include "{ROOT / 'desktop/install_guard.iss'}"
 """, encoding="utf-8-sig")
     compiler = shutil.which("ISCC.exe")
     if not compiler:

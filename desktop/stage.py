@@ -42,6 +42,9 @@ def verify_install(path, runner, commit, digests, edition="all", *, require_step
                    for r in launches.values())):
         raise ValueError("Unverified installation on " + runner)
     upgrade.verify(runner, digests, data.get("upgrades"))
+    if require_steps:
+        setup, = data["upgrades"].values()
+        setup_steps.verify_busy(data.get("busyDestination"), setup["snapshotSha256"])
     print("Verified installation, interruption, rollback, retry and removal", runner, *digests)
 
 

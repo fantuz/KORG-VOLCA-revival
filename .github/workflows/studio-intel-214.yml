@@ -1,0 +1,52 @@
+name: Studio 2.13 and 2.14 on the same Intel Mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: macos-15-intel
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f5666a57ab82f73633022b3341f2a75c60e612fd
+          path: build/previous
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify architecture and both bundled editors
+        run: |
+          test "$(uname -m)" = x86_64
+          echo "81f074ac4288f6e52934dafc871381dde80e17ff530d2ad98ca8539971385660  build/previous/studio.html" | shasum -a 256 -c -
+          echo "fd71c6490e390189b33954f141131cc792ca78320ce0aa857a1f2cc6e3599392  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Alternate release order and play each mode first
+        run: |
+          mkdir -p build/measurements
+          for trial in 213a 214a 214b 213b; do
+            editor=studio.html
+            if [[ "$trial" = 213* ]]; then editor=build/previous/studio.html; fi
+            echo "Study block $trial"
+            node workstation/test_benchmark.cjs "$editor" --browser=chromium --dense --stage --runs=2 --observe --json="build/measurements/$trial-dense.json"
+            node workstation/test_benchmark.cjs "$editor" --browser=chromium --sustained --runs=2 --observe --json="build/measurements/$trial-sustained.json"
+          done
+      - name: Measure real Play and Record clicks with both editions
+        run: |
+          node workstation/test_first_audio_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html studio.html build/previous/studio.html build/previous/studio.html studio.html | tee build/measurements/actions.jsonl
+      - name: Separate a delayed opening chord from ordinary trials
+        run: |
+          node workstation/test_opening_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html | tee build/measurements/injected.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: intel-action-and-openings
+          path: build/measurements/
+          retention-days: 7
+          if-no-files-found: warn

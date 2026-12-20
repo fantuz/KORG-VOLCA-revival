@@ -1,9 +1,9 @@
-# Reconnect a device in Studio 2.13
+# Reconnect a device in Studio 2.14
 
 ## A MIDI cable or interface went away
 
 1. Check for held notes on the receiver. If the cable is already out, it might have missed its Note Off. Studio unlinks the routes and turns Overdub off. Internal playback can continue locally. A song following an external clock pauses.
-2. Reconnect the interface. Open **MIDI → Live MIDI**. If you see **Restore audio**, close the MIDI dialog and restore the audio clock first.
+2. Reconnect the interface. Open **MIDI → Live MIDI**. If you see **Restore audio**, close the MIDI dialog, restore the audio clock and [refresh ports after the interruption](midi-wake.md). For a cable change alone, use **Refresh ports** if the list is stale.
 3. Choose **Review previous ports**. Check every input and output, including the additional outputs. The button fills the menus without opening ports or sending notes.
 4. Stop playback and finish any recording. Choose **Apply routing** only when the choices are correct. Start playback and enable Overdub separately if needed.
 

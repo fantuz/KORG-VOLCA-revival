@@ -425,7 +425,7 @@ $('panic').onclick=()=>{
 $('grant').onclick=async()=>{
   $('grant').disabled=true
   try{
-    await ports.enable()
+    if(!await ports.enable(()=>$('io').open))return
     $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
     for(const key of ['connect','off','panic'])$(key).hidden=false
     $('midiIn').disabled=$('midiOut').disabled=false

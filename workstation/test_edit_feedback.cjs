@@ -1,0 +1,85 @@
+// Feedback describes what happened in the queue. These clocks never advance by themselves.
+'use strict'
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+require('./project.js')
+require('./mix.js')
+require('./sound.js')
+
+function rig(i=0){
+  const p=Score.make(),rows=p.scenes[0],lane=rows[i],hits=[]
+  const graph=Object.create(StudioMix.prototype)
+  graph.ctx={state:'running',currentTime:1}
+  graph.hit=(_,index,event,when)=>hits.push({index,event,when})
+  const frame=(position,when,scene=0)=>({position,when,scene,
+    edit:StudioMix.editWindow(p,p.scenes[scene],t=>t/240,Infinity)})
+  const text=(frames,n=0,shown=null,options={})=>{
+    const state=graph.editQueued(p,frames,0,i,n,true,'0:'+i+':'+n,options)
+    return StudioMix.editFeedback(p,frames,shown,graph.ctx.currentTime,0,i,n,state)
+  }
+  return {p,lane,hits,frame,text}
+}
+
+test('a miss at the 6 ms deadline is reported even if a later queued pass accepts the note',()=>{
+  const {lane,hits,frame,text}=rig()
+  lane.length=1
+  lane.steps[0].note=36
+  assert.equal(text([frame(0,1.006),frame(1,1.106)]),'Next loop · too close to beat')
+  assert.deepEqual(hits.map(h=>h.when),[1.106])
+  assert.equal(text([frame(0,1.0061)]),'Queued')
+  assert.equal(hits.length,2)
+})
+
+test('a late paint uses the audio playhead, including short loops, scene changes and exact beat times',()=>{
+  const {frame,lane,text}=rig()
+  lane.length=4
+  lane.steps[1].note=43
+  const shown=frame(0,.9)
+  assert.equal(text([],1,shown),'In pattern · on next read')
+  assert.equal(text([frame(1,1)],1,shown),'Next loop · step passed')
+  assert.equal(text([frame(2,.99),frame(5,1.3)],1,shown),'Queued for next loop')
+  assert.equal(text([frame(4,.99)],1,frame(3,.89)),'In pattern · on next read')
+  assert.equal(text([],1,frame(3,.99,1)),'In pattern · on next read')
+  assert.equal(text([],4,shown),'In pattern · outside loop')
+})
+
+test('linked Monotribe phase does not claim a missed beat on the inactive half',()=>{
+  const {frame,p,text}=rig(8)
+  p.linked=true
+  assert.equal(text([],0,frame(6,.9)),'In pattern · on next read')
+  assert.equal(text([],0,frame(8,.99)),'Next loop · step passed')
+})
+
+test('deferred edits preserve queued MIDI, changed scores, scene cuts, slides and overdub',()=>{
+  const {lane,frame,hits,text}=rig()
+  lane.steps[0].note=36
+  const f=frame(0,1.1),defer='Next loop · queued step unchanged'
+  assert.equal(text([f],0,null,{blocked:true}),defer)
+  assert.equal(text([{...f,edit:null}]),defer)
+  assert.equal(text([{...f,edit:{...f.edit,score:Score.make()}}]),defer)
+  assert.equal(text([f,frame(0,1.2,1)]),defer)
+  lane.steps[1].slide=true
+  assert.equal(text([f]),defer)
+  assert.deepEqual(hits,[])
+})
+
+test('conditional rests are distinguished from a missed pass or a newly queued attack',()=>{
+  const {lane,frame,hits,text}=rig(12)
+  Object.assign(lane.steps[0],{velocity:95,condition:'even'})
+  assert.equal(text([frame(0,1.1)]),'Queued rest · pass condition')
+  assert.equal(hits.length,0)
+  assert.equal(text([frame(16,1.1)]),'Queued')
+  assert.equal(hits.length,1)
+})
+
+test('removal counts only the selected pending attacks and is idempotent',()=>{
+  const engine=Object.create(Voices.prototype)
+  engine.ctx={currentTime:1}
+  engine.live=new Set([.8,1,1.1,1.2].map(t=>({origin:'key',t})))
+  engine.live.add({origin:'other',t:1.2})
+  engine.discard=hit=>engine.live.delete(hit)
+  assert.equal(engine.cancelCell('key'),2)
+  assert.equal(engine.cancelCell('key'),0)
+  assert.equal(engine.cancelCell(undefined),0)
+  assert.equal(engine.live.size,3)
+})

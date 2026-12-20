@@ -395,12 +395,17 @@ globalThis.Voices = class Voices {
   }
 
   cancelCell(origin) {
-    if (origin == null) return
+    if (origin == null) return 0
     const now = this.ctx.currentTime
+    let removed = 0
     // Keep sounding notes (including ties), pads and previews. All pending
     // chord tones, half steps and roll hits share the same cell identifier.
-    for (const note of this.live)
-      if (note.origin === origin && note.t > now) this.discard(note, now)
+    for (const note of this.live) {
+      if (note.origin !== origin || note.t <= now) continue
+      this.discard(note, now)
+      removed++
+    }
+    return removed
   }
 
   stop(when = this.ctx.currentTime) {

@@ -11,11 +11,11 @@ import sys
 from . import pack, release
 from .progress import phase
 
-PREVIOUS = "2.12.0"
+PREVIOUS = "2.13.0"
 # Pin the published packages. The independent rebuild has different hashes.
-HISTORY = pack.ROOT / "workstation/installations-2.12.json"
-HISTORY_SHA = "83e9fdf7e52dd0a0165c20a2e0b062a12c3ce994523c50a2043d369ef321e829"
-EDITOR_SHA = "9c8b7199e698b5c484bdaeeb9667ff44acc647d34b44b890afe929659759c052"
+HISTORY = pack.ROOT / "workstation/installations-2.13.json"
+HISTORY_SHA = "c4d4217920541b8f97d921881e3ef464431f154149c68049170f15d9e03e0706"
+EDITOR_SHA = "81f074ac4288f6e52934dafc871381dde80e17ff530d2ad98ca8539971385660"
 WINDOWS = "Windows-X64"
 EDITIONS = {"setup": "-setup.exe", "portable": ".zip"}
 DRIVER = Path(__file__).with_suffix(".cjs")
@@ -90,7 +90,7 @@ def verify(runner, digests, upgrades):
             raise ValueError("Unverified installation upgrade on " + runner)
 
 
-def profile_digest(root):
+def profile_digest(root, *, exclude_session=True):
     """Hash paths, directories and file content without traversing links."""
     if root.resolve(strict=True) != root or not root.is_dir():
         raise ValueError("Unexpected profile path")
@@ -98,7 +98,7 @@ def profile_digest(root):
 
     def visit(folder):
         for path in sorted(folder.iterdir()):
-            if folder == root and path.name in SESSION_FILES:
+            if exclude_session and folder == root and path.name in SESSION_FILES:
                 continue
             if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
                 raise ValueError("Unexpected profile link")
@@ -142,6 +142,7 @@ class Upgrade:
         self.executable = None
         self.step = 0
         self.exits = []
+        self.split_retry = False
 
     def visit(self, executable, resources, version):
         expected = (PREVIOUS, pack.VERSION, PREVIOUS, pack.VERSION)
@@ -167,12 +168,21 @@ class Upgrade:
             with phase("restore", 45):
                 self.restored = copy_profile(snapshot, self.work / "recovered", self.saved)
         phases = {1: ("open", "restart"), 2: ("rollback",), 3: ("retry", "retry-restart")}
+        if self.split_retry and self.step == 3:
+            if self.exits == STAGES[:4]:
+                phases[3] = ("retry",)
+            elif self.exits == STAGES[:5]:
+                phases[3] = ("retry-restart",)
+            else:
+                raise ValueError("Missing Windows retry exit evidence")
         for stage in phases[self.step]:
             self.run_stage(stage, version)
             report = "pending" if stage == "open" else stage
             result = json.loads((self.work / (report + ".json")).read_bytes())
             if result != {**self.before, "samples": 3}:
                 raise ValueError("Draft, checkpoint or Project MIDI did not survive " + stage)
+        if self.split_retry and self.step == 3 and self.exits == STAGES[:5]:
+            return  # Next Actions step must reopen the installed app without running Setup.
         self.step += 1
         if self.step == len(expected):
             if profile_digest(snapshot) != self.saved:
