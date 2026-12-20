@@ -288,6 +288,34 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.15 checks
+
+The [distribution checkpoint](https://github.com/fantuz/KORG-VOLCA-revival/tree/8d417fde79d3e6ea9b6bb4ff114cb9294e593c34) contains the editor and all package sources. A later [Intel comparison job](.github/workflows/studio-intel-apps-215.yml) uses the 2.14 Intel DMG and the pinned, independently built 2.15 disk image. Hosted artifacts expire. The saved [observations and checks](workstation/results-2.15.md) remain available after expiry.
+
+Use Python 3.12, Node 24 and Playwright Chromium from the repository root. The evidence tests read the archived reports. The browser checks run with muted audio and simulated or disabled MIDI. The Windows guard experiment runs on a disposable hosted machine via [the preflight workflow](.github/workflows/studio-guard.yml).
+
+```sh
+python -m unittest desktop.test_install_check workstation.test_package workstation.test_release recovery.test_acquisitions recovery.test_byte_comparison
+node --test workstation/test_opening.cjs workstation/test_startup.cjs workstation/test_latency.cjs workstation/test_edit_feedback.cjs workstation/test_multi.cjs desktop/test_power.cjs
+node --test workstation/test_studies215.cjs
+node workstation/test_edit_feedback_ui.cjs studio.html
+node workstation/test_midi_wake_ui.cjs studio.html
+node workstation/test_guide215_ui.cjs
+node workstation/test_intel215_ui.cjs
+```
+
+To reproduce the first-note experiment, place the [2.14 editor](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0) under `build/editor214/` and use the unmodified 2.15 editor in the checkout. Keep normal clicks separate from the two deliberately delayed probes. The timing data uses only synthetic songs.
+
+```sh
+node workstation/test_first_audio_ui.cjs --live build/editor214/studio.html studio.html studio.html build/editor214/studio.html
+node workstation/test_opening_ui.cjs build/editor214/studio.html studio.html studio.html build/editor214/studio.html
+node workstation/test_benchmark.cjs studio.html --browser=chromium --sustained --runs=2 --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=live --observe
+node workstation/test_edit_latency_ui.cjs studio.html --two-minutes
+```
+
+The [Intel browser job](.github/workflows/studio-intel-215.yml) runs both dense and sustained pairs. The [Mac comparison](.github/workflows/studio-macs-215.yml) alternates launches. For a physical output use the [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/intel.html) and keep your files private. A restart, a timing trace alignment warning and a slow audio clock are separate observations. Keep all three when reporting a result.
+
 ## Studio 2.14 checks
 
 Use `node --test workstation/test_studies214.cjs` in the checkout containing the [published measurements](workstation/results-2.14.md). It checks the saved results offline. The distribution commit precedes the evidence commit. Two test changes followed the build. The Mac browser validator now loads the score before reviewing late probes. A [paired Intel desktop test](.github/workflows/studio-intel-apps-214.yml) checks the released disk images on the same Mac. To repeat the Live minute on your own Mac, use the [Intel comparison worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/intel.html).

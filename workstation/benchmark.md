@@ -39,7 +39,7 @@ For each mode compare the number of detected attacks, late voice setups, minimum
 
 ## Interpret a result
 
-Each take uses a **new audio clock**. From 1.6 onward expect a 35 ms Balanced lead and a 24 ms Live lead. Stage in 1.8 uses 100 ms. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
+Each take uses a **new audio clock**. With the reference score expect a 35 ms Balanced lead and a 24 ms Live lead. With the dense and sustained scores, expect 128 ms for Balanced since 2.8 and [44 ms for Live](live-start.md) since 2.15. Stage uses 100 ms. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.
 
 | Field | Measurement |
 | --- | --- |

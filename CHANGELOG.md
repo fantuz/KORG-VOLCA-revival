@@ -1,5 +1,18 @@
 # Release notes
 
+## [Studio 2.15 · First chords, edit history and wake cycles](https://github.com/fantuz/KORG-VOLCA-revival/milestone/36) · 20 December 2026
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.15.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/intel.html) · [Results and limitations](workstation/results-2.15.md)
+
+| Change | How to try it |
+| --- | --- |
+| [Live first chord](workstation/live-start.md) | Start a dense internal score. A 44 ms lead fits the same 84 ms nominal cold deadline. A pre-opened clock can add 20 ms to the first dense start. |
+| [Live edit history](workstation/edit-feedback.md#review-a-busy-passage) | Open Live edits below the grid and filter the last 32 decisions for deferred changes. |
+| [MIDI after repeated wake](workstation/midi-wake.md) | Refresh devices, review the ports and clock direction, then apply routing. Restart playback and Overdub separately. |
+| [Windows upgrade diagnostics](desktop/install_check.md) | Read the file role and Windows error before retrying. No session content goes into the diagnostic record. |
+| [Bass and Keys acquisition history](recovery/acquisitions.md) | Compare reported sources separately for the two boards. Keep unverified histories open. |
+
+
 ## [Studio 2.14 · Live feedback and MIDI after sleep](https://github.com/fantuz/KORG-VOLCA-revival/milestone/35) · 20 December 2026
 
 [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0) · [Measured results and limitations](workstation/results-2.14.md)

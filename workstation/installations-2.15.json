@@ -1,0 +1,872 @@
+{
+  "release": {
+    "run": 50636713070,
+    "jobs": {
+      "156263672207": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Windows-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": "a0228f9dca238408b135bb92abe144629e8060f242a818c77ace20c5e3eaf732"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "d2ebf5548a2abebde1ef8b235c16b24f54de53845d453f9a931344c99cb3392e",
+            "restoredSha256": "d2ebf5548a2abebde1ef8b235c16b24f54de53845d453f9a931344c99cb3392e",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "02b6124959de0652c0e56c9f37cf9b96c61be0ac07efed83dfe8b967c84c96d0",
+            "toSha256": "a0228f9dca238408b135bb92abe144629e8060f242a818c77ace20c5e3eaf732",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "156263672212": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Linux-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": "d610b1e22365bc724b972cab9e0b6bd8acd6cce8e224fbfc5c6ef161fa8cf39e",
+          "volca-revival-studio_2.15.0_amd64.deb": "62c7e22316ec9e355e79a6aff0d24a9575aab6c54b96a17beaab649052300335"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.15.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "0feb099335466d20c1c11ca2ed12ee4379087e066146684c493a8672f36e732e",
+            "restoredSha256": "0feb099335466d20c1c11ca2ed12ee4379087e066146684c493a8672f36e732e",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "0925c03af9ff7e735066d86d797d63b94090ca916752582ef70d27a7f4b17dc2",
+            "toSha256": "d610b1e22365bc724b972cab9e0b6bd8acd6cce8e224fbfc5c6ef161fa8cf39e",
+            "removed": true
+          },
+          "volca-revival-studio_2.15.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "dadbf6edd2288179c8072d231e8cb954743bab090f41dffa6cbb0572e7f5b7a5",
+            "restoredSha256": "dadbf6edd2288179c8072d231e8cb954743bab090f41dffa6cbb0572e7f5b7a5",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "beb52f5813484c50ff9ff4712a6816a067718c355bd3c9b00f6a430d4dd79252",
+            "toSha256": "62c7e22316ec9e355e79a6aff0d24a9575aab6c54b96a17beaab649052300335",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "156263672167": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "macOS-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": "bc956f3ac0fba52498efd2499df84c261f9985e3ac983e87ae09a1670a21f1c2"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "c6729c7f1ef7b3b5d8cb97345ce4326407f3fea892c6c365fdce36d00ff93a7d",
+            "restoredSha256": "c6729c7f1ef7b3b5d8cb97345ce4326407f3fea892c6c365fdce36d00ff93a7d",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "df47405d8bb0080ef72734be97c540d2684072fd3fcb6cd162d0cd2c63b9a9c5",
+            "toSha256": "bc956f3ac0fba52498efd2499df84c261f9985e3ac983e87ae09a1670a21f1c2",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "156263672238": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "macOS-ARM64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": "27f08058a69590779f9e19dc3b3b26c52b00c326ca13e6c59a75f39f977ec339"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "ae73fa6de4ca396c650c4142825a4813311abeed6cfcfdb0888aff01d026b70e",
+            "restoredSha256": "ae73fa6de4ca396c650c4142825a4813311abeed6cfcfdb0888aff01d026b70e",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "06bc8eeb99df33fadfbb546e098c528257533c373ee74c34b6b5743566f51c39",
+            "toSha256": "27f08058a69590779f9e19dc3b3b26c52b00c326ca13e6c59a75f39f977ec339",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "156270967652": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Windows-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": "7e84e895aa52f7037338a07d5ef65344de0596ffb1bbd8ae945ebd2ee0642263"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "a9dd49f932fa9e883166da5cb5495180f6438be5139b1c997ca52b8ff067f59a",
+            "restoredSha256": "a9dd49f932fa9e883166da5cb5495180f6438be5139b1c997ca52b8ff067f59a",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "60bdecb7c232fb32216b46268299690617fac23b804ac5deaf4b7819eb88ace7",
+            "toSha256": "7e84e895aa52f7037338a07d5ef65344de0596ffb1bbd8ae945ebd2ee0642263",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 5,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "before": {
+            "treeSha256": "d3dec712182f9a94162034435d761ce959f33b14422135d69a55fd7ebcb76aaa",
+            "profileSha256": "a9dd49f932fa9e883166da5cb5495180f6438be5139b1c997ca52b8ff067f59a",
+            "shortcutSha256": "c4a3afe0e7cdf652cd07afa8a8beccd13ceba1900fab1d89f8b3ba6e5c95c99d"
+          },
+          "after": {
+            "treeSha256": "d3dec712182f9a94162034435d761ce959f33b14422135d69a55fd7ebcb76aaa",
+            "profileSha256": "a9dd49f932fa9e883166da5cb5495180f6438be5139b1c997ca52b8ff067f59a",
+            "shortcutSha256": "c4a3afe0e7cdf652cd07afa8a8beccd13ceba1900fab1d89f8b3ba6e5c95c99d"
+          }
+        },
+        "edition": "setup"
+      }
+    }
+  },
+  "repeat": {
+    "run": 50636716049,
+    "jobs": {
+      "156250348371": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Windows-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": "4f2e128abac75641f004734f63eee7f3f81b3a229c59ecc6ccec76bdfec08f24"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "96f3e1fc16af6ffe1a2d751fac2ff4d0e7fb9429e36ad1c05e0a3a127c2a01da",
+            "restoredSha256": "96f3e1fc16af6ffe1a2d751fac2ff4d0e7fb9429e36ad1c05e0a3a127c2a01da",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "02b6124959de0652c0e56c9f37cf9b96c61be0ac07efed83dfe8b967c84c96d0",
+            "toSha256": "4f2e128abac75641f004734f63eee7f3f81b3a229c59ecc6ccec76bdfec08f24",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "156250348392": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Linux-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": "1e6b1eaf6df782e3668e0d897fed4c775cade81a94fd9061c6ec75d71bd331ed",
+          "volca-revival-studio_2.15.0_amd64.deb": "20c1729ec598950b0e64bed5d7f37df1517ec8a53103fd045cbe9cf14d801fa6"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.15.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "2515bd22474a663d7cf76ec7017507239240fa8878ce76ca38f5edac7e549157",
+            "restoredSha256": "2515bd22474a663d7cf76ec7017507239240fa8878ce76ca38f5edac7e549157",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "0925c03af9ff7e735066d86d797d63b94090ca916752582ef70d27a7f4b17dc2",
+            "toSha256": "1e6b1eaf6df782e3668e0d897fed4c775cade81a94fd9061c6ec75d71bd331ed",
+            "removed": true
+          },
+          "volca-revival-studio_2.15.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "59f7f692ac1fe5ee1a51020ddbe0beb2524bb066a4f863aca806141ce1781188",
+            "restoredSha256": "59f7f692ac1fe5ee1a51020ddbe0beb2524bb066a4f863aca806141ce1781188",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "beb52f5813484c50ff9ff4712a6816a067718c355bd3c9b00f6a430d4dd79252",
+            "toSha256": "20c1729ec598950b0e64bed5d7f37df1517ec8a53103fd045cbe9cf14d801fa6",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "156250348425": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "Windows-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": "33ef7e072d55f8293a9723c38da307f3bd1612fdcf80e638690cb161450d0e4f"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "9f9fb66f70c269bbb6ca1ae71b106d189310195deaf02fd578c3d7daf95b9e63",
+            "restoredSha256": "9f9fb66f70c269bbb6ca1ae71b106d189310195deaf02fd578c3d7daf95b9e63",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "60bdecb7c232fb32216b46268299690617fac23b804ac5deaf4b7819eb88ace7",
+            "toSha256": "33ef7e072d55f8293a9723c38da307f3bd1612fdcf80e638690cb161450d0e4f",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 5,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "before": {
+            "treeSha256": "babbf53cc7acaddd56c63305e8141d3698de2af32f8ad8f6ab893b85f947b463",
+            "profileSha256": "9f9fb66f70c269bbb6ca1ae71b106d189310195deaf02fd578c3d7daf95b9e63",
+            "shortcutSha256": "0bf6cd64b3e0aa268262864e7c76f95eac6e456fdb1f354739444202c39e0947"
+          },
+          "after": {
+            "treeSha256": "babbf53cc7acaddd56c63305e8141d3698de2af32f8ad8f6ab893b85f947b463",
+            "profileSha256": "9f9fb66f70c269bbb6ca1ae71b106d189310195deaf02fd578c3d7daf95b9e63",
+            "shortcutSha256": "0bf6cd64b3e0aa268262864e7c76f95eac6e456fdb1f354739444202c39e0947"
+          }
+        },
+        "edition": "setup"
+      },
+      "156250348418": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "macOS-X64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": "094dd784d8d386515a0a46eaba0c23f7f0fc831bed82055d46ee5df740c52ea9"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "cde4b2709dc6a7d0c303100e8cf3f337a9dc9edccd8e81711958932dbf7c82a2",
+            "restoredSha256": "cde4b2709dc6a7d0c303100e8cf3f337a9dc9edccd8e81711958932dbf7c82a2",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "df47405d8bb0080ef72734be97c540d2684072fd3fcb6cd162d0cd2c63b9a9c5",
+            "toSha256": "094dd784d8d386515a0a46eaba0c23f7f0fc831bed82055d46ee5df740c52ea9",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "156250348457": {
+        "format": "studio-install/1",
+        "version": "2.15.0",
+        "runner": "macOS-ARM64",
+        "commit": "8d417fde79d3e6ea9b6bb4ff114cb9294e593c34",
+        "digests": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": "beb06e02c876f2886f2b13591458d3a12cdf7e3d2f1ec84ecd99f2e69d1bb729"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.15.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "9b9189340bf53715b84ce36aaeb9f09301df9250b15327bd889b10314db5ac23",
+            "restoredSha256": "9b9189340bf53715b84ce36aaeb9f09301df9250b15327bd889b10314db5ac23",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.14.0",
+            "fromSha256": "06bc8eeb99df33fadfbb546e098c528257533c373ee74c34b6b5743566f51c39",
+            "toSha256": "beb06e02c876f2886f2b13591458d3a12cdf7e3d2f1ec84ecd99f2e69d1bb729",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      }
+    }
+  }
+}

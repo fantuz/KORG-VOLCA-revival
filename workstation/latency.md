@@ -46,13 +46,13 @@ Open **MIDI** with the transport stopped. Choose **Live** to hear edits closer t
 
 | Internal transport | Balanced (default) | Live | Stage |
 | --- | ---: | ---: | ---: |
-| Minimum age of a new audio clock before Play or Record | 400 ms, or 307 ms for a dense local opening | 60 ms | 400 ms |
-| Lead on the first internal Play or Record with a new audio clock | 35 ms, or 128 ms for a dense local opening | 24 ms | 100 ms |
+| Minimum age of a new audio clock before Play or Record | 400 ms, or 307 ms for a dense local opening | 60 ms, or 40 ms for a dense local opening | 400 ms |
+| Lead on the first internal Play or Record with a new audio clock | 35 ms, or 128 ms for a dense local opening | 24 ms, or 44 ms for a dense local opening | 100 ms |
 | Lead on later starts with the same clock | 35 ms | 12 ms | 100 ms |
 | Normal scheduling window | 75 ms | 36 ms | 400 ms |
 | Requested scheduler wake interval | 20 ms | 8 ms | 20 ms |
 
-The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. All three modes request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
+[Studio 2.15](live-start.md) shifts 20 ms into setup for a first local Live step with at least eight attacks. The warm-up runs only while a new audio clock is younger than the threshold. It stays outside the take. A warm context can skip it. All three modes request interactive Web Audio. Monitoring an incoming note or tapping a pad does not wait for a transport window. Following an external MIDI clock uses incoming pulses instead of the internal timer. The profile cannot change your interface buffer size or instrument response.
 
 Studio 1.6 gives Live an extra 12 ms to set up the first scheduled notes. In the [1.5 experiment](https://github.com/fantuz/KORG-VOLCA-revival/blob/9efb16e/workstation/results-1.5.md#a-longer-lead-for-the-first-note), two of six Linux Chromium takes at 12 ms completed first-voice setup after the target. At 24 ms, all six finished before the target. The later downbeat is the cost of that extra margin.
 

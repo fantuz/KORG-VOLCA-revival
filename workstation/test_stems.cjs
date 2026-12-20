@@ -64,7 +64,11 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as z:
                 m['later'] = struct.unpack('<hh',f.readframes(1))
     print(json.dumps(m))
 `
-  return JSON.parse(execFileSync(python,['-c',code],{input:data}))
+  // A blocked synchronous child prevents Node's test timer from firing.
+  // Bound it separately and keep the stack at the calling render test.
+  return JSON.parse(execFileSync(python,['-c',code],{
+    input:data,timeout:30000,killSignal:'SIGKILL',windowsHide:true
+  }))
 }
 
 function session(){
