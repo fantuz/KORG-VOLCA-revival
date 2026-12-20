@@ -5,6 +5,9 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
+// A capture with a late marker needs the score when validating its trace.
+require('./project')
+require('./benchmark')
 require('./long_rehearsal')
 const [oldFile,newFile]=process.argv.slice(2)
 const old='2.13',current='2.14'
