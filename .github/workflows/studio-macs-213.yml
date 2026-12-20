@@ -1,0 +1,114 @@
+name: Studio 2.12 and 2.13 apps on the same Mac
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Studio build run for this exact revision
+        required: true
+      x64:
+        description: SHA-256 of the tested Intel DMG
+        required: true
+      arm64:
+        description: SHA-256 of the tested Apple silicon DMG
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            cpu: x64
+            previous: 9755215908f1608ae80a9ad99520fd5a1373aeb787ebd141b746fa91419c7373
+            current: ${{ inputs.x64 }}
+          - os: macos-26
+            cpu: arm64
+            previous: 1541b0dc25e7bd981f29b9ab5c8121af39823e397d44da8c6f9672388fce4f59
+            current: ${{ inputs.arm64 }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Fetch both pinned disk images
+        env:
+          BUILD_ID: ${{ inputs.source_run }}
+          GH_TOKEN: ${{ github.token }}
+          CPU: ${{ matrix.cpu }}
+        run: |
+          [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "$GITHUB_SHA:.github/workflows/studio.yml"
+          mkdir -p build/desktop
+          fetch_release() {
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if gh release download "$1" --repo "$GITHUB_REPOSITORY" --pattern "*-macos-$CPU.dmg" --dir build --clobber; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          fetch_release studio-v2.12.0
+          if ! fetch_release studio-v2.13.0; then
+            arch=$(echo "$CPU" | tr '[:lower:]' '[:upper:]')
+            gh run download "$BUILD_ID" --repo "$GITHUB_REPOSITORY" --name "studio-macOS-$arch" --dir build/ci
+          fi
+      - name: Verify both checksums and compare the packaged Live probes
+        env:
+          CPU: ${{ matrix.cpu }}
+          PREVIOUS: ${{ matrix.previous }}
+          CURRENT: ${{ matrix.current }}
+          STUDIO_LONG_MODE: live
+        shell: python
+        run: |
+          import hashlib, os, platform, plistlib
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from desktop import pack
+          cpu = os.environ["CPU"]
+          if platform.machine() != {"arm64": "arm64", "x64": "x86_64"}[cpu]:
+              raise RuntimeError("Wrong host architecture")
+          versions = ["2.12.0", "2.13.0"]
+          images = {}
+          for version, key in zip(versions, ["PREVIOUS", "CURRENT"]):
+              folder = Path("build")
+              if key == "CURRENT" and (folder / "ci").is_dir():
+                  folder = folder / "ci"
+              image, = folder.rglob(f"Volca-Revival-Studio-{version}-macos-{cpu}.dmg")
+              image = image.resolve()
+              with image.open("rb") as src:
+                  if hashlib.file_digest(src, "sha256").hexdigest() != os.environ[key]:
+                      raise ValueError("Unexpected DMG")
+              images[version] = image
+          if cpu == "x64":
+              versions.reverse()
+          for index, version in enumerate(versions + versions[::-1]):
+              order = "after" if index < 2 else "before"
+              if version == "2.13.0":
+                  os.environ["STUDIO_BUFFER_CONTROL"] = order
+              else:
+                  os.environ.pop("STUDIO_BUFFER_CONTROL", None)
+              print("Native comparison", version, cpu, flush=True)
+              mount = Path("build", str(index), "disk").resolve()
+              mount.mkdir(parents=True)
+              name = pack.TITLE + ".app"
+              app = mount.parent / name
+              pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, images[version], timeout=60)
+              try:
+                  pack.run("ditto", mount / name, app, timeout=90)
+              finally:
+                  pack.run("hdiutil", "detach", mount, timeout=45)
+              pack.run("codesign", "--verify", "--deep", "--strict", app, timeout=60)
+              info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+              if info["CFBundleShortVersionString"] != version:
+                  raise ValueError("Wrong bundle version")
+              print("DMG", pack.checksum(images[version]), flush=True)
+              pack.smoke(app / "Contents/MacOS/Electron")

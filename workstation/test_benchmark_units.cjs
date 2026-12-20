@@ -63,6 +63,38 @@ test('the dense mix exercises all 23 lanes on the unchanged 14-step marker timel
   assert.equal(Score.sampleCount(fixture()),0)
 })
 
+test('timing tap consumes input without a monitor and counts empty render quanta',async()=>{
+  let Writer,outputs
+  const env={currentFrame:0,sampleRate:48000,AudioWorkletProcessor:class{constructor(){this.port={}}},
+    registerProcessor(_,w){Writer=w}}
+  const ctx={currentTime:0,sampleRate:48000,audioWorklet:{async addModule(url){
+    vm.runInNewContext(decodeURIComponent(url.slice(url.indexOf(',')+1)),env)
+  }}}
+  globalThis.AudioWorkletNode=class{
+    constructor(context,name,options){
+      outputs=options.numberOfOutputs
+      this.writer=new Writer()
+      this.port={postMessage:data=>this.writer.port.onmessage({data})}
+      this.writer.port.postMessage=data=>this.port.onmessage({data})
+    }
+    connect(){assert.fail('A timing tap must have no speaker connection')}
+  }
+  const recorder=new TakeRecorder(ctx,{connect(){}},()=>{})
+  try{await recorder.start({timing:true})}finally{delete globalThis.AudioWorkletNode}
+  assert.equal(outputs,0)
+  const tap=recorder.node.writer
+  tap.process([[]],[])
+  env.currentFrame=128
+  env.renderQuantumSize=256
+  tap.process([[]],[])
+  env.currentFrame=384
+  tap.process([[new Float32Array(256)]],[])
+  recorder.stop()
+  assert.equal(recorder.continuity.emptyFrames,384)
+  assert.equal(recorder.continuity.frames,640)
+  assert.equal(recorder.continuity.jumps,0)
+})
+
 test('empty worklet input preserves silent stereo frames across chunk boundaries',async()=>{
   let Writer
   const worklet={currentFrame:256,

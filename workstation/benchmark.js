@@ -218,7 +218,7 @@ globalThis.StudioBenchmark=(()=>{
     const {poll}=timing.settings
     const {steps,secondsAt}=Score.timeline(song,1,session?song.chain.length:sustained?4:1)
     const started=performance.now()
-    const ctx=new AudioContext({latencyHint:'interactive'})
+    const ctx=new AudioContext({latencyHint:globalThis.StudioOutput?.current??'interactive'})
     const created=performance.now()
     let interval,recorder,closed=false
     async function capture(){

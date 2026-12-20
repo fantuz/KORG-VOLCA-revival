@@ -46,7 +46,7 @@ class ReleaseTests(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
-        from desktop import stage, upgrade
+        from desktop import setup_steps, stage, upgrade
         with TemporaryDirectory() as tmp:
             build = Path(tmp)
             payload = {package.NAME + ".zip": package.archive(package.payload())}
@@ -80,6 +80,8 @@ class ReleaseTests(unittest.TestCase):
                         record["edition"] = edition
                         for field in ("digests", "launches", "upgrades"):
                             record[field] = upgrade.select_packages(runner, data[field], edition)
+                    if edition == "setup":
+                        record["setupSteps"] = setup_steps.STEPS
                     receipt.write_text(json.dumps(record), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40,
                                            "STUDIO_SPLIT_WINDOWS": "1"}):

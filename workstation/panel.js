@@ -414,11 +414,11 @@ let activityTimer
 $('io').onclose=()=>{
   clearInterval(activityTimer)
   if(ports.player?.learning){ports.player.learning=null;showAssignment()}
-  routeChange++
+  cancelApplying()
 }
 $('resetStats').onclick=()=>{ports.resetStats();timing.reset();activity()}
 $('panic').onclick=()=>{
-  routeChange++
+  cancelApplying()
   halt(true);ports.panic();stopInput();showAssignment();activity()
   $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
 }

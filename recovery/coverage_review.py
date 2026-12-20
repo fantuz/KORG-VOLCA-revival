@@ -53,6 +53,7 @@ def _ranges(rows, capacity):
                   substituted_bytes=0, omitted_bytes=0, overlap_bytes=0)
     active = Counter()
     previous = 0
+    spans = []
     for offset in sorted(events):
         length = offset - previous
         if sum(active.values()) > 1:
@@ -63,22 +64,28 @@ def _ranges(rows, capacity):
             state = next(k for k, count in active.items() if count)
             field = (state or "unknown") + "_bytes"
         counts[field] += length
+        if length:
+            # End and state of each consecutive span, including unlisted bytes.
+            # Keep boundaries between adjacent claims with the same state.
+            spans.append((offset, field.removesuffix("_bytes")))
         previous = offset
         active.update(events[offset])
-    return counts, outside
+    return counts, outside, spans
 
 
-def review(case, boards, timeline, history, record, coverage):
+def details(case, boards, timeline, history, record, coverage):
+    """Return the original review and the ordinary spans used for its totals."""
     result = record_reconciliation.review(case, boards, timeline, history, record)
     schema = _template(record)
     board_records._bind(coverage, schema, board_records.BOARDS)
     gaps, failures = result["gaps"], result["failures"]
     summaries = {}
+    maps = {}
     for board in board_records.BOARDS:
         report = coverage[board]
         board_records._bind(report, schema[board], ("view", "ranges"))
         capacity = sum(blocks.layout(case["model"], board)[1])
-        counts, outside = _ranges(report["ranges"], capacity)
+        counts, outside, spans = _ranges(report["ranges"], capacity)
         prefix = board + ".coverage."
         if report["view"] is None:
             gaps.append(prefix + "view")
@@ -89,6 +96,7 @@ def review(case, boards, timeline, history, record, coverage):
             summaries[board] = None
             continue
         summaries[board] = counts
+        maps[board] = spans
         if outside:
             failures.append(prefix + "outside_profile")
         for key in ("overlap", "omitted", "substituted"):
@@ -99,7 +107,11 @@ def review(case, boards, timeline, history, record, coverage):
                 gaps.append(prefix + key)
     result.update(scope="service_history_and_declared_readback_ranges", coverage=summaries,
                   status="conflicts" if failures else "gaps" if gaps else "manual_review")
-    return result
+    return result, maps
+
+
+def review(case, boards, timeline, history, record, coverage):
+    return details(case, boards, timeline, history, record, coverage)[0]
 
 
 def main(argv=None):

@@ -1,5 +1,18 @@
 # Release notes
 
+## [Studio 2.13 · Audio buffers and queued edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/34) · 20 December 2026
+
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0)
+
+Compare output clocks before a set. Windows setup now retains separate progress between installer visits. The portable ZIP has its own upgrade check.
+
+| Feature | Try it in Studio |
+| --- | --- |
+| [Audio buffers](workstation/output-check.md) | Compare the clock twice per buffer before a performance. Apply a request only after stopping and disconnecting MIDI. |
+| [Queued edits](workstation/queued-phrases.md) | Change a Keys chord, a Kick roll or a Beats stutter while a local pattern plays. |
+| [Interrupted routing](workstation/reconnect.md) | Cancel an opening attempt or review the ports again after a device changes. |
+| [Readback comparison](recovery/coverage_compare.md) | Compare two declarations of Bass or Keys memory coverage even when their totals agree. |
+
 ## [Studio 2.12 · Late notes and device reconnection](https://github.com/fantuz/KORG-VOLCA-revival/milestone/33) · 20 December 2026
 
 [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.12/) · [Installation and playback measurements](workstation/results-2.12.md)

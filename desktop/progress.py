@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 from threading import Timer
 import time
 
@@ -13,20 +14,31 @@ _journal = None
 
 
 @contextmanager
-def recording(path, runner, commit, edition="all"):
+def recording(path, runner, commit, edition="all", *, resume=False, final=True):
     """Keep this file outside all install trees, profiles and success receipts."""
     global _journal
-    with path.open("x", encoding="utf-8") as handle:
+    if resume:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        if (not rows or rows[0].get("commit") != commit or rows[0].get("edition") != edition
+                or rows[0].get("runner") != runner or rows[-1].get("phase") != "setup-step"
+                or rows[-1].get("state") != "complete"):
+            raise ValueError("Missing or incomplete Windows step log")
+        started = datetime.fromisoformat(rows[0]["at"])
+    else:
+        started = datetime.now(timezone.utc)
+    with path.open("a" if resume else "x", encoding="utf-8") as handle:
         _journal = handle
         try:
-            event("job", "start", runner=runner, commit=commit, edition=edition)
-            start = time.monotonic()
+            if not resume:
+                event("job", "start", runner=runner, commit=commit, edition=edition)
             try:
                 yield
             except BaseException as exc:
                 event("job", "failed", edition=edition, error=type(exc).__name__)
                 raise
-            event("job", "complete", edition=edition, elapsedMs=round(1000 * (time.monotonic() - start)))
+            if final:
+                elapsed = (datetime.now(timezone.utc) - started).total_seconds()
+                event("job", "complete", edition=edition, elapsedMs=round(1000 * elapsed))
         finally:
             _journal = None
 
@@ -66,7 +78,12 @@ def phase(name, seconds=None, **details):
     try:
         yield
     except BaseException as exc:
-        event(name, "failed", error=type(exc).__name__, **details)
+        failure = {"error": type(exc).__name__}
+        if isinstance(exc, subprocess.TimeoutExpired):
+            failure["limitSeconds"] = exc.timeout
+        elif isinstance(exc, subprocess.CalledProcessError):
+            failure["exitCode"] = exc.returncode
+        event(name, "failed", **failure, **details)
         raise
     else:
         event(name, "complete", elapsedMs=round(1000 * (time.monotonic() - start)), **details)
@@ -90,15 +107,20 @@ def summary(path):
         return "No complete installation event available for this attempt."
     head = rows[0]
     output = [f"### Studio · {head['runner']} · {head['edition']}", "",
-              "| Phase | Package or action | State | Time |", "| --- | --- | --- | --- |"]
+              "| Phase | Package or action | State | Time | Failure |", "| --- | --- | --- | --- | --- |"]
     for row in rows:
         if row["state"] == "start" and row is not rows[-1]:
             continue
-        if row["state"] == "complete" and row["phase"] not in ("clean-install", "download", "upgrade", "job"):
+        if row["state"] == "complete" and row["phase"] not in ("clean-install", "download", "upgrade", "job", "setup-step"):
             continue
         label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
         duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
-        output.append(f"| {row['phase']} | {label} | {row['state']} | {duration} |")
+        detail = row.get("error", "")
+        if "exitCode" in row:
+            detail += f" (exit {row['exitCode']})"
+        if "limitSeconds" in row and row["state"] in ("failed", "timeout"):
+            detail += f" (limit {row['limitSeconds']} s)"
+        output.append(f"| {row['phase']} | {label} | {row['state']} | {duration} | {detail.strip() or '—'} |")
     if rows[-1]["phase"] != "job" or rows[-1]["state"] != "complete":
         output.extend(["", "Check incomplete. The release requires a verified receipt."])
     return "\n".join(output)

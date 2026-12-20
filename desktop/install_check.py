@@ -109,30 +109,59 @@ def windows_registration():
         return winreg.QueryValueEx(key, "DisplayVersion")[0]
 
 
-def windows(setup, trial=None):
+def windows(setup, trial=None, *, one_step=False):
+    if one_step and (trial is None or not 0 <= trial.step < 4):
+        raise ValueError("Expected one of four Windows upgrade visits")
     target = Path(os.environ["LOCALAPPDATA"]) / "Programs" / pack.TITLE
     shortcut = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs" / (pack.TITLE + ".lnk")
     uninstaller = target / "unins000.exe"
-    absent(target, shortcut)
-    if windows_registration() is not None or target.resolve() != target:
-        raise RuntimeError("Expected an unused per-user install path and registration")
+
+    def verify_installed(version):
+        if (not shortcut.is_file() or windows_registration() != version
+                or target.resolve(strict=True) != target or not (target / WIN_EXE).is_file()):
+            raise RuntimeError("Missing or unexpected installed version, app or shortcut")
+
+    continuing = one_step and trial.step > 0
+    if continuing:
+        prior = upgrade.PREVIOUS if trial.step % 2 else pack.VERSION
+        verify_installed(prior)
+        if trial.executable != target / WIN_EXE or trial.executable.resolve(strict=True) != trial.executable:
+            raise RuntimeError("Installed path changed between Windows steps")
+        app = target / "resources/app"
+        editor = app / "studio.html"
+        metadata = app / "package.json"
+        expected = upgrade.EDITOR_SHA if prior == upgrade.PREVIOUS else pack.checksum(pack.ROOT / "studio.html")
+        if (editor.resolve(strict=True) != editor or metadata.resolve(strict=True) != metadata
+                or json.loads(metadata.read_bytes())["version"] != prior or pack.checksum(editor) != expected):
+            raise ValueError("Installed Studio changed between Windows steps")
+    else:
+        absent(target, shortcut)
+        if windows_registration() is not None or target.resolve() != target:
+            raise RuntimeError("Expected an unused per-user install path and registration")
     flags = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
     # Exercise Inno's default destination and Start menu entry, without overrides.
     installed = False
+    keep = False
     try:
-        for package, version in versions(setup, trial):
+        for i, (package, version) in enumerate(versions(setup, trial)):
+            if one_step and i != trial.step:
+                continue
             with phase("setup", package=package.name):
                 pack.run(package, "/SP-", *flags, timeout=120)
             installed = True
-            if not shortcut.is_file() or windows_registration() != version:
-                raise RuntimeError("Missing Start menu shortcut or wrong installed version")
+            verify_installed(version)
             result = launch(target / WIN_EXE, target / "resources", version, trial)
+            if one_step:
+                keep = trial.step < 4
+                break
     finally:
-        if installed:
+        if installed and not keep:
             if uninstaller.resolve(strict=True) != uninstaller:
                 raise RuntimeError("Refusing redirected uninstaller")
             with phase("uninstall", package=setup.name):
                 pack.run(uninstaller, *flags, timeout=90)
+    if keep:
+        return result
     # Inno can defer deletion of the uninstaller while exiting.
     with phase("cleanup", 35, area="registration"):
         for _ in range(120):
@@ -349,9 +378,13 @@ def check_packages(runner, edition):
         upgrades = run_upgrades(runner, work, digests, edition)
         if pack.checksum(project) != digest:
             raise ValueError("Saved project changed during upgrade")
+    write_receipt(runner, edition, digests, launches, upgrades)
+
+
+def write_receipt(runner, edition, digests, launches, upgrades, **extra):
     report = dict(format="studio-install/1", version=pack.VERSION, runner=runner,
                   commit=os.environ["GITHUB_SHA"], digests=digests, launches=launches,
-                  upgrades=upgrades, removed=True, projectPreserved=True)
+                  upgrades=upgrades, removed=True, projectPreserved=True, **extra)
     if edition != "all":
         report["edition"] = edition
     with RECEIPT.open("x", encoding="utf-8") as handle:

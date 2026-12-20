@@ -79,7 +79,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.12')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.13')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -163,7 +163,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.12 synthetic rehearsal failed')
+      throw Error('Studio 2.13 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -178,7 +178,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.12 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.13 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -313,9 +313,13 @@ app.whenReady().then(async () => {
     if (!['balanced', 'live', 'stage'].includes(mode)) throw Error('Invalid Studio rehearsal mode')
     // Run the packaged renderer with the same silent score as the web check.
     // Report an unavailable audio device or stalled clock separately.
-    receipt.longRehearsal = await window.webContents.executeJavaScript(
-      'StudioBenchmark.rehearse(' + JSON.stringify({mode}) + ')', true
+    const control = process.env.STUDIO_BUFFER_CONTROL
+    const run = hint => window.webContents.executeJavaScript(
+      'StudioOutput.apply(' + JSON.stringify(hint) + '); StudioBenchmark.rehearse(' + JSON.stringify({mode}) + ')', true
     ).catch(error => ({status: 'unavailable', mode, reason: error.message}))
+    if (control === 'before') receipt.bufferRehearsal = await run('playback')
+    receipt.longRehearsal = await run('interactive')
+    if (control === 'after') receipt.bufferRehearsal = await run('playback')
   }
   holdAudio(false)
   if (process.env.STUDIO_SMOKE_RECEIPT) {

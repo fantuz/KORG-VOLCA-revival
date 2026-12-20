@@ -4,6 +4,13 @@ globalThis.LiveMidi=class LiveMidi {
   static defaultChannels(){
     return Array.from({length:14},(_,i)=>i+1)
   }
+  static identity(port){
+    return {id:port.id,name:port.name||'',maker:port.manufacturer||''}
+  }
+  static matches(port,key){
+    return port?.state==='connected'&&port.id===key.id&&
+      (port.name||'')===key.name&&(port.manufacturer||'')===key.maker
+  }
   static validateChannels(channels){
     if(!Array.isArray(channels)||channels.length!==14||new Set(channels).size!==14||
        ![...channels].every(ch=>Number.isInteger(ch)&&ch>=1&&ch<=16))
@@ -71,12 +78,16 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.access=access
     this.access.onstatechange=()=>{
-      if(this.access!==access)return
-      const gone=(port,list)=>port&&(port.state==='disconnected'||list.get(port.id)!==port)
-      if(gone(this.input,access.inputs)||this.buses.some(bus=>gone(bus.port,access.outputs)))
-        this.lost('MIDI port disconnected. Check any held notes on the receiver and select the ports again.')
-      this.handlers.ports?.()
+      if(this.access===access)this.portsChanged()
     }
+    this.handlers.ports?.()
+  }
+  portsChanged(){
+    // A port can disappear and return as the same object before open()
+    // settles. Latch the interruption while it is still observable.
+    if(this.pending&&!this.pending.valid())this.cancelOpen()
+    if(this.activeCheck&&!this.activeCheck())
+      this.lost('MIDI port disconnected or changed. Check any held notes on the receiver and select the ports again.')
     this.handlers.ports?.()
   }
   plan(inputId,outputId,mode='internal',notes=false,controls=false,channels=LiveMidi.defaultChannels(),options={}){
@@ -120,10 +131,19 @@ globalThis.LiveMidi=class LiveMidi {
       if(row.notes)bus.rows.push(row)
     }
     const buses=[...grouped.values()]
-    return {input:input||null,output:buses[0]?.port||null,buses,mode:buses.some(b=>b.clock)?'send':mode,
+    const selected=[input,...grouped.keys()].map((port,i)=>{
+      if(!port)return null
+      const key=LiveMidi.identity(port)
+      return ()=>LiveMidi.matches(port,key)&&(i?this.access?.outputs:this.access?.inputs)?.get(key.id)===port
+    })
+    const available=()=>selected.every(check=>!check||check())
+    return {input:input||null,output:buses[0]?.port||null,buses,available,mode:buses.some(b=>b.clock)?'send':mode,
       notes:buses.some(b=>b.rows.length),controls,routes,player,device}
   }
   connect(...args){this.install(this.plan(...args))}
+  cancelOpen(){
+    this.pending?.cancel()
+  }
   // Stage explicit port opens before replacing the working route. A disconnect,
   // late permission result or hotplug during open must never arm a stale route.
   async arm(plan,ready=()=>true,timeout=8000){
@@ -133,34 +153,47 @@ globalThis.LiveMidi=class LiveMidi {
     const {input,buses}=plan
     const outputs=buses.map(b=>b.port)
     const active=port=>port===this.input||this.buses.some(b=>b.port===port)
-    const valid=()=>token===this.revision&&ready()&&
-      (!input||this.access?.inputs.get(input.id)===input&&input.state==='connected')&&
-      outputs.every(output=>this.access?.outputs.get(output.id)===output&&output.state==='connected')
-    const staged=[]
+    const staged=[],opened=[]
+    let cancelled=false,abort
+    const changed=()=>Error('MIDI route changed. Check the ports and apply again.')
+    const valid=()=>!cancelled&&token===this.revision&&ready()&&plan.available()&&
+      opened.every(port=>!port.connection||port.connection==='open')
+    this.pending={staged,valid,cancel:()=>{cancelled=true;abort?.(changed())}}
     try{
       for(const port of [input,...outputs]){
-        if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+        if(!valid())throw changed()
         if(!port||active(port))continue
         staged.push(port)
         if(port.open){
           let timer
-          const deadline=new Promise((_,reject)=>{
-            timer=setTimeout(()=>reject(Error('MIDI port did not respond. Reconnect it and try again.')),timeout)
-          })
-          try{await Promise.race([port.open(),deadline])}
-          finally{clearTimeout(timer)}
+          try{
+            await new Promise((resolve,reject)=>{
+              abort=reject
+              timer=setTimeout(()=>reject(Error('MIDI port did not respond. Reconnect it and try again.')),timeout)
+              Promise.resolve(port.open()).then(()=>{
+                // Web MIDI cannot abort an outstanding native open. Close it
+                // again on late success unless a newer route now owns it.
+                if(!active(port)&&!this.pending?.staged.includes(port)&&port.connection!=='closed')this.closePort(port)
+                resolve()
+              },reject)
+            })
+          }finally{clearTimeout(timer);abort=null}
         }
         if(port.connection&&port.connection!=='open')throw Error('The MIDI port did not open. Check the device.')
+        opened.push(port)
       }
-      if(!valid())throw Error('MIDI route changed. Check the ports and apply again.')
+      if(!valid())throw changed()
+      this.pending=null
       this.install(plan)
     }finally{
+      this.pending=null
       this.opening=false
       for(const port of staged)if(!active(port))this.closePort(port)
     }
   }
-  install({input,output,buses,mode,notes,controls,routes,player,device}){
+  install({input,output,buses,mode,notes,controls,routes,player,device,available}){
     if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
+    this.activeCheck=available
     this.buses=buses
     this.sent=buses[0]?.sent??new Map()
     this.cc=buses[0]?.cc??new Map()
@@ -350,6 +383,8 @@ globalThis.LiveMidi=class LiveMidi {
     catch{this.stats.errors++}
   }
   disconnect(keep=[]){
+    this.cancelOpen()
+    this.activeCheck=null
     this.handlers.disarm?.()
     this.revision++
     const ok=this.drain(true)

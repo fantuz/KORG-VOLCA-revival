@@ -14,6 +14,8 @@ async function launch(platform='darwin',mode='normal'){
     setWindowOpenHandler(){}, isDestroyed:()=>false, getURL:()=>page,
     async executeJavaScript(expression){
       if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
+      const buffer=expression.match(/^StudioOutput\.apply\("(interactive|playback)"\); StudioBenchmark\.rehearse\(/)
+      if(buffer)history.push(['probe',held.size,buffer[1]])
       return false
     }
   })
@@ -32,6 +34,7 @@ async function launch(platform='darwin',mode='normal'){
     }
   }
   const env=mode==='install'?{STUDIO_INSTALL_CHECK:'1'}:{STUDIO_LONG_MODE:'balanced'}
+  if(['before','after'].includes(mode))env.STUDIO_BUFFER_CONTROL=mode
   const modules={electron,'node:fs':{mkdtempSync:()=>''},'node:path':require('node:path'),
     'node:url':require('node:url'),'node:os':require('node:os')}
   vm.runInNewContext(source,{require:key=>modules[key],__dirname,
@@ -71,4 +74,11 @@ test('Mac packaging checks hold during muted measurements and skip installation-
   assert.equal(held.size,0)
   assert.equal(history.filter(x=>x[0]==='probe'&&x[1]===1).length,10)
   assert.deepEqual((await launch('darwin','install')).history,[])
+  for(const order of ['before','after']){
+    const paired=await launch('darwin',order)
+    const long=paired.history.filter(x=>x[0]==='probe'&&x[2])
+    assert.deepEqual(long.map(r=>r[2]),order==='before'?['playback','interactive']:['interactive','playback'])
+    assert.ok(long.every(r=>r[1]===1))
+    assert.equal(paired.held.size,0)
+  }
 })

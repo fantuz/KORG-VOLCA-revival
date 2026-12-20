@@ -12,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import pack, progress, release, stage, upgrade
+from . import pack, progress, release, setup_steps, stage, upgrade
 
 
 class InstallTests(unittest.TestCase):
@@ -141,6 +141,13 @@ class InstallTests(unittest.TestCase):
             else:
                 for section in ("digests", "launches", "upgrades"):
                     combined[section].update(data[section])
+        setup_record = checks_dir / ("install-" + runner + "-setup") / "install-receipt.json"
+        setup = json.loads(setup_record.read_bytes())
+        for steps in (None, setup_steps.STEPS[:-1], setup_steps.STEPS[::-1]):
+            setup_record.write_text(json.dumps(dict(setup, setupSteps=steps)))
+            with self.assertRaisesRegex(ValueError, "Windows setup steps"):
+                stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
+        setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS)))
         stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         for key, wrong in (("edition", "setup"), ("commit", "a"*40), ("digests", full), ("upgrades", {})):
             receipt.write_text(json.dumps({**data, key: wrong}))
@@ -157,6 +164,175 @@ class InstallTests(unittest.TestCase):
         (checks_dir / folder.name).mkdir()
         with self.assertRaisesRegex(ValueError, "separate Windows"):
             stage.verify_receipts(checks_dir, runner, commit, full)
+
+    def setup_host(self):
+        """Fake Inno and the Electron process. Exercise real handoffs, checks and cleanup."""
+        source = self.root / "source"
+        (source / "docs").mkdir(parents=True)
+        (source / "docs/Prism-Circuit.mid").write_bytes(b"prism")
+        (source / "desktop").mkdir()
+        (source / "desktop/package.json").write_text(json.dumps(dict(version=pack.VERSION)))
+        for resource in ["studio.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+            (source / resource).write_text(resource)
+        self.enterContext(patch.object(pack, "ROOT", source))
+        self.enterContext(patch.object(checks, "check_runner", return_value=upgrade.WINDOWS))
+        self.enterContext(patch.dict(os.environ, self.github, STUDIO_INSTALL_EDITION="setup",
+                                     GITHUB_RUN_ID="312", GITHUB_RUN_ATTEMPT="1",
+                                     GITHUB_ENV=str(self.root / "handoff"), LOCALAPPDATA=str(self.root),
+                                     APPDATA=str(self.root)))
+        for name in release.native_files()[upgrade.WINDOWS]:
+            (self.dist / name).write_bytes(name.encode())
+        setup, = self.dist.glob("*.exe")
+        old = setup.name.replace(pack.VERSION, upgrade.PREVIOUS)
+        pin = pack.checksum(source / "NOTICE.md")
+        self.enterContext(patch.object(upgrade, "previous_packages", return_value={old: pin}))
+        def fetch(runner, work, edition):
+            (work / old).write_text("NOTICE.md")
+        self.enterContext(patch.object(upgrade, "fetch_previous", side_effect=fetch))
+        self.enterContext(patch.object(upgrade, "EDITOR_SHA", pin))
+        target = self.root / "Programs" / pack.TITLE
+        shortcut = self.root / "Microsoft/Windows/Start Menu/Programs" / (pack.TITLE + ".lnk")
+        shortcut.parent.mkdir(parents=True)
+        self.installs = []
+        self.registration = None
+        self.enterContext(patch.object(checks, "windows_registration", side_effect=lambda: self.registration))
+
+        def fake_inno(path, *flags, timeout):
+            if path == target / "unins000.exe":
+                self.installs.append("uninstall")
+                target.rename(self.root / ("removed" + str(len(self.installs))))
+                shortcut.unlink()
+                self.registration = None
+                return
+            self.assertIn(path.name, (setup.name, old))
+            self.registration = pack.VERSION if path == setup else upgrade.PREVIOUS
+            self.installs.append(self.registration)
+            app = target / "resources/app"
+            app.mkdir(parents=True, exist_ok=True)
+            shortcut.touch()
+            (target / checks.WIN_EXE).touch()
+            (target / "unins000.exe").touch()
+            (app / "package.json").write_text(json.dumps(dict(version=self.registration)))
+            for item in ["studio.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+                (app / Path(item).name).write_text(item)
+            if path.name == old:
+                (app / "studio.html").write_text("NOTICE.md")
+
+        def fake_driver(trial, phase, version):
+            work = trial.work
+            if phase == "seed":
+                (work / "Performance.mid").write_bytes(b"external file")
+                (work / "profile").mkdir()
+                (work / "profile/song").write_bytes(b"earlier")
+                data = dict(project=pack.checksum(work / "Performance.mid"), draft="d"*64, checkpoint="b"*64)
+                (work / "earlier.json").write_text(json.dumps(data))
+                return
+            label = "pending" if phase == "open" else phase
+            (work / (label + ".json")).write_text(json.dumps(dict(trial.before, samples=3)))
+
+        self.enterContext(patch.object(pack, "smoke", return_value=dict(loop=32, parts=23, restoreTrials=13)))
+        self.enterContext(patch.object(pack, "run", side_effect=fake_inno))
+        self.enterContext(patch.object(upgrade.Upgrade, "drive", fake_driver))
+        return setup
+
+    def run_setup_step(self, step):
+        setup_steps.main(step)
+        if step != "retry":
+            key, value = (self.root / "handoff").read_text().splitlines()[-1].split("=")
+            os.environ[key] = value
+
+    def test_windows_step_boundaries_preserve_all_six_exits_and_one_receipt(self):
+        setup = self.setup_host()
+        journal = self.build / "install-progress.jsonl"
+        for step in setup_steps.STEPS:
+            self.assertFalse(self.receipt.exists())
+            self.run_setup_step(step)
+            summary = progress.summary(journal)
+            self.assertIn(f"| setup-step | {step} | complete |", summary)
+            if step != "retry":
+                self.assertIn("Check incomplete", summary)
+        self.assertEqual(self.installs, [pack.VERSION, "uninstall", upgrade.PREVIOUS, pack.VERSION,
+                                         upgrade.PREVIOUS, pack.VERSION, "uninstall"])
+        self.assertIn("| job | — | complete", summary)
+        self.assertFalse((pack.BUILD / "setup-test").exists())
+        data = json.loads(self.receipt.read_bytes())
+        self.assertEqual(data["setupSteps"], setup_steps.STEPS)
+        self.assertEqual(data["upgrades"][setup.name]["verifiedExits"], upgrade.STAGES)
+        stage.verify_install(self.receipt, upgrade.WINDOWS, self.github["GITHUB_SHA"],
+                             {setup.name: pack.checksum(setup)}, "setup", require_steps=True)
+
+    def test_windows_steps_reject_out_of_order_cross_attempt_and_altered_checkpoints(self):
+        self.setup_host()
+        self.run_setup_step("prepare")
+        with self.assertRaises(FileNotFoundError):
+            self.run_setup_step("seed")
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"), self.assertRaisesRegex(ValueError, "Wrong setup"):
+            self.run_setup_step("clean")
+        path = pack.BUILD / "setup-test/step-prepare.json"
+        path.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "altered setup"):
+            self.run_setup_step("clean")
+        self.assertEqual(self.installs, [])
+        self.assertFalse(self.receipt.exists())
+
+    def test_changed_setup_package_cannot_start_an_upgrade(self):
+        setup = self.setup_host()
+        for step in ["prepare", "clean", "seed"]:
+            self.run_setup_step(step)
+        setup.write_bytes(b"different")
+        with self.assertRaisesRegex(ValueError, "package or Project MIDI"):
+            self.run_setup_step("update")
+        self.assertEqual(self.installs[-1], upgrade.PREVIOUS)
+        self.assertFalse(self.receipt.exists())
+        self.assertIn("Check incomplete", progress.summary(self.build / "install-progress.jsonl"))
+
+    def test_changed_installed_editor_blocks_the_next_setup_step(self):
+        self.setup_host()
+        for step in ["prepare", "clean", "seed"]:
+            self.run_setup_step(step)
+        (self.root / "Programs" / pack.TITLE / "resources/app/studio.html").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "Installed Studio changed"):
+            self.run_setup_step("update")
+        self.assertEqual(self.installs[-1], upgrade.PREVIOUS)
+        self.assertFalse(self.receipt.exists())
+
+    def test_rollback_checks_installed_version_before_launching_installer(self):
+        self.setup_host()
+        for step in ["prepare", "clean", "seed", "update"]:
+            self.run_setup_step(step)
+        self.registration = "different"
+        with self.assertRaisesRegex(RuntimeError, "unexpected installed version"):
+            self.run_setup_step("rollback")
+        self.assertEqual(self.installs[-1], pack.VERSION)
+        self.assertFalse(self.receipt.exists())
+        with self.assertRaisesRegex(ValueError, "progress log"):
+            self.run_setup_step("rollback")
+
+    def test_windows_stalled_update_retains_seed_and_refuses_to_advance(self):
+        self.setup_host()
+        for step in ["prepare", "clean", "seed"]:
+            self.run_setup_step(step)
+        journal = self.build / "install-progress.jsonl"
+        seed = journal.read_bytes()
+        with (patch.object(pack, "run", side_effect=subprocess.TimeoutExpired("setup", 120)),
+              self.assertRaises(subprocess.TimeoutExpired)):
+            self.run_setup_step("update")
+        self.assertTrue(journal.read_bytes().startswith(seed))
+        self.assertIn("| setup-step | update | failed |", progress.summary(journal))
+        self.assertIn("TimeoutExpired (limit 120 s)", progress.summary(journal))
+        with self.assertRaises(FileNotFoundError):
+            self.run_setup_step("rollback")
+        self.assertFalse(self.receipt.exists())
+
+    def test_windows_altered_snapshot_cannot_reach_retry(self):
+        self.setup_host()
+        for step in ["prepare", "clean", "seed", "update", "rollback"]:
+            self.run_setup_step(step)
+        (pack.BUILD / "setup-test/snapshot/song").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Saved upgrade evidence changed"):
+            self.run_setup_step("retry")
+        self.assertEqual(self.installs[-1], upgrade.PREVIOUS)
+        self.assertFalse(self.receipt.exists())
 
     def test_edition_limits_prior_download_and_rejects_invalid_selection(self):
         pinned = upgrade.previous_packages(upgrade.WINDOWS)
@@ -194,7 +370,7 @@ class InstallTests(unittest.TestCase):
             upgrade.previous_packages("Linux-X64")
 
         def wrong(*args, timeout):
-            self.assertIn("/releases/download/studio-v2.11.0/", args[-1])
+            self.assertIn(f"/releases/download/studio-v{upgrade.PREVIOUS}/", args[-1])
             self.assertEqual(timeout, 185)
             self.assertEqual(args[args.index("--max-time")+1], "90")
             args[-2].write_bytes(b"unverified")

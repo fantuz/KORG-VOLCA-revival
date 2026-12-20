@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.12'
-  document.title='Volca Revival Studio 2.12 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.13'
+  document.title='Volca Revival Studio 2.13 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -557,10 +557,19 @@ $('rhythm').onclick=()=>{
   refresh()
   dialog.showModal()
 }
-$('accent').onclick=()=>change(()=>step().accent=!step().accent)
-$('condition').onchange=e=>change(()=>step().condition=e.target.value)
-$('stutter').onchange=e=>change(()=>step().stutter=+e.target.value)
-$('roll').onchange=e=>change(()=>step().roll=e.target.value||null)
+// Replace one local Keys, Beats or Kick step as a group. StudioMix also
+// checks that it was local when read and still belongs to this score.
+function changePhrase(fn){
+  change(()=>{
+    fn()
+    if(playing&&(part===3||part>=12)&&S.active(step(),part)&&!ports.notes&&timing.local(ports,write))
+      graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{replace:true})
+  })
+}
+$('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent)
+$('condition').onchange=e=>changePhrase(()=>step().condition=e.target.value)
+$('stutter').onchange=e=>changePhrase(()=>step().stutter=+e.target.value)
+$('roll').onchange=e=>changePhrase(()=>step().roll=e.target.value||null)
 $('capture').onclick=()=>change(()=>{
   const {color,decay,cutoff}=p.mix[part]
   lane().locks[selected]=lane().locks[selected]?null:{color,decay,cutoff:step().cutoff??cutoff}
@@ -575,10 +584,10 @@ function pitchTo(s,n){
   s.note=Math.min(n,highest)
 }
 $('pitch').onchange=e=>{
-  change(()=>pitchTo(step(),+e.target.value))
+  changePhrase(()=>pitchTo(step(),+e.target.value))
   if(!playing)preview(part,selected)
 }
-$('chord').onchange=e=>change(()=>{
+$('chord').onchange=e=>changePhrase(()=>{
   const s=step()
   s.chord=e.target.value
   if(s.note!==null)pitchTo(s,s.note)
@@ -589,7 +598,8 @@ for(const id of ['gate','velocity','offset','lock','depth']){
     const field=$(id)
     if(id==='lock'&&field.value===''){change(()=>step().cutoff=null);return}
     if(!field.value||!field.validity.valid){editor();return}
-    change(()=>step()[id==='lock'?'cutoff':id]=+field.value)
+    const apply=id==='depth'?changePhrase:change
+    apply(()=>step()[id==='lock'?'cutoff':id]=+field.value)
   }
 }
 $('write').onclick=()=>{
@@ -688,7 +698,7 @@ async function audio(rebuild=false){
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
   if(!ctx){
-    const owner=ctx=new AudioContext({latencyHint:'interactive'})
+    const owner=ctx=new AudioContext({latencyHint:StudioOutput.current})
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
     try{
       graph=new StudioMix(ctx,p)

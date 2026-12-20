@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.12.0"
+VERSION = "2.13.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -103,6 +103,15 @@ DOCS = {
     "docs/studio-2.11/Hosted-2.10-vs-2.11.json": "Hosted-2.10-vs-2.11.json",
     "docs/studio-2.11/Windows-2.10-vs-2.11.json": "Windows-2.10-vs-2.11.json",
     "docs/studio-2.11/Rehearsal-2.11.json": "Rehearsal-2.11.json",
+    "docs/studio-2.12/Intel-2.11-vs-2.12.json": "Intel-2.11-vs-2.12.json",
+    "docs/studio-2.12/Intel-repeat-2.11-vs-2.12.json": "Intel-repeat-2.11-vs-2.12.json",
+    "docs/studio-2.12/Repeat-2.11-vs-2.12.json": "Repeat-2.11-vs-2.12.json",
+    "docs/studio-2.12/Hosted-2.11-vs-2.12.json": "Hosted-2.11-vs-2.12.json",
+    "docs/studio-2.12/Windows-2.11-vs-2.12.json": "Windows-2.11-vs-2.12.json",
+    "docs/studio-2.12/Rehearsal-2.12.json": "Rehearsal-2.12.json",
+    "workstation/output-check.md": "output-check.md",
+    "workstation/queued-phrases.md": "queued-phrases.md",
+    "recovery/coverage_compare.md": "coverage_compare.md",
     "workstation/late-additions.md": "late-additions.md",
     "workstation/clock-stability.md": "clock-stability.md",
     "workstation/reconnect.md": "reconnect.md",
@@ -153,6 +162,8 @@ load Studio-2.3-order.json for repeated pairs split by playback order.
 Review a set before a show with routing_checks.md. For range merges see automation.md.
 Try a minute with long-rehearsal.md. See startup.md and board_records.md.
 Read live-edits.md, audio-recovery.md and record_reconciliation.md.
+Compare your audio buffer with output-check.md. See queued-phrases.md and
+coverage_compare.md for live edits and reviewing two readback records.
 Read late-additions.md, reconnect.md, clock-stability.md and coverage_review.md.
 Open Windows-2.10-vs-2.11.json in the timing comparison to review older starts.
 Read first-audio.md, stalls-2.9.md and install_check.md.

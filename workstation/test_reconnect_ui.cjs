@@ -53,9 +53,66 @@ async function main(){
     assert.deepEqual(await read(()=>portFields().map(f=>f.value)),['','',''])
     await click('connect')
     assert.deepEqual(await read(()=>log),[])
+    // Delay the last open while the other two ports are already staged.
+    // A disappeared device can come back with exactly the same object.
+    for(const action of ['cancel','close','pulse','swap']){
+      await read(()=>{
+        log.length=0
+        const c=window.waitingPort=mock.outputs.get('c'),open=c.open.bind(c)
+        c.open=()=>new Promise(resolve=>{
+          window.reply=()=>{c.open=open;resolve(open())}
+        })
+      })
+      await click('reviewPorts');await click('connect')
+      await wait(()=>!!window.reply&&ports.opening)
+      assert.equal(await page.innerText('#connect'),'Cancel opening')
+      assert.deepEqual(await read(()=>log),['open a','open b'])
+      if(action==='cancel')await click('connect')
+      if(action==='close')await read(()=>$('io').close())
+      if(action==='pulse')await read(()=>{
+        const b=mock.outputs.get('b')
+        b.state='disconnected';mock.onstatechange()
+        b.state='connected';mock.onstatechange()
+      })
+      if(action==='swap')await read(()=>{
+        mock.outputs.set('c',port('output','c','Drums'))
+        mock.onstatechange()
+      })
+      await page.waitForFunction(()=>!ports.opening,null,{timeout:2500})
+      assert.deepEqual(await read(()=>[ports.input,ports.output,playing,write]),[null,null,false,false])
+      assert.deepEqual(await read(()=>portFields().map(f=>f.value)),['','',''])
+      assert.deepEqual(await read(()=>log.slice(2)),['close a','close b','close c'])
+      await read(()=>{reply();delete window.reply})
+      await wait(()=>waitingPort.connection==='closed')
+      assert.deepEqual(await read(()=>log.slice(5)),['open c','close c'])
+      if(action==='close'){await click('midi');await click('toLive')}
+      assert.ok(await page.isVisible('#reviewPorts'))
+      const n=await read(()=>log.length)
+      await click('connect')
+      assert.equal(await read(()=>log.length),n)
+    }
+    await read(()=>{log.length=0})
     await click('reviewPorts');await click('connect')
     await wait(()=>!!ports.input&&ports.buses.length===2)
     assert.deepEqual(await read(()=>log),['open a','open b','open c'])
+    await page.selectOption('#sync','follow')
+    await click('connect');await wait(()=>ports.mode==='follow')
+    await read(()=>$('io').close())
+    await click('write')
+    await read(()=>{
+      window.previousInput=ports.input.onmidimessage
+      previousInput({data:[0xfa],timeStamp:performance.now()})
+    })
+    await wait(()=>playing&&write)
+    await read(()=>{mock.outputs.get('c').manufacturer='Changed';mock.onstatechange()})
+    assert.deepEqual(await read(()=>[playing,write,ports.input,ports.output]),[false,false,null,null])
+    await click('midi');await click('toLive')
+    assert.ok(await page.isDisabled('#reviewPorts'))
+    await read(()=>{mock.outputs.get('c').manufacturer='Synthetic';mock.onstatechange()})
+    await click('reviewPorts');await click('connect')
+    await wait(()=>ports.mode==='follow')
+    await read(()=>previousInput({data:[0xfb],timeStamp:performance.now()}))
+    assert.deepEqual(await read(()=>[playing,write]),[false,false])
     await read(()=>$('io').close())
     await read(()=>navigator.mediaDevices.dispatchEvent(new Event('devicechange')))
     await click('keepDevice')
@@ -70,7 +127,7 @@ async function main(){
     assert.deepEqual(await read(()=>[playing,write,!!ports.input,!!ports.output]),[false,false,false,false])
     assert.equal(await read(()=>JSON.stringify(p)),before)
     assert.deepEqual(errors,[])
-    console.log('Device replacement, three-port review, explicit reconnect, local continuity, reset and forget passed.')
+    console.log('Three-port review, late replies, swaps, brief losses, stale clock, local continuity and audio reset passed.')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

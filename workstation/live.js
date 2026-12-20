@@ -1,6 +1,13 @@
 // MIDI dialog and routing. Choices live here, outside the project and all exports.
 'use strict'
 let routeChange=0
+function cancelApplying(){
+  routeChange++
+  if(!ports.opening)return
+  ports.cancelOpen()
+  if(previousRoute?.review)retainRoute()
+  $('portInfo').textContent='Opening cancelled. Check the ports before applying again.'
+}
 // Keep a successful route only in this window. Port names alone are ambiguous.
 let previousRoute=null
 const portFields=()=>[$('midiIn'),$('midiOut'),...$('extraOutputs').querySelectorAll('select.port')]
@@ -8,7 +15,7 @@ function rememberRoute(transmit){
   const keys=portFields().map((field,i)=>{
     if(i===1&&!transmit||!field.value)return null
     const port=(i?ports.access.outputs:ports.access.inputs).get(field.value)
-    return {id:port.id,name:port.name||'',maker:port.manufacturer||''}
+    return LiveMidi.identity(port)
   })
   previousRoute={keys,lost:false,review:null}
   $('reconnect').hidden=true
@@ -25,8 +32,7 @@ function checkRoute(review=false){
   const matches=route.keys.map((key,i)=>{
     if(!key)return null
     const port=(i?ports.access.outputs:ports.access.inputs).get(key.id)
-    return port?.state==='connected'&&(port.name||'')===key.name&&
-      (port.manufacturer||'')===key.maker?port:null
+    return LiveMidi.matches(port,key)?port:null
   })
   const missing=route.keys.filter((k,i)=>k&&!matches[i])
   const button=$('reviewPorts')
@@ -142,7 +148,7 @@ function inputFields(){
 }
 function settingsChanged(){
   forgetRoute()
-  routeChange++
+  cancelApplying()
   StudioRig.invalidate()
   $('pendingRoute').hidden=!ports.access
   updatePreview()
@@ -192,14 +198,15 @@ function describeRoute(){
   return [input,...outputs,ports.mode==='follow'?'Following clock':''].filter(Boolean).join('  ·  ')||'MIDI off'
 }
 async function applyRouting(){
+  if(ports.opening){cancelApplying();return}
   const free=()=>!playing&&!recorder?.active&&!recordPending&&!$('play').disabled
   if(!free()){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
   if(previousRoute?.lost){
     checkRoute()
     if(!previousRoute?.review){$('portInfo').textContent='Review previous ports or select new ports first.';return}
   }
-  const token=++routeChange
-  const ready=()=>token===routeChange&&$('io').open&&free()
+  const token=++routeChange,review=previousRoute?.review
+  const ready=()=>token===routeChange&&$('io').open&&free()&&(!review||review===previousRoute?.review)
   $('connect').disabled=$('probe').disabled=true
   try{
     const remap=LiveMidi.validateChannels(channels.map(el=>+el.value))
@@ -215,10 +222,16 @@ async function applyRouting(){
           velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
         device:$('sendNotes').checked?deviceChoice():null,extra})
     if(!plan.input&&!plan.output){portsOff();return}
-    $('portInfo').textContent='Opening selected ports…'
     await audio()
-    if(!ready())return
+    if(!ready())throw Error('Check the ports and apply again.')
+    $('portInfo').textContent='Opening selected ports…'
+    $('connect').textContent='Cancel opening'
+    $('connect').disabled=false
     await ports.arm(plan,ready)
+    if(!ready()||ports.buses!==plan.buses){
+      if(ports.buses===plan.buses)portsOff(true)
+      return
+    }
     rememberRoute(transmit)
     stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
     $('bpm').value=p.bpm
@@ -231,9 +244,11 @@ async function applyRouting(){
     $('pendingRoute').hidden=true
     showAssignment()
   }catch(err){
+    if(token!==routeChange)return
     if(!ports.input&&!ports.output)portsOff(true)
     $('portInfo').textContent=err.message
   }finally{
+    $('connect').textContent='Apply routing'
     $('connect').disabled=$('probe').disabled=false
     globalThis.StudioAutomation?.refresh()
     activity()

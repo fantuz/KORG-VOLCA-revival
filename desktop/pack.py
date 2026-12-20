@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.12.0"
+VERSION = "2.13.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -70,11 +70,17 @@ def smoke(executable, *, install_only=False):
         path = Path(folder) / "receipt.json"
         print("Testing", executable, flush=True)
         long_mode = os.environ.get("STUDIO_LONG_MODE") if sys.platform == "darwin" and not install_only else None
-        subprocess.run([executable, "--studio-smoke"], timeout=480 if long_mode else 300, check=True,
+        subprocess.run([executable, "--studio-smoke"], timeout=720 if long_mode and os.environ.get("STUDIO_BUFFER_CONTROL") else 480 if long_mode else 300, check=True,
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path),
                             "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
         if long_mode:
+            if os.environ.get("STUDIO_BUFFER_CONTROL") in ("before", "after"):
+                control = result.pop("bufferRehearsal")
+                print("Studio playback buffer", json.dumps(control, separators=(",", ":")), flush=True)
+                if (control.get("mode") != long_mode or control.get("format") != "studio-rehearsal/1"
+                        or control.get("voices") != 5504 or len(control.get("clocks", [])) != 8):
+                    raise ValueError("Incomplete Playback buffer check")
             rehearsal = result.pop("longRehearsal")
             print("Studio desktop rehearsal", json.dumps(rehearsal, separators=(",", ":")), flush=True)
             if rehearsal.get("mode") != long_mode or rehearsal.get("status") not in ("ok", "incomplete", "unavailable"):

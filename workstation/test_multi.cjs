@@ -156,6 +156,85 @@ test('replacing a port mid-open never arms the substitute or leaves another stag
   assert.equal(live.input,null)
 })
 
+function delayOpen(p){
+  let started,finish
+  const waiting=new Promise(resolve=>{started=resolve})
+  const open=p.open.bind(p)
+  p.open=()=>new Promise(resolve=>{finish=()=>resolve(open());started()})
+  return {waiting,finish:()=>finish()}
+}
+
+test('even a brief port loss cancels a pending open before the driver replies',async()=>{
+  const {live,plan,input,a,b,c}=rig()
+  const delay=delayOpen(c)
+  const apply=live.arm(plan([row('b',bass()),row('c',null)]))
+  await delay.waiting
+  b.state='disconnected';live.portsChanged()
+  b.state='connected';live.portsChanged()
+  await assert.rejects(apply,/changed/)
+  assert.equal(live.opening,false)
+  assert.deepEqual([input,a,b,c].map(p=>p.closes),[1,1,1,1])
+  assert.ok(!input.onmidimessage&&!live.input&&!live.output)
+  delay.finish()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(c.connection,'closed')
+  assert.equal(c.closes,2)
+})
+
+test('late driver replies after a timeout cannot open a hidden port or close a newer route',async()=>{
+  for(const retry of ['none','staged','active']){
+    const {live,plan,input,a}=rig()
+    const original=input.open
+    const delay=delayOpen(input)
+    await assert.rejects(live.arm(plan([]),()=>true,5),/respond/)
+    assert.equal(input.closes,1)
+    input.open=original
+    const output=retry==='staged'?delayOpen(a):null
+    const next=retry==='none'?null:live.arm(plan([]))
+    if(output)await output.waiting
+    else await next
+    delay.finish()
+    await new Promise(resolve=>setImmediate(resolve))
+    if(output){output.finish();await next}
+    const active=retry!=='none'
+    assert.equal(input.connection,active?'open':'closed')
+    assert.equal(input.closes,active?1:2)
+    assert.equal(live.input,active?input:null)
+  }
+})
+
+test('cancelling a pending expansion closes only its additions and keeps the old queue',async()=>{
+  const {live,plan,input,hit,a,b,c}=rig()
+  await live.arm(plan([]));hit(3)
+  const listener=input.onmidimessage,queue=structuredClone(a.pending)
+  const delay=delayOpen(c)
+  const apply=live.arm(plan([row('b',bass()),row('c',null)]))
+  await delay.waiting
+  live.cancelOpen()
+  await assert.rejects(apply,/changed/)
+  assert.equal(input.onmidimessage,listener)
+  assert.equal(live.output,a)
+  assert.deepEqual([input,a,b,c].map(p=>p.closes),[0,0,1,1])
+  assert.deepEqual(a.pending,queue)
+  delay.finish()
+})
+
+test('changed device metadata invalidates the selected plan and the active route',async()=>{
+  const {live,plan,a,b,input,lost}=rig()
+  const proposal=plan([])
+  input.manufacturer='New maker'
+  await assert.rejects(live.arm(proposal),/changed/)
+  assert.equal(input.opens,0)
+  await live.arm(plan([],'follow'))
+  b.name='Different spare port';live.portsChanged()
+  assert.equal(live.input,input)
+  a.name='Replacement';live.portsChanged()
+  assert.equal(live.input,null)
+  assert.equal(live.output,null)
+  assert.equal(lost.length,1)
+  assert.equal(lost[0][1],true)
+})
+
 test('unplugging a secondary destination releases all surviving ports and ignores stale input',async()=>{
   const {live,access,plan,hit,input,a,b,c,at,notes,lost}=rig()
   const original=Object.getOwnPropertyDescriptor(globalThis,'navigator')

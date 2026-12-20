@@ -15,19 +15,36 @@ The test also saves a separate copy of [Prism Circuit](../docs/Prism-Circuit.mid
 
 ## Interrupted upgrade, rollback and retry
 
-After the clean checks pass, each runner downloads the matching [2.11 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.11.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.11.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.11 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/56517a4db8926442c144319a495ebbf0a54d7602/studio.html) before opening it.
+Each runner downloads the matching [2.12 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.12.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.12 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/3b546530ff99188c5cc86195586234310db0fe01/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.11 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.12 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.12 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.11 package. Check the snapshot again and restore it to a separate, empty location. Open 2.11 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.12 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.12 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.13 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.13 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.12 package. Check the snapshot again and restore it to a separate, empty location. Open 2.12 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.13 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
 The interruption affects the test driver after the installer and app have exited cleanly. Power loss, killing a running installer, automatic repair and OS discovery of an existing profile remain untested. This rehearsal uses a generated profile on one host per architecture. Keep [separate project and Librarian backups](../recovery/librarian.md) before upgrading. Close Studio before replacing its files.
+
+## Windows Setup checkpoints
+
+On Windows Server 2025, Setup uses [six workflow steps](setup_steps.py) on one fresh host. Every step checks the commit, run and attempt. A digest passed through the job environment binds each new step to the previous step's local record. The downloaded EXE, the prior EXE and the external Project MIDI file are checked again at every step. After the old installation is in place, the next step checks the installation path, shortcut, registered version, app metadata and editor digest before launching another installer.
+
+| Step | Evidence on success | Next launch |
+| --- | --- | --- |
+| `prepare` | Package inventory, verified previous installer and saved Project MIDI | New installer on an empty host |
+| `clean` | Clean launch, uninstallation and removal of app, registration and shortcut | Previous installer |
+| `seed` | Old installation, saved profile and three-sample project | New installer over old version |
+| `update` | Controlled interruption after the first close and successful restart | Old installer over new version |
+| `rollback` | Verified snapshot copied into a separate profile and reopened | New installer on recovered state |
+| `retry` | Second upgrade, restart, removal and final receipt | None |
+
+The [checkpoint action](../.github/actions/windows-install/action.yml) uploads cumulative phase and available exit logs before each subsequent installer launch. For example, after `seed` on the first attempt, look for `checkpoint-Windows-X64-setup-1-seed`. If a host disappears during `update`, that artifact still shows how far the preceding steps got. Check the step's status and last event. An interrupted upload can leave a partial record. These artifacts expire after seven days and carry no profiles, package bytes or permission to resume an interrupted attempt.
+
+Only `retry` can write the final success receipt. Hosted staging requires all six names in `setupSteps` in the order shown, along with the independent ZIP receipt. Retrying a job starts from an empty host with the same original build. A missing checkpoint, altered digest or changed attempt stops the check.
 
 ## Diagnose a stalled check
 
@@ -42,7 +59,7 @@ For [issue #171](https://github.com/fantuz/KORG-VOLCA-revival/issues/171), the i
 | Upgrade driver / Electron shutdown within that driver | 150 / 20 seconds |
 | Folder rename | 15 seconds, including up to 10 seconds of retries for Windows errors 5, 32 and 33 |
 
-The check step has a 12-minute limit within a 20-minute job. A timeout fails the check. Keep diagnostic logs separate from the success receipts. Recheck a failed package on a fresh runner and retain the earlier attempt for comparison.
+Each Windows Setup step has a six-minute watchdog around the work and an eight-minute workflow limit including progress upload. Other editions retain their 12-minute check step. Each job has a 20-minute limit. If the host stops reporting, a local watchdog may be unable to record a timeout. Distinguish a missing host response from an explicit failure or timeout event. A timeout fails the check. Keep diagnostic logs separate from the success receipts. Recheck a failed package on a fresh runner and retain the earlier attempt for comparison.
 
 Each swap checks the destination again before every rename. If the current tree is locked, the check leaves it in place. If promotion fails after retirement, the check restores the prior tree only when the destination remains free. A newly occupied destination or a blocked restore stops the swap without merging or overwriting trees. These tests operate in disposable directories that the job cleans up afterward.
 

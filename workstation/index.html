@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.12</title>
+<title>Volca Revival Studio 2.13</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -144,7 +144,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.12</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.13</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -571,6 +571,26 @@
  <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
  <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
  <p id="timingStatus"></p>
+ <details id="outputPanel" class="benchPanel">
+  <summary>Audio buffer</summary>
+  <p>Check how fast the output clock runs. Larger buffers may help uneven playback but can delay the first sound. Your browser may ignore a request.</p>
+  <div class="actions">
+   <button id="checkOutput">Compare buffers</button><button hidden id="stopOutput">Cancel</button>
+   <button hidden id="saveOutput">Save comparison</button>
+  </div>
+  <p>Six silent checks take about 15 seconds. Keep this window in front. Closer to 100% is better.</p>
+  <div id="outputRows"></div>
+  <div class="actions">
+   <label>Audio buffer<select id="outputHint">
+    <option value="interactive">Interactive</option>
+    <option value="balanced">Balanced</option>
+    <option value="playback">Playback</option>
+   </select></label>
+   <button id="useOutput">Apply buffer</button>
+  </div>
+  <p>This window only. Stop, turn off Overdub and disconnect MIDI before switching. If audio is open, choose Restore audio afterwards.</p>
+  <output id="outputStatus" role="status">Using Interactive.</output>
+ </details>
  <section class="benchPanel">
   <div class="benchChoices">
    <label>Workload<select id="timingLoad"><option value="reference">Reference · 6 notes</option><option value="dense">Dense · 23 parts</option><option value="sustained">Sustained · 4 bars</option></select></label>
@@ -680,6 +700,7 @@
 <script src="stems.js"></script>
 <script src="latency.js"></script>
 <script src="audio_health.js"></script>
+<script src="output_clock.js"></script>
 <script src="benchmark.js"></script>
 <script src="long_rehearsal.js"></script>
 <script src="app.js"></script>
@@ -689,6 +710,7 @@
 <script src="automation_ui.js"></script>
 <script src="timing_compare.js"></script>
 <script src="rig.js"></script>
+<script src="output_ui.js"></script>
 <script src="arrange.js"></script>
 <script src="beatgrid.js"></script>
 <script src="exchange.js"></script>

@@ -36,7 +36,10 @@ globalThis.TakeRecorder = (() => {
         if(this.remaining){
           // Some engines expose zero input channels between voices. Count
           // that quantum as silence so rests keep their duration in the WAV.
-          const l=input[0],r=input[1]||l,frames=l?.length??outputs[0][0].length
+          const l=input[0],r=input[1]||l
+          // A timing tap has no output channels. During rests use the
+          // context's quantum size, or the original Web Audio 128 frames.
+          const frames=l?.length??outputs[0]?.[0]?.length??globalThis.renderQuantumSize??128
           // Count the worklet's actual frames independently of the WAV
           // chunks. A silent quantum is valid. A clock jump is different.
           const count=Math.min(frames,this.remaining),clock=this.clock
@@ -106,7 +109,12 @@ globalThis.TakeRecorder = (() => {
       if(!this.node){
         await this.prepare()
         if(this.abandoned)throw Error("Audio was interrupted.")
-        const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{channelCount:2,channelCountMode:'explicit'})
+        // The timing recorder consumes the meter directly. Connecting
+        // another silent destination can let the browser change clocks
+        // after prolonged silence. The ordinary set recorder is unchanged.
+        const node=this.node=new AudioWorkletNode(this.ctx,'set-writer',{
+          channelCount:2,channelCountMode:'explicit',numberOfOutputs:timing?0:1
+        })
         node.port.onmessage=({data})=>{
           if(data.onset!=null){
             if(this.anchor&&!this.firstSignal){
@@ -126,7 +134,7 @@ globalThis.TakeRecorder = (() => {
           }else this.chunks.push(new Int16Array(data.bytes,0,data.size))
         }
         this.bus.connect(node)
-        node.connect(this.ctx.destination) // silent output keeps the parallel tap running
+        if(!timing)node.connect(this.ctx.destination)
       }
       this.chunks=[]
       this.continuity=null

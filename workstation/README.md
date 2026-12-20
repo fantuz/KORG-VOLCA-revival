@@ -1,8 +1,10 @@
-# Volca Revival Studio 2.12
+# Volca Revival Studio 2.13
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.12 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.13 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.12** · [Add a late note](late-additions.md), [review a returning cable](reconnect.md) and [check clock stability](clock-stability.md).
+**New in 2.13** · [Compare audio buffers](output-check.md), [edit queued chords and rolls](queued-phrases.md) and [recover interrupted routing](reconnect.md).
+
+**From 2.12** · [Add a late note](late-additions.md), [review a returning cable](reconnect.md) and [check clock stability](clock-stability.md).
 
 **From 2.11** · [Edit steps while playing](live-edits.md), [recover interrupted audio](audio-recovery.md) and [compare Mac clock speeds](long-rehearsal.md).
 
@@ -16,6 +18,10 @@
 
 | Feature | Try it in Studio |
 | --- | --- |
+| [Audio buffers](output-check.md) | Compare the clock twice per buffer before a performance. Apply a request only after stopping and disconnecting MIDI. |
+| [Queued edits](queued-phrases.md) | Change a Keys chord, a Kick roll or a Beats stutter while a local pattern plays. |
+| [Interrupted routing](reconnect.md) | Cancel an opening attempt or review the ports again after a device changes. |
+| [Readback comparison](../recovery/coverage_compare.md) | Compare two declarations of Bass or Keys memory coverage even when their totals agree. |
 | [Late additions](late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
 | [Reconnect devices](reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
 | [Mac clocks](clock-stability.md) | Compare elapsed and audio time under load. Live and Balanced can prepare busy local steps earlier during sustained clock drift. |
@@ -26,7 +32,7 @@
 | [Bass and Keys](../recovery/record_reconciliation.md) | Check that service reports, memory records and starts refer to the same board before drawing conclusions. |
 | [Cold starts](startup.md) | Press **Play** with local audio in Balanced. Studio can start sooner when the audio clock settles. |
 | [Long rehearsal](long-rehearsal.md) | In **MIDI → Timing**, play a continuous minute of generated music. Inspect each section for missed attacks and late voice setup. |
-| [Upgrade and rollback](../desktop/install_check.md) | Save a project, a set and any takes in 2.11. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
+| [Upgrade and rollback](../desktop/install_check.md) | Save a project, a set and any takes in 2.12. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
 | [First audio](first-audio.md) | Compare the first signal with its notification. [Review starts](timing_compare.md#first-attack-and-timer-gaps) to separate the mixer, clock and recorder waits. |
 | [Sustained playback](stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
 | [Bass and Keys](../recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](../recovery/service_history.md). |
@@ -63,7 +69,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.12 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.13 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

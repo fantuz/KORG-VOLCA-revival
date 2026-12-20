@@ -1,0 +1,25 @@
+name: Studio Windows installer step
+description: Complete one guarded installer visit and retain progress before the next visit.
+inputs:
+  phase:
+    description: Step name in desktop.setup_steps.STEPS
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check ${{ inputs.phase }}
+      shell: pwsh
+      env:
+        STUDIO_INSTALL_CHECK: '1'
+        STUDIO_PHASE: ${{ inputs.phase }}
+      run: python -m desktop.setup_steps $env:STUDIO_PHASE
+    - name: Retain progress before the next installer launch
+      if: always() && inputs.phase != 'retry'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: checkpoint-Windows-X64-setup-${{ github.run_attempt }}-${{ inputs.phase }}
+        path: |
+          build/install-progress.jsonl
+          build/exit-progress.jsonl
+        if-no-files-found: error
+        retention-days: 7

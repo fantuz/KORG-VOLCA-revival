@@ -63,9 +63,9 @@ globalThis.StudioMix = class StudioMix {
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
   }
-  editQueued(p,frames,scene,i,n,add,origin){
+  editQueued(p,frames,scene,i,n,add,origin,{replace=false}={}){
     const lane=p.scenes[scene][i]
-    if(n>=lane.length)return
+    if(n>=lane.length||replace&&(origin==null||!add||i!==3&&i<12))return
     // A tie or slide depends on an adjacent voice whose envelope may have
     // already been built. Let the normal scheduler handle those transitions.
     const cell=lane.steps[n],next=lane.steps[(n+1)%lane.length]
@@ -80,8 +80,21 @@ globalThis.StudioMix = class StudioMix {
       const pos=Score.timeAt(p,i,position)
       if(pos===null||pos%lane.length!==n)continue
       if(!add){edit.occupied.delete(i);continue}
-      if(edit.occupied.has(i)||this.ctx.state!=='running'||when-this.ctx.currentTime<=.006)continue
+      const occupied=edit.occupied.has(i)
+      if((occupied&&!replace)||this.ctx.state!=='running'||when<=this.ctx.currentTime+.006)continue
       const events=Score.events(lane,i,pos,pos+edit.remaining,{linked:p.linked})
+      if(occupied){
+        // An origin can recur several times in one queue. Only replace
+        // this occurrence, including its offset chord or later roll hits.
+        // A roll already underway keeps every pulse, even future ones.
+        const until=frames[k+1]?.when??when+edit.elapsed(24)
+        const now=this.ctx.currentTime
+        if(when<=now+.006)continue
+        for(const note of this.voices.live)
+          if(note.origin===origin&&note.t>=when&&note.t<until)this.voices.discard(note,now)
+        // A new Beats pass condition can deliberately leave this slot empty.
+        edit.occupied.delete(i)
+      }
       if(!events.length)continue
       // Each frame admits at most one batch per part. No transport advance,
       // automation, metronome tick, MIDI send or replay of the other parts.

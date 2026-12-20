@@ -7,7 +7,7 @@ from pathlib import Path
 from shutil import copyfile
 
 from workstation import package
-from . import release, upgrade
+from . import release, setup_steps, upgrade
 
 
 MIN_NATIVE_SIZE = 20_000_000
@@ -24,7 +24,7 @@ def prepare(review):
     return title
 
 
-def verify_install(path, runner, commit, digests, edition="all"):
+def verify_install(path, runner, commit, digests, edition="all", *, require_steps=False):
     """Only stage the exact bytes a separate host installed and removed."""
     if not path.is_file() or path.is_symlink():
         raise ValueError("Missing installation receipt on " + runner)
@@ -32,6 +32,8 @@ def verify_install(path, runner, commit, digests, edition="all"):
     expected = dict(format="studio-install/1", version=release.VERSION, runner=runner,
                     commit=commit, digests=digests)
     launches = data.get("launches", {})
+    if require_steps and data.get("setupSteps") != setup_steps.STEPS:
+        raise ValueError("Missing or incomplete Windows setup steps")
     if (not commit or any(data.get(key) != value for key, value in expected.items())
             or data.get("edition", "all") != edition
             or data.get("removed") is not True or data.get("projectPreserved") is not True
@@ -59,7 +61,7 @@ def verify_receipts(checks, runner, commit, digests, *, split_windows=False):
     for edition in upgrade.EDITIONS:
         files = upgrade.select_packages(runner, digests, edition)
         verify_install(checks / (base + "-" + edition) / "install-receipt.json",
-                       runner, commit, files, edition)
+                       runner, commit, files, edition, require_steps=split_windows and edition == "setup")
         verified.update(files)
     if verified != digests.keys():
         raise ValueError("Incomplete Windows installation coverage")
