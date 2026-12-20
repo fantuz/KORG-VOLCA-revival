@@ -1,35 +1,70 @@
 [Code]
-// Open existing files read-only and deny sharing for the duration of the
-// probe. Let short-lived readers finish before asking the user to retry.
-function StudioCanOpen(const FileName: String): Boolean;
-var
-  Attempt: Integer;
-  Probe: TFileStream;
+// Keep the exclusive read check. Capture the Windows error before any retry.
+// Only the three fixed roles and numeric results go into Studio's log markers.
+function StudioOpen(FileName: String; Access, Sharing: Cardinal; Security: NativeInt;
+                    Disposition, Flags: Cardinal; TemplateFile: NativeInt): NativeInt;
+  external 'CreateFileW@kernel32.dll stdcall setuponly';
+function StudioClose(Handle: NativeInt): Boolean;
+  external 'CloseHandle@kernel32.dll stdcall setuponly';
+
+procedure StudioReport(Role, State: String; Attempt, Code: Integer);
 begin
-  Result := True;
-  if not FileExists(FileName) then Exit;
+  Log('Studio probe: ' + Role + ' ' + State + ' ' + IntToStr(Attempt) + ' ' + IntToStr(Code));
+end;
+
+function StudioCheck(FileName, Role: String): String;
+var
+  Attempt, Code: Integer;
+  Probe: NativeInt;
+begin
+  Result := '';
   for Attempt := 1 to 5 do
   begin
-    try
-      // Delphi stream mode fmOpenRead ($0000) or fmShareExclusive ($0010).
-      Probe := TFileStream.Create(FileName, $0010);
-      Probe.Free;
+    // GENERIC_READ, no sharing, OPEN_EXISTING. Never create or write a target.
+    Probe := StudioOpen(FileName, $80000000, 0, 0, 3, 0, 0);
+    if Probe <> -1 then
+    begin
+      if StudioClose(Probe) then
+      begin
+        StudioReport(Role, 'ready', Attempt, 0);
+        Exit;
+      end;
+      Code := DLLGetLastError;
+      StudioReport(Role, 'close-failed', Attempt, Code);
+      Result := 'Setup could not release the Studio ' + Role + ' check. Windows error ' + IntToStr(Code) + '.';
       Exit;
-    except
-      if Attempt < 5 then Sleep(150);
+    end;
+    Code := DLLGetLastError;
+    // Clean installation. A file disappearing during a retry is not a pass.
+    if (Attempt = 1) and ((Code = 2) or (Code = 3)) then
+    begin
+      StudioReport(Role, 'absent', Attempt, Code);
+      Exit;
+    end;
+    if Attempt < 5 then
+    begin
+      StudioReport(Role, 'waiting', Attempt, Code);
+      Sleep(150);
     end;
   end;
-  Result := False;
+  StudioReport(Role, 'refused', 5, Code);
+  if (Code = 32) or (Code = 33) then
+  begin
+    Log('Studio setup guard: busy destination');
+    Result := 'The Studio ' + Role + ' file is in use. Close Studio and other apps using it, then try again.';
+  end
+  else if Code = 5 then
+    Result := 'Windows denied access to the Studio ' + Role + ' file. Check file and folder permissions.'
+  else
+    Result := 'Setup could not check the Studio ' + Role + ' file. Check that the original installation is accessible.';
+  Result := Result + ' Windows error ' + IntToStr(Code) + '.';
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
-  Result := '';
-  if not StudioCanOpen(ExpandConstant('{app}\VolcaRevivalStudio.exe')) or
-     not StudioCanOpen(ExpandConstant('{app}\resources\app\studio.html')) or
-     not StudioCanOpen(ExpandConstant('{app}\resources\app\package.json')) then
-  begin
-    Log('Studio setup guard: busy destination');
-    Result := 'Setup needs access to the existing Studio files. Close Studio and any other app using these files, check folder permissions and try again.';
-  end;
+  Result := StudioCheck(ExpandConstant('{app}\VolcaRevivalStudio.exe'), 'executable');
+  if Result = '' then
+    Result := StudioCheck(ExpandConstant('{app}\resources\app\studio.html'), 'editor');
+  if Result = '' then
+    Result := StudioCheck(ExpandConstant('{app}\resources\app\package.json'), 'metadata');
 end;

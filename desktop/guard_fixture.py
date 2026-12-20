@@ -1,0 +1,114 @@
+"""Controlled Windows sharing conflicts in a hosted, disposable text installation."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+from . import guard
+
+
+def hold_reader(command, root, path, role, log, delay):
+    """Start timing at the first observed conflict, excluding installer startup."""
+    with path.open("rb") as reader, subprocess.Popen(command, cwd=root) as process:
+        try:
+            until = time.monotonic() + 30
+            marker = f"{guard.MARKER}{role} waiting 1 32"
+            while True:
+                if log.exists() and marker in guard.decode(log.read_bytes()):
+                    break
+                if process.poll() is not None or time.monotonic() >= until:
+                    raise RuntimeError("Missing live sharing conflict marker")
+                time.sleep(.01)
+            start = time.monotonic()
+            time.sleep(delay / 1000)
+            reader.close()
+            held = round(1000 * (time.monotonic() - start))
+            return process.wait(25), held
+        except BaseException:
+            if process.poll() is None:
+                process.kill()
+            raise
+
+
+def trial(root, label, index=None, delay=None, denied=False):
+    target = root / label
+    paths = [target / name for name in ("VolcaRevivalStudio.exe", "resources/app/studio.html", "resources/app/package.json")]
+    log = root / (label + ".log")
+    for i, path in enumerate(paths):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if denied and i == index:
+            # No ACL mutation. A directory cannot be opened as a regular file.
+            path.mkdir()
+        else:
+            path.write_bytes(b"old")
+    cmd = [root / "probe.exe", "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+           "/DIR=" + str(target), "/LOG=" + str(log)]
+    held = None
+    if index is None or denied:
+        rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
+    elif delay is None:
+        with paths[index].open("rb"):
+            rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
+    else:
+        rc, held = hold_reader(cmd, root, paths[index], guard.ROLES[index], log, delay)
+    raw = log.read_bytes()
+    rows = guard.parse(raw)
+    print(json.dumps(dict(fixture=label, exitCode=rc, readerMs=held, decisions=rows)), flush=True)
+    if not rows or any(not (p.is_dir() if denied and i == index else p.read_bytes() == b"old")
+                       for i, p in enumerate(paths)):
+        raise ValueError("Missing probe or changed original")
+    result = target / "sample.txt"
+    if index is None or (delay is not None and delay < 600):
+        if (rc != 0 or result.read_bytes() != b"new" or len(rows) != 3
+                or any(d["decision"] != "ready" for d in rows)):
+            raise ValueError("Available file was not accepted")
+        if delay is not None and (rows[index]["attempts"] < 2
+                                  or rows[index]["codes"][:-1] != [32] * (rows[index]["attempts"] - 1)):
+            raise ValueError("Wrong transient conflict code")
+    else:
+        if (rc != 7 or result.exists()
+                or rows[-1] != guard.decision(guard.ROLES[index], "refused", [5 if denied else 32] * 5)
+                or (guard.BUSY in guard.decode(raw)) == denied):
+            raise ValueError("Unexpected refusal or write")
+
+
+def main():
+    if (os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or sys.platform != "win32"
+            or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or os.environ.get("GITHUB_REF") != "refs/heads/main"):
+        raise RuntimeError("Hosted Windows fixture only")
+    compiler = shutil.which("ISCC.exe") or Path(os.environ["ProgramFiles(x86)"]) / "Inno Setup 6/ISCC.exe"
+    include = Path("desktop/install_guard.iss").resolve(strict=True)
+    with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as temp:
+        root = Path(temp).resolve(strict=True)
+        (root / "sample.txt").write_bytes(b"new")
+        script = root / "probe.iss"
+        script.write_text(rf"""[Setup]
+AppName=Studio guard fixture
+AppVersion=1
+DefaultDirName={root / 'Test destination'}
+UsePreviousAppDir=no
+PrivilegesRequired=lowest
+Uninstallable=no
+OutputDir=.
+OutputBaseFilename=probe
+[Files]
+Source: "sample.txt"; DestDir: "{{app}}"
+#include "{include}"
+""", encoding="utf-8-sig")
+        subprocess.run([compiler, "/Qp", script], cwd=root, timeout=45, check=True)
+        for i, role in enumerate(guard.ROLES):
+            trial(root, "held-" + role, i)
+        trial(root, "denied-metadata", 2, denied=True)
+        for i, delay in enumerate((80, 300, 900)):
+            trial(root, "reader-" + str(delay), i, delay)
+        trial(root, "unlocked")
+
+
+if __name__ == "__main__":
+    main()
