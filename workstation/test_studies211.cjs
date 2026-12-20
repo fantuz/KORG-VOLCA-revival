@@ -69,7 +69,7 @@ test('five studies preserve the short pairs, timing CSV and preparation details'
 test('verified four-platform rounds used the same public 2.10 packages and restored all snapshots',()=>{
   const current=require('./installations-2.11.json')
   const previous=require('./installations-2.10.json').release
-  assert.ok(current.release)
+  assert.ok(current.release&&current.repeat)
   for(const round of Object.values(current)){
     assert.equal(Object.keys(round.jobs).length,4)
     const names=new Set()
@@ -89,5 +89,24 @@ test('verified four-platform rounds used the same public 2.10 packages and resto
       }
     }
     assert.equal(names.size,6)
+  }
+})
+
+test('the extra Intel run is distinct from the original comparison',()=>{
+  const retry=require('./intel-retry-2.11.json')
+  assert.equal(retry.job,155996321866)
+  const original=JSON.parse(study('Repeat-2.10-vs-2.11'))
+  assert.ok(original.some(t=>t.job===155989585748))
+  assert.ok(original.every(t=>t.job!==retry.job))
+  assert.equal(retry.short.length,24)
+  const takes=retry.short.flatMap(t=>[t.balanced,t.live??t.stage])
+  assert.ok(takes.every(t=>t.status==='ok'&&t.traceCheck.state==='aligned'&&!t.lateVoices&&!t.restarts))
+  assert.equal(takes.reduce((n,t)=>n+t.attacks,0),512)
+  assert.equal(retry.rehearsals.length,3)
+  for(const {report} of retry.rehearsals){
+    const r=StudioLongRehearsal.review(report)
+    assert.equal(r.mode,'live')
+    assert.equal(r.attacks,160)
+    assert.equal(r.clocks.length,8)
   }
 })

@@ -95,16 +95,28 @@ Load each comparison under **MIDI → Timing → Compare saved timing**. Choose 
 | Same-machine trials | [Intel](../docs/studio-2.11/Intel-2.10-vs-2.11.json) · [Intel repeat](../docs/studio-2.11/Intel-repeat-2.10-vs-2.11.json) · [Windows](../docs/studio-2.11/Windows-2.10-vs-2.11.json) |
 | Clicks and injected delay | [Windows clicks](../docs/studio-2.11/First-note-Windows.json) · [Intel clicks and all injected trials](clicks-2.11.json) |
 
+## Separate Intel retry
+
+After the failed upload, [another Intel Mac](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/155996321866) ran the same checks. Its [additional measurements](intel-retry-2.11.json) stay outside the tables above and outside the original comparison files. There were 512 of 512 attacks, 48 aligned takes out of 48, 0 late voices and 0 restarts. The peak aligned deviation was 0.295 ms.
+
+| Test | Mode | Elapsed s | Audio s | Attacks | Late voices | Restarts | Peak ms | Gap ms | Status |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Electron | live | 100.26 | 60.1 | 160 | 0 | 0 | 0.295 | 79.6 | ok |
+| Chromium probes only | live | 97.48 | 60.12 | 160 | 0 | 0 | 0.295 | 76.2 | ok |
+| Chromium | live | 97.08 | 60.11 | 160 | 2 | 0 | 13.356 | 587.5 | ok |
+
+The [first Windows repeat](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156001329589) stopped reporting progress beyond the 12-minute step limit. GitHub had no downloadable step log or Windows progress artifact. We cancelled that attempt and retried only Windows with the same packages. Its [new job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156007403767) passed. The original release check took 112.0 seconds and the successful repeat took 93.8 seconds from job start to completion in the driver logs. Both recorded 12 clean exits, six for setup and six for portable. The stalled host remains unexplained in [#171](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
+
 ## Interrupted upgrades
 
 Each job used a clean environment and the pinned 2.10 download. Clean install and removal were checked separately. On upgrade the driver exited deliberately after first close, restored the saved profile, reopened 2.10 and repeated the upgrade to 2.11. The snapshot and restored digests matched. Each package recorded six successful application exits. The [receipt verifier](../desktop/upgrade.py) checks exit order and the identity of both packages. The [Windows checks](../desktop/install_check.md) also cover an occupied destination, blocked rollback, a temporary handle and a permanent lock in disposable directories.
 
-| Platform | Exercise | Release |
-| --- | --- | --- |
-| Windows x64 | Install over the per-user copy and replace the portable folder | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925580) |
-| macOS Intel | Replace the entire app bundle and verify its signature | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925436) |
-| macOS Apple silicon | Replace the entire app bundle and verify its signature | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925704) |
-| Ubuntu amd64 | Upgrade the DEB and replace the portable folder | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925536) |
+| Platform | Exercise | Release | Repeat |
+| --- | --- | --- | --- |
+| Windows x64 | Install over the per-user copy and replace the portable folder | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925580) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156007403767) |
+| macOS Intel | Replace the entire app bundle and verify its signature | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925436) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156001329618) |
+| macOS Apple silicon | Replace the entire app bundle and verify its signature | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925704) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156001329632) |
+| Ubuntu amd64 | Upgrade the DEB and replace the portable folder | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554122076/job/155992925536) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50554124416/job/156001329606) |
 
 [Installation receipts](installations-2.11.json) · [What was checked](../desktop/install_check.md) · [Rollback instructions](distribution.md#browser-support-and-upgrades)
 
