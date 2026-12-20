@@ -1,10 +1,11 @@
 [Code]
 // Keep the exclusive read check. Capture the Windows error before any retry.
 // Only the three fixed roles and numeric results go into Studio's log markers.
-function StudioOpen(FileName: String; Access, Sharing: Cardinal; Security: NativeInt;
-                    Disposition, Flags: Cardinal; TemplateFile: NativeInt): NativeInt;
+// The hosted Inno 6 compiler emits a 32-bit Setup, even for an x64 payload.
+function StudioOpen(FileName: String; Access, Sharing: Cardinal; Security: Integer;
+                    Disposition, Flags: Cardinal; TemplateFile: Integer): Integer;
   external 'CreateFileW@kernel32.dll stdcall setuponly';
-function StudioClose(Handle: NativeInt): Boolean;
+function StudioClose(Handle: Integer): Boolean;
   external 'CloseHandle@kernel32.dll stdcall setuponly';
 
 procedure StudioReport(Role, State: String; Attempt, Code: Integer);
@@ -15,7 +16,7 @@ end;
 function StudioCheck(FileName, Role: String): String;
 var
   Attempt, Code: Integer;
-  Probe: NativeInt;
+  Probe: Integer;
 begin
   Result := '';
   for Attempt := 1 to 5 do
