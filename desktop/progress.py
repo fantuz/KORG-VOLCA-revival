@@ -120,15 +120,20 @@ def summary(path):
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
             detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"
-        if row["phase"] in ("setup-recheck", "exit-read"):
+        if row["phase"] in ("setup-recheck", "exit-read", "exit-followup"):
             label = row["fileRole"]
             duration = f"{row['samplesMs'][-1]} ms"
             detail = "Read checks (ms → code) " + ", ".join(
                 f"{ms} → {code}" for ms, code in zip(row["samplesMs"], row["codes"]))
-            if row["phase"] == "exit-read":
+            if row["phase"] in ("exit-read", "exit-followup"):
                 label = row["stage"] + " · " + label
                 duration = f"{row['observerDelayMs'] + row['samplesMs'][-1]} ms"
                 detail = f"Observer delay {row['observerDelayMs']} ms · " + detail
+                if "driverDoneMs" in row:
+                    close = "unknown" if row["appClosedMs"] is None else f"{row['appClosedMs']} ms"
+                    detail = f"App close {close} · driver {row['driverDoneMs']} ms · " + detail
+                if row["phase"] == "exit-followup":
+                    detail = "Original check failed · " + detail
         if row.get("originalIntact") is True:
             detail = "Original installation preserved"
         if "exitCode" in row:

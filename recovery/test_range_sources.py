@@ -29,6 +29,13 @@ class RangeSources(unittest.TestCase):
             panel = result["range_sources"]["panel"]
             self.assertEqual(panel["source_groups"], dict(same_input=[1], unknown=[2], distinct_documented=[3]))
             self.assertEqual([r["agree"] for r in panel["ranges"]], [[1, 2, 3], [1, 2, 3]])
+            self.assertEqual([r["unknown_provenance"] for r in panel["ranges"]], [[2], [2]])
+            self.assertEqual(panel["unknown_provenance_bytes"], 8192)
+            self.assertEqual(panel["agreement_bytes"], 8192)
+            self.assertEqual(panel["uncompared_ranges"], [])
+            self.assertEqual(panel["uncompared_bytes"] + panel["conflict_bytes"], 0)
+            self.assertEqual(result["range_sources"]["main"]["agreement_bytes"],
+                             131072 if model == "bass" else 262144)
             self.assertEqual(result["range_sources"]["main"]["source_groups"], dict(distinct_documented=[1, 2, 3]))
             self.assertEqual(result["status"], "gaps")
             self.assertEqual(result["independent_reads"], "unverified")
@@ -48,6 +55,10 @@ class RangeSources(unittest.TestCase):
         self.assertEqual(spans(first), [(1, 0, 64), (1, 64, 64), (2, 0, 128), (3, 64, 64)])
         self.assertEqual(spans(second), [(2, 128, 8064), (3, 128, 64)])
         self.assertEqual(second["missing"], [1])
+        self.assertEqual(panel["uncompared_bytes"], 8192)
+        self.assertEqual(panel["uncompared_ranges"], [
+            dict(offset=0, length=128, reason="no_exact_interval"),
+            dict(offset=128, length=8064, reason="no_exact_interval")])
 
     def test_unresolved_identity_disagreement_and_target_gaps(self):
         a = note(reported(sources(ref=None)), "a")
@@ -62,6 +73,52 @@ class RangeSources(unittest.TestCase):
         empty = range_sources.compare([b, c, session(4, panel=[])])
         self.assertEqual(empty["status"], "conflicts")
         self.assertEqual(empty["range_sources"]["panel"]["ranges"], [])
+        self.assertEqual(empty["range_sources"]["panel"]["uncompared_ranges"],
+                         [dict(offset=0, length=8192, reason="target_unreported")])
+
+    def test_gap_map_counts_union_of_exact_sources_without_splitting_overlaps(self):
+        # The first and second comparable ranges come from different sessions.
+        # Preserve a mixed conflict and count unknown origins once per range.
+        for model in ("bass", "keys"):
+            first = session(1, model, [digest(64, 64), digest(128, 64), digest(256, 128)])
+            second = session(2, model, [digest(256, 128, 2), digest(512, 64)])
+            third = session(3, model, [digest(256, 128), digest(512, 64)])
+            for report in (first, second, third):
+                report[-1]["panel"].update(entities=None, complete=False)
+            target = session(4, model, [digest(512, 64), digest(64, 128), digest(256, 128)])
+            result = range_sources.compare([first, second, third, target])
+            self.assertEqual(result["status"], "conflicts")
+            board = result["range_sources"]["panel"]
+            self.assertEqual(board["uncompared_ranges"], [
+                dict(offset=0, length=64, reason="target_unreported"),
+                dict(offset=64, length=128, reason="no_exact_interval"),
+                dict(offset=192, length=64, reason="target_unreported"),
+                dict(offset=384, length=128, reason="target_unreported"),
+                dict(offset=576, length=7616, reason="target_unreported")])
+            self.assertEqual(board["uncompared_bytes"], 8000)
+            self.assertEqual(board["conflict_bytes"], 128)
+            self.assertEqual(board["agreement_bytes"], 64)
+            self.assertEqual(board["unknown_provenance_bytes"], 192)
+            self.assertEqual([r["comparison"] for r in board["ranges"]],
+                             ["no_exact_interval", "conflict", "agreement"])
+            self.assertEqual([r["unknown_provenance"] for r in board["ranges"]], [[], [1, 2, 3], [2, 3]])
+            self.assertEqual(board["ranges"][1]["disagree"], [2])
+            self.assertEqual(board["ranges"][1]["agree"], [1, 3])
+
+    def test_unknown_view_cannot_locate_gaps_and_unresolved_identity_is_separate(self):
+        earlier = note(reported(sources(ref=None)), "first")
+        result = range_sources.compare([earlier, session(2)])
+        panel = result["range_sources"]["panel"]
+        self.assertEqual(panel["uncompared_bytes"], 8192)
+        self.assertEqual(panel["ranges"][0]["unresolved"], [1])
+        self.assertEqual(panel["unknown_provenance_bytes"], 0)
+        target = sources(ref="ref:last")
+        target[-1]["panel"]["view"] = None
+        result = range_sources.compare([session(1), note(reported(target, panel=[]), "last")])
+        board = result["range_sources"]["panel"]
+        for key in ("uncompared_ranges", "uncompared_bytes", "target_unreported_bytes"):
+            self.assertIsNone(board[key])
+        self.assertEqual(result["physical_restore"], "unverified")
 
     def test_cli_hides_private_inputs_and_rejects_changed_records(self):
         with TemporaryDirectory() as folder:

@@ -10,6 +10,18 @@ const T=env.StudioTiming
 const ports=()=>({mode:'internal',buses:[],input:null,output:null})
 const dense=StudioBenchmark.denseFixture(),sparse=StudioBenchmark.fixture()
 const ctx=()=>({currentTime:0,state:'running'})
+test('the cold chord uses the existing poll after its timer has started',async()=>{
+  const events=[]
+  const context={setTimeout(resolve,ms){events.push(ms);resolve()}}
+  vm.runInNewContext(readFileSync(require.resolve('./latency.js'),'utf8'),context)
+  for(const [mode,poll] of [['live',8],['balanced',20]]){
+    const timing=new context.StudioTiming()
+    timing.select(mode)
+    await timing.startupPoll({prepareOpening(){events.push('prepare')}})
+    await timing.startupPoll(null)
+    assert.deepEqual(events.splice(0),[poll,'prepare',poll])
+  }
+})
 function check(t,score=dense,io=ports(),write=false){
   const clock=ctx(),start=Score.timeline(score).steps[0]
   const gate=t.startupGate(clock,score,start,io,write)

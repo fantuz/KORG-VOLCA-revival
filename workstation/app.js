@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.17'
-  document.title='Volca Revival Studio 2.17 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.18'
+  document.title='Volca Revival Studio 2.18 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -344,6 +344,11 @@ function editRow(e){
   add(row,'span','editWhat',editAddress(e))
   add(row,'strong','',e.action)
   const result=add(row,'span','editResult',e.text)
+  const last=e.previous
+  const lead=last?.leadMs
+  add(result,'span','editTiming',last?
+    'Last read '+fmt(last.bar+1)+'.'+fmt(last.step+1)+' · '+last.ageMs+' ms before edit · '+
+    (lead>0?lead+' ms to that step':lead<0?-lead+' ms past that step':'at that step'):'No prior read recorded')
   if(e.deferred)add(result,'span','editVisit',visitLabel(e)).id='visit-'+e.number
   return row
 }
@@ -380,40 +385,57 @@ $('showEdits').onclick=()=>{
 $('deferredEdits').onchange=()=>showLiveEdits()
 $('clearEdits').onclick=clearLiveEdits
 // One polite message per edit. The moving playhead never refreshes it.
-function reportEdit(outcome,action,prepared){
-  const decision=StudioMix.editDecision(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
+function reportEdit(outcome,action,prepared,stamp){
+  const decision=StudioMix.editDecision(p,frames,shown,stamp?.at??ctx.currentTime,scene,part,selected,outcome)
+  decision.previous=stamp?.previous??null
   const latest=liveEdits.add(decision,action,step(),prepared)
   $('editFeedback').textContent=latest.text+' · '+editAddress(latest)
   if(!$('editHistory').hidden)showLiveEdits(latest)
 }
-function queueEdit(replace,action){
+function queueEdit(replace,action,stamp){
   const blocked=ports.notes||!timing.local(ports,write)
   let prepared
   const outcome=graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{
-    replace,blocked,onRead:({bar,step},attacks)=>{prepared??={bar,step,attacks,active:true}}
+    replace,blocked,onRead:(frame,attacks)=>{
+      liveEdits.markRead(frame,part,selected,ctx.currentTime,frame.when)
+      prepared??={bar:frame.bar,step:frame.step,attacks,active:true}
+    }
   })
-  reportEdit(outcome,action,prepared)
+  reportEdit(outcome,action,prepared,stamp)
+}
+// Only for synchronous, single-cell edits. Let the queue check its real
+// deadline before copying all eight scenes. Restore the old cell in Undo.
+function changeCell(fn){
+  if(!playing)return change(fn)
+  const at=ctx.currentTime,s=scene,i=part,n=selected
+  const prior={...step()},previous=liveEdits.previous(s,i,n,at)
+  try{fn({at,previous})}
+  finally{
+    remember()
+    undo.at(-1).scenes[s][i].steps[n]=prior
+  }
+  persist();render()
 }
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
   part=i;selected=n
-  let outcome
-  // Do this before copying history or autosaving. Never clear a MIDI port
-  // to retract one note. Keep transmitted notes and their local sound paired.
-  if(playing&&!ports.notes&&S.active(step(),i)){
-    if(voices.cancelCell(cellId(scene,i,n)))outcome='removed'
-    graph.editQueued(p,frames,scene,i,n,false)
-  }
-  change(()=>{
+  changeCell(stamp=>{
     const cell=step(),t=S.tracks[i]
+    let outcome
+    // Never clear a MIDI port to retract one note. Keep transmitted
+    // notes and their local sound paired.
+    if(playing&&!ports.notes&&S.active(cell,i)){
+      if(voices.cancelCell(cellId(scene,i,n)))outcome='removed'
+      graph.editQueued(p,frames,scene,i,n,false)
+    }
     if(t.drum)cell.velocity=cell.velocity?0:105
     else if(S.active(cell,i)){
       cell.note=null
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
     if(playing){
-      if(S.active(cell,i))queueEdit(false,'Step on')
-      else reportEdit(ports.notes?'midi':outcome,'Step off')
+      if(S.active(cell,i))queueEdit(false,'Step on',stamp)
+      else reportEdit(ports.notes?'midi':outcome,'Step off',null,stamp)
     }
   })
   if(playing)return
@@ -654,11 +676,11 @@ $('rhythm').onclick=()=>{
 // Replace one local Keys, Beats or Kick step as a group. StudioMix also
 // checks that it was local when read and still belongs to this score.
 function changePhrase(fn,action){
-  change(()=>{
+  changeCell(stamp=>{
     fn()
     if(playing){
-      if(S.active(step(),part))queueEdit(true,action())
-      else reportEdit('off',action())
+      if(S.active(step(),part))queueEdit(true,action(),stamp)
+      else reportEdit('off',action(),null,stamp)
     }
   })
 }
@@ -789,7 +811,7 @@ function applyMix(){
   graph.update(tempoScore())
 }
 let health,paintFrame
-async function audio(rebuild=false){
+async function audio(rebuild=false,coldPlay=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
@@ -802,7 +824,7 @@ async function audio(rebuild=false){
       levels=new Float32Array(meter.fftSize)
       graph.output.connect(meter);meter.connect(ctx.destination)
       voices=graph.voices
-      if(timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
+      if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       recorder=new TakeRecorder(ctx,meter,saveTake)
       applyMix()
       paintFrame=requestAnimationFrame(update)
@@ -953,7 +975,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
       const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
-      if(liveEdits.pending.size)liveEdits.read(c,i,l,n,events.length)
+      liveEdits.read(c,i,l,n,events.length,ctx.currentTime,when)
       if(edit&&events.length)edit.occupied.add(i)
       const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
       for(const event of events){
@@ -982,22 +1004,24 @@ function playState(){
 // device. Wait once for the new context to advance before scheduling beat one.
 let transportGeneration=0
 async function readyToPlay(generation,record=false,preview=null){
-  await audio()
+  const coldPlay=!ctx&&!record
+  await audio(false,coldPlay)
   if(generation!==transportGeneration)return false
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
-  const {poll}=timing.settings
   if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
   const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write,preview)
   let startup=gate()
   if(!startup){
+    let stock=coldPlay&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await new Promise(resolve=>setTimeout(resolve,poll))
+        await timing.startupPoll(stock)
+        stock=null
         startup=gate(performance.now(),write)
       }
     }finally{if($('status').textContent===notice)message(previous)}

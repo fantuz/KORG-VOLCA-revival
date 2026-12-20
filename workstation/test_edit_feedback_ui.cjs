@@ -5,6 +5,70 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
 
+// Set only the scheduler's clock readings for one synchronous edit, keeping
+// the actual sources safely in the future. A real muted master tap checks
+// the resulting notes. These are controlled offsets, not physical latency.
+async function replay(page,example,short){
+  const result=await page.evaluate(async({example,short})=>{
+    const song=Score.make(),lane=song.scenes[0][0]
+    const index=example.step-1,n=short?0:index
+    song.bpm=60;song.mix[0].decay=0
+    if(short)lane.length=2
+    lane.steps[n].gate=2
+    if(!project(song))throw Error('Cannot open replay')
+    await audio()
+    let finish
+    const wav=new Promise(resolve=>{finish=resolve})
+    const tap=new TakeRecorder(ctx,meter,finish)
+    await tap.start({timing:true})
+    const due=ctx.currentTime+.35
+    clock={...Score.cursor(p),bar:example.bar-1,step:index,position:index}
+    playing=true
+    let time=due-example.readMs/1000,prior,queuedAtCopy
+    const copy=remember
+    Object.defineProperty(ctx,'currentTime',{configurable:true,get:()=>time})
+    try{
+      scheduleOne(due)
+      if(!short){bank[1].click();bank[2].click()}
+      prior=JSON.stringify(p)
+      // The real reports give no cost breakdown. Test an illustrative
+      // copy delay that would reduce the remaining lead to just 4.7 ms.
+      remember=()=>{
+        queuedAtCopy=voices.live.size
+        time+=.010
+        copy()
+      }
+      time=due-example.clickMs/1000
+      lines[0].pads[n].click()
+    }finally{delete ctx.currentTime;remember=copy}
+    const edited=JSON.stringify(p),decision=liveEdits.entries[0]
+    const label=$('editList').querySelector('.editTiming')?.textContent
+    scheduleOne(due+.25)
+    scheduleOne(due+.50)
+    const scenes=frames.map(f=>S.letters[f.scene]).join('')
+    const limit=performance.now()+5000
+    while(ctx.currentTime<due+.70&&performance.now()<limit)await new Promise(r=>setTimeout(r,15))
+    tap.stop()
+    halt(true)
+    const take=await StudioBenchmark.measure(await wav)
+    $('undo').click()
+    const restored=JSON.stringify(p)===prior
+    $('redo').click()
+    const reapplied=JSON.stringify(p)===edited
+    return {bar:example.bar,short,queuedAtCopy,scenes,restored,reapplied,label,
+      decision:decision.text,previous:decision.previous,attacks:take.attacks.length}
+  },{example,short})
+  assert.equal(result.queuedAtCopy,1)
+  assert.equal(result.decision,'Queued')
+  assert.equal(result.scenes,short?'AAA':'AAC')
+  assert.equal(result.attacks,short?2:1)
+  assert.ok(result.restored&&result.reapplied)
+  const ageMs=example.bar===4?58.6:18.6
+  assert.deepEqual(result.previous,{bar:example.bar-1,step:14,ageMs,leadMs:14.7})
+  assert.equal(result.label,'Last read '+String(example.bar).padStart(2,'0')+'.15 · '+ageMs+' ms before edit · 14.7 ms to that step')
+  return result
+}
+
 async function main(){
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
@@ -173,6 +237,7 @@ async function main(){
     assert.equal(await status.textContent(),announcement)
     assert.ok(await list.evaluate(el=>el===document.activeElement))
     assert.equal(await page.evaluate(()=>voices.live.size),3)
+    assert.match(await rows.first().locator('.editTiming').innerText(),/^Last read 01\.01/)
     // This time an already queued repetition takes the edit immediately.
     await page.evaluate(()=>toggle(0,0))
     assert.deepEqual(await visits(),['Read 01.03 · 1 attack','Read 01.03 · 3 attacks'])
@@ -280,9 +345,18 @@ async function main(){
     await page.keyboard.press('Escape')
     assert.deepEqual(await visits(),['Paused before read · A → B'])
     assert.deepEqual(await before(),saved)
+    const missed=require('./edits-2.17.json').minutes.filter(m=>m.edition.endsWith('2.17'))
+      .flatMap(m=>m.rows.filter(r=>r.add&&r.onsetMs===null))
+    assert.equal(missed.length,2)
+    const replays=[]
+    for(const example of missed)for(const short of [true,false])
+      replays.push(await replay(page,example,short))
+    await page.setViewportSize({width:320,height:780})
+    assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth))
+    assert.equal(await rows.first().locator('.editTiming').innerText(),replays.at(-1).label)
     assert.equal(await page.evaluate(()=>window.midiRequests),0)
     assert.deepEqual(errors,[])
-    console.log(JSON.stringify({chromium:browser.version(),log}))
+    console.log(JSON.stringify({chromium:browser.version(),log,replays}))
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

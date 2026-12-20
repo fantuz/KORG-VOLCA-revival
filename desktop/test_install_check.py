@@ -180,9 +180,15 @@ class InstallTests(unittest.TestCase):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         files = [dict(fileRole=r, codes=[0], samplesMs=[4], result="available") for r in guard.ROLES]
         reads = [dict(stage=s, version=setup_steps.exit_version(s), observerDelayMs=5, lastAvailableMs=9,
+                      appClosedMs=-2, driverDoneMs=12,
                       files=files) for s in setup_steps.EXIT_ORDER]
         verified = dict(setup, setupSteps=setup_steps.STEPS, busyDestination=busy)
         for wrong in (None, reads[:-1], reads[::-1],
+                      [dict(reads[0], driverDoneMs=-1), *reads[1:]],
+                      [dict(reads[0], appClosedMs=None), *reads[1:]],
+                      [dict(reads[0], appClosedMs=13), *reads[1:]],
+                      [dict(reads[0], driverDoneMs=True), *reads[1:]],
+                      [dict(reads[0], followup=[]), *reads[1:]],
                       [dict(reads[0], lastAvailableMs=5), *reads[1:]],
                       [dict(reads[0], files=files[::-1]), *reads[1:]],
                       [dict(reads[0], files=[dict(files[0], codes=[5]), *files[1:]]), *reads[1:]]):
@@ -291,8 +297,10 @@ class InstallTests(unittest.TestCase):
                     time.sleep(.005)
             stamp = work / (phase + "-exit-ms")
             scratch = stamp.with_suffix(".tmp")
-            scratch.write_text(str(time.time_ns() // 1_000_000))
+            exited = time.time_ns() // 1_000_000
+            scratch.write_text(str(exited))
             scratch.rename(stamp)
+            (work / (phase + "-close-ms")).write_text(str(exited - 1))
             with (self.build / "exit-progress.jsonl").open("a") as handle:
                 print(json.dumps(dict(state="exited", stage=phase, version=version)), file=handle)
             if phase == "seed":
@@ -422,6 +430,19 @@ class InstallTests(unittest.TestCase):
             self.run_setup_step("busy")
         self.assertFalse(self.receipt.exists())
 
+    def test_transient_exit_marker_access_is_bounded(self):
+        marker = Path("only-the-driver-stamp")
+        with patch.object(Path, "read_text", side_effect=[PermissionError(), "42"]), \
+                patch.object(setup_steps.time, "sleep") as pause:
+            self.assertEqual(setup_steps.read_exit_stamp(marker), 42)
+            pause.assert_called_once_with(.01)
+        with patch.object(Path, "read_text", side_effect=PermissionError()) as read, \
+                patch.object(setup_steps.time, "sleep"), self.assertRaises(PermissionError):
+            setup_steps.read_exit_stamp(marker)
+        self.assertEqual(read.call_count, 6)
+        with patch.object(Path, "read_text", return_value="invalid"), self.assertRaises(ValueError):
+            setup_steps.read_exit_stamp(marker)
+
     def test_observer_rechecks_only_roles_still_busy(self):
         self.read_probe.side_effect = [32, 0, 33, 32, 0, 0]
         with patch.object(guard, "time") as clock:
@@ -430,6 +451,65 @@ class InstallTests(unittest.TestCase):
         self.assertEqual([r["samplesMs"] for r in rows], [[0, 100, 200], [0], [0, 100]])
         self.assertEqual([c.args[0] for c in self.read_probe.call_args_list],
                          ["exe", "html", "json", "exe", "json", "exe"])
+
+    def test_followup_only_for_unresolved_sharing_and_stops_on_changed_reason(self):
+        gate = [dict(fileRole="executable", codes=[32], result="still-busy"),
+                dict(fileRole="editor", codes=[33], result="still-busy"),
+                dict(fileRole="metadata", codes=[32, 0], result="available")]
+        paths = dict(zip(guard.ROLES, ["exe", "html", "json"], strict=True))
+        before = json.dumps(gate)
+        for reason in (0, 5, 33, 2, OSError("PRIVATE")):
+            self.read_probe.reset_mock()
+            self.read_probe.side_effect = [32, reason]
+            with patch.object(guard, "time") as clock:
+                clock.monotonic.side_effect = [12, 12.25, 12.25, 12.5]
+                later, = guard.follow_sharing(paths, gate, 10)
+            self.assertEqual([c.args[0] for c in self.read_probe.call_args_list], ["exe", "exe"])
+            self.assertEqual(later["codes"], [32, -1 if isinstance(reason, OSError) else reason])
+            self.assertEqual(later["samplesMs"], [2250, 2500])
+            self.assertEqual(later["result"], "available" if reason == 0 else "failed")
+            self.assertEqual(json.dumps(gate), before)
+
+    def test_followup_shares_the_initial_deadline_and_has_a_sample_cap(self):
+        gate = [dict(fileRole="editor", codes=[32], result="still-busy")]
+        self.read_probe.return_value = 32
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.return_value = 12
+            later, = guard.follow_sharing({"editor": self.root}, gate, 10)
+            self.assertEqual(later["result"], "still-busy")
+            self.assertEqual(later["codes"], [32]*32)
+            self.assertEqual(clock.sleep.call_count, 32)
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.side_effect = [19.875, 20, 20]
+            later, = guard.follow_sharing({"editor": self.root}, gate, 10)
+            self.assertEqual(later["samplesMs"], [10000])
+            clock.sleep.assert_called_once_with(.125)
+
+    def test_late_release_retains_the_failed_checkpoint_and_cannot_restart(self):
+        self.through_setup_step("busy")
+        self.read_probe.reset_mock()
+        self.read_probe.side_effect = [32, 0, 0] + [32]*20 + [32, 0]
+        # The observer's origin comes from setup_steps. Use a synthetic elapsed
+        # clock so that the gate expires before the late release.
+        with (patch.object(guard, "time") as clock,
+              patch.object(setup_steps, "time", wraps=time) as driver_clock,
+              self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):
+            driver_clock.monotonic.return_value = 10
+            clock.monotonic.side_effect = [10]*3 + [10+i/10 for i in range(1, 21)] + [12, 12.25, 12.25, 12.5]
+            self.run_setup_step("update")
+        journal = self.build / "install-progress.jsonl"
+        events = [json.loads(line) for line in journal.read_text().splitlines()]
+        gate, later = [row for row in events if row["phase"] in ("exit-read", "exit-followup")
+                       and row["stage"] == "open" and row["fileRole"] == "executable"]
+        self.assertEqual((gate["phase"], gate["state"], gate["codes"]), ("exit-read", "still-busy", [32]*21))
+        self.assertEqual((later["phase"], later["state"], later["codes"]), ("exit-followup", "available", [32, 0]))
+        self.assertEqual(later["samplesMs"], [2250, 2500])
+        self.assertEqual(later["appClosedMs"], -1)
+        self.assertEqual(gate["driverDoneMs"], later["driverDoneMs"])
+        self.assertIn("Original check failed", progress.summary(journal))
+        self.assertFalse(any(r.get("stage") == "restart" for r in events))
+        self.assertFalse((pack.BUILD / "setup-test/step-update.json").exists())
+        self.assertFalse(self.receipt.exists())
 
     def test_after_exit_denial_preserves_evidence_and_stops_check(self):
         self.through_setup_step("clean")
@@ -579,6 +659,8 @@ class InstallTests(unittest.TestCase):
         self.assertTrue(data["busyDestination"]["projectReopened"])
         self.assertEqual([x["stage"] for x in data["exitReads"]], setup_steps.EXIT_ORDER)
         for x in data["exitReads"]:
+            self.assertEqual(x["appClosedMs"], -1)
+            self.assertGreaterEqual(x["driverDoneMs"], 0)
             self.assertEqual(x["lastAvailableMs"], x["observerDelayMs"] + max(
                 row["samplesMs"][-1] for row in x["files"]))
             self.assertEqual([row["fileRole"] for row in x["files"]], list(guard.ROLES))

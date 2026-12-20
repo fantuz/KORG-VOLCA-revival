@@ -1,0 +1,38 @@
+name: Studio 2.17 and 2.18 Mac browser comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bf9ed9ced70123feee92b22c8f17496db50d06bf
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify both editors and install the two Chromium launch configurations
+        run: |
+          echo "891c353ec01c3b06101a85ff7da4864b99bcbbc0ac67a6d906e769a8aee4841d  build/baseline/studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install chromium
+
+          echo "8e7e8d12ac47f4c9bcdbd47bc414968e49777945edad79fcf35912ca959b3b92  studio.html" | shasum -a 256 -c -
+      - name: Alternate versions in Chromium with and without a window
+        env:
+          RUNNER_IMAGE: ${{ matrix.os }}
+          REVERSE_ORDER: ${{ matrix.os == 'macos-15' && 'yes' || 'no' }}
+        run: node workstation/test_mac_browser.cjs build/baseline/studio.html studio.html 2.17 2.18

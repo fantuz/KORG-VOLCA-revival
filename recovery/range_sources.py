@@ -34,6 +34,38 @@ def _compare_ranges(rows, target, earlier, number):
             j += 1
 
 
+def _review_gaps(rows, groups, size):
+    """Count each target interval once, regardless of how many reports cite it."""
+    unknown = set(groups.get("unknown", ()))
+    gaps = []
+    cursor = matched = disputed = unidentified = 0
+    for row in rows:
+        offset, length = row["offset"], row["length"]
+        if size is not None and offset > cursor:
+            gaps.append(dict(offset=cursor, length=offset-cursor, reason="target_unreported"))
+        cursor = offset + length
+        # An unidentified source still has a comparable digest claim when
+        # its board and boundaries are known. Preserve both findings.
+        exact = set(row["agree"] + row["disagree"])
+        row["unknown_provenance"] = sorted(unknown & exact)
+        if row["unknown_provenance"]:
+            unidentified += length
+        if row["disagree"]:
+            disputed += length
+            row["comparison"] = "conflict"
+        elif row["agree"]:
+            matched += length
+            row["comparison"] = "agreement"
+        else:
+            row["comparison"] = "no_exact_interval"
+            gaps.append(dict(offset=offset, length=length, reason="no_exact_interval"))
+    if size is not None and cursor < size:
+        gaps.append(dict(offset=cursor, length=size-cursor, reason="target_unreported"))
+    return dict(uncompared_ranges=gaps if size is not None else None,
+                uncompared_bytes=size-matched-disputed if size is not None else None,
+                agreement_bytes=matched, conflict_bytes=disputed, unknown_provenance_bytes=unidentified)
+
+
 def compare(sessions):
     result = collections_review.compare(sessions)
     target_id = len(sessions)
@@ -57,8 +89,12 @@ def compare(sessions):
                 continue
             _compare_ranges(rows, target, claims(sessions[number - 1]), number)
         size = sessions[-1][-3][board]["ordinary_bytes"]
+        view = direct[0]["coverage_b"][board]
+        if view is None or size != view["expected_bytes"]:
+            size = None  # An unknown or contradictory view cannot define the gaps.
         missing = None if size is None else size - sum(x["length"] for x in target)
-        boards[board] = dict(source_groups=groups, target_unreported_bytes=missing, ranges=rows)
+        boards[board] = dict(source_groups=groups, target_unreported_bytes=missing, ranges=rows,
+                             **_review_gaps(rows, groups, size))
     result.update(scope="reported_range_sources", target=target_id, range_sources=boards)
     return result
 

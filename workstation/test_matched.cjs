@@ -112,7 +112,7 @@ test('an upcoming roll only widens the next internal software scheduling window'
 // Keep the same 56 steps and all callback deadlines. Model a 92–154 ms
 // setup on the first step of a roll, as observed in the 2.4 Intel traces.
 // Durations here are simulated. Actual host load varies from take to take.
-function sweep(mode,preview,cost){
+function sweep(mode,preview,cost,watchSetup=true){
   const t=new StudioTiming()
   t.select(mode)
   const map=Score.timeline(B.fixture(true))
@@ -130,6 +130,7 @@ function sweep(mode,preview,cost){
       for(let n=0;n<voices;n++)t.observeVoice(due,now)
       const base=map.secondsAt(j*24)
       due+=map.secondsAt(++j*24)-base
+      if(!watchSetup)t.setupSeconds=0 // Isolate the original roll preview.
       if(preview)t.previewNext(band,steps[j])
     }
     wake=Math.max(now,wake+t.settings.poll/1000)
@@ -140,12 +141,15 @@ function sweep(mode,preview,cost){
 test('advance notice protects first roll setups under modeled Intel Mac pressure',()=>{
   for(const [cost,prior,earlyBefore,earlyAfter] of [[.002,0,29,37],[.092,160,24,37],[.154,40,45,49]]){
     for(const mode of ['live','balanced','stage']){
-      const old=sweep(mode,false,cost),candidate=sweep(mode,true,cost)
+      const old=sweep(mode,false,cost),roll=sweep(mode,true,cost,false),candidate=sweep(mode,true,cost)
       assert.equal(candidate[3],668)
       if(mode==='stage')assert.deepEqual(candidate,old)
       else{
         assert.deepEqual(old,[0,prior,0,668,earlyBefore])
-        assert.deepEqual(candidate,[0,0,0,668,earlyAfter])
+        assert.deepEqual(roll,[0,0,0,668,earlyAfter])
+        // A costly roll pulls four additional following steps over 112 ms
+        // ahead at the middle setting, without dropping or doubling voices.
+        assert.deepEqual(candidate,[0,0,0,668,cost===.092?41:earlyAfter])
       }
     }
   }

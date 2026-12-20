@@ -49,6 +49,34 @@ A missing source history stays unknown even when the digest reports agree.
 list when the view size is known. Missing target entries never produce
 invented ranges.
 
+## Find bytes with no exact comparison
+
+Read `uncompared_ranges` for each controller. Each entry gives an offset,
+length and reason. `target_unreported` marks a gap in the target's own
+digest list. `no_exact_interval` marks a target claim with no comparable
+entry of the same offset and length in **any** earlier report. Check
+`unresolved` before concluding that an earlier report lacked such an entry.
+The list and `uncompared_bytes` are `null` when the target view or its size
+cannot be established.
+
+For a known view the following three byte counts add up to its size.
+
+| Count | How to interpret a target interval |
+| --- | --- |
+| `uncompared_bytes` | No exact comparison was possible, including bytes the target left unreported. |
+| `agreement_bytes` | At least one earlier report gives the same digest and no comparable report disagrees. |
+| `conflict_bytes` | At least one exact digest disagrees, even if several others agree. |
+
+For example, suppose a target lists two 128-byte intervals starting at 0
+and 128. Earlier reports split the first into 64-byte entries and disagree
+on the second. The first 128 bytes are uncompared. The next 128 count as
+a conflict. Every later byte in the ordinary view is unreported by the target.
+
+Each digest row shows its `comparison` and lists exact reports with unknown
+source histories in `unknown_provenance`. Their combined
+`unknown_provenance_bytes` is a **separate** measure. It can overlap both
+agreement and conflict. Repeated claims count an interval only once.
+
 Exit 0 calls for manual review. Exit 1 retains gaps or conflicts from any
 pair, including two earlier reports. Exit 2 means an invalid collection or
 unreadable input. A majority cannot resolve conflicting evidence. The

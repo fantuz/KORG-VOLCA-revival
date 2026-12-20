@@ -1,5 +1,28 @@
 # Independent firmware research
 
+## 20 December 2026 · What is missing from a comparison?
+
+A [BagIt archive](https://www.rfc-editor.org/rfc/rfc8493.html#section-3)
+can contain every file named by its inventory before anyone checks the
+files against the declared checksums. Even verification of the entire
+inventory cannot tell us that its author included every device region.
+For Bass and Keys, distinguish three questions.
+
+1. Which target bytes have an earlier declaration with the same boundaries?
+2. Where comparable declarations exist, do their reported digests agree?
+3. Were those reports produced from different acquisitions?
+
+[W3C PROV-O](https://www.w3.org/TR/prov-o/#wasDerivedFrom) describes
+derivation between records. Two reports derived from the same capture
+cannot show that the hardware returned the same bytes twice. Even a
+fresh report filename can refer to an old acquisition.
+
+The [range comparison](range_sources.md) uses these distinctions to flag
+where a technician would need better evidence. Its inputs are declarations.
+No physical read, verified backup or restore follows from a clean result.
+An area outside the declared scope can remain unknown. This comparison
+does not implement a BagIt or PROV validator.
+
 ## 20 December 2026 · When do two declarations cover the same bytes?
 
 The [W3C Web Annotation Data Model §4.2.6](https://www.w3.org/TR/annotation-model/#data-position-selector)

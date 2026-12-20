@@ -5,7 +5,6 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {createHash}=require('node:crypto')
 const {fileURLToPath}=require('node:url')
-const { _electron: electron }=require('playwright')
 
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
@@ -26,10 +25,13 @@ async function closeAndWait(app,timeout=20000,onExit=null){
   })
   let timer
   try{
-    await Promise.race([
-      Promise.all([exited,app.close()]),
+    // Either completion may arrive first. Timestamp the promise itself,
+    // before waiting for both, without delaying the child exit notification.
+    const [,closedAt]=await Promise.race([
+      Promise.all([exited,Promise.resolve(app.close()).then(()=>Date.now())]),
       new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Electron close timeout')),timeout)})
     ])
+    return closedAt
   }finally{
     clearTimeout(timer)
   }
@@ -114,6 +116,7 @@ async function exercise(page,work,phase,version){
 }
 
 async function main(){
+  const { _electron: electron }=require('playwright')
   const [executablePath,work,version,phase]=process.argv.slice(2)
   assert.equal(process.env.STUDIO_INSTALL_CHECK,'1')
   assert.equal(process.env.GITHUB_ACTIONS,'true')
@@ -147,11 +150,12 @@ async function main(){
     result=await exercise(page,work,phase,version)
   }finally{
     progress('closing')
-    await closeAndWait(app,20000,setup?at=>{
+    const closedAt=await closeAndWait(app,20000,setup?at=>{
       const file=path.join(work,phase+'-exit-ms')
       fs.writeFileSync(file+'.tmp',String(at),{flag:'wx'})
       fs.renameSync(file+'.tmp',file)
     }:null)
+    if(setup)fs.writeFileSync(path.join(work,phase+'-close-ms'),String(closedAt),{flag:'wx'})
     progress('exited')
     fs.writeFileSync(path.join(work,phase+'-exit.json'),JSON.stringify({stage:phase,version,exitCode:0}),{flag:'wx'})
   }

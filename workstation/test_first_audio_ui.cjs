@@ -5,7 +5,9 @@ const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
 const live=process.argv.includes('--live')
-const series=process.argv.includes('--warm-series')
+const warmSeries=process.argv.includes('--warm-series')
+const coldSeries=process.argv.includes('--cold-series')
+const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
 async function trial(browser,file,dense,record,warm){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
@@ -67,10 +69,19 @@ async function trial(browser,file,dense,record,warm){
         recordMs=performance.now()-start
       }
       const setup=audio
-      let attached
-      audio=async function(){
+      let attached,graphReady=false
+      const prepare=Voices.prototype.prepareOpening
+      if(prepare)Voices.prototype.prepareOpening=function(...args){
+        const stamp=performance.now(),before=this.ctx.currentTime
+        const result=prepare.apply(this,args)
+        window.preparation={phase:action==null?'before-play':graphReady?'clock-wait':'setup',
+          durationMs:round(performance.now()-stamp),beforeMs:round(before*1000),afterMs:round(this.ctx.currentTime*1000)}
+        return result
+      }
+      audio=async function(...args){
         const stamp=performance.now()
-        await setup()
+        await setup(...args)
+        graphReady=true
         if(action!=null)setupMs=performance.now()-stamp
         attached??=(async()=>{
           await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+
@@ -120,7 +131,7 @@ async function trial(browser,file,dense,record,warm){
         await attached
         while(ctx.currentTime<.55)await new Promise(r=>setTimeout(r,12))
       }
-      if(series){
+      if(dense){
         // Observe once, right after the whole first step has been scheduled.
         const scheduleStep=scheduleOne
         scheduleOne=function(...args){
@@ -143,18 +154,25 @@ async function trial(browser,file,dense,record,warm){
     await page.click('#stop')
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
     assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
-    if(series){
+    if(dense){
       result.opening=await page.evaluate(()=>window.opening)
       result.previewPeak=await page.evaluate(()=>window.previewPeak??null)
       result.prepared=await page.evaluate(()=>!!voices.reserve)
-      if(result.edition.endsWith('2.17')){
+      result.preparation=await page.evaluate(()=>window.preparation??null)
+      if(await page.evaluate(()=>!!timing.openingStep)){
         const {step,voices,late,minimumMs}=await page.evaluate(()=>timing.openingStep)
         assert.equal(step,1)
         assert.deepEqual({voices,late,minimumMs:+minimumMs.toFixed(3)},result.opening)
       }
       if(sounding)assert.ok(result.previewPeak>=.002)
       if(result.edition.endsWith('2.17'))assert.equal(result.prepared,true)
-      assert.ok(result.opening.voices>=8)
+      if(result.edition.endsWith('2.18')){
+        const skipped=!warm&&!record&&result.clock.policy==='warm'
+        assert.equal(result.prepared,!skipped)
+        assert.equal(result.preparation?.phase,skipped?undefined:warm?'before-play':record?'setup':'clock-wait')
+      }
+      assert.equal(result.opening.voices,12)
+      assert.ok(result.opening.minimumMs<=result.firstMarginMs+.001)
       assert.equal(result.opening.minimumMs<0,result.opening.late>0)
     }
     if(live){
@@ -193,15 +211,16 @@ async function trial(browser,file,dense,record,warm){
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>f!=='--live'&&f!=='--warm-series'&&f!=='--sounding')
-  if(sounding)assert.ok(series,'--sounding requires --warm-series')
+  const files=process.argv.slice(2).filter(f=>!['--live','--warm-series','--cold-series','--sounding'].includes(f))
+  assert.ok(!(warmSeries&&coldSeries),'Choose one series')
+  if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     if(series){
-      assert.ok(live&&files.length===2,'Use --live --warm-series previous.html current.html')
-      // Five blocks of ABBA BAAB. One real Play on each pre-opened page.
+      assert.ok(live&&files.length===2,'Use --live with --cold-series or --warm-series and two builds')
+      // Five blocks of ABBA BAAB. One real Play per page, never reuse the transport.
       for(let block=0;block<5;block++)
-        for(const index of [0,1,1,0,1,0,0,1])await trial(browser,files[index],true,false,true)
+        for(const index of [0,1,1,0,1,0,0,1])await trial(browser,files[index],true,false,warmSeries)
       return
     }
     for(const file of files.length?files:['studio.html']){

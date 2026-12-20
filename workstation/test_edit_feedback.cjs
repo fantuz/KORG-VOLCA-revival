@@ -265,3 +265,47 @@ test('a normal read ends the watch, while long waits keep a bounded trail and ne
   assert.equal(waiting.visit,'Paused before read')
   assert.equal(waiting.route,'…BCBCB')
 })
+
+test('the two archived misses leave 14.7 ms for scheduling, but not after a simulated 10 ms copy',()=>{
+  const missed=require('./edits-2.17.json').minutes.filter(m=>m.edition.endsWith('2.17'))
+    .flatMap(m=>m.rows.filter(r=>r.add&&r.onsetMs===null))
+  assert.deepEqual(missed.map(r=>[r.bar,r.step,r.readMs,r.clickMs,r.readBeforeClick]),
+    [[4,15,73.3,14.7,true],[16,15,33.3,14.7,true]])
+  for(const r of missed){
+    const {lane,hits,frame,text}=rig()
+    const log=new StudioEditHistory(),n=r.step-1
+    const f={...frame(n,1+r.clickMs/1000),bar:r.bar-1,step:n}
+    log.read(f,0,lane,n,0,f.when-r.readMs/1000,f.when)
+    const previous=log.previous(0,0,n,1)
+    assert.deepEqual(previous,{bar:r.bar-1,step:n,ageMs:r.bar===4?58.6:18.6,leadMs:14.7})
+    lane.steps[n].note=36
+    assert.equal(text([frame(n,f.when-.010)],n),'Next loop · too close to beat')
+    assert.equal(text([f],n),'Queued')
+    assert.deepEqual(hits.map(h=>h.when),[f.when])
+  }
+})
+
+test('latest read is specific to the address and survives only as a scalar snapshot',()=>{
+  const {lane,frame}=rig()
+  const log=new StudioEditHistory()
+  lane.length=2
+  const first={...frame(0,2),bar:0,step:0},later={...frame(2,2.25),bar:0,step:2}
+  log.read(first,0,lane,0,0,1.85,first.when)
+  log.read(later,0,lane,2,0,1.87,later.when)
+  const saved=log.previous(0,0,0,1.9)
+  assert.deepEqual(saved,{bar:0,step:2,ageMs:30,leadMs:350})
+  for(const address of [[1,0,0],[0,1,0],[0,0,1]])assert.equal(log.previous(...address,1.9),null)
+  assert.equal(log.previous(0,0,0,1.86),null)
+  assert.equal(log.previous(0,0,0,2.25).leadMs,0)
+  assert.equal(log.previous(0,0,0,2.3).leadMs,-50)
+  log.markRead(first,0,0,1.92,first.when)
+  assert.deepEqual(log.previous(0,0,0,1.93),{bar:0,step:0,ageMs:10,leadMs:70})
+  assert.equal(log.reads.size,1)
+  log.end('Paused before read')
+  assert.equal(log.previous(0,0,0,2),null)
+  assert.equal(saved.ageMs,30)
+  log.markRead(first,0,0,0,0)
+  assert.equal(log.previous(0,0,0,0).ageMs,0)
+  log.clear()
+  assert.equal(log.reads.size,0)
+})

@@ -24,18 +24,42 @@ EXIT_ORDER = ["seed", "reopen", *upgrade.STAGES[1:]]
 EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 2, 4, 4, 5, 6, 7, 7], strict=True))
 
 
+def read_exit_stamp(stamp):
+    # On Windows a newly renamed timestamp can be visible just before its
+    # writer releases it. Only retry this test marker, never a program file.
+    # The delay is included in observerDelayMs rather than backdated.
+    for attempt in range(6):
+        try:
+            return int(stamp.read_text(encoding="ascii"))
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(.01)
+
+
 def exit_version(stage):
     return upgrade.PREVIOUS if stage in ("seed", "reopen", "rollback") else pack.VERSION
 
 
-def verify_exit_reads(readings):
-    if not isinstance(readings, list) or len(readings) != len(EXIT_ORDER):
+def valid_exit_times(item):
+    # app.close() can resolve before the child exits. Both events must
+    # complete within the driver's 20 s close timeout.
+    closed, returned = item["appClosedMs"], item["driverDoneMs"]
+    return (type(closed) is int and type(returned) is int and returned >= 0
+            and -20000 <= closed <= returned)
+
+
+def verify_exit_reads(readings, *, through=None):
+    expected = EXIT_ORDER if through is None else EXIT_ORDER[:EXIT_COUNTS[through]]
+    if not isinstance(readings, list) or len(readings) != len(expected):
         raise ValueError("Incomplete Windows exit reads")
-    for stage, item in zip(EXIT_ORDER, readings, strict=True):
+    for stage, item in zip(expected, readings, strict=True):
         if (not isinstance(item, dict)
-                or set(item) != {"stage", "version", "observerDelayMs", "files", "lastAvailableMs"}
+                or set(item) != {"stage", "version", "observerDelayMs", "appClosedMs", "driverDoneMs",
+                                 "files", "lastAvailableMs"}
                 or item["stage"] != stage or item["version"] != exit_version(stage)
                 or type(item["observerDelayMs"]) is not int or item["observerDelayMs"] < 0
+                or not valid_exit_times(item)
                 or type(item["lastAvailableMs"]) is not int
                 or not isinstance(item["files"], list) or len(item["files"]) != len(guard.ROLES)
                 or not all(guard.released(row, role) for row, role in zip(item["files"], guard.ROLES, strict=True))
@@ -58,28 +82,56 @@ class ObservedUpgrade(upgrade.Upgrade):
         while not stamp.is_file():
             if done.wait(.01) and not stamp.is_file():
                 raise ValueError("Missing Windows exit timestamp")
-        observed = int(stamp.read_text(encoding="ascii"))
+        observed = read_exit_stamp(stamp)
         start = time.time_ns() // 1_000_000
         if not 0 < observed <= start:
             raise ValueError("Windows exit clock changed")
-        return start - observed, guard.observe_roles(self.app.probe_paths())
+        origin = time.monotonic()
+        rows = guard.observe_roles(self.app.probe_paths(), start=origin)
+        return observed, start - observed, origin, rows
+
+    def follow_exit(self, watch):
+        # Start after the gate, even if the Node driver has not returned yet.
+        _, _, origin, rows = watch.result()
+        return guard.follow_sharing(self.app.probe_paths(), rows, origin)
 
     def drive(self, phase, version):
         stamp = self.work / (phase + "-exit-ms")
-        checks.absent(stamp)
+        closed = self.work / (phase + "-close-ms")
+        checks.absent(stamp, closed)
         done = Event()
-        with ThreadPoolExecutor(max_workers=1) as pool:
+        failure = None
+        with ThreadPoolExecutor(max_workers=2) as pool:
             watch = pool.submit(self.observe_exit, stamp, done)
+            follow = pool.submit(self.follow_exit, watch)
             try:
                 super().drive(phase, version)
+            except Exception as exc:
+                failure = exc
             finally:
+                # Capture driver completion before waiting for either observer.
+                returned = time.time_ns() // 1_000_000
                 done.set()
-            delay, rows = watch.result()
-        for row in rows:
-            event("exit-read", row["result"], stage=phase, version=version, observerDelayMs=delay, **row)
+            if failure and not stamp.is_file():
+                raise failure
+            observed, delay, _, rows = watch.result()
+            try:
+                offset = int(closed.read_text(encoding="ascii")) - observed
+            except (OSError, ValueError):
+                offset = None
+            timing = dict(stage=phase, version=version, observerDelayMs=delay,
+                          appClosedMs=offset, driverDoneMs=returned - observed)
+            for row in rows:
+                event("exit-read", row["result"], **timing, **row)
+            for row in follow.result():
+                event("exit-followup", row["result"], **timing, **row)
+        if failure:
+            raise failure
         if not all(guard.released(row, role) for row, role in zip(rows, guard.ROLES, strict=True)):
             raise ValueError("Exclusive access unavailable after Windows exit")
-        self.readings.append(dict(stage=phase, version=version, observerDelayMs=delay, files=rows,
+        if not valid_exit_times(timing):
+            raise ValueError("Missing or inconsistent Windows close timestamps")
+        self.readings.append(dict(**timing, files=rows,
                                   lastAvailableMs=delay + max(row["samplesMs"][-1] for row in rows)))
 
 
@@ -264,12 +316,10 @@ def main(step):
                 result = visit(step, state, setup, old, work)
             verify_inputs()
             state["exitLog"] = exit_log(exits, step)
-            if [r["stage"] for r in state.get("exitReads", [])] != EXIT_ORDER[:EXIT_COUNTS[step]]:
-                raise ValueError("Missing exclusive reads after Windows exit")
+            verify_exit_reads(state.get("exitReads", []), through=step)
             state["completed"].append(step)
             if final:
                 upgrades = {name: result}
-                verify_exit_reads(state["exitReads"])
                 upgrade.verify(RUNNER, digests, upgrades)
                 if work.resolve(strict=True) != work:
                     raise RuntimeError("Refusing redirected test folder")

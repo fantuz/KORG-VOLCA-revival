@@ -168,6 +168,14 @@ globalThis.StudioLongRehearsal=(()=>{
       ' · '+r.clocks.length+'/'+r.cycles+' blocks complete'
   }
 
+  function liveClockText(r){
+    const overall=clockText(r)
+    const block=r.tail
+    if(!block||block.playbackMs<1000||block.playbackMs-block.audioClockMs<=125)return overall
+    return overall+' · Current block '+(100*block.audioClockMs/block.playbackMs).toFixed(1)+
+      '% · '+block.maxGapMs+' ms longest wake gap'
+  }
+
   function review(r){
     const elapsed=r&&Object.hasOwn(r,'playbackMs')
     const sampled=r&&Object.hasOwn(r,'clocks')
@@ -261,7 +269,16 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!r.clocks||r.cycles!==8)return null
     const first=r.clocks.length>=2?interval(r.clocks.slice(0,2)):null
     const last=r.clocks.length===8?interval(r.clocks.slice(6,8)):null
-    return {first,last,change:first?.speed!=null&&last?.speed!=null?last.speed-first.speed:null}
+    const middle=[2,4].map(i=>r.clocks.length>=i+2?interval(r.clocks.slice(i,i+2)):null)
+    // Rank complete blocks by audio progress. A tail and a zero-duration
+    // observation do not compete. Prefer the first block when speeds tie.
+    let slowest=null
+    r.clocks.forEach((c,i)=>{
+      const block=interval([c])
+      if(block.speed!==null&&(!slowest||block.speed<slowest.speed))
+        slowest={...block,firstBar:i*4+1,lastBar:i*4+4}
+    })
+    return {first,last,middle,slowest,change:first?.speed!=null&&last?.speed!=null?last.speed-first.speed:null}
   }
   function windowText(r){
     const w=clockWindows(r)
@@ -270,9 +287,11 @@ globalThis.StudioLongRehearsal=(()=>{
       ' · '+(c.audioClockMs/1000).toFixed(2)+' s audio in '+(c.playbackMs/1000).toFixed(2)+
       ' s elapsed · '+c.maxGapMs+' ms longest wake gap'+(!c.visible?' · hidden':!c.focused?' · lost focus':'')
     return 'First 15 s (bars 1–8) · '+describe(w.first)+'\nLast 15 s (bars 25–32) · '+describe(w.last)+
-      (w.change===null?'':'\nChange · '+(Math.round(w.change*100)/100).toFixed(2)+' percentage points')
+      (w.change===null?'':'\nChange · '+(Math.round(w.change*100)/100).toFixed(2)+' percentage points')+
+      '\nBars 9–16 · '+describe(w.middle[0])+'\nBars 17–24 · '+describe(w.middle[1])+
+      (w.slowest?'\nSlowest completed block · bars '+w.slowest.firstBar+'–'+w.slowest.lastBar+' · '+describe(w.slowest):'')
   }
-  function clockCsv(receipt){
+  function clockCsv(receipt,includeMiddle=true){
     const r=receipt?.format===partialFormat?reviewPartial(receipt):reviewCapture(receipt)
     check(r.clocks)
     const rows=[['row','firstBar','lastBar','available','mode','workload','status','trace','rate',
@@ -286,6 +305,10 @@ globalThis.StudioLongRehearsal=(()=>{
     if(w){
       put('first',1,8,w.first)
       put('last',25,32,w.last)
+      if(includeMiddle){
+        put('middle',9,16,w.middle[0])
+        put('middle',17,24,w.middle[1])
+      }
     }
     r.clocks.forEach((c,i)=>put('block',i*4+1,i*4+4,interval([c])))
     if(r.tail)put('tail',r.clocks.length*4+1,null,interval([r.tail]))
@@ -375,7 +398,7 @@ globalThis.StudioLongRehearsal=(()=>{
           <div class="actions">
             <button id="tcLongSave">Save rehearsal JSON</button>
             <button id="tcLongCsv">Export rehearsal CSV</button>
-            <button id="tcLongClockCsv">Export clock CSV</button>
+            <button id="tcLongClockCsv" data-windows="4">Export clock CSV</button>
           </div>
         </div>
       </fieldset>`
@@ -514,7 +537,7 @@ globalThis.StudioLongRehearsal=(()=>{
       try{
         const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
-          onClock:r=>{el('Now').hidden=false;el('Now').textContent=clockText(r)},
+          onClock:r=>{el('Now').hidden=false;el('Now').textContent=liveClockText(r)},
           onPartial:r=>showPartial(r)})
         if(!job.signal.aborted){render(report);status('')}
       }catch(e){status(e.message)}
@@ -533,5 +556,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText})
 })()

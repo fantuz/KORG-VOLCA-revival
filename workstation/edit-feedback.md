@@ -59,9 +59,36 @@ no history rows to the page until you open it.
 4. Choose **Clear history** to empty the list and last message. This
    leaves the notes, Undo and Redo intact.
 
+## Measure the previous read
+
+Look under the queue decision for **Last read**. Studio takes a snapshot
+of the audio clock when you edit. The times stay fixed while playback
+continues. For example, **Last read 04.15 · 58.6 ms before edit · 14.7 ms
+to that step** means Studio had already read bar 4, step 15. You edited it
+58.6 ms later, with 14.7 ms remaining before its scheduled start.
+
+- **Past that step** means its scheduled time had already elapsed.
+  A zero interval can mean two operations shared the same clock reading.
+  Values are rounded to a tenth of a millisecond. Actual audio clock
+  resolution depends on the browser and device.
+- Only a read of the same scene, part and lane step counts. An accepted
+  local queue update also counts for the next edit. In short loops, the
+  last read can be a later repetition than the earliest pending attack
+  that determined the queue decision.
+- **No prior read recorded** means Studio has no matching read since the
+  start of this playback or the last history reset. Pause, Stop,
+  interruption, Undo and Redo reset the clock measurements for future
+  edits. Previous entries keep their measurements.
+
+Studio checks local single-step changes against the **6 ms guard** before
+copying the entire score for Undo. It keeps a copy of the old cell so that
+Undo restores the whole previous score. The guard still uses the actual
+time left at the queue check. A click with more than 6 ms to spare can
+still miss if other work intervenes.
+
 ## Find the next read
 
-**Deferred only** keeps the original decision visible. A second line on
+**Deferred only** keeps the original decision visible. A follow-up on
 each deferred row follows the next time Studio reads that scene, part and
 lane step. For example, set a Keys lane to two steps and add a chord just
 after step 1. **#8 · 01.01** and **Read 01.03 · 3 attacks** mean the edit
@@ -69,7 +96,7 @@ was made on the first step of bar 1. Studio found three notes on the
 lane's next turn at song step 3. The read can appear *before* the playhead
 arrives because Studio prepares sound in advance.
 
-| Second line | How to interpret it |
+| Follow-up | How to interpret it |
 | --- | --- |
 | **Waiting for read** | The scheduler has yet to revisit the address. Another scene, a shorter lane or a linked Monotribe handoff can delay that visit indefinitely. |
 | **Read 01.03 · 3 attacks** | The pattern produced three attacks, including individual notes in a chord or pulses in a roll. Muted parts still count. |
@@ -149,3 +176,20 @@ scene returns, replacement launches and an alternating A/B rehearsal.
 It uses a synthetic queue and simulates the MIDI routing flag while
 denying MIDI access. Spoken output, physical latency and hardware
 delivery need separate tests.
+
+### Replay the two near-deadline additions
+
+The [2.17 Windows sessions](edits-2.17.json) include two additions to
+Bass step 15 that first sounded one loop late. Both clicks arrived
+14.7 ms before the beat. Studio had read the step 58.6 ms earlier in
+bar 4 and 18.6 ms earlier in bar 16. The data does not identify the
+cause of either delay.
+
+The muted browser check above replays both offsets on a two-step Bass
+loop and with a pending launch of B replaced by C. During the edit it
+uses a controlled clock and simulates 10 ms of copying work. The
+actual Web Audio sources have extra lead time. A recording of Studio’s
+local master checks that the first attack and expected repeats exist.
+It also checks that Undo and Redo restore the exact scores. These
+replays isolate the queue decision. To compare actual click timing,
+repeat the [two-minute experiment](test_edit_latency_ui.cjs) separately.

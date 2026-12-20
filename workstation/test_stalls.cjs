@@ -210,3 +210,39 @@ test('two local 96 ms gaps can warn of a busy Live step before a severe stall',(
   t.begin({})
   assert.equal(t.lastSlowWake,null)
 })
+
+test('slow setup can prepare one eligible local step before another wake',()=>{
+  const delayed=(mode,ms=24,voices=8,score=song,step=steps[4],io=null,record=false)=>{
+    const t=new StudioTiming()
+    t.select(mode);t.begin({});t.wake(0);t.observeStep(.2,0)
+    for(let i=1;i<=voices;i++)t.observeVoice(.2,ms/1000*i/voices)
+    t.previewNext(score,step,io,record)
+    return t
+  }
+  const silent=Score.clone(song)
+  for(const m of silent.mix)m.level=0
+  assert.equal(delayed('stage').setupPreview,false)
+  for(const mode of ['live','balanced']){
+    const t=delayed(mode)
+    assert.equal(t.horizon,.4)
+    assert.equal(t.setupGuards,0)
+    assert.equal(t.observeStep(.325,.024),false)
+    assert.equal(t.setupGuards,1)
+    t.previewNext(song,steps[4])
+    assert.equal(t.horizon,t.settings.ahead)
+    assert.equal(delayed(mode,23.999).setupPreview,false)
+    assert.equal(delayed(mode,75,7).setupPreview,false)
+    assert.equal(delayed(mode,74.999,8,song,steps[1]).setupPreview,false)
+    assert.equal(delayed(mode,75,8,song,steps[1]).setupPreview,true)
+    assert.equal(delayed(mode,75,8,silent).setupPreview,false)
+    assert.equal(delayed(mode,75,8,{...song,master:0}).setupPreview,false)
+    assert.equal(delayed(mode,75,8,song,{...steps[4],queued:1,step:0}).setupPreview,false)
+    for(const io of [null,{mode:'send'},{mode:'follow'},{mode:'internal',buses:[{}]},
+      {mode:'internal',buses:[],input:{}},{mode:'internal',buses:[],output:{}}]){
+      assert.equal(delayed(mode,75,8,song,steps[4],io,!io).setupPreview,false)
+      const switched=delayed(mode)
+      switched.wake(28,.325,.028,io,!io)
+      assert.equal(switched.setupPreview,false)
+    }
+  }
+})

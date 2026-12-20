@@ -83,7 +83,7 @@ class ReleaseTests(unittest.TestCase):
                     if edition == "setup":
                         record["setupSteps"] = setup_steps.STEPS
                         record["exitReads"] = [
-                            dict(stage=s, version=setup_steps.exit_version(s), observerDelayMs=5, lastAvailableMs=5,
+                            dict(stage=s, version=setup_steps.exit_version(s), observerDelayMs=5, appClosedMs=2, driverDoneMs=7, lastAvailableMs=5,
                                  files=[dict(fileRole=r, codes=[0], samplesMs=[0], result="available")
                                         for r in setup_steps.guard.ROLES]) for s in setup_steps.EXIT_ORDER]
                         original = dict(treeSha256="1"*64, profileSha256="d"*64, shortcutSha256="2"*64)

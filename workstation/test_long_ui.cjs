@@ -97,10 +97,11 @@ async function main(){
     if(reference)assert.match(await page.textContent('#tcLongResult'),/probes only/)
     assert.equal(await save('#tcLongCsv'),StudioLongRehearsal.csv(receipt))
     // The comparison runner also opens older versions without clock CSV.
+    const middle=await page.locator('#tcLongClockCsv[data-windows="4"]').count()>0
     if(await page.locator('#tcLongClockCsv').count()){
       assert.ok(Number.isSafeInteger(receipt.recorder.jumps))
       assert.match(await page.textContent('#tcLongRecorder'),/worklet clock jumps across the take/)
-      assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(receipt))
+      assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(receipt,middle))
       assert.equal(await page.isVisible('#tcLongWindows'),cycles===8)
     }
     const open=async text=>{
@@ -135,8 +136,9 @@ async function main(){
         await open(JSON.stringify(clocked))
         await page.waitForSelector('#tcLongWindows')
         assert.match(await page.textContent('#tcLongWindows'),/First 15 s .*\nLast 15 s .*\nChange · .*percentage points/)
+        if(middle)assert.match(await page.textContent('#tcLongWindows'),/Bars 9–16 .*\nBars 17–24 .*\nSlowest completed block/)
         assert.match(await page.textContent('#tcLongRecorder'),/unavailable/)
-        assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(clocked))
+        assert.equal(await save('#tcLongClockCsv'),StudioLongRehearsal.clockCsv(clocked,middle))
       }
       const demo=structuredClone(receipt)
       Object.assign(demo,{lateVoices:1,minMarginMs:-2})

@@ -8,7 +8,6 @@ globalThis.StudioBenchmark=(()=>{
   // downbeat and the attack detector's 100 ms silence requirement.
   const longScoreMs=Array.from({length:4},(_,bar)=>scoreMs.slice(0,-1).map(ms=>ms+bar*1875)).flat()
   const round=x=>Number.isFinite(x)?Math.round(1000*x)/1000:null
-  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
   let busy=false
 
   function fixture(sustained=false){
@@ -375,10 +374,13 @@ globalThis.StudioBenchmark=(()=>{
       const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      if(band&&timing.opening(ctx,...opening))band.voices.prepareOpening()
+      let stock=band&&timing.opening(ctx,...opening)?band.voices:null
       const gate=timing.startupGate(ctx,...opening)
       let startup
-      while(!closed&&!(startup=gate()))await delay(poll)
+      while(!closed&&!(startup=gate())){
+        await timing.startupPoll(stock)
+        stock=null
+      }
       if(closed)return
       const ready=performance.now()
       await recorder.start({timing:true,actionAt:started})
@@ -446,7 +448,7 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
-        sustainedGuards:timing.sustainedGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
+        sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
         worstMs:round(timing.worstMs),maxGapMs:round(timing.maxGapMs),p95GapMs:round(timing.p95GapMs),

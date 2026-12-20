@@ -4,6 +4,27 @@ const assert=require('node:assert/strict')
 require('./long_rehearsal')
 const {session,reviewPartial,review,parse}=StudioLongRehearsal
 
+test('a real mid-song slowdown remains visible when the final window is missing',()=>{
+  const {clockWindows,clockCsv,liveClockText}=StudioLongRehearsal
+  const partial=reviewPartial(require('../docs/studio-2.17/Partial-macOS-15.json'))
+  const {middle,first,last,slowest}=clockWindows(partial)
+  assert.ok(first.speed>99)
+  assert.ok(middle[0].speed<40 && middle[1].speed<20)
+  assert.equal(last,null)
+  assert.deepEqual([slowest.firstBar,slowest.lastBar],[17,20])
+  assert.equal(slowest.maxGapMs,82.7)
+  const rows=clockCsv(partial).trim().split('\r\n')
+  assert.match(rows[3],/^"middle","9","16","true"/)
+  assert.match(rows[4],/^"middle","17","24","true"/)
+  assert.equal(rows.at(-1).split(',')[0],'"tail"')
+  assert.match(liveClockText(partial),/Current block 19\.2% · 79\.1 ms/)
+  const revised={...partial,clocks:partial.clocks.slice(0,3)}
+  assert.equal(clockWindows(revised).middle[0],null)
+  assert.match(clockCsv(revised),/"middle","9","16","false"/)
+  assert.equal(clockWindows({...partial,clocks:[]}).slowest,null)
+  assert.doesNotMatch(liveClockText({...partial,tail:null}),/Current block/)
+})
+
 test('a real timeout keeps its first window and an unfinished tail, never a substitute last window',()=>{
   const {clockWindows,clockCsv}=StudioLongRehearsal
   const r=require('../docs/studio-2.16/Partial-macOS-15.json')
@@ -13,7 +34,7 @@ test('a real timeout keeps its first window and an unfinished tail, never a subs
   assert.equal(last,null)
   assert.equal(change,null)
   const rows=clockCsv(r).trimEnd().split('\r\n')
-  assert.equal(rows.length,8)
+  assert.equal(rows.length,10)
   assert.match(rows[1],/"first","1","8","true","live","reference","timeout"/)
   assert.match(rows[2],/"last","25","32","false","live","reference","timeout"(,""){12}$/)
   assert.match(rows.at(-1),/"tail","17","","true".*"26158.4","5018.667"/)

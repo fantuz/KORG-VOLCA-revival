@@ -130,7 +130,7 @@ test('first and last 15 seconds keep clock speed, wake gaps, offset and jump cou
   assert.equal(first.visible,false)
   assert.equal(last.maxGapMs,300)
   const rows=clockCsv(parsed).trim().split('\r\n')
-  assert.equal(rows.length,11)
+  assert.equal(rows.length,13)
   assert.ok(rows.every(row=>row.split(',').length===19))
   assert.match(rows[1],/"first","1","8","true","live","dense","incomplete","offset"/)
   assert.match(rows[2],/"last","25","32".*"30000","15000","50","300".*"12","2880000","2880000"/)

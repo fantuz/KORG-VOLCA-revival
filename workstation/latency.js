@@ -45,6 +45,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.previewGuards=0
     this.burstGuards=0
     this.sustainedGuards=0
+    this.setupGuards=0
+    this.setupPreview=false
+    this.setupSeconds=0
     this.clockAnchor=null
     this.clockRatio=null
     this.clockRun=0
@@ -89,6 +92,13 @@ globalThis.StudioTiming=class StudioTiming {
   // time it finishes starting. A suspended or replaced clock must requalify.
   preopened(ctx){
     return this.mode==='live'&&ctx?.state==='running'&&ctx.currentTime>=this.settings.warmup ? ctx : null
+  }
+  // Start the existing poll first. A disconnected node reserve can use
+  // that wait without postponing the next clock check by a full poll.
+  startupPoll(voices){
+    const waiting=new Promise(resolve=>setTimeout(resolve,this.settings.poll))
+    voices?.prepareOpening()
+    return waiting
   }
   startupGate(ctx,score,next,ports=null,writing=false,preview=null){
     const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
@@ -149,7 +159,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=now
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
-    if(!this.local(ports,writing))this.busyLive=false
+    if(!this.local(ports,writing)){
+      this.busyLive=false
+      this.setupPreview=false
+    }
     if(this.sustainedUntil!==null&&(now>=this.sustainedUntil||!this.local(ports,writing))){
       this.sustainedUntil=null
       this.sustained=false
@@ -239,9 +252,9 @@ globalThis.StudioTiming=class StudioTiming {
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview}
   get horizon(){
-    if(this.sustained||this.clockPreview&&this.mode==='balanced')return .400
+    if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -251,6 +264,10 @@ globalThis.StudioTiming=class StudioTiming {
   observeStep(when,now){
     this.openingWindow=false
     this.steps++
+    if(this.setupPreview)this.setupGuards++
+    this.setupPreview=false
+    this.stepEntry=now
+    this.setupSeconds=0
     this.busyLive=false
     this.rollPreview=false
     if(this.clockPreview)this.clockGuards++
@@ -285,11 +302,16 @@ globalThis.StudioTiming=class StudioTiming {
     this.rollPreview=false
     this.clockPreview=false
     this.sustained=false
+    this.setupPreview=false
     if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
     const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
     const watch=this.mode==='live'&&score.master>0
-    const checkAudible=uneven||stressed||watch
+    // A slow chord can consume another step's preparation budget inside
+    // the same scheduler call, before wake() can observe any delay. Cover
+    // one following chord, or one audible step after a full 75 ms setup.
+    const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
+    const checkAudible=uneven||stressed||watch||costly
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -308,8 +330,9 @@ globalThis.StudioTiming=class StudioTiming {
     }
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
-    this.rollPreview=ordinary&&count>=16
-    this.clockPreview=uneven&&audible>=8&&!this.sustained&&
+    this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
+    this.rollPreview=ordinary&&count>=16&&!this.setupPreview
+    this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
     if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
@@ -318,6 +341,7 @@ globalThis.StudioTiming=class StudioTiming {
   observeVoice(when,now){
     if(!Number.isFinite(when)||!Number.isFinite(now))return
     const margin=(when-now)*1000
+    if(this.stepEntry!=null)this.setupSeconds=Math.max(this.setupSeconds,now-this.stepEntry)
     const first=this.openingStep
     if(first&&this.steps===first.step){
       first.voices++
@@ -378,6 +402,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
+    if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
     if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
       (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')

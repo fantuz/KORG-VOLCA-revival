@@ -48,6 +48,7 @@ async function run(){
     assert.match(progress,/First 15 s .*34\.16%.*84\.8 ms longest wake gap/)
     assert.match(progress,/Last 15 s .*unavailable/)
     assert.doesNotMatch(progress,/percentage points/)
+    assert.match(progress,/Bars 9–16 .*%.*\nBars 17–24 · unavailable\nSlowest completed block/)
     assert.equal(await page.locator('#tcLongBlocks li').count(),5)
     const [d]=await Promise.all([page.waitForEvent('download'),click('tcLongPartialCsv')])
     assert.equal(d.suggestedFilename(),'Studio-partial-clock.csv')

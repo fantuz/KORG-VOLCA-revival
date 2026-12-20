@@ -1,5 +1,27 @@
 # One-minute rehearsal
 
+## Locate a slow passage in Studio 2.18
+
+Open a full or interrupted report and expand **Block times**. The first and
+last 15 seconds can both look healthy while playback slows in between.
+Check **Bars 9–16** and **Bars 17–24** and the **Slowest completed block**.
+Speed is audio time divided by elapsed time across the selected blocks.
+The display uses the first block in a tie. A partial tail or a block with
+zero elapsed time cannot win this comparison.
+
+Try the [interrupted Mac reference](../docs/studio-2.17/Partial-macOS-15.json).
+It begins at about 100%, then slows to about 20% in bars 17–24. Its final
+window is unavailable. The longest wake gap in bars 17–20 was 82.7 ms.
+That gap alone cannot explain nearly 39 seconds spent on 7.5 seconds of
+audio. An unfinished block at least one second old and over 125 ms behind
+shows its own speed during the test. No timer setting changes automatically.
+
+The clock CSV keeps the existing columns and adds two `middle` rows after
+`last`. Use the bar numbers to order them. Only complete pairs of blocks
+receive a window measurement. Earlier Studio reports still open.
+
+## Run a test
+
 Use **MIDI → Timing → One-minute rehearsal** before a long set. Stop transport
 and recording, disconnect Studio’s MIDI ports, finish any other checks and
 keep the window in front. Choose **Balanced**, **Live** or **Stage**, leave

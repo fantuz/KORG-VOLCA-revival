@@ -228,14 +228,14 @@ test('fresh probe captures the first voice setup margin independently of the ste
   // Silence on the load bus must invalidate an otherwise perfect marker run.
   node.getFloatTimeDomainData=buffer=>buffer.fill(0)
   const silent=await sandbox.StudioBenchmark.run({dense:true})
-  assert.equal(prepared,2,'prepare each dense opening once')
+  assert.equal(prepared,0,'an already mature clock skips the optional stock')
   assert.equal(silent.workload,'dense')
   assert.equal(silent.balanced.status,'incomplete')
   assert.match(silent.balanced.reason,/dense mix/)
   assert.equal(node.gain.value,0,'both monitors stay at zero gain')
   node.getFloatTimeDomainData=buffer=>buffer.fill(-.25)
   const loaded=await sandbox.StudioBenchmark.run({dense:true})
-  assert.equal(prepared,4,'the next pair gets its own prepared voices')
+  assert.equal(prepared,0,'never add a preparation wait to an already running clock')
   for(const result of [loaded.live,loaded.balanced]){
     assert.equal(result.status,'ok',result.reason)
     assert.equal(result.attacks,6)

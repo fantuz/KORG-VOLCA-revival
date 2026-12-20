@@ -274,7 +274,24 @@ globalThis.StudioEditHistory=class StudioEditHistory {
   clear(){
     this.entries=[];this.serial=0;this.deferred=0
     this.pending=new Map()
+    this.reads=new Map()
     this.dirty=this.promoted=false
+  }
+  // One reusable record per scene/part/cell. Step numbers are local to
+  // the lane. A short loop can already have several future steps queued.
+  static address(scene,i,n){return (scene*Score.tracks.length+i)*16+n}
+  markRead(cursor,i,n,at,when){
+    const key=StudioEditHistory.address(cursor.scene,i,n)
+    let reading=this.reads.get(key)
+    if(!reading){reading={};this.reads.set(key,reading)}
+    reading.bar=cursor.bar;reading.step=cursor.step
+    reading.at=at;reading.when=when
+  }
+  previous(scene,i,n,at){
+    const r=this.reads.get(StudioEditHistory.address(scene,i,n))
+    if(!r||at<r.at)return null
+    const ms=dt=>Math.round(dt*10000)/10
+    return {bar:r.bar,step:r.step,ageMs:ms(at-r.at),leadMs:ms(r.when-at)}
   }
   finish(entry,visit){
     this.pending.delete(entry)
@@ -284,6 +301,7 @@ globalThis.StudioEditHistory=class StudioEditHistory {
   }
   end(reason){
     for(const entry of this.pending.keys())this.finish(entry,reason)
+    this.reads.clear()
   }
   add({awaiting,...decision},action,cell,prepared){
     const entry={...decision,action,number:++this.serial}
@@ -322,7 +340,9 @@ globalThis.StudioEditHistory=class StudioEditHistory {
   }
   // Use the scheduler's actual lane position and events. Do not predict
   // visits from song bars, replay attacks or ask a MIDI port what it sent.
-  read(cursor,i,lane,n,attacks){
+  read(cursor,i,lane,n,attacks,at,when){
+    if(Number.isFinite(at))this.markRead(cursor,i,n%lane.length,at,when)
+    if(!this.pending.size)return
     for(const entry of this.pending.keys()){
       if(entry.scene!==cursor.scene||entry.part!==i||entry.step!==n%lane.length)continue
       if(!entry.deferred){this.pending.delete(entry);continue}
