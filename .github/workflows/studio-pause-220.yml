@@ -1,0 +1,39 @@
+name: Studio 2.20 immediate and delayed Mac restarts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, order: forward}
+          - {os: macos-26, order: reverse}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5a2b6638b4b972ba5c08e1225e4dc77139ebce0e
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the editors and install Chromium
+        run: |
+          echo "a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75  build/baseline/studio.html" | shasum -a 256 -c -
+          echo "a2d8686965611644c4cfa640639cafd20e458d5e58a266e38a86c565ab5b585f  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Alternate immediate and delayed restarts with the same 150 second limit
+        env:
+          RUNNER_IMAGE: ${{ matrix.os }}
+          CONTROL_ORDER: ${{ matrix.order }}
+        run: node workstation/test_clock_restarts220.cjs build/baseline/studio.html studio.html --pause-study

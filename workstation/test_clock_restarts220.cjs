@@ -12,14 +12,20 @@ require('./long_rehearsal')
 
 const order=process.env.CONTROL_ORDER||'forward'
 const smoke=process.argv.includes('--smoke')
-const files=process.argv.slice(2).filter(x=>x!=='--smoke')
+const pauseStudy=process.argv.includes('--pause-study')
+const files=process.argv.slice(2).filter(x=>!['--smoke','--pause-study'].includes(x))
 const editions=['2.19','2.20']
 // Each host sees both editions, scores and prior actions. Rotate which
 // action occurs first. Each run starts with a separate muted browser.
 const conditions=[[0,'reference'],[1,'reference'],[1,'dense'],[0,'dense']]
   .flatMap(([index,workload],i)=>[i%2===1,i%2===0].map(cancel=>[index,workload,cancel]))
 assert.ok(['forward','reverse'].includes(order))
-if(order==='reverse')conditions.reverse()
+if(pauseStudy){
+  // A test-only wait after the canceled run closes. Both arms use the same
+  // dense 2.20 rehearsal, recorder and timeout. Balance first and last.
+  const delays=order==='reverse'?[1500,0,0,1500]:[0,1500,1500,0]
+  conditions.splice(0,conditions.length,...delays.map(ms=>[1,'dense',true,ms]))
+}else if(order==='reverse')conditions.reverse()
 assert.equal(files.length,2,'Supply the 2.19 and 2.20 editors in that order')
 const hashes=files.map(file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex'))
 assert.equal(hashes[0],'a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75')
@@ -83,7 +89,7 @@ function observe(){
   },{once:true})
 }
 
-async function trial(index,workload,cancel){
+async function trial(index,workload,cancel,pauseMs=0){
   const edition=editions[index]
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
@@ -111,13 +117,14 @@ async function trial(index,workload,cancel){
       const original=StudioBenchmark
       window.StudioBenchmark={...original,rehearse:args=>original.rehearse({...args,cycles:1})}
     })
-    // No deliberate pause, reload or foreground intervention between runs.
+    // Standard comparisons have no added wait after cancellation.
+    if(pauseMs)await page.waitForTimeout(pauseMs)
     await page.click('#tcLongRun')
     await page.waitForSelector('#tcLongCancel',{state:'hidden',timeout:175000})
     const history=await page.evaluate(()=>window.tcHistory)
     const interrupted=await page.isVisible('#tcLongPartialSave')
     const status=await page.textContent('#tcLongStatus')
-    const details={order,edition,workload,cancel,host:process.env.RUNNER_IMAGE||process.platform,sha256:hashes[index],arch:process.arch,
+    const details={order,edition,workload,cancel,...(pauseStudy?{pauseMs}:{}),host:process.env.RUNNER_IMAGE||process.platform,sha256:hashes[index],arch:process.arch,
       browser:browser.version(),history}
     assert.equal(await snapshot(),before)
     assert.deepEqual(errors,[])
@@ -155,6 +162,7 @@ async function trial(index,workload,cancel){
     assert.ok(history.starts[0]<=a.at&&a.armed<=history.cancel&&history.cancel<=a.closing)
     assert.ok(history.starts[1]>=history.cancel&&history.starts[1]<=b.at)
     if(cancel){
+      if(pauseMs)assert.ok(history.starts[1]-history.cancel>=pauseMs-1)
       assert.equal(a.detached,true)
       assert.ok(a.discardProbe>=history.cancel&&a.discardProbe<=a.closing)
       assert.ok(a.closed<=b.at,'Previous context must close before the next one opens')
