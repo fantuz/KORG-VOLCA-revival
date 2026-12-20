@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.15'
-  document.title='Volca Revival Studio 2.15 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.16'
+  document.title='Volca Revival Studio 2.16 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -165,6 +165,7 @@ function historyMove(src,dest){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
   }
+  liveEdits.end(src===undo?'Undo before read':'Redo before read')
   dest.push(p);p=src.pop()
   $('editFeedback').textContent=''
   if(!clock)scene=p.scene
@@ -308,13 +309,32 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
 const liveEdits=new StudioEditHistory()
 const editAddress=e=>'Scene '+S.letters[e.scene]+' · '+nameOf(e.part)+' · step '+fmt(e.step+1)
+function visitLabel(visit){
+  if(typeof visit==='string')return visit
+  const count=visit.attacks
+  const result=count?count+(count===1?' attack':' attacks'):visit.active?'no attack':'step off'
+  return 'Read '+fmt(visit.bar+1)+'.'+fmt(visit.step+1)+' · '+(visit.changed?'changed · ':'')+result
+}
+// Apply read results on paint, without replacing a focused list, scrolling
+// to its beginning or repeating the edit announcement on every pass.
+function paintEditVisits(){
+  liveEdits.dirty=false
+  if($('editHistory').hidden)return
+  for(const entry of liveEdits.entries){
+    if(!entry.deferred)continue
+    const node=$('visit-'+entry.number)
+    const label=visitLabel(entry.visit)
+    if(node&&node.textContent!==label)node.textContent=label
+  }
+}
 function editRow(e){
   const row=document.createElement('li')
   if(e.deferred)row.className='deferred'
   add(row,'span','editWhen','#'+e.number+' · '+(e.bar===null?'Lead-in':fmt(e.bar+1)+'.'+fmt(e.beat+1)))
   add(row,'span','editWhat',editAddress(e))
   add(row,'strong','',e.action)
-  add(row,'span','editResult',e.text)
+  const result=add(row,'span','editResult',e.text)
+  if(e.deferred)add(result,'span','editVisit',visitLabel(e.visit)).id='visit-'+e.number
   return row
 }
 function showLiveEdits(latest){
@@ -350,15 +370,19 @@ $('showEdits').onclick=()=>{
 $('deferredEdits').onchange=()=>showLiveEdits()
 $('clearEdits').onclick=clearLiveEdits
 // One polite message per edit. The moving playhead never refreshes it.
-function reportEdit(outcome,action){
+function reportEdit(outcome,action,prepared){
   const decision=StudioMix.editDecision(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
-  const latest=liveEdits.add(decision,action)
+  const latest=liveEdits.add(decision,action,step(),prepared)
   $('editFeedback').textContent=latest.text+' · '+editAddress(latest)
   if(!$('editHistory').hidden)showLiveEdits(latest)
 }
-function queueEdit(replace){
+function queueEdit(replace,action){
   const blocked=ports.notes||!timing.local(ports,write)
-  return graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{replace,blocked})
+  let prepared
+  const outcome=graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{
+    replace,blocked,onRead:({bar,step},attacks)=>{prepared??={bar,step,attacks,active:true}}
+  })
+  reportEdit(outcome,action,prepared)
 }
 function toggle(i,n){
   if(i!==part)octave=Math.floor(S.tracks[i].pitch/12)
@@ -378,8 +402,8 @@ function toggle(i,n){
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
     if(playing){
-      const on=S.active(cell,i)
-      reportEdit(on?queueEdit(false):ports.notes?'midi':outcome,on?'Step on':'Step off')
+      if(S.active(cell,i))queueEdit(false,'Step on')
+      else reportEdit(ports.notes?'midi':outcome,'Step off')
     }
   })
   if(playing)return
@@ -623,8 +647,8 @@ function changePhrase(fn,action){
   change(()=>{
     fn()
     if(playing){
-      const outcome=S.active(step(),part)?queueEdit(true):'off'
-      reportEdit(outcome,action())
+      if(S.active(step(),part))queueEdit(true,action())
+      else reportEdit('off',action())
     }
   })
 }
@@ -917,6 +941,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
       const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
+      if(liveEdits.pending.size)liveEdits.read(c,i,l,n,events.length)
       if(edit&&events.length)edit.occupied.add(i)
       const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
       for(const event of events){
@@ -944,14 +969,14 @@ function playState(){
 // The audio clock can begin before the UI thread finishes opening the audio
 // device. Wait once for the new context to advance before scheduling beat one.
 let transportGeneration=0
-async function readyToPlay(generation,record=false){
+async function readyToPlay(generation,record=false,preview=null){
   await audio()
   if(generation!==transportGeneration)return false
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   const {poll}=timing.settings
   if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
-  const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write)
+  const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write,preview)
   let startup=gate()
   if(!startup){
     const deadline=performance.now()+3000
@@ -969,11 +994,11 @@ async function readyToPlay(generation,record=false){
   timing.lastStartup=startup
   return true
 }
-function start(){
+function start(preview=null){
   if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write)
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview)
   const now=ctx.currentTime
   playing=true;when=now+lead
   if(ports.mode==='follow'){
@@ -989,6 +1014,8 @@ function start(){
 }
 function halt(reset,interrupted=false){
   $('editFeedback').textContent=''
+  liveEdits.end(interrupted?'Interrupted before read':reset?'Stopped before read':'Paused before read')
+  if(liveEdits.dirty)paintEditVisits()
   globalThis.StudioPad?.release?.()
   globalThis.StudioAutomation?.stop()
   globalThis.StudioRehearsal?.stop()
@@ -1019,7 +1046,8 @@ function halt(reset,interrupted=false){
 $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
-  try{if(await readyToPlay(transportGeneration)&&!playing)start()}catch(err){message(err.message)}
+  const preview=timing.preopened(ctx)
+  try{if(await readyToPlay(transportGeneration,false,preview)&&!playing)start(preview)}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
@@ -1068,6 +1096,7 @@ $('rec').onclick=async()=>{
 let lastMeter=0
 function update(){
   if(!ctx)return
+  if(liveEdits.dirty)paintEditVisits()
   const now=ctx.currentTime
   globalThis.StudioRehearsal?.updateLamp(now)
   while(frames.length&&frames[0].when<=now){

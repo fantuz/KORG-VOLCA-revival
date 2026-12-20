@@ -1,8 +1,10 @@
-# Volca Revival Studio 2.15
+# Volca Revival Studio 2.16
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.15 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.16 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.15** · [Dense Live starts](live-start.md), [recent edits](edit-feedback.md#review-a-busy-passage), [repeated MIDI wake](midi-wake.md), [Windows diagnostics](../desktop/install_check.md) and [acquisition histories](../recovery/acquisitions.md).
+**New in 2.16** · [Warm Play and missed notes](warm-start.md), [deferred edits](edit-feedback.md), [Windows file locks](../desktop/install_check.md) and [Bass and Keys session comparisons](../recovery/collections_review.md).
+
+**From 2.15** · [Dense Live starts](live-start.md), [recent edits](edit-feedback.md#review-a-busy-passage), [repeated MIDI wake](midi-wake.md), [Windows diagnostics](../desktop/install_check.md) and [acquisition histories](../recovery/acquisitions.md).
 
 **From 2.14** · [Read live edit feedback](edit-feedback.md), [save interrupted rehearsals](partial-clock.md), [reconnect MIDI after sleep](midi-wake.md), [upgrade Windows safely](../desktop/install_check.md) and [compare reported digests](../recovery/byte_comparison.md).
 

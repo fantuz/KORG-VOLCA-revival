@@ -65,6 +65,40 @@ globalThis.StudioBenchmark=(()=>{
     return Score.validate(song)
   }
 
+  // A short look back through the existing meter, independent of PCM
+  // conversion, worklet messages and the WAV frame map. Read just twice,
+  // after scheduling, and keep no samples. The end of the mono analyser
+  // history is only approximately synchronous with currentTime.
+  function observeOpening(meter,rate){
+    if(!meter.getFloatTimeDomainData||!(rate>0))return
+    const size=Math.min(32768,2**Math.ceil(Math.log2(rate*.25)))
+    const quiet=Math.ceil(rate*.1),width=Math.round(rate*.06)
+    if(size<quiet+width)return
+    meter.fftSize=size
+    const history=new Float32Array(size)
+    let next=0
+    return (markers,now)=>{
+      while(next<2&&next<markers.length){
+        const row=markers[next],age=now-row.due-row.shiftMs/1000
+        if(age<.07)break
+        next++
+        const start=size-Math.round(age*rate)
+        row.monitor=null
+        if(start<quiet)continue // the scheduler woke after the history expired
+        meter.getFloatTimeDomainData(history)
+        let peak=0,attack=false,last=-Infinity
+        for(let i=start-quiet;i<start+width;i++){
+          const sample=Math.abs(history[i])
+          if(i>=start)peak=Math.max(peak,sample)
+          if(sample<.002)continue
+          if(i>=start&&i-last>=quiet)attack=true
+          last=i
+        }
+        row.monitor={peak:Math.round(peak*1e6)/1e6,attack}
+      }
+    }
+  }
+
   // Detect attacks independently at each rate, following test_timing.cjs.
   async function measure(blob,markers=[],continuity=null){
     const view=new DataView(await blob.arrayBuffer())
@@ -87,13 +121,30 @@ globalThis.StudioBenchmark=(()=>{
     }
     // Look for signal even below the detector threshold. Windows begin at
     // the scheduled source time, including any overdue envelope correction.
-    const trace=markers.map(row=>{
+    const trace=markers.map((row,index)=>{
       const start=Math.round((row.dueMs+row.shiftMs)*rate/1000)
-      const end=Math.min(frames,start+Math.round(rate*.06))
-      let peak=0
-      for(let i=Math.max(0,start);i<end;i++)
-        peak=Math.max(peak,Math.abs(sample(i,0)),Math.abs(sample(i,1)))
-      return {...row,peak:Math.round(peak*1e6)/1e6}
+      const end=start+Math.round(rate*.06)
+      let peak=0,first=null
+      for(let i=Math.max(0,start);i<Math.min(frames,end);i++){
+        const value=Math.max(Math.abs(sample(i,0)),Math.abs(sample(i,1)))
+        peak=Math.max(peak,value)
+        if(first===null&&value>=.002)first=i
+      }
+      const marker={...row,peak:Math.round(peak*1e6)/1e6}
+      if(index<2){
+        // Report when a prior sample actually blocks a fresh detection.
+        // An incomplete look-back can still prove a short gap, never a long one.
+        marker.wavQuietMs=null
+        marker.windowComplete=start>=0&&end<=frames
+        if(marker.windowComplete&&first!==null){
+          const quiet=Math.ceil(rate*.1)
+          let i=first-1
+          while(i>=0&&first-i<quiet&&Math.max(Math.abs(sample(i,0)),Math.abs(sample(i,1)))<.002)i--
+          if(first-i>=quiet)marker.wavQuietMs=100
+          else if(i>=0)marker.wavQuietMs=round((first-i)*1000/rate)
+        }
+      }
+      return marker
     })
     return {rate,frames,attacks,trace,continuity}
   }
@@ -146,7 +197,40 @@ globalThis.StudioBenchmark=(()=>{
     const loose=traces.filter(t=>t?.state==='unmatched').length
     const quantity=n=>n===1?'one take':n+' takes'
     return (offset?' · Trace misaligned in '+quantity(offset)+' with full attack counts':'')+
-      (loose?' · Check marker alignment in '+quantity(loose):'')
+      (loose?' · Check marker alignment in '+quantity(loose)+' with full attack counts':'')
+  }
+
+  // Rebuild these observations for prior files too. A clock discontinuity
+  // is neither a count of missing samples nor proof that a note was lost.
+  function probeEvidence(r){
+    const c=r.continuity
+    const setup=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a>=b&&a-b<=1e7?round(a-b):null
+    const probes=r.markerTrace?.slice(0,2).map((m,i)=>{
+      const monitor=m.monitor
+      return {missing:r.unmatchedMarkers?.includes(i+1),
+        wavPeak:m.windowComplete!==false&&Number.isFinite(m.peak)&&m.peak>=0&&m.peak<=1?m.peak:null,
+        quietMs:m.windowComplete===true&&Number.isFinite(m.wavQuietMs)&&m.wavQuietMs>=0&&m.wavQuietMs<=100?m.wavQuietMs:null,
+        monitor:typeof monitor?.attack==='boolean'&&Number.isFinite(monitor.peak)&&monitor.peak>=0&&
+          (!monitor.attack||monitor.peak>=.002)?
+          {peak:monitor.peak,attack:monitor.attack}:null,
+        beforeMs:setup(m.stepMs,m.entryMs),setupMs:setup(m.entryMs,m.readyMs)}
+    })??[]
+    return {probes,jumps:c?.jumps,frameDelta:c?c.wavFrames-c.frames:null}
+  }
+  function probeSummary(evidence){
+    const {probes,jumps,frameDelta}=evidence
+    const lines=[]
+    probes.forEach(({missing,wavPeak,monitor,quietMs},i)=>{
+      if(!missing)return
+      const wav=wavPeak==null?'unknown':wavPeak>=.002?'signal':wavPeak?'below threshold':'zero'
+      const signal=!monitor?'unavailable':monitor.attack?'separate onset':
+        monitor.peak>=.002?'signal without a separate onset':'below threshold'
+      const quiet=quietMs!=null&&quietMs<100?' · '+quietMs+' ms separation (100 ms required)':''
+      lines.push('Probe '+(i+1)+' · WAV window '+wav+quiet+' · upstream meter '+signal)
+    })
+    if(frameDelta!=null)lines.push(jumps+' worklet clock jumps · '+
+      (frameDelta?'WAV frame difference '+frameDelta:'WAV frame count matches recorder'))
+    return lines.join(' · ')
   }
 
   function compare(take,reference,sustained=false,cycles=1){
@@ -228,6 +312,7 @@ globalThis.StudioBenchmark=(()=>{
       // branch is always at zero gain. The parallel worklet only copies samples.
       const meter=ctx.createAnalyser(),silence=ctx.createGain()
       meter.fftSize=1024
+      const observe=session?null:observeOpening(meter,ctx.sampleRate)
       silence.gain.value=0
       graph.output.connect(meter).connect(silence).connect(ctx.destination)
       let band,loadMeter,samples,loadSteps,loadVoices=0,loadPeak=0
@@ -331,6 +416,7 @@ globalThis.StudioBenchmark=(()=>{
               if(band)timing.previewNext(load,loadSteps[j])
               now=ctx.currentTime
             }
+            observe?.(markers,now)
             if(j===steps.length&&now>=when+.08)resolve()
           }catch(e){reject(e)}
         }
@@ -426,9 +512,11 @@ globalThis.StudioBenchmark=(()=>{
     return ['balanced',report.stage?'stage':'live'].map(mode=>{
       const r=report[mode],label=mode[0].toUpperCase()+mode.slice(1)+
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
-      if(r.status!=='ok')return label+' · '+r.reason+
-        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')
-      return label+' · '+r.rate+' Hz · '+r.attacks+'/'+r.referenceAttacks+' attacks · '+r.startupMs+' ms to arm · '+
+      const counts=r.attacks==null?'':r.attacks+'/'+(report.workload==='sustained'?20:6)+' attacks'+traceWarning([r.traceCheck])+' · '
+      if(r.status!=='ok')return label+' · '+counts+r.reason+
+        (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
+        (r.attacks!=null?' '+probeSummary(probeEvidence(r)):'')
+      return label+' · '+r.rate+' Hz · '+counts+r.startupMs+' ms to arm · '+
         (r.startup?'Clock wait '+r.startup.waitMs+' ms ('+r.startup.policy+') · ':'')+
         (r.actionToAudioMs!=null?r.actionToAudioMs+' ms to first audio (estimated) · ':'')+
         (r.actionToNoticeMs!=null?r.actionToNoticeMs+' ms to notification · ':'')+
@@ -439,9 +527,9 @@ globalThis.StudioBenchmark=(()=>{
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'+
-        traceWarning([r.traceCheck])
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
     }).join('\n')
   }
-  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning})
+  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+    observeOpening,probeEvidence,probeSummary})
 })()

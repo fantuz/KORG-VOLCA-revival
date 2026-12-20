@@ -4,11 +4,12 @@ Choose **MIDI → Timing → Live**. A local song with eight or more audible att
 
 | Live transport | Target audio age before scheduling | Preparation lead |
 | --- | ---: | ---: |
-| First local dense start | 40 ms | 44 ms |
+| First local dense Play after a running preview (2.16) | 60 ms already met | 24 ms |
+| First local dense start on a new clock, or Record | 40 ms | 44 ms |
 | Other first starts with the internal clock | 60 ms | 24 ms |
 | Later starts on the same running clock | 60 ms | 12 ms |
 
-On a fresh clock the first two targets add to the same 84 ms. The wait depends on the audio clock's **age**, so after a preview on an already running clock the first dense start may cost up to 20 ms more. The lead appears in the timing report. The first scheduling pass has room to queue that chord, then Live resumes its usual 36 ms lookahead unless a load or wake guard applies. An external clock, an assigned MIDI input or output, a routed bus or armed Overdub excludes this change. Keyboard response is separate. Balanced and Stage keep their previous behavior.
+On a fresh clock the first two targets add to the same 84 ms. The wait depends on the audio clock's **age**, so in 2.15 a preview on an already running clock could add 20 ms to the first dense start. [Studio 2.16 removes that extra wait for Play](warm-start.md). The lead appears in the timing report. The first scheduling pass has room to queue that chord, then Live resumes its usual 36 ms lookahead unless a load or wake guard applies. An external clock, an assigned MIDI input or output, a routed bus or armed Overdub excludes this change. Keyboard response is separate. Balanced and Stage keep their previous behavior.
 
 ## Why 44 ms
 

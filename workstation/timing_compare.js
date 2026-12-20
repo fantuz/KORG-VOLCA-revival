@@ -129,6 +129,7 @@ globalThis.StudioTimingCompare=(()=>{
     const trace=s.markerTrace
     const scoreOK=!!trace&&trace.every((m,i)=>m.step===markers[i])
     const setupOK=scoreOK&&(s.loadVoices==null||s.loadVoices===(long?668:loaded?167:0))
+    if(setupOK)take.evidence=StudioBenchmark.probeEvidence(s)
     const aligned=setupOK&&take.trace.state==='aligned'&&!!residuals&&
       trace.every((m,i)=>m.attackMs===s.attackMs[i])
     if(setupOK&&number(trace[0].entryMs))take.entry=trace[0].entryMs
@@ -178,18 +179,24 @@ globalThis.StudioTimingCompare=(()=>{
     return rows
   }
   function startsCsv(a,b){
+    const probes=['beforeMs','setupMs','wavPeak','quietMs','meterPeak','meterAttack']
     const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
       'rate','takeStatus','attacks','expected','trace','attribution','firstDetectedMs',
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
-      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields]]
+      'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields,
+      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k))]]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
         t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
         t.worst,r.firstDeviation,r.laterPeak,r.laterStep,t.arm,t.lead,r.step,r.entry,r.ready,r.shift,
-        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions,...startupFields.map(k=>t.startup?.[k])])
+        t.gap,r.wake,r.next,r.margin,t.lateVoices,t.late,t.restarts,t.trace.dueMinusAttackMs,t.trace.mappedGapMs,t.audio,t.notice,t.extensions,...startupFields.map(k=>t.startup?.[k]),
+        t.evidence?.jumps,t.evidence?.frameDelta,...[0,1].flatMap(i=>{
+          const p=t.evidence?.probes[i]
+          return [p?.beforeMs,p?.setupMs,p?.wavPeak,p?.quietMs,p?.monitor?.peak,p?.monitor?.attack]
+        })])
     }
     return formatCsv(rows)
   }
@@ -659,10 +666,11 @@ globalThis.StudioTimingCompare=(()=>{
       const notes={missing:'Missing attacks',extra:'Extra attacks',reference:'Incomplete reference',
         'frame-loss':'WAV length mismatch',unknown:'No marker trace',offset:'Trace misaligned',
         unmatched:'Check marker alignment'}
-      if(notes[t.state])parts.push(notes[t.state])
+      if(notes[t.state])parts.splice(2,0,notes[t.state])
       if(t.state==='offset')parts.push('Scheduled time minus observed onset '+signed(t.dueMinusAttackMs)+' ms')
       if(t.state==='offset'&&t.mappedGapMs!=null)parts.push('Frame map gap '+signed(t.mappedGapMs)+' ms')
       if(s.unmatched?.length)parts.push('Unmatched rows '+s.unmatched.join(', '))
+      if(s.evidence&&t.state==='missing')parts.push(StudioBenchmark.probeSummary(s.evidence))
       return parts.join(' · ')
     }
     let startTakes=[]
@@ -703,6 +711,17 @@ globalThis.StudioTimingCompare=(()=>{
       for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
         ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
       line('Source shift',format(row.shift),row.shift>0)
+      t.evidence?.probes.forEach((p,i)=>{
+        const id='Probe '+(i+1)+' '
+        line(id+'before / setup',format(p.beforeMs)+' / '+format(p.setupMs))
+        line(id+'WAV / meter peak',format(p.wavPeak)+' / '+format(p.monitor?.peak),p.missing)
+        if(p.quietMs!=null)line(id+'WAV separation',p.quietMs===100?'≥100':p.quietMs,p.quietMs<100)
+        line(id+'meter onset',p.monitor?p.monitor.attack?'Detected':'No distinct onset':'Unavailable')
+      })
+      if(t.evidence?.frameDelta!=null){
+        line('Worklet clock jumps',t.evidence.jumps)
+        line('WAV minus recorder (frames)',t.evidence.frameDelta,t.evidence.frameDelta!==0)
+      }
       line('Longest timer gap',format(t.gap)).className='tcKey'
       line(row.next?'Step '+row.next+' margin':'Next step',row.wake==='tail'?'No step pending':signed(row.margin),row.margin<0)
       if(t.trace.state==='offset'||t.trace.state==='unmatched'){
@@ -1019,7 +1038,8 @@ globalThis.StudioTimingCompare=(()=>{
         }
         line('Rate (Hz)',s=>s.clocks.join(' / ')||null)
         line('Complete',s=>s.good+'/'+s.total)
-        line('Attacks',s=>s.attacks===null?null:s.attacks+'/'+s.expected)
+        line('Attacks',s=>s.attacks===null?null:s.attacks+'/'+s.expected+
+          (s.loose||s.offsets?' · Check alignment':''))
         for(const [name,k] of [['Arm','arm'],['Start lead','lead'],['First attack','first'],
           ['Offset','offset'],['Worst residual','worst'],['Longest gap','gap'],
           ['Late setups','lateVoices'],['Late steps','late'],['Restarts','restarts']])line(name,s=>s[k],k)

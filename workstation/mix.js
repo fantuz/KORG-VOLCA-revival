@@ -63,7 +63,7 @@ globalThis.StudioMix = class StudioMix {
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
   }
-  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false}={}){
+  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead}={}){
     const lane=p.scenes[scene][i]
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
@@ -105,6 +105,9 @@ globalThis.StudioMix = class StudioMix {
         // A new Beats pass condition can deliberately leave this slot empty.
         edit.occupied.delete(i)
       }
+      // A later repetition can take the edit even when the first one was
+      // protected. Report only accepted reads, including a conditional rest.
+      onRead?.(frames[k],events.length)
       if(!events.length){outcome??='rest';continue}
       // Each frame admits at most one batch per part. No transport advance,
       // automation, metronome tick, MIDI send or replay of the other parts.
@@ -254,12 +257,46 @@ globalThis.StudioMix = class StudioMix {
 // One bounded log per open score. Never retain a voice, a frame or a project.
 globalThis.StudioEditHistory=class StudioEditHistory {
   constructor(){this.clear()}
-  clear(){this.entries=[];this.serial=0;this.deferred=0}
-  add(decision,action){
+  clear(){
+    this.entries=[];this.serial=0;this.deferred=0
+    this.pending=new Map()
+    this.dirty=false
+  }
+  finish(entry,visit){
+    entry.visit=visit
+    this.pending.delete(entry)
+    this.dirty=true
+  }
+  end(reason){
+    for(const entry of this.pending.keys())this.finish(entry,reason)
+  }
+  add(decision,action,cell,prepared){
     const entry={...decision,action,number:++this.serial}
+    for(const prior of this.pending.keys()){
+      if(prior.scene===entry.scene&&prior.part===entry.part&&prior.step===entry.step)
+        this.finish(prior,'Edited again before read')
+    }
     this.entries.unshift(entry)
-    if(entry.deferred)this.deferred++
-    if(this.entries.length>32&&this.entries.pop().deferred)this.deferred--
+    if(entry.deferred){
+      this.deferred++
+      entry.visit=prepared??'Waiting for read'
+      if(!prepared)this.pending.set(entry,JSON.stringify(cell))
+    }
+    if(this.entries.length>32){
+      const oldest=this.entries.pop()
+      if(oldest.deferred)this.deferred--
+      this.pending.delete(oldest)
+    }
     return entry
+  }
+  // Use the scheduler's actual lane position and events. Do not predict
+  // visits from song bars, replay attacks or ask a MIDI port what it sent.
+  read(cursor,i,lane,n,attacks){
+    for(const [entry,original] of this.pending){
+      if(entry.scene!==cursor.scene||entry.part!==i||entry.step!==n%lane.length)continue
+      const cell=lane.steps[entry.step]
+      this.finish(entry,{bar:cursor.bar,step:cursor.step,attacks,
+        active:Score.active(cell,i),changed:JSON.stringify(cell)!==original})
+    }
   }
 }

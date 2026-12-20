@@ -148,3 +148,45 @@ test('replay final-roll setup at all 20 millisecond timer phases',()=>{
   assert.deepEqual(sweep('balanced',true),[0,0,0,80,80])
   assert.ok(sweep('balanced',true,500)[2]>0,'overruns beyond the window remain visible')
 })
+
+test('Live protects the next busy local step after a severe wake and then expires',()=>{
+  function delayed(gap=208,ports=null,write=false,part=song,step=steps[5]){
+    const t=new StudioTiming()
+    t.select('live');t.begin({});t.wake(0)
+    t.observeStep(0,0);t.previewNext(part,step)
+    t.wake(gap,.55,gap/1000,ports,write)
+    return t
+  }
+  assert.equal(delayed(207.999).horizon,.208)
+  const t=delayed()
+  assert.equal(t.horizon,.4)
+  assert.equal(t.longestWake.windowMs,208)
+  t.observeStep(.55,.208)
+  // Use the elapsed setup from Intel step 175 with a hypothetical earlier
+  // warning. No inference that this much time remained in the original run.
+  t.observeVoice(.55,.208+.214784)
+  assert.equal(t.lateVoices,0)
+  assert.equal(t.sustainedGuards,1)
+  t.previewNext(song,steps[4])
+  assert.equal(t.horizon,.4)
+  for(let now=228;now<=1208;now+=20)t.wake(now)
+  assert.ok(t.horizon<=.208)
+  assert.equal(delayed(210,null,false,song,steps[2]).sustained,false)
+  assert.equal(delayed(210,null,false,{...song,master:0}).sustained,false)
+  assert.equal(delayed(210,null,false,song,{...steps[5],step:0,queued:1}).sustained,false)
+  for(const flags of [{input:{}},{output:{}},{mode:'follow'},{mode:'send'},{buses:[{}]},null]){
+    const ports={mode:'internal',buses:[],...flags}
+    const routed=delayed(317,ports,!flags)
+    assert.equal(routed.sustainedUntil,null)
+    assert.ok(routed.horizon<=.208)
+    const switched=delayed()
+    switched.wake(217,.55,.217,ports,!flags)
+    assert.ok(switched.horizon<=.208)
+  }
+  const late=delayed(588)
+  assert.equal(late.observeStep(.45,.588),true)
+  assert.equal(late.restarts,1)
+  late.begin({})
+  assert.equal(late.sustainedUntil,null)
+  assert.equal(late.busyLive,false)
+})

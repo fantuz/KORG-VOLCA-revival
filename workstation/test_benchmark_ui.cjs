@@ -77,6 +77,15 @@ async function main(){
       assert.equal(markerTrace.length,20)
       assert.equal(markerTrace[0].step,1)
       assert.equal(markerTrace[0].wakeMs,null)
+      for(const row of markerTrace.slice(0,2)){
+        assert.ok(Object.hasOwn(row,'monitor'))
+        assert.equal(typeof row.windowComplete,'boolean')
+        if(row.monitor!==null){
+          assert.ok(Number.isFinite(row.monitor.peak))
+          assert.equal(typeof row.monitor.attack,'boolean')
+        }
+      }
+      assert.ok(markerTrace.slice(2).every(m=>m.monitor===undefined))
       for(const row of markerTrace)
         for(const key of ['stepMs','dueMs','entryMs','readyMs','shiftMs','peak'])
           assert.ok(Number.isFinite(row[key]),'Missing marker field '+key)

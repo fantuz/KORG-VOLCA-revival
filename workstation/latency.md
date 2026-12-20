@@ -1,5 +1,7 @@
 # Timing a performance
 
+[Studio 2.16](warm-start.md) changes the first dense Live Play after a preview and the lookahead after a severe stall.
+
 Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).
 
 ## Repeated stalls in Studio 2.9

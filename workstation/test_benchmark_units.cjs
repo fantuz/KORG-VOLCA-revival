@@ -310,6 +310,50 @@ test('a shifted attack remains late and a short WAV cannot pass on attack count 
   assert.match(lost.reason,/frame count/)
 })
 
+test('the opening meter reads two shifted windows only, dropping stale reads instead of reporting silence',()=>{
+  const rows=[{due:1,shiftMs:100},{due:1.4,shiftMs:0},{due:2,shiftMs:0}]
+  let reads=0
+  const rate=48000,meter={getFloatTimeDomainData(a){
+    a.fill(0)
+    // 80 ms before the read, with an earlier signal close to the second probe.
+    a[a.length-3840]=.25
+    if(reads++)a[a.length-4800]=.125
+  }}
+  const sample=StudioBenchmark.observeOpening(meter,rate)
+  sample(rows,1.12)
+  assert.equal(reads,0)
+  sample(rows,1.18)
+  sample(rows,1.48)
+  sample(rows,2.08)
+  assert.equal(reads,2)
+  assert.deepEqual(rows.map(r=>r.monitor),[{peak:.25,attack:true},{peak:.25,attack:false},undefined])
+  StudioBenchmark.observeOpening(meter,rate)(rows,2)
+  assert.deepEqual(rows.slice(0,2).map(r=>r.monitor),[null,null])
+  assert.equal(reads,2)
+  assert.equal(StudioBenchmark.observeOpening(meter,384000),undefined)
+})
+
+test('a short quiet gap, a silent window and a truncated window yield different evidence',async()=>{
+  const rows=score.map((dueMs,i)=>({dueMs,shiftMs:i===0?220:0}))
+  const reference=await measure(recording(48000,score))
+  const clock={frames:96000,jumps:5}
+  const trial=async notes=>compare(await measure(recording(48000,notes),rows,clock),reference)
+  const close=await trial([220,...score.slice(1)])
+  assert.equal(close.status,'incomplete')
+  assert.equal(close.attacks,5)
+  assert.deepEqual(close.unmatchedMarkers,[2])
+  assert.equal(close.markerTrace[1].wavQuietMs,67.083)
+  assert.equal(close.markerTrace[2].wavQuietMs,undefined)
+  const summary=t=>StudioBenchmark.probeSummary(StudioBenchmark.probeEvidence(t))
+  assert.match(summary(close),/WAV window signal · 67\.083 ms separation .*5 worklet clock jumps · WAV frame count matches/)
+  const silent=await trial([220,...score.slice(2)])
+  assert.match(summary(silent),/Probe 2 · WAV window zero/)
+  rows[1].dueMs=1990
+  const truncated=await trial([220,...score.slice(2)])
+  assert.match(summary(truncated),/Probe 2 · WAV window unknown/)
+  assert.equal(truncated.markerTrace[1].windowComplete,false)
+})
+
 test('missing audio or cancellation returns clear diagnostics and no fabricated numbers',async()=>{
   const unavailable=await run()
   assert.equal(unavailable.balanced.status,'unavailable')

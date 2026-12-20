@@ -108,11 +108,11 @@ async function trial(browser,file,dense,record,warm){
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
-    const result=await page.evaluate(()=>window.result)
+    const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
     assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
     if(live){
       result.mode='live'
-      assert.equal(result.leadMs,dense&&await page.evaluate(()=>typeof timing.openingLead==='function')?44:24)
+      assert.equal(result.leadMs,dense&&await page.evaluate(warm=>typeof timing.openingLead==='function'&&!(warm&&timing.preopened),warm&&!record)?44:24)
       assert.equal(result.clock.targetMs,84-result.leadMs)
     }else assert.equal(result.leadMs,dense?128:35)
     if(result.edition==='Volca Revival Studio 2.10')assert.ok(result.clock)

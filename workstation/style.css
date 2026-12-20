@@ -125,6 +125,7 @@ header{min-height:70px;gap:24px}
 #editList .editWhen{font-family:var(--mono)}
 #editList .editResult{color:var(--mint)}
 #editList .deferred .editResult{color:var(--on)}
+#editList .editVisit{display:block;color:var(--text);font-size:12px;margin-top:3px}
 #editHelp,#editEmpty{margin:8px 0 2px}
 @media(max-width:820px){
   #editList li{grid-template-columns:minmax(110px,.6fr) minmax(0,1fr)}

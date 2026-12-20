@@ -103,14 +103,93 @@ test('history snapshots the audio position without retaining frames, the score o
   const due={...frame(2,1),bar:4,step:2}
   const next={...frame(3,1.01),bar:4,step:3}
   const log=new StudioEditHistory()
-  const row=log.add(StudioMix.editDecision(p,[due,next],shown,1,0,0,2),'Step on')
+  const row=log.add(StudioMix.editDecision(p,[due,next],shown,1,0,0,2),'Step on',p.scenes[0][0].steps[2])
   due.step=12
   p.scenes[0][0].length=1
   assert.deepEqual(row,{bar:4,beat:2,scene:0,part:0,step:2,number:1,action:'Step on',
-    text:'Next loop · step passed',deferred:true})
+    text:'Next loop · step passed',deferred:true,visit:'Waiting for read'})
   const lead=StudioMix.editDecision(p,[next],null,1,0,0,0,'queued')
   assert.equal(lead.bar,null)
   assert.equal(lead.beat,null)
+})
+
+test('the next read matches scene, part and lane step, once, even across a linked handoff',()=>{
+  const {p,lane}=rig(8)
+  p.linked=true
+  lane.length=3
+  lane.steps[1].note=72
+  const history=new StudioEditHistory()
+  const decision={scene:0,part:8,step:1,deferred:true}
+  const row=history.add(decision,'Step on',lane.steps[1])
+  const visit=(scene,part,position)=>{
+    const n=Score.timeAt(p,part,position)
+    if(n!==null)history.read({scene,bar:2,step:position%16},part,lane,n,1)
+  }
+  visit(0,8,1) // inactive half
+  visit(1,8,9) // another scene
+  visit(0,9,9) // another lane
+  visit(0,8,11) // different step
+  assert.equal(row.visit,'Waiting for read')
+  visit(0,8,12)
+  visit(0,8,15)
+  history.end('Stopped before read')
+  assert.deepEqual(row.visit,{bar:2,step:12,active:true,changed:false,attacks:1})
+  assert.equal(history.pending.size,0)
+})
+
+test('first accepted short-loop re-read can be a rest after the deadline miss',()=>{
+  const {p,lane,frame,text,hits}=rig(12)
+  lane.length=1
+  Object.assign(lane.steps[0],{velocity:95,condition:'odd'})
+  const frames=[frame(0,1.006),frame(1,1.106),frame(2,1.206)]
+  const accepted=[]
+  const decision=text(frames,0,null,{onRead:(frame,count)=>accepted.push([frame.position,count])})
+  assert.equal(decision,'Next loop · too close to beat')
+  assert.deepEqual(accepted,[[1,0],[2,1]])
+  assert.equal(hits.length,1)
+  const history=new StudioEditHistory()
+  const row=history.add(StudioMix.editDecision(p,frames,null,1,0,12,0,'late'),
+    'Step on',lane.steps[0],{bar:0,step:1,attacks:0,active:true})
+  history.read({scene:0,bar:1,step:2},12,lane,2,1)
+  assert.deepEqual(row.visit,{bar:0,step:1,attacks:0,active:true})
+  assert.equal(history.pending.size,0)
+})
+
+test('superseded decisions, changed cells and MIDI removals cannot claim delivery',()=>{
+  const {p,lane}=rig()
+  const log=new StudioEditHistory()
+  const decision=StudioMix.editDecision(p,[],null,1,0,0,0,'midi')
+  const a=log.add(decision,'Step off',lane.steps[0])
+  const b=log.add(decision,'Step off',lane.steps[0])
+  assert.equal(a.visit,'Edited again before read')
+  const clock=Score.cursor(p)
+  log.read(clock,0,lane,0,0)
+  assert.deepEqual(b.visit,{bar:0,step:0,attacks:0,active:false,changed:false})
+  assert.equal(b.text,'In pattern · MIDI queue unchanged')
+  const c=log.add(decision,'Step off',lane.steps[0])
+  lane.steps[0].note=48
+  log.read(clock,0,lane,0,1)
+  assert.deepEqual(c.visit,{bar:0,step:0,attacks:1,active:true,changed:true})
+  const d=log.add(decision,'Step off',lane.steps[0])
+  log.add({...decision,deferred:false},'Step on',lane.steps[0])
+  assert.equal(d.visit,'Edited again before read')
+  assert.equal(log.pending.size,0)
+})
+
+test('unread entries leave the watch list on eviction, cancellation or clear',()=>{
+  const {lane}=rig()
+  const log=new StudioEditHistory()
+  for(let i=0;i<40;i++)
+    log.add({scene:Math.floor(i/16),part:0,step:i%16,deferred:true},'Step on',lane.steps[i%16])
+  assert.equal(log.pending.size,32)
+  assert.deepEqual([...log.pending.keys()],log.entries.slice().reverse())
+  log.end('Undo before read')
+  assert.equal(log.pending.size,0)
+  assert.ok(log.entries.every(e=>e.visit==='Undo before read'))
+  log.add({scene:0,part:0,step:0,deferred:true},'Step off',lane.steps[0])
+  log.clear()
+  assert.equal(log.pending.size,0)
+  assert.equal(log.dirty,false)
 })
 
 test('the newest 32 decisions share one limit including deferred rows and clear together',()=>{

@@ -348,9 +348,11 @@ globalThis.StudioLongRehearsal=(()=>{
       const incomplete=r.status!=='ok'
       const warning={slow:'audio clock ran slowly',fast:'audio clock ran fast',uneven:'uneven audio clock'}[clockState(r)]
       const reference=r.workload==='reference'
+      const alignment=r.trace==='offset'||r.trace==='unmatched'
       el('Result').classList.toggle('tcWarning',!!warning||incomplete||r.lateVoices>0||r.restarts>0)
       el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
         r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
+        (alignment?' · Check marker alignment despite the full count. Block deviations withheld.':'')+
         (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
         (reference?' · probes only':r.blocks.some(b=>!b.signal)?' · missing load signal':' · 23 parts')+
         ' · '+r.lateVoices+'/'+r.voices+' late voices · '+r.lateSteps+' late steps · '+

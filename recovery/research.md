@@ -1,5 +1,22 @@
 # Independent firmware research
 
+## 20 December 2026 · Does one export recur across service sessions?
+
+W3C [PROV-DM §5.4.1](https://www.w3.org/TR/prov-dm/#term-bundle) describes
+how to group statements about a source. [PROV Constraints §7.2](https://www.w3.org/TR/prov-constraints/)
+applies its validity rules separately to each group. Even internally consistent
+accounts can disagree with one another. Our worksheets use this distinction
+as a guide. They do not implement the PROV standard.
+
+The [collection review](collections_review.md) keeps each pair of Bass or Keys
+sessions visible. For example, one report can name an earlier export as
+its source, while a third report attributes that export to a different read.
+The [synthetic checks](test_collections_review.py) retain both the overlap
+and the conflicting attribution. A repeated name may also be a bookkeeping
+mistake. Only independent records from the service can resolve it.
+[Physical verification](https://github.com/fantuz/KORG-VOLCA-revival/issues/9)
+remains open for both controllers.
+
 ## 20 December 2026 · Which capture produced each digest input?
 
 The W3C PROV data model distinguishes an [entity (§5.1.1)](https://www.w3.org/TR/prov-dm/#term-entity)

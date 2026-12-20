@@ -22,7 +22,8 @@ EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 1, 3, 3, 4, 5, 6, 6], strict=True))
 
 def verify_busy(record, snapshot):
     if (not isinstance(record, dict) or record.get("exitCode") != 7
-            or record.get("probe") != guard.decision("executable", "refused", [32] * 5)
+            or record.get("probe") != guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)
+            or not guard.released(record.get("recheck"))
             or record.get("guard") != GUARD or not isinstance(record.get("before"), dict)
             or record["before"] != record.get("after") or record["before"].get("profileSha256") != snapshot
             or any(not isinstance(record["before"].get(key), str)
@@ -45,7 +46,9 @@ def busy_destination(app, setup, work, snapshot):
         # An ordinary reader conflicts with a second handle denying read sharing.
         with app.executable.open("rb"):
             probe = app.setup(setup, pack.VERSION, busy=True)
-        record = dict(exitCode=7, guard=GUARD, probe=probe, before=before, after=capture_original(app, work))
+        recheck = app.recheck(setup, "executable")
+        record = dict(exitCode=7, guard=GUARD, probe=probe, recheck=recheck,
+                      before=before, after=capture_original(app, work))
         verify_busy(record, snapshot)
         event("busy-destination", "refused", exitCode=7, originalIntact=True)
         return record

@@ -37,6 +37,24 @@ For each mode compare the number of detected attacks, late voice setups, minimum
 
 **[Sustained](load.md)** plays four bars with 20 recorded markers, 668 additional voices and a single timing comparison across the take. Use the same workload for each edition.
 
+## Investigate a missing opening attack
+
+In **First attack & timer gaps**, choose **Unconfirmed starts** and select the take. Studio 2.16 shows the first two probes, on steps 1 and 3. **Save starts CSV** includes every take, including incomplete ones. Keep the original JSON for the full trace.
+
+| Readout | What to check |
+| --- | --- |
+| Before / setup | Audio clock movement from entering the step to starting the probe setup, then during setup itself. Other voices can run before the probe. These differences between margins can be zero on a coarse clock. Reversed margins leave a blank. |
+| WAV / meter peak | Peak amplitudes in a 60 ms window starting at the scheduled source time plus any late shift. The WAV uses either stereo channel. The upstream meter reads the mono mix before conversion to recorded samples. A peak can be the tail of an earlier note. |
+| WAV separation | Distance from the first sample at or above 0.002 in the window back to the previous qualifying sample. Below 100 ms, the detector cannot count that sample as a fresh onset. A value of 100 means at least 100 ms. A blank means the evidence is insufficient. |
+| Meter onset | The meter applies the same threshold and separation rule independently of the recorder. Its rolling history is approximately aligned to the audio clock. A late read or unsupported rate can leave this unavailable. The meter shares the audio graph and clock with the recorder. It cannot verify physical output. |
+| Worklet clock jumps / WAV minus recorder | A jump means the next render block reported an unexpected clock position. The frame difference compares the WAV length with the number of frames processed by the recorder. A zero difference can coexist with silence, discontinuities and missed attacks. |
+
+The short report stores `monitor.peak`, `monitor.attack`, `wavQuietMs` and `windowComplete` on the first two `markerTrace` rows when available. Studio takes at most two meter snapshots after scheduling. It discards the samples. A clipped WAV window or expired meter history stays unknown. The starts CSV groups these fields under `probe1_` and `probe2_` and gives the frame comparison separately. Older files retain their original measurements.
+
+For example, [the archived Intel Mac run](../docs/studio-2.15/Hosted-2.14-vs-2.15.json) in Studio 2.15 Chromium, Sustained, Live first, run 4 detected **19/20**. Probe 2 had a WAV peak of 0.039307 but no matching attack. The recorder reported 57 clock jumps and the WAV and recorder frame counts agreed. That version did not collect a meter snapshot or the separation, so the cause remains open. See [issue #203](https://github.com/fantuz/KORG-VOLCA-revival/issues/203).
+
+**Check alignment even with a full count.** If some or all markers fall outside the matching windows, Studio keeps the original attack times and flags the count. The timing comparison withholds step deviations. [Long rehearsal](long-rehearsal.md) also withholds block deviations, preserving the clock measurements, late voices and restart count. Repeat under the same load and retain both attempts.
+
 ## Interpret a result
 
 Each take uses a **new audio clock**. With the reference score expect a 35 ms Balanced lead and a 24 ms Live lead. With the dense and sustained scores, expect 128 ms for Balanced since 2.8 and [44 ms for Live](live-start.md) since 2.15. Stage uses 100 ms. Earlier 1.5 Live measurements used 12 ms. Compare attack spacing and missing notes before comparing offsets across versions. For a separate test of the 12 ms warm start, use [the editor transport](latency.md) twice on the same clock.

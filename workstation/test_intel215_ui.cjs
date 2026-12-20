@@ -25,7 +25,8 @@ for(const pair of desktop)pair.edition='VOLCA REVIVAL  /  Desktop 2.15'
 desktop[0].live.markerTrace[0].readyMs=1.5
 const validateSource=(source,b)=>{
   const piece=(source,left,right)=>{const start=source.indexOf(left),stop=source.indexOf(right,start+1);if(start===-1||stop===-1)throw Error('Missing validator fragment');return source.slice(start,stop).trimEnd()}
-  const timings=read('workstation/timing_compare.js')
+  // Only the newer Studio view attaches meter observations after validation.
+  const timings=read('workstation/timing_compare.js').replace('    if(setupOK)take.evidence=StudioBenchmark.probeEvidence(s)\n','')
   const pairs=[
     '  // Studio 2.15 · marker alignment and short-report validation',
     '  const reviewPairs=(()=>{',

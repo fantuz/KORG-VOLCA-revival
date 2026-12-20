@@ -4,6 +4,7 @@
 const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
+require('./benchmark.js')
 const text=fs.readFileSync(process.argv[2]||path.join(__dirname,'results-1.7.jsonl'),'utf8').trim()
 const rows=text.startsWith('[')?JSON.parse(text):text.split(/\r?\n/).map(line=>JSON.parse(line))
 const workload=process.argv[3]
@@ -43,8 +44,10 @@ for(const [label,pairs] of groups)for(const mode of ['balanced',pairs[0].stage?'
     assert.equal(t.referenceAttacks,t.attacks)
     assert.equal(t.steps,sustained?56:14)
   }
+  const expected=pairs[0].workload==='sustained'?20:6
+  const warning=StudioBenchmark.traceWarning(all.map(t=>StudioBenchmark.traceReport(t,expected)))
   const values=[label,mode,good.length+'/'+pairs.length,
-    metric(all,'attacks','sum'),metric(all,'late','sum')+'/'+metric(all,'steps','sum'),
+    metric(all,'attacks','sum')+warning,metric(all,'late','sum')+'/'+metric(all,'steps','sum'),
     metric(good,'startupMs'),metric(good,'medianOffsetMs'),metric(good,'maxResidualMs','max'),
     metric(good,'p95GapMs'),metric(good,'maxGapMs','max')]
   if(detailed)values.push(metric(all,'lateVoices','sum'),metric(good,'minMarginMs','min'),metric(all,'pressureGuards','sum'))

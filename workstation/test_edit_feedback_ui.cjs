@@ -89,6 +89,8 @@ async function main(){
     assert.equal(await page.evaluate(()=>playing),false)
     await only.check()
     assert.deepEqual(await position(),['#6 · 01.01','#5 · 01.01','#4 · Lead-in'])
+    const visits=()=>rows.locator('.editVisit').allTextContents()
+    assert.deepEqual(await visits(),['Undo before read','Edited again before read','Edited again before read'])
     assert.equal(await count.textContent(),'7 recent · 3 deferred')
     const before=()=>page.evaluate(()=>[JSON.stringify(p),undo.length,redo.length,localStorage.getItem(storageKey)])
     const stored=await before()
@@ -151,6 +153,56 @@ async function main(){
     await page.evaluate(()=>project(Score.make()))
     assert.equal(await rows.count(),0)
     assert.equal(await count.textContent(),'0 recent · 0 deferred')
+    // A two-step lane repeats before the next bar. Read only the selected
+    // address, keep the polite message intact and do not steal review focus.
+    await page.evaluate(()=>{
+      p.scenes[0][3].length=p.scenes[0][0].length=2
+      playing=true
+      clock=Score.cursor(p)
+      scheduleOne(ctx.currentTime+20)
+      frames[0].when=ctx.currentTime
+      toggle(3,0)
+      scheduleOne(ctx.currentTime+21)
+    })
+    const announcement=await status.textContent()
+    assert.deepEqual(await visits(),['Waiting for read'])
+    await list.focus()
+    await page.evaluate(()=>scheduleOne(ctx.currentTime+22))
+    await page.waitForFunction(()=>$('visit-1').textContent.startsWith('Read'))
+    assert.deepEqual(await visits(),['Read 01.03 · 3 attacks'])
+    assert.equal(await status.textContent(),announcement)
+    assert.ok(await list.evaluate(el=>el===document.activeElement))
+    assert.equal(await page.evaluate(()=>voices.live.size),3)
+    // This time an already queued repetition takes the edit immediately.
+    await page.evaluate(()=>toggle(0,0))
+    assert.deepEqual(await visits(),['Read 01.03 · 1 attack','Read 01.03 · 3 attacks'])
+    assert.equal(await page.evaluate(()=>voices.live.size),4)
+    // Emulate the routed flag without opening a port. Removing both cells
+    // leaves all queued voices intact and the next pattern read sees them off.
+    await open.click()
+    await page.evaluate(()=>{
+      ports.notes=true
+      toggle(0,0)
+      toggle(3,0)
+      ports.notes=false
+      scheduleOne(ctx.currentTime+23)
+      scheduleOne(ctx.currentTime+24)
+    })
+    assert.equal(await rows.count(),0)
+    assert.equal(await page.evaluate(()=>voices.live.size),4)
+    await open.click()
+    assert.deepEqual(await visits(),['Read 01.05 · step off','Read 01.05 · step off',
+      'Read 01.03 · 1 attack','Read 01.03 · 3 attacks'])
+    assert.match(await rows.first().textContent(),/MIDI queue unchanged/)
+    assert.match(await page.locator('#editHelp').textContent(),/MIDI delivery/)
+    await page.evaluate(()=>{
+      write=true
+      toggle(0,0)
+      write=false
+      halt(true)
+    })
+    assert.equal((await visits())[0],'Stopped before read')
+    assert.equal(await page.evaluate(()=>liveEdits.pending.size),0)
     assert.equal(await page.evaluate(()=>window.midiRequests),0)
     assert.deepEqual(errors,[])
     console.log(JSON.stringify({chromium:browser.version(),log}))

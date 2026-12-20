@@ -39,6 +39,33 @@ test('constant trace displacement keeps every original detection and a separate 
   assert.equal(rows[0].pairs[0].live.trace.mappedGapMs,undefined)
 })
 
+test('the archived 19/20 Intel take retains signal evidence without assigning an onset or a cause',()=>{
+  const file=require('../docs/studio-2.15/Hosted-2.14-vs-2.15.json').find(r=>
+    r.edition==='Studio 2.15'&&r.arch==='x64'&&r.platform==='darwin'&&r.browser==='chromium'&&
+    r.workload==='sustained'&&r.first==='live'&&r.run===4)
+  const data=structuredClone(file)
+  const t=C.review(data)[0].pairs[0].live
+  assert.equal(t.attribution,'incomplete')
+  assert.ok(t.events.every(e=>e.deviation===null))
+  assert.equal(t.evidence.probes[0].beforeMs,197.37)
+  assert.deepEqual(t.evidence.probes[1],{missing:true,wavPeak:.039307,quietMs:null,
+    monitor:null,beforeMs:20.317,setupMs:5.805})
+  assert.equal(t.evidence.jumps,57)
+  assert.equal(t.evidence.frameDelta,0)
+  assert.deepEqual(data,file)
+  const m=data.live.markerTrace[1]
+  m.monitor={peak:.06,attack:false}
+  const text=C.startsCsv(C.review(data))
+  assert.match(text,/probe2_meterPeak.*probe2_meterAttack/)
+  assert.match(text,/"0\.06","false"/)
+  for(const monitor of [{peak:'=1+1',attack:true},{peak:0,attack:true},{peak:.8,attack:'=1+1'}]){
+    m.monitor=monitor
+    const groups=C.review(data)
+    assert.equal(groups[0].pairs[0].live.evidence.probes[1].monitor,null)
+    assert.doesNotMatch(C.startsCsv(groups),/=1\+1/)
+  }
+})
+
 test('middle gaps, actual missing attacks and late sources cannot become clean by shifting the trace',()=>{
   const missing=probe({delay:75,omit:[0,2]})
   assert.equal(missing.traceCheck.state,'missing')

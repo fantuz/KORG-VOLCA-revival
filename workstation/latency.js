@@ -84,9 +84,14 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // The age of a newly created context can include a stalled or suspended
   // clock. Only shorten the wait after observing sustained forward progress.
-  startupGate(ctx,score,next,ports=null,writing=false){
+  // Sample before Play awaits audio(). A new clock can be mature by the
+  // time it finishes starting. A suspended or replaced clock must requalify.
+  preopened(ctx){
+    return this.mode==='live'&&ctx?.state==='running'&&ctx.currentTime>=this.settings.warmup ? ctx : null
+  }
+  startupGate(ctx,score,next,ports=null,writing=false,preview=null){
     const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
-      ? 0 : this.warmup(ctx,score,next,ports,writing)
+      ? 0 : preview&&preview===this.preopened(ctx) ? this.settings.warmup : this.warmup(ctx,score,next,ports,writing)
     const started=performance.now(),initial=ctx.currentTime
     const eligible=this.mode==='balanced'&&!this.startedClocks.has(ctx)&&
       this.local(ports,writing)&&initial<localLimit
@@ -114,11 +119,12 @@ globalThis.StudioTiming=class StudioTiming {
         firstProgressMs:first===null?null:ms(first),checks,steady}
     }
   }
-  begin(ctx=null,score=null,next=null,ports=null,writing=false){
+  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
     this.origin=null
     this.guard=0
     this.pressure=0
     this.dense=0
+    this.busyLive=false
     this.rollPreview=false
     this.burstUntil=null
     this.sustainedUntil=null
@@ -126,7 +132,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
-    this.openingWindow=this.opening(ctx,score,next,ports,writing)
+    this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.startedClocks.add(ctx)
@@ -140,6 +146,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=now
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
+    if(!this.local(ports,writing))this.busyLive=false
     if(this.sustainedUntil!==null&&(now>=this.sustainedUntil||!this.local(ports,writing))){
       this.sustainedUntil=null
       this.sustained=false
@@ -172,6 +179,13 @@ globalThis.StudioTiming=class StudioTiming {
       // of extra protection after two slow wakes in half a second.
       if(this.mode==='balanced'&&last&&now-last.at<=500&&this.local(ports,writing))
         this.sustainedUntil=now+1000
+      // A single wake beyond the normal roll window is already a severe
+      // interruption in Live. Protect only busy local steps, including the
+      // one previewed before this wake. Preserve the actual time of any miss.
+      if(this.mode==='live'&&this.steps&&gap>=208&&this.local(ports,writing)){
+        this.sustainedUntil=now+1000
+        this.sustained=this.busyLive
+      }
       // A 112 ms queue leaves 16 ms or less after a 96 ms gap. If
       // substantial delays recur, cover one more interval between them.
       // Use elapsed time so tempo changes don't shorten the protection.
@@ -230,6 +244,7 @@ globalThis.StudioTiming=class StudioTiming {
   observeStep(when,now){
     this.openingWindow=false
     this.steps++
+    this.busyLive=false
     this.rollPreview=false
     if(this.clockPreview)this.clockGuards++
     this.clockPreview=false
@@ -259,13 +274,15 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
     this.sustained=false
     if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
     const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
-    const checkAudible=uneven||stressed
+    const watch=this.mode==='live'&&score.master>0
+    const checkAudible=uneven||stressed||watch
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -282,6 +299,7 @@ globalThis.StudioTiming=class StudioTiming {
       if(mix.level)audible+=events
       if((!ordinary||count>=16)&&(!checkAudible||audible>=8))break
     }
+    this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.rollPreview=ordinary&&count>=16
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&

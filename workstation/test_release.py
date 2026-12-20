@@ -84,7 +84,8 @@ class ReleaseTests(unittest.TestCase):
                         record["setupSteps"] = setup_steps.STEPS
                         original = dict(treeSha256="1"*64, profileSha256="d"*64, shortcutSha256="2"*64)
                         record["busyDestination"] = dict(exitCode=7, guard=setup_steps.GUARD,
-                                                         probe=setup_steps.guard.decision("executable", "refused", [32]*5),
+                                                         probe=setup_steps.guard.decision("executable", "refused", [32]*9),
+                                                         recheck=dict(fileRole="executable", codes=[0], samplesMs=[0], result="available"),
                                                          before=original, after=original)
                     receipt.write_text(json.dumps(record), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40,

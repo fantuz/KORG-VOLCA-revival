@@ -40,6 +40,7 @@ class InstallTests(unittest.TestCase):
         }
         # Even with a broken guard, fail immediately if a test reaches a command.
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError("Real command attempted")))
+        self.read_probe = self.enterContext(patch.object(guard, "exclusive_error", return_value=0))
         self.enterContext(redirect_stdout(StringIO()))  # Keep synthetic receipts out of job logs.
         self.enterContext(patch.object(pack, "BUILD", self.build / "desktop"))
         self.enterContext(patch.object(checks, "PACKAGE_DIR", self.dist))
@@ -156,10 +157,19 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Windows setup steps"):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         original = dict(treeSha256="1"*64, profileSha256="b"*64, shortcutSha256="2"*64)
+        recheck = dict(fileRole="executable", codes=[32, 0], samplesMs=[0, 104], result="available")
         busy = dict(exitCode=7, guard=setup_steps.GUARD, before=original, after=original,
-                    probe=guard.decision("executable", "refused", [32]*5))
+                    probe=guard.decision("executable", "refused", [32]*9), recheck=recheck)
         for wrong in [None, dict(busy, exitCode=0), dict(busy, guard="other"), dict(busy, after={}),
-                      dict(busy, probe=None), dict(busy, probe=guard.decision("metadata", "refused", [32]*5)),
+                      dict(busy, probe=None), dict(busy, probe=guard.decision("metadata", "refused", [32]*9)),
+                      dict(busy, probe=guard.decision("executable", "refused", [32]*5)),
+                      dict(busy, recheck=None), dict(busy, recheck=dict(recheck, codes=[32, 32])),
+                      dict(busy, recheck=dict(recheck, codes=[5, 0])),
+                      dict(busy, recheck=dict(recheck, samplesMs=[0])),
+                      dict(busy, recheck=dict(recheck, samplesMs=[101, 100])),
+                      dict(busy, recheck=dict(recheck, samplesMs=[2100, 2200])),
+                      dict(busy, recheck=dict(recheck, fileRole="editor")),
+                      dict(busy, recheck=dict(recheck, result="still-busy")),
                       dict(busy, probe=guard.decision("executable", "refused", [5]*5)),
                       dict(busy, after=dict(original, treeSha256="0"*64)),
                       dict(busy, after=dict(original, shortcutSha256="0"*64))]:
@@ -215,7 +225,7 @@ class InstallTests(unittest.TestCase):
         self.installs = []
         self.registration = None
         self.busy_result = 7
-        self.busy_message = probe_log("executable", 32, 32, 32, 32, 32) + setup_steps.GUARD
+        self.busy_message = probe_log("executable", *([32] * 9)) + setup_steps.GUARD
         self.busy_mutation = None
         self.enterContext(patch.object(checks, "windows_registration", side_effect=lambda: self.registration))
 
@@ -324,8 +334,71 @@ class InstallTests(unittest.TestCase):
                        complete.replace("ready 1 0", "ready 1 0 private")):
             self.assertEqual(guard.parse(broken.encode()), [])
 
+    def test_only_uninterrupted_sharing_conflicts_get_the_extra_waits(self):
+        def parse(*codes, legacy=False):
+            return guard.parse(probe_log("executable", *codes).encode(), legacy=legacy)
+        short, full = [32] * 5, [32] * 9
+        self.assertFalse(parse(*short))
+        self.assertTrue(parse(*short, legacy=True))
+        self.assertFalse(parse(*full, legacy=True))
+        self.assertTrue(parse(*full))
+        self.assertFalse(parse(*full, 32))
+        for other in (5, 33, 123):
+            self.assertTrue(parse(other, *short[1:]))
+            self.assertFalse(parse(other, *short))
+            self.assertTrue(parse(*short, other))
+            self.assertFalse(parse(*short, other, 32))
+
+    def test_recheck_stops_on_non_lock_errors_or_at_observation_limit(self):
+        for code in (2, 3, 5, 123, OSError("PRIVATE")):
+            self.read_probe.side_effect = [code]
+            obs = guard.observe(self.root, "metadata")
+            self.assertEqual(obs["result"], "failed")
+            self.assertEqual(obs["codes"], [-1 if isinstance(code, OSError) else code])
+        self.read_probe.side_effect = None
+        self.read_probe.return_value = 32
+        with patch.object(guard, "time") as clock:
+            clock.monotonic.side_effect = [0] + [i/10 for i in range(21)]
+            obs = guard.observe(self.root, "editor")
+            self.assertEqual(clock.sleep.call_count, 20)
+            self.assertEqual(obs, dict(fileRole="editor", codes=[32]*21,
+                                       samplesMs=list(range(0, 2001, 100)), result="still-busy"))
+
+    def test_released_reader_after_ordinary_refusal_does_not_pass_or_repeat_setup(self):
+        self.through_setup_step("restore")
+        self.read_probe.reset_mock()
+        self.read_probe.side_effect = [32, 33, 0]
+
+        def refused(package, log, timeout):
+            log.write_text("PRIVATE LOG\n" + probe_log("executable", 0)
+                           + probe_log("editor", *([32]*9)) + setup_steps.GUARD)
+            raise subprocess.CalledProcessError(7, package.name)
+
+        with (patch.object(checks.WindowsInstall, "invoke", side_effect=refused) as installer,
+              self.assertRaises(subprocess.CalledProcessError) as exc):
+            self.run_setup_step("retry")
+        self.assertEqual(exc.exception.returncode, 7)
+        installer.assert_called_once()
+        self.assertEqual(self.read_probe.call_count, 3)
+        self.assertEqual(self.read_probe.call_args.args[0], checks.WindowsInstall().resources / "app/studio.html")
+        journal = self.build / "install-progress.jsonl"
+        events = [json.loads(line) for line in journal.read_text().splitlines()]
+        obs = [r for r in events if r["phase"] == "setup-recheck"][-1]
+        self.assertEqual((obs["state"], obs["fileRole"], obs["codes"]), ("available", "editor", [32, 33, 0]))
+        self.assertIn("| setup-recheck | editor | available |", progress.summary(journal))
+        self.assertNotIn("PRIVATE", journal.read_text())
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_control_with_no_confirmed_release_fails(self):
+        self.through_setup_step("seed")
+        self.read_probe.return_value = 2
+        with self.assertRaisesRegex(ValueError, "busy Windows destination"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
     def test_exit_seven_after_restore_retains_denial_without_paths(self):
         self.through_setup_step("restore")
+        self.read_probe.reset_mock()
         journal = self.build / "install-progress.jsonl"
         message = "PRIVATE LOG\n" + probe_log("executable", 0) + probe_log("editor", 5, 5, 5, 5, 5)
         logs = []
@@ -339,6 +412,7 @@ class InstallTests(unittest.TestCase):
               self.assertRaises(subprocess.CalledProcessError)):
             self.run_setup_step("retry")
         self.assertFalse(logs[0].exists())
+        self.read_probe.assert_not_called()
         events = [json.loads(line) for line in journal.read_text().splitlines()]
         probe = [r for r in events if r["phase"] == "setup-probe"][-1]
         self.assertEqual((probe["fileRole"], probe["reason"], probe["winerror"]), ("editor", "access-denied", 5))

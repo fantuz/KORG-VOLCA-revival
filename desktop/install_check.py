@@ -147,6 +147,14 @@ class WindowsInstall:
             exc.cmd = package.name
             raise
 
+    def recheck(self, package, role):
+        # Derive the target locally. Never use a path read from the native log.
+        paths = {"executable": self.executable, "editor": self.resources / "app/studio.html",
+                 "metadata": self.resources / "app/package.json"}
+        observation = guard.observe(paths[role], role)
+        event("setup-recheck", observation["result"], package=package.name, **observation)
+        return observation
+
     def setup(self, package, version, *, busy=False):
         """Retain typed diagnostics even when Setup refuses an ordinary retry."""
         failed = None
@@ -160,7 +168,7 @@ class WindowsInstall:
                 raw = log.read_bytes()
             except OSError:
                 raw = b""
-            rows = guard.parse(raw)
+            rows = guard.parse(raw, legacy=version == upgrade.PREVIOUS)
             marker = guard.BUSY in guard.decode(raw)
         for row in rows:
             event("setup-probe", row["decision"], package=package.name, **row)
@@ -176,10 +184,16 @@ class WindowsInstall:
                 raise ValueError("Setup unexpectedly accepted a busy destination")
             if not isinstance(failed, subprocess.CalledProcessError) or failed.returncode != 7:
                 raise failed
-            if not marker or rows != [guard.decision("executable", "refused", [32] * 5)]:
+            if not marker or rows != [guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)]:
                 raise ValueError("Installer refusal did not identify the busy destination")
             return rows[0]
         if failed:
+            # Observe only a confirmed refusal. A later successful read must
+            # never convert this failed visit to a pass or re-run Setup.
+            if (isinstance(failed, subprocess.CalledProcessError) and failed.returncode == 7
+                    and marker and rows and rows[-1]["decision"] == "refused"
+                    and rows[-1]["reason"] in ("sharing", "lock")):
+                self.recheck(package, rows[-1]["fileRole"])
             raise failed
         if version == pack.VERSION and (marker or len(rows) != 3
                                         or any(r["decision"] not in ("absent", "ready") for r in rows)):

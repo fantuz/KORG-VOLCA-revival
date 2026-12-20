@@ -89,6 +89,15 @@ async function main(){
     assert.doesNotMatch(await detail(),/Clock policy/)
     assert.match(await detail(),/To first audio ≈.*To notification903/)
     await click('tcClear')
+    const intel=require('../docs/studio-2.15/Hosted-2.14-vs-2.15.json').find(r=>
+      r.edition==='Studio 2.15'&&r.arch==='x64'&&r.platform==='darwin'&&r.browser==='chromium'&&
+      r.workload==='sustained'&&r.first==='live'&&r.run===4)
+    await load('A','Intel.json',intel)
+    await choose('uncertain')
+    assert.match(await detail(),/Probe 2 WAV \/ meter peak0\.039307 \/ —/)
+    assert.match(await detail(),/19\/20 attacks · Missing attacks.*Probe 2 · WAV window signal · upstream meter unavailable/)
+    assert.match(await detail(),/57 worklet clock jumps · WAV frame count matches recorder/)
+    await click('tcClear')
     assert.deepEqual(await state(),before)
     assert.deepEqual(errors,[])
     console.log('First attacks, late setup, two files, unconfirmed timing, CSV and four widths passed')

@@ -57,10 +57,41 @@ no history rows to the page until you open it.
 4. Choose **Clear history** to empty the list and last message. This
    leaves the notes, Undo and Redo intact.
 
-An entry records a decision once. It cannot confirm that a note sounded
-or reached a MIDI device. Undo and Redo leave previous decisions in the
-list. Opening another project or reloading Studio clears the history. It
-stays out of autosave, project files and exports.
+## Find the next read
+
+**Deferred only** keeps the original decision visible. A second line on
+each deferred row follows the next time Studio reads that scene, part and
+lane step. For example, set a Keys lane to two steps and add a chord just
+after step 1. **#8 · 01.01** and **Read 01.03 · 3 attacks** mean the edit
+was made on the first step of bar 1. Studio found three notes on the
+lane's next turn at song step 3. The read can appear *before* the playhead
+arrives because Studio prepares sound in advance.
+
+| Second line | How to interpret it |
+| --- | --- |
+| **Waiting for read** | The scheduler has yet to revisit the address. Another scene, a shorter lane or a linked Monotribe handoff can delay that visit indefinitely. |
+| **Read 01.03 · 3 attacks** | The pattern produced three attacks, including individual notes in a chord or pulses in a roll. Muted parts still count. |
+| **Read 01.03 · no attack** | The step was on but produced no new attack, for example when a pass condition skipped a drum. The first read remains visible even if a later pass plays. |
+| **Read 01.03 · step off** | The cell was off when Studio read it. Earlier queued notes can still play. |
+| **Read 01.03 · changed · 1 attack** | A step value differed from the edit, for example after a pad recording. The count describes what Studio actually read. It does not compare mixer settings, locks or adjacent notes. |
+| **Edited again before read** | Another logged edit targeted this address first. Check its newer row. |
+| **Stopped**, **Paused**, **Interrupted**, **Undo** or **Redo before read** | Tracking ended before the next visit. Starting again leaves that result intact. |
+
+Studio also counts an accepted update to an already prepared local
+step as a read. For instance, in a short loop the closest beat can miss
+the deadline while a later queued repetition immediately accepts the
+change. Protected occurrences stay untouched. The first accepted read
+wins, even when it yields silence. A later cancellation, stop or timing
+reset can still prevent playback.
+
+**MIDI queue unchanged** refers to messages already queued. The read
+describes only the pattern. Studio neither resends notes for review nor
+checks audio output or MIDI delivery. Follow-up results update quietly,
+without repeating the live announcement or moving keyboard focus.
+
+Undo and Redo leave previous decisions in the list. Opening another
+project or reloading Studio clears the history. It stays out of autosave,
+project files and exports.
 
 ## Check it offline
 
@@ -73,8 +104,10 @@ node workstation/test_edit_feedback_ui.cjs studio.html
 
 The [clock tests](test_edit_feedback.cjs) exercise the deadline, multiple
 queued occurrences, exact beat boundaries, changing scenes, pass
-conditions, linked phases and history eviction. The
+conditions, linked phases, changed cells, repeated edits and history eviction. The
 [muted browser test](test_edit_feedback_ui.cjs) checks keyboard focus,
 live-region attributes, the deferred filter, five screen widths, project
-changes and actual pending voice counts. It uses a synthetic queue and
-denies MIDI access. Spoken output and physical latency need separate tests.
+changes, short loops, queued chords and actual pending voice counts.
+It uses a synthetic queue and simulates the MIDI routing flag while
+denying MIDI access. Spoken output, physical latency and hardware
+delivery need separate tests.

@@ -109,3 +109,27 @@ test('Live keeps its ordinary budget for MIDI, sparse starts, mute and armed Ove
   assert.equal(gate(performance.now(),true).targetMs,60)
   assert.equal(t.begin(ctx,band,first,idle,true),.024)
 })
+
+test('only Play on the same running Live preview clock can omit the extra lead',()=>{
+  for(const [age,state,expected] of [[.060,'running',24],[.059,'running',44],[.8,'suspended',44],[.6,'running',24]]){
+    const t=new StudioTiming(),ctx={state,currentTime:age}
+    t.select('live')
+    const preview=t.preopened(ctx)
+    ctx.state='running'
+    ctx.currentTime=.85 // arming can take longer than the entire cold gate
+    const gate=t.startupGate(ctx,band,first,idle,false,preview)
+    assert.equal(gate().targetMs,84-expected)
+    assert.equal(t.begin(ctx,band,first,idle,false,preview),expected/1000)
+    t.observeStep(.9,.85)
+    assert.equal(t.begin(ctx,band,first,idle,false,t.preopened(ctx)),.012)
+  }
+  const t=new StudioTiming(),ctx={state:'running',currentTime:.75}
+  t.select('live')
+  const preview=t.preopened(ctx),other={...ctx}
+  assert.equal(t.startupGate(other,band,first,idle,false,preview)().targetMs,40)
+  assert.equal(t.begin(other,band,first,idle,false,preview),.044,'replacement')
+  assert.equal(t.begin(ctx,band,first,idle),.044,'Record or test without Play snapshot')
+  t.select('balanced')
+  assert.equal(t.preopened(other),null)
+  assert.equal(t.begin({...ctx},band,first,idle,false,preview),.128)
+})

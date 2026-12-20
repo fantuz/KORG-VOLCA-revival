@@ -119,7 +119,12 @@ def summary(path):
         if row["phase"] == "setup-probe" and "fileRole" in row:
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
-            detail = f"{row['reason']} · {row['attempts']} of 5 attempts · Windows codes {codes}"
+            detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"
+        if row["phase"] == "setup-recheck":
+            label = row["fileRole"]
+            duration = f"{row['samplesMs'][-1]} ms"
+            detail = "Read checks (ms → code) " + ", ".join(
+                f"{ms} → {code}" for ms, code in zip(row["samplesMs"], row["codes"]))
         if row.get("originalIntact") is True:
             detail = "Original installation preserved"
         if "exitCode" in row:

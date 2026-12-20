@@ -100,7 +100,7 @@ async function main(){
       assert.equal(r.loadVoices,668)
       assert.equal(r.leadMs,128)
       assert.equal(live.leadMs,data.liveOpening?44:24)
-      assert.equal(live.sustainedGuards??0,0)
+      if(live.maxGapMs<208)assert.equal(live.sustainedGuards??0,0)
       if(!guard)assert.ok(roll.lateVoices>0)
       else{
         assert.ok(active,'The final roll must be protected in the two-gap experiment')
