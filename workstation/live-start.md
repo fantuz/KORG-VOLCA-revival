@@ -1,5 +1,13 @@
 # A dense first chord in Live
 
+## Can Studio time the attack?
+
+The timing readout now includes the setup margin of the first and last voices on the opening step, alongside the minimum across the step. These are scheduling margins, in construction order. A negative value means a voice finished setup late.
+
+On **Record set**, Studio checks for at least 128 quiet frames before the first detected master signal. If audio is already present or the lead-in is too short, the take shows **Audio present · onset unconfirmed** and keeps the WAV. A quiet take says **No signal detected**. The threshold is 66 counts of signed 16-bit PCM in either channel. Device latency is outside the measurement. Play after a rest or start recording before playing to capture a clearer lead-in.
+
+## Opening preparation
+
 Choose **MIDI → Timing → Live**. A local song with eight or more audible attacks in the first step now uses more of the startup interval to build voices. No new setting is needed. This includes a song started away from bar one. Mixer mutes, solos, levels and master volume affect the decision.
 
 | Live transport | Target audio age before scheduling | Preparation lead |

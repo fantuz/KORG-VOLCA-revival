@@ -314,6 +314,34 @@ globalThis.StudioLongRehearsal=(()=>{
     if(r.tail)put('tail',r.clocks.length*4+1,null,interval([r.tail]))
     return rows.map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n')+'\r\n'
   }
+  // The clock can return to its usual rate without recovering lost time.
+  // Use cumulative microseconds so equality at 125 ms is stable. A tail
+  // describes a point inside a block and never becomes a completed bar.
+  function clockRecovery(r){
+    if(!r.clocks)return null
+    let us=0,peak=0,first=null,caughtUp=null,episodes=0,behind=false
+    const samples=[...r.clocks,...(r.tail?[r.tail]:[])]
+    const points=samples.map((c,i)=>{
+      us+=Math.round(c.playbackMs*1000)-Math.round(c.audioClockMs*1000)
+      peak=Math.max(peak,us)
+      const point={firstBar:4*i+1,lastBar:i<r.clocks.length?4*i+4:null,lagMs:us/1000}
+      if(us>125000&&!behind){first??=point;episodes++}
+      if(us<=125000&&behind)caughtUp=point
+      behind=us>125000
+      return point
+    })
+    return {points,first,caughtUp,episodes,behind,peakMs:peak/1000,finalMs:us/1000}
+  }
+  function recoveryText(r){
+    const t=clockRecovery(r)
+    if(!t?.points.length)return ''
+    const at=p=>p.lastBar?'after bar '+p.lastBar:'in partial block from bar '+p.firstBar
+    const delta=Math.abs(t.finalMs).toFixed(1)+' ms '+(t.finalMs>=0?'behind':'ahead')
+    const state=t.behind?'still behind':t.caughtUp?'caught up '+at(t.caughtUp):''
+    return (t.first?'First over 125 ms behind '+at(t.first)+' · peak '+t.peakMs.toFixed(1)+' ms · '+
+      state+' · '+t.episodes+' delay'+(t.episodes===1?'':'s'):'No cumulative delay over 125 ms')+
+      ' · '+(r.reason?'at interruption':'at end')+' '+delta
+  }
   const trackName=e=>{
     const track=Score.tracks[e.track-1]
     return Score.groups[track.group]+' '+track.label
@@ -410,7 +438,8 @@ globalThis.StudioLongRehearsal=(()=>{
     function windows(name,r){
       const out=el(name)
       out.style.whiteSpace='pre-line'
-      out.textContent=windowText(r)
+      const summary=windowText(r)
+      out.textContent=summary?[summary,recoveryText(r)].filter(Boolean).join('\n'):''
       out.hidden=!out.textContent
     }
     function showPartial(r){
@@ -560,5 +589,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText})
 })()

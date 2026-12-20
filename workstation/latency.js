@@ -132,6 +132,8 @@ globalThis.StudioTiming=class StudioTiming {
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
     this.origin=null
+    this.recovery=null
+    this.sinceRestart=0
     this.openingStep=null
     this.openingScene=null
     this.guard=0
@@ -170,6 +172,36 @@ globalThis.StudioTiming=class StudioTiming {
       })
     first.restart=voices.stop(now,first,rest?this.settings.lead:0)
   }
+  // Keep the normal restart lead. Once local Live is under way, a single
+  // stall need not leave the rest of the song one attack behind the grid.
+  // Never stack corrections, or chase a long interruption or a second stall.
+  restartAt(due,now,ports=null,writing=false){
+    const next=now+this.settings.lead
+    const shift=next-due
+    const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
+      this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
+    this.sinceRestart=0
+    this.recovery=recover?{shift,remaining:shift}:null
+    return next
+  }
+  // Snapshot once per step so later queued edits use the same time map.
+  // Reclaim 1/40 of the time above the 240 BPM floor (96 ticks/quarter).
+  // The correction is additive over tempo changes and never exceeds the
+  // original shift. Gates spanning several steps use the same calculation.
+  stepTime(elapsed,ports=null,writing=false){
+    const remaining=this.recovery?.remaining
+    if(!remaining)return elapsed
+    if(!this.local(ports,writing)||ports?.notes){
+      this.recovery=null
+      return elapsed
+    }
+    const reclaim=(ticks,duration)=>Math.min(remaining,Math.max(0,duration-ticks/384)/40)
+    this.recovery.remaining-=reclaim(24,elapsed(24))
+    return ticks=>{
+      const duration=elapsed(ticks)
+      return duration-reclaim(ticks,duration)
+    }
+  }
   // Keep the audio clock in charge. A slow JS wake is a reason to queue
   // further ahead before the next deadline, never to move the playhead.
   wake(now=performance.now(),due=null,audio=null,ports=null,writing=false){
@@ -178,6 +210,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=now
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
+    if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if(!this.local(ports,writing)){
       this.busyLive=false
       this.setupPreview=false
@@ -282,6 +315,7 @@ globalThis.StudioTiming=class StudioTiming {
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
     this.openingWindow=false
+    this.sinceRestart++
     this.steps++
     if(this.setupPreview)this.setupGuards++
     this.setupPreview=false
@@ -364,6 +398,8 @@ globalThis.StudioTiming=class StudioTiming {
     const first=this.openingStep
     if(first&&this.steps===first.step){
       first.voices++
+      first.firstMs??=margin
+      first.lastMs=margin
       if(margin<0)first.late++
       first.minimumMs=Math.min(first.minimumMs??margin,margin)
     }
@@ -407,11 +443,15 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
+    if(this.recovery)rows.push('Live restart shift '+ms(this.recovery.shift)+
+      ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')
+    if(opening?.voices>1)rows.push('Setup margins · first '+opening.firstMs.toFixed(1)+
+      ' ms · last '+opening.lastMs.toFixed(1)+' ms')
     const restart=opening?.restart
     if(restart)rows.push('Opening restart · source '+restart.startMs+' ms · stop '+restart.stopMs+
       ' ms on audio clock · '+restart.action)

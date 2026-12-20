@@ -58,6 +58,38 @@ survives agreement elsewhere. There is no vote, inferred read count or
 automatic selection of a backup. The [research notes](research.md) explain
 why the review keeps each comparison separate.
 
+## Follow the same label across controllers
+
+Studio 2.20 assigns temporary numbers to the labels in
+`source_index.histories`. Locate a row by `session`, its position in the
+command. Then look at the numbers for the report and each controller.
+Equal label numbers mean the same alias was supplied. A missing value
+stays `null`. The numbering starts over for each comparison. Do not compare
+these numbers across runs or mistake a session number for a label number.
+
+| Field | Evidence to check in the private records |
+| --- | --- |
+| `boards` | Board identity at intake and return, each service observation and the declared coverage. |
+| `capture`, `evidence` | The read event and the particular record linking it to the export. |
+| `entities`, `complete` | The ordered export history ending at the digest input and whether every link is documented. |
+
+An ID in `source_index.collisions` appears in different roles or on both
+controllers. A report can legitimately cover both boards. Its reference
+must stay separate from a read event, evidence entry or exported entity.
+The same board alias on the main and panel controllers is a conflict,
+including when the reuse occurs in different sessions. A shared acquisition
+label leaves a gap. For example, a service ticket number used for both
+captures cannot distinguish which read produced a particular export.
+
+Check `source_index.excluded` for the affected session numbers per controller.
+It also records histories that attribute the same entity to conflicting
+captures or incompatible derivations. The [range review](range_sources.md#trace-a-disagreement-to-its-source)
+prevents those histories from contributing independent witnesses. The
+origin labels and digest values stay private, but the output reveals
+relationships between reports. Store it with the private records.
+
+## Exit status
+
 Exit 0 means every pair needs manual review. Exit 1 means conflicts or
 gaps remain. Exit 2 means the records cannot be compared, for example
 because a session changed after the acquisition document was created.

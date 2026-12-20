@@ -20,6 +20,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(archive.namelist(), sorted(
                 package.NAME + "/" + name for name in (
                     "START-HERE.txt", "studio.html",
+                    "Hosted-2.18-vs-2.19.json", "Repeat-2.18-vs-2.19.json", "Rehearsal-2.19.json", "Partial-macOS-26-1.json", "Partial-macOS-26-2.json", "phase-recovery.md",
                     "Hosted-2.8-vs-2.9.json", "Intel-2.8-vs-2.9.json", "Intel-repeat-2.8-vs-2.9.json", "Repeat-2.8-vs-2.9.json", "Windows-2.8-vs-2.9.json", "startup.md", "long-rehearsal.md", "board_records.md",
                     "Hosted-2.9-vs-2.10.json", "Intel-2.9-vs-2.10.json", "Intel-repeat-2.9-vs-2.10.json", "Repeat-2.9-vs-2.10.json", "Windows-2.9-vs-2.10.json", "Rehearsal-2.10.json", "audio-recovery.md", "live-edits.md", "record_reconciliation.md",
                     "Windows-2.17-vs-2.18.json", "Edge-repeat-2.17-vs-2.18.json", "Intel-2.17-vs-2.18.json", "Intel-repeat-2.17-vs-2.18.json", "Hosted-2.17-vs-2.18.json", "Repeat-2.17-vs-2.18.json", "Rehearsal-2.18.json", "sparse-opening.md",

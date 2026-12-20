@@ -1,5 +1,7 @@
 # Timing a performance
 
+In Studio 2.20, an isolated mid-song stall can trigger [a gradual return to the beat](phase-recovery.md) during local Live playback. The first late attack stays in the measurements.
+
 [Studio 2.16](warm-start.md) changes the first dense Live Play after a preview and the lookahead after a severe stall.
 
 Studio 2.10 can shorten the initial wait for local Balanced playback. See [cold starts and timing fields](startup.md) to read the preparation times. Test longer passages separately with [one-minute rehearsal](long-rehearsal.md).

@@ -57,22 +57,55 @@ def _same(x, y):
     return None if x is None or y is None else x == y
 
 
-def _review(board, a, b, reports, result):
+def source_index(sessions):
+    """Number labels only within this validated collection. Never emit a private identifier."""
+    numbers, uses, histories = {}, {}, []
+    for i, session in enumerate(sessions, 1):
+        def identify(value, role, board=None):
+            if value is None:
+                return None
+            key = numbers.setdefault(value, len(numbers) + 1)
+            uses.setdefault(key, set()).add((role, board, i))
+            return key
+
+        item = dict(session=i, report=identify(session[-2]["report"], "report"))
+        for board in board_records.BOARDS:
+            row = session[-1][board]
+            aliases = {s: identify(session[1][board][s]["board_alias"], "board", board)
+                       for s in board_records.STAGES}
+            for stage, evidence in sorted(session[4]["observations"].items()):
+                aliases[stage] = identify(evidence[board], "board", board)
+            aliases["coverage"] = identify(session[-3][board]["board_alias"], "board", board)
+            item[board] = dict(boards=aliases, capture=identify(row["capture"], "capture", board),
+                               evidence=identify(row["evidence"], "evidence", board),
+                               entities=[identify(e, "entity", board) for e in row["entities"] or ()] or None,
+                               complete=row["complete"])
+        histories.append(item)
+
+    # A report can describe both controllers. A label for a controller's
+    # capture, specific evidence entry or entity must disambiguate them.
+    collisions = []
+    excluded = {board: set() for board in board_records.BOARDS}
+    for key, entries in uses.items():
+        roles = sorted({role for role, _, _ in entries})
+        controllers = {board for _, board, _ in entries if board}
+        if len(roles) == 1 and len(controllers) <= 1:
+            continue
+        collisions.append(dict(id=key, roles=roles))
+        for _, board, i in entries:
+            if board:
+                excluded[board].add(i)
+    return dict(histories=histories, collisions=collisions,
+                excluded={board: sorted(ids) for board, ids in excluded.items()})
+
+
+def _review(board, a, b, ambiguous, result):
     x, y = a["entities"] or [], b["entities"] or []
     same_capture = _same(a["capture"], b["capture"])
     same_evidence = _same(a["evidence"], b["evidence"])
     same_input = x[-1] == y[-1] if x and y else None
     common = set(x).intersection(y)
     traced = bool(x and y and a["complete"] and b["complete"])
-    # A report ID, a read event, the evidence entry and an exported entity
-    # serve different purposes. Reusing an ID cannot fill another field.
-    roles = (reports, {a["capture"], b["capture"]}, {a["evidence"], b["evidence"]}, set(x + y))
-    seen = set()
-    ambiguous = False
-    for group in roles:
-        if seen.intersection(group):
-            ambiguous = True
-        seen.update(group - {None})
     if ambiguous:
         result["gaps"].append(board + ".acquisition.ambiguous_reference")
     relation = "unknown"
@@ -109,8 +142,11 @@ def compare(a, b):
         raise ValueError("Expected seven declaration files and one acquisition history per side")
     result = byte_comparison.compare(a[:-1], b[:-1])
     left, right = _validate(a), _validate(b)
-    reports = {a[-2]["report"], b[-2]["report"]}
-    rows = {board: _review(board, left[board], right[board], reports, result) for board in board_records.BOARDS}
+    index = source_index((a, b))
+    if any("board" in item["roles"] for item in index["collisions"]):
+        result["failures"].append("pair.board_alias.shared_between_boards")
+    rows = {board: _review(board, left[board], right[board], index["excluded"][board], result)
+            for board in board_records.BOARDS}
     result.update(scope="reported_bytes_and_acquisition_history", source_history=rows,
                   status="conflicts" if result["failures"] else "gaps" if result["gaps"] else "manual_review")
     return result

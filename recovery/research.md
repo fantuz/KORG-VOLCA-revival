@@ -1,5 +1,28 @@
 # Independent firmware research
 
+## 20 December 2026 · Which history produced a disputed interval?
+
+The [Library of Congress PREMIS Data Dictionary 3.0, §2.1](https://www.loc.gov/standards/premis/v3/premis-3-0-final.pdf#page=148)
+identifies a preservation event within a particular naming domain.
+[W3C PROV constraint 55](https://www.w3.org/TR/prov-constraints/#entity-activity-disjoint)
+distinguishes an activity from an entity. A technician's read and the file
+produced by that read have different roles. One ticket covering two
+controllers can leave both individual read events unidentified.
+
+The [Bass and Keys source index](collections_review.md#follow-the-same-label-across-controllers)
+uses one private alias list per collection. It checks for reused board,
+capture, evidence and export identifiers across the main and panel
+controllers. This is a local convention. A collision requires reviewing
+the source records before counting distinct histories. It cannot establish
+that hardware changed or a file is corrupt.
+
+The [synthetic comparisons](test_range_sources.py) keep every exact
+disagreement visible, including ones outside a later report's scope.
+Two claimed digests of the same export that disagree call for tracing
+the original documentation. A disagreement between distinct documented
+captures remains unresolved too. Neither result identifies a safe image
+or verifies [independent recovery on hardware](https://github.com/fantuz/KORG-VOLCA-revival/issues/9).
+
 ## 20 December 2026 · Which byte ranges have a second documented origin?
 
 The [W3C provenance model on derivation](https://www.w3.org/TR/prov-dm/#concept-derivation) distinguishes an entity produced from earlier material from the activity producing it. [RFC 8493 section 3](https://www.rfc-editor.org/rfc/rfc8493#section-3) describes completeness and checksum verification of packages. Neither gives evidence that a board was acquired twice.

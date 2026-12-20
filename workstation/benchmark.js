@@ -430,9 +430,10 @@ globalThis.StudioBenchmark=(()=>{
                 // bar has 14 steps. The opening check only reads step 1.
                 timing.stopForRestart(graph.voices,now,song,{...steps[j],step:j})
                 if(band)band.voices.stop(now)
-                when=now+timing.settings.lead
+                when=timing.restartAt(when,now)
               }
-              const base=secondsAt(j*24),elapsed=t=>secondsAt(j*24+t)-base
+              const base=secondsAt(j*24)
+              const elapsed=timing.stepTime(t=>secondsAt(j*24+t)-base)
               if(band){
                 if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
                 // Only the silent load mix counts here. Reuse the voice

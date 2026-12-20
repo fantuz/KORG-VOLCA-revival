@@ -66,14 +66,38 @@ def _review_gaps(rows, groups, size):
                 agreement_bytes=matched, conflict_bytes=disputed, unknown_provenance_bytes=unidentified)
 
 
-def _source_support(rows, pairs, board, target):
+def _relation(pair, board, excluded):
+    relation = pair["source_history"][board]["relation"]
+    if relation == "distinct_documented" and (pair["a"] in excluded or pair["b"] in excluded):
+        return "unknown"
+    return relation
+
+
+def _disputes(sessions, pairs, board, excluded):
+    """Find exact conflicts for all pairs, even if the last report omits that interval."""
+    spans = {}
+    claims = [{(r["offset"], r["length"]): r["sha256"] for r in side[-2][board]} for side in sessions]
+    for pair in pairs:
+        observed = pair["reported_bytes"][board]
+        if not observed or not observed["disputed_ranges"]:
+            continue
+        a, b = pair["a"], pair["b"]
+        left, right = claims[a - 1], claims[b - 1]
+        relation = _relation(pair, board, excluded)
+        for span in left.keys() & right.keys():
+            if left[span] != right[span]:
+                spans.setdefault(span, {}).setdefault(relation, []).append([a, b])
+    return [dict(offset=x, length=n, pairs=spans[x, n]) for x, n in sorted(spans)]
+
+
+def _source_support(rows, pairs, board, target, excluded):
     """Count agreement with the last declaration, never infer physical reads.
 
     Two earlier reports can be distinct from the target while sharing an
     acquisition with one another. Require every edge of a three-way example.
     """
     separate = {(p["a"], p["b"]) for p in pairs
-                if p["source_history"][board]["relation"] == "distinct_documented"}
+                if _relation(p, board, excluded) == "distinct_documented"}
     totals = dict(conflict=0, target_only=0, reused_or_unknown=0,
                   one_distinct_match=0, multiple_distinct_matches=0)
     for row in rows:
@@ -108,12 +132,13 @@ def compare(sessions):
             return sorted(session[-2][board], key=lambda x: x["offset"])
 
         target = claims(sessions[-1])
+        excluded = result["source_index"]["excluded"][board]
         rows = [dict(offset=x["offset"], length=x["length"], agree=[], disagree=[],
                      overlap=[], missing=[], unresolved=[]) for x in target]
         groups = {}
         for pair in direct:
             number = pair["a"]
-            relation = pair["source_history"][board]["relation"]
+            relation = _relation(pair, board, excluded)
             groups.setdefault(relation, []).append(number)
             if pair["reported_bytes"][board] is None:
                 for row in rows:
@@ -125,8 +150,9 @@ def compare(sessions):
         if view is None or size != view["expected_bytes"]:
             size = None  # An unknown or contradictory view cannot define the gaps.
         missing = None if size is None else size - sum(x["length"] for x in target)
-        support = _source_support(rows, result["pairs"], board, target_id)
+        support = _source_support(rows, result["pairs"], board, target_id, excluded)
         boards[board] = dict(source_groups=groups, support_bytes=support, target_unreported_bytes=missing, ranges=rows,
+                             disputes=_disputes(sessions, result["pairs"], board, excluded),
                              **_review_gaps(rows, groups, size))
     result.update(scope="reported_range_sources", target=target_id, range_sources=boards)
     return result

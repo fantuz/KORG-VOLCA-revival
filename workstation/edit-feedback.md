@@ -178,6 +178,24 @@ The [2.19 offline scene test](test_scene_deadline219_ui.cjs) repeats the [2.18 t
 
 The playhead accepts the request when it advances out of A. By the time the scheduler considers extra preparation, the pending request has cleared. A dense B can then get the longer window. A later choice of C still takes effect at the first available bar. These times describe this exercise only.
 
+### Keeping a scheduled meter through Pause
+
+Studio 2.20 keeps a committed bar’s meter, tempo changes and position when a manual launch leaves the chain. For example, start an A → B → C chain in Stage mode. Once B is scheduled, choose D, E, then G. **Replaced E · B already scheduled for bar 02** explains why G still targets bar 3. You can pause twice before B and keep that target. When the audio clock has already reached B between display updates, Resume continues from the first unplayed step.
+
+The [matched replay](scenes-2.20.json) uses a silent A, a distinct Bass note per step and a final G selection by simulated Program Change. In the first three cases B is a 3/16 bar with a tempo change from 100 to 150 BPM halfway through its second step. A manual choice returns to the opening 2/16 meter after B. Times below are G’s MIDI Note On timestamps in milliseconds from the start of each simulation. The pauses add elapsed time.
+
+| Case | 2.19 | 2.20 | What changed |
+| --- | ---: | ---: | --- |
+| No pause | 725 | 725 | All three hits in B play in both editions. |
+| One pause before B | 655 | 780 | B keeps its third hit. |
+| Two pauses before B | 675 | 800 | The original tempo change survives both pauses. |
+| B and C both committed | 425 | 650 | B keeps its tempo and C keeps its 1/8 meter. G follows in bar 4. |
+| Pause just after B starts, before the next paint | 875 | 725 | B’s first hit plays once. |
+
+The [test](test_scene_transition220_ui.cjs) checks the target bar, simulated MIDI Note On and Clock timestamps and attacks detected separately in the rendered stereo master. In the five 2.20 runs, every recording contained four attacks. Their relative timing agreed with the expected note spacing within 1 ms after accounting for the first attack’s onset. These are offline checks. They cannot measure a MIDI cable, synthesizer, sound card or live animation timing.
+
+To compare with 2.19, save the [earlier editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.19.0/studio.html) as `previous.html` and run `node workstation/test_scene_transition220_ui.cjs previous.html studio.html`.
+
 ## Check it offline
 
 Run from the repository root with Node, Playwright and Chromium.
@@ -185,6 +203,7 @@ Run from the repository root with Node, Playwright and Chromium.
 ```sh
 node --test workstation/test_edit_feedback.cjs
 node workstation/test_edit_feedback_ui.cjs studio.html
+node workstation/test_scene_transition220_ui.cjs studio.html
 ```
 
 The [clock tests](test_edit_feedback.cjs) exercise the deadline, multiple

@@ -16,6 +16,89 @@ from .test_collections_review import session
 
 
 class RangeSources(unittest.TestCase):
+    def test_disputed_pairs_link_to_ordered_histories_without_private_labels(self):
+        for model in ("bass", "keys"):
+            a, b, c, d = [session(i, model) for i in range(4)]
+            target = session(4, model, [digest(0, 128, 3), digest(128, 8064)])
+            a[-1]["panel"] = deepcopy(target[-1]["panel"])
+            b[-1]["panel"].update(capture=target[-1]["panel"]["capture"])
+            c[-1]["panel"].update(entities=None, complete=None)
+            sessions = [a, b, c, d, target]
+            before = deepcopy(sessions)
+            result = range_sources.compare(sessions)
+            self.assertEqual(sessions, before)
+            index = result["source_index"]
+            first, second, third, _, last = index["histories"]
+            self.assertEqual(first["panel"], last["panel"])
+            self.assertEqual(second["panel"]["capture"], last["panel"]["capture"])
+            self.assertNotEqual(second["panel"]["entities"], last["panel"]["entities"])
+            self.assertIsNone(third["panel"]["entities"])
+            self.assertEqual(index["collisions"], [])
+            panel = result["range_sources"]["panel"]
+            self.assertEqual(panel["disputes"], [dict(offset=0, length=128, pairs=dict(
+                same_input=[[1, 5]], shared_source=[[2, 5]], unknown=[[3, 5]], distinct_documented=[[4, 5]]))])
+            self.assertEqual(panel["conflict_bytes"], 128)
+            self.assertEqual(result["range_sources"]["main"]["disputes"], [])
+            for secret in ("m-1", "p-1", "ref:", digest(0, 128, 3)["sha256"]):
+                self.assertNotIn(secret, json.dumps(result))
+
+    def test_all_disputes_survive_a_missing_target_and_truncated_pair_preview(self):
+        a, b = [session(i, panel=[digest(n, 1, i) for n in reversed(range(20))]) for i in (1, 2)]
+        overlapping = session(3, panel=[digest(0, 20)])
+        unknown = note(reported(sources(ref=None), [digest(3, 1, 4)]), "unknown")
+        result = range_sources.compare([a, b, overlapping, unknown, session(4, panel=[])])
+        panel = result["range_sources"]["panel"]
+        self.assertEqual(panel["conflict_bytes"], 0)
+        self.assertEqual(len(result["pairs"][0]["reported_bytes"]["panel"]["first_disputed"]), 16)
+        self.assertEqual(panel["disputes"], [
+            dict(offset=i, length=1, pairs={"distinct_documented": [[1, 2]]}) for i in range(20)])
+
+    def test_cross_controller_label_reuse_excludes_only_affected_candidates(self):
+        for model in ("bass", "keys"):
+            a, b, last = [session(i, model) for i in range(3)]
+            b[-1]["panel"]["entities"][0] = a[-1]["main"]["capture"]
+            result = range_sources.compare([a, b, last])
+            self.assertEqual(result["status"], "gaps")
+            index = result["source_index"]
+            ref = index["histories"][0]["main"]["capture"]
+            self.assertEqual(index["collisions"], [dict(id=ref, roles=["capture", "entity"])])
+            self.assertEqual(index["excluded"], dict(main=[1], panel=[2]))
+            for board, witness in (("main", 2), ("panel", 1)):
+                row = result["range_sources"][board]["ranges"][0]
+                self.assertEqual(row["support"]["witness"], [witness])
+                self.assertEqual(row["unknown_provenance"], [3 - witness])
+            # Reorder to make one of the affected reports the target.
+            reordered = range_sources.compare([last, a, b])
+            self.assertEqual(reordered["range_sources"]["panel"]["support_bytes"]["reused_or_unknown"], 8192)
+
+    def test_board_alias_moves_between_controllers_in_different_sessions(self):
+        for model in ("bass", "keys"):
+            a = session(1, model)
+            source = sources(model, ref="ref:other")
+            for board, alias in (("main", "p-1"), ("panel", "p-2")):
+                for stage in ("intake", "return"):
+                    source[1][board][stage]["board_alias"] = alias
+                for event in source[4]["observations"].values():
+                    event[board] = alias
+                source[-1][board]["board_alias"] = alias
+            result = range_sources.compare([a, note(reported(source), "other")])
+            index = result["source_index"]
+            self.assertEqual(index["excluded"], dict(main=[2], panel=[1]))
+            self.assertIn("pair.board_alias.shared_between_boards", result["pairs"][0]["failures"])
+            collision, = index["collisions"]
+            self.assertEqual(collision["roles"], ["board"])
+            self.assertEqual(set(index["histories"][0]["panel"]["boards"].values()), {collision["id"]})
+            self.assertEqual(set(index["histories"][1]["main"]["boards"].values()), {collision["id"]})
+            self.assertEqual(result["physical_restore"], "unverified")
+
+    def test_contradictory_attribution_cannot_supply_a_witness_for_a_third_report(self):
+        a, b, target = [session(i) for i in range(3)]
+        b[-1]["panel"]["entities"] = list(a[-1]["panel"]["entities"])
+        result = range_sources.compare([a, b, target])
+        self.assertEqual(result["source_index"]["excluded"]["panel"], [1, 2])
+        self.assertEqual(result["range_sources"]["panel"]["support_bytes"]["reused_or_unknown"], 8192)
+        self.assertEqual(result["range_sources"]["main"]["ranges"][0]["support"]["witness"], [1, 2])
+
     def test_agreeing_copies_cannot_count_as_two_distinct_acquisitions(self):
         for model in ("bass", "keys"):
             a, b, c, target = [session(i, model) for i in range(4)]

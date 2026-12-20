@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.19.0"
+VERSION = "2.20.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -133,6 +133,12 @@ DOCS = {
     "docs/studio-2.18/Hosted-2.17-vs-2.18.json": "Hosted-2.17-vs-2.18.json",
     "docs/studio-2.18/Repeat-2.17-vs-2.18.json": "Repeat-2.17-vs-2.18.json",
     "docs/studio-2.18/Rehearsal-2.18.json": "Rehearsal-2.18.json",
+    "docs/studio-2.19/Hosted-2.18-vs-2.19.json": "Hosted-2.18-vs-2.19.json",
+    "docs/studio-2.19/Repeat-2.18-vs-2.19.json": "Repeat-2.18-vs-2.19.json",
+    "docs/studio-2.19/Rehearsal-2.19.json": "Rehearsal-2.19.json",
+    "docs/studio-2.19/Partial-macOS-26-1.json": "Partial-macOS-26-1.json",
+    "docs/studio-2.19/Partial-macOS-26-2.json": "Partial-macOS-26-2.json",
+    "workstation/phase-recovery.md": "phase-recovery.md",
     "workstation/sparse-opening.md": "sparse-opening.md",
     "workstation/chord-preparation.md": "chord-preparation.md",
     "workstation/probe-spacing.md": "probe-spacing.md",

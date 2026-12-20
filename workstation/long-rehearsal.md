@@ -1,5 +1,13 @@
 # One-minute rehearsal
 
+## Did the audio catch up?
+
+In 2.20, **MIDI → Timing** compares elapsed time with audio progress at every four-bar observation. Look below the four clock windows for the first point more than 125 ms behind, the peak cumulative delay and the final difference. Earlier small losses add up. A return to normal speed stops the delay growing, but the clock only catches up when the accumulated delay returns to 125 ms or less. A later relapse is a new delay.
+
+A partial block reports the last observation before interruption. It cannot date a particular missed note. A timeout remains a timeout even if the clock later advances. Saving the complete or partial JSON retains the observations needed to repeat the calculation. Open one of the archived **Partial-macOS-26** recordings in the offline package to inspect it without an instrument.
+
+For a different problem, see [returning to the beat](phase-recovery.md). That correction addresses a shifted schedule when the audio clock is still running.
+
 ## Cancel and restart in Studio 2.19
 
 Select **Cancel rehearsal**. Studio stops its private timing recorder,

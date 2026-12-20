@@ -91,6 +91,15 @@ globalThis.TakeRecorder = (() => {
   }
   return class TakeRecorder {
     static wav(rate,chunks){return wav(rate,chunks)}
+    // A nonzero first frame is signal evidence, but cannot date the attack.
+    // Keep raw observations in saved timing records for older readers.
+    static openingEvidence(signal,rate){
+      if(!signal)return {state:'quiet',ms:null}
+      const ms=TakeRecorder.firstMs(signal,rate)
+      if(!Number.isSafeInteger(signal.sample)||signal.sample<128)
+        return {state:'unobserved',ms:null}
+      return Number.isFinite(ms)&&signal.armMs>=0?{state:'observed',ms}:{state:'unavailable',ms:null}
+    }
     static firstMs(signal,rate){
       if(!signal||!Number.isSafeInteger(signal.frame)||signal.frame<signal.armFrame||!(rate>0))return null
       return Math.round((signal.armMs+1000*(signal.frame-signal.armFrame)/rate)*1000)/1000

@@ -39,7 +39,15 @@ def compare(sessions):
                 missing[board].append(i)
         shared[board] = [group for group in inputs.values() if len(group) > 1]
 
-    return dict(scope="reported_acquisition_sessions", sessions=len(sessions),
+    index = acquisitions.source_index(sessions)
+    # A third report can contradict a chain that looked separate from the
+    # target in isolation. Keep pair results intact for a direct audit.
+    for board, ids in index["excluded"].items():
+        invalid = {board + ".entity_capture_conflict", board + ".entity_history_conflict"}
+        index["excluded"][board] = sorted(set(ids) | {p[side] for p in pairs
+                                                     if invalid.intersection(p["failures"])
+                                                     for side in ("a", "b")})
+    return dict(scope="reported_acquisition_sessions", sessions=len(sessions), source_index=index,
                 status="conflicts" if counts["conflicts"] else "gaps" if counts["gaps"] else "manual_review",
                 pair_counts=counts, shared_inputs=shared, missing_inputs=missing, pairs=pairs,
                 independent_reads="unverified", bytes_equal="unverified",

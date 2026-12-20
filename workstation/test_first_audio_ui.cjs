@@ -7,7 +7,8 @@ const {pathToFileURL}=require('node:url')
 const live=process.argv.includes('--live')
 const warmSeries=process.argv.includes('--warm-series')
 const coldSeries=process.argv.includes('--cold-series')
-const study=process.argv.includes('--study219')
+const current=process.argv.includes('--study220')
+const study=current||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
 async function trial(browser,file,dense,record,warm,disabled=false){
@@ -26,13 +27,14 @@ async function trial(browser,file,dense,record,warm,disabled=false){
       function observer(){
         class Signal extends AudioWorkletProcessor{
           process([input]){
-            this.first??=currentFrame
+            this.count??=0
             for(let i=0;i<(input[0]?.length??0);i++){
               if(input.some(ch=>Math.abs(Math.round(ch[i]*32767))>=66)){
-                this.port.postMessage({frame:currentFrame+i,first:this.first})
+                this.port.postMessage({frame:currentFrame+i,sample:this.count+i})
                 return false
               }
             }
+            this.count+=input[0]?.length??globalThis.renderQuantumSize??128
             return true
           }
         }
@@ -96,7 +98,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
             window.result={format:'studio-action/1',edition:document.title,button:record?'Record':'Play',
               chord:dense?'dense':'sparse',context:warm?'warm':'cold',rate:ctx.sampleRate,
               armMs:round(armed-action),leadMs:round(timing.startLead*1000),
-              initialSilence:data.frame-data.first,contextMs:round(contextMs),
+              initialSilence:data.sample,contextMs:round(contextMs),
               mixerAndSetupMs:round(setupMs-contextMs-resumeMs),resumeMs:round(resumeMs),
               firstProgressMs:firstProgressMs===null?null:round(firstProgressMs),
               recordMs:round(recordMs),remainingMs:round(armed-action-setupMs-recordMs),
@@ -165,12 +167,20 @@ async function trial(browser,file,dense,record,warm,disabled=false){
       result.preparation=await page.evaluate(()=>window.preparation??null)
       if(await page.evaluate(()=>!!timing.openingStep)){
         const {step,voices,late,minimumMs}=await page.evaluate(()=>timing.openingStep)
+        if(current&&result.edition.endsWith('2.20')){
+          result.margins=await page.evaluate(()=>{
+            const {firstMs,lastMs}=timing.openingStep
+            return {firstMs:+firstMs.toFixed(3),lastMs:+lastMs.toFixed(3)}
+          })
+          assert.equal(result.margins.firstMs,+result.firstMarginMs.toFixed(3))
+          assert.ok(result.margins.lastMs>=result.opening.minimumMs)
+        }
         assert.equal(step,1)
         assert.deepEqual({voices,late,minimumMs:+minimumMs.toFixed(3)},result.opening)
       }
       if(sounding)assert.ok(result.previewPeak>=.002)
       if(result.edition.endsWith('2.17'))assert.equal(result.prepared,true)
-      if(/ 2\.1[89]$/.test(result.edition)){
+      if(/ 2\.(?:1[89]|20)$/.test(result.edition)){
         const skipped=!warm&&!record&&result.clock.policy==='warm'
         assert.equal(result.prepared,!skipped&&!disabled)
         assert.equal(result.preparation?.phase,skipped?undefined:warm?'before-play':record?'setup':'clock-wait')
@@ -216,7 +226,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--study219','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
@@ -228,7 +238,7 @@ async function main(){
       const totals=[0,0,...(coldSeries?[0]:[])]
       for(let run=0;run<5*sequence.length;run++){
         const arm=sequence[run%sequence.length]
-        const edition=arm?'2.19':'2.18'
+        const edition=current?(arm?'2.20':'2.19'):(arm?'2.19':'2.18')
         const meta={run:run+1,arm,edition,condition:sounding?'preview':warmSeries?'silent':'cold'}
         let row
         try{row=await trial(browser,files[Number(arm>0)],true,false,warmSeries,arm===2)}

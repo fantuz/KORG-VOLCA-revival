@@ -93,6 +93,14 @@ Maintain a consistent private alias list for both reports. Keep event,
 evidence, entity and report references separate. Never infer identifiers from
 matching file hashes.
 
+For both controllers use a consistent alias list across the complete
+set of sessions. A report may cover both controllers. Identify the
+read and its specific evidence separately for each one. If only a
+shared ticket is available, leave the missing details unknown. The
+[collection review](collections_review.md#follow-the-same-label-across-controllers)
+shows ambiguous labels and the [range review](range_sources.md#trace-a-disagreement-to-its-source)
+connects disputed intervals to the histories that supplied them.
+
 4. Compare the declarations in the same order. Results omit paths, labels
    and digest values. Treat the remaining counts and offsets as private too.
 

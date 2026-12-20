@@ -25,6 +25,49 @@ Keep folders, aliases and results outside the checkout. The output removes
 paths, digest values and private references. Treat offsets and counts as
 private too.
 
+## Trace a disagreement to its source
+
+Studio 2.20 adds `disputes` under each controller. It lists every interval
+with a disagreement between directly comparable claims anywhere in the
+collection. This includes disputes between two earlier reports even when the
+last report omits that interval. The list extends beyond the 16 examples in
+each pair's `first_disputed` preview. A different boundary or an unresolved
+board comparison cannot supply a disputed pair.
+
+Suppose an earlier Keys panel report and the target name the same final
+export. They disagree on the first 128 bytes. Another report with a separate
+history also disagrees with the target. This fictional result shows where
+to look.
+
+```json
+{
+  "offset": 0,
+  "length": 128,
+  "pairs": {
+    "same_input": [[1, 3]],
+    "distinct_documented": [[2, 3]]
+  }
+}
+```
+
+1. Find sessions 1 and 3 in [`source_index.histories`](collections_review.md#follow-the-same-label-across-controllers).
+   Compare their `panel.entities` in order. The final number should match.
+   Check the claimed export, offset convention and transcription against
+   the original service documentation. A copied export cannot corroborate
+   its own origin.
+2. Compare sessions 2 and 3 for the same interval. Inspect the report,
+   capture, evidence and board numbers. Review the original pair's
+   `source_history` and any collection-wide identity exclusions.
+3. Keep the conflict open. This comparison cannot tell which claim is
+   correct. Keep both original reports and document any later correction.
+
+`conflict_bytes` still counts each disputed **target** interval once. In this
+example that means 128 bytes, even with two differing pairs. If a fourth
+report becomes the target and omits the interval, these pairs remain in
+`disputes` and contribute zero target conflict bytes. Never sum lengths
+across the entire disputes list to infer affected memory. Earlier reports
+can use overlapping boundaries.
+
 ## Which bytes have a second documented origin?
 
 In Studio 2.19 the offline review adds `support_bytes` per board. These five counts partition **reported target bytes only**. Missing target bytes remain separate. Check conflicts and identity gaps first.
@@ -40,6 +83,14 @@ In Studio 2.19 the offline review adds `support_bytes` per board. These five cou
 For each row, `support.witness` lists up to two earlier session numbers. Inspect the corresponding pairs, plus each one's comparison with the target. `distinct_from_target` lists candidates even when another report conflicts. `unconfirmed` lists matches with reused or unknown origins. A conflict clears the witness. This is a check of declarations only. Even three distinct histories cannot confirm independent physical reads or a safe restore.
 
 For example, suppose B is an export derived from A and both match C's entire panel. A and B can each have a distinct history from C but cannot provide two distinct witnesses together. A separate D with a complete history and matching interval could establish the third documented origin. Keep original acquisition records and distinguish the main board from the panel.
+
+Since 2.20 a third report can also expose an ambiguous identifier or
+contradictory source history in an otherwise separate pair. The original
+pair finding remains visible. For an excluded controller and session,
+the range review downgrades `distinct_documented` to `unknown` in the
+source groups, disputes and witness checks. Explicit reuse still appears
+as `same_input` or `shared_source`. The other controller keeps its own
+assessment.
 
 ## Read the result
 

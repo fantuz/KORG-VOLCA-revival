@@ -1,0 +1,33 @@
+# Returning to the beat after a Live restart
+
+Studio 2.20 can gradually recover the timing lost in one mid-song stall. Choose **Live** in **MIDI → Timing**, leave MIDI ports disconnected and turn off Overdub. If a deadline is missed by more than 60 ms, the transport still stops pending voices and gives the next attack its usual 12 ms lead. After 16 steps of uninterrupted local playback, a single restart that moved the score by at most 208 ms can return to the original beat.
+
+Check **Live restart shift** in the timing readout. It shows the initial shift and how much remains in the queue. Zero means the scheduled steps have rejoined the original grid. Audio already queued can still be playing. A manual pause and resume establishes a fresh start. A second restart during recovery, a MIDI connection or arming Overdub cancels the pending correction. Balanced, Stage, MIDI clock and routed playback retain their existing timing.
+
+## What changes during playback
+
+The player shortens the elapsed time between queued events by 1/40 of the duration above the 240 BPM minimum spacing. At 120 BPM a sixteenth lasts 125 ms, with 62.5 ms of room above that floor. Studio can recover 1.5625 ms per sixteenth, a temporary 1.25% reduction. At 240 BPM the interval stays at 62.5 ms. Recovery waits for a slower tempo if necessary. No correction exceeds the remaining shift.
+
+Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later queued edits use the same adjustment, including across a loop boundary. No steps are skipped, and the saved tempo map, MIDI file and offline export stay unchanged. The [timing benchmark](benchmark.md) applies the same rule to the loaded score and markers.
+
+This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
+
+## Controlled replay
+
+The [2.19 traces](rehearsals-2.19.json) supplied two examples. The [offline comparison](phase-2.20.json) schedules a marker-only score in the real editor with simulated clock readings, then renders a continuous minute in muted Chromium. All four recordings retained 160 of 160 aligned attacks and one restart. Measurements use one median offset against the original reference over all 32 bars. Each reported final residual is the last attack’s offset less that median.
+
+| Scenario | 2.19 final residual | 2.20 final residual | 2.20 returns at step | 2.20 largest deviation |
+| --- | ---: | ---: | ---: | ---: |
+| Apple silicon, step 373 at 48 kHz | +98.325 ms | −0.008 ms | 428 | 123.670 ms |
+| Intel model, step 281 at 44.1 kHz | +105.691 ms | −0.001 ms | 340 | 105.442 ms |
+
+The [Apple silicon browser result](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50679525457/job/156387982800) recorded a 304.7 ms wake gap. At step 373 the callback arrived 86.333 ms late. The restart moved the deadline forward by 98.333 ms, then a voice and the marker both missed the revised deadline by 25.333 ms. The audio replay reproduces the marker delay. The [scheduler tests](test_phase.cjs) retain both missed deadlines.
+
+The [Intel desktop result](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50679525457/job/156381692762) records a 462 ms gap, one restart in bars 21–24 and a 105.714 ms peak residual. The exact restart step and shift are unknown. The replay uses that peak as a hypothetical shift at the first step of the block. The scheduler test also tries all 56 possible placements in the block. Neither replay estimates how frequently this happens on a physical Mac.
+
+Use the [2.19 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.19.0/studio.html) as `previous.html` and the 2.20 editor as `studio.html` in the repository root with Playwright Chromium available.
+
+```sh
+node --test workstation/test_phase.cjs
+node workstation/test_phase_ui.cjs previous.html studio.html
+```
