@@ -23,6 +23,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.buses=[]
     this.sent=new Map()
     this.revision=0
+    this.wakeCycle=0
     this.player=this.device=null
     this.cc=new Map()
     this.mode='internal'
@@ -43,7 +44,7 @@ globalThis.LiveMidi=class LiveMidi {
   resetStats(){
     this.lastIn=this.lastOut=null
     this.stats={rx:0,tx:0,noteOns:0,controlChanges:0,programChanges:0,clocks:0,
-      disconnects:0,errors:0,ignored:0,panics:0,jitterMs:null}
+      disconnects:0,errors:0,ignored:0,stale:0,panics:0,jitterMs:null}
     this.resetClock()
   }
   resetClock(){
@@ -74,6 +75,16 @@ globalThis.LiveMidi=class LiveMidi {
     this.request=null
     request?.cancel()
   }
+  suspend(){
+    // A driver may return the very same objects after resume. Invalidate
+    // even plans prepared before a sleep that have not started opening yet.
+    this.wakeCycle++
+    const access=this.access
+    if(access)access.onstatechange=null
+    this.disconnect()
+    this.access=null
+    if(access)this.handlers.ports?.()
+  }
   async enable(ready=()=>true){
     if(!navigator.requestMIDIAccess)throw Error('Web MIDI is unavailable here. Use HTTPS in a supported browser or work with MIDI files.')
     if(this.request)throw Error('A MIDI permission request is in progress.')
@@ -95,9 +106,10 @@ globalThis.LiveMidi=class LiveMidi {
       this.access.onstatechange=null
     }
     this.access=access
-    this.access.onstatechange=()=>{
-      if(this.access===access)this.portsChanged()
+    const changed=()=>{
+      if(this.access===access&&access.onstatechange===changed)this.portsChanged()
     }
+    access.onstatechange=changed
     this.handlers.ports?.()
     return true
   }
@@ -153,9 +165,13 @@ globalThis.LiveMidi=class LiveMidi {
     const selected=[input,...grouped.keys()].map((port,i)=>{
       if(!port)return null
       const key=LiveMidi.identity(port)
-      return ()=>LiveMidi.matches(port,key)&&(i?this.access?.outputs:this.access?.inputs)?.get(key.id)===port
+      const matches=()=>LiveMidi.matches(port,key)&&(!port.type||port.type===(i?'output':'input'))&&
+        (i?this.access?.outputs:this.access?.inputs)?.get(key.id)===port
+      if(i)buses[i-1].available=matches
+      return matches
     })
-    const available=()=>selected.every(check=>!check||check())
+    const cycle=this.wakeCycle
+    const available=()=>cycle===this.wakeCycle&&selected.every(check=>!check||check())
     return {input:input||null,output:buses[0]?.port||null,buses,available,mode:buses.some(b=>b.clock)?'send':mode,
       notes:buses.some(b=>b.rows.length),controls,routes,player,device}
   }
@@ -214,6 +230,7 @@ globalThis.LiveMidi=class LiveMidi {
     if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
     const opened=[input,...buses.map(b=>b.port)].filter(port=>port?.connection==='open')
     this.activeCheck=()=>available()&&opened.every(port=>port.connection==='open')
+    for(const bus of buses)bus.opened=opened.includes(bus.port)
     this.buses=buses
     this.sent=buses[0]?.sent??new Map()
     this.cc=buses[0]?.cc??new Map()
@@ -224,13 +241,18 @@ globalThis.LiveMidi=class LiveMidi {
     this.input=input||null;this.output=output||null
     this.notes=notes;this.controls=controls
     if(input){
-      const armedAt=afterWake?performance.now():null
+      // A manual replacement or clock change forgets the shortcut, but it
+      // must not let an older Start, note or controller into the new route.
+      const armedAt=this.wakeCycle||afterWake?performance.now():null
       const message=e=>{
         if(this.input!==input||input.onmidimessage!==message)return
         if(armedAt!==null&&(!Number.isFinite(e.timeStamp)||e.timeStamp<armedAt)){
           this.stats.ignored++
+          this.stats.stale++
           return
         }
+        // An input event can beat the driver's state-change notification.
+        if(!this.activeCheck()){this.portsChanged();return}
         this.receive(e.data,e.timeStamp)
       }
       input.onmidimessage=message
@@ -300,10 +322,15 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.stats.ignored++
   }
+  connected(bus){
+    // Sending even an immediate release can implicitly reopen a closed
+    // Web MIDI output. Only send to the original, still-open destination.
+    return bus.available()&&(!bus.opened||bus.port.connection==='open')
+  }
   send(bytes,t,bus=this.buses[0]){
     if(!bus||!this.output)return false
-    if(bus.port.state==='disconnected'){
-      this.lost('MIDI output disconnected. Check the receiver for held notes.')
+    if(!this.connected(bus)){
+      this.lost('MIDI output disconnected or changed. Check the receiver for held notes.')
       return false
     }
     try{
@@ -382,7 +409,7 @@ globalThis.LiveMidi=class LiveMidi {
       if(!bus.sent.size&&!bus.cc.size&&!bus.started)continue
       try{out.clear()}catch{this.stats.errors++;ok=false}
       const immediate=bytes=>{
-        if(out.state==='disconnected'){ok=false;return}
+        if(!this.connected(bus)){ok=false;return}
         try{out.send(bytes);this.stats.tx++}
         catch{this.stats.errors++;ok=false}
       }
@@ -411,12 +438,12 @@ globalThis.LiveMidi=class LiveMidi {
   disconnect(keep=[]){
     this.cancelAccess()
     this.cancelOpen()
+    const {input,buses}=this
+    if(input)input.onmidimessage=null
     this.activeCheck=null
     this.handlers.disarm?.()
     this.revision++
     const ok=this.drain(true)
-    const {input,buses}=this
-    if(input)input.onmidimessage=null
     this.input=this.output=null
     this.buses=[]
     this.player=this.device=null

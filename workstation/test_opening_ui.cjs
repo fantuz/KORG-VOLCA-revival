@@ -14,30 +14,31 @@ async function main(){
       await page.addInitScript(()=>Object.defineProperty(navigator,'requestMIDIAccess',{value(){throw Error('Unexpected port request')}}))
       await page.goto(pathToFileURL(file).href)
       const sample=await page.evaluate(async()=>{
-        let origin=null,injected=0
+        let origin=null,injected=0,liveCost=0,mode
         const T=StudioTiming.prototype,M=StudioMix.prototype
         const step=T.observeStep,hit=M.hit
         const initial=JSON.stringify(p)
         T.observeStep=function(due,now){
-          if(this.mode==='balanced'&&this.steps===0)origin=now
+          if(this.steps===0){origin=now;mode=this.mode}
           return step.call(this,due,now)
         }
         M.hit=function(song,track,event,start,...args){
-          if(origin!==null&&this.ctx instanceof AudioContext&&song.mix[0].voice!=='nubass'&&!injected){
+          if(origin!==null&&this.ctx instanceof AudioContext&&song.mix[0].voice!=='nubass'&&!(mode==='balanced'?injected:liveCost)){
             // Let the real band set up first. Extend the elapsed cost to a
-            // minimum of 116.1 ms only for the first Balanced probe.
+            // minimum of 116.1 ms in Balanced or 34.83 ms in Live.
             const until=performance.now()+600
-            while(this.ctx.currentTime-origin<.1161){
+            while(this.ctx.currentTime-origin<(mode==='balanced' ? .1161 : .03483)){
               if(performance.now()>until)throw Error('Audio clock not advancing')
             }
-            injected=this.ctx.currentTime-origin
+            if(mode==='balanced')injected=this.ctx.currentTime-origin
+            else liveCost=this.ctx.currentTime-origin
           }
           return hit.call(this,song,track,event,start,...args)
         }
         try{
           const pair=await StudioBenchmark.run({dense:true,first:'balanced'})
           if(JSON.stringify(p)!==initial||ports.access||playing||ctx)throw Error('Unexpected session changes')
-          return {guard:typeof T.opening==='function',injected,balanced:pair.balanced,live:pair.live}
+          return {liveCost,edition:document.title,liveOpening:typeof T.openingLead==='function',guard:typeof T.opening==='function',injected,balanced:pair.balanced,live:pair.live}
         }finally{T.observeStep=step;M.hit=hit}
       })
       const {balanced:r,live,guard,injected}=sample
@@ -52,7 +53,16 @@ async function main(){
       assert.equal(r.attacks,6)
       assert.equal(r.loadVoices,167)
       assert.equal(r.leadMs,guard?128:35)
-      assert.equal(live.leadMs,24)
+      assert.equal(live.leadMs,sample.liveOpening?44:24)
+      const marker=live.markerTrace[0]
+      assert.ok(sample.liveCost>=.03483)
+      assert.equal(live.attacks,6)
+      if(marker.readyMs>=0)assert.equal(marker.shiftMs,0)
+      else assert.ok(live.lateVoices>0)
+      console.log(JSON.stringify({fault:'34.83 ms minimum Live first setup',edition:sample.edition,
+        guard:sample.liveOpening,elapsedMs:+(1000*sample.liveCost).toFixed(3),leadMs:live.leadMs,
+        actualShiftMs:marker.shiftMs,firstReadyMs:marker.readyMs,attacks:live.attacks,
+        lateVoices:live.lateVoices,worstMs:live.maxResidualMs}))
       if(!guard)assert.ok(m.shiftMs>=81)
       else if(m.readyMs>=0)assert.equal(m.shiftMs,0)
       else assert.ok(r.lateVoices>0,'An overrun must remain visible')

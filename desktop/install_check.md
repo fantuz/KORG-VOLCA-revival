@@ -15,15 +15,15 @@ The test also saves a separate copy of [Prism Circuit](../docs/Prism-Circuit.mid
 
 ## Interrupted upgrade, rollback and retry
 
-Each runner downloads the matching [2.13 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.13.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.13 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/f5666a57ab82f73633022b3341f2a75c60e612fd/studio.html) before opening it.
+Each runner downloads the matching [2.14 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.14.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.14 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/a4802124e2dd405ac7bb7d9fa5b0c802061e8671/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.13 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.14 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.14 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.13 package. Check the snapshot again and restore it to a separate, empty location. Open 2.13 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.14 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.14 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.15 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.15 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.14 package. Check the snapshot again and restore it to a separate, empty location. Open 2.14 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.15 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
@@ -35,9 +35,38 @@ The interruption affects the test driver after the installer and app have exited
 
 Before installing files, the [Windows installer](install_guard.iss) attempts to open the existing executable, editor and app metadata read-only with exclusive sharing. Five attempts allow up to 600 ms of waiting per file for transient readers. If a key file is still inaccessible, Inno Setup stops at [Preparing to Install](https://jrsoftware.org/inno-setup/documentation/topic_scriptevents.htm). This check covers those three files at that instant. A file can still become busy after the check. The test does not cover every possible lock or a power failure during installation.
 
-The [hosted test](setup_steps.py) keeps a read handle on the 2.13 EXE while the actual 2.14 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires both [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm) and the specific log marker for Studio's guard. A different refusal or a successful install fails the control. The handle closes before the normal upgrade.
+The [hosted test](setup_steps.py) keeps a read handle on the 2.14 EXE while the actual 2.15 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires both [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm) and the guard marker plus five consecutive executable sharing violations (Windows code 32). A different refusal or a successful install fails the control. The handle closes before the normal upgrade.
 
 The receipt's `busyDestination` record compares SHA-256 measurements from each side of that refused upgrade. They cover every directory name, relative filename and file content under the installation, the bytes of the Start menu shortcut and the profile digest described above. Setup must leave the old version registered and the executable and editor in place. The gate also matches the profile digest to the original saved snapshot. These checks omit registry values other than the displayed version, timestamps and permissions.
+
+### What the installer checks
+
+Setup reports which file it could not read. The **executable** runs Studio, the **editor** contains the offline app and **metadata** identifies the package. Record the role and Windows code if the problem repeats. Keep paths, profile details and full Inno logs private.
+
+| Message or code | Next step |
+| --- | --- |
+| File in use · 32 or 33 | Close Studio and any app reading the installation. Wait a moment and retry once. Leave the originals in place if it still fails. |
+| Access denied · 5 | Check whether your user account can access the installation and whether the target is a regular file. This code alone cannot identify a permissions problem. |
+| Another Windows code | Keep the number and consult the [Windows error list](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-). |
+| Setup exit 7 without a confirmed reason | Preparation failed. Other conditions can produce this exit. The [2.14 retry](../workstation/results-2.14.md#installation-refusal-and-retry) remains unexplained. |
+
+For every check Setup uses [CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) with read access, no sharing and `OPEN_EXISTING`. It reads the result with [DLLGetLastError](https://jrsoftware.org/inno-setup/documentation/topic_isxfunc_dllgetlasterror.htm). A missing file or path on the first attempt is expected for a fresh install. A disappearance after a conflict cannot clear that check. Windows reports whether the probe succeeded, without identifying the application holding a file.
+
+The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. Missing, incomplete or ambiguous evidence is marked `unconfirmed`. A successful 2.15 setup with no complete probe record fails the test. A 2.14 rollback can supply only a generic refusal marker. Full logs stay in temporary folders on the disposable runner.
+
+### Controlled Windows readers
+
+The [fixture](guard_fixture.py) compiles the same guard with a tiny installer that writes a single text sample. In [the Windows Server 2025 preflight](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50635893250/job/156244924879), the first observed sharing violation started the timer. Durations are rounded elapsed milliseconds from that observation until the reader closed. Each row is one controlled trial.
+
+| Role | Held for | Windows codes | Result |
+| --- | ---: | --- | --- |
+| Executable | 78 ms | 32, 0 | Accepted on attempt 2 |
+| Editor | 312 ms | 32, 32, 0 | Accepted on attempt 3 |
+| Metadata | 906 ms | 32 five times | Refused before writing |
+
+Each role also refused a reader held until Setup exited. A directory occupying the metadata location produced code 5 on all five attempts without changing any permissions. An unlocked control succeeded on the first attempt for all three files. The test checks the original contents and the presence or absence of the sample. These injected conflicts do not establish the frequency of real locks. We kept the four 150 ms waits unchanged.
+
+### Hosted upgrade sequence
 
 On Windows Server 2025, one host carries out ten steps. Each step checks the source commit, run, attempt and both package digests. A digest passed through the job environment binds the handoff to the preceding step's local record, phase journal and exit log. A later installer launch also checks the installation path, shortcut, registered version, app metadata and editor digest. Two [2.13 attempts](../workstation/results-2.13.md#two-interrupted-windows-attempts) stopped reporting during rollback and retry. Separate checkpoints now distinguish the prior installer from profile restoration, and the last upgrade from the final restart and uninstallation.
 

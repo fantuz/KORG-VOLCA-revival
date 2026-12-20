@@ -5,17 +5,17 @@ const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
 
 function simulatedAccess(){
-  const m=window.mock={requests:0,log:[]}
+  const m=window.mock={requests:0,log:[],wire:[]}
   m.port=id=>({
-    id,name:{a:'Keyboard',b:'Bass',c:'Rhythm'}[id],manufacturer:'Simulated',
-    type:id==='a'?'input':'output',state:'connected',connection:'closed',
+    id,name:{a:'Keyboard',b:'Bass',c:'Rhythm',d:'Controller',e:'Keys'}[id],manufacturer:'Simulated',
+    type:id==='a'||id==='d'?'input':'output',state:'connected',connection:'closed',
     async open(){this.connection='open';m.log.push('open '+id);return this},
     async close(){this.connection='closed';m.log.push('close '+id)},
-    clear(){},send(){m.log.push('sent')}
+    clear(){},send(bytes){m.log.push('sent');m.wire.push([id,...bytes])}
   })
   m.add=(list,id)=>{
     const port=m.port(id)
-    ;(id==='a'?list.inputs:list.outputs).set(id,port)
+    ;(port.type==='input'?list.inputs:list.outputs).set(id,port)
     list.onstatechange?.({port})
     return port
   }
@@ -47,7 +47,8 @@ async function main(){
   const file=process.argv[2]||'studio.html'
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
-    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:360,height:830}})
+    const screen=process.env.STUDIO_WAKE_SCREEN
+    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:360,height:830},deviceScaleFactor:screen?1.5:1})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.setDefaultTimeout(10000)
@@ -139,9 +140,130 @@ async function main(){
     await wait(()=>playing)
     await read(()=>{ports.input.connection='closed';mock.current.onstatechange()})
     await off()
+
+    // Another sleep can arrive with the dialog open. An edit or Forget ports
+    // must not make the driver's old inventory usable again.
+    const cycle=async()=>{
+      await read(()=>{
+        mock.oldAccess=mock.current
+        mock.oldNotification=mock.current.onstatechange
+        mock.oldPacket=ports.input?.onmidimessage
+        document.dispatchEvent(new Event('freeze'))
+        document.dispatchEvent(new Event('resume'))
+        mock.oldNotification()
+      })
+      await off()
+      assert.ok(await read(()=>!ports.access&&!mock.oldAccess.onstatechange&&
+        portFields().every(f=>f.disabled&&f.length===1)))
+      await restore()
+    }
+    const choose=async(input,first,second)=>{
+      await page.selectOption('#midiIn',input)
+      await page.selectOption('#midiOut',first)
+      await page.locator('#extraOutputs select.port').selectOption(second)
+    }
+    const apply=async(mode,input,first,second)=>{
+      await click('connect')
+      await wait(()=>!ports.opening&&!!ports.input)
+      assert.deepEqual(await read(()=>[ports.mode,ports.input.id,...ports.buses.map(b=>b.port.id)]),
+        [mode,input,first,second])
+      await close()
+      assert.deepEqual(await read(()=>{
+        const before=ports.stats.rx
+        mock.oldNotification()
+        mock.oldPacket?.({data:[0xfa],timeStamp:performance.now()})
+        for(const data of [[0xfa],[0xfb],[0xf2,4,0],[0x90,60,78],[0xb0,22,64]])
+          ports.input.onmidimessage({data,timeStamp:mock.beforeApply})
+        return [ports.stats.rx-before,playing,write,!!clock,inputVoices.size,ports.started]
+      }),[0,false,false,false,0,false])
+    }
+    await cycle()
+    assert.match(await page.innerText('#reconnectInfo'),/Last route .*Follow input clock/)
+    await page.selectOption('#sync','send')
+    assert.ok(await page.isHidden('#reconnect'))
+    assert.ok(await page.isVisible('#grant'))
+    assert.ok(await page.isHidden('#connect'))
+    await read(()=>{mock.beforeApply=performance.now();mock.current=mock.inventory('dec');mock.wire=[]})
+    await click('grant')
+    await choose('d','e','c')
+    await page.locator('#extraOutputs .clockOut').check()
+    await apply('send','d','e','c')
+    await read(()=>ports.input.onmidimessage({data:[0xfa],timeStamp:performance.now()}))
+    assert.deepEqual(await read(()=>[playing,mock.wire.length]),[false,0])
+    await click('play');await wait(()=>playing&&ports.started)
+    await live()
+    await cycle()
+    assert.match(await page.innerText('#reconnectInfo'),/Send clock to Output 1, Output 2/)
+    if(screen){
+      await page.setViewportSize({width:1040,height:920})
+      await click('toLive')
+      const clip=await read(()=>{
+        const a=$('liveHead').getBoundingClientRect(),b=$('reconnect').getBoundingClientRect()
+        return {x:a.x-12,y:a.y-12,width:a.width+24,height:b.bottom-a.y+24}
+      })
+      await page.screenshot({path:screen,clip})
+      await page.setViewportSize({width:360,height:830})
+    }
+    assert.deepEqual(await read(()=>mock.wire.filter(([,s])=>s===0xfa||s===0xfc)),
+      [['e',0xfa],['c',0xfa],['e',0xfc],['c',0xfc]])
+    await read(()=>{mock.beforeApply=performance.now();mock.current=mock.inventory('abe');mock.wire=[]})
+    await refresh()
+    assert.match(await page.innerText('#reconnectInfo'),/Input .*Controller.*Output 2 .*Rhythm/)
+    assert.ok(await page.isDisabled('#reviewPorts'))
+    await page.selectOption('#sync','internal')
+    await page.locator('#extraOutputs .clockOut').uncheck()
+    await choose('a','b','e')
+    await apply('internal','a','b','e')
+    await read(()=>ports.input.onmidimessage({data:[0xfb],timeStamp:performance.now()}))
+    assert.deepEqual(await read(()=>[playing,mock.wire.length]),[false,0])
+    await live();await cycle()
+    assert.match(await page.innerText('#reconnectInfo'),/Internal clock only/)
+    await click('forgetPorts')
+    assert.ok(await page.isVisible('#grant'))
+    await read(()=>{mock.beforeApply=performance.now();mock.current=mock.inventory()})
+    await click('grant')
+    await choose('a','b','c')
+    await page.selectOption('#sync','follow')
+    await apply('follow','a','b','c')
+    await read(()=>ports.input.onmidimessage({data:[0xfb],timeStamp:performance.now()}))
+    await wait(()=>playing)
+    await live();await cycle()
+    assert.match(await page.innerText('#reconnectInfo'),/Follow input clock/)
+    await refresh();await click('reviewPorts')
+    assert.deepEqual(await read(()=>portFields().map(f=>f.value)),['a','b','c'])
+    await read(()=>{activity()})
+    assert.match(await page.innerText('#activity'),/16 ignored after wake/)
+    await click('resetStats')
+    assert.doesNotMatch(await page.innerText('#activity'),/ignored after wake/)
+    // A resume without an active route must also clear manually selected
+    // ports and any isolated-cable confirmation.
+    await click('forgetPorts')
+    await choose('a','b','c')
+    await read(()=>{
+      $('testPath').value='cable'
+      $('isolated').checked=true
+      document.dispatchEvent(new Event('resume'))
+    })
+    await off()
+    assert.ok(await read(()=>!ports.access&&!$('isolated').checked&&$('testPath').value==='local'))
+    await close();await click('restoreAudio')
+    await wait(()=>$('audioRecovery').hidden)
     assert.equal(await read(()=>JSON.stringify(p)),before)
+    // Before the first route there is no audio context or saved shortcut.
+    // A resume alone still expires the list, even if the same object returns.
+    await page.reload()
+    await live();await click('grant')
+    await page.selectOption('#midiIn','a')
+    await page.selectOption('#midiOut','b')
+    assert.ok(await read(()=>!ctx&&!previousRoute))
+    await read(()=>document.dispatchEvent(new Event('resume')))
+    assert.ok(await read(()=>!ports.access&&!ctx&&$('audioRecovery').hidden&&
+      portFields().every(f=>f.disabled&&!f.value)))
+    await click('grant')
+    assert.ok(await read(()=>ports.access===mock.current&&mock.requests===2&&!mock.log.length&&
+      portFields().every(f=>!f.disabled&&!f.value)))
     assert.deepEqual(errors,[])
-    console.log('Wake, stale permissions, delayed ports, replacement, interrupted input and output opens, stale and fresh transport passed.')
+    console.log('Wake, stale permissions, delayed ports, replacements, interrupted opens and repeated Follow → Send → Internal → Follow passed.')
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

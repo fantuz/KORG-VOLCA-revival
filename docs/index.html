@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.14</title>
+<title>Volca Revival Studio 2.15</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -117,6 +117,33 @@ header{min-height:70px;gap:24px}
 #editFeedback{display:block;color:var(--on)}
 .strip{padding:6px 16px 8px;border-top:1px solid var(--line);letter-spacing:0;line-height:1.4}
 .strip button,footer button{font:600 12px system-ui;background:none;border:0;color:#ced6e1;padding:0;white-space:nowrap;min-height:24px}
+.strip .actions,#editHistory .actions{flex-wrap:wrap}
+#showEdits{color:var(--mint)}
+#showEdits::after{content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 3px 3px 7px;transform:rotate(45deg)}
+#showEdits[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+#editHistory{margin:0 10px 10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13px}
+#editCount{margin-right:auto;font:600 12px var(--mono)}
+#editHistory label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#deferredEdits{accent-color:var(--mint);margin:0;padding:0;min-height:0;width:16px;height:16px}
+#clearEdits{font-size:12px;padding:4px 8px}
+#editList{list-style:none;padding:0;max-height:218px;overflow:auto;overscroll-behavior:contain;margin:8px 0}
+#editList:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+#editList li{display:grid;grid-template-columns:126px minmax(0,1.2fr) minmax(0,.55fr) minmax(0,1fr);gap:5px 12px;padding:8px 0;align-items:center;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#editList .editWhen,#editHelp{color:var(--sub);font-size:12px}
+#editList .editWhen{font-family:var(--mono)}
+#editList .editResult{color:var(--mint)}
+#editList .deferred .editResult{color:var(--on)}
+#editHelp,#editEmpty{margin:8px 0 2px}
+@media(max-width:820px){
+  #editList li{grid-template-columns:minmax(110px,.6fr) minmax(0,1fr)}
+}
+@media(max-width:520px){
+  #editCount{width:100%}
+  #editHistory{margin:0 6px 6px;padding:8px}
+  #editList li{grid-template-columns:1fr auto}
+  #editList .editWhat,#editList .editResult{grid-column:1/-1}
+  #editList strong{grid-row:1;grid-column:2}
+}
 .editor{padding:14px 18px;--tone:var(--on)}
 .controls,.stepEdit{gap:clamp(10px,1.75vw,28px);flex-wrap:wrap}
 .controls .selected{min-width:135px}
@@ -1217,7 +1244,24 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <div class="gridline headings"><div>Instrument</div><div class="partHead">Part</div><div>Mix</div><div>Level</div><div id="ruler" class="cells"></div></div>
   </div>
  </div>
- <div class="strip"><div><span id="status" role="status">Tap a step to toggle it. Shift-click or right-click to inspect.</span><span id="editFeedback" role="status" aria-live="polite" aria-atomic="true"></span></div><div class="actions"><button id="draft" title="Export the current scene as a partial legacy sketch">Scene sketch</button><button id="fullDraft" title="Export the full project for the librarian">Full library</button></div></div>
+ <div class="strip">
+  <div><span id="status" role="status">Tap a step to toggle it. Shift-click or right-click to inspect.</span><span id="editFeedback" role="status" aria-live="polite" aria-atomic="true"></span></div>
+  <div class="actions">
+   <button id="showEdits" aria-expanded="false" aria-controls="editHistory">Live edits</button>
+   <button id="draft" title="Export the current scene as a partial legacy sketch">Scene sketch</button>
+   <button id="fullDraft" title="Export the full project for the librarian">Full library</button>
+  </div>
+ </div>
+ <section id="editHistory" aria-labelledby="showEdits" hidden>
+  <div class="actions">
+   <strong id="editCount"></strong>
+   <label><input type="checkbox" id="deferredEdits"> Deferred only</label>
+   <button id="clearEdits" title="Clear live edit history and keep Undo and Redo">Clear history</button>
+  </div>
+  <p id="editEmpty"></p>
+  <ol id="editList" role="list" tabindex="0" aria-label="Live edit decisions, newest first" aria-describedby="editHelp" hidden></ol>
+  <p id="editHelp">Last 32 edits in this project session, newest first. Bar.step shows the playhead at edit time. Undo keeps this history.</p>
+ </section>
 </div>
 <section class="editor box">
  <div class="controls">
@@ -1271,7 +1315,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.14</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.15</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -5046,6 +5090,7 @@ globalThis.LiveMidi=class LiveMidi {
     this.buses=[]
     this.sent=new Map()
     this.revision=0
+    this.wakeCycle=0
     this.player=this.device=null
     this.cc=new Map()
     this.mode='internal'
@@ -5066,7 +5111,7 @@ globalThis.LiveMidi=class LiveMidi {
   resetStats(){
     this.lastIn=this.lastOut=null
     this.stats={rx:0,tx:0,noteOns:0,controlChanges:0,programChanges:0,clocks:0,
-      disconnects:0,errors:0,ignored:0,panics:0,jitterMs:null}
+      disconnects:0,errors:0,ignored:0,stale:0,panics:0,jitterMs:null}
     this.resetClock()
   }
   resetClock(){
@@ -5097,6 +5142,16 @@ globalThis.LiveMidi=class LiveMidi {
     this.request=null
     request?.cancel()
   }
+  suspend(){
+    // A driver may return the very same objects after resume. Invalidate
+    // even plans prepared before a sleep that have not started opening yet.
+    this.wakeCycle++
+    const access=this.access
+    if(access)access.onstatechange=null
+    this.disconnect()
+    this.access=null
+    if(access)this.handlers.ports?.()
+  }
   async enable(ready=()=>true){
     if(!navigator.requestMIDIAccess)throw Error('Web MIDI is unavailable here. Use HTTPS in a supported browser or work with MIDI files.')
     if(this.request)throw Error('A MIDI permission request is in progress.')
@@ -5118,9 +5173,10 @@ globalThis.LiveMidi=class LiveMidi {
       this.access.onstatechange=null
     }
     this.access=access
-    this.access.onstatechange=()=>{
-      if(this.access===access)this.portsChanged()
+    const changed=()=>{
+      if(this.access===access&&access.onstatechange===changed)this.portsChanged()
     }
+    access.onstatechange=changed
     this.handlers.ports?.()
     return true
   }
@@ -5176,9 +5232,13 @@ globalThis.LiveMidi=class LiveMidi {
     const selected=[input,...grouped.keys()].map((port,i)=>{
       if(!port)return null
       const key=LiveMidi.identity(port)
-      return ()=>LiveMidi.matches(port,key)&&(i?this.access?.outputs:this.access?.inputs)?.get(key.id)===port
+      const matches=()=>LiveMidi.matches(port,key)&&(!port.type||port.type===(i?'output':'input'))&&
+        (i?this.access?.outputs:this.access?.inputs)?.get(key.id)===port
+      if(i)buses[i-1].available=matches
+      return matches
     })
-    const available=()=>selected.every(check=>!check||check())
+    const cycle=this.wakeCycle
+    const available=()=>cycle===this.wakeCycle&&selected.every(check=>!check||check())
     return {input:input||null,output:buses[0]?.port||null,buses,available,mode:buses.some(b=>b.clock)?'send':mode,
       notes:buses.some(b=>b.rows.length),controls,routes,player,device}
   }
@@ -5237,6 +5297,7 @@ globalThis.LiveMidi=class LiveMidi {
     if(!this.disconnect([input,...buses.map(bus=>bus.port)]))throw Error('Could not release the previous MIDI route. Check the receiver.')
     const opened=[input,...buses.map(b=>b.port)].filter(port=>port?.connection==='open')
     this.activeCheck=()=>available()&&opened.every(port=>port.connection==='open')
+    for(const bus of buses)bus.opened=opened.includes(bus.port)
     this.buses=buses
     this.sent=buses[0]?.sent??new Map()
     this.cc=buses[0]?.cc??new Map()
@@ -5247,13 +5308,18 @@ globalThis.LiveMidi=class LiveMidi {
     this.input=input||null;this.output=output||null
     this.notes=notes;this.controls=controls
     if(input){
-      const armedAt=afterWake?performance.now():null
+      // A manual replacement or clock change forgets the shortcut, but it
+      // must not let an older Start, note or controller into the new route.
+      const armedAt=this.wakeCycle||afterWake?performance.now():null
       const message=e=>{
         if(this.input!==input||input.onmidimessage!==message)return
         if(armedAt!==null&&(!Number.isFinite(e.timeStamp)||e.timeStamp<armedAt)){
           this.stats.ignored++
+          this.stats.stale++
           return
         }
+        // An input event can beat the driver's state-change notification.
+        if(!this.activeCheck()){this.portsChanged();return}
         this.receive(e.data,e.timeStamp)
       }
       input.onmidimessage=message
@@ -5323,10 +5389,15 @@ globalThis.LiveMidi=class LiveMidi {
     }
     this.stats.ignored++
   }
+  connected(bus){
+    // Sending even an immediate release can implicitly reopen a closed
+    // Web MIDI output. Only send to the original, still-open destination.
+    return bus.available()&&(!bus.opened||bus.port.connection==='open')
+  }
   send(bytes,t,bus=this.buses[0]){
     if(!bus||!this.output)return false
-    if(bus.port.state==='disconnected'){
-      this.lost('MIDI output disconnected. Check the receiver for held notes.')
+    if(!this.connected(bus)){
+      this.lost('MIDI output disconnected or changed. Check the receiver for held notes.')
       return false
     }
     try{
@@ -5405,7 +5476,7 @@ globalThis.LiveMidi=class LiveMidi {
       if(!bus.sent.size&&!bus.cc.size&&!bus.started)continue
       try{out.clear()}catch{this.stats.errors++;ok=false}
       const immediate=bytes=>{
-        if(out.state==='disconnected'){ok=false;return}
+        if(!this.connected(bus)){ok=false;return}
         try{out.send(bytes);this.stats.tx++}
         catch{this.stats.errors++;ok=false}
       }
@@ -5434,12 +5505,12 @@ globalThis.LiveMidi=class LiveMidi {
   disconnect(keep=[]){
     this.cancelAccess()
     this.cancelOpen()
+    const {input,buses}=this
+    if(input)input.onmidimessage=null
     this.activeCheck=null
     this.handlers.disarm?.()
     this.revision++
     const ok=this.drain(true)
-    const {input,buses}=this
-    if(input)input.onmidimessage=null
     this.input=this.output=null
     this.buses=[]
     this.player=this.device=null
@@ -6606,12 +6677,9 @@ globalThis.StudioMix = class StudioMix {
     return outcome
   }
   static editFeedback(p,frames,shown,now,scene,i,n,outcome){
-    if(n>=p.scenes[scene][i].length)return 'In pattern · outside loop'
-    if(outcome==='off')return 'In pattern · step off'
-    if(outcome==='midi')return 'In pattern · MIDI queue unchanged'
-    if(outcome==='removed')return 'Removed pending hits'
-    if(outcome==='late')return 'Next loop · too close to beat'
-    if(outcome==='unchanged')return 'Next loop · queued step unchanged'
+    return StudioMix.editDecision(p,frames,shown,now,scene,i,n,outcome).text
+  }
+  static editDecision(p,frames,shown,now,scene,i,n,outcome){
     // Paint can be one or more steps behind the audio clock. A step that
     // started before the click may still be waiting to move into shown.
     let head=shown
@@ -6619,11 +6687,20 @@ globalThis.StudioMix = class StudioMix {
       if(frame.when>now)break
       head=frame
     }
+    // Copy scalar coordinates only. Frames can reference a whole earlier score.
+    const decision=(text,deferred=false)=>({scene,part:i,step:n,text,deferred,
+      bar:head?.bar??null,beat:head?.step??null})
+    if(n>=p.scenes[scene][i].length)return decision('In pattern · outside loop')
+    if(outcome==='off')return decision('In pattern · step off')
+    if(outcome==='midi')return decision('In pattern · MIDI queue unchanged',true)
+    if(outcome==='removed')return decision('Removed pending hits')
+    if(outcome==='late')return decision('Next loop · too close to beat',true)
+    if(outcome==='unchanged')return decision('Next loop · queued step unchanged',true)
     const pos=head?.scene===scene?Score.timeAt(p,i,head.position):null
     const passed=pos!==null&&n<=pos%p.scenes[scene][i].length
-    if(outcome==='queued')return passed?'Queued for next loop':'Queued'
-    if(outcome==='rest')return 'Queued rest · pass condition'
-    return passed?'Next loop · step passed':'In pattern · on next read'
+    if(outcome==='queued')return passed?decision('Queued for next loop',true):decision('Queued')
+    if(outcome==='rest')return decision('Queued rest · pass condition')
+    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read')
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
@@ -6732,6 +6809,19 @@ globalThis.StudioMix = class StudioMix {
       for(let i=0;i<samples.length;i++)pcm[i*2+ch]=Math.round(32767*Math.max(-1,Math.min(1,samples[i])))
     }
     return TakeRecorder.wav(rate,[pcm])
+  }
+}
+
+// One bounded log per open score. Never retain a voice, a frame or a project.
+globalThis.StudioEditHistory=class StudioEditHistory {
+  constructor(){this.clear()}
+  clear(){this.entries=[];this.serial=0;this.deferred=0}
+  add(decision,action){
+    const entry={...decision,action,number:++this.serial}
+    this.entries.unshift(entry)
+    if(entry.deferred)this.deferred++
+    if(this.entries.length>32&&this.entries.pop().deferred)this.deferred--
+    return entry
   }
 }
 </script>
@@ -7151,8 +7241,14 @@ globalThis.StudioTiming=class StudioTiming {
   // The 2.7 Intel Mac trace spent 116.1 ms setting up its first chord.
   // Move 93 ms of Balanced pre-roll into the scheduling budget. Never
   // delay a live keyboard, external clock, overdub, or subsequent start.
+  // Intel 2.14 ran out of the 24 ms Live lead before its first voice
+  // was ready. Borrow 20 ms from the 60 ms wait only on dense local starts.
+  // The first deadline stays at 84 ms of audio time on a new context.
+  openingLead(){
+    return this.mode==='live' ? .044 : .128
+  }
   opening(ctx,score,next,ports=null,writing=false){
-    if(!ctx||!score||!next||this.mode!=='balanced'||this.startedClocks.has(ctx)||
+    if(!ctx||!score||!next||this.mode==='stage'||this.startedClocks.has(ctx)||
         !score.master||!this.local(ports,writing))return false
     let attacks=0
     for(const [i,part] of score.scenes[next.scene].entries()){
@@ -7165,7 +7261,8 @@ globalThis.StudioTiming=class StudioTiming {
     return false
   }
   warmup(ctx,...args){
-    return this.opening(ctx,...args) ? .307 : this.settings.warmup
+    if(!this.opening(ctx,...args))return this.settings.warmup
+    return this.mode==='live' ? .040 : .307
   }
   // The age of a newly created context can include a stalled or suspended
   // clock. Only shorten the wait after observing sustained forward progress.
@@ -7213,7 +7310,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.openingWindow=this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
-    this.startLead=this.openingWindow ? .128 : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.startedClocks.add(ctx)
     return this.startLead
   }
@@ -8551,8 +8648,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.14'
-  document.title='Volca Revival Studio 2.14 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.15'
+  document.title='Volca Revival Studio 2.15 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -8671,6 +8768,7 @@ function project(next,warnings=[],checkLoaded){
   p=next
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
+  clearLiveEdits()
   undo.length=redo.length=0
   persist();render()
   message('Opened '+p.name+'. '+(warnings[0]||'Save a project file to keep a portable copy.'))
@@ -8794,10 +8892,55 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 // Use score coordinates so an Undo that replaces the score doesn't orphan
 // queued voices. Each lane has its own loop length and Monotribe phase.
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
+const liveEdits=new StudioEditHistory()
+const editAddress=e=>'Scene '+S.letters[e.scene]+' · '+nameOf(e.part)+' · step '+fmt(e.step+1)
+function editRow(e){
+  const row=document.createElement('li')
+  if(e.deferred)row.className='deferred'
+  add(row,'span','editWhen','#'+e.number+' · '+(e.bar===null?'Lead-in':fmt(e.bar+1)+'.'+fmt(e.beat+1)))
+  add(row,'span','editWhat',editAddress(e))
+  add(row,'strong','',e.action)
+  add(row,'span','editResult',e.text)
+  return row
+}
+function showLiveEdits(latest){
+  const list=$('editList'),only=$('deferredEdits').checked
+  const total=liveEdits.entries.length
+  $('editCount').textContent=total+' recent · '+liveEdits.deferred+' deferred'
+  if(latest){
+    // A hidden new edit can still push a visible one out of the last 32.
+    if(!only||latest.deferred)list.prepend(editRow(latest))
+    if(list.childElementCount>(only?liveEdits.deferred:total))list.lastChild.remove()
+  }else{
+    list.replaceChildren(...liveEdits.entries.filter(e=>!only||e.deferred).map(editRow))
+    list.scrollTop=0
+  }
+  list.hidden=!list.childElementCount
+  $('editEmpty').hidden=!list.hidden
+  if(list.hidden)$('editEmpty').textContent=total?'No deferred edits in this history.':
+    'Toggle a step or edit a chord or roll during playback to see what Studio queued.'
+}
+function clearLiveEdits(){
+  liveEdits.clear()
+  $('editFeedback').textContent=''
+  $('deferredEdits').checked=false
+  showLiveEdits()
+}
+$('showEdits').onclick=()=>{
+  const panel=$('editHistory')
+  panel.hidden=!panel.hidden
+  $('showEdits').setAttribute('aria-expanded',String(!panel.hidden))
+  if(!panel.hidden)showLiveEdits()
+  else $('editList').replaceChildren()
+}
+$('deferredEdits').onchange=()=>showLiveEdits()
+$('clearEdits').onclick=clearLiveEdits
 // One polite message per edit. The moving playhead never refreshes it.
-function reportEdit(outcome){
-  const text=StudioMix.editFeedback(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
-  $('editFeedback').textContent=text+' · Scene '+S.letters[scene]+' · '+nameOf(part)+' · step '+fmt(selected+1)
+function reportEdit(outcome,action){
+  const decision=StudioMix.editDecision(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
+  const latest=liveEdits.add(decision,action)
+  $('editFeedback').textContent=latest.text+' · '+editAddress(latest)
+  if(!$('editHistory').hidden)showLiveEdits(latest)
 }
 function queueEdit(replace){
   const blocked=ports.notes||!timing.local(ports,write)
@@ -8820,7 +8963,10 @@ function toggle(i,n){
       cell.note=null
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
-    if(playing)reportEdit(S.active(cell,i)?queueEdit(false):ports.notes?'midi':outcome)
+    if(playing){
+      const on=S.active(cell,i)
+      reportEdit(on?queueEdit(false):ports.notes?'midi':outcome,on?'Step on':'Step off')
+    }
   })
   if(playing)return
   if(n>=lane().length)message('This note is stored outside the active loop. Increase Length to hear it.')
@@ -9059,16 +9205,19 @@ $('rhythm').onclick=()=>{
 }
 // Replace one local Keys, Beats or Kick step as a group. StudioMix also
 // checks that it was local when read and still belongs to this score.
-function changePhrase(fn){
+function changePhrase(fn,action){
   change(()=>{
     fn()
-    if(playing)reportEdit(S.active(step(),part)?queueEdit(true):'off')
+    if(playing){
+      const outcome=S.active(step(),part)?queueEdit(true):'off'
+      reportEdit(outcome,action())
+    }
   })
 }
-$('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent)
-$('condition').onchange=e=>changePhrase(()=>step().condition=e.target.value)
-$('stutter').onchange=e=>changePhrase(()=>step().stutter=+e.target.value)
-$('roll').onchange=e=>changePhrase(()=>step().roll=e.target.value||null)
+$('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent,()=>step().accent?'Accent on':'Accent off')
+$('condition').onchange=e=>changePhrase(()=>step().condition=e.target.value,()=>'Pass · '+e.target.selectedOptions[0].text)
+$('stutter').onchange=e=>changePhrase(()=>step().stutter=+e.target.value,()=>'Stutter · '+e.target.selectedOptions[0].text)
+$('roll').onchange=e=>changePhrase(()=>step().roll=e.target.value||null,()=>'Roll · '+(step().roll||'Off'))
 $('capture').onclick=()=>change(()=>{
   const {color,decay,cutoff}=p.mix[part]
   lane().locks[selected]=lane().locks[selected]?null:{color,decay,cutoff:step().cutoff??cutoff}
@@ -9083,22 +9232,22 @@ function pitchTo(s,n){
   s.note=Math.min(n,highest)
 }
 $('pitch').onchange=e=>{
-  changePhrase(()=>pitchTo(step(),+e.target.value))
+  changePhrase(()=>pitchTo(step(),+e.target.value),()=>'Pitch · '+S.note(step().note))
   if(!playing)preview(part,selected)
 }
 $('chord').onchange=e=>changePhrase(()=>{
   const s=step()
   s.chord=e.target.value
   if(s.note!==null)pitchTo(s,s.note)
-})
+},()=>'Chord · '+step().chord)
 $('half').onchange=e=>change(()=>step().half=e.target.value===''?null:+e.target.value)
 for(const id of ['gate','velocity','offset','lock','depth']){
   $(id).onchange=()=>{
     const field=$(id)
     if(id==='lock'&&field.value===''){change(()=>step().cutoff=null);return}
     if(!field.value||!field.validity.valid){editor();return}
-    const apply=id==='depth'?changePhrase:change
-    apply(()=>step()[id==='lock'?'cutoff':id]=+field.value)
+    if(id==='depth')changePhrase(()=>step().depth=+field.value,()=>'Depth · '+step().depth)
+    else change(()=>step()[id==='lock'?'cutoff':id]=+field.value)
   }
 }
 $('write').onclick=()=>{
@@ -9868,13 +10017,14 @@ function realtime(cmd,time,position){
   if(clockPulse===0)scheduleOne(ctx.currentTime+.004)
   clockPulse=(clockPulse+1)%6
 }
-function portsOff(retain=false){
+function portsOff(retain=false,suspended=false){
   if(retain===true)retainRoute()
   else forgetRoute()
   flushKnobs()
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
-  ports.disconnect()
+  if(suspended)ports.suspend()
+  else ports.disconnect()
   globalThis.StudioAutomation?.transport()
   resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
@@ -9884,14 +10034,20 @@ function portsOff(retain=false){
   $('portInfo').textContent='MIDI disconnected.'
 }
 function refreshPorts(){
-  for(const [name,list] of [['midiIn',ports.access.inputs],['midiOut',ports.access.outputs]]){
+  const access=ports.access
+  for(const [name,list] of [['midiIn',access?.inputs],['midiOut',access?.outputs]]){
     const select=$(name),value=select.value
     select.replaceChildren()
     option(name,'','Off')
+    if(!testController)select.disabled=!access
+    if(!list)continue
     for(const port of list.values())if(port.state!=='disconnected')option(name,port.id,port.name||port.id)
     if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
-  $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
+  $('grant').hidden=!!access||!!previousRoute?.lost
+  for(const key of ['connect','off','panic','virtualChoice'])$(key).hidden=!access
+  if(!access){$('testPath').value='local';resetCable()}
+  $('portCount').textContent=access?($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out':'Port list expired'
   StudioRig.refresh()
   checkRoute()
 }
@@ -9954,7 +10110,8 @@ function activity(){
   $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' CCs',
     s.programChanges+' programs',s.clocks+' clocks',s.jitterMs===null?'Waiting for clock':
     s.jitterMs.toFixed(2)+' ms clock variation',s.ignored+' ignored',s.errors+' errors',
-    s.disconnects+' lost ports',s.panics+' panics'].join(' · ')
+    s.disconnects+' lost ports',s.panics+' panics',
+    ...(s.stale?[s.stale+' ignored after wake due to old or missing timestamps']:[])].join(' · ')
   $('timingStatus').textContent=timing.report(ctx)
   $('lastIn').textContent='IN   '+wireMessage(ports.lastIn)
   $('lastOut').textContent='OUT  '+wireMessage(ports.lastOut)
@@ -9977,12 +10134,13 @@ $('panic').onclick=()=>{
   $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
 }
 $('grant').onclick=async()=>{
+  if(!$('audioRecovery').hidden){
+    $('portInfo').textContent='Close MIDI and choose Restore audio before enabling MIDI.'
+    return
+  }
   $('grant').disabled=true
   try{
     if(!await ports.enable(()=>$('io').open))return
-    $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
-    for(const key of ['connect','off','panic'])$(key).hidden=false
-    $('midiIn').disabled=$('midiOut').disabled=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
   finally{$('grant').disabled=false}
@@ -9996,12 +10154,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.15.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.12.html'
+    a.download='Volca-Revival-Studio-2.15.html'
     a.click()
   }
 }
@@ -10022,18 +10180,23 @@ function cancelApplying(){
 // Keep a successful route only in this window. Port names alone are ambiguous.
 let previousRoute=null
 const portFields=()=>[$('midiIn'),$('midiOut'),...$('extraOutputs').querySelectorAll('select.port')]
-function rememberRoute(transmit){
+function rememberRoute(transmit,extra){
   const keys=portFields().map((field,i)=>{
     if(i===1&&!transmit||!field.value)return null
     const port=(i?ports.access.outputs:ports.access.inputs).get(field.value)
     return LiveMidi.identity(port)
   })
-  previousRoute={keys,lost:false,review:null}
+  const send=[$('sync').value==='send',...extra.map(row=>row.clock)]
+    .flatMap((enabled,i)=>enabled?['Output '+(i+1)]:[])
+  const clock=ports.mode==='follow'?'Follow input clock':
+    send.length?'Send clock to '+send.join(', '):'Internal clock only'
+  previousRoute={keys,clock,lost:false,review:null}
   $('reconnect').hidden=true
 }
 function forgetRoute(){
   previousRoute=null
   $('reconnect').hidden=true
+  $('grant').hidden=!!ports.access
 }
 function checkRoute(review=false){
   const route=previousRoute
@@ -10042,7 +10205,7 @@ function checkRoute(review=false){
   if(fields.length!==route.keys.length){forgetRoute();return}
   const matches=route.keys.map((key,i)=>{
     if(!key)return null
-    const port=(i?ports.access.outputs:ports.access.inputs).get(key.id)
+    const port=(i?ports.access?.outputs:ports.access?.inputs)?.get(key.id)
     return LiveMidi.matches(port,key)&&(!port.type||port.type===(i?'output':'input'))?port:null
   })
   const labels=route.keys.map((k,i)=>k&&((i?'Output '+i:'Input')+' · '+(k.name||'Unnamed port')))
@@ -10057,12 +10220,15 @@ function checkRoute(review=false){
   refresh.disabled=restoring
   refresh.textContent=route.refreshing?'Cancel refresh':'Refresh ports'
   button.hidden=refresh.hidden=!!route.review
-  $('reconnectInfo').textContent=restoring?'Close MIDI and choose Restore audio before refreshing the ports.':
+  const hint=restoring?'Close MIDI and choose Restore audio before refreshing the ports.':
     route.refreshing?'Checking the current MIDI list. No ports have been opened.':
     route.needsRefresh?'Choose Refresh ports to check the interface again before reviewing.':
     missing.length?'Missing or changed · '+missing.join(', ')+'. Check the cables and refresh if needed.':
     route.review?'Review the selected ports and press Apply routing. Nothing is connected.':
     'Previous ports available · '+labels.filter(Boolean).join(', ')+'. Review before reconnecting.'
+  const info=$('reconnectInfo')
+  if(restoring||route.refreshing)info.textContent=hint
+  else info.replaceChildren(hint,document.createElement('br'),'Last route · '+route.clock+'.')
   if(review&&route.review){
     routeChange++
     StudioRig.invalidate()
@@ -10099,7 +10265,8 @@ $('reviewPorts').onclick=()=>checkRoute(true)
 $('forgetPorts').onclick=()=>{
   portFields().forEach(f=>{f.value=''})
   settingsChanged()
-  $('portInfo').textContent='Previous ports cleared. Choose a new route.'
+  $('portInfo').textContent=ports.access?'Previous ports cleared. Choose a new route.':
+    'Previous ports cleared. Enable Web MIDI to get a fresh list.'
 }
 function lostRoute(text,following){
   if(following&&playing)halt(false)
@@ -10258,7 +10425,6 @@ async function applyRouting(){
           velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
         device:$('sendNotes').checked?deviceChoice():null,extra})
     if(!plan.input&&!plan.output){portsOff();return}
-    plan.afterWake=!!previousRoute?.interrupted
     await audio()
     if(!ready())throw Error('Check the ports and apply again.')
     $('portInfo').textContent='Opening selected ports…'
@@ -10269,7 +10435,7 @@ async function applyRouting(){
       if(ports.buses===plan.buses)portsOff(true)
       return
     }
-    rememberRoute(transmit)
+    rememberRoute(transmit,extra)
     stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
     $('bpm').value=p.bpm
     recordTone=receive;selectProgram=programs
@@ -10298,27 +10464,26 @@ function suspendStudio(reason){
   const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write
   routeChange++
   ports.cancelAccess()
-  if(previousRoute){
-    previousRoute.interrupted=previousRoute.needsRefresh=true
-    // A second wake can arrive before a new audio context exists.
-    // Discard any port review even when there is no audio left to stop.
-    if(!wasActive)retainRoute()
-  }else if(ports.access){
-    portFields().forEach(field=>{field.value=''})
-  }
+  if(previousRoute)previousRoute.needsRefresh=true
   testController?.abort()
   for(const id of ['cancelTiming','cancelScan','tcLongCancel']){
     const button=$(id)
     if(button&&!button.hidden)button.click()
   }
   $('listen').pause()
-  if(!wasActive)return
+  // Resume may be delivered on its own or several times, including while
+  // the dialog has an inventory but no audio context or remembered route.
+  if(!wasActive){
+    if(previousRoute||ports.access)portsOff(true,true)
+    else ports.suspend()
+    return
+  }
   const interrupted=recorder?.active
   const recovered=recorder?.interrupt()
   health?.dispose()
   halt(true,true)
   globalThis.StudioRehearsal?.disposeAudio()
-  portsOff(true)
+  portsOff(true,true)
   $('deviceNotice').hidden=true
   write=false
   pressed($('write'),false)

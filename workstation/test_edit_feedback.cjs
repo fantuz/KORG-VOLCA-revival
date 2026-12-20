@@ -83,3 +83,47 @@ test('removal counts only the selected pending attacks and is idempotent',()=>{
   assert.equal(engine.cancelCell(undefined),0)
   assert.equal(engine.live.size,3)
 })
+
+test('history classifies a delay by queue decision, independent of the wording',()=>{
+  const {p,frame,lane}=rig()
+  lane.length=4
+  const decision=(outcome,n=1)=>StudioMix.editDecision(p,[],frame(1,.95),1,0,0,n,outcome)
+  for(const kind of ['late','midi','unchanged','queued',undefined])
+    assert.equal(decision(kind).deferred,true)
+  for(const kind of ['removed','rest','off'])
+    assert.equal(decision(kind).deferred,false)
+  assert.equal(decision('queued',2).deferred,false)
+  assert.equal(decision('queued',4).deferred,false)
+  assert.equal(decision(undefined,2).deferred,false)
+})
+
+test('history snapshots the audio position without retaining frames, the score or future steps',()=>{
+  const {p,frame}=rig()
+  const shown={...frame(1,.9),bar:0,step:1}
+  const due={...frame(2,1),bar:4,step:2}
+  const next={...frame(3,1.01),bar:4,step:3}
+  const log=new StudioEditHistory()
+  const row=log.add(StudioMix.editDecision(p,[due,next],shown,1,0,0,2),'Step on')
+  due.step=12
+  p.scenes[0][0].length=1
+  assert.deepEqual(row,{bar:4,beat:2,scene:0,part:0,step:2,number:1,action:'Step on',
+    text:'Next loop · step passed',deferred:true})
+  const lead=StudioMix.editDecision(p,[next],null,1,0,0,0,'queued')
+  assert.equal(lead.bar,null)
+  assert.equal(lead.beat,null)
+})
+
+test('the newest 32 decisions share one limit including deferred rows and clear together',()=>{
+  const log=new StudioEditHistory()
+  for(let i=1;i<=210;i++){
+    const row=log.add({deferred:i%3===0},'Step on')
+    assert.equal(row.number,i)
+    assert.equal(log.deferred,log.entries.filter(e=>e.deferred).length)
+    assert.equal(log.entries.length,Math.min(i,32))
+  }
+  assert.deepEqual(log.entries.map(e=>e.number),Array.from({length:32},(_,i)=>210-i))
+  log.clear()
+  assert.deepEqual(log.entries,[])
+  assert.equal(log.deferred,0)
+  assert.equal(log.add({deferred:false},'Step off').number,1)
+})

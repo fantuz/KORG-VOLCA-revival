@@ -109,6 +109,33 @@ header{min-height:70px;gap:24px}
 #editFeedback{display:block;color:var(--on)}
 .strip{padding:6px 16px 8px;border-top:1px solid var(--line);letter-spacing:0;line-height:1.4}
 .strip button,footer button{font:600 12px system-ui;background:none;border:0;color:#ced6e1;padding:0;white-space:nowrap;min-height:24px}
+.strip .actions,#editHistory .actions{flex-wrap:wrap}
+#showEdits{color:var(--mint)}
+#showEdits::after{content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 3px 3px 7px;transform:rotate(45deg)}
+#showEdits[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+#editHistory{margin:0 10px 10px;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13px}
+#editCount{margin-right:auto;font:600 12px var(--mono)}
+#editHistory label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#deferredEdits{accent-color:var(--mint);margin:0;padding:0;min-height:0;width:16px;height:16px}
+#clearEdits{font-size:12px;padding:4px 8px}
+#editList{list-style:none;padding:0;max-height:218px;overflow:auto;overscroll-behavior:contain;margin:8px 0}
+#editList:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+#editList li{display:grid;grid-template-columns:126px minmax(0,1.2fr) minmax(0,.55fr) minmax(0,1fr);gap:5px 12px;padding:8px 0;align-items:center;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#editList .editWhen,#editHelp{color:var(--sub);font-size:12px}
+#editList .editWhen{font-family:var(--mono)}
+#editList .editResult{color:var(--mint)}
+#editList .deferred .editResult{color:var(--on)}
+#editHelp,#editEmpty{margin:8px 0 2px}
+@media(max-width:820px){
+  #editList li{grid-template-columns:minmax(110px,.6fr) minmax(0,1fr)}
+}
+@media(max-width:520px){
+  #editCount{width:100%}
+  #editHistory{margin:0 6px 6px;padding:8px}
+  #editList li{grid-template-columns:1fr auto}
+  #editList .editWhat,#editList .editResult{grid-column:1/-1}
+  #editList strong{grid-row:1;grid-column:2}
+}
 .editor{padding:14px 18px;--tone:var(--on)}
 .controls,.stepEdit{gap:clamp(10px,1.75vw,28px);flex-wrap:wrap}
 .controls .selected{min-width:135px}

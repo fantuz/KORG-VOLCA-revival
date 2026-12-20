@@ -5,11 +5,10 @@ import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 
 from . import install_check as checks
-from . import pack, release, upgrade
+from . import guard, pack, release, upgrade
 from .progress import event, phase, recording
 
 # Each deadline covers a bounded visit, excluding the separate upload.
@@ -17,12 +16,13 @@ DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 100, "update": 3
              "rollback": 165, "restore": 220, "retry": 300, "restart": 180, "remove": 210}
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
-GUARD = "Studio setup guard: busy destination"
+GUARD = guard.BUSY
 EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 1, 3, 3, 4, 5, 6, 6], strict=True))
 
 
 def verify_busy(record, snapshot):
     if (not isinstance(record, dict) or record.get("exitCode") != 7
+            or record.get("probe") != guard.decision("executable", "refused", [32] * 5)
             or record.get("guard") != GUARD or not isinstance(record.get("before"), dict)
             or record["before"] != record.get("after") or record["before"].get("profileSha256") != snapshot
             or any(not isinstance(record["before"].get(key), str)
@@ -40,23 +40,12 @@ def capture_original(app, work):
 
 def busy_destination(app, setup, work, snapshot):
     """Exercise the actual installer while a reader prevents exclusive access."""
-    log = work / "busy.log"
-    checks.absent(log)
     with phase("busy-destination", package=setup.name):
         before = capture_original(app, work)
         # An ordinary reader conflicts with a second handle denying read sharing.
         with app.executable.open("rb"):
-            try:
-                pack.run(setup, "/SP-", *app.flags, "/LOG=" + str(log), timeout=60)
-            except subprocess.CalledProcessError as error:
-                if error.returncode != 7:
-                    raise
-            else:
-                raise ValueError("Setup unexpectedly accepted a busy destination")
-        raw = log.read_bytes()
-        if not any(GUARD.encode(enc) in raw for enc in ("ascii", "utf-16-le")):
-            raise ValueError("Installer refusal did not identify the busy destination")
-        record = dict(exitCode=7, guard=GUARD, before=before, after=capture_original(app, work))
+            probe = app.setup(setup, pack.VERSION, busy=True)
+        record = dict(exitCode=7, guard=GUARD, probe=probe, before=before, after=capture_original(app, work))
         verify_busy(record, snapshot)
         event("busy-destination", "refused", exitCode=7, originalIntact=True)
         return record

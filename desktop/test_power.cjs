@@ -50,15 +50,22 @@ test('desktop sleep, missed suspend and repeated resume disarm only the Studio p
     const {web,powerMonitor,calls}=await launch(platform)
     const resume="suspendStudio('System resumed. Check audio and MIDI.')"
     const sleep="suspendStudio('System sleep interrupted Studio.')"
-    for(const event of ['resume','suspend','resume','resume'])powerMonitor.emit(event)
-    assert.deepEqual(calls,[resume,sleep,resume,resume])
+    const expected=[]
+    for(let cycle=0;cycle<4;cycle++){
+      for(const event of ['resume','suspend','resume','resume']){
+        assert.equal(powerMonitor.listenerCount(event),1)
+        powerMonitor.emit(event)
+        expected.push(event==='suspend'?sleep:resume)
+      }
+    }
+    assert.deepEqual(calls,expected)
     const active=web.getURL
     web.getURL=()=>'about:blank'
     powerMonitor.emit('resume')
     web.getURL=active
     web.isDestroyed=()=>true
     powerMonitor.emit('suspend')
-    assert.equal(calls.length,4)
+    assert.deepEqual(calls,expected)
   }
 })
 

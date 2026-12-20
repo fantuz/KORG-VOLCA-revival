@@ -59,8 +59,14 @@ globalThis.StudioTiming=class StudioTiming {
   // The 2.7 Intel Mac trace spent 116.1 ms setting up its first chord.
   // Move 93 ms of Balanced pre-roll into the scheduling budget. Never
   // delay a live keyboard, external clock, overdub, or subsequent start.
+  // Intel 2.14 ran out of the 24 ms Live lead before its first voice
+  // was ready. Borrow 20 ms from the 60 ms wait only on dense local starts.
+  // The first deadline stays at 84 ms of audio time on a new context.
+  openingLead(){
+    return this.mode==='live' ? .044 : .128
+  }
   opening(ctx,score,next,ports=null,writing=false){
-    if(!ctx||!score||!next||this.mode!=='balanced'||this.startedClocks.has(ctx)||
+    if(!ctx||!score||!next||this.mode==='stage'||this.startedClocks.has(ctx)||
         !score.master||!this.local(ports,writing))return false
     let attacks=0
     for(const [i,part] of score.scenes[next.scene].entries()){
@@ -73,7 +79,8 @@ globalThis.StudioTiming=class StudioTiming {
     return false
   }
   warmup(ctx,...args){
-    return this.opening(ctx,...args) ? .307 : this.settings.warmup
+    if(!this.opening(ctx,...args))return this.settings.warmup
+    return this.mode==='live' ? .040 : .307
   }
   // The age of a newly created context can include a stalled or suspended
   // clock. Only shorten the wait after observing sustained forward progress.
@@ -121,7 +128,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.openingWindow=this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
-    this.startLead=this.openingWindow ? .128 : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.startedClocks.add(ctx)
     return this.startLead
   }

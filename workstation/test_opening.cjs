@@ -40,8 +40,8 @@ test('sparse, muted, recording and routed starts retain ordinary deadlines',()=>
   assert.equal(t.begin({},band,first,idle,true),.035)
   t.select('live')
   const ctx={}
-  assert.equal(t.warmup(ctx,band,first,idle),.060)
-  assert.equal(t.begin(ctx,band,first,idle),.024)
+  assert.equal(t.warmup(ctx,band,first,idle),.040)
+  assert.equal(t.begin(ctx,band,first,idle),.044)
   assert.equal(t.begin(ctx,band,first,idle),.012)
   t.select('stage')
   assert.equal(t.begin({},band,first,idle),.1)
@@ -61,4 +61,51 @@ test('replay the measured Intel Mac setup cost and count over-budget starts sepa
     assert.equal(t.lateVoices,late)
     assert.equal(+t.firstMarginMs.toFixed(3),margin)
   }
+})
+
+test('Live preserves the first deadline and covers the measured 2.14 Intel chord',()=>{
+  const row=require('../docs/studio-2.14/Hosted-2.13-vs-2.14.json')
+    .find(r=>r.job===156218887588&&r.live?.lateVoices===10)
+  const cost=row.live.leadMs-row.live.firstMarginMs
+  assert.equal(cost,34.83)
+  const t=new StudioTiming(),ctx={state:'running',currentTime:0}
+  t.select('live')
+  const gate=t.startupGate(ctx,band,first,idle)
+  ctx.currentTime=.039
+  assert.equal(gate(),null)
+  ctx.currentTime=.04
+  assert.equal(gate().targetMs,40)
+  const lead=t.begin(ctx,band,first,idle)
+  assert.equal(Math.round((.04+lead)*1000),84)
+  assert.ok(t.horizon>lead)
+  t.observeStep(lead,0)
+  t.observeVoice(lead,cost/1000)
+  assert.equal(+t.firstMarginMs.toFixed(2),9.17)
+  assert.equal(t.lateVoices,0)
+  assert.equal(t.horizon,.036)
+  t.observeVoice(lead,.046)
+  assert.equal(t.lateVoices,1)
+  assert.equal(t.begin(ctx,band,first,idle),.012)
+})
+
+test('Live keeps its ordinary budget for MIDI, sparse starts, mute and armed Overdub',()=>{
+  const t=new StudioTiming()
+  t.select('live')
+  const muted=Score.clone(band)
+  muted.master=0
+  const alone=Score.clone(band)
+  alone.mix[0].solo=true
+  for(const flags of [{mode:'send'},{mode:'follow'},{input:{}},{output:{}},{buses:[{}]}]){
+    assert.equal(t.begin({},band,first,{...idle,...flags}),.024)
+    assert.equal(t.horizon,.036)
+  }
+  for(const song of [StudioBenchmark.fixture(),muted,alone])
+    assert.equal(t.begin({},song,first,idle),.024)
+  const ctx={currentTime:0,state:'running'}
+  const gate=t.startupGate(ctx,band,first,idle)
+  ctx.currentTime=.043
+  assert.equal(gate(performance.now(),true),null)
+  ctx.currentTime=.060
+  assert.equal(gate(performance.now(),true).targetMs,60)
+  assert.equal(t.begin(ctx,band,first,idle,true),.024)
 })

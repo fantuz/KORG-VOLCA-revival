@@ -282,13 +282,92 @@ test('a connected device whose driver closes its active port disarms MIDI',async
 })
 
 test('a post-wake input rejects packets created before arming without silencing fresh notes',async()=>{
-  const {live,plan,input,notes}=rig()
-  await live.arm({...plan([]),afterWake:true})
+  const {live,plan,input,notes,access}=rig()
+  live.suspend()
+  live.access=access
+  await live.arm(plan([]))
   const fresh=performance.now()
   for(const timeStamp of [-1,NaN,undefined,fresh])
     input.onmidimessage({data:[0x90,60,80],timeStamp})
   assert.deepEqual(notes,[[0,60,80,fresh]])
   assert.equal(live.stats.ignored,3)
+  assert.equal(live.stats.stale,3)
+  live.resetStats()
+  assert.equal(live.stats.stale,0)
+})
+
+test('repeated sleep expires plans and subscriptions even when a driver reuses every object',async t=>{
+  const {live,plan,input,access,a,b,at}=rig()
+  const prior=Object.getOwnPropertyDescriptor(globalThis,'navigator')
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{requestMIDIAccess:async()=>access}})
+  t.after(()=>{
+    if(prior)Object.defineProperty(globalThis,'navigator',prior)
+    else delete globalThis.navigator
+  })
+  let changes=0
+  const clock=[]
+  live.handlers.ports=()=>changes++
+  live.handlers.transport=cmd=>clock.push(cmd)
+  await live.enable()
+  await live.arm(plan([],'follow'))
+  for(const mode of ['send','internal','follow','send','follow']){
+    const old=plan([],'follow'),notify=access.onstatechange,packet=input.onmidimessage
+    live.suspend()
+    assert.equal(live.access,null)
+    assert.equal(access.onstatechange,null)
+    assert.deepEqual([a,b,input].map(p=>p.connection),['closed','closed','closed'])
+    assert.throws(()=>plan([]),/available/)
+    await live.enable()
+    const before=changes
+    notify()
+    assert.equal(changes,before)
+    await assert.rejects(live.arm(old),/changed/)
+    await live.arm(plan([row('b',bass())],mode))
+    packet({data:[0xfa],timeStamp:performance.now()})
+    input.onmidimessage({data:[0xfb],timeStamp:-1})
+    input.onmidimessage({data:[0xfa],timeStamp:performance.now()})
+    assert.deepEqual(clock.splice(0),mode==='follow'?[0xfa]:[])
+    live.start(false,at)
+    assert.equal(clocks(a).length,mode==='send'?1:0)
+    assert.equal(clocks(b).length,0)
+  }
+  live.suspend()
+  assert.deepEqual(a.sent,[[0xfc],[0xfc]])
+  assert.equal(live.stats.stale,5)
+  assert.equal(live.stats.rx,5)
+})
+
+test('a packet racing a replacement cannot start transport or target a changed route',async()=>{
+  for(const target of ['input','output']){
+    const {live,input,access,plan,lost}=rig()
+    const received=[]
+    live.handlers.transport=cmd=>received.push(cmd)
+    await live.arm(plan([row('b',bass())],'follow'))
+    if(target==='input')access.inputs.set(input.id,port(input.id))
+    else access.outputs.set('b',port('b'))
+    input.onmidimessage({data:[0xfa],timeStamp:performance.now()})
+    assert.equal(live.input,null)
+    assert.equal(live.buses.length,0)
+    assert.equal(lost.length,1)
+    assert.deepEqual(received,[])
+  }
+})
+
+test('a lost output cannot reopen through a queued clock or an emergency release',async()=>{
+  for(const state of ['closed','pending','replaced']){
+    const {live,plan,a,b,access,at,lost}=rig()
+    await live.arm(plan([row('b',null,true,false)],'send'))
+    live.start(false,at)
+    let attempts=0
+    a.send=()=>{attempts++}
+    if(state==='replaced')access.outputs.set('a',port('a'))
+    else a.connection=state
+    live.tick(at,120)
+    assert.equal(attempts,0)
+    assert.deepEqual(b.sent,[[0xfc]])
+    assert.equal(lost.length,1)
+    assert.equal(live.output,null)
+  }
 })
 
 test('unplugging a secondary destination releases all surviving ports and ignores stale input',async()=>{

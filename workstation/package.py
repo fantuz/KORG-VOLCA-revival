@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.14.0"
+VERSION = "2.15.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -119,6 +119,15 @@ DOCS = {
     "docs/studio-2.13/Hosted-2.12-vs-2.13.json": "Hosted-2.12-vs-2.13.json",
     "docs/studio-2.13/Repeat-2.12-vs-2.13.json": "Repeat-2.12-vs-2.13.json",
     "docs/studio-2.13/Rehearsal-2.13.json": "Rehearsal-2.13.json",
+    "docs/studio-2.14/Windows-2.13-vs-2.14.json": "Windows-2.13-vs-2.14.json",
+    "docs/studio-2.14/Intel-2.13-vs-2.14.json": "Intel-2.13-vs-2.14.json",
+    "docs/studio-2.14/Intel-repeat-2.13-vs-2.14.json": "Intel-repeat-2.13-vs-2.14.json",
+    "docs/studio-2.14/Hosted-2.13-vs-2.14.json": "Hosted-2.13-vs-2.14.json",
+    "docs/studio-2.14/Repeat-2.13-vs-2.14.json": "Repeat-2.13-vs-2.14.json",
+    "docs/studio-2.14/Rehearsal-2.14.json": "Rehearsal-2.14.json",
+    "docs/studio-2.14/Partial-macOS-15.json": "Partial-macOS-15.json",
+    "workstation/live-start.md": "live-start.md",
+    "recovery/acquisitions.md": "acquisitions.md",
     "workstation/output-check.md": "output-check.md",
     "workstation/queued-phrases.md": "queued-phrases.md",
     "recovery/coverage_compare.md": "coverage_compare.md",

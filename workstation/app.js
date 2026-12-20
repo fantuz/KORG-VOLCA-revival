@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.14'
-  document.title='Volca Revival Studio 2.14 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.15'
+  document.title='Volca Revival Studio 2.15 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -182,6 +182,7 @@ function project(next,warnings=[],checkLoaded){
   p=next
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
+  clearLiveEdits()
   undo.length=redo.length=0
   persist();render()
   message('Opened '+p.name+'. '+(warnings[0]||'Save a project file to keep a portable copy.'))
@@ -305,10 +306,55 @@ for(const prop of ['delay','feedback','drive'])slider(prop,n=>p.fx[prop]=n)
 // Use score coordinates so an Undo that replaces the score doesn't orphan
 // queued voices. Each lane has its own loop length and Monotribe phase.
 const cellId=(s,i,n)=>`${s}:${i}:${n}`
+const liveEdits=new StudioEditHistory()
+const editAddress=e=>'Scene '+S.letters[e.scene]+' · '+nameOf(e.part)+' · step '+fmt(e.step+1)
+function editRow(e){
+  const row=document.createElement('li')
+  if(e.deferred)row.className='deferred'
+  add(row,'span','editWhen','#'+e.number+' · '+(e.bar===null?'Lead-in':fmt(e.bar+1)+'.'+fmt(e.beat+1)))
+  add(row,'span','editWhat',editAddress(e))
+  add(row,'strong','',e.action)
+  add(row,'span','editResult',e.text)
+  return row
+}
+function showLiveEdits(latest){
+  const list=$('editList'),only=$('deferredEdits').checked
+  const total=liveEdits.entries.length
+  $('editCount').textContent=total+' recent · '+liveEdits.deferred+' deferred'
+  if(latest){
+    // A hidden new edit can still push a visible one out of the last 32.
+    if(!only||latest.deferred)list.prepend(editRow(latest))
+    if(list.childElementCount>(only?liveEdits.deferred:total))list.lastChild.remove()
+  }else{
+    list.replaceChildren(...liveEdits.entries.filter(e=>!only||e.deferred).map(editRow))
+    list.scrollTop=0
+  }
+  list.hidden=!list.childElementCount
+  $('editEmpty').hidden=!list.hidden
+  if(list.hidden)$('editEmpty').textContent=total?'No deferred edits in this history.':
+    'Toggle a step or edit a chord or roll during playback to see what Studio queued.'
+}
+function clearLiveEdits(){
+  liveEdits.clear()
+  $('editFeedback').textContent=''
+  $('deferredEdits').checked=false
+  showLiveEdits()
+}
+$('showEdits').onclick=()=>{
+  const panel=$('editHistory')
+  panel.hidden=!panel.hidden
+  $('showEdits').setAttribute('aria-expanded',String(!panel.hidden))
+  if(!panel.hidden)showLiveEdits()
+  else $('editList').replaceChildren()
+}
+$('deferredEdits').onchange=()=>showLiveEdits()
+$('clearEdits').onclick=clearLiveEdits
 // One polite message per edit. The moving playhead never refreshes it.
-function reportEdit(outcome){
-  const text=StudioMix.editFeedback(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
-  $('editFeedback').textContent=text+' · Scene '+S.letters[scene]+' · '+nameOf(part)+' · step '+fmt(selected+1)
+function reportEdit(outcome,action){
+  const decision=StudioMix.editDecision(p,frames,shown,ctx.currentTime,scene,part,selected,outcome)
+  const latest=liveEdits.add(decision,action)
+  $('editFeedback').textContent=latest.text+' · '+editAddress(latest)
+  if(!$('editHistory').hidden)showLiveEdits(latest)
 }
 function queueEdit(replace){
   const blocked=ports.notes||!timing.local(ports,write)
@@ -331,7 +377,10 @@ function toggle(i,n){
       cell.note=null
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
-    if(playing)reportEdit(S.active(cell,i)?queueEdit(false):ports.notes?'midi':outcome)
+    if(playing){
+      const on=S.active(cell,i)
+      reportEdit(on?queueEdit(false):ports.notes?'midi':outcome,on?'Step on':'Step off')
+    }
   })
   if(playing)return
   if(n>=lane().length)message('This note is stored outside the active loop. Increase Length to hear it.')
@@ -570,16 +619,19 @@ $('rhythm').onclick=()=>{
 }
 // Replace one local Keys, Beats or Kick step as a group. StudioMix also
 // checks that it was local when read and still belongs to this score.
-function changePhrase(fn){
+function changePhrase(fn,action){
   change(()=>{
     fn()
-    if(playing)reportEdit(S.active(step(),part)?queueEdit(true):'off')
+    if(playing){
+      const outcome=S.active(step(),part)?queueEdit(true):'off'
+      reportEdit(outcome,action())
+    }
   })
 }
-$('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent)
-$('condition').onchange=e=>changePhrase(()=>step().condition=e.target.value)
-$('stutter').onchange=e=>changePhrase(()=>step().stutter=+e.target.value)
-$('roll').onchange=e=>changePhrase(()=>step().roll=e.target.value||null)
+$('accent').onclick=()=>changePhrase(()=>step().accent=!step().accent,()=>step().accent?'Accent on':'Accent off')
+$('condition').onchange=e=>changePhrase(()=>step().condition=e.target.value,()=>'Pass · '+e.target.selectedOptions[0].text)
+$('stutter').onchange=e=>changePhrase(()=>step().stutter=+e.target.value,()=>'Stutter · '+e.target.selectedOptions[0].text)
+$('roll').onchange=e=>changePhrase(()=>step().roll=e.target.value||null,()=>'Roll · '+(step().roll||'Off'))
 $('capture').onclick=()=>change(()=>{
   const {color,decay,cutoff}=p.mix[part]
   lane().locks[selected]=lane().locks[selected]?null:{color,decay,cutoff:step().cutoff??cutoff}
@@ -594,22 +646,22 @@ function pitchTo(s,n){
   s.note=Math.min(n,highest)
 }
 $('pitch').onchange=e=>{
-  changePhrase(()=>pitchTo(step(),+e.target.value))
+  changePhrase(()=>pitchTo(step(),+e.target.value),()=>'Pitch · '+S.note(step().note))
   if(!playing)preview(part,selected)
 }
 $('chord').onchange=e=>changePhrase(()=>{
   const s=step()
   s.chord=e.target.value
   if(s.note!==null)pitchTo(s,s.note)
-})
+},()=>'Chord · '+step().chord)
 $('half').onchange=e=>change(()=>step().half=e.target.value===''?null:+e.target.value)
 for(const id of ['gate','velocity','offset','lock','depth']){
   $(id).onchange=()=>{
     const field=$(id)
     if(id==='lock'&&field.value===''){change(()=>step().cutoff=null);return}
     if(!field.value||!field.validity.valid){editor();return}
-    const apply=id==='depth'?changePhrase:change
-    apply(()=>step()[id==='lock'?'cutoff':id]=+field.value)
+    if(id==='depth')changePhrase(()=>step().depth=+field.value,()=>'Depth · '+step().depth)
+    else change(()=>step()[id==='lock'?'cutoff':id]=+field.value)
   }
 }
 $('write').onclick=()=>{

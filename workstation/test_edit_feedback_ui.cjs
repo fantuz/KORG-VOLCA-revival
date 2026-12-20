@@ -69,6 +69,88 @@ async function main(){
     await check('In pattern · on next read',3,0)
     await page.evaluate(()=>halt(true))
     assert.equal(await status.textContent(),'')
+    // Pause, Undo and Stop clear the live announcement, while a review
+    // remains possible after the passage. Closed history builds no rows.
+    const open=page.locator('#showEdits'),list=page.locator('#editList')
+    const rows=list.locator('li'),only=page.locator('#deferredEdits')
+    const count=page.locator('#editCount'),clear=page.locator('#clearEdits')
+    const position=()=>rows.locator('.editWhen').allTextContents()
+    assert.equal(await rows.count(),0)
+    assert.equal(await open.getAttribute('aria-expanded'),'false')
+    assert.equal(await open.getAttribute('aria-controls'),'editHistory')
+    await open.focus()
+    await page.keyboard.press('Space')
+    assert.equal(await open.getAttribute('aria-expanded'),'true')
+    assert.ok(await open.evaluate(el=>el===document.activeElement))
+    assert.equal(await rows.count(),7)
+    assert.equal((await position()).at(-1),'#1 · Lead-in')
+    assert.equal((await position())[0],'#7 · 01.01')
+    assert.equal(await list.getAttribute('aria-live'),null)
+    assert.equal(await page.evaluate(()=>playing),false)
+    await only.check()
+    assert.deepEqual(await position(),['#6 · 01.01','#5 · 01.01','#4 · Lead-in'])
+    assert.equal(await count.textContent(),'7 recent · 3 deferred')
+    const before=()=>page.evaluate(()=>[JSON.stringify(p),undo.length,redo.length,localStorage.getItem(storageKey)])
+    const stored=await before()
+    await clear.click()
+    assert.deepEqual(await before(),stored)
+    assert.equal(await rows.count(),0)
+    assert.ok(await page.locator('#editEmpty').isVisible())
+    assert.ok(!await only.isChecked())
+    await page.evaluate(()=>{
+      // The destination must survive even when the selection changes.
+      playing=true
+      clock=Score.cursor(p)
+      const edit=(id,value)=>{
+        $(id).value=value
+        $(id).dispatchEvent(new Event('change'))
+      }
+      toggle(3,2)
+      edit('chord','Major')
+      edit('pitch','62')
+      toggle(12,3)
+      edit('stutter','48')
+      edit('depth','73')
+      edit('condition','odd')
+      toggle(22,4)
+      edit('roll','3/1')
+      $('accent').click()
+      halt(false)
+    })
+    assert.deepEqual(await rows.locator('strong').allTextContents(),['Accent on','Roll · 3/1','Step on',
+      'Pass · Odd','Depth · 73','Stutter · Triple','Step on','Pitch · D4','Chord · Major','Step on'])
+    assert.equal(await rows.first().locator('.editWhat').textContent(),'Scene A · Volca Kick Bass drum · step 05')
+    assert.equal(await rows.last().locator('.editWhat').textContent(),'Scene A · Volca Keys Chords · step 03')
+    for(const width of [320,390,800,1060,1440]){
+      await page.setViewportSize({width,height:740})
+      assert.ok(await page.evaluate(()=>['editHistory','editList','showEdits'].every(id=>
+        $(id).scrollWidth<=$(id).clientWidth)), 'History overflow at '+width)
+    }
+    // Filtering never gives deferred rows a longer lifetime.
+    await only.check()
+    await page.evaluate(()=>{
+      reportEdit('late','Step on')
+      for(let i=0;i<31;i++)reportEdit('queued','Step off')
+    })
+    assert.equal(await rows.count(),1)
+    await page.evaluate(()=>reportEdit('queued','Step on'))
+    assert.equal(await rows.count(),0)
+    assert.ok(await page.locator('#editEmpty').isVisible())
+    await only.uncheck()
+    assert.equal(await rows.count(),32)
+    await open.click()
+    assert.equal(await rows.count(),0)
+    await open.click()
+    assert.equal(await rows.count(),32)
+    const earlier=await position()
+    await page.evaluate(()=>{
+      try{project(Score.make(),[],()=>{throw Error('Simulated failure')})}
+      catch(e){if(e.message!=='Simulated failure')throw e}
+    })
+    assert.deepEqual(await position(),earlier)
+    await page.evaluate(()=>project(Score.make()))
+    assert.equal(await rows.count(),0)
+    assert.equal(await count.textContent(),'0 recent · 0 deferred')
     assert.equal(await page.evaluate(()=>window.midiRequests),0)
     assert.deepEqual(errors,[])
     console.log(JSON.stringify({chromium:browser.version(),log}))

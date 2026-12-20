@@ -1,4 +1,4 @@
-# Reconnect a device in Studio 2.14
+# Reconnect a device in Studio 2.15
 
 ## A MIDI cable or interface went away
 
@@ -7,7 +7,7 @@
 3. Choose **Review previous ports**. Check every input and output, including the additional outputs. The button fills the menus without opening ports or sending notes.
 4. Stop playback and finish any recording. Choose **Apply routing** only when the choices are correct. Start playback and enable Overdub separately if needed.
 
-The last successfully applied route stays in this window only. Studio checks the port ID, direction, displayed name and manufacturer. Those fields cannot prove physical identity. A matching name alone leaves the route unavailable. If a port is missing or changed, choose **Forget ports**, select each device manually and review the route. Editing routing settings also clears the shortcut. Disconnecting deliberately, switching projects and closing the window clear it too.
+The last successfully applied route stays in this window only. Studio checks the port ID, direction, displayed name and manufacturer. Those fields cannot prove physical identity. A matching name alone leaves the route unavailable. If a port is missing or changed, choose **Forget ports**, select each device manually and review the route. If the list expired, choose **Enable Web MIDI** first. Editing routing settings also clears the shortcut. Disconnecting deliberately, switching projects and closing the window clear it too.
 
 If the system replaces a port object during review, Studio clears the selections and asks for a fresh review. This prevents a device swap during setup from opening an unreviewed route. Connection checks still run before arming. Project JSON, MIDI and set lists do not carry this shortcut.
 

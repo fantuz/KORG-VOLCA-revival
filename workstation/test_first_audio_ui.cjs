@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
+const live=process.argv.includes('--live')
 async function trial(browser,file,dense,record,warm){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
   const errors=[]
@@ -14,9 +15,9 @@ async function trial(browser,file,dense,record,warm){
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm})=>{
+    await page.evaluate(async ({dense,record,warm,live})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
-      setTimingMode('balanced')
+      setTimingMode(live?'live':'balanced')
       function observer(){
         class Signal extends AudioWorkletProcessor{
           process([input]){
@@ -103,16 +104,20 @@ async function trial(browser,file,dense,record,warm){
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm})
+    },{dense,record,warm,live})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
     const result=await page.evaluate(()=>window.result)
     assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
-    assert.equal(result.leadMs,dense?128:35)
+    if(live){
+      result.mode='live'
+      assert.equal(result.leadMs,dense&&await page.evaluate(()=>typeof timing.openingLead==='function')?44:24)
+      assert.equal(result.clock.targetMs,84-result.leadMs)
+    }else assert.equal(result.leadMs,dense?128:35)
     if(result.edition==='Volca Revival Studio 2.10')assert.ok(result.clock)
     if(result.clock){
-      assert.ok(['steady','warm','fallback'].includes(result.clock.policy))
+      assert.ok((live?['warm','fixed']:['steady','warm','fallback']).includes(result.clock.policy))
       if(warm)assert.equal(result.clock.policy,'warm')
       if(result.clock.policy==='steady')assert.ok(result.clock.steady>=3&&result.clock.clockAgeMs>=100)
     }
@@ -120,7 +125,7 @@ async function trial(browser,file,dense,record,warm){
       await page.click('#play')
       await page.waitForFunction(()=>playing)
       const replay=await page.evaluate(()=>({lead:timing.startLead,target:timing.lastStartup.targetMs}))
-      assert.deepEqual(replay,{lead:.035,target:0})
+      assert.deepEqual(replay,live?{lead:.012,target:60}:{lead:.035,target:0})
       await page.click('#stop')
     }
     if(record){
@@ -141,7 +146,7 @@ async function trial(browser,file,dense,record,warm){
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2)
+  const files=process.argv.slice(2).filter(f=>f!=='--live')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     for(const file of files.length?files:['studio.html']){

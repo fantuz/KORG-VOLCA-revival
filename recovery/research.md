@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## 20 December 2026 · Which capture produced each digest input?
+
+The W3C PROV data model distinguishes an [entity (§5.1.1)](https://www.w3.org/TR/prov-dm/#term-entity)
+such as an export from the [activity (§5.1.2)](https://www.w3.org/TR/prov-dm/#term-activity)
+that produced it. A [derivation (§5.2.1)](https://www.w3.org/TR/prov-dm/#term-derivation)
+can link a working copy back to the original. A second file can therefore
+have a new identifier while both digest lists still trace back to one read.
+
+The [Bass and Keys worksheet](acquisitions.md) records each controller's
+capture, evidence entry and chain of entities. In the [fictional examples](test_acquisitions.py),
+two reports can share a main export while their panel records describe separate captures.
+The worksheet preserves missing links and digest disagreements. The records cannot
+establish whether the service actually read the hardware twice. [Physical verification](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) remains open.
+
 ## 20 December 2026 · Did a second digest come from a second read?
 
 A service can return two reports about the same file. Comparing their reported digests checks a narrow claim. It does not count independent acquisitions. The [Bass and Keys comparison](byte_comparison.md) leaves that question open even for matching records.

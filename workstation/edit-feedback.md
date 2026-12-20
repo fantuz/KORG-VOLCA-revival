@@ -34,6 +34,34 @@ Scheduling a voice does not override mute, solo, volume, audio buffering
 or hardware routing. Pausing, stopping or moving through Undo and Redo
 clears the message. No edit feedback is saved in the project.
 
+## Review a busy passage
+
+After the passage, pause or stop and open **Live edits** below the grid.
+Studio keeps the **32 most recent** queue decisions for the open project,
+newest first. You can leave this panel closed while you play. Studio adds
+no history rows to the page until you open it.
+
+1. Choose **Deferred only** to find steps that have passed, edits too
+   close to the beat, protected steps, edits queued for the next loop and
+   removals that left a MIDI queue unchanged. The filter applies to the same
+   32 entries. Older edits eventually drop out, even with the filter on.
+2. Read the edit number and the playhead position. For example, **#8 ·
+   03.07** is the eighth edit, made at bar 3, step 7. **Lead-in** means
+   no playback position was available yet. The scene, part and step that
+   follow describe the **target**, which can be ahead of the playhead or
+   in a shorter loop. Transport positions can repeat after a restart.
+3. Check the action and the decision at the time of the edit. The list
+   includes step toggles and the Pitch, Chord, Pass, Stutter, Depth,
+   Accent and Roll controls. It leaves out stopped edits, pad recordings,
+   fader moves and changes that never request live queue feedback.
+4. Choose **Clear history** to empty the list and last message. This
+   leaves the notes, Undo and Redo intact.
+
+An entry records a decision once. It cannot confirm that a note sounded
+or reached a MIDI device. Undo and Redo leave previous decisions in the
+list. Opening another project or reloading Studio clears the history. It
+stays out of autosave, project files and exports.
+
 ## Check it offline
 
 Run from the repository root with Node, Playwright and Chromium.
@@ -45,7 +73,8 @@ node workstation/test_edit_feedback_ui.cjs studio.html
 
 The [clock tests](test_edit_feedback.cjs) exercise the deadline, multiple
 queued occurrences, exact beat boundaries, changing scenes, pass
-conditions and linked phases. The [muted browser test](test_edit_feedback_ui.cjs)
-checks keyboard focus, live-region attributes, messages on a narrow
-screen and actual pending voice counts. It uses a synthetic queue and
+conditions, linked phases and history eviction. The
+[muted browser test](test_edit_feedback_ui.cjs) checks keyboard focus,
+live-region attributes, the deferred filter, five screen widths, project
+changes and actual pending voice counts. It uses a synthetic queue and
 denies MIDI access. Spoken output and physical latency need separate tests.

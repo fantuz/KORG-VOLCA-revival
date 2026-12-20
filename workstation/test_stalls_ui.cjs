@@ -81,7 +81,7 @@ async function main(){
         try{
           const pair=await StudioBenchmark.run({sustained:true,first:'balanced'})
           if(initial!==JSON.stringify(p)||ctx||playing||ports.access)throw Error('Unexpected session changes')
-          return {guard:'sustainedGuards' in new StudioTiming(),active,pauses,elapsed,...pair}
+          return {liveOpening:typeof T.openingLead==='function',guard:'sustainedGuards' in new StudioTiming(),active,pauses,elapsed,...pair}
         }finally{T.observeStep=observeStep;T.previewNext=previewNext;M.hit=hit}
       })
       const {balanced:r,live,elapsed,active,guard,pauses}=data
@@ -99,7 +99,7 @@ async function main(){
       assert.equal(r.attacks,20)
       assert.equal(r.loadVoices,668)
       assert.equal(r.leadMs,128)
-      assert.equal(live.leadMs,24)
+      assert.equal(live.leadMs,data.liveOpening?44:24)
       assert.equal(live.sustainedGuards??0,0)
       if(!guard)assert.ok(roll.lateVoices>0)
       else{

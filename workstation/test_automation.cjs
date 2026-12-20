@@ -62,10 +62,9 @@ test('output follows the mapped Studio channel, mute, seek, sub-step timing, que
   A.put(p,1,74,12250,88)
   A.put(p,1,74,24000,89)
   const ports=new LiveMidi({automated:(wire,cc)=>player.owns(wire,cc)})
-  const port={send:(data,time)=>sent.push([data,time]),clear:()=>sent.push('clear')}
-  const bus={port,cc:new Map(),sent:new Map()}
-  ports.output=port;ports.buses=[bus];ports.cc=bus.cc
-  ports.channels=[16,...ports.channels.slice(1)]
+  const port={id:'out',state:'connected',send:(data,time)=>sent.push([data,time]),clear:()=>sent.push('clear')}
+  ports.access={inputs:new Map(),outputs:new Map([[port.id,port]])}
+  ports.connect('',port.id,'internal',true,false,[16,...ports.channels.slice(1)])
   const step=tick=>player.step(p,ports,tick,50,t=>t*.01,384)
   step(0)
   assert.deepEqual(sent,[])

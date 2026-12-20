@@ -116,6 +116,10 @@ def summary(path):
         label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
         duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
         detail = row.get("error", "")
+        if row["phase"] == "setup-probe" and "fileRole" in row:
+            label = row["fileRole"]
+            codes = ", ".join(str(code) for code in row["codes"])
+            detail = f"{row['reason']} · {row['attempts']} of 5 attempts · Windows codes {codes}"
         if row.get("originalIntact") is True:
             detail = "Original installation preserved"
         if "exitCode" in row:

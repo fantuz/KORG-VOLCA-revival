@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 import time
 from zipfile import ZipFile
 
-from . import pack, release, upgrade
+from . import guard, pack, release, upgrade
 from .progress import event, phase, recording
 
 APP_ID = "org.fantuz." + pack.SLUG
@@ -138,9 +138,56 @@ class WindowsInstall:
                 or json.loads(metadata.read_bytes())["version"] != version or pack.checksum(editor) != expected):
             raise ValueError("Installed Studio changed between Windows steps")
 
+    def invoke(self, package, log, timeout):
+        # Inno's native log can contain local paths. Do not echo the command,
+        # include it in the exception or attach the file to an artifact.
+        try:
+            subprocess.run([package, "/SP-", *self.flags, "/LOG=" + str(log)], check=True, timeout=timeout)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            exc.cmd = package.name
+            raise
+
+    def setup(self, package, version, *, busy=False):
+        """Retain typed diagnostics even when Setup refuses an ordinary retry."""
+        failed = None
+        with TemporaryDirectory() as folder:
+            log = Path(folder) / "setup.log"
+            try:
+                self.invoke(package, log, 60 if busy else 120)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                failed = exc
+            try:
+                raw = log.read_bytes()
+            except OSError:
+                raw = b""
+            rows = guard.parse(raw)
+            marker = guard.BUSY in guard.decode(raw)
+        for row in rows:
+            event("setup-probe", row["decision"], package=package.name, **row)
+        if not rows:
+            # Older packages had a generic refusal marker only. Neither an
+            # exit code nor a partial or unparseable log identifies a lock.
+            prior = version == upgrade.PREVIOUS
+            result = "legacy-refusal" if prior and marker else "unconfirmed"
+            if failed or not prior:
+                event("setup-probe", result, package=package.name)
+        if busy:
+            if not failed:
+                raise ValueError("Setup unexpectedly accepted a busy destination")
+            if not isinstance(failed, subprocess.CalledProcessError) or failed.returncode != 7:
+                raise failed
+            if not marker or rows != [guard.decision("executable", "refused", [32] * 5)]:
+                raise ValueError("Installer refusal did not identify the busy destination")
+            return rows[0]
+        if failed:
+            raise failed
+        if version == pack.VERSION and (marker or len(rows) != 3
+                                        or any(r["decision"] not in ("absent", "ready") for r in rows)):
+            raise ValueError("Missing Windows Setup preflight evidence")
+
     def install(self, package, version):
         with phase("setup", package=package.name):
-            pack.run(package, "/SP-", *self.flags, timeout=120)
+            self.setup(package, version)
             self.verify(version)
 
     def remove(self, setup):

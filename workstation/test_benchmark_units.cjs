@@ -237,7 +237,7 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(result.status,'ok',result.reason)
     assert.equal(result.attacks,6)
     assert.equal(result.voices,173)
-    assert.equal(result.leadMs,result===loaded.balanced?128:24)
+    assert.equal(result.leadMs,result===loaded.balanced?128:44)
     assert.equal(result.markerTrace[0].stepMs,result.leadMs)
     assert.equal(result.loadVoices,167)
     assert.equal(result.denseGuards,2)

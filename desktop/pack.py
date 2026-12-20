@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.14.0"
+VERSION = "2.15.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -63,7 +63,7 @@ def install_app(resources, runtime):
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")
 
 
-def smoke(executable, *, install_only=False):
+def smoke(executable, *, install_only=False, legacy_live=False):
     # GUI executables can exit without printing anything on Windows. Require
     # a fresh receipt written only after the renderer has completed every test.
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
@@ -105,7 +105,7 @@ def smoke(executable, *, install_only=False):
             dense = index > 4
             if trial.get("workload") != ("sustained" if sustained else "dense" if dense else "reference"):
                 raise ValueError("Missing workload label")
-            alternate = ("stage", 100) if 6 < index < 9 else ("live", 24)
+            alternate = ("stage", 100) if 6 < index < 9 else ("live", 44 if dense and not legacy_live else 24)
             if trial["first"] != ("balanced" if index % 2 else alternate[0]):
                 raise ValueError("Incorrect order of timing comparisons")
             for mode, lead in (alternate, ("balanced", 128 if dense else 35)):

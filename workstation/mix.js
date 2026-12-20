@@ -116,12 +116,9 @@ globalThis.StudioMix = class StudioMix {
     return outcome
   }
   static editFeedback(p,frames,shown,now,scene,i,n,outcome){
-    if(n>=p.scenes[scene][i].length)return 'In pattern · outside loop'
-    if(outcome==='off')return 'In pattern · step off'
-    if(outcome==='midi')return 'In pattern · MIDI queue unchanged'
-    if(outcome==='removed')return 'Removed pending hits'
-    if(outcome==='late')return 'Next loop · too close to beat'
-    if(outcome==='unchanged')return 'Next loop · queued step unchanged'
+    return StudioMix.editDecision(p,frames,shown,now,scene,i,n,outcome).text
+  }
+  static editDecision(p,frames,shown,now,scene,i,n,outcome){
     // Paint can be one or more steps behind the audio clock. A step that
     // started before the click may still be waiting to move into shown.
     let head=shown
@@ -129,11 +126,20 @@ globalThis.StudioMix = class StudioMix {
       if(frame.when>now)break
       head=frame
     }
+    // Copy scalar coordinates only. Frames can reference a whole earlier score.
+    const decision=(text,deferred=false)=>({scene,part:i,step:n,text,deferred,
+      bar:head?.bar??null,beat:head?.step??null})
+    if(n>=p.scenes[scene][i].length)return decision('In pattern · outside loop')
+    if(outcome==='off')return decision('In pattern · step off')
+    if(outcome==='midi')return decision('In pattern · MIDI queue unchanged',true)
+    if(outcome==='removed')return decision('Removed pending hits')
+    if(outcome==='late')return decision('Next loop · too close to beat',true)
+    if(outcome==='unchanged')return decision('Next loop · queued step unchanged',true)
     const pos=head?.scene===scene?Score.timeAt(p,i,head.position):null
     const passed=pos!==null&&n<=pos%p.scenes[scene][i].length
-    if(outcome==='queued')return passed?'Queued for next loop':'Queued'
-    if(outcome==='rest')return 'Queued rest · pass condition'
-    return passed?'Next loop · step passed':'In pattern · on next read'
+    if(outcome==='queued')return passed?decision('Queued for next loop',true):decision('Queued')
+    if(outcome==='rest')return decision('Queued rest · pass condition')
+    return passed?decision('Next loop · step passed',true):decision('In pattern · on next read')
   }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
@@ -242,5 +248,18 @@ globalThis.StudioMix = class StudioMix {
       for(let i=0;i<samples.length;i++)pcm[i*2+ch]=Math.round(32767*Math.max(-1,Math.min(1,samples[i])))
     }
     return TakeRecorder.wav(rate,[pcm])
+  }
+}
+
+// One bounded log per open score. Never retain a voice, a frame or a project.
+globalThis.StudioEditHistory=class StudioEditHistory {
+  constructor(){this.clear()}
+  clear(){this.entries=[];this.serial=0;this.deferred=0}
+  add(decision,action){
+    const entry={...decision,action,number:++this.serial}
+    this.entries.unshift(entry)
+    if(entry.deferred)this.deferred++
+    if(this.entries.length>32&&this.entries.pop().deferred)this.deferred--
+    return entry
   }
 }

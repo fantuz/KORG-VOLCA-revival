@@ -10,7 +10,7 @@ require('./project')
 require('./benchmark')
 require('./long_rehearsal')
 const [oldFile,newFile]=process.argv.slice(2)
-const old='2.13',current='2.14'
+const old=process.argv[4]||'2.13',current=process.argv[5]||'2.14'
 async function compare(headless,order){
   const browser=await chromium.launch({headless,args:['--mute-audio']})
   try{

@@ -84,6 +84,7 @@ class ReleaseTests(unittest.TestCase):
                         record["setupSteps"] = setup_steps.STEPS
                         original = dict(treeSha256="1"*64, profileSha256="d"*64, shortcutSha256="2"*64)
                         record["busyDestination"] = dict(exitCode=7, guard=setup_steps.GUARD,
+                                                         probe=setup_steps.guard.decision("executable", "refused", [32]*5),
                                                          before=original, after=original)
                     receipt.write_text(json.dumps(record), encoding="utf8")
             with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40,
@@ -160,8 +161,8 @@ class ReleaseTests(unittest.TestCase):
         tag = release.TAG
         for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
                       "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
-                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md", "board_records.md", "record_reconciliation.md", "coverage_review.md"):
+                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md", "board_records.md", "record_reconciliation.md", "coverage_review.md", "acquisitions.md"):
             self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
-        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md", "startup.md", "long-rehearsal.md", "audio-recovery.md", "live-edits.md", "late-additions.md", "reconnect.md", "clock-stability.md"):
+        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md", "startup.md", "long-rehearsal.md", "audio-recovery.md", "live-edits.md", "late-additions.md", "reconnect.md", "clock-stability.md", "live-start.md"):
             self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
         self.assertIn("keys.html", body)

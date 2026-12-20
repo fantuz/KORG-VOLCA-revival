@@ -1,0 +1,19 @@
+# A dense first chord in Live
+
+Choose **MIDI → Timing → Live**. A local song with eight or more audible attacks in the first step now uses more of the startup interval to build voices. No new setting is needed. This includes a song started away from bar one. Mixer mutes, solos, levels and master volume affect the decision.
+
+| Live transport | Target audio age before scheduling | Preparation lead |
+| --- | ---: | ---: |
+| First local dense start | 40 ms | 44 ms |
+| Other first starts with the internal clock | 60 ms | 24 ms |
+| Later starts on the same running clock | 60 ms | 12 ms |
+
+On a fresh clock the first two targets add to the same 84 ms. The wait depends on the audio clock's **age**, so after a preview on an already running clock the first dense start may cost up to 20 ms more. The lead appears in the timing report. The first scheduling pass has room to queue that chord, then Live resumes its usual 36 ms lookahead unless a load or wake guard applies. An external clock, an assigned MIDI input or output, a routed bus or armed Overdub excludes this change. Keyboard response is separate. Balanced and Stage keep their previous behavior.
+
+## Why 44 ms
+
+The [2.14 Intel observation](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.14.md#the-intel-desktop-outlier) had a 24 ms lead and the first voice was 10.83 ms late. That totals 34.83 ms of elapsed audio time. A 44 ms lead would leave 9.17 ms at that cost. A longer stall can still exhaust it.
+
+For a private check, run **Live** with all **23 parts** in the one-minute rehearsal. Save either the complete report or the partial file and compare the same output in the [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/intel.html). Use the short sustained timing comparison for onset detail. A probe's residual after alignment, a scheduled voice's margin, elapsed time and the delay through your speakers are different measurements. The tests have no microphone or physical MIDI input.
+
+[Read the timing study](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.15.md) · [Interrupted rehearsals](partial-clock.md) · [Live edits](edit-feedback.md)

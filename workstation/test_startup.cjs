@@ -47,7 +47,7 @@ test('a stalled, jumping or uneven clock must settle again before starting',()=>
   suspended.clock.state='suspended'
   for(let n=20;n<=180;n+=20)assert.equal(suspended.at(n),null)
 })
-test('routing, follow mode, note entry, Live and Stage keep the original warm-up',()=>{
+test('routing, follow, note entry, sparse Live and Stage retain their warm-up while dense Live borrows 20 ms',()=>{
   for(const io of [{input:{}},{output:{}},{buses:[{}]},{mode:'send'},{mode:'follow'},{write:true}]){
     const s=check(new T(),dense,{...ports(),...io},!!io.write)
     for(let n=20;n<400;n+=20)assert.equal(s.at(n),null)
@@ -57,10 +57,10 @@ test('routing, follow mode, note entry, Live and Stage keep the original warm-up
   for(const n of [20,40,60,80,100,200,307,399])assert.equal(armed.at(n,n,n>=80),null)
   const d=armed.at(400,400,true)
   assert.deepEqual([d.policy,d.targetMs],['fixed',400])
-  for(const [mode,age] of [['live',60],['stage',400]]){
+  for(const [mode,age,song] of [['live',60,sparse],['live',40,dense],['stage',400,dense]]){
     const t=new T()
     t.select(mode)
-    const s=check(t)
+    const s=check(t,song)
     for(let n=20;n<age;n+=20)assert.equal(s.at(n),null)
     assert.equal(s.at(age).policy,'fixed')
   }

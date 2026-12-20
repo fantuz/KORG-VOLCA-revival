@@ -153,7 +153,7 @@ test('every profile preview agrees with a mock live output and its timestamped r
   const song=Score.make(true)
   for(const {id} of profiles){
     const sent=[],live=new LiveMidi({})
-    const port={state:'connected',send:(bytes,time)=>sent.push({bytes,time}),clear(){}}
+    const port={id:'mock',state:'connected',send:(bytes,time)=>sent.push({bytes,time}),clear(){}}
     live.access={outputs:new Map([['mock',port]])}
     const device={id,channel:16,velocity:73,transpose:12}
     live.connect('','mock','internal',true,false,undefined,{device})

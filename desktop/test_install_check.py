@@ -12,7 +12,15 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import pack, progress, release, setup_steps, stage, upgrade
+from . import guard, pack, progress, release, setup_steps, stage, upgrade
+
+
+def probe_log(role, *codes):
+    lines = []
+    for i, code in enumerate(codes, 1):
+        state = "waiting" if i < len(codes) else "ready" if code == 0 else "absent" if code in (2, 3) else "refused"
+        lines.append(f"2026-12-20 11:05:28.911   {guard.MARKER}{role} {state} {i} {code}\r\n")
+    return "".join(lines)
 
 
 class InstallTests(unittest.TestCase):
@@ -148,8 +156,11 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Windows setup steps"):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         original = dict(treeSha256="1"*64, profileSha256="b"*64, shortcutSha256="2"*64)
-        busy = dict(exitCode=7, guard=setup_steps.GUARD, before=original, after=original)
+        busy = dict(exitCode=7, guard=setup_steps.GUARD, before=original, after=original,
+                    probe=guard.decision("executable", "refused", [32]*5))
         for wrong in [None, dict(busy, exitCode=0), dict(busy, guard="other"), dict(busy, after={}),
+                      dict(busy, probe=None), dict(busy, probe=guard.decision("metadata", "refused", [32]*5)),
+                      dict(busy, probe=guard.decision("executable", "refused", [5]*5)),
                       dict(busy, after=dict(original, treeSha256="0"*64)),
                       dict(busy, after=dict(original, shortcutSha256="0"*64))]:
             setup_record.write_text(json.dumps(dict(setup, setupSteps=setup_steps.STEPS, busyDestination=wrong)))
@@ -204,27 +215,33 @@ class InstallTests(unittest.TestCase):
         self.installs = []
         self.registration = None
         self.busy_result = 7
-        self.busy_message = setup_steps.GUARD
+        self.busy_message = probe_log("executable", 32, 32, 32, 32, 32) + setup_steps.GUARD
         self.busy_mutation = None
         self.enterContext(patch.object(checks, "windows_registration", side_effect=lambda: self.registration))
 
-        def fake_inno(path, *flags, timeout):
+        def fake_uninstall(path, *flags, timeout):
             if path == target / "unins000.exe":
                 self.installs.append("uninstall")
                 target.rename(self.root / ("removed" + str(len(self.installs))))
                 shortcut.unlink()
                 self.registration = None
                 return
+            self.fail("Unexpected command")
+
+        def fake_inno(path, log, timeout):
             self.assertIn(path.name, (setup.name, old))
-            if flags[-1].startswith("/LOG="):
+            if timeout == 60:
                 self.assertEqual(path, setup)
                 self.assertEqual(self.registration, upgrade.PREVIOUS)
                 if self.busy_mutation:
                     self.busy_mutation(target)
-                Path(flags[-1][5:]).write_text(self.busy_message, encoding="utf-16")
+                log.write_text(self.busy_message, encoding="utf-16")
                 if self.busy_result:
                     raise subprocess.CalledProcessError(self.busy_result, "synthetic")
                 return
+            if path == setup:
+                code = 0 if self.registration else 3
+                log.write_text("Private path\n" + "".join(probe_log(role, code) for role in guard.ROLES))
             self.registration = pack.VERSION if path == setup else upgrade.PREVIOUS
             self.installs.append(self.registration)
             app = target / "resources/app"
@@ -253,7 +270,8 @@ class InstallTests(unittest.TestCase):
             (work / (label + ".json")).write_text(json.dumps(dict(trial.before, samples=3)))
 
         self.enterContext(patch.object(pack, "smoke", return_value=dict(loop=32, parts=23, restoreTrials=13)))
-        self.enterContext(patch.object(pack, "run", side_effect=fake_inno))
+        self.enterContext(patch.object(pack, "run", side_effect=fake_uninstall))
+        self.enterContext(patch.object(checks.WindowsInstall, "invoke", side_effect=fake_inno))
         self.enterContext(patch.object(upgrade.Upgrade, "drive", fake_driver))
         return setup
 
@@ -286,6 +304,72 @@ class InstallTests(unittest.TestCase):
     def test_busy_probe_requires_the_preflight_marker(self):
         self.through_setup_step("seed")
         self.busy_message = "Different preparation failure"
+        with self.assertRaisesRegex(ValueError, "did not identify"):
+            self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_probe_parser_preserves_retry_codes_and_rejects_ambiguous_records(self):
+        exe = probe_log("executable", 32, 33, 0)
+        editor = probe_log("editor", 0)
+        metadata = probe_log("metadata", 3)
+        complete = exe + editor + metadata
+        expected = [guard.decision("executable", "ready", [32, 33, 0]),
+                    guard.decision("editor", "ready", [0]), guard.decision("metadata", "absent", [3])]
+        for encoding in ("utf-8", "utf-16", "utf-16-le"):
+            self.assertEqual(guard.parse(complete.encode(encoding)), expected)
+        for broken in (exe, exe + exe + metadata, editor + exe + metadata,
+                       complete.replace("ready 3", "ready 4"), complete.replace("waiting 2", "refused 2"),
+                       complete.replace("absent 1 3", "absent 1 5"), complete + editor,
+                       complete.replace("editor", "private"), complete.replace("33", "98765432123"),
+                       complete.replace("ready 1 0", "ready 1 0 private")):
+            self.assertEqual(guard.parse(broken.encode()), [])
+
+    def test_exit_seven_after_restore_retains_denial_without_paths(self):
+        self.through_setup_step("restore")
+        journal = self.build / "install-progress.jsonl"
+        message = "PRIVATE LOG\n" + probe_log("executable", 0) + probe_log("editor", 5, 5, 5, 5, 5)
+        logs = []
+
+        def failed(package, log, timeout):
+            logs.append(log)
+            log.write_text(message)
+            raise subprocess.CalledProcessError(7, package.name)
+
+        with (patch.object(checks.WindowsInstall, "invoke", side_effect=failed),
+              self.assertRaises(subprocess.CalledProcessError)):
+            self.run_setup_step("retry")
+        self.assertFalse(logs[0].exists())
+        events = [json.loads(line) for line in journal.read_text().splitlines()]
+        probe = [r for r in events if r["phase"] == "setup-probe"][-1]
+        self.assertEqual((probe["fileRole"], probe["reason"], probe["winerror"]), ("editor", "access-denied", 5))
+        self.assertIn("access-denied", progress.summary(journal))
+        self.assertNotIn("PRIVATE", journal.read_text())
+        self.assertNotIn(str(self.root), journal.read_text())
+        self.assertFalse(self.receipt.exists())
+        self.assertFalse((pack.BUILD / "setup-test/step-retry.json").exists())
+
+    def test_unknown_exit_seven_does_not_imply_a_lock(self):
+        self.through_setup_step("busy")
+        journal = self.build / "install-progress.jsonl"
+        with (patch.object(checks.WindowsInstall, "invoke", side_effect=subprocess.CalledProcessError(7, "INNO")),
+              self.assertRaises(subprocess.CalledProcessError)):
+            self.run_setup_step("update")
+        events = [json.loads(line) for line in journal.read_text().splitlines()]
+        probe = [r for r in events if r["phase"] == "setup-probe"][-1]
+        self.assertEqual(probe["state"], "unconfirmed")
+        self.assertNotIn("winerror", probe)
+        self.assertFalse(self.receipt.exists())
+
+    def test_success_without_preflight_markers_does_not_authorize_update(self):
+        self.through_setup_step("busy")
+        with (patch.object(checks.WindowsInstall, "invoke", return_value=None),
+              self.assertRaisesRegex(ValueError, "Missing Windows Setup")):
+            self.run_setup_step("update")
+        self.assertFalse(self.receipt.exists())
+
+    def test_busy_control_requires_a_confirmed_executable_sharing_conflict(self):
+        self.through_setup_step("seed")
+        self.busy_message = probe_log("executable", 5, 5, 5, 5, 5) + setup_steps.GUARD
         with self.assertRaisesRegex(ValueError, "did not identify"):
             self.run_setup_step("busy")
         self.assertFalse(self.receipt.exists())
@@ -431,7 +515,7 @@ class InstallTests(unittest.TestCase):
             self.run_setup_step(step)
         journal = self.build / "install-progress.jsonl"
         seed = journal.read_bytes()
-        with (patch.object(pack, "run", side_effect=subprocess.TimeoutExpired("setup", 120)),
+        with (patch.object(checks.WindowsInstall, "invoke", side_effect=subprocess.TimeoutExpired("setup", 120)),
               self.assertRaises(subprocess.TimeoutExpired)):
             self.run_setup_step("update")
         self.assertTrue(journal.read_bytes().startswith(seed))

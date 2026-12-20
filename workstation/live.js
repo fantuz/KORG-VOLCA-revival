@@ -12,18 +12,23 @@ function cancelApplying(){
 // Keep a successful route only in this window. Port names alone are ambiguous.
 let previousRoute=null
 const portFields=()=>[$('midiIn'),$('midiOut'),...$('extraOutputs').querySelectorAll('select.port')]
-function rememberRoute(transmit){
+function rememberRoute(transmit,extra){
   const keys=portFields().map((field,i)=>{
     if(i===1&&!transmit||!field.value)return null
     const port=(i?ports.access.outputs:ports.access.inputs).get(field.value)
     return LiveMidi.identity(port)
   })
-  previousRoute={keys,lost:false,review:null}
+  const send=[$('sync').value==='send',...extra.map(row=>row.clock)]
+    .flatMap((enabled,i)=>enabled?['Output '+(i+1)]:[])
+  const clock=ports.mode==='follow'?'Follow input clock':
+    send.length?'Send clock to '+send.join(', '):'Internal clock only'
+  previousRoute={keys,clock,lost:false,review:null}
   $('reconnect').hidden=true
 }
 function forgetRoute(){
   previousRoute=null
   $('reconnect').hidden=true
+  $('grant').hidden=!!ports.access
 }
 function checkRoute(review=false){
   const route=previousRoute
@@ -32,7 +37,7 @@ function checkRoute(review=false){
   if(fields.length!==route.keys.length){forgetRoute();return}
   const matches=route.keys.map((key,i)=>{
     if(!key)return null
-    const port=(i?ports.access.outputs:ports.access.inputs).get(key.id)
+    const port=(i?ports.access?.outputs:ports.access?.inputs)?.get(key.id)
     return LiveMidi.matches(port,key)&&(!port.type||port.type===(i?'output':'input'))?port:null
   })
   const labels=route.keys.map((k,i)=>k&&((i?'Output '+i:'Input')+' · '+(k.name||'Unnamed port')))
@@ -47,12 +52,15 @@ function checkRoute(review=false){
   refresh.disabled=restoring
   refresh.textContent=route.refreshing?'Cancel refresh':'Refresh ports'
   button.hidden=refresh.hidden=!!route.review
-  $('reconnectInfo').textContent=restoring?'Close MIDI and choose Restore audio before refreshing the ports.':
+  const hint=restoring?'Close MIDI and choose Restore audio before refreshing the ports.':
     route.refreshing?'Checking the current MIDI list. No ports have been opened.':
     route.needsRefresh?'Choose Refresh ports to check the interface again before reviewing.':
     missing.length?'Missing or changed · '+missing.join(', ')+'. Check the cables and refresh if needed.':
     route.review?'Review the selected ports and press Apply routing. Nothing is connected.':
     'Previous ports available · '+labels.filter(Boolean).join(', ')+'. Review before reconnecting.'
+  const info=$('reconnectInfo')
+  if(restoring||route.refreshing)info.textContent=hint
+  else info.replaceChildren(hint,document.createElement('br'),'Last route · '+route.clock+'.')
   if(review&&route.review){
     routeChange++
     StudioRig.invalidate()
@@ -89,7 +97,8 @@ $('reviewPorts').onclick=()=>checkRoute(true)
 $('forgetPorts').onclick=()=>{
   portFields().forEach(f=>{f.value=''})
   settingsChanged()
-  $('portInfo').textContent='Previous ports cleared. Choose a new route.'
+  $('portInfo').textContent=ports.access?'Previous ports cleared. Choose a new route.':
+    'Previous ports cleared. Enable Web MIDI to get a fresh list.'
 }
 function lostRoute(text,following){
   if(following&&playing)halt(false)
@@ -248,7 +257,6 @@ async function applyRouting(){
           velocity:$('touch').value,transpose:$('inputShift').valueAsNumber,bend:+$('bendRange').value},
         device:$('sendNotes').checked?deviceChoice():null,extra})
     if(!plan.input&&!plan.output){portsOff();return}
-    plan.afterWake=!!previousRoute?.interrupted
     await audio()
     if(!ready())throw Error('Check the ports and apply again.')
     $('portInfo').textContent='Opening selected ports…'
@@ -259,7 +267,7 @@ async function applyRouting(){
       if(ports.buses===plan.buses)portsOff(true)
       return
     }
-    rememberRoute(transmit)
+    rememberRoute(transmit,extra)
     stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
     $('bpm').value=p.bpm
     recordTone=receive;selectProgram=programs
@@ -288,27 +296,26 @@ function suspendStudio(reason){
   const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write
   routeChange++
   ports.cancelAccess()
-  if(previousRoute){
-    previousRoute.interrupted=previousRoute.needsRefresh=true
-    // A second wake can arrive before a new audio context exists.
-    // Discard any port review even when there is no audio left to stop.
-    if(!wasActive)retainRoute()
-  }else if(ports.access){
-    portFields().forEach(field=>{field.value=''})
-  }
+  if(previousRoute)previousRoute.needsRefresh=true
   testController?.abort()
   for(const id of ['cancelTiming','cancelScan','tcLongCancel']){
     const button=$(id)
     if(button&&!button.hidden)button.click()
   }
   $('listen').pause()
-  if(!wasActive)return
+  // Resume may be delivered on its own or several times, including while
+  // the dialog has an inventory but no audio context or remembered route.
+  if(!wasActive){
+    if(previousRoute||ports.access)portsOff(true,true)
+    else ports.suspend()
+    return
+  }
   const interrupted=recorder?.active
   const recovered=recorder?.interrupt()
   health?.dispose()
   halt(true,true)
   globalThis.StudioRehearsal?.disposeAudio()
-  portsOff(true)
+  portsOff(true,true)
   $('deviceNotice').hidden=true
   write=false
   pressed($('write'),false)

@@ -314,13 +314,14 @@ function realtime(cmd,time,position){
   if(clockPulse===0)scheduleOne(ctx.currentTime+.004)
   clockPulse=(clockPulse+1)%6
 }
-function portsOff(retain=false){
+function portsOff(retain=false,suspended=false){
   if(retain===true)retainRoute()
   else forgetRoute()
   flushKnobs()
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
-  ports.disconnect()
+  if(suspended)ports.suspend()
+  else ports.disconnect()
   globalThis.StudioAutomation?.transport()
   resetRouteDisplay()
   clockPulse=externalTempo=0;lastPulses=[]
@@ -330,14 +331,20 @@ function portsOff(retain=false){
   $('portInfo').textContent='MIDI disconnected.'
 }
 function refreshPorts(){
-  for(const [name,list] of [['midiIn',ports.access.inputs],['midiOut',ports.access.outputs]]){
+  const access=ports.access
+  for(const [name,list] of [['midiIn',access?.inputs],['midiOut',access?.outputs]]){
     const select=$(name),value=select.value
     select.replaceChildren()
     option(name,'','Off')
+    if(!testController)select.disabled=!access
+    if(!list)continue
     for(const port of list.values())if(port.state!=='disconnected')option(name,port.id,port.name||port.id)
     if(list.has(value)&&list.get(value).state!=='disconnected')select.value=value
   }
-  $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
+  $('grant').hidden=!!access||!!previousRoute?.lost
+  for(const key of ['connect','off','panic','virtualChoice'])$(key).hidden=!access
+  if(!access){$('testPath').value='local';resetCable()}
+  $('portCount').textContent=access?($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out':'Port list expired'
   StudioRig.refresh()
   checkRoute()
 }
@@ -400,7 +407,8 @@ function activity(){
   $('activity').textContent=[s.rx+' received',s.tx+' sent',s.noteOns+' notes',s.controlChanges+' CCs',
     s.programChanges+' programs',s.clocks+' clocks',s.jitterMs===null?'Waiting for clock':
     s.jitterMs.toFixed(2)+' ms clock variation',s.ignored+' ignored',s.errors+' errors',
-    s.disconnects+' lost ports',s.panics+' panics'].join(' · ')
+    s.disconnects+' lost ports',s.panics+' panics',
+    ...(s.stale?[s.stale+' ignored after wake due to old or missing timestamps']:[])].join(' · ')
   $('timingStatus').textContent=timing.report(ctx)
   $('lastIn').textContent='IN   '+wireMessage(ports.lastIn)
   $('lastOut').textContent='OUT  '+wireMessage(ports.lastOut)
@@ -423,12 +431,13 @@ $('panic').onclick=()=>{
   $('portInfo').textContent='Transport stopped. Check the receiver for any held notes.'
 }
 $('grant').onclick=async()=>{
+  if(!$('audioRecovery').hidden){
+    $('portInfo').textContent='Close MIDI and choose Restore audio before enabling MIDI.'
+    return
+  }
   $('grant').disabled=true
   try{
     if(!await ports.enable(()=>$('io').open))return
-    $('grant').hidden=true;$('routes').hidden=false;$('virtualChoice').hidden=false
-    for(const key of ['connect','off','panic'])$(key).hidden=false
-    $('midiIn').disabled=$('midiOut').disabled=false
     $('portInfo').textContent='Choose ports and apply. No ports selected by default.'
   }catch(e){$('portInfo').textContent='MIDI unavailable. '+e.message}
   finally{$('grant').disabled=false}
@@ -442,12 +451,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.15.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.12.html'
+    a.download='Volca-Revival-Studio-2.15.html'
     a.click()
   }
 }
