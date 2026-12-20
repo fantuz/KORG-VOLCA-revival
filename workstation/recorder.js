@@ -18,6 +18,11 @@ globalThis.TakeRecorder = (() => {
             // sample after a jump and its reported audio-clock frame.
             if(data==='timing')this.clock.frameChanges=[]
             this.nextFrame=null
+          }else if(data==='discard'){
+            // End an abandoned timing tap without flushing a partial WAV.
+            this.discarded=true
+            this.remaining=0
+            this.chunk=null
           }else if(this.remaining)this.finish()
         }
       }
@@ -33,6 +38,7 @@ globalThis.TakeRecorder = (() => {
         this.port.postMessage({finished:true,continuity:this.clock})
       }
       process([input],outputs){
+        if(this.discarded)return false
         if(this.remaining){
           // Some engines expose zero input channels between voices. Count
           // that quantum as silence so rests keep their duration in the WAV.
@@ -154,6 +160,20 @@ globalThis.TakeRecorder = (() => {
       this.active=false
       this.chunks=[]
       return partial
+    }
+    // The timing probe owns this private recorder and will never reuse it.
+    // A user take instead uses interrupt() to preserve complete PCM chunks.
+    discardProbe(){
+      this.abandoned=true
+      this.active=false
+      this.chunks=[]
+      const node=this.node
+      if(!node)return
+      this.node=null
+      node.port.onmessage=null
+      node.port.postMessage('discard')
+      node.port.close()
+      this.bus.disconnect(node)
     }
     stop(){
       if(this.active)this.node.port.postMessage('stop')

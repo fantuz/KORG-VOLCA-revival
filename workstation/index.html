@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.18</title>
+<title>Volca Revival Studio 2.19</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -71,6 +71,10 @@
    <button title="Copy current scene" id="copy">Copy to…</button></div>
   <div class="actions chain"><button id="chain" aria-pressed="false">Chain</button><input id="order" maxlength="256" aria-label="Scene order" title="One letter per bar, e.g. AABC" autocomplete="off" spellcheck="false"><button id="arrange" title="Edit the arrangement">Arrange</button></div>
   <div class="actions right"><button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" aria-label="Redo" title="Redo (Ctrl+Y)">↷</button><button id="reset" title="Clear all mutes and solos">Clear M/S</button></div>
+ </div>
+ <div id="sceneTiming" hidden>
+  <span id="nextLaunch"></span>
+  <span id="sceneLaunch" role="status" aria-live="polite" aria-atomic="true"></span>
  </div>
  <nav class="racks" aria-label="Instrument racks">
   <button data-rack="melody">Bass + Keys</button>
@@ -161,7 +165,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.18</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.19</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -686,7 +690,7 @@
  <p>Choose <b>Set lists → Try Evening set</b> for three songs, a printable cue sheet and a CSV running order. Use <b>Open</b> for a saved set, then <b>Load</b> a song when ready. Use <b>Save set</b> to keep your music. <b>XY pad</b> plays a synth by moving across pitch and level. Start a take first to include a live performance.</p>
  <p><b>Space</b> starts or pauses. Stop resets the clock and finishes a take. Pick an instrument part, then play the on-screen pads or the letters printed on them. Use <b>Overdub</b> to write live taps to the current step while playing. While stopped it advances one step per tap.</p>
  <p><b>Edit</b> by tapping the grid to toggle notes. Shift-click, right-click or use the part name and step numbers to inspect without erasing. A shorter length keeps the hidden notes. M and S mute and solo a part. Click an instrument name to mute its group.</p>
- <p><b>Scenes</b> launch on the next bar. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
+ <p><b>Scenes</b> launch on the next unscheduled bar. During playback, check <b>Next launch</b> under the scene buttons. A <b>Queued</b> choice can still be replaced. <b>Scheduled</b> means Studio has read its downbeat. <b>Reached</b> means the playhead arrived. Chain plays one letter per bar, then repeats. Repeated letters preserve independent loop phases. A change of scene restarts them. A manual launch leaves chain mode.</p>
  <p><b>Arrange</b> sets the tempo and meter for each bar. Choose a bar, enter BPM or a signature such as 7/8, then Set change and Apply. Set the tick to 48 to change tempo halfway through the first quarter. The main BPM is the starting value before any overrides.</p>
  <p><b>Record set</b> captures the stereo output, including live playing, for up to ten minutes. Press it again to finish, then save the WAV before the next take. Keep the tab active. This never uses the microphone.</p>
  <p><b>Sound</b> changes the local instrument across all scenes. Choose FM Bell, FM Electric or Modular on a pitched part and select <b>Edit patch</b>. Use the speaker to hear it without sending MIDI.</p>

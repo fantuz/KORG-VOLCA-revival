@@ -512,7 +512,11 @@ globalThis.StudioLongRehearsal=(()=>{
         if(id===revision)status('Cannot open this file. Choose a Studio rehearsal JSON up to 128 KiB.')
       }
     }
-    const cancel=()=>job?.abort()
+    const cancel=()=>{
+      if(!job||job.signal.aborted)return
+      status('Cancelling rehearsal and releasing its audio…')
+      job.abort()
+    }
     el('Cancel').onclick=cancel
     $('io').addEventListener('close',cancel)
     window.addEventListener('pagehide',cancel)

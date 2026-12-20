@@ -66,6 +66,38 @@ def _review_gaps(rows, groups, size):
                 agreement_bytes=matched, conflict_bytes=disputed, unknown_provenance_bytes=unidentified)
 
 
+def _source_support(rows, pairs, board, target):
+    """Count agreement with the last declaration, never infer physical reads.
+
+    Two earlier reports can be distinct from the target while sharing an
+    acquisition with one another. Require every edge of a three-way example.
+    """
+    separate = {(p["a"], p["b"]) for p in pairs
+                if p["source_history"][board]["relation"] == "distinct_documented"}
+    totals = dict(conflict=0, target_only=0, reused_or_unknown=0,
+                  one_distinct_match=0, multiple_distinct_matches=0)
+    for row in rows:
+        matches = sorted(i for i in row["agree"] if (i, target) in separate)
+        # Keep a small auditable witness rather than merging histories transitively.
+        witness = next(([a, b] for j, a in enumerate(matches)
+                        for b in matches[j+1:] if (a, b) in separate), matches[:1])
+        if row["disagree"]:
+            status = "conflict"
+            witness = []
+        elif not row["agree"]:
+            status = "target_only"
+        elif not witness:
+            status = "reused_or_unknown"
+        elif len(witness) == 1:
+            status = "one_distinct_match"
+        else:
+            status = "multiple_distinct_matches"
+        row["support"] = dict(status=status, distinct_from_target=matches,
+                              witness=witness, unconfirmed=sorted(set(row["agree"]) - set(matches)))
+        totals[status] += row["length"]
+    return totals
+
+
 def compare(sessions):
     result = collections_review.compare(sessions)
     target_id = len(sessions)
@@ -93,7 +125,8 @@ def compare(sessions):
         if view is None or size != view["expected_bytes"]:
             size = None  # An unknown or contradictory view cannot define the gaps.
         missing = None if size is None else size - sum(x["length"] for x in target)
-        boards[board] = dict(source_groups=groups, target_unreported_bytes=missing, ranges=rows,
+        support = _source_support(rows, result["pairs"], board, target_id)
+        boards[board] = dict(source_groups=groups, support_bytes=support, target_unreported_bytes=missing, ranges=rows,
                              **_review_gaps(rows, groups, size))
     result.update(scope="reported_range_sources", target=target_id, range_sources=boards)
     return result

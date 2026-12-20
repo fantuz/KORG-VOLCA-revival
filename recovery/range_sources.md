@@ -25,6 +25,22 @@ Keep folders, aliases and results outside the checkout. The output removes
 paths, digest values and private references. Treat offsets and counts as
 private too.
 
+## Which bytes have a second documented origin?
+
+In Studio 2.19 the offline review adds `support_bytes` per board. These five counts partition **reported target bytes only**. Missing target bytes remain separate. Check conflicts and identity gaps first.
+
+| Field | How to read it |
+| --- | --- |
+| `conflict` | At least one exact digest disagrees. Matching copies cannot overrule this. |
+| `target_only` | No comparable earlier digest covers exactly this interval. A partial overlap cannot establish agreement. |
+| `reused_or_unknown` | There is agreement, but every matching history shares a source with the target or lacks evidence of separation. |
+| `one_distinct_match` | At least one match is documented separately from the target. No two of those matches have documented separation from one another. |
+| `multiple_distinct_matches` | Two earlier matching reports and the target have three pairwise distinct documented histories. |
+
+For each row, `support.witness` lists up to two earlier session numbers. Inspect the corresponding pairs, plus each one's comparison with the target. `distinct_from_target` lists candidates even when another report conflicts. `unconfirmed` lists matches with reused or unknown origins. A conflict clears the witness. This is a check of declarations only. Even three distinct histories cannot confirm independent physical reads or a safe restore.
+
+For example, suppose B is an export derived from A and both match C's entire panel. A and B can each have a distinct history from C but cannot provide two distinct witnesses together. A separate D with a complete history and matching interval could establish the third documented origin. Keep original acquisition records and distinguish the main board from the panel.
+
 ## Read the result
 
 The full collection review remains available in `pairs`. Start with any

@@ -95,6 +95,47 @@ test('timing tap consumes input without a monitor and counts empty render quanta
   assert.equal(recorder.continuity.jumps,0)
 })
 
+test('discarding a private timing tap drops PCM, ends processing and prevents an abandoned start',async()=>{
+  const worklet={currentFrame:0,sampleRate:48000,
+    AudioWorkletProcessor:class{constructor(){this.port={}}},
+    registerProcessor:(_,source)=>{worklet.Writer=source}}
+  const ctx={audioWorklet:{async addModule(url){
+    vm.runInNewContext(decodeURIComponent(url.slice(url.indexOf(',')+1)),worklet)
+  }}}
+  const bus={connect(node){this.node=node},disconnect(node){assert.equal(this.node,node);this.node=null}}
+  let finished=0,created=0,closed=0
+  const recorder=()=>new TakeRecorder(ctx,bus,()=>finished++)
+  globalThis.AudioWorkletNode=class{
+    constructor(){
+      created++
+      this.writer=new worklet.Writer()
+      this.port={postMessage:data=>this.writer.port.onmessage({data}),close(){closed++}}
+      this.writer.port.postMessage=data=>this.port.onmessage?.({data})
+    }
+  }
+  try{
+    const r=recorder()
+    await r.start({timing:true})
+    const tap=r.node
+    assert.equal(tap.writer.process([[new Float32Array(4097)]],[]),true)
+    assert.equal(r.chunks.length,1)
+    r.discardProbe()
+    r.discardProbe()
+    assert.equal(tap.writer.process([[]],[]),false)
+    assert.equal(tap.port.onmessage,null)
+    assert.equal(closed,1)
+    assert.equal(bus.node,null)
+    assert.equal(r.active,false)
+    assert.equal(r.chunks.length,0)
+    assert.equal(finished,0)
+    const pending=recorder()
+    const arm=pending.start({timing:true})
+    pending.discardProbe()
+    await assert.rejects(arm,/interrupted/)
+    assert.equal(created,1)
+  }finally{delete globalThis.AudioWorkletNode}
+})
+
 test('empty worklet input preserves silent stereo frames across chunk boundaries',async()=>{
   let Writer
   const worklet={currentFrame:256,
@@ -163,6 +204,64 @@ function recording(rate,onsets){
   }
   return TakeRecorder.wav(rate,[samples])
 }
+
+test('Cancel releases the private clock before another rehearsal even after a delayed or failed close',async()=>{
+  const logs=[],created=[],releases=[]
+  let settle
+  const node={connect:()=>node,gain:{},disconnect(){logs.push('disconnect')}}
+  const sandbox={
+    Score,StudioTiming,performance,clearTimeout,clearInterval,setInterval,
+    document:{hidden:false,hasFocus:()=>true},
+    // Force only the 300 ms UI wait to expire. Never resolve the device
+    // promise implicitly or change any production timing limit.
+    setTimeout(fn,ms){return setTimeout(fn,ms===300?1:ms)},
+    AudioWorkletNode:class{},OfflineAudioContext:class{},
+    AudioContext:class{
+      constructor(){
+        this.state='running';this.currentTime=1;this.sampleRate=48000
+        this.id=1+created.length;created.push(this.id)
+      }
+      createGain(){return node}
+      createAnalyser(){return node}
+      async close(){
+        logs.push('close')
+        releases.push(this.id)
+        if(releases.length===1)await new Promise(resolve=>{settle=resolve})
+        if(releases.length===2)throw Error('Temporary device error')
+        this.state='closed'
+      }
+    },
+    StudioMix:class{
+      constructor(){this.output=node}
+      hit(){}
+    },
+    TakeRecorder:class{
+      async start(){this.active=true}
+      discardProbe(){logs.push('discard');this.active=false}
+      stop(){logs.push('unexpected flush')}
+    }
+  }
+  for(const file of ['./long_rehearsal.js','./benchmark.js'])
+    vm.runInNewContext(require('node:fs').readFileSync(require.resolve(file),'utf8'),sandbox)
+  const {rehearse}=sandbox.StudioBenchmark
+  const cancel=async()=>{
+    const controller=new AbortController()
+    let partial
+    await assert.rejects(rehearse({mode:'live',workload:'reference',signal:controller.signal,
+      onProgress:()=>controller.abort(),onPartial:r=>{partial=r}}),/cancelled/)
+    assert.equal(partial.reason,'cancelled')
+  }
+  await cancel()
+  assert.deepEqual(logs,['discard','disconnect','close'])
+  await assert.rejects(rehearse({workload:'reference'}),/still closing/)
+  assert.deepEqual(created,[1])
+  settle()
+  await new Promise(resolve=>setImmediate(resolve))
+  await cancel() // the second close fails
+  await cancel() // retry it before allocating the third context
+  assert.deepEqual(created,[1,2,3])
+  assert.deepEqual(releases,[1,2,2,3])
+})
 
 test('fresh probe captures the first voice setup margin independently of the step clock',async()=>{
   // Simulate first-voice construction advancing the audio clock by 29 ms.

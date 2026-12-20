@@ -7,9 +7,10 @@ const {pathToFileURL}=require('node:url')
 const live=process.argv.includes('--live')
 const warmSeries=process.argv.includes('--warm-series')
 const coldSeries=process.argv.includes('--cold-series')
+const study=process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
-async function trial(browser,file,dense,record,warm){
+async function trial(browser,file,dense,record,warm,disabled=false){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -19,7 +20,7 @@ async function trial(browser,file,dense,record,warm){
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -70,6 +71,8 @@ async function trial(browser,file,dense,record,warm){
       }
       const setup=audio
       let attached,graphReady=false
+      // In the cold control only, leave the clock wait, lead and score unchanged.
+      if(disabled)Voices.prototype.prepareOpening=function(){}
       const prepare=Voices.prototype.prepareOpening
       if(prepare)Voices.prototype.prepareOpening=function(...args){
         const stamp=performance.now(),before=this.ctx.currentTime
@@ -148,12 +151,13 @@ async function trial(browser,file,dense,record,warm){
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding})
+    },{dense,record,warm,live,series,sounding,disabled})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
-    assert.ok(result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0,JSON.stringify(result))
+    const witnessed=result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0
+    if(!study)assert.ok(witnessed,JSON.stringify(result))
     if(dense){
       result.opening=await page.evaluate(()=>window.opening)
       result.previewPeak=await page.evaluate(()=>window.previewPeak??null)
@@ -166,9 +170,9 @@ async function trial(browser,file,dense,record,warm){
       }
       if(sounding)assert.ok(result.previewPeak>=.002)
       if(result.edition.endsWith('2.17'))assert.equal(result.prepared,true)
-      if(result.edition.endsWith('2.18')){
+      if(/ 2\.1[89]$/.test(result.edition)){
         const skipped=!warm&&!record&&result.clock.policy==='warm'
-        assert.equal(result.prepared,!skipped)
+        assert.equal(result.prepared,!skipped&&!disabled)
         assert.equal(result.preparation?.phase,skipped?undefined:warm?'before-play':record?'setup':'clock-wait')
       }
       assert.equal(result.opening.voices,12)
@@ -207,15 +211,38 @@ async function trial(browser,file,dense,record,warm){
     }
     assert.deepEqual(errors,[])
     assert.equal(await page.evaluate(()=>!!ports.access),false)
+    if(study)return {...result,browser:browser.version(),status:witnessed?'observed':'unverified-onset'}
     console.log(JSON.stringify({browser:browser.version(),...result}))
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--study219','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(study){
+      assert.ok(series&&live&&files.length===2)
+      // Rotate all three cold conditions, then reverse, to vary startup order.
+      const sequence=coldSeries?[0,1,2,2,1,0,1,2,0,0,2,1]:[0,1,1,0,1,0,0,1]
+      const totals=[0,0,...(coldSeries?[0]:[])]
+      for(let run=0;run<5*sequence.length;run++){
+        const arm=sequence[run%sequence.length]
+        const edition=arm?'2.19':'2.18'
+        const meta={run:run+1,arm,edition,condition:sounding?'preview':warmSeries?'silent':'cold'}
+        let row
+        try{row=await trial(browser,files[Number(arm>0)],true,false,warmSeries,arm===2)}
+        catch(e){
+          if(!sounding||!e.message.includes('Preview not detected or never settled.'))throw e
+          row={status:'unconfirmed-preview'}
+        }
+        if(row.edition)assert.equal(row.edition,'Volca Revival Studio '+edition)
+        if(row.status==='observed')totals[arm]++
+        console.log('Start comparison '+JSON.stringify({...meta,measurement:row}))
+      }
+      assert.ok(totals.every(n=>n>=15),'Too few witnessed onsets in one condition')
+      return
+    }
     if(series){
       assert.ok(live&&files.length===2,'Use --live with --cold-series or --warm-series and two builds')
       // Five blocks of ABBA BAAB. One real Play per page, never reuse the transport.

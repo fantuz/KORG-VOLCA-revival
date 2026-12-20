@@ -1,5 +1,11 @@
 # Independent firmware research
 
+## 20 December 2026 · Which byte ranges have a second documented origin?
+
+The [W3C provenance model on derivation](https://www.w3.org/TR/prov-dm/#concept-derivation) distinguishes an entity produced from earlier material from the activity producing it. [RFC 8493 section 3](https://www.rfc-editor.org/rfc/rfc8493#section-3) describes completeness and checksum verification of packages. Neither gives evidence that a board was acquired twice.
+
+The [Bass and Keys range review](range_sources.md#which-bytes-have-a-second-documented-origin) checks relationships between earlier declarations as well as with the target. Fictional reports with a shared input, two exports of one source, unknown origins and an exact conflict exercise those boundaries. A different file name or a fresh export cannot stand in for a new acquisition. Physical recovery still needs board-specific evidence for both controllers and preserved settings.
+
 ## 20 December 2026 · What is missing from a comparison?
 
 A [BagIt archive](https://www.rfc-editor.org/rfc/rfc8493.html#section-3)

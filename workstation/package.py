@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.18.0"
+VERSION = "2.19.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -126,6 +126,14 @@ DOCS = {
     "docs/studio-2.17/Hosted-2.16-vs-2.17.json": "Hosted-2.16-vs-2.17.json",
     "docs/studio-2.17/Repeat-2.16-vs-2.17.json": "Repeat-2.16-vs-2.17.json",
     "docs/studio-2.17/Rehearsal-2.17.json": "Rehearsal-2.17.json",
+    "docs/studio-2.18/Windows-2.17-vs-2.18.json": "Windows-2.17-vs-2.18.json",
+    "docs/studio-2.18/Edge-repeat-2.17-vs-2.18.json": "Edge-repeat-2.17-vs-2.18.json",
+    "docs/studio-2.18/Intel-2.17-vs-2.18.json": "Intel-2.17-vs-2.18.json",
+    "docs/studio-2.18/Intel-repeat-2.17-vs-2.18.json": "Intel-repeat-2.17-vs-2.18.json",
+    "docs/studio-2.18/Hosted-2.17-vs-2.18.json": "Hosted-2.17-vs-2.18.json",
+    "docs/studio-2.18/Repeat-2.17-vs-2.18.json": "Repeat-2.17-vs-2.18.json",
+    "docs/studio-2.18/Rehearsal-2.18.json": "Rehearsal-2.18.json",
+    "workstation/sparse-opening.md": "sparse-opening.md",
     "workstation/chord-preparation.md": "chord-preparation.md",
     "workstation/probe-spacing.md": "probe-spacing.md",
     "recovery/range_sources.md": "range_sources.md",

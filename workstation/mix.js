@@ -55,10 +55,11 @@ globalThis.StudioMix = class StudioMix {
       set(send.gain,p.mix[i].send/100)
     })
   }
-  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24,origin){
+  hit(p,i,event,start,mix,elapsed=t=>t*Score.duration(p)/24,origin,opening){
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
-      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin})
+      event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin,
+        opening:event.offset===0?opening:undefined})
   }
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}

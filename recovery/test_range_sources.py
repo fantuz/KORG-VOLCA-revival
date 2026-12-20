@@ -16,6 +16,35 @@ from .test_collections_review import session
 
 
 class RangeSources(unittest.TestCase):
+    def test_agreeing_copies_cannot_count_as_two_distinct_acquisitions(self):
+        for model in ("bass", "keys"):
+            a, b, c, target = [session(i, model) for i in range(4)]
+            b[-1]["panel"] = deepcopy(a[-1]["panel"])
+            two = range_sources.compare([a, b, target])["range_sources"]
+            self.assertEqual(two["panel"]["support_bytes"]["one_distinct_match"], 8192)
+            self.assertEqual(two["panel"]["ranges"][0]["support"]["witness"], [1])
+            b[-1]["panel"]["entities"][-1] = "ref:another-export"
+            derived = range_sources.compare([a, b, target])["range_sources"]["panel"]
+            self.assertEqual(derived["support_bytes"]["one_distinct_match"], 8192)
+            self.assertEqual(two["main"]["support_bytes"]["multiple_distinct_matches"],
+                             two["main"]["agreement_bytes"])
+            three = range_sources.compare([a, b, c, target])["range_sources"]["panel"]
+            self.assertEqual(three["support_bytes"]["multiple_distinct_matches"], 8192)
+            self.assertEqual(three["ranges"][0]["support"]["witness"], [1, 3])
+            self.assertEqual(sum(three["support_bytes"].values()), 8192)
+
+    def test_missing_history_shared_inputs_and_partial_overlaps(self):
+        a, b, target = [session(i) for i in range(3)]
+        a[-1]["panel"] = deepcopy(target[-1]["panel"])
+        b[-1]["panel"].update(entities=None, complete=False)
+        panel = range_sources.compare([a, b, target])["range_sources"]["panel"]
+        self.assertEqual(panel["support_bytes"]["reused_or_unknown"], 8192)
+        self.assertEqual(panel["ranges"][0]["support"]["unconfirmed"], [1, 2])
+        short = session(5, panel=[digest(0, 64)])
+        panel = range_sources.compare([short, target])["range_sources"]["panel"]
+        self.assertEqual(panel["support_bytes"]["target_only"], 8192)
+        self.assertEqual(panel["ranges"][0]["support"]["witness"], [])
+
     def test_matching_claims_keep_reuse_and_unknown_origins_separate(self):
         for model in ("bass", "keys"):
             a, b, c, d = [session(i, model) for i in range(4)]
@@ -97,6 +126,8 @@ class RangeSources(unittest.TestCase):
                 dict(offset=576, length=7616, reason="target_unreported")])
             self.assertEqual(board["uncompared_bytes"], 8000)
             self.assertEqual(board["conflict_bytes"], 128)
+            self.assertEqual(board["support_bytes"]["conflict"], 128)
+            self.assertEqual(board["ranges"][1]["support"]["witness"], [])
             self.assertEqual(board["agreement_bytes"], 64)
             self.assertEqual(board["unknown_provenance_bytes"], 192)
             self.assertEqual([r["comparison"] for r in board["ranges"]],

@@ -65,6 +65,9 @@ header{min-height:70px;gap:24px}
 #bank button,#targets button{width:42px}
 #bank button[aria-pressed=true],#chain[aria-pressed=true]{background:var(--mint);color:#142422;border-color:transparent}
 #bank .queued{border:1px dashed var(--mint);color:var(--mint)}
+#sceneTiming{display:flex;flex-wrap:wrap;gap:3px 18px;padding:0 16px 10px;font:600 12px/1.4 var(--mono);color:var(--mint)}
+#nextLaunch{color:#f6d495}
+@media(max-width:820px){#sceneTiming{padding:0 10px 9px;font-size:11px}}
 #order{font-size:14px;width:106px;letter-spacing:.12em}
 .scene .right{margin-left:auto}
 #undo,#redo{font-size:20px;line-height:1;padding:4px 10px}

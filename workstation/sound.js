@@ -393,6 +393,9 @@ globalThis.Voices = class Voices {
     // One output per hit keeps a transport stop separate from the track gain.
     bus.connect(destination)
     const note = {t, end, sources, bus, level:bus.gain.value, origin:options.origin}
+    // Tag the actual shifted source, including a successful build retry.
+    // An unrelated pad or preview can have exactly the same start time.
+    if (options.opening && !options.sample && t > when) note.opening = options.opening
     this.live.add(note)
     let remaining = sources.length
     for (const node of sources) {
@@ -436,15 +439,25 @@ globalThis.Voices = class Voices {
     return removed
   }
 
-  stop(when = this.ctx.currentTime) {
+  stop(when = this.ctx.currentTime, opening, lead = 0) {
     const now = this.ctx.currentTime
     const at = Math.max(now, when)
+    let trace
     for (const note of this.live) {
-      if (note.t >= at) {
+      let cut = at
+      if (opening && note.opening === opening) {
+        // Only the automatic restart can pass a lead. Give a shifted hit
+        // one attack before the new step, without calling hit() again.
+        if (note.t === at) cut += lead
+        const ms = t => Math.round(t * 1e6) / 1000
+        trace = {startMs:ms(note.t), stopMs:ms(at),
+          action:cut > at ? 'kept' : note.t >= at ? 'discarded' : 'started'}
+      }
+      if (note.t >= cut) {
         // Discard queued hits immediately, including ones far beyond the playhead.
         this.discard(note, now)
       } else {
-        const end = Math.max(at, now + .004)
+        const end = Math.max(cut, now + .004)
         if (end >= note.end) continue
         note.end = end
         const gain = note.bus.gain
@@ -454,5 +467,6 @@ globalThis.Voices = class Voices {
         for (const node of note.sources) node.stop(end)
       }
     }
+    return trace
   }
 }

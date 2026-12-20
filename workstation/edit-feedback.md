@@ -158,9 +158,17 @@ transport and make another live edit to follow a new read.
 
 ## Replacing a scene near the downbeat
 
-A scene choice applies to the **next unscheduled bar**. If you choose B, then change your mind and choose C, the relevant time is when Studio reads B’s downbeat. A slow last chord can bring that read forward. Choose the replacement early, especially when the timing display reports protected steps.
+A scene choice applies to the **next unscheduled bar**. In Studio 2.19, look below the scene buttons while playing. **Next launch · Bar 02** tells you the earliest bar still open to a new choice. The transport at the top follows the playhead. The two bar numbers can differ by more than one with short measures.
 
-The [offline scene test](test_scene_deadline218_ui.cjs) starts A at 40 BPM, queues B, then clicks C. The last chord and the new downbeat each have eight attacks. The test exercises the actual scene buttons, scheduler and audio graph with a simulated clock.
+1. Choose B during A. **Scene B · Bar 02 · Queued** means you can still replace B. Choose C now to see **Scene C · Bar 02 · Queued · Replaced B**.
+2. If **Scheduled** appears first, Studio has already read that downbeat. Even with bar 1 still playing, choosing C can now show **Scene C · Bar 03 · Queued · B already scheduled for bar 02**.
+3. **Reached** means the transport display reached the requested bar. The solid scene button follows that display. A dashed border marks the outstanding choice. Check the actual output separately.
+
+Studio checks the scheduler again on each selection, including incoming Program Changes when scene selection is enabled. A click can cross the deadline between screen updates. Stop clears the display. Pause hides it and Resume shows the target again if a request remains in the queue. The display stays out of projects and exports.
+
+Pause preserves the distinction between **Queued** and **Scheduled**. Suppose B is already scheduled for bar 2 while the last step of A is still ahead of the playhead. If you pause now, Resume repeats that pending step and keeps B in bar 2. A later C request still targets bar 3, even if you made it before pressing Pause. If B was still queued when you paused, you can replace it until Studio reads the downbeat.
+
+The [2.19 offline scene test](test_scene_deadline219_ui.cjs) repeats the [2.18 timing exercise](test_scene_deadline218_ui.cjs) with the actual scene buttons, scheduler and audio graph on a simulated clock. It starts A at 40 BPM, queues B, then clicks C. The last chord and the new downbeat each have eight attacks.
 
 | Requested C before the next beat | Normal setup, read 32 ms early | 25 ms setup, read 383 ms early |
 | --- | --- | --- |

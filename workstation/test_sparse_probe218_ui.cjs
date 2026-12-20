@@ -120,14 +120,14 @@ async function replay({source,delay,control}){
     if(this.ctx===live?.audio&&live.inFirst&&args[7]===false)details.retries++
     return build.apply(this,args)
   }
-  Voices.prototype.stop=function(at){
+  Voices.prototype.stop=function(at,...args){
     if(this.ctx===live?.audio){
       details.stops++
       details.stopMinusStartMs=ms(at-live.firstAt)
       // Counterfactual only. Preserve the scheduler restart and deadlines.
       if(control==='retain')return
     }
-    return stop.call(this,at)
+    return stop.call(this,at,...args)
   }
   Voices.prototype.discard=function(note,at){
     if(this.ctx===live?.audio&&note.t===live.firstAt)details.discards++
@@ -140,7 +140,8 @@ async function replay({source,delay,control}){
   if(!r.markerTrace)throw Error(r.reason||'No Live trace')
   if(ctx||playing||ports.access||JSON.stringify(p)!==initial)throw Error('Unexpected editor activity')
   return {edition:document.title,delay,control,...details,restarts:r.restarts,attacks:r.attacks,
-    unmatched:r.unmatchedMarkers,status:r.status,first:r.markerTrace[0],second:r.markerTrace[1]}
+    unmatched:r.unmatchedMarkers,status:r.status,first:r.markerTrace[0],second:r.markerTrace[1],
+    openingRestart:r.openingRestart}
 }
 
 async function main(){
@@ -159,7 +160,8 @@ async function main(){
           await page.goto(pathToFileURL(file).href)
           const row=await page.evaluate(replay,{source,delay,control})
           console.log(JSON.stringify({test:'synthetic sparse opening',browser:browser.version(),...row}))
-          const stalled=delay!=='none',missing=stalled&&control==='normal'
+          const old=/ 2\.(17|18)$/.test(row.edition)
+          const stalled=delay!=='none',missing=old&&stalled&&control==='normal'
           assert.deepEqual(errors,[])
           assert.equal(row.retries,Number(delay==='during'))
           assert.equal(row.restarts,Number(stalled))
@@ -175,6 +177,11 @@ async function main(){
             const advance=control==='advance'?128000/source.rate:0
             assert.equal(row.stopMinusStartMs,+advance.toFixed(3))
             assert.equal(row.second.dueMs,+(source.secondDueMs+advance).toFixed(3))
+            if(!old&&control!=='retain'){
+              const startMs=20480000/source.rate+source.dueMs+source.shiftMs
+              assert.deepEqual(row.openingRestart,{startMs:+startMs.toFixed(3),
+                stopMs:+(startMs+advance).toFixed(3),action:advance?'started':'kept'})
+            }
           }
           assert.equal(row.status,missing?'incomplete':'ok')
           assert.equal(row.attacks,missing?5:6)

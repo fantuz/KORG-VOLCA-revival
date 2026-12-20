@@ -12,6 +12,8 @@ Starting in 2.18, cold Play starts the first clock check timer before building t
 
 ## Busy passages
 
+While playing in Studio 2.19, check **Next launch** below the scene buttons. If it already shows bar 3 while bar 1 plays, Studio has scheduled bar 2. Choose the replacement while its target still says **Queued**. [See how a slow last chord changes that deadline](edit-feedback.md#replacing-a-scene-near-the-downbeat).
+
 A single timer gap of 208 ms can trigger longer preparation. In 2.17 two local gaps of at least 96 ms with the second ending within 500 ms of the first can trigger it too. For the next second, busy Live steps can be scheduled up to 400 ms ahead. A [deferred edit](edit-feedback.md) may therefore wait for its next visit. The extension skips armed Overdub and MIDI routes. Studio can read a new scene early once the playhead has advanced into it. It cannot repair a missed deadline or compensate for a stopped output clock.
 
 Live and Balanced now also check how far the audio clock advanced while scheduling a chord. If a step with at least eight voices took 24 ms or more, Studio allows up to 400 ms of lead for the next step with at least eight audible attacks. At 75 ms it can also protect a lighter step. Each decision covers the immediately following step only. The timing report counts steps scheduled under this rule. The tempo and first step stay the same. Studio skips this extension with MIDI routes or armed Overdub. When changing a launch, choose the new scene before Studio reads the downbeat. See the [three replacement times](edit-feedback.md#replacing-a-scene-near-the-downbeat).

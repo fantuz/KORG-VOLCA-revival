@@ -34,7 +34,8 @@ jobs:
       - name: Replay probe delays and the sparse opening, then verify the 2.18 guide and worksheet
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
-          node workstation/test_scene_deadline218_ui.cjs studio.html
+          node workstation/test_scene_deadline219_ui.cjs studio.html
+          node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
           node workstation/test_guide218_ui.cjs
           node workstation/test_intel218_ui.cjs

@@ -133,6 +133,7 @@ globalThis.StudioTiming=class StudioTiming {
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
     this.origin=null
     this.openingStep=null
+    this.openingScene=null
     this.guard=0
     this.pressure=0
     this.dense=0
@@ -148,8 +149,26 @@ globalThis.StudioTiming=class StudioTiming {
     if(!ctx)return this.settings.lead
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
+    this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
     this.startedClocks.add(ctx)
     return this.startLead
+  }
+  get openingTag(){
+    if(this.openingScene!=null&&this.steps===this.openingStep?.step)return this.openingStep
+  }
+  // A severe stall can shift the opening attack onto the exact clock
+  // reading used to cancel pending sources before the second step. Allow
+  // only a single local voice, followed by a rest in that same scene.
+  stopForRestart(voices,now,score,next,ports=null,writing=false){
+    const first=this.openingStep
+    if(!first||this.openingScene==null||this.steps!==first.step+1||first.voices!==1||!first.late)
+      return voices.stop(now)
+    const rest=this.local(ports,writing)&&!ports?.notes&&next?.step>0&&next.queued==null&&
+      this.openingScene===next.scene&&score.scenes[next.scene].every((lane,i)=>{
+        const n=Score.timeAt(score,i,next.position)
+        return n===null||!Score.events(lane,i,n,n+1,{linked:score.linked}).length
+      })
+    first.restart=voices.stop(now,first,rest?this.settings.lead:0)
   }
   // Keep the audio clock in charge. A slow JS wake is a reason to queue
   // further ahead before the next deadline, never to move the playhead.
@@ -393,6 +412,9 @@ globalThis.StudioTiming=class StudioTiming {
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')
+    const restart=opening?.restart
+    if(restart)rows.push('Opening restart · source '+restart.startMs+' ms · stop '+restart.stopMs+
+      ' ms on audio clock · '+restart.action)
     if(this.gaps.length){
       rows.push('Timer gap p95 '+this.p95GapMs.toFixed(1)+' ms · max '+this.maxGapMs.toFixed(1)+' ms')
       if(this.mode!=='stage')rows.push(this.wakeGuards+' Live extensions')

@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.18'
-  document.title='Volca Revival Studio 2.18 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.19'
+  document.title='Volca Revival Studio 2.19 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -251,7 +251,7 @@ $('order').onchange=e=>{
 }
 $('chain').onclick=()=>{
   change(()=>p.chaining=!p.chaining)
-  if(clock){clock.queued=null;clock.index=-1}
+  if(clock){clock.queued=null;clock.index=-1;delete clock.resumeBars;delete clock.resumeLaunch}
   if(!p.chaining)p.scene=scene
   persist();sceneState()
   message(p.chaining?'One letter per bar. The chain starts on the next unscheduled downbeat.':'Repeating the current scene.')
@@ -259,11 +259,44 @@ $('chain').onclick=()=>{
 $('copy').onclick=()=>$('destination').showModal()
 $('cancel').onclick=()=>$('destination').close()
 $('reset').onclick=()=>change(()=>p.mix.forEach(m=>{m.solo=false;m.mute=false}))
+// Score.advance can consume a request before scheduleOne reads the downbeat.
+// Until that read a new choice can still replace it. Bar zero is the initial
+// scene, even while waiting for the very first external clock pulse.
+const canLaunchHere=c=>c.step===0&&c.bar>0
+const nextSceneBar=()=>clock.resumeBars?.length?clock.resumeBars.at(-1).bar+1:
+  canLaunchHere(clock)?clock.bar:clock.bar+1
+let sceneLaunch=null,displayedLaunchBar=null
+function paintLaunch(){
+  const bar=playing?nextSceneBar():null
+  if(displayedLaunchBar!==bar){
+    displayedLaunchBar=bar
+    $('sceneTiming').hidden=bar===null
+    $('nextLaunch').textContent=bar===null?'':'Next launch · Bar '+fmt(bar+1)
+  }
+  if(!sceneLaunch)return
+  if(!playing||p.chaining){
+    sceneLaunch=null
+    $('sceneLaunch').textContent=''
+    return
+  }
+  const cue=sceneLaunch
+  const state=bar<=cue.bar?'Queued':shown&&shown.bar>=cue.bar?'Reached':'Scheduled'
+  if(cue.state===state)return
+  cue.state=state
+  $('sceneLaunch').textContent='Scene '+S.letters[cue.scene]+' · Bar '+fmt(cue.bar+1)+' · '+state+cue.detail
+}
 function selectScene(s){
   p.chaining=false;p.scene=s
   if(playing){
+    // Resolve this click from the cursor, even between animation frames.
+    const bar=nextSceneBar(),now=ctx.currentTime
+    const prior=frames.find(f=>!f.step&&f.when>now&&f.bar===sceneLaunch?.bar)
+      ??clock.resumeBars?.at(-1)??frames.findLast(f=>canLaunchHere(f)&&f.when>now)
+    const detail=sceneLaunch?.bar===bar&&sceneLaunch.scene!==s
+      ?' · Replaced '+S.letters[sceneLaunch.scene]
+      :prior?' · '+S.letters[prior.scene]+' already scheduled for bar '+fmt(prior.bar+1):''
+    sceneLaunch={scene:s,bar,detail}
     clock.queued=s
-    message('Scene '+S.letters[s]+' queued for the next unscheduled bar.')
   }else{
     if(clock)halt(true)
     scene=s;render()
@@ -278,9 +311,11 @@ for(const [s,letter] of [...S.letters].entries()){
   })
 }
 function sceneState(){
+  paintLaunch()
+  const queued=playing&&!p.chaining?(sceneLaunch?.scene??clock.queued):null
   bank.forEach((b,s)=>{
     pressed(b,s===scene)
-    b.classList.toggle('queued',clock?.queued===s)
+    b.classList.toggle('queued',queued===s&&sceneLaunch?.state!=='Reached')
   })
   pressed($('chain'),p.chaining)
 }
@@ -864,9 +899,9 @@ $('restoreAudio').onclick=async()=>{
     message('Check your audio device, then choose Restore audio again.')
   }finally{button.disabled=false}
 }
-function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin){
+function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin,opening){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix,elapsed,origin)
+  graph.hit(current,i,event,start,mix,elapsed,origin,opening)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -915,7 +950,8 @@ function schedule(firstStamp){
   // Account for voice setup time. Yield to Stop and input even under sustained load.
   for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
     if(timing.observeStep(when,now)){
-      voices.stop(now);ports.silence(false);when=now+timing.settings.lead;frames=[]
+      timing.stopForRestart(voices,now,p,clock,ports,write)
+      ports.silence(false);when=now+timing.settings.lead;frames=[]
       globalThis.StudioRehearsal?.silence()
       message('Playback re-timed after a browser delay. Keep this tab active while recording.')
     }
@@ -927,7 +963,11 @@ function schedule(firstStamp){
 }
 function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const c=clock
-    if(c.step===0&&c.bar>0&&c.queued!==null){
+    if(canLaunchHere(c)&&c.resumeBars?.length){
+      // This downbeat was already read before Pause. Leave the user's
+      // later choice queued for the first bar that was still open.
+      c.resumeBars=c.resumeBars.slice(1)
+    }else if(canLaunchHere(c)&&c.queued!==null){
       if(c.scene!==c.queued){c.scene=c.queued;c.position=0}
       c.queued=null
     }
@@ -957,14 +997,15 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     }
     // A long Keys gate or Monotribe tie can reach past several short measures.
     let remaining=activeBar.steps-c.step
-    if(c.queued===null&&p.chaining){
+    const nextScene=c.resumeBars?.[0]?.scene??c.queued
+    if(nextScene===null&&p.chaining){
       for(let j=1;remaining<64&&j<=p.chain.length;j++){
         const index=(c.index+j)%p.chain.length
         if(S.letters.indexOf(p.chain[index])!==c.scene)break
         remaining+=arrangementMap().bars[index].steps
         if(j===p.chain.length)remaining=Infinity
       }
-    }else if(c.queued===null||c.queued===c.scene)remaining=Infinity
+    }else if(nextScene===null||nextScene===c.scene)remaining=Infinity
     // Remember only local steps. Use their original time map and scene
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
@@ -979,12 +1020,17 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       if(edit&&events.length)edit.occupied.add(i)
       const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
       for(const event of events){
-        trigger(i,event,when,mix,true,elapsed,stamp,origin)
+        trigger(i,event,when,mix,true,elapsed,stamp,origin,timing.openingTag)
         if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
     frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit})
-    S.advance(c,p,activeBar.steps)
+    if(c.resumeBars?.length){
+      const pending=c.queued
+      c.queued=nextScene
+      S.advance(c,p,activeBar.steps)
+      c.queued=pending
+    }else S.advance(c,p,activeBar.steps)
     return elapsed(24)
 }
 function showTiming(frame){
@@ -1034,6 +1080,11 @@ function start(preview=null){
   if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
+  if(!p.chaining&&clock.resumeLaunch){
+    sceneLaunch=clock.resumeLaunch
+    delete clock.resumeLaunch
+  }else if(!p.chaining&&clock.queued!==null)
+    sceneLaunch={scene:clock.queued,bar:nextSceneBar(),detail:''}
   const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview)
   const now=ctx.currentTime
   playing=true;when=now+lead
@@ -1059,8 +1110,17 @@ function halt(reset,interrupted=false){
   clearInterval(timer);clearTimeout(watchdog)
   ports.silence(true,interrupted)
   stopInput()
+  // Rewinding to the first unread audio frame must not lose B when
+  // advance() already consumed B, nor move a later request for C into B.
+  if(!reset&&playing&&!p.chaining&&sceneLaunch&&sceneLaunch.state!=='Reached'){
+    const pending=sceneLaunch.bar===nextSceneBar()
+    const bars=frames.filter(canLaunchHere).map(({bar,scene})=>({bar,scene}))
+    clock.resumeBars=bars.concat(clock.resumeBars??[])
+    clock.resumeLaunch={...sceneLaunch,state:null}
+    if(pending)clock.queued=sceneLaunch.scene
+  }
   if(!reset&&frames.length){
-    clock={...frames[0],queued:clock.queued}
+    clock={...frames[0],queued:clock.queued,resumeBars:clock.resumeBars,resumeLaunch:clock.resumeLaunch}
     activeBar=clock.activeBar
     measureMap=clock.measureMap
   }
@@ -1075,8 +1135,8 @@ function halt(reset,interrupted=false){
     $('position').textContent='01.01'
     document.querySelectorAll('.beat,.current,.now').forEach(n=>n.classList.remove('beat','current','now'))
     if(recorder?.active)recorder.stop()
-    sceneState()
   }
+  sceneState()
   playState()
 }
 $('play').onclick=async()=>{
@@ -1152,6 +1212,8 @@ function update(){
     ruler.forEach((b,n)=>b.classList.toggle('current',n===shown.step%16))
     sceneState()
   }
+  // A lookahead can read a new downbeat without advancing the playhead.
+  if(playing)paintLaunch()
   if(now-lastMeter>.04){
     lastMeter=now
     if(recorder.active){

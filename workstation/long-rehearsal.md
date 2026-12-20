@@ -1,5 +1,26 @@
 # One-minute rehearsal
 
+## Cancel and restart in Studio 2.19
+
+Select **Cancel rehearsal**. Studio stops its private timing recorder,
+discards unsaved probe audio and disconnects the silent monitor. The
+clock readings already collected remain available as a partial report.
+The editor's own recorder, project and MIDI settings stay separate.
+
+When **Run 60 s** is available, you can start again. There is no fixed
+cooldown. If the driver has yet to release the previous timing context,
+Studio refuses to open a second one. Wait briefly and try again. If that
+message persists, save your project and reopen Studio. The controls can
+return after a 300 ms wait for closure, even while the device is still
+finishing. A rejected close gets another attempt on the next timing check.
+
+On a Mac, run **Live** and **Probes only**, cancel in the first bar and
+restart immediately. Repeat with **23 parts** on the same output. Keep
+the two reports, including any timeout. Run each score again from a fresh
+window without a cancellation. Compare the four clock windows, missed
+voices and probe alignment. A fast start or prompt context closure alone
+cannot establish a stable clock for the full minute.
+
 ## Locate a slow passage in Studio 2.18
 
 Open a full or interrupted report and expand **Block times**. The first and
@@ -173,3 +194,28 @@ object. A result marked `unavailable` records a failed attempt and cannot
 be opened as a completed rehearsal. Separate clean-install checks skip this
 test. For an interactive comparison, launch Studio normally and run both
 loads through **MIDI → Timing**.
+
+### Repeat the cancellation comparison
+
+Save the [Studio 2.18 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/1bf06c46b38419f86f231f5ad6ca3faa6f04caf9/studio.html)
+as `previous.html` with its original bytes. Use the 2.19 editor as
+`studio.html`. Run the following from the repository root.
+
+```sh
+node --test workstation/test_benchmark_units.cjs workstation/test_long.cjs
+node workstation/test_clock_restarts219.cjs previous.html studio.html
+```
+
+The [Mac workflow](../.github/workflows/studio-clock-restarts-219.yml)
+repeats the four cases with `CONTROL_ORDER=reverse` on a second host.
+Each case uses a fresh muted browser and one page for cancellation and
+restart. The test observes the first positive clock reading every 10 ms,
+the recorder arm, its stop or discard and the close promise. All history
+timestamps use the page's clock in milliseconds. The audio clock values
+`seconds` and `armClock` are in seconds. `detached` records whether the
+recorder's message handler was gone when the cleanup call returned.
+
+Add `--smoke` for a four-bar restart. Full comparisons use 32 bars.
+The study retains interrupted timelines separately from full reports.
+A completed study can contain a timeout. The original release check
+still fails on a timeout. Neither check measures physical audio delivery.

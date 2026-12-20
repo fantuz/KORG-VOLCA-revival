@@ -3,6 +3,7 @@ const assert = require('node:assert/strict')
 const test = require('node:test')
 require('./sound.js')
 require('./project.js')
+require('./latency.js')
 
 class Param {
   events = []
@@ -217,6 +218,90 @@ test('an overdue gate keeps its attack and duration without moving the following
   assert.ok(late.end<1.080)
   for(const source of late.sources)source.onended()
   assert.equal(engine.live.size,0)
+})
+
+test('a same-clock restart preserves only the tagged opening for one lead, then explicit Stop still wins',()=>{
+  const audio={...ctx,currentTime:1}
+  const engine=new Voices(audio,master,voices.noise)
+  const opening={}
+  const add=tag=>engine.hit(track,.75,.5,36,122,'bass',{opening:tag})
+  add(opening)
+  add(undefined) // Pad at the same time with the same pitch.
+  add({}) // A previous playback, also with the same pitch.
+  const [first,pad,prior]=engine.live
+  const starts=first.sources.map(node=>node.startAt)
+  assert.deepEqual(engine.stop(1,opening,.012),{startMs:1000,stopMs:1000,action:'kept'})
+  assert.deepEqual([...engine.live],[first])
+  assert.equal(pad.bus.target,null)
+  assert.equal(prior.bus.target,null)
+  assert.deepEqual(first.sources.map(node=>node.startAt),starts)
+  assert.ok(first.sources.every(node=>node.endAt===1.012))
+  engine.stop()
+  assert.equal(engine.live.size,0)
+  assert.equal(first.bus.target,null)
+})
+
+test('archived sparse replays keep the original timing and distinguish the benchmark from production',()=>{
+  const marker=require('./sparse-probe-2.19.json')
+  const editor=require('./opening-restart-2.19.json')
+  assert.equal(marker.length,14)
+  assert.equal(editor.length,18)
+  for(const edition of ['2.18','2.19']){
+    const rows=marker.filter(r=>r.edition.endsWith(edition))
+    assert.equal(rows.length,7)
+    for(const delay of ['before','during']){
+      const controls=rows.filter(r=>r.delay===delay)
+      assert.deepEqual(controls.map(r=>r.control),['normal','retain','advance'])
+      assert.deepEqual(controls.map(r=>r.attacks),[edition==='2.18'?5:6,6,6])
+      const [r,,later]=controls
+      assert.equal(r.restarts,1)
+      assert.equal(r.first.shiftMs,237.224)
+      assert.equal(r.stopMinusStartMs,0)
+      assert.equal(r.second.dueMs,423.224)
+      if(edition==='2.19'){
+        assert.equal(r.openingRestart.action,'kept')
+        assert.equal(r.openingRestart.startMs,r.openingRestart.stopMs)
+        assert.equal(later.openingRestart.action,'started')
+        assert.ok(later.openingRestart.stopMs>later.openingRestart.startMs)
+      }
+    }
+    const trials=editor.filter(r=>r.edition.endsWith(edition))
+    assert.equal(trials.length,9)
+    assert.deepEqual(trials.filter(t=>t.onsetMs!==null).map(t=>t.scenario),
+      edition==='2.19'?['rest','retrigger']:['retrigger'])
+    assert.equal(trials.find(t=>t.scenario==='rest').calls,1)
+    assert.deepEqual(trials.find(t=>t.scenario==='midi').midi,[9,8,'clear',8])
+  }
+})
+
+test('only the local Live opening is eligible, and it must still be local at restart',()=>{
+  const song=Score.make()
+  const pos=Score.cursor(song)
+  const engine={stop:(now,first,lead)=>({now,first:!!first,lead})}
+  const local={mode:'internal',buses:[]}
+  const inputs=[{input:{}},{output:{}},{buses:[{}]},{mode:'send'},{mode:'follow'},{notes:true}]
+  const run=(mode,atStart,atStop,writing=false)=>{
+    const t=new StudioTiming()
+    t.select(mode)
+    t.begin({},song,pos,atStart)
+    t.observeStep(.024,0)
+    const tag=t.openingTag
+    t.observeVoice(.024,.261)
+    assert.equal(t.observeStep(.149,.261),true)
+    assert.equal(t.openingTag,undefined)
+    t.stopForRestart(engine,.261,song,{...pos,step:1,position:1},atStop,writing)
+    assert.equal(t.openingTag,undefined)
+    return {tag:!!tag,lead:t.openingStep.restart?.lead}
+  }
+  assert.deepEqual(run('live',local,local),{tag:true,lead:.012})
+  for(const changes of inputs){
+    const routed={...local,...changes}
+    assert.deepEqual(run('live',routed,local),{tag:false,lead:undefined})
+    assert.deepEqual(run('live',local,routed),{tag:true,lead:0})
+  }
+  assert.deepEqual(run('live',local,local,true),{tag:true,lead:0})
+  for(const mode of ['balanced','stage'])
+    assert.deepEqual(run(mode,local,local),{tag:false,lead:undefined})
 })
 
 test('a cold build crossing the gate gets at most one retry and Stop sees only one graph',()=>{

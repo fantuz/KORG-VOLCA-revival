@@ -1,0 +1,724 @@
+[
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "none",
+    "control": "normal",
+    "retries": 0,
+    "discards": 0,
+    "stops": 0,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": -29.89,
+      "restart": false
+    },
+    "monitor": {
+      "peak": 0.07493,
+      "attack": true
+    },
+    "restarts": 0,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": 12.39,
+      "shiftMs": 0,
+      "dueMs": 24,
+      "peak": 0.074921,
+      "wavQuietMs": null,
+      "windowComplete": true,
+      "attackMs": 30.431
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4,
+      "stepMs": 35.89,
+      "entryMs": 35.89,
+      "readyMs": 35.89,
+      "shiftMs": 0,
+      "dueMs": 311.5,
+      "peak": 0.047638,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 317.891
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "before",
+    "control": "normal",
+    "retries": 0,
+    "discards": 1,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0,
+      "attack": false
+    },
+    "restarts": 1,
+    "attacks": 5,
+    "unmatched": [
+      1
+    ],
+    "status": "incomplete",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0,
+      "wavQuietMs": null,
+      "windowComplete": true,
+      "attackMs": null
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "before",
+    "control": "retain",
+    "retries": 0,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.1,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "before",
+    "control": "advance",
+    "retries": 0,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 102.626,
+      "restart": true
+    },
+    "stopMinusStartMs": 2.902,
+    "monitor": {
+      "peak": 0.06442,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.064423,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.5,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 426.126,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 432.54
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "during",
+    "control": "normal",
+    "retries": 1,
+    "discards": 1,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0,
+      "attack": false
+    },
+    "restarts": 1,
+    "attacks": 5,
+    "unmatched": [
+      1
+    ],
+    "status": "incomplete",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0,
+      "wavQuietMs": null,
+      "windowComplete": true,
+      "attackMs": null
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.6,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "during",
+    "control": "retain",
+    "retries": 1,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 5.1,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.18",
+    "delay": "during",
+    "control": "advance",
+    "retries": 1,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 102.626,
+      "restart": true
+    },
+    "stopMinusStartMs": 2.902,
+    "monitor": {
+      "peak": 0.06442,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.064423,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 426.126,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 432.54
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "none",
+    "control": "normal",
+    "retries": 0,
+    "discards": 0,
+    "stops": 0,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": -29.89,
+      "restart": false
+    },
+    "monitor": {
+      "peak": 0.07493,
+      "attack": true
+    },
+    "restarts": 0,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": 12.39,
+      "shiftMs": 0,
+      "dueMs": 24,
+      "peak": 0.074921,
+      "wavQuietMs": null,
+      "windowComplete": true,
+      "attackMs": 30.431
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.5,
+      "stepMs": 35.89,
+      "entryMs": 35.89,
+      "readyMs": 35.89,
+      "shiftMs": 0,
+      "dueMs": 311.5,
+      "peak": 0.047638,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 317.891
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "before",
+    "control": "normal",
+    "retries": 0,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 5.8,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    },
+    "openingRestart": {
+      "startMs": 725.623,
+      "stopMs": 725.623,
+      "action": "kept"
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "before",
+    "control": "retain",
+    "retries": 0,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 5.2,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "before",
+    "control": "advance",
+    "retries": 0,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 102.626,
+      "restart": true
+    },
+    "stopMinusStartMs": 2.902,
+    "monitor": {
+      "peak": 0.06442,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.064423,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.2,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 426.126,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 432.54
+    },
+    "openingRestart": {
+      "startMs": 725.623,
+      "stopMs": 728.526,
+      "action": "started"
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "during",
+    "control": "normal",
+    "retries": 1,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.7,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    },
+    "openingRestart": {
+      "startMs": 725.623,
+      "stopMs": 725.623,
+      "action": "kept"
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "during",
+    "control": "retain",
+    "retries": 1,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 99.724,
+      "restart": true
+    },
+    "stopMinusStartMs": 0,
+    "monitor": {
+      "peak": 0.07653,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.076538,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.3,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 423.224,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 429.637
+    }
+  },
+  {
+    "test": "synthetic sparse opening",
+    "browser": "151.0.7922.34",
+    "edition": "Volca Revival Studio 2.19",
+    "delay": "during",
+    "control": "advance",
+    "retries": 1,
+    "discards": 0,
+    "stops": 1,
+    "step2": {
+      "dueMs": 161.5,
+      "lateMs": 102.626,
+      "restart": true
+    },
+    "stopMinusStartMs": 2.902,
+    "monitor": {
+      "peak": 0.06442,
+      "attack": true
+    },
+    "restarts": 1,
+    "attacks": 6,
+    "unmatched": [],
+    "status": "ok",
+    "first": {
+      "step": 1,
+      "wakeMs": null,
+      "stepMs": 24,
+      "entryMs": 12.39,
+      "readyMs": -237.224,
+      "shiftMs": 237.224,
+      "dueMs": 24,
+      "peak": 0.064423,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 267.937
+    },
+    "second": {
+      "step": 3,
+      "wakeMs": 4.5,
+      "stepMs": 106,
+      "entryMs": 106,
+      "readyMs": 106,
+      "shiftMs": 0,
+      "dueMs": 426.126,
+      "peak": 0.046539,
+      "wavQuietMs": 100,
+      "windowComplete": true,
+      "attackMs": 432.54
+    },
+    "openingRestart": {
+      "startMs": 725.623,
+      "stopMs": 728.526,
+      "action": "started"
+    }
+  }
+]

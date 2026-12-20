@@ -309,7 +309,24 @@ globalThis.StudioBenchmark=(()=>{
     finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
 
+  // Bound the wait for Cancel, not the lifetime of the device. A slow close
+  // must still finish before the next private timing context can open.
+  let closing=null
+  async function release(ctx){
+    const request=closing={ctx}
+    try{await ctx.close()}
+    catch{
+      if(ctx.state!=='closed'){
+        request.failed=true
+        return
+      }
+    }
+    closing=null
+  }
   async function take(song,mode,signal,load,sustained,session=null){
+    if(closing?.failed)await bounded(release(closing.ctx),null,300).catch(()=>{})
+    if(closing)throw Error('Previous timing audio is still closing. Try again shortly. If this persists, save your project and reopen Studio.')
+    if(signal?.aborted)throw Error('Timing check cancelled.')
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
@@ -318,12 +335,13 @@ globalThis.StudioBenchmark=(()=>{
     const buffer=globalThis.StudioOutput?.current??'interactive'
     const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
-    let interval,recorder,closed=false
+    let interval,recorder,monitor,closed=false
     async function capture(){
       const graph=new StudioMix(ctx,song)
       // Match Studio's pre-roll through the post-master meter. The monitoring
       // branch is always at zero gain. The parallel worklet only copies samples.
       const meter=ctx.createAnalyser(),silence=ctx.createGain()
+      monitor=silence
       meter.fftSize=1024
       const observe=session?null:observeOpening(meter,ctx.sampleRate)
       silence.gain.value=0
@@ -349,7 +367,7 @@ globalThis.StudioBenchmark=(()=>{
           const mix=Score.params(target,scene,i,n)
           for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
             const entry=target===song?ctx.currentTime:null
-            const start=mixer.hit(target,i,hit,when,mix,elapsed)
+            const start=mixer.hit(target,i,hit,when,mix,elapsed,undefined,timing.openingTag)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
             timing.observeVoice(due,ready)
             if(session)session.voice(j,timing.stepVoices,target===song?'probe':roll?'roll':'ordinary',
@@ -371,6 +389,7 @@ globalThis.StudioBenchmark=(()=>{
       recorder=new TakeRecorder(ctx,meter,finish)
       const connected=performance.now()
       if(ctx.state!=='running')await ctx.resume()
+      if(closed)return
       const running=performance.now()
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
@@ -407,7 +426,9 @@ globalThis.StudioBenchmark=(()=>{
               stepMs=round((when-now)*1000)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
-                graph.voices.stop(now)
+                // The marker sequence opens on step zero and its first
+                // bar has 14 steps. The opening check only reads step 1.
+                timing.stopForRestart(graph.voices,now,song,{...steps[j],step:j})
                 if(band)band.voices.stop(now)
                 when=now+timing.settings.lead
               }
@@ -448,6 +469,7 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
         minMarginMs:round(timing.minMarginMs),
@@ -461,8 +483,11 @@ globalThis.StudioBenchmark=(()=>{
     finally{
       closed=true
       clearInterval(interval)
-      if(recorder?.active)recorder.stop()
-      await bounded(ctx.close(),null,300).catch(()=>{})
+      // Stop listening before close. A cancelled take has no use for an
+      // asynchronous stop acknowledgement, final PCM chunks or a WAV.
+      try{recorder?.discardProbe?.()}catch{} // already disconnected
+      try{monitor?.disconnect()}catch{}
+      await bounded(release(ctx),null,300).catch(()=>{})
     }
   }
 
