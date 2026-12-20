@@ -2,7 +2,7 @@
 
 ## [Studio 2.14 · Live feedback and MIDI after sleep](https://github.com/fantuz/KORG-VOLCA-revival/milestone/35) · 20 December 2026
 
-[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0)
+[Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0) · [Measured results and limitations](workstation/results-2.14.md)
 
 | Feature | Try it in Studio |
 | --- | --- |

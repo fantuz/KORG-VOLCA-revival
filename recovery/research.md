@@ -1,5 +1,21 @@
 # Independent firmware research
 
+## 20 December 2026 · Did a second digest come from a second read?
+
+A service can return two reports about the same file. Comparing their reported digests checks a narrow claim. It does not count independent acquisitions. The [Bass and Keys comparison](byte_comparison.md) leaves that question open even for matching records.
+
+The Library of Congress [PREMIS 3.0 Data Dictionary, §1.5.2.3](https://www.loc.gov/standards/premis/v3/premis-3-0-final.pdf#page=73) records who created the initial digest. For each controller, keep a private note of the acquisition event, the operator or tool, the origin of the digest and the exported byte order. Two report identifiers alone cannot establish two reads.
+
+| Material received | What can we compare? | What remains open? |
+| --- | --- | --- |
+| Two matching digest lists from a single export | Agreement of the declarations | Independent acquisition |
+| One digest for the whole panel and two for different parts | Coverage and span boundaries | Contents until equivalent spans are reported |
+| A pair of matching per-range reports tied to separate documented captures | The reported values for aligned ranges | Direct content verification, excluded regions, settings, physical restore and two cold starts |
+
+[BagIt §2.1.3](https://www.rfc-editor.org/rfc/rfc8493.html#section-2.1.3) links each payload file name to a checksum. A service archive can use that approach to track its original files. Keep the archive manifest separate from the interval declarations. A file digest and a controller span describe the same bytes only if the file represents that precise range in the agreed order. Headers, filling gaps and joining exports change the comparison.
+
+This work used the [synthetic tests](test_byte_comparison.py) only. The [physical evidence request](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) remains open. No real unit, firmware or service image was accessed.
+
 ## 19 December 2026 · Do both board identities survive service?
 
 The [2.10 worksheet](board_records.md) distinguishes a provider's product identifier, physical part, individual board and ordinary export size. A Keys FY controller can report an FD prefix. That observation leaves an apparent 512 KiB ordinary export unresolved. Both panels also share identification fields with related parts. The [synthetic checks](test_board_records.py) preserve conflicting evidence even when two reports agree with one another or the service timeline looks complete. No personal unit has been identified or connected.

@@ -43,7 +43,7 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.14
 
-**[Interactive 2.14 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/)** · [Live feedback](workstation/edit-feedback.md) · [Mac clock checks](workstation/partial-clock.md) · [MIDI after sleep](workstation/midi-wake.md) · [Windows setup](desktop/install_check.md)
+**[Interactive 2.14 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/)** · [Timing and upgrade results](workstation/results-2.14.md) · [Live feedback](workstation/edit-feedback.md) · [Mac clock checks](workstation/partial-clock.md) · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/intel.html) · [MIDI after sleep](workstation/midi-wake.md) · [Windows setup](desktop/install_check.md)
 
 
 **[Previous interactive 2.13 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.13/)** · [Clock measurements and installation results](workstation/results-2.13.md)

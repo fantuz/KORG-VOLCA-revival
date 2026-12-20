@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare a silent Studio 2.14 rehearsal in Chrome and the Intel Mac desktop app. Review full or partial clock readings locally.">
+<link rel="icon" href="data:,">
+<title>Intel Mac clock check · Volca Revival Studio 2.14</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#bdc5df;--line:#394461;--panel:#1d2339;--dark:#101322;--mint:#87e5ff;--gold:#ffba80;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 74vw 610px at 12% 0,#292653,transparent),#11131f;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1290px;margin:auto;padding:0 clamp(16px,4.5vw,60px)}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:hover{color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+[hidden]{display:none!important}
+button,summary,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--mint)}
+button,.launch,.pick{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;font-weight:650;font-size:15px;line-height:1.3;padding:10px 15px;background:var(--dark);min-height:44px;text-align:center}
+button:hover{border-color:var(--mint)}
+.launch,.pick{background:var(--mint);color:#11162b;text-decoration:none;gap:10px;border-color:transparent}
+.launch:hover,.pick:hover{color:#11162b;background:#def6ff}
+header,header div,.brand,.row,footer,.toolbar,.files{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+header{padding-block:24px;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:17px;letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+.brand span{color:var(--mint);border:1px solid #5968a0;font:600 14px var(--mono);letter-spacing:.03em;padding:3px 8px;border-radius:6px}
+header a{font-size:15px;font-weight:650;text-decoration:none}
+h1,h2,h3,p,ol{margin:0;text-wrap:pretty}
+h1,h2,h3{line-height:1.13;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(34px,4.2vw,54px);letter-spacing:-.042em;margin:10px 0 14px}
+h2{font-size:clamp(22px,2vw,27px)}
+h3{font-size:20px}
+p,li{color:#e0e4f3}
+strong{color:var(--ink)}
+.small,footer{font-size:14px;color:var(--dim)}
+.eyebrow,.tag{color:var(--gold);font:600 13px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.hero{margin:35px 0 26px}
+.hero p:last-child{max-width:78ch;font-size:17px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,46px);padding:0 0 26px;border-bottom:1px solid var(--line)}
+.steps li{font-size:15px;color:#d5daf0}
+.steps h3{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:17px;letter-spacing:-.01em;margin-bottom:9px}
+.steps span{display:inline-grid;place-items:center;width:27px;min-width:27px;height:27px;background:#253f62;color:var(--mint);border-radius:7px;font:600 14px var(--mono)}
+.toolbar{margin:24px 0 8px}
+.toolbar button{font-size:14px;color:var(--dim);padding:8px 13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:18px 0}
+.card{background:linear-gradient(135deg,#242c48,#191d30);border-radius:13px;border:1px solid var(--line);padding:clamp(16px,2vw,26px);min-width:0}
+.tag{letter-spacing:.025em;text-transform:none;border:1px solid #405675;color:var(--mint);background:#203048;border-radius:30px;padding:4px 10px;font-size:12px}
+.tag.warn{color:var(--gold);border-color:#8c6044;background:#423031}
+.files{margin-top:19px;gap:9px;justify-content:flex-start}
+.pick{position:relative;cursor:pointer}
+.pick:focus-within{outline:3px solid var(--gold);outline-offset:4px}
+.pick input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.card button{background:transparent;color:var(--dim)}
+.info{font-size:15px;margin-top:14px}
+.warning{color:var(--gold);font-size:14px;margin-top:12px}
+table{width:100%;border-collapse:separate;border-spacing:0 4px;margin-top:14px}
+th,td{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;padding:9px min(1vw,12px)}
+thead th{color:var(--dim);font-size:13px;padding-block:2px}
+tr>*:first-child{text-align:left;border-radius:6px 0 0 6px}
+tr>*:last-child{border-radius:0 6px 6px 0}
+tbody tr{background:var(--dark)}
+tbody th{font-weight:550}
+td{color:#e4eaff;font-family:var(--mono)}
+td:last-child{font-weight:650;color:var(--mint)}
+td.unavailable{font-family:inherit;text-align:left;color:var(--dim);font-weight:500;font-size:14px}
+.tail td,.tail th,td.issue{color:var(--gold)}
+.meta{font-size:14px;color:var(--dim);margin-top:10px}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:5px}
+summary{font-weight:650;font-size:15px;color:var(--mint);padding:9px 0}
+details table{margin-top:3px}
+.note{border-left:3px solid var(--mint);background:var(--panel);border-radius:0 8px 8px 0;padding:15px 20px;margin:18px 0 12px}
+.note h3{font-size:17px;letter-spacing:0}
+.note p{margin-top:5px;font-size:15px}
+.note.caution{border-left-color:var(--gold)}
+.footnote{max-width:100ch}
+#sleep{padding:11px 0;margin:24px 0 10px}
+#sleep summary{font-size:17px}
+#sleep label{display:flex;align-items:flex-start;gap:12px;margin:10px 0;font-size:15px}
+#sleep input{width:19px;height:19px;margin:2px 0 0;flex-shrink:0}
+footer{border-top:1px solid var(--line);padding:22px 0 30px}
+@media(max-width:960px){
+ .steps{gap:18px}
+ .steps h3{font-size:16px}
+ th,td{padding-inline:7px;font-size:13px}
+}
+@media(max-width:800px){
+ main{max-width:710px}
+ .steps,.cards{grid-template-columns:minmax(0,1fr)}
+ .steps h3{margin-bottom:6px}
+ .cards{gap:14px}
+ .hero{margin:24px 0 19px}
+ .hero p:last-child{font-size:16px}
+}
+@media(max-width:565px){
+ header{padding-block:17px}
+ header div{width:100%}
+ .brand{gap:6px;letter-spacing:.07em;font-size:clamp(12px,3.96vw,16px);flex-wrap:nowrap}
+ .brand svg{width:26px}
+ .brand span{font-size:13px}
+ .toolbar h2{font-size:20px}
+ .toolbar button{padding-inline:11px}
+ .note{padding:14px 15px}
+ .row{gap:8px}
+ button,.pick,.launch{padding-inline:12px;font-size:14px}
+}
+@media(max-width:410px){
+ th,td{font-size:12px;padding-inline:4px}
+ thead th{font-size:12px}
+ td.unavailable{font-size:13px}
+ .card{padding:14px}
+ .files{gap:7px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.14</span>
+ </div>
+ <div><a href="./#clocks" target="_blank" rel="noreferrer">Field guide</a><a class="launch" href="../" target="_blank" rel="noreferrer">Open Studio <span aria-hidden="true">↗</span></a></div>
+</header>
+<section class="hero">
+ <p class="eyebrow">Intel MacBook &nbsp; / &nbsp; macOS 15</p>
+ <h1>Does the clock keep pace?</h1>
+ <p>Run one silent minute in Chrome and check for a slowdown after bar 16. For a comparison, repeat it in the Intel desktop app on the same Mac.</p>
+</section>
+<ol class="steps" aria-label="Rehearsal instructions">
+ <li><h3><span>1</span>Set up Studio 2.14</h3>Use Chrome and check the Studio version. If the web editor has moved on, use the <a href="./#downloads" target="_blank" rel="noreferrer">2.14 browser ZIP</a> and open <strong>studio.html</strong>. Stop playback and recording, turn off Overdub and disconnect MIDI in Studio.</li>
+ <li><h3><span>2</span>Run the same score</h3>Open <strong>MIDI → Timing</strong>. Keep <strong>Audio buffer</strong> on the default <strong>Interactive</strong>. In <strong>One-minute rehearsal</strong>, choose <strong>Live</strong> and <strong>23 parts</strong>. Click <strong>Run 60 s</strong>. Keep Studio in front until it finishes or times out.</li>
+ <li><h3><span>3</span>Save the right file</h3>Choose <strong>Save rehearsal JSON</strong> on completion. If interrupted, use <strong>Save partial JSON</strong> when available. An earlier full report can remain below it. For an optional <a href="./#downloads" target="_blank" rel="noreferrer">Intel DMG</a> run, keep the same output, sample rate and power settings.</li>
+</ol>
+<noscript><p>Enable JavaScript to compare your files in this tab.</p></noscript>
+<section aria-labelledby="reviewTitle">
+ <div class="toolbar"><h2 id="reviewTitle">Compare the clocks</h2><button type="button" id="clear">Clear all</button></div>
+ <p class="small">Open a full or partial rehearsal JSON up to 128 KiB per run. This page reads the files in memory. It never uploads them or saves a copy.</p>
+ <div class="cards"></div>
+ <div class="note" role="status" aria-live="polite" aria-atomic="true">
+  <h3 id="resultTitle">How to read the numbers</h3>
+  <p id="resultText">At 100%, the audio clock keeps pace with elapsed time. A lower percentage in bars 17–32 indicates a slower second half.</p>
+ </div>
+ <p class="small footnote">Speed uses total audio time divided by total elapsed time for each complete half. Orange marks a discrepancy above 0.5 s per half. The unfinished tail stays separate. Files omit the app, release and output. Full reports also omit the buffer request. Confirm these settings yourself. This test cannot measure key-to-speaker latency.</p>
+</section>
+<details id="sleep">
+ <summary>Optional · Observe MIDI after sleep</summary>
+ <p class="small">Run this separately after timing. Use a saved project and stop playback and recording first. Leave only the intended MIDI route connected, with Overdub off.</p>
+ <label><input type="checkbox" autocomplete="off">After sleep and wake, check for held notes on the instruments. Confirm Studio stopped and disarmed MIDI. Save any partial WAV before continuing.</label>
+ <label><input type="checkbox" autocomplete="off">Choose Restore audio if offered, then MIDI → Live MIDI → Refresh ports. Watch for the input and each output to return.</label>
+ <label><input type="checkbox" autocomplete="off">Choose Review previous ports. Check the cables, channels and clock direction before Apply routing. If the list changes again, review it again.</label>
+ <label><input type="checkbox" autocomplete="off">Confirm the transport and Overdub stay off until you deliberately restart. Stop if any device is unexpected.</label>
+ <p class="small"><a href="./#devices" target="_blank" rel="noreferrer">See the reconnect walkthrough</a>. The checklist clears with this tab.</p>
+</details>
+<footer>
+ <span>Volca Revival Studio · 2.14 · Local worksheet</span>
+ <a href="./#clocks" target="_blank" rel="noreferrer">Back to the field guide</a>
+</footer>
+</main>
+
+<template id="slot">
+ <section class="card">
+  <div class="row"><h3></h3><span class="tag">No report</span></div>
+  <div class="files">
+   <label class="pick"><span></span><input type="file" autocomplete="off" accept=".json,application/json"></label>
+   <button type="button" hidden>Remove</button>
+  </div>
+  <p class="warning" role="alert" hidden></p>
+  <p class="info" role="status"></p>
+  <div class="data" hidden>
+   <table>
+    <thead><tr><th scope="col">Bars</th><th scope="col">Audio</th><th scope="col">Elapsed</th><th scope="col">Speed</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <p class="meta"></p>
+   <details>
+    <summary>Four-bar readings</summary>
+    <table>
+     <thead><tr><th scope="col">Bars</th><th scope="col">Audio</th><th scope="col">Elapsed</th><th scope="col">Speed</th></tr></thead>
+     <tbody></tbody>
+    </table>
+    <p class="meta"></p>
+   </details>
+  </div>
+ </section>
+</template>
+<script>
+'use strict'
+;(()=>{
+
+// Studio 2.14 · fixed markers from workstation/benchmark.js
+  const phrase=[[1,36,122],[3,48,73],[6,43,99],[9,51,60],[12,55,109],[14,39,86]]
+  function markerSteps(sustained){
+    if(!sustained)return phrase.map(([step])=>step)
+    return Array.from({length:4},(_,bar)=>phrase.slice(0,-1).map(([step])=>step+14*bar)).flat()
+  }
+  const StudioBenchmark={markerSteps}
+// Studio 2.14 · receipt validation from workstation/long_rehearsal.js
+  const format='studio-rehearsal/1',limit=128,bytes=128*1024
+  const modes=['balanced','live','stage']
+  const sources=['ordinary','roll','probe']
+  const traces=['aligned','offset','unmatched','missing','extra','reference','frame-loss','unknown']
+  const total=b=>b.ordinary+b.roll+b.probe
+  const sum=(blocks,key)=>blocks.reduce((n,b)=>n+b[key],0)
+  const complete=r=>r.trace==='aligned'&&r.maxResidualMs!=null&&
+    (r.workload==='reference'||r.blocks.every(b=>b.signal))
+  const expected=(cycles,workload)=>({steps:56*cycles,voices:(workload==='reference'?20:688)*cycles,
+    loadVoices:workload==='reference'?0:668*cycles,probes:20*cycles})
+  // Preserve capture validity separately. A perfect WAV can play at half speed.
+  function clockState(r){
+    if(!r.playbackMs)return 'unknown'
+    const diff=r.playbackMs-r.audioClockMs
+    if(Math.abs(diff)>1000)return diff>0?'slow':'fast'
+    return r.clocks?.some(c=>Math.abs(c.playbackMs-c.audioClockMs)>125)?'uneven':'steady'
+  }
+  const number=x=>Number.isFinite(x)&&Math.abs(x)<1e7
+  const count=(x,max)=>Number.isSafeInteger(x)&&x>=0&&x<=max
+  const exact=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+    fields.length===Object.keys(o).length&&fields.every(k=>Object.hasOwn(o,k))
+  function check(ok){
+    if(!ok)throw Error('Choose a valid Studio rehearsal JSON file.')
+  }
+  // Never count a block as complete on lookahead alone. Only the last observed
+  // quantum belongs in an interrupted run. WAV alignment is unavailable.
+  const partialFormat='studio-clock-partial/1'
+  function reviewPartial(r){
+    check(exact(r,['format','reason','mode','workload','cycles','buffer','clocks','tail']))
+    check(r.format===partialFormat&&['cancelled','timeout','stopped','interrupted'].includes(r.reason))
+    check(modes.includes(r.mode)&&['dense','reference'].includes(r.workload)&&[1,8].includes(r.cycles))
+    check(['interactive','balanced','playback'].includes(r.buffer))
+    check(Array.isArray(r.clocks)&&r.clocks.length<=r.cycles)
+    check((r.tail===null)===(r.clocks.length===r.cycles))
+    for(const c of r.tail?[...r.clocks,r.tail]:r.clocks){
+      check(exact(c,['playbackMs','audioClockMs','maxGapMs','visible','focused'])&&
+        number(c.playbackMs)&&c.playbackMs>=0&&number(c.audioClockMs)&&c.audioClockMs>=0&&
+        number(c.maxGapMs)&&c.maxGapMs>=0&&c.maxGapMs<=c.playbackMs+.002&&
+        typeof c.visible==='boolean'&&typeof c.focused==='boolean')
+    }
+    return r
+  }
+  function review(r){
+    const elapsed=r&&Object.hasOwn(r,'playbackMs')
+    const sampled=r&&Object.hasOwn(r,'clocks')
+    if(elapsed)check(number(r.playbackMs)&&r.playbackMs>0&&number(r.audioClockMs)&&r.audioClockMs>0)
+    check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
+      'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
+      'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
+      ...(sampled?['clocks','workload']:[])]))
+    check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
+    if(sampled){
+      check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
+      for(const c of r.clocks)
+        check(exact(c,['playbackMs','audioClockMs','maxGapMs','visible','focused'])&&
+          number(c.playbackMs)&&c.playbackMs>=0&&number(c.audioClockMs)&&c.audioClockMs>=0&&
+          number(c.maxGapMs)&&c.maxGapMs>=0&&c.maxGapMs<=c.playbackMs+.002&&
+          typeof c.visible==='boolean'&&typeof c.focused==='boolean')
+      for(const k of ['playbackMs','audioClockMs'])check(Math.abs(sum(r.clocks,k)-r[k])<.005)
+      check(Math.max(...r.clocks.map(c=>c.maxGapMs))===r.maxGapMs)
+    }
+    const counts=expected(r.cycles,r.workload)
+    for(const [k,n] of Object.entries(counts))check(r[k]===n)
+    check(traces.includes(r.trace)&&count(r.rate,768000)&&r.rate>=8000&&
+      count(r.attacks,1024)&&count(r.referenceAttacks,1024)&&count(r.lateSteps,r.steps)&&
+      count(r.restarts,r.lateSteps)&&count(r.lateVoices,r.voices)&&count(r.sustainedGuards,r.steps)&&
+      number(r.maxGapMs)&&r.maxGapMs>=0&&number(r.minMarginMs)&&
+      (r.maxResidualMs===null||number(r.maxResidualMs)&&r.maxResidualMs>=0))
+    check(r.attacks!==r.probes?r.trace===(r.attacks<r.probes?'missing':'extra'):
+      r.referenceAttacks!==r.probes?r.trace==='reference':!['missing','extra','reference'].includes(r.trace))
+    check(!['missing','extra','reference','frame-loss'].includes(r.trace)||r.maxResidualMs===null)
+    check(Array.isArray(r.blocks)&&r.blocks.length===r.cycles&&
+      Array.isArray(r.late)&&r.late.length===Math.min(limit,r.lateVoices))
+    const aligned=r.trace==='aligned'&&r.maxResidualMs!=null
+    for(const b of r.blocks){
+      if(r.workload==='reference')check(b?.ordinary===0&&b.roll===0&&b.signal===false)
+      check(exact(b,['ordinary','roll','probe','minMarginMs','signal','restarts','peakMs'])&&
+        count(b.ordinary,324)&&count(b.roll,344)&&count(b.probe,20)&&count(b.restarts,56)&&
+        typeof b.signal==='boolean'&&number(b.minMarginMs)&&
+        (total(b)?b.minMarginMs<=0:b.minMarginMs>=0)&&
+        (aligned?number(b.peakMs)&&b.peakMs>=0:b.peakMs===null))
+    }
+    if(aligned)check(Math.max(...r.blocks.map(b=>b.peakMs))===r.maxResidualMs)
+    check(r.status===(complete(r)?'ok':'incomplete')&&r.restarts===sum(r.blocks,'restarts')&&
+      r.minMarginMs===Math.min(...r.blocks.map(b=>b.minMarginMs))&&
+      r.lateVoices===r.blocks.reduce((n,b)=>n+total(b),0))
+    const remaining=r.blocks.map(b=>({...b}))
+    let prev=0
+    for(const e of r.late){
+      check(exact(e,['step','voice','source','track','note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs'])&&
+        count(e.step,r.steps)&&e.step>0&&count(e.voice,64)&&e.voice>0&&
+        e.step*100+e.voice>prev&&sources.includes(e.source)&&
+        count(e.track,23)&&e.track>0&&count(e.note,127)&&count(e.offsetTicks,23)&&
+        number(e.dueMs)&&e.dueMs>=0&&number(e.readyMs)&&e.readyMs>=e.dueMs&&
+        number(e.marginMs)&&Math.abs(e.dueMs-e.readyMs-e.marginMs)<=.002&&e.marginMs<=0&&
+        number(e.stepMs)&&(e.wakeMs===null||number(e.wakeMs)&&e.wakeMs>=0)&&
+        (e.shiftMs===null||number(e.shiftMs)))
+      const index=Math.floor((e.step-1)/56)
+      check(e.marginMs>=r.blocks[index].minMarginMs&&--remaining[index][e.source]>=0)
+      if(e.source==='probe')check(e.track===1&&StudioBenchmark.markerSteps(true).includes((e.step-1)%56+1))
+      else check((e.source==='roll')===((e.step-1)%7>=5))
+      prev=e.step*100+e.voice
+    }
+    return r
+  }
+
+  // Read locally. Retain only the fields needed for the clock worksheet.
+  const id=name=>document.getElementById(name)
+  const by=selector=>document.querySelector(selector)
+  const units=ms=>(ms/1000).toFixed(2)+' s'
+  const percent=n=>n===null?'—':n>999.9?'>999%':n.toFixed(1)+'%'
+  const reasons={timeout:'Timed out',stopped:'Clock stopped',cancelled:'Cancelled',interrupted:'Interrupted'}
+  function validate(value){
+    const partial=value?.format===partialFormat
+    const r=partial?reviewPartial(value):review(value)
+    if(r.cycles!==8||r.mode!=='live'||r.workload!=='dense'||!r.clocks)
+      return 'Choose Live, 23 parts and a full-length rehearsal in Studio 2.14. Save the new rehearsal or partial JSON.'
+    if(partial&&r.buffer!=='interactive')
+      return 'This partial report uses a different buffer. Apply Interactive under Audio buffer and rerun.'
+    const readings=r.clocks.slice()
+    if(r.tail)readings.push(r.tail)
+    const background=readings.some(c=>!c.visible||!c.focused)
+    const state=partial?reasons[r.reason]:r.status==='ok'?'Captured':'Incomplete capture'
+    return {
+      state,partial,clocks:r.clocks,tail:r.tail,background,
+      rate:r.rate,late:r.lateVoices,restarts:r.restarts,
+      complete:!partial&&r.status==='ok',
+      clock:partial?null:clockState(r),
+      longest:readings.length?Math.max(...readings.map(c=>c.maxGapMs)):null
+    }
+  }
+  function measure(group){
+    const audio=sum(group,'audioClockMs'),elapsed=sum(group,'playbackMs')
+    const ratio=elapsed>0?100*audio/elapsed:NaN
+    return {audio,elapsed,speed:Number.isFinite(ratio)?ratio:null}
+  }
+  function addRow(body,title,group,expected=4,tail=false){
+    const row=body.insertRow(),head=document.createElement('th')
+    head.scope='row'
+    head.textContent=title
+    row.append(head)
+    if(tail)row.className='tail'
+    if(group.length!==expected){
+      const td=row.insertCell()
+      td.colSpan=3
+      td.className='unavailable'
+      td.textContent=group.length+' of 4 blocks complete'
+      return
+    }
+    const {audio,elapsed,speed}=measure(group)
+    row.insertCell().textContent=units(audio)
+    row.insertCell().textContent=units(elapsed)
+    const ratio=row.insertCell()
+    ratio.textContent=percent(speed)
+    if(speed===null||Math.abs(audio-elapsed)>125*expected)ratio.className='issue'
+  }
+  function duplicate(a,b){
+    const fields=['audioClockMs','playbackMs','maxGapMs','visible','focused']
+    const equal=(c,d)=>fields.every(k=>c?.[k]===d?.[k])
+    return a.clocks.length===b.clocks.length&&a.clocks.every((c,i)=>equal(c,b.clocks[i]))&&equal(a.tail,b.tail)
+  }
+  function describe(report){
+    const first=measure(report.clocks.slice(0,4)).speed,second=measure(report.clocks.slice(4,8)).speed
+    if(report.clocks.length<8||first===null||second===null)return null
+    const change=second-first
+    if(Math.abs(change)<.05)return 'Both halves ran at the same speed to within 0.05 percentage points.'
+    const amount=Math.abs(change).toFixed(1)
+    return 'The second half ran '+amount+' percentage point'+(amount==='1.0'?'':'s')+(change<0?' slower.':' faster.')
+  }
+  const emptyTitle=id('resultTitle').textContent,emptyText=id('resultText').textContent
+  function summary(){
+    const display=(title,text,warn=false)=>{
+      by('.note').classList.toggle('caution',warn)
+      id('resultTitle').textContent=title
+      id('resultText').textContent=text
+    }
+    const [a,b]=slots.map(slot=>slot.report)
+    if(!a&&!b)return display(emptyTitle,emptyText)
+    const reports=[a,b].filter(Boolean)
+    if(reports.some(r=>r.partial||!r.complete)){
+      return display(reports.some(r=>r.partial)?'Keep the partial evidence separate':'Check the incomplete recording',
+        'A timeout, cancellation or incomplete capture can still reveal a slow clock. Read the available blocks, then repeat the interrupted run before comparing full minutes.',true)
+    }
+    if(reports.some(r=>r.background))
+      return display('Repeat with Studio in front','The window was hidden or lost focus. A foreground run is easier to compare.',true)
+    if(reports.some(r=>describe(r)===null))
+      return display('Missing elapsed time','A half with no elapsed time has no usable speed. Repeat the run.',true)
+    if(a&&b&&duplicate(a,b))
+      return display('Identical clock readings','Check that you opened two different files before comparing runs.',true)
+    if(a&&b&&a.rate!==b.rate)
+      return display('Check the sample rate','The reports show different sample rates. Match the output and rate before repeating.',true)
+    if(!a||!b)return display(a?'Chrome · complete minute':'Desktop · complete minute',
+      describe(a||b)+' You can add a second report for a side-by-side check.')
+    const diff=measure(b.clocks).elapsed-measure(a.clocks).elapsed
+    const title=Math.abs(diff)<5?'Elapsed times differ by less than 0.01 s':
+      'Desktop took '+units(Math.abs(diff))+(diff<0?' less':' more')+' than Chrome'
+    display(title,'Chrome · '+describe(a)+' Desktop · '+describe(b)+' Repeat in reverse order before drawing conclusions.')
+  }
+  function makeSlot(name,label,empty){
+    const card=id('slot').content.firstElementChild.cloneNode(true)
+    const get=selector=>card.querySelector(selector)
+    const error=get('.warning'),input=get('input'),remove=get('button'),tag=get('.tag')
+    const key=label.toLowerCase()
+    card.id=key
+    card.setAttribute('aria-labelledby',key+'Name')
+    get('h3').id=key+'Name'
+    get('h3').textContent=name
+    get('.pick span').textContent='Open '+label+' JSON'
+    remove.setAttribute('aria-label','Remove '+label+' report')
+    get('table').setAttribute('aria-label',label+' halves')
+    get('details table').setAttribute('aria-label',label+' blocks')
+    by('.cards').append(card)
+    const slot={report:null}
+    let token=0
+    function clear(){
+      token++
+      input.value=''
+      card.removeAttribute('aria-busy')
+      slot.report=null
+      tag.textContent='No report'
+      tag.classList.remove('warn')
+      remove.hidden=error.hidden=get('.data').hidden=true
+      error.textContent=''
+      get('.info').textContent=empty
+      get('details').open=false
+      for(const node of card.querySelectorAll('tbody,.meta'))node.replaceChildren()
+    }
+    clear()
+    slot.clear=clear
+    remove.onclick=()=>{clear();summary();input.focus()}
+    function render(r){
+      tag.textContent=r.state
+      tag.classList.toggle('warn',!r.complete||r.background||r.clock!=='steady')
+      get('.info').textContent=r.clocks.length+'/8 blocks complete. '+
+        (r.partial?'Partial report. Recording unverified.':
+        units(measure(r.clocks).elapsed)+' elapsed. Clock '+r.clock+'.')
+      remove.hidden=get('.data').hidden=false
+      get('details').open=false
+      const halves=get('tbody'),blocks=get('details tbody')
+      halves.replaceChildren()
+      blocks.replaceChildren()
+      addRow(halves,'1–16',r.clocks.slice(0,4))
+      addRow(halves,'17–32',r.clocks.slice(4,8))
+      if(r.tail)addRow(halves,'Tail',[r.tail],1,true)
+      get('details').hidden=!r.clocks.length
+      r.clocks.forEach((c,i)=>addRow(blocks,(i*4+1)+'–'+(i*4+4),[c],1))
+      get('.meta').textContent=(r.partial?'Interactive request. ':
+        r.rate.toLocaleString('en-US')+' Hz · '+r.late+' late voices · '+r.restarts+' restarts. ')+
+        (r.tail?'The tail is an unfinished block. ':'')+
+        (r.background?'Window hidden or focus lost. ':'')+
+        (r.longest===null?'':'Longest scheduler gap '+r.longest.toFixed(1)+' ms.')
+      get('details .meta').textContent='Each row spans four bars. Orange marks a difference of over 0.125 s per block. A dash marks missing elapsed time.'
+    }
+    input.onchange=async()=>{
+      const file=input.files[0]
+      input.value=''
+      if(!file)return
+      const attempt=++token
+      error.hidden=true
+      card.setAttribute('aria-busy','true')
+      let result
+      try{
+        if(!file.size||file.size>bytes)result='Choose a nonempty rehearsal JSON up to 128 KiB.'
+        else{
+          const data=await file.arrayBuffer()
+          if(attempt!==token)return
+          check(data.byteLength<=bytes)
+          const raw=new TextDecoder('utf-8',{fatal:true}).decode(data)
+          result=validate(JSON.parse(raw))
+        }
+      }catch{
+        result='Cannot read this report. Choose a Studio 2.14 rehearsal JSON or partial JSON.'
+      }
+      if(attempt!==token)return
+      card.removeAttribute('aria-busy')
+      if(typeof result==='string'){
+        error.textContent=result+(slot.report?' Previous readings kept.':'')
+        error.hidden=false
+        return
+      }
+      slot.report=result
+      render(result)
+      summary()
+    }
+    return slot
+  }
+  const slots=[
+    makeSlot('Chrome','Chrome','Start here with a browser run.'),
+    makeSlot('Intel desktop','Desktop','Optional run on the same audio output.')
+  ]
+  function clearAll(){
+    for(const slot of slots)slot.clear()
+    for(const input of document.querySelectorAll('#sleep input'))input.checked=false
+    id('sleep').open=false
+    summary()
+  }
+  id('clear').onclick=clearAll
+  window.addEventListener('pagehide',clearAll)
+})()
+</script>
+</body>
+</html>

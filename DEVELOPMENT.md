@@ -288,6 +288,29 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.14 checks
+
+Use `node --test workstation/test_studies214.cjs` in the checkout containing the [published measurements](workstation/results-2.14.md). It checks the saved results offline. The distribution commit precedes the evidence commit. Two test changes followed the build. The Mac browser validator now loads the score before reviewing late probes. A [paired Intel desktop test](.github/workflows/studio-intel-apps-214.yml) checks the released disk images on the same Mac. To repeat the Live minute on your own Mac, use the [Intel comparison worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.14/intel.html).
+
+```sh
+python -m workstation.bundle
+python -m unittest recovery.test_byte_comparison desktop.test_install_check workstation.test_package workstation.test_release
+node --test workstation/test_partial_clock.cjs workstation/test_edit_feedback.cjs workstation/test_multi.cjs desktop/test_power.cjs
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_edit_feedback_ui.cjs studio.html
+node workstation/test_guide214_ui.cjs
+node workstation/test_intel214_ui.cjs
+node workstation/test_midi_wake_ui.cjs studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=live --observe
+node workstation/test_edit_latency_ui.cjs studio.html --two-minutes
+```
+
+The UI tests need Playwright Chromium. They run with muted audio and simulated MIDI. The partial-clock test shortens a timeout only in its own test window. To check real timeout handling, [open the observed Mac partial file](docs/studio-2.14/Partial-macOS-15.json) in **One-minute rehearsal** and expand **Block times**. Keep it separate from validated rehearsal recordings.
+
+To compare editions, use identical unmodified editor files from [2.13](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.13.0) and [2.14](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.14.0). Repeat the two-minute test in 2.14, 2.13, 2.13, 2.14 order. For the short sustained check use `node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=2 --sustained --observe` in the opposite order, then reverse it on Edge and Chromium. The [Mac browser workflow](.github/workflows/studio-macs-214.yml) runs the window and headless comparisons on the same machine. The [Intel study](.github/workflows/studio-intel-214.yml) also compares the first note after pressing Play or Record.
+
+The [Windows preflight](.github/workflows/studio-guard.yml) checks busy files on disposable synthetic fixtures. Verify the [installer and portable jobs](desktop/install_check.md) independently. The [service comparison](recovery/byte_comparison.md) uses fictional declarations. Keep all personal service and firmware files outside the repository.
+
 ## Studio 2.13 checks
 
 Run `node --test workstation/test_studies213.cjs` on the checkout containing the [published observations](workstation/results-2.13.md). It checks the study files, installer receipts, Mac disk image hashes and edit counts offline. The tested app commit precedes the evidence commit.

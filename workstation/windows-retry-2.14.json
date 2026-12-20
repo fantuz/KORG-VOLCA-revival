@@ -1,0 +1,211 @@
+{
+  "job": 156228026807,
+  "events": [
+    {
+      "at": "2026-12-20T13:21:56.957+00:00",
+      "phase": "job",
+      "state": "start",
+      "runner": "Windows-X64",
+      "commit": "a4802124e2dd405ac7bb7d9fa5b0c802061e8671",
+      "edition": "setup"
+    },
+    {
+      "at": "2026-12-20T13:21:56.957+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "prepare"
+    },
+    {
+      "at": "2026-12-20T13:21:59.431+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 2469,
+      "action": "prepare"
+    },
+    {
+      "at": "2026-12-20T13:22:01.579+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "clean"
+    },
+    {
+      "at": "2026-12-20T13:22:02.005+00:00",
+      "phase": "setup",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:14.520+00:00",
+      "phase": "setup",
+      "state": "complete",
+      "elapsedMs": 12515,
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:21.336+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 19750,
+      "action": "clean"
+    },
+    {
+      "at": "2026-12-20T13:22:23.443+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "seed"
+    },
+    {
+      "at": "2026-12-20T13:22:23.854+00:00",
+      "phase": "setup",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.13.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:37.918+00:00",
+      "phase": "setup",
+      "state": "complete",
+      "elapsedMs": 14063,
+      "package": "Volca-Revival-Studio-2.13.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:42.075+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 18625,
+      "action": "seed"
+    },
+    {
+      "at": "2026-12-20T13:22:44.227+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "busy"
+    },
+    {
+      "at": "2026-12-20T13:22:44.662+00:00",
+      "phase": "busy-destination",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:46.172+00:00",
+      "phase": "busy-destination",
+      "state": "refused",
+      "exitCode": 7,
+      "originalIntact": true
+    },
+    {
+      "at": "2026-12-20T13:22:46.172+00:00",
+      "phase": "busy-destination",
+      "state": "complete",
+      "elapsedMs": 1516,
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:46.376+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 2157,
+      "action": "busy"
+    },
+    {
+      "at": "2026-12-20T13:22:48.523+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "update"
+    },
+    {
+      "at": "2026-12-20T13:22:49.260+00:00",
+      "phase": "setup",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:22:59.511+00:00",
+      "phase": "setup",
+      "state": "complete",
+      "elapsedMs": 10250,
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:23:02.769+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 14250,
+      "action": "update"
+    },
+    {
+      "at": "2026-12-20T13:23:04.830+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "rollback"
+    },
+    {
+      "at": "2026-12-20T13:23:05.261+00:00",
+      "phase": "setup",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.13.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:23:15.485+00:00",
+      "phase": "setup",
+      "state": "complete",
+      "elapsedMs": 10234,
+      "package": "Volca-Revival-Studio-2.13.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:23:15.686+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 10844,
+      "action": "rollback"
+    },
+    {
+      "at": "2026-12-20T13:23:17.860+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "restore"
+    },
+    {
+      "at": "2026-12-20T13:23:20.274+00:00",
+      "phase": "setup-step",
+      "state": "complete",
+      "elapsedMs": 2406,
+      "action": "restore"
+    },
+    {
+      "at": "2026-12-20T13:23:22.427+00:00",
+      "phase": "setup-step",
+      "state": "start",
+      "action": "retry"
+    },
+    {
+      "at": "2026-12-20T13:23:22.871+00:00",
+      "phase": "setup",
+      "state": "start",
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:23:23.740+00:00",
+      "phase": "setup",
+      "state": "failed",
+      "error": "CalledProcessError",
+      "exitCode": 7,
+      "package": "Volca-Revival-Studio-2.14.0-windows-x64-setup.exe"
+    },
+    {
+      "at": "2026-12-20T13:23:23.740+00:00",
+      "phase": "setup-step",
+      "state": "failed",
+      "error": "CalledProcessError",
+      "exitCode": 7,
+      "action": "retry"
+    },
+    {
+      "at": "2026-12-20T13:23:23.740+00:00",
+      "phase": "job",
+      "state": "failed",
+      "edition": "setup",
+      "error": "CalledProcessError"
+    }
+  ]
+}
