@@ -42,7 +42,7 @@ def hold_reader(command, root, path, role, log, delay, reopen=None):
 
 def trial(root, label, index=None, delay=None, denied=False, reopen=False):
     target = root / label
-    paths = [target / name for name in ("VolcaRevivalStudio.exe", "resources/app/studio.html", "resources/app/package.json")]
+    paths = [target / name for name in FILES]
     log = root / (label + ".log")
     for i, path in enumerate(paths):
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +152,112 @@ def long_reader(root):
         raise ValueError("Long reader did not survive the initial gate and clear afterward")
 
 
+FILES = ("VolcaRevivalStudio.exe", "resources/app/studio.html", "resources/app/package.json")
+
+
+def check_transition(raw, index, refused):
+    """Verify the actual prefix of the probe log, including every waiting code."""
+    rows = guard.parse(raw)
+    expected = 1 + index if refused else len(FILES)
+    if len(rows) != expected or (guard.BUSY in guard.decode(raw)) != refused:
+        raise ValueError("Unexpected transition marker")
+    for i, row in enumerate(rows):
+        terminal = refused and i == index
+        if i == index:
+            codes = [32] * guard.SHARING_ATTEMPTS if terminal else [32] * (len(row["codes"]) - 1) + [0]
+            if len(codes) < 2:
+                raise ValueError("Expected a real conflict followed by release")
+        else:
+            codes = [0]
+        if row != guard.decision(guard.ROLES[i], "refused" if terminal else "ready", codes):
+            raise ValueError("Unexpected lock sequence")
+    return rows
+
+
+def transition_probes(compiler, include, root):
+    """Run two text-only installers against the same three destinations in each sequence."""
+    def content(version, role):
+        return (version + "-" + role).encode("ascii")
+
+    for version in ("prior", "next"):
+        files = []
+        for name, role in zip(FILES, guard.ROLES, strict=True):
+            source = root / (version + "-" + role + ".txt")
+            source.write_bytes(content(version, role))
+            dest = Path(name)
+            folder = Path("{app}") / dest.parent
+            files.append(f'Source: "{source.name}"; DestDir: "{folder}"; DestName: "{dest.name}"; Flags: ignoreversion')
+        script = root / (version + ".iss")
+        script.write_text(rf"""[Setup]
+AppName=Studio transition fixture
+AppVersion=1
+DefaultDirName={root / 'Fixture destination'}
+UsePreviousAppDir=no
+PrivilegesRequired=lowest
+CloseApplications=no
+RestartApplications=no
+Uninstallable=no
+OutputDir=.
+OutputBaseFilename={version}
+[Files]
+""" + "\n".join(files) + f'\n#include "{include}"\n', encoding="utf-8-sig")
+        subprocess.run([compiler, "/Qp", script], cwd=root, timeout=45, check=True)
+
+    # Rotate the held role and delay. Each stage sees a short, extended
+    # and persistent conflict. Each role occurs once per stage and delay.
+    for sequence in range(3):
+        target = root / f"transition-{sequence}"
+        paths = [target / name for name in FILES]
+        old = "prior"
+        for path, role in zip(paths, guard.ROLES, strict=True):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content(old, role))
+        project = target / "test-project.json"
+        original = b'{"fixture":"unchanged","steps":[1,4,9]}'
+        project.write_bytes(original)
+
+        def verify(label):
+            if (project.read_bytes() != original or
+                    [p.read_bytes() for p in paths] != [content(label, role) for role in guard.ROLES]):
+                raise ValueError("Unexpected write or partial transition")
+
+        for stage, (label, version) in enumerate((("upgrade", "next"), ("rollback", "prior"), ("retry", "next"))):
+            i = (sequence + stage) % 3
+            role = guard.ROLES[i]
+            delay = (120, 780, None)[(sequence + 2 * stage) % 3]
+            log = root / f"transition-{sequence}-{label}.log"
+            cmd = [root / (version + ".exe"), "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES",
+                   "/NORESTART", "/DIR=" + str(target), "/LOG=" + str(log)]
+            verify(old)
+            if delay is None:
+                with paths[i].open("rb"):
+                    rc = subprocess.run(cmd, cwd=root, timeout=35).returncode
+                    if rc != 7:
+                        raise ValueError("Expected a blocked replacement")
+                    verify(old)
+                held = None
+            else:
+                rc, held = hold_reader(cmd, root, paths[i], role, log, delay)
+                if rc != 0:
+                    raise ValueError("Unexpected transient lock refusal")
+            rows = check_transition(log.read_bytes(), i, delay is None)
+            if delay == 780 and rows[i]["attempts"] <= 5:
+                raise ValueError("Expected extended sharing retries")
+            if delay is None:
+                verify(old)
+                # An explicit new install after closing the controlled reader.
+                retry_log = log.with_suffix(".unlocked.log")
+                subprocess.run([*cmd[:-1], "/LOG=" + str(retry_log)], cwd=root, check=True, timeout=35)
+                if guard.parse(retry_log.read_bytes()) != [guard.decision(r, "ready", [0]) for r in guard.ROLES]:
+                    raise ValueError("Unconfirmed unlocked probe")
+            verify(version)
+            print(json.dumps(dict(fixture="transition", sequence=sequence, stage=label, fileRole=role,
+                                  targetMs=delay, readerMs=held, exitCode=rc, decisions=rows,
+                                  retryAfterRefusal=delay is None, projectPreserved=True,
+                                  before=old, after=version)), flush=True)
+            old = version
+
+
 def main():
     if (os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or sys.platform != "win32"
             or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
@@ -186,6 +292,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         trial(root, "editor-opened-during-setup", 1, reopen=True)
         staggered(root)
         long_reader(root)
+        transition_probes(compiler, include, root)
 
 
 if __name__ == "__main__":
