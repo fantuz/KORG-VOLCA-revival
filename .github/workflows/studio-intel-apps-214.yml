@@ -1,0 +1,85 @@
+name: Studio 2.13 and 2.14 Live on one Intel Mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Fetch both pinned disk images
+        env:
+          BUILD_ID: "50627585315"
+          GH_TOKEN: ${{ github.token }}
+          CPU: x64
+        run: |
+          [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "a4802124e2dd405ac7bb7d9fa5b0c802061e8671:.github/workflows/studio.yml"
+          mkdir -p build/desktop
+          fetch_release() {
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if gh release download "$1" --repo "$GITHUB_REPOSITORY" --pattern "*-macos-$CPU.dmg" --dir build --clobber; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          fetch_release studio-v2.13.0
+          if ! fetch_release studio-v2.14.0; then
+            arch=$(echo "$CPU" | tr '[:lower:]' '[:upper:]')
+            gh run download "$BUILD_ID" --repo "$GITHUB_REPOSITORY" --name "studio-macOS-$arch" --dir build/ci
+          fi
+      - name: Verify both checksums and compare the packaged Live probes
+        env:
+          CPU: x64
+          PREVIOUS: 69750f8de005fadc197a8204e84288f11a2abc517234ffdb29c396a84e1ccc3d
+          CURRENT: df47405d8bb0080ef72734be97c540d2684072fd3fcb6cd162d0cd2c63b9a9c5
+          STUDIO_LONG_MODE: live
+        shell: python
+        run: |
+          import hashlib, os, platform, plistlib
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          from desktop import pack
+          cpu = os.environ["CPU"]
+          if platform.machine() != {"arm64": "arm64", "x64": "x86_64"}[cpu]:
+              raise RuntimeError("Wrong host architecture")
+          versions = ["2.13.0", "2.14.0"]
+          images = {}
+          for version, key in zip(versions, ["PREVIOUS", "CURRENT"]):
+              folder = Path("build")
+              if key == "CURRENT" and (folder / "ci").is_dir():
+                  folder = folder / "ci"
+              image, = folder.rglob(f"Volca-Revival-Studio-{version}-macos-{cpu}.dmg")
+              image = image.resolve()
+              with image.open("rb") as src:
+                  if hashlib.file_digest(src, "sha256").hexdigest() != os.environ[key]:
+                      raise ValueError("Unexpected DMG")
+              images[version] = image
+          for index, version in enumerate(versions + versions[::-1]):
+              print("Native comparison", version, cpu, flush=True)
+              mount = Path("build", str(index), "disk").resolve()
+              mount.mkdir(parents=True)
+              name = pack.TITLE + ".app"
+              app = mount.parent / name
+              pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, images[version], timeout=60)
+              try:
+                  pack.run("ditto", mount / name, app, timeout=90)
+              finally:
+                  pack.run("hdiutil", "detach", mount, timeout=45)
+              pack.run("codesign", "--verify", "--deep", "--strict", app, timeout=60)
+              info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+              if info["CFBundleShortVersionString"] != version:
+                  raise ValueError("Wrong bundle version")
+              print("DMG", pack.checksum(images[version]), flush=True)
+              pack.smoke(app / "Contents/MacOS/Electron")
