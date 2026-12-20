@@ -24,7 +24,7 @@ The [Studio 2.14 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 1. Get **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
-3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 129 entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
+3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 139 entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The [Studio 2.14 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if ($entries.Count -ne 129) { throw "Expected 129 checksums" }
+if ($entries.Count -ne 139) { throw "Expected 139 checksums" }
 foreach ($entry in $entries) {
     $expected, $name = $entry -split '  ', 2
     $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256 -ErrorAction Stop).Hash
