@@ -1,0 +1,32 @@
+name: Compare Studio 2.12 audio output requests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b546530ff99188c5cc86195586234310db0fe01
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the released editor and measure each request twice
+        run: |
+          echo "9c8b7199e698b5c484bdaeeb9667ff44acc647d34b44b890afe929659759c052  build/baseline/studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+          node workstation/test_output_study.cjs build/baseline/studio.html
