@@ -11,21 +11,24 @@ import tempfile
 from threading import Timer
 import time
 
-from . import guard
+from . import guard, install_check, upgrade
+from .progress import recording
+
+
+def wait_for_reader(process, log, role):
+    until = time.monotonic() + 30
+    marker = f"{guard.MARKER}{role} waiting 1 32"
+    while not (log.exists() and marker in guard.decode(log.read_bytes())):
+        if process.poll() is not None or time.monotonic() >= until:
+            raise RuntimeError("Missing live sharing conflict marker")
+        time.sleep(.01)
 
 
 def hold_reader(command, root, path, role, log, delay, reopen=None):
     """Start timing at the first observed conflict, excluding installer startup."""
     with ExitStack() as extra, path.open("rb") as reader, subprocess.Popen(command, cwd=root) as process:
         try:
-            until = time.monotonic() + 30
-            marker = f"{guard.MARKER}{role} waiting 1 32"
-            while True:
-                if log.exists() and marker in guard.decode(log.read_bytes()):
-                    break
-                if process.poll() is not None or time.monotonic() >= until:
-                    raise RuntimeError("Missing live sharing conflict marker")
-                time.sleep(.01)
+            wait_for_reader(process, log, role)
             start = time.monotonic()
             if reopen:
                 # A new reader arrives on the next file while Setup waits.
@@ -153,6 +156,114 @@ def long_reader(root):
 
 
 FILES = ("VolcaRevivalStudio.exe", "resources/app/studio.html", "resources/app/package.json")
+
+
+def text_tree(root, label):
+    paths = {role: root / name for role, name in zip(guard.ROLES, FILES, strict=True)}
+    for role, path in paths.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((label + "-" + role).encode("ascii"))
+    return paths
+
+
+def earlier_roles(root):
+    """Try reopening two previously checked files while Setup waits for the third."""
+    target = root / "reserved"
+    paths = text_tree(target, "prior")
+    before = upgrade.profile_digest(target)
+    log = root / "reserved.log"
+    cmd = [root / "probe.exe", "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+           "/DIR=" + str(target), "/LOG=" + str(log)]
+    with paths["metadata"].open("rb"), subprocess.Popen(cmd, cwd=root) as process:
+        try:
+            wait_for_reader(process, log, "metadata")
+            during = {k: guard.exclusive_error(paths[k]) for k in ("executable", "editor")}
+            rc = process.wait(25)
+        finally:
+            if process.poll() is None:
+                process.kill()
+    after = {k: guard.exclusive_error(p) for k, p in paths.items()}
+    rows = check_transition(log.read_bytes(), 2, True)
+    if (rc != 7 or list(during.values()) != [32, 32] or any(after.values())
+            or upgrade.profile_digest(target) != before):
+        raise ValueError("Earlier reads were not reserved, released or preserved")
+    print(json.dumps(dict(fixture="reserved-during-metadata", exitCode=rc, during=during,
+                          after=after, decisions=rows, originalIntact=True)), flush=True)
+
+
+def portable_handoff(root):
+    """Recreate a rollback exit, observe release, then let another reader take the same file."""
+    current, profile, snapshot = (root / name for name in ("Current", "profile", "snapshot"))
+    paths = text_tree(current, "prior")
+    before = upgrade.profile_digest(current)
+    profile.mkdir()
+    song = profile / "song.json"
+    song.write_bytes(b'{"steps":[1,4,9]}')
+    saved = upgrade.copy_profile(profile, snapshot)
+    newer = root / "upgrade"
+    text_tree(newer, "next")
+    updated = upgrade.profile_digest(newer)
+
+    def swap(candidate, step):
+        install_check.replace_folder(candidate, current, step, check_portable=True)
+
+    swap(newer, 1)
+    song.write_bytes(b'{"steps":[2,3,5]}')
+    changed = upgrade.profile_digest(profile)
+    swap(root / "previous-1", 2)
+    restored = root / "restored"
+    upgrade.copy_profile(snapshot, restored, saved)
+    if upgrade.profile_digest(current) != before or changed == saved:
+        raise ValueError("Unconfirmed portable rollback")
+
+    with paths["executable"].open("rb") as first:
+        timer = Timer(4.25, first.close)
+        start = time.monotonic()
+        timer.start()
+        try:
+            gate = guard.observe_roles(paths, start=start)
+            later = guard.follow_sharing(paths, gate, start)
+        finally:
+            timer.join()
+    if (gate[0]["result"] != "still-busy" or set(gate[0]["codes"]) != {32}
+            or not all(guard.released(row, row["fileRole"]) for row in gate[1:])
+            or len(later) != 1 or later[0]["result"] != "available" or later[0]["codes"][-1] != 0
+            or later[0]["samplesMs"][-1] < 4250):
+        raise ValueError("Expected a late release after the original refusal")
+
+    def verify_profiles():
+        if (upgrade.profile_digest(snapshot) != saved or upgrade.profile_digest(restored) != saved
+                or upgrade.profile_digest(profile) != changed):
+            raise ValueError("Original snapshot or working profile changed")
+
+    # A successful follow-up read cannot authorize a swap. Require an
+    # independent request, and check the actual files before retiring Current.
+    retry = root / "previous-2"
+    progress = root / "portable.jsonl"
+    with paths["executable"].open("rb"):
+        try:
+            with recording(progress, "Windows-X64", os.environ["GITHUB_SHA"], "portable"):
+                swap(retry, 3)
+        except PermissionError:
+            pass
+        else:
+            raise ValueError("A second reader failed to block the swap")
+        records = [json.loads(line) for line in progress.read_text(encoding="utf-8").splitlines()]
+        samples = [r for r in records if r["phase"] == "portable-probe"]
+        if (len(samples) != 41 or any(r["winerror"] != 32 or r["fileRole"] != "executable" for r in samples)
+                or samples[-1]["state"] != "refused" or records[-1]["state"] != "failed"
+                or (root / "previous-3").exists() or upgrade.profile_digest(current) != before
+                or upgrade.profile_digest(retry) != updated):
+            raise ValueError("Unconfirmed portable refusal or partial replacement")
+        verify_profiles()
+    swap(retry, 3)
+    verify_profiles()
+    if (upgrade.profile_digest(current) != updated or upgrade.profile_digest(root / "previous-3") != before):
+        raise ValueError("Portable retry did not preserve the retired tree")
+    print(json.dumps(dict(fixture="portable-handoff", releaseTargetMs=4250, gate=gate, followup=later,
+                          secondReaderCodes=[r["winerror"] for r in samples], refusal=samples[-1]["state"],
+                          originalIntact=True, snapshotSha256=saved, restoredSha256=upgrade.profile_digest(restored),
+                          workingProfilePreserved=True, retryAfterRefusal=True)), flush=True)
 
 
 def check_transition(raw, index, refused):
@@ -293,6 +404,8 @@ Source: "sample.txt"; DestDir: "{{app}}"
         staggered(root)
         long_reader(root)
         transition_probes(compiler, include, root)
+        earlier_roles(root)
+        portable_handoff(root)
 
 
 if __name__ == "__main__":

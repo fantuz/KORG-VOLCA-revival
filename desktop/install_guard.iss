@@ -13,10 +13,9 @@ begin
   Log('Studio probe: ' + Role + ' ' + State + ' ' + IntToStr(Attempt) + ' ' + IntToStr(Code));
 end;
 
-function StudioCheck(FileName, Role: String): String;
+function StudioCheck(FileName, Role: String; var Probe: Integer): String;
 var
   Attempt, Code: Integer;
-  Probe: Integer;
   SharingOnly: Boolean;
 begin
   Result := '';
@@ -27,14 +26,9 @@ begin
     Probe := StudioOpen(FileName, $80000000, 0, 0, 3, 0, 0);
     if Probe <> -1 then
     begin
-      if StudioClose(Probe) then
-      begin
-        StudioReport(Role, 'ready', Attempt, 0);
-        Exit;
-      end;
-      Code := DLLGetLastError;
-      StudioReport(Role, 'close-failed', Attempt, Code);
-      Result := 'Setup could not release the Studio ' + Role + ' check. Windows error ' + IntToStr(Code) + '.';
+      // Keep this read until all three checks finish. A reader arriving
+      // while a later role is busy cannot take back an earlier role.
+      StudioReport(Role, 'ready', Attempt, 0);
       Exit;
     end;
     Code := DLLGetLastError;
@@ -70,11 +64,39 @@ begin
   Result := Result + ' Windows error ' + IntToStr(Code) + '.';
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+procedure StudioRelease(Probe: Integer; Role: String; var Failure: String);
+var
+  Code: Integer;
 begin
-  Result := StudioCheck(ExpandConstant('{app}\VolcaRevivalStudio.exe'), 'executable');
-  if Result = '' then
-    Result := StudioCheck(ExpandConstant('{app}\resources\app\studio.html'), 'editor');
-  if Result = '' then
-    Result := StudioCheck(ExpandConstant('{app}\resources\app\package.json'), 'metadata');
+  if Probe = -1 then
+    Exit;
+  if not StudioClose(Probe) then
+  begin
+    Code := DLLGetLastError;
+    // An extra marker invalidates the earlier ready sequence in the parser.
+    StudioReport(Role, 'close-failed', 1, Code);
+    Failure := 'Setup could not release the Studio ' + Role + ' check. Windows error ' + IntToStr(Code) + '.';
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ExeProbe, EditorProbe, MetadataProbe: Integer;
+  Failure: String;
+begin
+  ExeProbe := -1;
+  EditorProbe := -1;
+  MetadataProbe := -1;
+  try
+    Failure := StudioCheck(ExpandConstant('{app}\VolcaRevivalStudio.exe'), 'executable', ExeProbe);
+    if Failure = '' then
+      Failure := StudioCheck(ExpandConstant('{app}\resources\app\studio.html'), 'editor', EditorProbe);
+    if Failure = '' then
+      Failure := StudioCheck(ExpandConstant('{app}\resources\app\package.json'), 'metadata', MetadataProbe);
+  finally
+    StudioRelease(MetadataProbe, 'metadata', Failure);
+    StudioRelease(EditorProbe, 'editor', Failure);
+    StudioRelease(ExeProbe, 'executable', Failure);
+  end;
+  Result := Failure;
 end;

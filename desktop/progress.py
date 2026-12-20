@@ -116,6 +116,11 @@ def summary(path):
         label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
         duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
         detail = row.get("error", "")
+        if row["phase"] == "portable-probe":
+            label = row.get("fileRole", "all three files")
+            detail = f"Attempt {row['attempt']}"
+            if "winerror" in row:
+                detail += f" · Windows code {row['winerror']}"
         if row["phase"] == "setup-probe" and "fileRole" in row:
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])

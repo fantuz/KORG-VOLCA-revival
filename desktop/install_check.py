@@ -238,13 +238,38 @@ def windows(setup, trial=None):
     return result
 
 
-def rename_folder(source, target):
+def portable_conflict(folder):
+    """Do not rely on a portable directory rename to detect a busy child."""
+    for role, name in zip(guard.ROLES, (WIN_EXE, "resources/app/studio.html", "resources/app/package.json"),
+                          strict=True):
+        path = folder / name
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise RuntimeError("Refusing redirected portable file")
+        code = guard.exclusive_error(path)
+        if code:
+            return role, code
+    return None
+
+
+def rename_folder(source, target, *, check_portable=False):
     # Windows can retain a handle after the last Electron window closes.
     # Never merge trees, modify permissions or retry unrelated errors.
     for attempt in range(41):
         absent(target)
         if source.resolve(strict=True) != source or target.resolve() != target:
             raise RuntimeError("Refusing redirected installation")
+        if check_portable:
+            locked = portable_conflict(source)
+            if locked:
+                role, code = locked
+                blocked = code not in (32, 33) or attempt == 40
+                event("portable-probe", "refused" if blocked else "waiting", fileRole=role,
+                      winerror=code, attempt=attempt + 1)
+                if blocked:
+                    raise PermissionError(f"Portable {role} unavailable, Windows error {code}")
+                time.sleep(0.25)
+                continue
+            event("portable-probe", "ready", attempt=attempt + 1)
         try:
             source.rename(target)
             return
@@ -256,7 +281,7 @@ def rename_folder(source, target):
             time.sleep(0.25)
 
 
-def replace_folder(source, target, replacing):
+def replace_folder(source, target, replacing, *, check_portable=False):
     # The old installation has already exited. Never merge two runtime trees.
     if replacing:
         if target.resolve(strict=True) != target:
@@ -265,7 +290,7 @@ def replace_folder(source, target, replacing):
         # temporary directory is removed. The same name is installed twice.
         retired = source.parent / f"previous-{replacing}"
         with phase("rename", 15, action="retire"):
-            rename_folder(target, retired)
+            rename_folder(target, retired, check_portable=check_portable)
     try:
         with phase("rename", 15, action="promote"):
             rename_folder(source, target)
@@ -360,7 +385,8 @@ def portable(archive, work, trial=None):
             if source.suffix == ".zip":
                 with phase("extract", 90, package=source.name), ZipFile(source) as package:
                     package.extractall(extracted)
-                replace_folder(extracted / source.stem, app, trial and trial.step)
+                replace_folder(extracted / source.stem, app, trial and trial.step,
+                               check_portable=sys.platform == "win32")
                 executable = app / WIN_EXE
             else:
                 with phase("extract", 90, package=source.name), tarfile.open(source) as package:
