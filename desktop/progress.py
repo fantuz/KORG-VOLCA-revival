@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 from threading import Timer
 import time
 
@@ -12,15 +13,20 @@ _journal = None
 
 
 @contextmanager
-def recording(path, runner, commit):
+def recording(path, runner, commit, edition="all"):
     """Keep this file outside all install trees, profiles and success receipts."""
     global _journal
     with path.open("x", encoding="utf-8") as handle:
         _journal = handle
         try:
-            event("job", "start", runner=runner, commit=commit)
-            yield
-            event("job", "complete")
+            event("job", "start", runner=runner, commit=commit, edition=edition)
+            start = time.monotonic()
+            try:
+                yield
+            except BaseException as exc:
+                event("job", "failed", edition=edition, error=type(exc).__name__)
+                raise
+            event("job", "complete", edition=edition, elapsedMs=round(1000 * (time.monotonic() - start)))
         finally:
             _journal = None
 
@@ -67,3 +73,37 @@ def phase(name, seconds=None, **details):
     finally:
         if timer:
             timer.cancel()
+
+
+def summary(path):
+    """Describe whatever survived a cancelled check. Only the final receipt gates staging."""
+    if not path.is_file():
+        return "No installation phase log available for this attempt."
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            # The last write can be interrupted.
+            break
+    if not rows:
+        return "No complete installation event available for this attempt."
+    head = rows[0]
+    output = [f"### Studio · {head['runner']} · {head['edition']}", "",
+              "| Phase | Package or action | State | Time |", "| --- | --- | --- | --- |"]
+    for row in rows:
+        if row["state"] == "start" and row is not rows[-1]:
+            continue
+        if row["state"] == "complete" and row["phase"] not in ("clean-install", "download", "upgrade", "job"):
+            continue
+        label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
+        duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
+        output.append(f"| {row['phase']} | {label} | {row['state']} | {duration} |")
+    if rows[-1]["phase"] != "job" or rows[-1]["state"] != "complete":
+        output.extend(["", "Check incomplete. The release requires a verified receipt."])
+    return "\n".join(output)
+
+
+if __name__ == "__main__":
+    with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as handle:
+        print(summary(Path("build/install-progress.jsonl")), file=handle)

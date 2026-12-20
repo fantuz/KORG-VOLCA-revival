@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.11'
-  document.title='Volca Revival Studio 2.11 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.12'
+  document.title='Volca Revival Studio 2.12 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -309,7 +309,10 @@ function toggle(i,n){
   part=i;selected=n
   // Do this before copying history or autosaving. Never clear a MIDI port
   // to retract one note. Keep transmitted notes and their local sound paired.
-  if(playing&&!ports.notes&&S.active(step(),i))voices.cancelCell(cellId(scene,i,n))
+  if(playing&&!ports.notes&&S.active(step(),i)){
+    voices.cancelCell(cellId(scene,i,n))
+    graph.editQueued(p,frames,scene,i,n,false)
+  }
   change(()=>{
     const cell=step(),t=S.tracks[i]
     if(t.drum)cell.velocity=cell.velocity?0:105
@@ -317,6 +320,8 @@ function toggle(i,n){
       cell.note=null
       if(t.type==='synth')cell.half=null
     }else cell.note=t.pitch
+    if(playing&&S.active(cell,i)&&!ports.notes&&timing.local(ports,write))
+      graph.editQueued(p,frames,scene,i,n,true,cellId(scene,i,n))
   })
   if(n>=lane().length)message('This note is stored outside the active loop. Increase Length to hear it.')
   else if(!playing && S.active(step(),part))preview(part,n)
@@ -830,18 +835,23 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
         if(j===p.chain.length)remaining=Infinity
       }
     }else if(c.queued===null||c.queued===c.scene)remaining=Infinity
+    // Remember only local steps. Use their original time map and scene
+    // boundary when a newly lit cell catches up with the queue.
+    const edit=!ports.notes&&timing.local(ports,write)
+      ? StudioMix.editWindow(p,parts,elapsed,remaining):null
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
       const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
+      if(edit&&events.length)edit.occupied.add(i)
       const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
       for(const event of events){
         trigger(i,event,when,mix,true,elapsed,stamp,origin)
         if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
-    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap})
+    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit})
     S.advance(c,p,activeBar.steps)
     return elapsed(24)
 }

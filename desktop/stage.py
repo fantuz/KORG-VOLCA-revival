@@ -24,7 +24,7 @@ def prepare(review):
     return title
 
 
-def verify_install(path, runner, commit, digests):
+def verify_install(path, runner, commit, digests, edition="all"):
     """Only stage the exact bytes a separate host installed and removed."""
     if not path.is_file() or path.is_symlink():
         raise ValueError("Missing installation receipt on " + runner)
@@ -33,6 +33,7 @@ def verify_install(path, runner, commit, digests):
                     commit=commit, digests=digests)
     launches = data.get("launches", {})
     if (not commit or any(data.get(key) != value for key, value in expected.items())
+            or data.get("edition", "all") != edition
             or data.get("removed") is not True or data.get("projectPreserved") is not True
             or not isinstance(launches, dict) or launches.keys() != digests.keys()
             or any(r.get("loop") != 32 or r.get("parts") != 23 or r.get("restoreTrials") != 13
@@ -40,6 +41,28 @@ def verify_install(path, runner, commit, digests):
         raise ValueError("Unverified installation on " + runner)
     upgrade.verify(runner, digests, data.get("upgrades"))
     print("Verified installation, interruption, rollback, retry and removal", runner, *digests)
+
+
+def verify_receipts(checks, runner, commit, digests, *, split_windows=False):
+    """Keep combined inventories readable. Never fill a missing split job from one."""
+    base = "install-" + runner
+    if runner != upgrade.WINDOWS:
+        verify_install(checks / base / "install-receipt.json", runner, commit, digests)
+        return
+    found = {path.name for path in checks.glob(base + "*")}
+    if not split_windows and found == {base}:
+        verify_install(checks / base / "install-receipt.json", runner, commit, digests)
+        return
+    if found != {base + "-" + edition for edition in upgrade.EDITIONS}:
+        raise ValueError("Expected separate Windows setup and portable receipts")
+    verified = set()
+    for edition in upgrade.EDITIONS:
+        files = upgrade.select_packages(runner, digests, edition)
+        verify_install(checks / (base + "-" + edition) / "install-receipt.json",
+                       runner, commit, files, edition)
+        verified.update(files)
+    if verified != digests.keys():
+        raise ValueError("Incomplete Windows installation coverage")
 
 
 def stage(build=Path("build")):
@@ -64,8 +87,8 @@ def stage(build=Path("build")):
             with asset.open("rb") as handle:
                 digests[name] = file_digest(handle, sha256).hexdigest()
             copyfile(asset, review / name)
-        verify_install(build / "checks" / ("install-" + runner) / "install-receipt.json",
-                       runner, os.getenv("GITHUB_SHA"), digests)
+        verify_receipts(build / "checks", runner, os.getenv("GITHUB_SHA"), digests,
+                        split_windows=os.getenv("STUDIO_SPLIT_WINDOWS") == "1")
     title = prepare(review)
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as handle:

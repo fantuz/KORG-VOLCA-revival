@@ -12,7 +12,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import pack, progress, release, upgrade
+from . import pack, progress, release, stage, upgrade
 
 
 class InstallTests(unittest.TestCase):
@@ -96,6 +96,95 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(observed, {d.name: d.runner for d in release.downloads(release.VERSION) if d.runner})
         self.assertEqual(len(observed), 6)
 
+    def test_windows_editions_run_and_publish_independent_evidence(self):
+        runner = upgrade.WINDOWS
+        names = release.native_files()[runner]
+        for name in names:
+            (self.dist / name).write_bytes(name.encode())
+        full = checks.inventory(self.dist, names)
+        commit = self.github["GITHUB_SHA"]
+        checks_dir = self.build / "checks"
+        prior = upgrade.previous_packages(runner)
+        combined = None
+        for edition, expected in (("setup", ".exe"), ("portable", ".zip")):
+            name, = (n for n in names if n.endswith(expected))
+            old = name.replace(pack.VERSION, upgrade.PREVIOUS)
+            root = checks_dir / ("install-" + runner + "-" + edition)
+            root.mkdir(parents=True)
+            receipt = root / "install-receipt.json"
+            valid = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior[old], toSha256=full[name],
+                         samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
+                         project="a"*64, draft="d"*64, rolledBack=True, retried=True,
+                         interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64,
+                         verifiedExits=upgrade.STAGES)
+            with (patch.dict(os.environ, self.github, STUDIO_INSTALL_EDITION=edition),
+                  patch.object(checks, "check_runner", return_value=runner),
+                  patch.object(checks, "RECEIPT", receipt), patch.object(pack, "BUILD", root / "desktop"),
+                  patch.object(checks, "install", return_value=dict(loop=32, parts=23, restoreTrials=13)) as clean,
+                  patch.object(checks, "run_upgrades", return_value={name: valid}) as update):
+                checks.main()
+            clean.assert_called_once()
+            self.assertEqual(clean.call_args.args[0], self.dist / name)
+            self.assertEqual(update.call_args.args[2:], ({name: full[name]}, edition))
+            rows = [json.loads(row) for row in (root / "install-progress.jsonl").read_text().splitlines()]
+            self.assertEqual((rows[0]["edition"], rows[-1]["state"]), (edition, "complete"))
+            summary = progress.summary(root / "install-progress.jsonl")
+            self.assertIn(f"Windows-X64 · {edition}", summary)
+            self.assertIn(f"| clean-install | {name} | complete |", summary)
+            data = json.loads(receipt.read_bytes())
+            self.assertEqual(data["edition"], edition)
+            if not combined:
+                combined = data
+                del combined["edition"]
+                with self.assertRaisesRegex(ValueError, "separate Windows"):
+                    stage.verify_receipts(checks_dir, runner, commit, full)
+            else:
+                for section in ("digests", "launches", "upgrades"):
+                    combined[section].update(data[section])
+        stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
+        for key, wrong in (("edition", "setup"), ("commit", "a"*40), ("digests", full), ("upgrades", {})):
+            receipt.write_text(json.dumps({**data, key: wrong}))
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                stage.verify_receipts(checks_dir, runner, commit, full)
+        receipt.write_text(json.dumps(data))
+        legacy = self.build / "legacy"
+        folder = legacy / ("install-" + runner)
+        folder.mkdir(parents=True)
+        (folder / "install-receipt.json").write_text(json.dumps(combined))
+        stage.verify_receipts(legacy, runner, commit, full)
+        with self.assertRaisesRegex(ValueError, "separate Windows"):
+            stage.verify_receipts(legacy, runner, commit, full, split_windows=True)
+        (checks_dir / folder.name).mkdir()
+        with self.assertRaisesRegex(ValueError, "separate Windows"):
+            stage.verify_receipts(checks_dir, runner, commit, full)
+
+    def test_edition_limits_prior_download_and_rejects_invalid_selection(self):
+        pinned = upgrade.previous_packages(upgrade.WINDOWS)
+        for runner, edition in (("Linux-X64", "setup"), ("macOS-X64", "portable"),
+                                (upgrade.WINDOWS, "unknown"), (upgrade.WINDOWS, "")):
+            with self.assertRaises(ValueError):
+                upgrade.fetch_previous(runner, self.root, edition)
+        for edition, suffix in (("setup", ".exe"), ("portable", ".zip")):
+            digest, = (value for n, value in pinned.items() if n.endswith(suffix))
+            with (patch.object(pack, "run") as run,
+                  patch.object(pack, "checksum", side_effect=[upgrade.HISTORY_SHA, digest])):
+                upgrade.fetch_previous(upgrade.WINDOWS, self.root, edition)
+                run.assert_called_once()
+                self.assertTrue(run.call_args.args[-1].endswith(suffix))
+
+    def test_incomplete_summary_cannot_imply_a_successful_upgrade(self):
+        path = self.build / "install-progress.jsonl"
+        self.assertIn("No installation phase log", progress.summary(path))
+        with self.assertRaises(OSError), progress.recording(path, upgrade.WINDOWS, "a"*40, "portable"):
+            with progress.phase("rename", action="promote"):
+                raise OSError("blocked")
+        with path.open("a") as handle:
+            handle.write('{"interrupted":')
+        summary = progress.summary(path)
+        self.assertIn("| rename | promote | failed |", summary)
+        self.assertIn("Check incomplete", summary)
+        self.assertNotIn("| job | — | complete", summary)
+
     def test_requires_pinned_previous_packages_and_rejects_changed_downloads(self):
         for runner, names in release.native_files().items():
             expected = {name.replace(pack.VERSION, upgrade.PREVIOUS) for name in names}
@@ -105,7 +194,7 @@ class InstallTests(unittest.TestCase):
             upgrade.previous_packages("Linux-X64")
 
         def wrong(*args, timeout):
-            self.assertIn("/releases/download/studio-v2.10.0/", args[-1])
+            self.assertIn("/releases/download/studio-v2.11.0/", args[-1])
             self.assertEqual(timeout, 185)
             self.assertEqual(args[args.index("--max-time")+1], "90")
             args[-2].write_bytes(b"unverified")
@@ -458,7 +547,8 @@ class InstallTests(unittest.TestCase):
                 checks.main()
             self.assertFalse(self.receipt.exists())
             rows = [json.loads(line) for line in (self.build / "install-progress.jsonl").read_text().splitlines()]
-            self.assertEqual((rows[-1]["phase"], rows[-1]["state"]), ("cleanup", "complete"))
+            self.assertEqual((rows[-2]["phase"], rows[-2]["state"]), ("cleanup", "complete"))
+            self.assertEqual((rows[-1]["phase"], rows[-1]["state"]), ("job", "failed"))
             self.assertNotIn(str(self.root), str(rows))
 
     def test_no_receipt_if_package_or_external_project_changed(self):

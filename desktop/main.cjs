@@ -1,5 +1,5 @@
 'use strict'
-const { app, BrowserWindow, session, powerMonitor, dialog } = require('electron')
+const { app, BrowserWindow, session, powerMonitor, powerSaveBlocker, dialog } = require('electron')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { mkdtempSync, writeFileSync } = require('node:fs')
@@ -14,6 +14,19 @@ if (smoke) {
 app.setName('Volca Revival Studio')
 app.enableSandbox()
 let window
+// macOS can reduce the priority of background work while a DAW is in front.
+// Only hold an application assertion during audible output or a measured
+// smoke run. The screen may still sleep and a real system suspend disarms us.
+let audioBlock
+function holdAudio(active) {
+  if (process.platform !== 'darwin') return
+  if (active && audioBlock == null) {
+    audioBlock = powerSaveBlocker.start('prevent-app-suspension')
+  } else if (!active && audioBlock != null) {
+    powerSaveBlocker.stop(audioBlock)
+    audioBlock = undefined
+  }
+}
 function openStudio() {
   window = new BrowserWindow({
     show: !smoke, width: 1320, height: 940, minWidth: 760, minHeight: 590,
@@ -24,6 +37,11 @@ function openStudio() {
       webSecurity: true, webviewTag: false, devTools: false, navigateOnDragDrop: false }
   })
   const web = window.webContents
+  if (process.platform === 'darwin') {
+    if (!smoke) web.on('audio-state-changed', event => holdAudio(event.audible))
+    web.on('render-process-gone', () => holdAudio(false))
+    web.once('destroyed', () => holdAudio(false))
+  }
   web.setWindowOpenHandler(() => ({ action: 'deny' }))
   web.on('will-navigate', event => event.preventDefault())
   web.on('will-attach-webview', event => event.preventDefault())
@@ -51,6 +69,7 @@ app.whenReady().then(async () => {
   await openStudio()
   if (!smoke) {
     const disarm = () => {
+      holdAudio(false)
       const web = window?.webContents
       if (web && !web.isDestroyed() && web.getURL() === page)
         web.executeJavaScript("suspendStudio('System sleep interrupted Studio.')")
@@ -60,7 +79,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', disarm)
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.11')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.12')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -144,7 +163,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.11 synthetic rehearsal failed')
+      throw Error('Studio 2.12 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -159,7 +178,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.11 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.12 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -271,6 +290,9 @@ app.whenReady().then(async () => {
   // The separate clean-install job repeats all functional checks on the
   // installed executable. Leave timing comparisons to the build runner.
   const installOnly = process.env.STUDIO_INSTALL_CHECK === '1'
+  // These checks are intentionally silent, so audio-state-changed cannot
+  // represent the active measurement. Never hold the assertion in install CI.
+  if (!installOnly) holdAudio(true)
   const probes = installOnly ? [] : [[false,'live',4],[true,'live',2],[true,'stage',2]]
   for (const [dense,alternate,count] of probes) for (let i=0;i<count;i++) {
     const first = i%2 ? alternate : 'balanced'
@@ -295,10 +317,11 @@ app.whenReady().then(async () => {
       'StudioBenchmark.rehearse(' + JSON.stringify({mode}) + ')', true
     ).catch(error => ({status: 'unavailable', mode, reason: error.message}))
   }
+  holdAudio(false)
   if (process.env.STUDIO_SMOKE_RECEIPT) {
     writeFileSync(process.env.STUDIO_SMOKE_RECEIPT, JSON.stringify(receipt), {flag:'wx'})
   }
   console.log('Studio checks passed', receipt)
   app.exit(0)
-}).catch(error => { console.error(error); app.exit(1) })
+}).catch(error => { holdAudio(false); console.error(error); app.exit(1) })
 app.on('window-all-closed', () => app.quit())

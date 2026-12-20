@@ -1,0 +1,22 @@
+# Reconnect a device in Studio 2.12
+
+## A MIDI cable or interface went away
+
+1. Check for held notes on the receiver. If the cable is already out, it might have missed its Note Off. Studio unlinks the routes and turns Write off. Internal playback can continue locally. A song following an external clock pauses.
+2. Reconnect the interface. Open **MIDI → Live**. If you see **Restore audio**, close the MIDI dialog and restore the audio clock first.
+3. Choose **Review previous ports**. Check every input and output, including the additional outputs. The button fills the menus without opening ports or sending notes.
+4. Stop playback and finish any recording. Choose **Apply routing** only when the choices are correct. Start playback and enable Write separately if needed.
+
+The last successfully applied route stays in this window only. Studio checks the port ID, direction, displayed name and manufacturer. Those fields cannot prove physical identity. A matching name alone leaves the route unavailable. If a port is missing or changed, choose **Forget ports**, select each device manually and review the route. Editing routing settings also clears the shortcut. Disconnecting deliberately, switching projects and closing the window clear it too.
+
+If the system replaces a port object during review, Studio clears the selections and asks for a fresh review. This prevents a device swap during setup from opening an unreviewed route. Connection checks still run before arming. Project JSON, MIDI and set lists do not carry this shortcut.
+
+## The audio output changed
+
+The browser may report a device list change even for an unrelated microphone or camera. Studio keeps a running clock and recording alive. Choose **Keep audio** if you still hear your mix. Otherwise finish recording, save the WAV, stop playback, select the intended output in the operating system and choose **Reset audio**, then **Restore audio**. Reapply MIDI separately.
+
+This notice depends on the browser's device events. Studio does not request microphone access or enumerate audio devices. If the clock stops or the computer sleeps, use [interruption recovery](audio-recovery.md). Save any partial take before replacing it.
+
+## Verification
+
+Run `node workstation/test_reconnect_ui.cjs studio.html` with Playwright Chromium. The test runs muted, replaces browser device access with simulated ports and verifies three-port reconnection, a same-name decoy, a changed device on the same ID, removal during playback, a replacement during review and an audio reset. Physical USB, interface drivers and MIDI receiver behavior need separate checks.

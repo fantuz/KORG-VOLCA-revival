@@ -289,12 +289,12 @@ def install(package, work, trial=None):
     return portable(package, work, trial)
 
 
-def run_upgrades(runner, work, digests):
+def run_upgrades(runner, work, digests, edition="all"):
     if check_runner(os.environ) != runner:
         raise RuntimeError("Incorrect upgrade runner")
     if tuple(map(int, pack.VERSION.split("."))) <= tuple(map(int, upgrade.PREVIOUS.split("."))):
         raise ValueError("Upgrade tests require a newer release")
-    upgrade.fetch_previous(runner, work)
+    upgrade.fetch_previous(runner, work, edition)
     prior = upgrade.previous_packages(runner)
     results = {}
     for name, digest in digests.items():
@@ -321,14 +321,15 @@ def main():
     absent(RECEIPT, pack.BUILD)
     if pack.VERSION != release.VERSION:
         raise RuntimeError("Package versions do not agree")
-    with recording(RECEIPT.with_name("install-progress.jsonl"), runner, os.environ["GITHUB_SHA"]):
-        check_packages(runner)
+    edition = os.environ.get("STUDIO_INSTALL_EDITION", "all")
+    with recording(RECEIPT.with_name("install-progress.jsonl"), runner, os.environ["GITHUB_SHA"], edition):
+        check_packages(runner, edition)
 
 
-def check_packages(runner):
+def check_packages(runner, edition):
     names = release.native_files()[runner]
     with phase("inventory", 60):
-        digests = inventory(PACKAGE_DIR, names)
+        digests = upgrade.select_packages(runner, inventory(PACKAGE_DIR, names), edition)
     pack.BUILD.mkdir()
     launches = {}
     with scratch("downloads", pack.BUILD) as work:
@@ -336,7 +337,7 @@ def check_packages(runner):
         project = work / "Prism Circuit.mid"
         shutil.copyfile(pack.ROOT / "docs/Prism-Circuit.mid", project)
         digest = pack.checksum(project)
-        for name in names:
+        for name in digests:
             print("Checking installation and removal", name, flush=True)
             package = PACKAGE_DIR / name
             with phase("clean-install", package=name):
@@ -345,12 +346,14 @@ def check_packages(runner):
                 raise ValueError("Saved project or package changed during installation test")
             launches[name] = result
             print("Verified removal and external project", name, flush=True)
-        upgrades = run_upgrades(runner, work, digests)
+        upgrades = run_upgrades(runner, work, digests, edition)
         if pack.checksum(project) != digest:
             raise ValueError("Saved project changed during upgrade")
     report = dict(format="studio-install/1", version=pack.VERSION, runner=runner,
                   commit=os.environ["GITHUB_SHA"], digests=digests, launches=launches,
                   upgrades=upgrades, removed=True, projectPreserved=True)
+    if edition != "all":
+        report["edition"] = edition
     with RECEIPT.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     print(json.dumps(report, separators=(",", ":")), flush=True)

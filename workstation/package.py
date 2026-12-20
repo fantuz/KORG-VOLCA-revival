@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.11.0"
+VERSION = "2.12.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -97,6 +97,16 @@ DOCS = {
     "workstation/audio-recovery.md": "audio-recovery.md",
     "workstation/live-edits.md": "live-edits.md",
     "recovery/record_reconciliation.md": "record_reconciliation.md",
+    "docs/studio-2.11/Intel-2.10-vs-2.11.json": "Intel-2.10-vs-2.11.json",
+    "docs/studio-2.11/Intel-repeat-2.10-vs-2.11.json": "Intel-repeat-2.10-vs-2.11.json",
+    "docs/studio-2.11/Repeat-2.10-vs-2.11.json": "Repeat-2.10-vs-2.11.json",
+    "docs/studio-2.11/Hosted-2.10-vs-2.11.json": "Hosted-2.10-vs-2.11.json",
+    "docs/studio-2.11/Windows-2.10-vs-2.11.json": "Windows-2.10-vs-2.11.json",
+    "docs/studio-2.11/Rehearsal-2.11.json": "Rehearsal-2.11.json",
+    "workstation/late-additions.md": "late-additions.md",
+    "workstation/clock-stability.md": "clock-stability.md",
+    "workstation/reconnect.md": "reconnect.md",
+    "recovery/coverage_review.md": "coverage_review.md",
     "workstation/startup.md": "startup.md",
     "workstation/long-rehearsal.md": "long-rehearsal.md",
     "recovery/board_records.md": "board_records.md",
@@ -143,7 +153,8 @@ load Studio-2.3-order.json for repeated pairs split by playback order.
 Review a set before a show with routing_checks.md. For range merges see automation.md.
 Try a minute with long-rehearsal.md. See startup.md and board_records.md.
 Read live-edits.md, audio-recovery.md and record_reconciliation.md.
-Open Windows-2.9-vs-2.10.json in the timing comparison to review older starts.
+Read late-additions.md, reconnect.md, clock-stability.md and coverage_review.md.
+Open Windows-2.10-vs-2.11.json in the timing comparison to review older starts.
 Read first-audio.md, stalls-2.9.md and install_check.md.
 Try Repeat-2.7-vs-2.8.json for the Intel Mac roll on step 56.
 Try Hosted-2.6-vs-2.7.json to compare first attacks and timer gaps.

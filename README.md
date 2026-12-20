@@ -29,21 +29,21 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/32">2.11 milestone</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/milestone/33">2.12 milestone</a>
 </p>
 
-| Studio 2.11 | Choose your download |
+| Studio 2.12 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.11.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11.0-windows-x64.zip) |
-| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11.0-macos-x64.dmg) |
-| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/volca-revival-studio_2.11.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/Volca-Revival-Studio-2.11.0-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-windows-x64.zip) |
+| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-macos-x64.dmg) |
+| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/volca-revival-studio_2.12.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/Volca-Revival-Studio-2.12.0-linux-amd64.tar.gz) |
 
-Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.11.0/SHA256SUMS.txt) for all seven downloads. Desktop packages lack publisher signatures and Apple notarization. Keep system protections enabled. [Older versions and synthetic checks](workstation/history-2.7.md)
+Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.12.0/SHA256SUMS.txt) for all seven downloads. Desktop packages lack publisher signatures and Apple notarization. Keep system protections enabled. [Older versions and synthetic checks](workstation/history-2.7.md)
 
-## Try Studio 2.11
+## Try Studio 2.12
 
-**[Interactive 2.11 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.11/)** · [Clock and installation results](workstation/results-2.11.md) · [After sleep or device changes](workstation/audio-recovery.md)
+**[Previous interactive 2.11 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.11/)** · [Clock and installation results](workstation/results-2.11.md) · [After sleep or device changes](workstation/audio-recovery.md)
 
 **[Previous interactive 2.10 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.10/)** · [Installation, rollback and timing results](workstation/results-2.10.md) · [How late can I remove a step?](workstation/edit-latency.md)
 
@@ -55,13 +55,17 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 | Feature | Try it in Studio |
 | --- | --- |
+| [Late additions](workstation/late-additions.md) | Add a step before its beat during local playback. Studio can now reach a step it already prepared. |
+| [Reconnect devices](workstation/reconnect.md) | After a cable change, review the previous input and outputs before applying the route. |
+| [Mac clocks](workstation/clock-stability.md) | Compare elapsed and audio time under load. Busy local steps gain extra preparation time during sustained drift. |
+| [Readback coverage](recovery/coverage_review.md) | Look for gaps hidden by duplicate ranges in Bass and Keys service reports. |
 | [Live edits](workstation/live-edits.md) | Switch off a step before the beat. Notes already sounding and MIDI already sent are left alone. |
 | [Audio recovery](workstation/audio-recovery.md) | After sleep or an interruption, save any partial WAV and choose **Restore audio**. Check MIDI and start again manually. |
 | [Mac timing](workstation/long-rehearsal.md) | Compare elapsed audio time with the time on the host during rehearsal. Check for missed notes separately. |
 | [Bass and Keys](recovery/record_reconciliation.md) | Check that service reports, memory records and starts refer to the same board before drawing conclusions. |
 | [Cold starts](workstation/startup.md) | Press **Play** with local audio in Balanced. Studio can start sooner when the audio clock settles. |
 | [Long rehearsal](workstation/long-rehearsal.md) | In **MIDI → Timing**, play a continuous minute of generated music. Inspect each section for missed attacks and late voice setup. |
-| [Upgrade and rollback](desktop/install_check.md) | Save a project, a set and any takes in 2.10. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
+| [Upgrade and rollback](desktop/install_check.md) | Save a project, a set and any takes in 2.11. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
 | [First audio](workstation/first-audio.md) | Compare the first signal with its notification. [Review starts](workstation/timing_compare.md#first-attack-and-timer-gaps) to separate the mixer, clock and recorder waits. |
 | [Sustained playback](workstation/stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
 | [Bass and Keys](recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](recovery/service_history.md). |

@@ -6,6 +6,60 @@ require('./project.js')
 require('./mix.js')
 require('./benchmark.js')
 
+function driftSample(mode='balanced',speed=.6){
+  const t=new StudioTiming()
+  t.select(mode);t.begin({})
+  t.observeStep(1,.96)
+  for(let now=0;now<=2000;now+=10)t.wake(now,3,now*speed/1000)
+  return t
+}
+
+test('repeated drift widens busy local steps only, then releases after one steady sample',()=>{
+  const song=StudioBenchmark.denseFixture(true), {steps}=Score.timeline(song)
+  for(const mode of ['live','balanced','stage'])for(const speed of [.6,1.35]){
+    const t=driftSample(mode,speed)
+    assert.match(t.report(),/Persistent clock drift/)
+    t.previewNext(song,steps[2])
+    assert.equal(t.horizon,t.settings.ahead)
+    t.previewNext(song,steps[4])
+    assert.equal(t.horizon,mode==='live'?.208:.400)
+    t.observeStep(3,2.99)
+    assert.equal(t.clockGuards,mode==='stage'?0:1)
+    t.previewNext(song,steps[4])
+    for(let i=10;i<=1000;i+=10)t.wake(2000+i,4,2*speed+i/1000)
+    assert.equal(t.horizon,t.settings.ahead)
+    assert.doesNotMatch(t.report(),/Persistent clock drift/)
+  }
+})
+
+test('the clock comparison rejects disjoint samples, MIDI and note entry',()=>{
+  const song=StudioBenchmark.denseFixture(true),{steps}=Score.timeline(song)
+  for(const [ports,writing] of [[null,true],[{mode:'internal',buses:[{}]},false],
+    [{mode:'internal',input:{}},false],[{mode:'send'},false]]){
+    const t=driftSample()
+    t.previewNext(song,steps[4])
+    t.wake(2010,3,1.21,ports,writing)
+    assert.equal(t.horizon,.075)
+    assert.equal(t.clockRatio,null)
+  }
+  for(const ratio of [0,.9,1,1.1]){
+    const t=driftSample('balanced',ratio)
+    t.previewNext(song,steps[4])
+    assert.equal(t.horizon,.075)
+  }
+  const t=driftSample()
+  t.wake(2020,3,.2)
+  assert.equal(t.clockRatio,null)
+  t.wake(6000,3,.6)
+  assert.equal(t.clockRatio,null)
+  for(let i=10;i<=1000;i+=10)t.wake(6000+i,3,.6+i/2000)
+  assert.equal(t.clockRun,-1)
+  for(let i=10;i<=1000;i+=10)t.wake(7000+i,3,1.1+i*.0015)
+  assert.equal(t.clockRun,1)
+  t.begin({})
+  assert.equal(t.clockRun,0)
+})
+
 test('a long gap or low setup margin widens Live and Balanced for four timely steps',()=>{
   for(const mode of ['balanced','live']){
     const t=new StudioTiming()

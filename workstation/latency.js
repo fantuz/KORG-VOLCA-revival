@@ -44,6 +44,11 @@ globalThis.StudioTiming=class StudioTiming {
     this.previewGuards=0
     this.burstGuards=0
     this.sustainedGuards=0
+    this.clockAnchor=null
+    this.clockRatio=null
+    this.clockRun=0
+    this.clockGuards=0
+    this.clockPreview=false
   }
   local(ports,writing){
     return !writing&&(!ports||ports.mode==='internal'&&!ports.input&&!ports.output&&!ports.buses.length)
@@ -127,6 +132,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(!Number.isFinite(now)||now<0)return
     this.previousWake=now
     const previousHorizon=this.horizon
+    this.sampleClock(now,audio,ports,writing)
     if(this.sustainedUntil!==null&&(now>=this.sustainedUntil||!this.local(ports,writing))){
       this.sustainedUntil=null
       this.sustained=false
@@ -170,6 +176,32 @@ globalThis.StudioTiming=class StudioTiming {
       this.lastSlowWake={at:now,gap}
     }
   }
+  // Compare clocks over whole seconds. A single long JS callback during which
+  // the audio clock advances normally is already covered by the wake guards.
+  sampleClock(now,audio,ports,writing){
+    const a=this.clockAnchor
+    if(!Number.isFinite(audio)||audio<0||!this.local(ports,writing)){
+      this.clockAnchor=this.clockRatio=null
+      this.clockRun=0
+      this.clockPreview=false
+      return
+    }
+    if(!a||audio<a.audio||now<a.now||now-a.now>3000){
+      this.clockAnchor={now,audio}
+      this.clockRatio=null
+      this.clockRun=0
+      this.clockPreview=false
+      return
+    }
+    if(now-a.now<1000)return
+    const speed=(audio-a.audio)*1000/(now-a.now)
+    this.clockAnchor={now,audio}
+    this.clockRatio=speed
+    // A stopped clock belongs to the interruption handler.
+    const direction=speed>0&&speed<.8?-1:speed>1.2?1:0
+    this.clockRun=direction===Math.sign(this.clockRun)?this.clockRun+direction:direction
+    if(Math.abs(this.clockRun)<2)this.clockPreview=false
+  }
   protect(){
     if(this.mode==='stage')return
     if(!this.pressure)this.pressureGuards++
@@ -179,9 +211,9 @@ globalThis.StudioTiming=class StudioTiming {
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
-  get preview(){return this.rollPreview||this.sustained}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview}
   get horizon(){
-    if(this.sustained)return .400
+    if(this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -192,6 +224,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=false
     this.steps++
     this.rollPreview=false
+    if(this.clockPreview)this.clockGuards++
+    this.clockPreview=false
     if(this.sustained)this.sustainedGuards++
     this.sustained=false
     this.stepVoices=0
@@ -219,11 +253,14 @@ globalThis.StudioTiming=class StudioTiming {
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
     this.rollPreview=false
+    this.clockPreview=false
     this.sustained=false
     if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
+    const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
+    const checkAudible=uneven||stressed
     const ordinary=this.horizon<.208
-    if(!ordinary&&!stressed)return
+    if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
     const solo=score.mix.some(m=>m.solo)
     let count=0,audible=0
@@ -236,10 +273,12 @@ globalThis.StudioTiming=class StudioTiming {
       const events=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
       count+=events
       if(mix.level)audible+=events
-      if((!ordinary||count>=16)&&(!stressed||audible>=8))break
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=8))break
     }
     this.sustained=stressed&&audible>=8
     this.rollPreview=ordinary&&count>=16
+    this.clockPreview=uneven&&audible>=8&&!this.sustained&&
+      (this.mode==='balanced'||ordinary&&!this.rollPreview)
     if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
   // A step can be on time even if building a voice runs past its start.
@@ -298,6 +337,9 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
+    if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
+      (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
+    if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')
     if(this.delivery.length){

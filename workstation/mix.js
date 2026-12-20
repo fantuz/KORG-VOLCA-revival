@@ -60,6 +60,36 @@ globalThis.StudioMix = class StudioMix {
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin})
   }
+  static editWindow(score,parts,elapsed,remaining){
+    return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
+  }
+  editQueued(p,frames,scene,i,n,add,origin){
+    const lane=p.scenes[scene][i]
+    if(n>=lane.length)return
+    // A tie or slide depends on an adjacent voice whose envelope may have
+    // already been built. Let the normal scheduler handle those transitions.
+    const cell=lane.steps[n],next=lane.steps[(n+1)%lane.length]
+    if(add&&(cell.tie||next.tie||cell.slide||next.slide))return
+    // A scene cut already scheduled on the mixer cannot trim a new voice.
+    // Only insert in the final run of this scene, earliest due step first.
+    let first=frames.length
+    while(first&&frames[first-1].scene===scene)first--
+    for(let k=first;k<frames.length;k++){
+      const {when,position,edit}=frames[k]
+      if(!edit||edit.score!==p||edit.linked!==p.linked||edit.lengths[i]!==lane.length)continue
+      const pos=Score.timeAt(p,i,position)
+      if(pos===null||pos%lane.length!==n)continue
+      if(!add){edit.occupied.delete(i);continue}
+      if(edit.occupied.has(i)||this.ctx.state!=='running'||when-this.ctx.currentTime<=.006)continue
+      const events=Score.events(lane,i,pos,pos+edit.remaining,{linked:p.linked})
+      if(!events.length)continue
+      // Each frame admits at most one batch per part. No transport advance,
+      // automation, metronome tick, MIDI send or replay of the other parts.
+      edit.occupied.add(i)
+      const mix=Score.params(p,scene,i,pos)
+      for(const event of events)this.hit(p,i,event,when,mix,edit.elapsed,origin)
+    }
+  }
   static bars(p){return p.chaining?p.chain.length:1}
   // A shared transport from the beginning preserves independent loop phases,
   // conditional hits, and A/B handoffs when a range begins mid-arrangement.

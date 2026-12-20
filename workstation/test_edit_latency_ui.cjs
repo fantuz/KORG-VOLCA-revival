@@ -1,6 +1,6 @@
 // node workstation/test_edit_latency_ui.cjs studio.html --runs=3
 // node workstation/test_edit_latency_ui.cjs studio.html --two-minutes
-// A trusted mouse click removes a future note. Observe both Studio's queue
+// A trusted mouse click edits a future note. Observe both Studio's queue
 // and a separate tap of the master audio without changing either decision.
 'use strict'
 const assert=require('node:assert/strict')
@@ -35,13 +35,15 @@ async function trial(browser,file,mode,long,checkQueue=false){
         Object.assign(parts[12].steps[0],{velocity:100,stutter:48})
         Object.assign(parts[22].steps[0],{note:36,roll:'3/1'})
         await audio()
-        const counts=[]
+        const counts=[],restored=[]
         const sent=[]
         ports.hit=(i,event)=>sent.push([i,event.note])
-        for(const midi of [false,true]){
+        for(const mode of ['local','midi','write','follow']){
           // Exercise the actual scheduler. Only the MIDI destination is a spy.
           if(!project(Score.validate(structuredClone(song))))throw Error('Cannot start queue test.')
-          ports.notes=midi
+          ports.notes=mode==='midi'
+          ports.mode=mode==='follow'?'follow':'internal'
+          write=mode==='write'
           clock=Score.cursor(p)
           playing=true
           const start=ctx.currentTime+10
@@ -51,16 +53,31 @@ async function trial(browser,file,mode,long,checkQueue=false){
           for(const i of [0,3,4,12,22]){
             lines[i].pads[0].click()
             sizes.push(voices.live.size)
-            lines[i].pads[0].click()
           }
           counts.push(sizes)
+          const again=[]
+          for(const i of [0,3,4,12,22]){
+            lines[i].pads[0].click()
+            again.push(voices.live.size)
+          }
+          restored.push(again)
+          // One Monotribe note replaces the original note and half step.
+          // A second off/on pair must replace rather than stack the Bass notes.
+          lines[0].pads[0].click()
+          lines[0].pads[0].click()
+          if(voices.live.size!==again.at(-1)||frames.length!==2||clock.step!==2)
+            throw Error('Duplicate voice or schedule advance.')
+          write=false
+          ports.mode='internal'
           halt(true)
           if(voices.live.size||window.midiRequests)throw Error('Unexpected active voices or MIDI access.')
         }
-        return {counts,sent:sent.length}
+        return {counts,restored,sent:sent.length}
       })
       assert.deepEqual(errors,[])
-      assert.deepEqual(result,{counts:[[13,11,8,6,3,0],[13,13,13,13,13,13]],sent:13})
+      const off=[13,11,8,6,3,0],blocked=[0,0,0,0,0]
+      assert.deepEqual(result,{counts:[off,[13,13,13,13,13,13],off,off],
+        restored:[[2,5,6,9,12],[13,13,13,13,13],blocked,blocked],sent:13})
       return result
     }
     const points=await page.evaluate(async ({mode,leads,long})=>{
@@ -85,7 +102,7 @@ async function trial(browser,file,mode,long,checkQueue=false){
       }
       graph.hit=(...args)=>{
         const start=hit(...args)
-        if(Number.isFinite(start))steps.at(-1).ready=ctx.currentTime
+        if(Number.isFinite(start))steps.findLast(s=>s.due===args[3]).ready=ctx.currentTime
         return start
       }
       return leads.map((_,j)=>{
@@ -96,7 +113,7 @@ async function trial(browser,file,mode,long,checkQueue=false){
           const slot=bar*16+i
           if(!playing||!e.isTrusted||j!==k%7||Score.active(p.scenes[0][0].steps[i],0)===add)
             throw Error('Unexpected edit.')
-          edits.push({slot,add,clock:ctx.currentTime,committed:steps[slot]?.ready!=null})
+          edits.push({slot,add,clock:ctx.currentTime,readBeforeClick:!!steps[slot],committed:steps[slot]?.ready!=null})
         },{capture:true})
         const box=pad.getBoundingClientRect()
         const x=box.x+box.width/2,y=box.y+box.height/2
@@ -162,13 +179,14 @@ async function trial(browser,file,mode,long,checkQueue=false){
       }
       for(let i=0;i<=bars*16;i+=16)if(!onsets.has(i))throw Error('Missing control note.')
       if(long){
-        const rows=edits.map(({slot:i,add,clock,committed},j)=>{
+        const rows=edits.map(({slot:i,add,clock,committed,readBeforeClick},j)=>{
           const s=steps[i]
           if(p.scenes[0][0].steps[i%16].note!==null||add&&!mapped.has(i+16))
             throw Error('Incorrect final score or missing repeat.')
           const attack=mapped.get(i)??(add?mapped.get(i+16):null)
           return {bar:1+Math.floor(i/16),step:1+i%16,add,targetMs:leads[j%7],
-            clickMs:ms(s.due-clock),readMs:ms(s.due-s.read),committed,
+            clickMs:ms(s.due-clock),readMs:ms(s.due-s.read),committed,readBeforeClick,
+            readyMs:s.ready==null?null:ms(s.due-s.ready),
             onsetMs:onsets.get(i)??null,clickToAttackMs:attack==null?null:ms(attack-clock)}
         })
         return {edition:document.title,mode:timing.mode,rate:take.rate,jumps,jumpFrames,

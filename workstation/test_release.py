@@ -59,8 +59,6 @@ class ReleaseTests(unittest.TestCase):
                 dist.mkdir(parents=True)
                 for name in names:
                     (dist / name).write_bytes(("Synthetic " + name).encode())
-                receipt = build / "checks" / ("install-" + runner) / "install-receipt.json"
-                receipt.parent.mkdir()
                 data = dict(format="studio-install/1", runner=runner, version=release.VERSION,
                             commit="a"*40, removed=True, projectPreserved=True,
                             digests={n: sha256((dist / n).read_bytes()).hexdigest() for n in names},
@@ -73,8 +71,18 @@ class ReleaseTests(unittest.TestCase):
                             snapshotSha256="d"*64, restoredSha256="d"*64,
                             interruptedAt=upgrade.INTERRUPTED, verifiedExits=upgrade.STAGES,
                             rolledBack=True, retried=True) for n in names}
-                receipt.write_text(json.dumps(data), encoding="utf8")
-            with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40}):
+                for edition in (("setup", "portable") if runner == upgrade.WINDOWS else ("all",)):
+                    suffix = "" if edition == "all" else "-" + edition
+                    receipt = build / "checks" / ("install-" + runner + suffix) / "install-receipt.json"
+                    receipt.parent.mkdir()
+                    record = data.copy()
+                    if suffix:
+                        record["edition"] = edition
+                        for field in ("digests", "launches", "upgrades"):
+                            record[field] = upgrade.select_packages(runner, data[field], edition)
+                    receipt.write_text(json.dumps(record), encoding="utf8")
+            with patch.dict("os.environ", {"GITHUB_OUTPUT": str(build / "summary"), "GITHUB_SHA": "a"*40,
+                                           "STUDIO_SPLIT_WINDOWS": "1"}):
                 (build / "failed").mkdir()
                 from shutil import copytree
                 copytree(build / "checks", build / "failed" / "checks")
@@ -147,8 +155,8 @@ class ReleaseTests(unittest.TestCase):
         tag = release.TAG
         for guide in ("librarian.md", "fm_slots.md", "coverage_map.md", "restore_previews.md",
                       "crash.md", "fm_takes.md", "instrument_records.md", "protected.md", "bass_keys_records.md",
-                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md", "board_records.md", "record_reconciliation.md"):
+                      "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "archive_compare.md", "tribe_sync.md", "service_history.md", "board_records.md", "record_reconciliation.md", "coverage_review.md"):
             self.assertIn(f"/blob/{tag}/recovery/{guide}", body)
-        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md", "startup.md", "long-rehearsal.md", "audio-recovery.md", "live-edits.md"):
+        for guide in ("automation.md", "intel.md", "timing_compare.md", "routing_checks.md", "first-audio.md", "stalls-2.9.md", "startup.md", "long-rehearsal.md", "audio-recovery.md", "live-edits.md", "late-additions.md", "reconnect.md", "clock-stability.md"):
             self.assertIn(f"/blob/{tag}/workstation/{guide}", body)
         self.assertIn("keys.html", body)

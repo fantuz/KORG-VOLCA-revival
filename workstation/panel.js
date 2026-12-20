@@ -314,7 +314,9 @@ function realtime(cmd,time,position){
   if(clockPulse===0)scheduleOne(ctx.currentTime+.004)
   clockPulse=(clockPulse+1)%6
 }
-function portsOff(){
+function portsOff(retain=false){
+  if(retain===true)retainRoute()
+  else forgetRoute()
   flushKnobs()
   if(ports.mode==='follow'&&playing)halt(false)
   stopInput()
@@ -337,6 +339,7 @@ function refreshPorts(){
   }
   $('portCount').textContent=($('midiIn').length-1)+' in · '+($('midiOut').length-1)+' out'
   StudioRig.refresh()
+  checkRoute()
 }
 let recordTone=false,selectProgram=false,lastTone=null
 // A fast controller can send many CCs per frame. Update the score immediately
@@ -381,7 +384,7 @@ const ports=new LiveMidi({beforeInput:()=>health?.check(),note:inputNote,release
   mapConflict:text=>{$('assignment').textContent=text},
   knobState:target=>readKnobState(target),
   program(channel,n){if(selectProgram&&n<8&&!dialogOpen())selectScene(n)},
-  lost(text,following){if(following&&playing)halt(false);portsOff();message(text);$('portInfo').textContent=text}})
+  lost(text,following){lostRoute(text,following)}})
 const channels=LiveMidi.defaultChannels().map(ch=>{
   const i=MidiFile.inverse(ch-1,36)
   const title=ch===10?'Beats · 10 drums':nameOf(i).replace('Volca ','')
@@ -439,12 +442,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.11.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.12.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.11.html'
+    a.download='Volca-Revival-Studio-2.12.html'
     a.click()
   }
 }

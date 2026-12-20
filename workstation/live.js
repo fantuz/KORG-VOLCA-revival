@@ -1,6 +1,91 @@
 // MIDI dialog and routing. Choices live here, outside the project and all exports.
 'use strict'
 let routeChange=0
+// Keep a successful route only in this window. Port names alone are ambiguous.
+let previousRoute=null
+const portFields=()=>[$('midiIn'),$('midiOut'),...$('extraOutputs').querySelectorAll('select.port')]
+function rememberRoute(transmit){
+  const keys=portFields().map((field,i)=>{
+    if(i===1&&!transmit||!field.value)return null
+    const port=(i?ports.access.outputs:ports.access.inputs).get(field.value)
+    return {id:port.id,name:port.name||'',maker:port.manufacturer||''}
+  })
+  previousRoute={keys,lost:false,review:null}
+  $('reconnect').hidden=true
+}
+function forgetRoute(){
+  previousRoute=null
+  $('reconnect').hidden=true
+}
+function checkRoute(review=false){
+  const route=previousRoute
+  if(!route?.lost)return
+  const fields=portFields()
+  if(fields.length!==route.keys.length){forgetRoute();return}
+  const matches=route.keys.map((key,i)=>{
+    if(!key)return null
+    const port=(i?ports.access.outputs:ports.access.inputs).get(key.id)
+    return port?.state==='connected'&&(port.name||'')===key.name&&
+      (port.manufacturer||'')===key.maker?port:null
+  })
+  const missing=route.keys.filter((k,i)=>k&&!matches[i])
+  const button=$('reviewPorts')
+  $('reconnect').hidden=false
+  if(route.review&&route.review.some((p,i)=>p!==matches[i]))route.review=null
+  if(review&&!missing.length)route.review=matches
+  fields.forEach((field,i)=>{field.value=route.review?.[i]?.id||''})
+  button.disabled=!!missing.length
+  button.hidden=!!route.review
+  const names=keys=>keys.filter(Boolean).map(k=>k.name||'Unnamed port').join(', ')
+  $('reconnectInfo').textContent=missing.length?
+    'Missing or changed · '+names(missing)+'. Check cables or choose new ports.':
+    route.review?'Review the selected ports and press Apply routing. Nothing is connected.':
+    'Previous ports available · '+names(route.keys)+'. Review before reconnecting.'
+  if(review&&route.review){
+    routeChange++
+    StudioRig.invalidate()
+    $('pendingRoute').hidden=false
+  }
+}
+function retainRoute(){
+  if(!previousRoute)return
+  previousRoute.lost=true
+  previousRoute.review=null
+  checkRoute()
+}
+$('reviewPorts').onclick=()=>checkRoute(true)
+$('forgetPorts').onclick=()=>{
+  portFields().forEach(f=>{f.value=''})
+  settingsChanged()
+  $('portInfo').textContent='Previous ports cleared. Choose a new route.'
+}
+function lostRoute(text,following){
+  if(following&&playing)halt(false)
+  write=false
+  pressed($('write'),false)
+  portsOff(true)
+  message(text)
+  $('portInfo').textContent=text
+}
+// A device list change can be an unrelated camera or microphone. Keep a
+// moving clock and every take running until the musician chooses to reset.
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+  if(ctx&&$('audioRecovery').hidden){
+    $('deviceHintAudio').textContent='Devices changed. If audio still works, keep playing.'
+    $('deviceNotice').hidden=false
+  }
+})
+$('resetDevice').onclick=()=>{
+  if(!ctx){$('deviceNotice').hidden=true;return}
+  if(playing||recordPending||recorder?.active||ports.opening){
+    $('deviceHintAudio').textContent='Stop playback and finish recording before resetting audio.'
+    return
+  }
+  $('deviceNotice').hidden=true
+  suspendStudio('Audio device reset.')
+}
+$('keepDevice').onclick=()=>{$('deviceNotice').hidden=true}
+
 for(const [id,target] of [['toLive','liveHead'],['toFiles','midiFiles'],['toTest','timingHead']])
   $(id).onclick=()=>{$(target).focus({preventScroll:true});$(target).scrollIntoView({block:'start'})}
 for(let i=1;i<=16;i++)for(const name of ['inputChannel','outChannel'])option(name,i,i)
@@ -56,6 +141,7 @@ function inputFields(){
   }
 }
 function settingsChanged(){
+  forgetRoute()
   routeChange++
   StudioRig.invalidate()
   $('pendingRoute').hidden=!ports.access
@@ -108,6 +194,10 @@ function describeRoute(){
 async function applyRouting(){
   const free=()=>!playing&&!recorder?.active&&!recordPending&&!$('play').disabled
   if(!free()){$('portInfo').textContent='Stop playback and the recording before changing routing.';return}
+  if(previousRoute?.lost){
+    checkRoute()
+    if(!previousRoute?.review){$('portInfo').textContent='Review previous ports or select new ports first.';return}
+  }
   const token=++routeChange
   const ready=()=>token===routeChange&&$('io').open&&free()
   $('connect').disabled=$('probe').disabled=true
@@ -129,6 +219,7 @@ async function applyRouting(){
     await audio()
     if(!ready())return
     await ports.arm(plan,ready)
+    rememberRoute(transmit)
     stopInput();clockPulse=externalTempo=0;lastPulses=[];lastTone=null
     $('bpm').value=p.bpm
     recordTone=receive;selectProgram=programs
@@ -140,7 +231,7 @@ async function applyRouting(){
     $('pendingRoute').hidden=true
     showAssignment()
   }catch(err){
-    if(!ports.input&&!ports.output)portsOff()
+    if(!ports.input&&!ports.output)portsOff(true)
     $('portInfo').textContent=err.message
   }finally{
     $('connect').disabled=$('probe').disabled=false
@@ -166,7 +257,8 @@ function suspendStudio(reason){
   health?.dispose()
   halt(true,true)
   globalThis.StudioRehearsal?.disposeAudio()
-  portsOff()
+  portsOff(true)
+  $('deviceNotice').hidden=true
   write=false
   pressed($('write'),false)
   if(recovered)saveTake(recovered,true)

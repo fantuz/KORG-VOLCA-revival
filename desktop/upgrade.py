@@ -11,11 +11,13 @@ import sys
 from . import pack, release
 from .progress import phase
 
-PREVIOUS = "2.10.0"
+PREVIOUS = "2.11.0"
 # Pin the published packages. The independent rebuild has different hashes.
-HISTORY = pack.ROOT / "workstation/installations-2.10.json"
-HISTORY_SHA = "568d0ef0b84c77d0efbd98a48a02c175efa906add0c101a1d52364268a453f3d"
-EDITOR_SHA = "b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3"
+HISTORY = pack.ROOT / "workstation/installations-2.11.json"
+HISTORY_SHA = "00e0319abe04a0407e107d3e6c114b9b6bcfa1aa2309457df94b06bc8383ea78"
+EDITOR_SHA = "d80ae3c8147017f18a6be7c73d05f0f3a6bb12328f8bab1d5539675410d77f24"
+WINDOWS = "Windows-X64"
+EDITIONS = {"setup": "-setup.exe", "portable": ".zip"}
 DRIVER = Path(__file__).with_suffix(".cjs")
 INTERRUPTED = "after-first-close"
 INTERRUPT_EXIT = 75
@@ -24,19 +26,38 @@ STAGES = ["seed", "open", "restart", "rollback", "retry", "retry-restart"]
 SESSION_FILES = {"SingletonCookie", "SingletonLock", "SingletonSocket", "DevToolsActivePort", "RunningChromeVersion"}
 
 
+def select_packages(runner, digests, edition):
+    """Select from an already verified, complete inventory."""
+    if edition == "all":
+        return digests
+    if runner != WINDOWS or edition not in EDITIONS:
+        raise ValueError("Unexpected installation edition")
+    files = {name: value for name, value in digests.items() if name.endswith(EDITIONS[edition])}
+    if len(files) != 1:
+        raise ValueError("Expected one Windows package per edition")
+    return files
+
+
 def previous_packages(runner):
     if pack.checksum(HISTORY) != HISTORY_SHA:
         raise ValueError("Unexpected prior installation receipts")
     jobs = json.loads(HISTORY.read_bytes())["release"]["jobs"]
-    job, = (j for j in jobs.values() if j["runner"] == runner)
     expected = {d.name for d in release.downloads(PREVIOUS) if d.runner == runner}
-    if job["version"] != PREVIOUS or job["digests"].keys() != expected:
+    # Read both the original combined receipts and the separate Windows jobs.
+    packages = {}
+    for job in jobs.values():
+        if job["runner"] != runner:
+            continue
+        if job["version"] != PREVIOUS or packages.keys() & job["digests"].keys():
+            raise ValueError("Unexpected prior package version or duplicate")
+        packages.update(job["digests"])
+    if not expected or packages.keys() != expected:
         raise ValueError("Unexpected prior package list")
-    return job["digests"]
+    return packages
 
 
-def fetch_previous(runner, work):
-    for name, digest in previous_packages(runner).items():
+def fetch_previous(runner, work, edition="all"):
+    for name, digest in select_packages(runner, previous_packages(runner), edition).items():
         target = work / name
         if target.exists():
             raise FileExistsError(target)

@@ -288,6 +288,20 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.12 checks
+
+Build the page with `python -m workstation.bundle`. Run the new regressions with simulated MIDI and muted audio. The two-minute test needs an idle host. It reports the time each click reached the audio clock, including any late clicks.
+
+```sh
+node --test workstation/test_late_additions.cjs workstation/test_latency.cjs desktop/test_power.cjs
+node workstation/test_edit_latency_ui.cjs studio.html --queue
+node workstation/test_edit_latency_ui.cjs studio.html --two-minutes
+node workstation/test_reconnect_ui.cjs studio.html
+python -m unittest desktop.test_install_check recovery.test_coverage_review
+```
+
+The [Windows checks](desktop/install_check.md) keep setup and portable logs separate. Keep each receipt with its job ID. See [Mac clock behavior](workstation/clock-stability.md).
+
 ## Studio 2.11 checks
 
 To audit [published results](workstation/results-2.11.md) offline use `node --test workstation/test_studies211.cjs workstation/test_performance211.cjs`. To repeat the [idle and restored start study](workstation/resume-2.11.md), run `node workstation/test_resume_ui.cjs studio.html --runs=3` in a quiet environment. Use `node workstation/test_edit_latency_ui.cjs studio.html --two-minutes` for live edits. These tests generate local audio in muted Chromium and require Playwright. The [Intel workflow](.github/workflows/studio-intel-211.yml) checks both editor hashes before alternating the release order.

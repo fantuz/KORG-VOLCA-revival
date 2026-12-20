@@ -1,5 +1,8 @@
 # Removing a queued note in Studio 2.11
 
+In Studio 2.12, [turning on a step](late-additions.md) can also affect
+the current pass. The behavior and measurements below describe 2.11.
+
 During playback, click a lit grid cell or switch off the selected step in
 the editor. Studio can now drop that cell’s future local attacks even if
 the mixer has prepared them. This works in **Live**, **Balanced** and
