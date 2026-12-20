@@ -1,0 +1,71 @@
+name: Studio 2.12 separate Windows installer checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  setup:
+    runs-on: windows-2022
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 19
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - round: release
+            build: 50561644926
+            artifact: 17339438386
+            sha: e21641d76da421430f2aca1204f7fb4beedd9d6c3e17a3418ca247732a10bc24
+          - round: repeat
+            build: 50561647263
+            artifact: 17339443973
+            sha: 3860dc521488fc9d7e0728154ea0968b6997a586af27635af8661b465f890a07
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3b546530ff99188c5cc86195586234310db0fe01
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the original Windows artifact before extracting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY
+          $source = git rev-parse HEAD
+          $api = "repos/$repo/actions/artifacts/${{ matrix.artifact }}"
+          $asset = gh api $api | ConvertFrom-Json
+          $expected = '${{ matrix.sha }}'
+          if ($LASTEXITCODE -or $asset.workflow_run.head_sha -ne $source -or $asset.workflow_run.id -ne ${{ matrix.build }} -or $asset.digest -ne "sha256:$expected" -or $asset.name -ne 'studio-Windows-X64') { throw 'Wrong build' }
+          gh api "$api/zip" > packages.zip
+          if ($LASTEXITCODE -or (Get-FileHash packages.zip).Hash -ne $expected) { throw 'Changed archive' }
+          Expand-Archive -LiteralPath packages.zip -DestinationPath build/install
+          Get-FileHash build/install/desktop/dist/* | Format-List
+      - name: Prepare the installed app driver
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Test both clean and interrupted installations
+        timeout-minutes: 12
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+          STUDIO_INSTALL_EDITION: setup
+        run: python -m desktop.install_check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: setup-2022-${{ matrix.round }}-${{ github.run_attempt }}
+          path: |
+            build/install-receipt.json
+            build/install-progress.jsonl
+            build/exit-progress.jsonl
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Show progress on the separate host
+        if: always()
+        run: python -m desktop.progress
