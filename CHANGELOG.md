@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.19 · First notes, restart clocks and scene timing](https://github.com/fantuz/KORG-VOLCA-revival/milestone/40) · 20 December 2026
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.19.0) · **[Interactive 2.19 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.19/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.19/intel.html) · [2.18 vs 2.19 results](workstation/results-2.19.md)
+
+- Live can keep a single [delayed opening attack](workstation/sparse-opening.md) when an automatic restart would otherwise cancel it at the same clock reading. It preserves the existing voice for up to 12 ms. A manual Stop still silences it.
+- Canceling a [rehearsal](workstation/long-rehearsal.md) detaches its private recorder. Studio checks that the previous timing context has closed before starting another.
+- [Scene feedback](workstation/edit-feedback.md#replacing-a-scene-near-the-downbeat) shows the next available bar, the target of a replacement, and when Studio schedules or reaches it. Pause retains scheduled changes.
+- Both completed builds aligned 3,200/3,200 short-test attacks. [Long Live tests](workstation/results-2.19.md#continuous-rehearsals) still showed two restarts above 100 ms, while [separate Mac tests](workstation/results-2.19.md#partial-build-observations) timed out. Keep a saved copy before live use.
+- The [Windows preflight](desktop/install_check.md) now tests locks during upgrade, rollback and retry. A [separate lock](workstation/results-2.19.md#a-conflict-during-real-package-rollback) after the restored 2.18 executable exited lasted past the two-second check. Time limits are unchanged.
+- The offline [Bass and Keys review](recovery/range_sources.md) identifies ranges with a single documented origin, including cases where several matching files come from one acquisition.
+
 ## [Studio 2.18 · Cold Play, slow passages and last-minute edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/39) · 20 December 2026
 
 [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.18.0) · **[Interactive 2.18 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.18/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.18/intel.html) · [2.17 vs 2.18 results](workstation/results-2.18.md)

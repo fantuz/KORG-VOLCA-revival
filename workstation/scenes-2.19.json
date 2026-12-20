@@ -1,0 +1,329 @@
+[
+  {
+    "costMs": 0,
+    "replaceLeadMs": 420,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        43,
+        32
+      ],
+      [
+        43,
+        32
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene C · Bar 02 · Queued · Replaced B"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene C · Bar 02 · Queued · Replaced B",
+      "Scene C · Bar 02 · Scheduled · Replaced B",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  },
+  {
+    "costMs": 0,
+    "replaceLeadMs": 360,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        43,
+        32
+      ],
+      [
+        43,
+        32
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene C · Bar 02 · Queued · Replaced B"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene C · Bar 02 · Queued · Replaced B",
+      "Scene C · Bar 02 · Scheduled · Replaced B",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  },
+  {
+    "costMs": 0,
+    "replaceLeadMs": 10,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        41,
+        32
+      ],
+      [
+        43,
+        32
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 03",
+          "Scene B · Bar 02 · Scheduled"
+        ],
+        "after": [
+          "Next launch · Bar 03",
+          "Scene C · Bar 03 · Queued · B already scheduled for bar 02"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene B · Bar 02 · Scheduled",
+      "Scene C · Bar 03 · Queued · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Scheduled · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  },
+  {
+    "costMs": 25,
+    "replaceLeadMs": 420,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        43,
+        383
+      ],
+      [
+        43,
+        31
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene C · Bar 02 · Queued · Replaced B"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene C · Bar 02 · Queued · Replaced B",
+      "Scene C · Bar 02 · Scheduled · Replaced B",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 02 · Reached · Replaced B"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  },
+  {
+    "costMs": 25,
+    "replaceLeadMs": 360,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        41,
+        383
+      ],
+      [
+        43,
+        31
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 03",
+          "Scene B · Bar 02 · Scheduled"
+        ],
+        "after": [
+          "Next launch · Bar 03",
+          "Scene C · Bar 03 · Queued · B already scheduled for bar 02"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene B · Bar 02 · Scheduled",
+      "Scene C · Bar 03 · Queued · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Scheduled · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  },
+  {
+    "costMs": 25,
+    "replaceLeadMs": 10,
+    "dueMs": 6024,
+    "reads": [
+      [
+        36,
+        33
+      ],
+      [
+        41,
+        383
+      ],
+      [
+        43,
+        31
+      ]
+    ],
+    "clicks": [
+      {
+        "before": [
+          "Next launch · Bar 02",
+          ""
+        ],
+        "after": [
+          "Next launch · Bar 02",
+          "Scene B · Bar 02 · Queued"
+        ]
+      },
+      {
+        "before": [
+          "Next launch · Bar 03",
+          "Scene B · Bar 02 · Scheduled"
+        ],
+        "after": [
+          "Next launch · Bar 03",
+          "Scene C · Bar 03 · Queued · B already scheduled for bar 02"
+        ]
+      }
+    ],
+    "changes": [
+      "Scene B · Bar 02 · Queued",
+      "Scene B · Bar 02 · Scheduled",
+      "Scene C · Bar 03 · Queued · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Scheduled · B already scheduled for bar 02",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "final": [
+      "Next launch · Bar 04",
+      "Scene C · Bar 03 · Reached · B already scheduled for bar 02"
+    ],
+    "pressed": 2,
+    "late": 0,
+    "restarts": 0
+  }
+]
