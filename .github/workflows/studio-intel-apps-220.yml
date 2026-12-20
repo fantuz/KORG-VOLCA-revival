@@ -26,12 +26,12 @@ jobs:
           package-manager-cache: false
       - name: Fetch both pinned disk images
         env:
-          BUILD_ID: "50687666008"
+          BUILD_ID: "50690344799"
           GH_TOKEN: ${{ github.token }}
           CPU: x64
         run: |
           [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
-          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "c7d8a9b0b37c945fc3eb26559ec299f683674a5b:.github/workflows/studio.yml"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "83ab0a82868c19a25a8f946267492178418a1dbc:.github/workflows/studio.yml"
           mkdir -p build/desktop
           fetch_release() {
             for delay in 0 5 15; do
@@ -48,7 +48,7 @@ jobs:
         env:
           CPU: x64
           PREVIOUS: 458489636a70f96e1879d1db256baee7699dfc680f6f2e5005d8e9bf232f5927
-          CURRENT: 75392633914cfbe42a0864e856bc376bf0c4d289356d688c313284feb6fe0212
+          CURRENT: ab45c18aa5f17bd88b3aeb558568086417c51b72cbc25aac4bcaee45b32e90ea
           STUDIO_LONG_MODE: live
         shell: python
         run: |
@@ -92,7 +92,7 @@ jobs:
       - name: Alternate the two browser versions on the same Intel host
         run: |
           echo "a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75  build/previous/studio.html" | shasum -a 256 -c -
-          echo "a2d8686965611644c4cfa640639cafd20e458d5e58a266e38a86c565ab5b585f  studio.html" | shasum -a 256 -c -
+          echo "20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f  studio.html" | shasum -a 256 -c -
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
           for edition in 2.20 2.19 2.19 2.20; do
