@@ -288,6 +288,27 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.16 checks
+
+The [distribution checkpoint](https://github.com/fantuz/KORG-VOLCA-revival/tree/8ebd5ef374b93038674c0f79c0aac76838672696) pins the editor, package sources and build tests. The [Mac browser](.github/workflows/studio-macs-216.yml) and [Intel](.github/workflows/studio-intel-216.yml) comparisons check both editor digests before timing. The [paired Intel workflow](.github/workflows/studio-intel-apps-216.yml) also pins the disk images. Runner artifacts expire. The [measurement tables](workstation/results-2.16.md) link to the retained data.
+
+Use Python 3.12, Node 24 and the Playwright Chromium build used by the workflows. Run timing experiments consecutively on an idle machine. For the comparison below, copy the previous editor from the [2.15 distribution commit](https://github.com/fantuz/KORG-VOLCA-revival/tree/8d417fde79d3e6ea9b6bb4ff114cb9294e593c34) to `build/editor215/studio.html`. The checks run with muted audio. No controller or MIDI interface is required.
+
+```sh
+python -m unittest desktop.test_install_check workstation.test_package workstation.test_release recovery.test_acquisitions recovery.test_collections_review
+node --test workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_benchmark_units.cjs workstation/test_edit_feedback.cjs
+node workstation/test_first_audio_ui.cjs --live build/editor215/studio.html studio.html studio.html build/editor215/studio.html
+node workstation/test_live_stall_ui.cjs build/editor215/studio.html studio.html
+node workstation/test_edit_feedback_ui.cjs studio.html
+node workstation/test_first_audio_ui.cjs --live --warm-series build/editor215/studio.html studio.html
+node workstation/test_probe_spacing_ui.cjs studio.html
+node --test workstation/test_studies216.cjs
+node workstation/test_guide216_ui.cjs
+node workstation/test_intel216_ui.cjs
+```
+
+The [Windows fixture](.github/workflows/studio-guard.yml) tests short, persistent and denied accesses in a disposable environment. It runs separately from full upgrades. See [Setup diagnostics](desktop/install_check.md) before interpreting a refusal.
+
 ## Studio 2.15 checks
 
 The [distribution checkpoint](https://github.com/fantuz/KORG-VOLCA-revival/tree/8d417fde79d3e6ea9b6bb4ff114cb9294e593c34) contains the editor and all package sources. A later [Intel comparison job](.github/workflows/studio-intel-apps-215.yml) uses the 2.14 Intel DMG and the pinned, independently built 2.15 disk image. Hosted artifacts expire. The saved [observations and checks](workstation/results-2.15.md) remain available after expiry.

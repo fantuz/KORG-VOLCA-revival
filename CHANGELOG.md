@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.16 · Play after preview, missed probes and deferred edits](https://github.com/fantuz/KORG-VOLCA-revival/milestone/37) · 20 December 2026
+
+[Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.16.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.16/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.16/intel.html) · [Results and limitations](workstation/results-2.16.md)
+
+- Live uses 24 ms of lead for the first dense local Play on an already running preview clock. A new clock still gets 44 ms. After a severe timer stall, Studio can queue busy local steps earlier for one second.
+- The short timing test checks for signal before recording and compares both opening probes with the WAV. Review the alignment warning even when the attack count is complete.
+- Live edits show the first accepted queue change or the next scheduler read. A stopped or interrupted session leaves an explanation.
+- Windows Setup waits longer on repeated sharing violations. A persistent lock still blocks the update. The installation checks now track availability after closing the held file.
+- The offline Bass and Keys [session comparison](recovery/collections_review.md) flags reused inputs, unresolved records and conflicts. Physical recovery remains unverified.
+
 ## [Studio 2.15 · First chords, edit history and wake cycles](https://github.com/fantuz/KORG-VOLCA-revival/milestone/36) · 20 December 2026
 
 [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.15.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/intel.html) · [Results and limitations](workstation/results-2.15.md)

@@ -1,0 +1,45 @@
+{
+  "format": "studio-clock-partial/1",
+  "reason": "timeout",
+  "mode": "live",
+  "workload": "reference",
+  "cycles": 8,
+  "buffer": "interactive",
+  "clocks": [
+    {
+      "maxGapMs": 68.9,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 7527,
+      "audioClockMs": 7525.333
+    },
+    {
+      "maxGapMs": 84.8,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 36499,
+      "audioClockMs": 7514.667
+    },
+    {
+      "maxGapMs": 90,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 41557.1,
+      "audioClockMs": 7488
+    },
+    {
+      "maxGapMs": 90.9,
+      "visible": true,
+      "focused": true,
+      "playbackMs": 38155.4,
+      "audioClockMs": 7498.667
+    }
+  ],
+  "tail": {
+    "maxGapMs": 91.3,
+    "visible": true,
+    "focused": true,
+    "playbackMs": 26158.4,
+    "audioClockMs": 5018.667
+  }
+}
