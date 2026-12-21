@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import guard, install_check, recover_windows as recovery, recovery_fixture
+from . import guard, install_check, recover_windows as recovery, recovery_fixture, upgrade
 
 
 class RecoveryTest(unittest.TestCase):
