@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.23 · Prepare recordings and trace timing interruptions](https://github.com/fantuz/KORG-VOLCA-revival/milestone/44) · 21 December 2026
+
+[Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.23.0) · [Interactive field guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/) · [Measurements and exceptions](workstation/results-2.23.md)
+
+- [Private timing rehearsals](workstation/long-rehearsal.md) can save an early snapshot and identify sustained slowdowns after bar 20. Compare the two buffer requests in the [Mac clock study](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/clocks.html).
+- [Prepare recording](workstation/live-start.md#prepare-recording-in-223) loads the output and writer before a performance. Preparation time and Record click latency are reported separately.
+- [Restart diagnostics](workstation/phase-recovery.md#restart-diagnostics-in-223) record the step, original schedule, updated deadline and remaining shift. The [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/intel.html) checks earlier and current reports.
+- [Windows recovery](desktop/install_check.md#windows-recovery-without-the-launcher) can verify an independent copy and restore it into a fresh folder without the original launcher. A partial Setup copy still requires a complete reinstall.
+- [Bass and Keys reviews](recovery/range_sources.md#follow-a-chain-of-reviews) keep disputed evidence excluded across retained histories. Missing numbers and returning withdrawals remain visible.
+
 ## [Studio 2.22 · Recover canceled rehearsals and prepare busy steps](https://github.com/fantuz/KORG-VOLCA-revival/milestone/43) · 21 December 2026
 
 [Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.22.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/) · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/intel.html) · [Measurements and exceptions](workstation/results-2.22.md)

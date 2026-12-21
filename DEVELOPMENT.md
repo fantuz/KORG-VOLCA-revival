@@ -288,6 +288,43 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.23 checks
+
+[Source for all seven packages](https://github.com/fantuz/KORG-VOLCA-revival/tree/56122ce4cc184b6243ac3deeead85bf496c8dfee) · [Measurement report](workstation/results-2.23.md) · [Guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/)
+
+Use the [2.22 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/e70aebc9335ea6d1015b7ddf348b4df280b47c85/studio.html) as `previous.html` and the 2.23 editor as `studio.html`. The hosted tests use Node 24, Python 3.12 and Playwright 1.62.1. Keep timing tests serial on each host. Leave MIDI disconnected. Separate synthetic injections from actual measurements.
+
+```sh
+python -m unittest recovery.test_label_history recovery.test_range_sources desktop.test_recover_windows
+node --test workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_cue222.cjs
+node workstation/test_prepare223_ui.cjs studio.html
+node workstation/test_intel223_ui.cjs previous.html studio.html
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_clock_restarts223.cjs studio.html --smoke
+node workstation/test_first_audio_ui.cjs --live --cold-record --prepared studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=live --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+```
+
+Set `STUDIO_COLD_ROTATION` to 0, 1, 2 and 3 in turn. Use a fresh browser launch for each invocation. Keep the archive of every attempt. [The cue test](.github/workflows/studio-record-223.yml) instruments the 2.22 editor, while [the paired test](.github/workflows/studio-order-223.yml) compares shipped versions. The timer observer records each nominal deadline. Event creation and dispatch timestamps use the browser clock.
+
+```sh
+node workstation/test_first_audio_ui.cjs --live --cold-record --cue-series previous.html
+node workstation/test_first_audio_ui.cjs --live --cold-record --studio223 previous.html studio.html
+```
+
+The [Mac study](.github/workflows/studio-clock-restarts-223.yml) accepts the lowercase SHA-256 of the editor. The full study must run on Mac. The [Intel comparisons](.github/workflows/studio-intel-223.yml) alternate editor versions. The [Intel desktop job](.github/workflows/studio-intel-apps-223.yml) accepts the source build ID and the published Intel DMG digest from that build. The [Windows preflight](.github/workflows/studio-guard.yml) uses isolated copies and a verified previous portable build. Never fault a real installation.
+
+Recheck archived evidence from the documentation commit using the following commands.
+
+```sh
+node --test workstation/test_actions223.cjs workstation/test_restarts223.cjs workstation/test_replay223.cjs workstation/test_windows223.cjs workstation/test_studies223.cjs
+node workstation/test_guide223_ui.cjs
+node workstation/test_clocks223_ui.cjs
+node workstation/test_worksheet223_ui.cjs
+node workstation/test_windows223_ui.cjs
+```
+
 ## Studio 2.22 checks
 
 [Distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/e70aebc9335ea6d1015b7ddf348b4df280b47c85) · [Results](workstation/results-2.22.md) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/intel.html)

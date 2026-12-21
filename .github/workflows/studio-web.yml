@@ -53,13 +53,13 @@ jobs:
           package-manager-cache: false
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
-      - name: Verify Studio 2.18 through 2.22 measurements and stall replay
-        run: node --test workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs
+      - name: Verify Studio 2.18 through 2.23 measurements and stall replay
+        run: node --test workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
-      - name: Replay stalls, scenes and openings, then verify the 2.22 guide and worksheet
+      - name: Replay stalls, scenes and openings, then verify the 2.23 guide and worksheets
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
@@ -82,6 +82,11 @@ jobs:
           node workstation/test_worksheet221_ui.cjs
           node workstation/test_guide222_ui.cjs
           node workstation/test_worksheet222_ui.cjs
+          node workstation/test_prepare223_ui.cjs studio.html
+          node workstation/test_guide223_ui.cjs
+          node workstation/test_clocks223_ui.cjs
+          node workstation/test_worksheet223_ui.cjs
+          node workstation/test_windows223_ui.cjs
       - name: Check the standalone web app
         run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
       - name: Check live routes with synthetic ports only

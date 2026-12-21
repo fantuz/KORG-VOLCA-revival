@@ -1,0 +1,237 @@
+[
+  {
+    "scenario": "markers",
+    "edition": "Volca Revival Studio 2.22",
+    "plan": {
+      "job": 156472525390,
+      "step": 281,
+      "lateMs": 116.662,
+      "wakeMs": 394.4,
+      "rate": 44100,
+      "setupMs": 0,
+      "details": true,
+      "placement": "modeled"
+    },
+    "settled": 353,
+    "steps": 448,
+    "restarts": 1,
+    "lateSteps": 1,
+    "lateVoices": 0,
+    "firstLate": null,
+    "attacks": 160,
+    "trace": "aligned",
+    "blockPeaksMs": [
+      0.295,
+      0.295,
+      0.295,
+      0.295,
+      0.295,
+      128.39,
+      28.435,
+      0.295
+    ],
+    "endShiftMs": 0,
+    "finalResidualMs": -0.001,
+    "untouched": true
+  },
+  {
+    "scenario": "edit",
+    "edition": "Volca Revival Studio 2.22",
+    "routed": false,
+    "original": 2024,
+    "shifted": 2390.4,
+    "restarts": 1,
+    "gapMs": 394.4,
+    "decision": "Queued",
+    "requested": "Scene G · Bar 03 · Queued",
+    "reached": "Scene G · Bar 03 · Reached",
+    "attacks": [
+      24.563,
+      2390.771,
+      2515.854,
+      4390.688
+    ],
+    "notes": [],
+    "ticks": []
+  },
+  {
+    "scenario": "edit",
+    "edition": "Volca Revival Studio 2.22",
+    "routed": true,
+    "original": 2024,
+    "shifted": 2390.4,
+    "restarts": 1,
+    "gapMs": 394.4,
+    "decision": "Next loop · queued step unchanged",
+    "requested": "Scene G · Bar 03 · Queued",
+    "reached": "Scene G · Bar 03 · Reached",
+    "attacks": [
+      24.563,
+      2390.771,
+      4390.688
+    ],
+    "notes": [
+      [
+        43,
+        24
+      ],
+      [
+        43,
+        2390.4
+      ],
+      [
+        55,
+        4390.4
+      ]
+    ],
+    "ticks": [
+      2390.4,
+      2411.233,
+      2432.067,
+      2452.9,
+      2473.733,
+      2494.567
+    ]
+  },
+  {
+    "scenario": "markers",
+    "edition": "Volca Revival Studio 2.23",
+    "plan": {
+      "job": 156472525390,
+      "step": 281,
+      "lateMs": 116.662,
+      "wakeMs": 394.4,
+      "rate": 44100,
+      "setupMs": 0,
+      "details": true,
+      "placement": "modeled"
+    },
+    "settled": 353,
+    "steps": 448,
+    "restarts": 1,
+    "restartLog": {
+      "events": [
+        {
+          "step": 281,
+          "gapMs": 394.4,
+          "originalMs": 37500,
+          "dueMs": 37500,
+          "lateMs": 116.662,
+          "shiftMs": 128.662,
+          "queuedMs": 37628.662,
+          "recover": true
+        }
+      ],
+      "endOffsetMs": 0
+    },
+    "lateSteps": 1,
+    "lateVoices": 0,
+    "firstLate": null,
+    "attacks": 160,
+    "trace": "aligned",
+    "blockPeaksMs": [
+      0.295,
+      0.295,
+      0.295,
+      0.295,
+      0.295,
+      128.39,
+      28.435,
+      0.295
+    ],
+    "endShiftMs": 0,
+    "finalResidualMs": -0.001,
+    "untouched": true
+  },
+  {
+    "scenario": "edit",
+    "edition": "Volca Revival Studio 2.23",
+    "routed": false,
+    "original": 2024,
+    "shifted": 2390.4,
+    "restarts": 1,
+    "gapMs": 394.4,
+    "decision": "Queued",
+    "requested": "Scene G · Bar 03 · Queued",
+    "reached": "Scene G · Bar 03 · Reached",
+    "attacks": [
+      24.563,
+      2390.771,
+      2515.854,
+      4390.688
+    ],
+    "notes": [],
+    "ticks": [],
+    "restartLog": {
+      "events": [
+        {
+          "step": 17,
+          "gapMs": 394.4,
+          "originalMs": 2000,
+          "dueMs": 2000,
+          "lateMs": 354.4,
+          "shiftMs": 366.4,
+          "queuedMs": 2366.4,
+          "recover": false
+        }
+      ],
+      "endOffsetMs": 366.4
+    },
+    "reported": true
+  },
+  {
+    "scenario": "edit",
+    "edition": "Volca Revival Studio 2.23",
+    "routed": true,
+    "original": 2024,
+    "shifted": 2390.4,
+    "restarts": 1,
+    "gapMs": 394.4,
+    "decision": "Next loop · queued step unchanged",
+    "requested": "Scene G · Bar 03 · Queued",
+    "reached": "Scene G · Bar 03 · Reached",
+    "attacks": [
+      24.563,
+      2390.771,
+      4390.688
+    ],
+    "notes": [
+      [
+        43,
+        24
+      ],
+      [
+        43,
+        2390.4
+      ],
+      [
+        55,
+        4390.4
+      ]
+    ],
+    "ticks": [
+      2390.4,
+      2411.233,
+      2432.067,
+      2452.9,
+      2473.733,
+      2494.567
+    ],
+    "restartLog": {
+      "events": [
+        {
+          "step": 17,
+          "gapMs": 394.4,
+          "originalMs": 2000,
+          "dueMs": 2000,
+          "lateMs": 354.4,
+          "shiftMs": 366.4,
+          "queuedMs": 2366.4,
+          "recover": false
+        }
+      ],
+      "endOffsetMs": 366.4
+    },
+    "reported": true
+  }
+]

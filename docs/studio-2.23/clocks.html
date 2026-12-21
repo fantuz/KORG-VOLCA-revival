@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare fresh starts with automatic Mac rehearsal retries. Inspect the 24 Studio 2.23 clock traces on Apple silicon and Intel.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Mac rehearsal clocks · Volca Revival Studio 2.23</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#bec8d8;--line:#3e4862;--mint:#86ead1;--gold:#ffbc88;--base:#11131f;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 78vw 45rem at 17% 0,#203648,transparent),var(--base);font:16px/1.52 system-ui,sans-serif}
+main{max-width:1290px;margin:auto;padding:0 clamp(16px,4.3vw,56px)}
+header,header div,.brand,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header{padding-block:24px;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:17px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.brand span{border:1px solid #5968a0;padding:3px 8px;border-radius:6px;color:var(--mint);font:600 14px var(--mono)}
+header a{font-size:15px;font-weight:600;text-decoration:none}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover{color:#edf0ff}
+.launch{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;color:#13162c;background:var(--mint)}
+.launch:hover{background:#dfe4ff;color:#13162c}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(34px,4.3vw,56px);letter-spacing:-.05em;margin:8px 0 10px}
+h2{font-size:22px;letter-spacing:-.02em}
+h3{font-size:17px}
+p{color:#dbe3e7;margin:12px 0}
+small,footer,.quiet{color:var(--dim);font-size:14px}
+.intro{padding:32px 0 16px;gap:12px 44px;align-items:end}
+.intro p{max-width:70ch}
+.eyebrow{color:var(--gold);font:600 13px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+label{display:block;font-weight:600}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--mint)}
+button,select{font-weight:600;border:1px solid var(--line);border-radius:8px;background:var(--base);padding:10px 15px}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+select{display:block;width:100%;max-width:100%;margin:6px 0 12px}
+[hidden]{display:none!important}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);align-items:start;gap:24px}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#242c48,#191d30);border-radius:14px;padding:clamp(16px,2vw,26px)}
+.takes h2{margin:8px 0 12px}
+.takes{padding:clamp(6px,1vw,14px) 0}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#list button{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:11px 13px;text-align:left;column-gap:10px;background:#1b2135}
+#list [aria-pressed=true]{background:#1c3a44;border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+#list span{display:block;font-size:15px;line-height:1.3}
+#list small{font-weight:400;font-size:13.5px}
+#list b{color:var(--dim);font:13px var(--mono)}
+#list [aria-pressed=true] b{color:var(--mint)}
+#list span,#list small{grid-column:2}
+#list b{grid-row:1/3}
+#list .warn small,.warn{color:var(--gold)}
+#list .warn small::before{content:'! ';font-weight:700}
+#summary{margin-top:18px}
+#advice{border-left:3px solid var(--mint);padding-left:14px;font-size:15px}.readout{font:600 16px var(--mono);color:var(--mint)}
+#lead{margin:4px 0 16px}
+#plot{display:block;width:100%;height:145px;background:var(--base);border-radius:8px}
+#range{display:block;width:100%;height:32px;margin:0}
+#point{display:block;color:var(--mint);font:15px/1.5 var(--mono)}
+#speedBox{padding:12px 14px;background:var(--base);border-radius:8px;margin-top:8px}
+#speedBox p{margin:3px 0 0}
+#verdict{border-left:3px solid var(--gold);padding-left:14px;margin:15px 0}
+.chartHead{margin:15px 0 7px}
+#sampleLabel{font-size:15px;margin-top:10px}
+#bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+#bars div{font:14px var(--mono);text-align:center;padding:7px 0;background:#142033;border-radius:5px}
+#bars div[data-slow]{background:#493332;color:var(--gold)}
+#bars div small{display:block;font:12px var(--mono);margin-bottom:6px}
+.axis{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--dim);margin:6px 0}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;border-top:1px solid var(--line);margin-top:32px;padding:28px 0 18px}
+footer{border-top:1px solid var(--line);padding-block:22px}
+@media(max-width:1050px){
+ #list button{padding:10px 8px;column-gap:7px}
+ #bars{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .compare{gap:18px}
+}
+@media(max-width:880px){
+ main{max-width:710px}
+ .compare,.notes{grid-template-columns:minmax(0,1fr)}
+ .notes{gap:20px}
+ .intro{align-items:start;padding-top:24px}
+ .takes{padding:0}
+ .intro label{width:100%}
+ #list button{padding:11px 12px}
+ #summary{margin:12px 0 0}
+}
+@media(max-width:560px){
+ header div:not(.brand){width:100%}
+ header{padding-block:16px}
+ .brand{font-size:clamp(12px,3.95vw,16px);gap:6px;letter-spacing:.065em;flex-wrap:nowrap}
+ .brand svg{width:26px}
+ .brand span{font-size:13px}
+ #list span{font-size:14px}
+ #list small{font-size:12px}
+ #list button{padding:10px 7px;column-gap:5px}
+ #list b{font-size:12px}
+ #bars div{font-size:13px}
+ h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.23</span>
+ </div>
+ <div><a href="./">Field guide</a><a href="intel.html">Intel worksheet</a><a class="launch" href="../">Open Studio ↗</a></div>
+</header>
+<div class="intro row">
+ <div>
+  <p class="eyebrow">Mac rehearsal · 24 trials</p>
+  <h1>Did the clock keep up?</h1>
+  <p>Compare a fresh start with a retry after canceling in the first bar. Each Mac played the same 32 bars twice for each buffer and start method.</p>
+ </div>
+ <label>Test machine
+  <select id="host">
+   <option value="macos-26">Apple silicon · macOS 26</option>
+   <option value="macos-15">Apple silicon · macOS 15</option>
+   <option value="macos-15-intel" selected>Intel · macOS 15</option>
+  </select>
+ </label>
+</div>
+<noscript>Enable JavaScript to examine the traces or use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/mac-clocks-2.23.md">measurement table</a>.</noscript>
+<div class="compare">
+ <section class="takes" aria-labelledby="pick">
+  <h2 id="pick">Choose a take</h2>
+  <p class="quiet">Choose a buffer and start method. A warning marks a sustained slowdown after bar 20 or an incomplete take.</p>
+  <div id="list" role="group" aria-label="Rehearsals in test order"></div>
+  <p id="summary"></p>
+  <p class="quiet" id="buffer"></p>
+  <p id="advice"></p>
+ </section>
+ <section class="panel" aria-labelledby="title">
+  <div aria-live="polite" aria-atomic="true">
+   <h2 id="title"></h2>
+   <p id="lead"></p>
+  </div>
+  <h3>Clock speed in four-bar blocks</h3>
+  <p class="quiet">Each cell spans four bars. At 100%, audio time matches elapsed time. Orange cells lost more than 125 ms. A dash marks an unfinished block.</p>
+  <div id="bars"></div>
+  <p id="verdict"></p>
+  <div id="detail">
+   <div class="row chartHead"><h3>After bar 20</h3><span class="readout" id="readout"></span></div>
+   <svg id="plot" viewBox="0 0 500 144" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="#3c4355" stroke-dasharray="4 4"><line x1="0" x2="500" y1="71" y2="71"/></g>
+    <path id="area" fill="#86ead122"/>
+    <path id="line" fill="none" stroke="var(--mint)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    <path id="normal" stroke="#cccce3" stroke-width="1.5" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>
+    <path id="marker" stroke="var(--gold)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+   </svg>
+   <div class="axis"><span>0 s</span><span id="duration"></span></div>
+   <label for="range" id="sampleLabel">Inspect an interval</label>
+   <input id="range" type="range" min="1" max="1" value="1">
+   <div id="speedBox"><output id="point" for="range"></output><p id="progress" class="quiet"></p></div>
+   <p class="quiet" id="scale"></p>
+  </div>
+  <a id="job" href="https://github.com/fantuz/KORG-VOLCA-revival/actions">View this Mac run ↗</a>
+ </section>
+</div>
+<div class="notes">
+ <section>
+  <h2>What qualifies as a slowdown?</h2>
+  <p>Starting at the observed end of bar 20, Studio compares successive intervals of at least one second. The first two in a row below 95% speed with a combined loss above 125 ms trigger a warning. A warning at 0.00 seconds means the first two sampled intervals qualified. The clock may already have slowed earlier. Check bars 17–20.</p>
+  <p>These muted Live rehearsals use 23 parts in Chromium on hosted Macs. Each host used its default output. A retry waits at least 1.5 seconds after closure. The wait is outside the playback measurement. Two runs per condition cannot establish the best buffer for your Mac.</p>
+ </section>
+ <section>
+  <h2>Try your own Mac</h2>
+  <p>Start with the default Interactive buffer. In <strong>MIDI → Timing → One-minute rehearsal</strong>, choose Live and 23 parts. Use the same output and keep the window in front. <strong>Save clock snapshot</strong> lets you keep partial readings during playback. A download may disturb timing. Save the final report separately.</p>
+  <p>The browser can ignore a buffer request. Large buffers may delay your first sound. Repeat the <a href="intel.html">worksheet</a> on built-in audio and an external interface. These tests cannot establish physical output or MIDI latency.</p>
+ </section>
+</div>
+<footer>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/mac-clocks-2.23.md">Measurement table</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/clock-restarts-2.23.json">Recorded traces</a>
+ <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/long-rehearsal.md">How to repeat the tests</a>
+</footer>
+<script type="application/json" id="measurements">
+[
+{"host":"macos-15","round":1,"job":156497431806,"buffer":"interactive","start":"direct","rate":48000,"base":5.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7545.9,7544],[7503.9,7506.667],[7497.2,7493.333],[7504.3,7506.667],[7532.6,7496],[7506.5,7504],[7495.3,7493.333],[7602.5,7584]],"after":[[1002.8,997.333],[1007.9,1008],[1012.7,1013.333],[1007.3,1013.333],[1002.9,1002.667],[1011,1008],[1000.8,997.333],[1006,1008],[1003.9,1005.333],[1001.9,1005.333],[1002.8,1000],[1015.7,1016],[1006.4,1002.667],[1002.6,1008],[1001.1,997.333],[1015.7,1018.667],[1011.1,1008],[1009.3,1013.333],[1001,986.667],[1014.1,1013.333],[1004.3,1008],[1004.6,992]],"slow":null},
+{"host":"macos-15","round":2,"job":156497431806,"buffer":"playback","start":"auto","rate":48000,"base":21.333,"gap":1508.5,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7793.6,7552],[7646.5,7504],[7488.4,7488],[7565.6,7536],[9235.3,7466.667],[10660.2,7506.667],[10654.6,7512],[11361.3,7562.667]],"after":[[1002,704],[1018.8,640],[1006.5,682.667],[1004.8,704],[1006.9,704],[1018.8,642.667],[1003.8,728],[1002,784],[1001.7,682.667],[1007,792],[1009.8,685.333],[1032.5,656],[1000.7,746.667],[1000.5,533.333],[1016.1,768],[1016.4,832],[1005.6,768],[1002.3,618.667],[1003.5,789.333],[1005.1,746.667],[1005.3,717.333],[1002.7,605.333],[1009.6,597.333],[1001,661.333],[1012.4,618.667],[1003,672],[1000.8,693.333],[1015.6,576],[1017.8,704],[1008.6,746.667],[1013.7,725.333],[1009.8,746.667]],"slow":{"fromMs":0,"toMs":2020.8,"audioMs":1344,"speed":66.5083135391924}},
+{"host":"macos-15","round":3,"job":156497431806,"buffer":"playback","start":"direct","rate":48000,"base":21.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7578,7544],[7520.9,7525.333],[7486.6,7480],[7621,7509.333],[14290.9,7488],[16347.8,7530.667],[15290.9,7466.667],[16584.6,7594.667]],"after":[[1003.1,405.333],[1004.5,533.333],[1005.3,362.667],[1012.4,448],[1010.2,320],[1024.3,384],[1013.8,618.667],[1012.9,432],[1003.3,506.667],[1024.5,512],[1012.9,490.667],[1019.9,533.333],[1020.1,360],[1000.9,536],[1003.5,448],[1011.2,536],[1005.7,552],[1001.5,490.667],[1001.8,506.667],[1000.6,560],[1005,490.667],[1043,512],[1004.5,552],[1005.2,408],[1004.5,533.333],[1022,490.667],[1028.9,384],[1014.6,434.667],[1045.8,528],[1000.8,458.667],[1018.7,512],[1050.2,392],[1020.6,362.667],[1007.2,554.667],[1010.3,554.667],[1006,512],[1024.4,554.667],[1006.7,448],[1005.9,405.333],[1004.5,490.667],[1024.5,320],[1005,448],[1017.4,533.333],[1003,490.667],[1009.4,448],[1006.2,426.667],[1005.3,405.333]],"slow":{"fromMs":0,"toMs":2007.6,"audioMs":938.666,"speed":46.755628611277146}},
+{"host":"macos-15","round":4,"job":156497431806,"buffer":"interactive","start":"auto","rate":48000,"base":5.333,"gap":1642.1,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7546.2,7544],[7503.7,7501.333],[7499.1,7498.667],[7550,7520],[7645.5,7480],[7611.6,7506.667],[7551.1,7493.333],[7584.4,7586.667]],"after":[[1001.3,1000],[1039.2,1040],[1015.2,1013.333],[1011.2,912],[1012.6,1008],[1006.5,1008],[1014.8,1018.667],[1001.3,997.333],[1020.2,1024],[1001.1,997.333],[1017.6,1018.667],[1002.8,1002.667],[1028.7,970.667],[1005,1008],[1000.7,1002.667],[1006.5,1002.667],[1004.1,1002.667],[1017.4,1018.667],[1007.8,1008],[1003.7,1002.667],[1012.4,1013.333],[1004.6,1005.333]],"slow":null},
+{"host":"macos-15","round":5,"job":156497431806,"buffer":"interactive","start":"auto","rate":48000,"base":5.333,"gap":1580.4,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7544.5,7544],[7506.4,7506.667],[7495,7493.333],[7503.6,7504],[7496,7496],[7507.1,7509.333],[7493.4,7490.667],[7581.8,7584]],"after":[[1000.4,1000],[1007.7,1008],[1029.3,1029.333],[1004.3,1005.333],[1013.6,1010.667],[1050.2,1053.333],[1001.5,1000],[1008.2,1008],[1009.5,1010.667],[1002,1005.333],[1007.8,1008],[1002,997.333],[1004.2,1008],[1022.8,1024],[1002,997.333],[1024.3,1024],[1013.6,1018.667],[1020,1018.667],[1006.9,1008],[1019.7,1018.667],[1008.2,1002.667],[1003.7,1008]],"slow":null},
+{"host":"macos-15","round":6,"job":156497431806,"buffer":"playback","start":"direct","rate":48000,"base":21.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7653.2,7573.333],[8255,7488],[7636.1,7482.667],[8150.3,7514.667],[14669.2,7485.333],[13125.8,7512],[15556.2,7488],[15639.3,7581.333]],"after":[[1033.4,514.667],[1007.7,704],[1011.8,469.333],[1010.1,490.667],[1009.2,490.667],[1033.7,448],[1006.9,469.333],[1009.9,682.667],[1012.5,554.667],[1023.3,469.333],[1001.3,682.667],[1005.1,832],[1008,768],[1000,640],[1002.5,490.667],[1009.3,634.667],[1010.7,538.667],[1001.3,490.667],[1000.7,405.333],[1010,384],[1006.1,405.333],[1026.5,520],[1005.6,418.667],[1001.3,426.667],[1018.2,490.667],[1013.5,322.667],[1024.4,637.333],[1003.5,426.667],[1013,448],[1016.2,512],[1008.6,426.667],[1016.6,589.333],[1001.4,456],[1002.1,426.667],[1000,512],[1003.6,416],[1027.8,522.667],[1003.6,426.667],[1018.7,597.333],[1034.2,384],[1030.7,448],[1013.1,384],[1004.5,557.333]],"slow":{"fromMs":0,"toMs":2041.1,"audioMs":1218.667,"speed":59.70638381265004}},
+{"host":"macos-15","round":7,"job":156497431806,"buffer":"playback","start":"auto","rate":48000,"base":21.333,"gap":1592.8,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7552.8,7544],[7534.2,7538.667],[7474.3,7461.333],[7642.1,7514.667],[15547.4,7485.333],[14953.5,7512],[16269.7,7488],[15690.7,7594.667]],"after":[[1002.6,557.333],[1000,381.333],[1025.9,541.333],[1013.2,528],[1010.8,512],[1000.3,562.667],[1052.6,589.333],[1017.4,426.667],[1001.5,440],[1003.1,456],[1009.5,597.333],[1041.5,490.667],[1000,533.333],[1055.6,448],[1005.8,554.667],[1028.6,448],[1022.3,501.333],[1068,416],[1008.5,512],[1021.2,298.667],[1001.2,416],[1005.8,416],[1019.4,512],[1035.6,450.667],[1001.5,602.667],[1016.9,440],[1012.2,448],[1014.3,448],[1007.4,576],[1013.2,394.667],[1005.2,608],[1020.7,448],[1012.3,576],[1004.4,533.333],[1032.5,533.333],[1013.3,533.333],[1019.1,448],[1002.7,512],[1008.6,448],[1012.8,469.333],[1014.6,448],[1053.9,618.667],[1025.3,384],[1005.4,496],[1030.5,485.333],[1023,498.667]],"slow":{"fromMs":0,"toMs":2002.6,"audioMs":938.666,"speed":46.872365924298414}},
+{"host":"macos-15","round":8,"job":156497431806,"buffer":"interactive","start":"direct","rate":48000,"base":5.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7565.8,7544],[7645.6,7509.333],[7725,7490.667],[7594.2,7509.333],[7517.7,7498.667],[7861.1,7501.333],[8555.9,7490.667],[7581.5,7581.333]],"after":[[1000,997.333],[1017.3,869.333],[1002.4,1008],[1001.7,997.333],[1025.3,1024],[1003.2,906.667],[1007,1008],[1009.3,874.667],[1000.7,880],[1011.5,901.333],[1026.3,1024],[1000.1,986.667],[1007.9,538.667],[1008,730.667],[1014.3,965.333],[1005.5,1002.667],[1002.2,1002.667],[1002.7,1002.667],[1019.7,1024],[1001.6,997.333],[1003.8,1008],[1027.7,1024],[1001.6,1002.667]],"slow":{"fromMs":7056.9,"toMs":9066.9,"audioMs":1754.667,"speed":87.2968656716418}},
+{"host":"macos-26","round":1,"job":156497432025,"buffer":"interactive","start":"auto","rate":48000,"base":5.333,"gap":1518.6,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7559.8,7557.333],[7489,7493.333],[7498.4,7493.333],[7520,7506.667],[7493.7,7493.333],[7504.3,7506.667],[7498.3,7493.333],[7607.6,7592]],"after":[[1002.9,1000],[1001.6,1002.667],[1002.2,1002.667],[1003.7,1005.333],[1006.7,1005.333],[1014.5,1013.333],[1005.7,1008],[1000.8,997.333],[1003.1,1005.333],[1001.3,1002.667],[1008.8,1008],[1007.4,1005.333],[1008.3,1008],[1007.6,1010.667],[1029.3,1032],[1005.2,1002.667],[1005.3,1005.333],[1012.8,1010.667],[1004.6,1002.667],[1007.3,1008],[1004.4,992],[1032.9,1029.333]],"slow":null},
+{"host":"macos-26","round":2,"job":156497432025,"buffer":"playback","start":"direct","rate":48000,"base":21.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7588.3,7573.333],[7484.5,7474.667],[7488.9,7496],[7509.3,7514.667],[9606.7,7485.333],[10135.2,7512],[10058.9,7488],[11054.6,7594.667]],"after":[[1006.8,621.333],[1012.1,725.333],[1000.5,618.667],[1000.7,746.667],[1009.3,874.667],[1021.2,853.333],[1000.2,789.333],[1001.8,640],[1002,810.667],[1017,768],[1015.1,789.333],[1021.5,821.333],[1010.8,693.333],[1004.2,874.667],[1019.8,768],[1026.5,725.333],[1004.7,682.667],[1013.9,725.333],[1008.6,768],[1012.2,704],[1005.2,837.333],[1019.5,677.333],[1003.4,661.333],[1000.6,618.667],[1011,640],[1007.3,813.333],[1009.5,744],[1010.5,554.667],[1002.7,576],[1001.1,725.333]],"slow":{"fromMs":0,"toMs":2018.9,"audioMs":1346.666,"speed":66.70295705582248}},
+{"host":"macos-26","round":3,"job":156497432025,"buffer":"playback","start":"auto","rate":48000,"base":21.333,"gap":1509.4,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7558.1,7552],[7498.2,7498.667],[7486.5,7493.333],[7527.1,7514.667],[12000.7,7509.333],[16530.5,7509.333],[14516.5,7493.333],[16517.2,7568]],"after":[[1002.7,506.667],[1009.5,496],[1025.2,469.333],[1010.3,469.333],[1011.3,405.333],[1012.5,426.667],[1002.2,554.667],[1020.7,640],[1018.6,429.333],[1021.8,360],[1013.1,384],[1004.8,405.333],[1000.7,448],[1008.6,576],[1022.3,384],[1049.8,405.333],[1025.3,450.667],[1030,530.667],[1003.3,509.333],[1001.3,450.667],[1006,640],[1011.4,640],[1019.4,426.667],[1003.9,576],[1038.4,576],[1030.5,618.667],[1011,512],[1003.3,485.333],[1015.6,432],[1004.8,469.333],[1029.7,576],[1010.4,597.333],[1023.6,490.667],[1025.5,277.333],[1016.8,490.667],[1011.3,362.667],[1017,426.667],[1016.5,405.333],[1023.7,554.667],[1010.7,490.667],[1009.9,362.667],[1002.1,448],[1057,576],[1014.2,469.333],[1003.6,469.333],[1009,349.333]],"slow":{"fromMs":0,"toMs":2012.2,"audioMs":1002.667,"speed":49.829390716628566}},
+{"host":"macos-26","round":4,"job":156497432025,"buffer":"interactive","start":"direct","rate":48000,"base":5.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7561.9,7549.333],[7503.7,7504],[7494.7,7490.667],[7625.5,7506.667],[7494.3,7493.333],[7507.6,7506.667],[7635.1,7493.333],[7589.4,7589.333]],"after":[[1002.1,1000],[1023.3,1024],[1015.2,1018.667],[1000.5,997.333],[1014.1,1013.333],[1003.2,1008],[1001.4,997.333],[1048,1050.667],[1005.5,1002.667],[1006.3,1008],[1014.5,1013.333],[1002.9,1002.667],[1004.1,1008],[1011.1,866.667],[1007.3,1005.333],[1004.6,1008],[1010.9,1008],[1017.7,1018.667],[1002,1002.667],[1008.2,1008],[1004.2,1002.667],[1002,1002.667]],"slow":null},
+{"host":"macos-26","round":5,"job":156497432025,"buffer":"interactive","start":"direct","rate":48000,"base":5.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7679.2,7544],[7650.2,7501.333],[7560.5,7498.667],[7503.1,7506.667],[7495.5,7493.333],[7510.3,7512],[7622.8,7490.667],[8290.5,7578.667]],"after":[[1000.5,1000],[1040.8,1040],[1025.2,1024],[1012.8,1016],[1013.3,1010.667],[1004.8,1008],[1006.7,1005.333],[1001.3,1005.333],[1019.2,1016],[1003.2,1005.333],[1007.1,1005.333],[1002.1,1000],[1003,1008],[1025.1,1024],[1029.2,896],[1007.8,1010.667],[1019.8,1018.667],[1008.8,936],[1003.8,1002.667],[1000.2,864],[1005.9,853.333],[1006.5,800],[1004.3,858.667]],"slow":{"fromMs":19234.5,"toMs":21240.6,"audioMs":1717.333,"speed":85.60555306315737}},
+{"host":"macos-26","round":6,"job":156497432025,"buffer":"playback","start":"auto","rate":48000,"base":21.333,"gap":1614.6,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7701.1,7552],[7512.2,7509.333],[7476.2,7482.667],[7935.6,7514.667],[15587.4,7485.333],[15984,7533.333],[16081.5,7466.667],[16644.8,7594.667]],"after":[[1005.7,514.667],[1015.7,490.667],[1002.6,426.667],[1005,490.667],[1021.8,434.667],[1011,490.667],[1025.5,506.667],[1028,488],[1020.1,426.667],[1025.1,576],[1005.6,320],[1011.9,405.333],[1042.7,605.333],[1000.5,482.667],[1001.7,408],[1000.7,530.667],[1028.8,448],[1024.2,320],[1003.2,509.333],[1002.2,450.667],[1033,469.333],[1004.7,576],[1006.6,490.667],[1015.4,490.667],[1016.5,533.333],[1011,490.667],[1001,400],[1001.8,442.667],[1042.5,522.667],[1009.2,490.667],[1006.2,448],[1010.7,426.667],[1002,426.667],[1022.3,597.333],[1019.4,429.333],[1007.1,509.333],[1013.2,320],[1017.2,426.667],[1019.8,533.333],[1013.1,512],[1004.5,490.667],[1004.2,533.333],[1031.1,490.667],[1015.4,426.667],[1054.1,426.667],[1006.6,576],[1003.4,405.333],[1002.4,362.667]],"slow":{"fromMs":0,"toMs":2021.4,"audioMs":1005.334,"speed":49.7345404175324}},
+{"host":"macos-26","round":7,"job":156497432025,"buffer":"playback","start":"direct","rate":48000,"base":21.333,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7593.5,7589.333],[7507.6,7514.667],[7443.4,7445.333],[7659.6,7509.333],[12740.8,7509.333],[15964.9,7488],[15722.9,7496],[16507.2,7573.333]],"after":[[1021,341.333],[1002.4,597.333],[1022.2,533.333],[1021.9,629.333],[1012.8,352],[1016.2,490.667],[1018.6,386.667],[1029.9,509.333],[1000.5,448],[1030.7,490.667],[1043.3,490.667],[1013,576],[1025,416],[1019.9,458.667],[1016.8,448],[1018.6,448],[1002.3,576],[1004.2,426.667],[1007.8,490.667],[1000.8,469.333],[1001.2,384],[1012.5,554.667],[1040.9,682.667],[1024.2,426.667],[1001,512],[1004.1,426.667],[1000.3,554.667],[1065.1,469.333],[1015,405.333],[1003.9,405.333],[1024.5,490.667],[1046.7,512],[1019.3,490.667],[1028.3,517.333],[1029.8,485.333],[1002.9,608],[1002.1,437.333],[1008.4,448],[1002.1,490.667],[1000.7,448],[1003.5,490.667],[1001.5,490.667],[1010.8,384],[1033.4,341.333],[1019.1,426.667],[1003.4,442.667],[1025.2,474.667]],"slow":{"fromMs":0,"toMs":2023.4,"audioMs":938.666,"speed":46.39053078975981}},
+{"host":"macos-26","round":8,"job":156497432025,"buffer":"interactive","start":"auto","rate":48000,"base":5.333,"gap":1581.9,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7559,7544],[7715.2,7506.667],[7495.3,7493.333],[7505.1,7506.667],[7492.9,7493.333],[7506.8,7506.667],[7494.4,7493.333],[7585.6,7586.667]],"after":[[1002,1000],[1003.9,1008],[1001.6,1000],[1003.3,1002.667],[1001,1000],[1012.9,1013.333],[1009.1,1008],[1007.5,1008],[1000.7,1000],[1002.5,1002.667],[1007.1,1008],[1005.4,1005.333],[1008.7,1010.667],[1002.1,1000],[1014.8,1013.333],[1023.2,1024],[1008.5,1008],[1013.6,1013.333],[1003,1002.667],[1002,1005.333],[1010.6,1010.667],[1012.7,1013.333]],"slow":null},
+{"host":"macos-15-intel","round":1,"job":156497432163,"buffer":"interactive","start":"direct","rate":44100,"base":5.805,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7544.9,7546.485],[7586.6,7505.85],[7505.7,7502.948],[7492.2,7491.338],[7507.9,7508.753],[7494.4,7497.143],[7505.4,7502.948],[7683.6,7575.51]],"after":[[1052.8,1053.605],[1002.7,1004.263],[1015.5,1015.873],[1004.3,1004.263],[1000,998.458],[1003.5,1004.263],[1005.2,1004.263],[1009.5,1007.166],[1001.3,1001.361],[1018.3,1018.776],[1004.6,1007.166],[1002.4,998.458],[1004.6,1007.166],[1021.3,1018.776],[1014.5,1015.873],[1018.3,1018.776],[1015.6,1018.776],[1045.3,1041.995],[1004,1004.263],[1002.5,943.311],[1007.7,957.823],[1001.1,1004.263]],"slow":null},
+{"host":"macos-15-intel","round":2,"job":156497432163,"buffer":"playback","start":"auto","rate":44100,"base":23.22,"gap":1544.9,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7555,7546.485],[7500.4,7505.85],[7488.5,7494.24],[7988.6,7523.265],[14086.7,7476.825],[14436,7500.045],[13747.6,7505.85],[14046.9,7578.413]],"after":[[1004.2,441.179],[1003,487.619],[1034.2,673.379],[1041.1,580.499],[1012.9,557.279],[1006.8,612.426],[1024.1,525.351],[1012.1,557.279],[1016.4,534.059],[1012.5,580.499],[1014.2,481.814],[1024.1,470.204],[1001.1,417.959],[1008,417.959],[1005.4,487.619],[1002.7,478.912],[1000.2,673.379],[1006.5,565.986],[1007.8,626.939],[1015.4,603.719],[1025.5,557.279],[1001.6,441.179],[1022.9,510.839],[1036.5,487.619],[1007,743.039],[1018.9,487.619],[1026.1,534.059],[1012.1,580.499],[1013.4,603.719],[1012.6,626.939],[1023.4,580.499],[1000.2,464.399],[1002.8,551.474],[1005.2,586.304],[1012.4,580.499],[1005.9,673.379],[1030.2,603.719],[1022.2,519.546],[1013.3,362.812],[1025.3,580.499],[1007.6,464.399]],"slow":{"fromMs":0,"toMs":2007.2,"audioMs":928.798,"speed":46.273316062176164}},
+{"host":"macos-15-intel","round":3,"job":156497432163,"buffer":"playback","start":"direct","rate":44100,"base":23.22,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7552.4,7546.485],[7565.7,7500.045],[7511.4,7505.85],[7758.5,7494.24],[14590.8,7500.045],[14679.9,7500.045],[14447,7500.045],[15103.1,7590.023]],"after":[[1001.6,603.719],[1026.3,441.179],[1002.4,673.379],[1001.6,510.839],[1003.2,510.839],[1020.8,603.719],[1008.2,557.279],[1007.7,441.179],[1024.4,487.619],[1002,464.399],[1000.5,580.499],[1001.4,464.399],[1009.2,441.179],[1016.8,394.739],[1003.9,743.039],[1012.2,626.939],[1000.4,557.279],[1001.2,603.719],[1013.5,534.059],[1014.7,603.719],[1022.2,417.959],[1019.3,394.739],[1003.1,476.009],[1007.5,499.229],[1015.1,490.522],[1001.5,415.057],[1050,441.179],[1014.6,580.499],[1003.9,603.719],[1000.8,510.839],[1004.6,464.399],[1024.8,441.179],[1002.7,534.059],[1007,441.179],[1012.7,673.379],[1052,557.279],[1000.7,534.059],[1000.5,534.059],[1015.4,510.839],[1037.6,510.839],[1006.9,534.059],[1015.8,417.959],[1007.1,417.959]],"slow":{"fromMs":0,"toMs":2027.9,"audioMs":1044.898,"speed":51.526110754968194}},
+{"host":"macos-15-intel","round":4,"job":156497432163,"buffer":"interactive","start":"auto","rate":44100,"base":5.805,"gap":1528.8,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7562.2,7552.29],[7495.7,7500.045],[7497.6,7494.24],[7501.1,7500.045],[7499.4,7500.045],[7502.1,7505.85],[7498.1,7494.24],[7590.8,7584.218]],"after":[[1010.4,1010.068],[1005,1004.263],[1000.1,1004.263],[1007.9,1004.263],[1010.3,1010.068],[1014,1015.873],[1006,1004.263],[1000.3,1004.263],[1002.1,998.458],[1000,1004.263],[1008.8,1004.263],[1016.8,1018.776],[1009.1,1007.166],[1004.6,1004.263],[1005.4,1010.068],[1000.1,998.458],[1006,1004.263],[1005.4,1007.166],[1006.2,1007.166],[1002.9,1001.361],[1004,1004.263],[1000.3,989.751]],"slow":null},
+{"host":"macos-15-intel","round":5,"job":156497432163,"buffer":"interactive","start":"auto","rate":44100,"base":5.805,"gap":1554.1,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7557.4,7555.193],[7491.8,7494.24],[7554,7505.85],[7514.1,7500.045],[7495.6,7497.143],[7507.7,7500.045],[7499.8,7500.045],[7672.8,7578.413]],"after":[[1014.6,1012.971],[1010.2,1010.068],[1010.5,1015.873],[1001.1,998.458],[1008.4,1007.166],[1006.6,1007.166],[1001.7,992.653],[1001,1004.263],[1002.7,998.458],[1005.1,1007.166],[1005.8,1004.263],[1002.2,1001.361],[1005.8,1010.068],[1005.1,1004.263],[1019,1015.873],[1014.5,1015.873],[1006.5,1004.263],[1003.2,1004.263],[1005.7,1004.263],[1000.3,911.383],[1003.1,1004.263],[1007.2,1004.263]],"slow":null},
+{"host":"macos-15-intel","round":6,"job":156497432163,"buffer":"playback","start":"direct","rate":44100,"base":23.22,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7560.5,7546.485],[7513.9,7500.045],[7490.5,7500.045],[7492.3,7523.265],[13985.4,7476.825],[13765.7,7508.753],[13961.4,7491.338],[14549.4,7592.925]],"after":[[1007.4,417.959],[1019.3,441.179],[1004.7,650.159],[1010.5,441.179],[1017.4,580.499],[1000.7,580.499],[1015.8,487.619],[1014.7,580.499],[1013.6,580.499],[1006.7,441.179],[1005.9,626.939],[1001.3,629.841],[1001.6,647.256],[1000.3,580.499],[1020.7,487.619],[1001.1,464.399],[1013.5,487.619],[1007.9,464.399],[1009.3,487.619],[1016.9,557.279],[1000.1,650.159],[1040.9,743.039],[1012,644.354],[1001.7,539.864],[1007.9,510.839],[1024.5,441.179],[1005.8,626.939],[1008.1,464.399],[1002.2,464.399],[1005.2,696.599],[1025.1,510.839],[1020.7,510.839],[1020.8,650.159],[1018.4,487.619],[1003.3,325.079],[1004.7,464.399],[1005,487.619],[1006.1,557.279],[1018.3,417.959],[1003,719.819],[1000.1,583.401]],"slow":{"fromMs":0,"toMs":2026.7,"audioMs":859.138,"speed":42.39098041150639}},
+{"host":"macos-15-intel","round":7,"job":156497432163,"buffer":"playback","start":"auto","rate":44100,"base":23.22,"gap":1599.3,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7590.6,7587.12],[7464.9,7476.825],[7518.1,7523.265],[7668.1,7476.825],[13974.7,7500.045],[14731.7,7500.045],[14236.6,7488.435],[14106.5,7587.12]],"after":[[1025.3,464.399],[1021.3,487.619],[1016.5,580.499],[1016.1,464.399],[1027.4,357.007],[1042.9,455.692],[1019,487.619],[1013.2,510.839],[1017.8,510.839],[1022.1,531.156],[1005.1,606.621],[1004.8,626.939],[1007,464.399],[1011,580.499],[1026.7,603.719],[1029.9,580.499],[1006.6,650.159],[1033.5,441.179],[1009.9,580.499],[1016.8,441.179],[1004.4,580.499],[1006.3,557.279],[1011.3,580.499],[1010.2,487.619],[1026.8,557.279],[1001.2,510.839],[1009.8,487.619],[1035.2,534.059],[1004.1,580.499],[1019.3,580.499],[1014.5,603.719],[1008.5,510.839],[1010,557.279],[1014,417.959],[1019.9,441.179],[1006.2,417.959],[1004.5,557.279],[1021.4,684.989],[1008.1,499.229],[1024.8,557.279],[1015,580.499],[1018.4,580.499]],"slow":{"fromMs":0,"toMs":2046.6,"audioMs":952.018,"speed":46.5170526727255}},
+{"host":"macos-15-intel","round":8,"job":156497432163,"buffer":"interactive","start":"direct","rate":44100,"base":5.805,"gap":null,"state":"ok","attacks":160,"late":0,"restarts":0,"complete":8,"blocks":[[7692.4,7546.485],[7501.9,7505.85],[7505.4,7502.948],[7565.6,7497.143],[7640.9,7494.24],[7505.9,7505.85],[7492.6,7494.24],[7615.7,7581.315]],"after":[[1008.7,1010.068],[1006.4,1010.068],[1013.4,1010.068],[1005.8,1004.263],[1004.6,1004.263],[1054,1056.508],[1001.7,1004.263],[1000.6,998.458],[1000.2,998.458],[1023.9,1024.58],[1000.1,1001.361],[1013.3,1010.068],[1004.6,1004.263],[1025,1027.483],[1027.4,1027.483],[1006.3,1004.263],[1011.7,981.043],[1010,1010.068],[1010.3,1015.873],[1003.4,998.458],[1003.9,1004.263],[1016.5,1015.873]],"slow":null}
+]
+</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const runs=JSON.parse($('measurements').textContent)
+const label=x=>x==='auto'?'Retry':'Fresh'
+const name=x=>x[0].toUpperCase()+x.slice(1)
+const secs=ms=>(ms/1000).toFixed(2)+' s'
+const avg=(list,i)=>list.reduce((n,pair)=>n+pair[i],0)
+const format=n=>n.toFixed(1)+'%'
+const elapsed=r=>avg(r.blocks,0)
+let rows=[]
+function openRun(index){
+  const r=rows[index]
+  Array.from($('list').children).forEach((button,n)=>button.setAttribute('aria-pressed',n===index))
+  $('title').textContent='Take '+r.round+' · '+name(r.buffer)+' · '+label(r.start)
+  const marks=r.attacks===null?'Partial · '+r.state:r.attacks+'/160 markers · '+r.late+' late voices · '+r.restarts+' restarts'+(r.state==='ok'?'':' · Incomplete')
+  $('lead').textContent=secs(avg(r.blocks,1))+' audio in '+secs(elapsed(r))+' elapsed. '+marks+'.'
+  $('buffer').textContent='Take '+r.round+' · '+r.rate+' Hz · '+(r.base===null?'base latency unavailable':r.base.toFixed(2)+' ms reported base latency')+'. '+
+    (r.gap===null?'Fresh rehearsal on a new page.':'New audio requested '+secs(r.gap)+' after the previous clock closed.')
+  $('job').href='https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50716072640/job/'+r.job
+  $('bars').replaceChildren()
+  for(let n=0;n<8;n++){
+    const cell=document.createElement('div'),label=document.createElement('small')
+    label.textContent=(4*n+1)+'–'+(4*n+4)
+    cell.append(label)
+    const block=n<r.complete?r.blocks[n]:null
+    cell.append(block?.[0]?format(100*block[1]/block[0]):'—')
+    if(block&&block[0]-block[1]>125)cell.dataset.slow='true'
+    $('bars').append(cell)
+  }
+  const {slow}=r
+  let total=0
+  const points=r.after.map(([wall,audio])=>{
+    const from=total
+    total+=wall
+    return {from,to:total,speed:audio*100/wall,wall,audio}
+  })
+  $('verdict').textContent=slow?'First sustained slowdown · '+secs(slow.fromMs)+' to '+secs(slow.toMs)+' after bar 20 at '+format(slow.speed)+' speed.':
+    points.length<2?'Too few readings to test for a slowdown after bar 20.':
+    'No sustained slowdown in the sampled intervals after bar 20.'
+  $('detail').hidden=!points.length
+  if(!points.length)return
+  const top=Math.max(110,...points.map(p=>Math.ceil(p.speed/10)*10))
+  const x=ms=>500*ms/total,y=speed=>139-134*speed/top
+  const d=points.map(p=>'L'+x(p.from)+' '+y(p.speed)+'H'+x(p.to)).join('')
+  $('area').setAttribute('d','M0 139'+d+'V139Z')
+  $('line').setAttribute('d','M'+d.slice(1))
+  $('normal').setAttribute('d','M0 '+y(100)+'H500')
+  $('duration').textContent=secs(total)
+  $('scale').textContent='Clock speed · 0–'+top+'%. The dashed line marks 100%. The final fraction of a second only contributes to block totals.'
+  const range=$('range')
+  range.max=points.length
+  range.disabled=points.length===1
+  const selected=slow?points.findIndex(p=>p.to>=slow.toMs-.001):
+    points.indexOf(points.reduce((a,b)=>a.speed<=b.speed?a:b))
+  range.value=selected+1
+  range.oninput=()=>{
+    const p=points[range.valueAsNumber-1]
+    $('readout').textContent=format(p.speed)
+    $('marker').setAttribute('d','M'+x((p.from+p.to)/2)+' 0V144')
+    $('point').textContent='Interval '+range.value+' / '+points.length+' · '+secs(p.from)+' to '+secs(p.to)
+    $('progress').textContent=p.audio.toFixed(1)+' ms of audio in '+p.wall.toFixed(1)+' ms elapsed.'
+    range.setAttribute('aria-valuetext',$('point').textContent+' · '+format(p.speed))
+  }
+  range.oninput()
+}
+function render(){
+  rows=runs.filter(r=>r.host===$('host').value)
+  $('list').replaceChildren()
+  const interrupted=rows.filter(r=>r.attacks===null).length
+  const count=rows.filter(r=>r.slow).length
+  const enough=rows.filter(r=>r.after.length>=2).length
+  $('summary').textContent=(rows.length-interrupted)+' of '+rows.length+' rehearsals finished. '+count+' of '+enough+' eligible traces showed a sustained slowdown after bar 20.'
+  const span=buffer=>{
+    const times=rows.filter(r=>r.buffer===buffer&&r.attacks!==null).map(elapsed)
+    return times.length?name(buffer)+' · '+(Math.min(...times)/1000).toFixed(2)+'–'+secs(Math.max(...times))+' ('+times.length+'/4 finished).':name(buffer)+' · No finished takes.'
+  }
+  $('advice').textContent=span('interactive')+' '+span('playback')
+  for(const [n,r] of rows.entries()){
+    const button=document.createElement('button')
+    const place=document.createElement('b'),buffer=document.createElement('span'),result=document.createElement('small')
+    place.textContent=String(r.round).padStart(2,'0')
+    buffer.textContent=name(r.buffer)
+    result.textContent=label(r.start)+' · '+secs(elapsed(r))
+    button.classList.toggle('warn',r.state!=='ok'||!!r.slow)
+    button.append(place,buffer,result)
+    button.onclick=()=>openRun(n)
+    $('list').append(button)
+  }
+  const initial=rows.findIndex(r=>r.slow)
+  openRun(initial>=0?initial:rows.indexOf(rows.reduce((a,b)=>elapsed(a)>=elapsed(b)?a:b)))
+}
+$('host').onchange=render
+render()
+</script>
+</main>
+</body>
+</html>
