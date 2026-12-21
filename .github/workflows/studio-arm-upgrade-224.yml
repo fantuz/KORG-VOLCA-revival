@@ -1,0 +1,55 @@
+name: Studio 2.24 Apple silicon upgrade on macOS 15
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upgrade:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1a509be870387a498df696bf9df1ea7bd09ca92c
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the installed app test driver
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Verify the exact release disk image and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/50803039137" --jq .head_sha)"
+          if ! gh run download 50803039137 --repo "$GITHUB_REPOSITORY" --name studio-macOS-ARM64 --dir build/install; then
+            gh release download studio-v2.24.0 --repo "$GITHUB_REPOSITORY" --pattern '*-macos-arm64.dmg' --dir build/install/desktop/dist
+          fi
+          echo '787f4088cc20ab4758f5832f2a930e432db4c3fd2fdd63da08aa05ab518750dc  build/install/desktop/dist/Volca-Revival-Studio-2.24.0-macos-arm64.dmg' | shasum -a 256 -c -
+          echo "Image source $(git rev-parse HEAD), independent workflow $GITHUB_SHA"
+      - name: Clean install, update from 2.23, rollback, retry and removal
+        timeout-minutes: 12
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+        run: python -m desktop.install_check
+      - name: Save independent evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arm64-15-independent-upgrade
+          path: |
+            build/install-progress.jsonl
+            build/exit-progress.jsonl
+            build/install-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
