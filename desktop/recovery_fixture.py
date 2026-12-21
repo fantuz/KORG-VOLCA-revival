@@ -118,7 +118,7 @@ def application(work, archive, edition):
         raise ValueError("Unexpected edition")
 
 
-def trial(work, archive, app, edition):
+def trial(work, archive, app, edition, unavailable):
     role = "editor" if edition == "portable" else "metadata"
     resources = app / "resources/app"
     if pack.checksum(resources / "studio.html") != upgrade.EDITOR_SHA:
@@ -137,7 +137,7 @@ def trial(work, archive, app, edition):
     # Only these disposable copies are faulted. Never launch the mixed tree.
     broken = resources / ("studio.html" if role == "editor" else "package.json")
     broken.write_bytes(broken.read_bytes()[:32])
-    (resources / "main.cjs").rename(work / "unavailable.cjs")
+    (resources / "main.cjs").rename(unavailable / "main.cjs")
     with (profile / "later-change").open("xb") as new:
         new.write(b"working profile")
 
@@ -204,7 +204,10 @@ def main():
             with TemporaryDirectory(dir=pack.BUILD) as path, patch.dict(os.environ, STUDIO_INSTALL_EDITION=edition):
                 work = Path(path).resolve(strict=True)
                 with application(work, archive, edition) as app:
-                    trial(work, archive, app, edition)
+                    # Setup can live on C: while the checkout is on D:.
+                    # Keep this disposable rename on the installation volume.
+                    with TemporaryDirectory(dir=app.parent, prefix="studio-unavailable-") as stash:
+                        trial(work, archive, app, edition, Path(stash))
 
 
 if __name__ == "__main__":
