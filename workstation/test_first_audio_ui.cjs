@@ -11,6 +11,8 @@ const current=process.argv.includes('--study220')
 const paired=process.argv.includes('--cold-record')
 const rotation=process.env.STUDIO_COLD_ROTATION
 const factors=process.argv.includes('--factors')
+const cueSeries=process.argv.includes('--cue-series')
+const studio223=process.argv.includes('--studio223')
 const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
@@ -24,7 +26,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -95,11 +97,37 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
       // Log the two clocks at the existing startup polls. No extra timers.
       if(paired){
         const originalCue=TakeRecorder.prototype.openingCue
+        if(cueSeries){
+          // Record the timer installed by Studio itself. Do not add another
+          // callback to the clock race. Timer deadlines are nominal.
+          const wait=timing.startupPoll.bind(timing)
+          window.cueTimers=[]
+          timing.startupPoll=(...args)=>{
+            const later=window.setTimeout
+            const row={dueMs:null,firedMs:null}
+            window.cueTimers.push(row)
+            window.setTimeout=function(fn,ms,...params){
+              window.setTimeout=later
+              row.dueMs=round(performance.now()-action+ms)
+              return later.call(window,(...values)=>{
+                row.firedMs=round(performance.now()-action)
+                fn(...values)
+              },ms,...params)
+            }
+            try{return wait(...args)}finally{window.setTimeout=later}
+          }
+        }
         if(originalCue)TakeRecorder.prototype.openingCue=function(target){
+          if(cueSeries&&disabled)return null
           const cue=originalCue.call(this,target)
           if(cue){
             window.cue={targetMs:round(target*1000),endedMs:null}
-            cue.addEventListener('ended',()=>{window.cue.endedMs=round(performance.now()-action)})
+            cue.addEventListener('ended',e=>{
+              window.cue.endedMs=round(performance.now()-action)
+              if(cueSeries)Object.assign(window.cue,{createdMs:round(e.timeStamp-action),
+                audioMs:round(ctx.currentTime*1000),pending:typeof cue.onended==='function',
+                timerDueMs:window.cueTimers.at(-1)?.dueMs??null})
+            })
           }
           return cue
         }
@@ -117,7 +145,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
       const setup=audio
       let attached,graphReady=false
       // In the cold control only, leave the clock wait, lead and score unchanged.
-      if(disabled)Voices.prototype.prepareOpening=function(){}
+      if(disabled&&!cueSeries)Voices.prototype.prepareOpening=function(){}
       const prepare=Voices.prototype.prepareOpening
       if(prepare)Voices.prototype.prepareOpening=function(...args){
         const stamp=performance.now(),before=this.ctx.currentTime
@@ -206,7 +234,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding,disabled,paired,variant})
+    },{dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
@@ -214,7 +242,13 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
     if(paired){
       result.polls=await page.evaluate(()=>window.clockPolls)
       result.cue=await page.evaluate(()=>window.cue??null)
-      if(result.cue)assert.ok(result.edition.endsWith('2.22')&&record&&result.cue.targetMs===40)
+      if(result.cue)assert.ok(/ 2\.2[23]$/.test(result.edition)&&record&&result.cue.targetMs===40)
+      if(cueSeries){
+        result.schedule=await page.evaluate(()=>window.cueTimers)
+        assert.equal(result.schedule.length,result.polls.length-1)
+        assert.ok(result.schedule.every(t=>Number.isFinite(t.dueMs)))
+        if(disabled)assert.equal(result.cue,null)
+      }
       assert.ok(result.polls.length&&result.polls.at(-1)[1]>=result.clock.targetMs)
     }
     const witnessed=result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0
@@ -287,7 +321,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22'].includes(result.edition.slice(-4)):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23'].includes(result.edition.slice(-4)):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }
@@ -301,11 +335,25 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(cueSeries){
+      assert.ok(paired&&live&&files.length===1&&!series)
+      assert.match(rotation??'',/^[0-3]$/)
+      const count=[0,0],smoke=process.argv.includes('--smoke')
+      for(let i=0;i<(smoke?4:40);i++){
+        const enabled=Number('01101001'[(i+Number(rotation)*2)%8])
+        const measurement=await trial(browser,files[0],true,true,false,!enabled)
+        assert.equal(measurement.edition,'Volca Revival Studio '+(studio223?'2.23':'2.22'))
+        if(measurement.status==='observed')count[enabled]++
+        console.log('Cue comparison '+JSON.stringify({rotation,run:i+1,enabled,measurement}))
+      }
+      assert.ok(count.every(v=>v>=(smoke?1:15)))
+      return
+    }
     if(factors){
       assert.ok(paired&&live&&files.length===1&&!series)
       assert.match(rotation??'',/^[0-3]$/)
@@ -333,7 +381,7 @@ async function main(){
       if(rotation!==undefined)assert.match(rotation,/^[0-3]$/)
       const order=rotation===undefined?'03122130':'0010203112132233'
       for(let i=0;i<n*8;i++){
-        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=process.argv.includes('--studio222')?(arm%2?'2.22':'2.21'):(arm%2?'2.21':'2.20')
+        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=studio223?(arm%2?'2.23':'2.22'):process.argv.includes('--studio222')?(arm%2?'2.22':'2.21'):(arm%2?'2.21':'2.20')
         const measurement=await trial(browser,files[arm%2],true,arm>=2,false)
         assert.equal(measurement.edition,'Volca Revival Studio '+edition)
         if(measurement.status==='observed')count[arm]++
