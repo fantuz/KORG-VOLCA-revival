@@ -12,6 +12,18 @@ def template(sessions):
                 sessions_sha256=sha256(catalog.dumps(sessions)).hexdigest(), events=[])
 
 
+def _references(value):
+    """Original references and later evidence use the same private namespace."""
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from _references(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _references(item)
+    elif acquisitions._reference(value):
+        yield value
+
+
 def apply(sessions, ledger, result):
     """Keep the original pair decisions, restrict the downstream witnesses."""
     expected = template(sessions)
@@ -23,7 +35,8 @@ def apply(sessions, ledger, result):
         return
     index = result["source_index"]
     blocked = {b: set(ids) for b, ids in index["excluded"].items()}
-    uses, aliases, heads, revisions, evidence = {}, {}, {}, [], set()
+    uses, aliases, heads, revisions = {}, {}, {}, []
+    evidence = set(_references(sessions))
     for i, side in enumerate(sessions, 1):
         for board in board_records.BOARDS:
             original = index["histories"][i-1][board]["boards"]

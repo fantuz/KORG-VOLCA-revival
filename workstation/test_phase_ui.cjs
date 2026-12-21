@@ -80,6 +80,8 @@ async function main(){
       wakeMs:intel.report.maxGapMs,rate:intel.report.rate,placement:'modeled'}
   ]
   const files=process.argv.slice(2)
+  const candidate=files.includes('--studio221')?'2.21':'2.20'
+  if(candidate==='2.21')files.splice(files.indexOf('--studio221'),1)
   if(files.at(-1)==='--step172'){
     files.pop()
     const {job,report}=require('./rehearsals-2.20.json').find(t=>
@@ -104,7 +106,7 @@ async function main(){
       await page.close()
       console.log(JSON.stringify(row))
       assert.deepEqual(errors,[])
-      assert.equal(row.edition,'Volca Revival Studio '+(version?'2.20':'2.19'))
+      assert.equal(row.edition,'Volca Revival Studio '+(version?candidate:'2.19'))
       assert.deepEqual([row.steps,row.restarts,row.lateSteps,row.lateVoices,row.attacks,row.trace,row.untouched],
         [448,1,1,plan.setupMs?1:0,160,'aligned',true])
       assert.equal(row.endShiftMs,version?0:plan.lateMs+12)

@@ -79,7 +79,9 @@ async function main(){
           // Two rolls can share one extension if several steps in between run late.
           if(dense&&result!==report.stage)assert.ok(result.denseGuards>=1&&result.denseGuards<=(sustained?8:2))
           else assert.equal(result.denseGuards,0)
-          assert.ok([36,75,112,208,400].includes(result.longestWake.windowMs))
+          const ms=result.longestWake.windowMs
+          if(ms===288)assert.ok(dense&&result===report.live,'Only local Live paired rolls use 288 ms')
+          else assert.ok([36,75,112,208,400].includes(ms))
         }
         for(const key of ['rate','startupMs','medianOffsetMs','maxResidualMs','maxLevelDifferenceDb',
           'late','worstMs','restarts','pressureGuards','firstMarginMs','minMarginMs','lateVoices'])

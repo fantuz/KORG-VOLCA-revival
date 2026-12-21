@@ -79,6 +79,14 @@ class Labels(unittest.TestCase):
         with self.assertRaises(ValueError):
             range_sources.compare(rows[::-1], corrections=label_history.template(rows))
 
+    def test_corrections_cannot_reuse_other_sessions_private_references(self):
+        rows = [session(i) for i in (1, 2, 3)]
+        other = rows[1][-1]["panel"]
+        for existing in (other["evidence"], other["capture"], *other["entities"],
+                         rows[1][-2]["report"], rows[1][1]["panel"]["report"]):
+            with self.assertRaises(ValueError):
+                corrected(rows, entry(evidence=existing))
+
     def test_private_cli_rejects_reordered_session_folders(self):
         with tempfile.TemporaryDirectory() as directory:
             args = []

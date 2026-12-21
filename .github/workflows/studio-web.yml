@@ -23,6 +23,13 @@ jobs:
           persist-credentials: false
       - name: Verify the previous Studio editor for paired replays
         run: echo "a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75  build/baseline/studio.html" | sha256sum -c -
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 83ab0a82868c19a25a8f946267492178418a1dbc
+          path: build/editor220
+          persist-credentials: false
+      - name: Verify Studio 2.20 for the Intel and Record comparisons
+        run: echo "20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f  build/editor220/studio.html" | sha256sum -c -
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
@@ -32,7 +39,7 @@ jobs:
           package-manager-cache: false
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
-      - name: Verify Studio 2.18 through 2.20 measurements and stall replay
+      - name: Verify Studio 2.18 through 2.21 measurements and stall replay
         run: node --test workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs
       - name: Install Playwright and browser engines
         run: |
@@ -42,12 +49,15 @@ jobs:
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --step172
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio221
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio221 --step172
           node workstation/test_scene_transition220_ui.cjs build/baseline/studio.html studio.html
           node workstation/test_onset220_ui.cjs studio.html
           node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
+          node workstation/test_record221_ui.cjs studio.html
+          node workstation/test_intel221_ui.cjs build/editor220/studio.html studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke build/editor220/studio.html studio.html
           node workstation/test_guide220_ui.cjs
           node workstation/test_intel220_ui.cjs
       - name: Check the standalone web app
@@ -56,7 +66,7 @@ jobs:
         env:
           STUDIO_BROWSER: chromium
         run: |
-          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs workstation/test_edit_feedback.cjs workstation/test_partial_clock.cjs desktop/test_power.cjs workstation/test_long.cjs workstation/test_recovery220.cjs workstation/test_phase.cjs
+          node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs workstation/test_edit_feedback.cjs workstation/test_partial_clock.cjs desktop/test_power.cjs workstation/test_long.cjs workstation/test_recovery220.cjs workstation/test_phase.cjs workstation/test_clock221.cjs workstation/test_intel221.cjs
           node workstation/test_archive_ui.cjs studio.html
           node workstation/test_instrument_records_ui.cjs studio.html
           node workstation/test_protected_ui.cjs studio.html
