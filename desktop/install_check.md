@@ -15,7 +15,7 @@ The test also saves a separate copy of [Prism Circuit](../docs/Prism-Circuit.mid
 
 ## Windows recovery without the launcher
 
-**Before upgrading**, export a Project MIDI and a separate Librarian backup. Keep a verified installer. Close Studio and any application reading its files. The optional [2.24 recovery helper](recover_windows.py) copies a known working Studio 2.23 or 2.24 folder, one closed desktop profile and one external Project MIDI. It works from the source checkout even when Studio cannot start. It never runs an installer or changes an existing installation.
+**Before upgrading**, export a Project MIDI and a separate Librarian backup. Keep a verified installer. Close Studio and any application reading its files. The optional [2.25 recovery helper](recover_windows.py) copies a known working Studio 2.24 or 2.25 folder, one closed desktop profile and one external Project MIDI. It works from the source checkout even when Studio cannot start. It never runs an installer or changes an existing installation.
 
 Use Windows, Python 3.12 or newer, Node.js 24 on PATH and a trusted checkout of this release. The example uses PowerShell from the checkout root. Change the example paths to your actual folders. Confirm the location of the [Electron user data](https://www.electronjs.org/docs/latest/api/app#appgetpathname) for the copy you use. Keep the backup private. It includes profile data and caches. Use a local destination with an existing parent, sufficient space for the full copy, and a new folder name outside all three sources.
 
@@ -46,7 +46,27 @@ python -m desktop.recover_windows verify $restored $digest
 if ($LASTEXITCODE) { throw 'Restore unverified' }
 ```
 
-The helper stages the files in a sibling folder ending in `.partial`, checks the source and copy again, then uses a [Windows rename](https://docs.python.org/3.12/library/os.html#os.rename) that refuses an occupied name. A reader can still arrive after a check. A failure can leave either folder present. **Never launch an unverified copy.** Keep all copies, close readers and retry with another unused name. A previously failed attempt never resumes automatically.
+The helper stages all three components on the destination drive. It checks the copied Project MIDI against the trusted source, copies and checks the profile, then copies the application. A failed project or profile check stops before any executable is written. It rechecks the staged set and the original source before a [same-volume Windows rename](https://docs.python.org/3.12/library/os.html#os.rename) that refuses an occupied name. A reader can still arrive after a check. A failure can leave either folder present. **Never launch an unverified copy.** Keep all copies, close readers and retry with another unused name. A previously failed attempt never resumes automatically.
+
+When saving a snapshot, Studio checks for remaining readers on the executable, editor and package metadata. Sharing and lock errors get a bounded two-second observation immediately before inspection. All three files must become available. The helper checks them again without another wait before and during the copy. If access is still blocked, close the reader and try again with a fresh destination.
+
+### Review an interrupted restore across drives
+
+For example, the snapshot may live on D: and the restore on C:. Choose an existing parent with room for another full copy. If an attempt left a `.partial` folder, use the original snapshot and its separately retained digest to inspect that folder. The helper makes no changes during this review.
+
+```powershell
+$partial = 'C:\Music\Attempt-1.partial'
+python -m desktop.recover_windows review $snapshot $digest $partial
+if ($LASTEXITCODE) { throw 'Review failed. Preserve every copy.' }
+```
+
+| Report | Meaning |
+| --- | --- |
+| `project: invalid` | The saved Project MIDI could not be read as a complete Studio project. |
+| `project: match`, `profile: different`, `application: missing` | The song matches the verified snapshot. The profile is incomplete or changed. The helper stopped before copying Studio. |
+| All three report `match` | The staged bytes agree. Promotion or final checks may have failed. Keep this folder closed. |
+
+The action stays `preserve-and-retry` in every case. A successful review means the comparison ran. Only **restore** into another unused folder and **verify** that complete result before opening it. Run both commands above with a fresh `$restored`, such as `C:\Music\Attempt-2`, and use the original snapshot each time. Never rename a partial folder into place or merge its files with a working profile.
 
 For a verified copy of a trusted release, keep the original Studio closed and start the recovered executable with its own profile. Opening Studio will change the restored profile and its digest. Leave the snapshot closed. Check the draft and checkpoint, then open `Performance.mid` from the restored folder and check samples before saving under a fresh name.
 
@@ -54,23 +74,30 @@ For a verified copy of a trusted release, keep the original Studio closed and st
 & (Join-Path $restored 'application\VolcaRevivalStudio.exe') "--user-data-dir=$restored\profile"
 ```
 
-The [hosted recovery test](recovery_fixture.py) runs both the verified prior ZIP and a per-user Setup installation on a disposable Windows runner. The [Electron driver](upgrade.cjs) checks the [running executable](https://www.electronjs.org/docs/latest/api/app#appgetpathname), application, editor and profile paths. It saves an external song, a different draft, three samples and a checkpoint. Only the disposable working copy loses its launcher and part of its editor or metadata. The test also changes its profile.
+The [hosted recovery test](recovery_fixture.py) keeps the working profile on the checkout drive and puts a separate snapshot on the user data drive. It requires distinct drive letters and [device IDs](https://docs.python.org/3.12/library/os.html#os.stat_result.st_dev). These are separate Windows volumes, which can share physical storage. On a disposable Windows host it exercises the verified 2.24 portable ZIP and the registered per-user Setup installation. The [Electron driver](upgrade.cjs) checks the [running executable](https://www.electronjs.org/docs/latest/api/app#appgetpathname), application, editor and profile paths. It saves an external song, a different draft, three samples and a checkpoint. Only the disposable working copy loses its launcher and part of its editor or metadata. The test also changes its profile.
 
-A real second reader or a newly occupied destination must stop the first restore. The next restore stops after 32 bytes of the song, with the application and profile already copied. The test requires rejection of the truncated file, refusal to reuse that destination and preservation of both attempts. A third restore uses a fresh location. The driver reopens the earlier draft, checkpoint and samples, then exports the identical Project MIDI. The snapshot and damaged working files must survive. These are controlled file faults. Setup does not invoke the helper automatically. Physical power failure remains untested.
+For each edition the test keeps four attempts separate.
+
+1. Hold a second reader on the portable editor or occupy the destination of the Setup copy. The first attempt must leave both trees intact.
+2. Interrupt the song after 32 bytes and require an invalid project result with no profile or application.
+3. Stop after 32 bytes of a populated browser storage file, after verifying the copied song. Require a matching Project MIDI, an incomplete profile and no application. Both partial attempts must refuse reuse.
+4. Restore again from the snapshot to a fresh destination on the working drive. Verify all three parts before reopening. Require the earlier draft, checkpoint and three samples and a byte-identical Project MIDI export. Recheck the snapshot, both partial copies, the refused copy and the damaged working files after launch.
+
+These controlled faults exercise recovery from a pre-upgrade snapshot. Setup does not invoke the helper automatically. Physical power failure and a live interruption during Setup file replacement remain untested.
 
 Run `python -m unittest desktop.test_recover_windows` for the inert local checks.
 
 ## Interrupted upgrade, rollback and retry
 
-Each runner downloads the matching [2.23 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.23.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.23.json). The repeat build has different hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.23 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/56122ce4cc184b6243ac3deeead85bf496c8dfee/studio.html) before opening it.
+Each runner downloads the matching [2.24 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.24.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.24.json). The published Studio 2.24 files came from the second build. The other candidate has different native hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.24 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/1a509be870387a498df696bf9df1ea7bd09ca92c/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.23 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.24 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.24 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.23 package. Check the snapshot again and restore it to a separate, empty location. Open 2.23 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.24 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.24 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.25 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.25 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.24 package. Check the snapshot again and restore it to a separate, empty location. Open 2.24 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.25 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
@@ -88,7 +115,7 @@ The first pass runs in [Preparing to Install](https://jrsoftware.org/inno-setup/
 
 Both passes cover three filenames and their presence, without comparing contents. A reader can still arrive between releasing the final checks and copying files. Neither pass reserves files throughout replacement or covers power loss.
 
-The [hosted test](setup_steps.py) keeps a read handle on the 2.23 EXE while the actual 2.24 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
+The [hosted test](setup_steps.py) keeps a read handle on the 2.24 EXE while the actual 2.25 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
 
 The receipt's `busyDestination` record compares SHA-256 measurements from each side of that refused upgrade. They cover every directory name, relative filename and file content under the installation, the bytes of the Start menu shortcut and the profile digest described above. Setup must leave the old version registered and the executable and editor in place. The gate also matches the profile digest to the original saved snapshot. These checks omit registry values other than the displayed version, timestamps and permissions.
 
@@ -129,7 +156,7 @@ Setup reports which file it could not read. The **executable** runs Studio, the 
 
 For every check Setup uses [CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) with read access, no sharing and `OPEN_EXISTING`. It reads the result with [DLLGetLastError](https://jrsoftware.org/inno-setup/documentation/topic_isxfunc_dllgetlasterror.htm). A missing file or path on the first attempt is expected for a fresh install. A disappearance after a conflict cannot clear that check. Windows reports whether the probe succeeded, without identifying the application holding a file.
 
-The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` and `setup-final` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. The driver marks missing initial evidence as `unconfirmed`. Both 2.23 and 2.24 perform two passes. The current installer must also report three complete file replacements for a successful test. Full logs stay in temporary folders on the disposable runner.
+The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` and `setup-final` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. The driver marks missing initial evidence as `unconfirmed`. Both 2.24 and 2.25 perform two passes. The current installer must also report three complete file replacements for a successful test. Full logs stay in temporary folders on the disposable runner.
 
 After a confirmed refusal for code 32 or 33 on a disposable test host, `setup-recheck` records up to 21 exclusive read attempts at roughly 100 ms intervals over a two-second window. `samplesMs` lists elapsed milliseconds from the start of observation after Setup exits. The last sample includes scheduling and read time. A result of `available` gives the first observed success, `still-busy` means the file stayed occupied through sampling and `failed` stops on another error (−1 if no code was available). A successful read cannot reverse a failed upgrade or trigger an automatic retry.
 

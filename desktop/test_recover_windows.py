@@ -183,6 +183,29 @@ class RecoveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "volume"):
             recovery_fixture.separate_volumes(self.snapshot, self.profile)
 
+    def test_snapshot_waits_only_for_transient_exit_locks_then_probes_again(self):
+        codes = iter((32, 33, 0, 0, 0))
+        reads = []
+        with patch.object(guard, "exclusive_error", side_effect=lambda path: next(codes, 0)):
+            result = recovery.save(*self.source, self.destination, exit_reads=reads)
+        self.assertEqual(result, self.before)
+        self.assertEqual([r["codes"] for r in reads], [[32, 0], [33, 0], [0]])
+        self.assertEqual([r["fileRole"] for r in reads], list(guard.ROLES))
+
+    def test_snapshot_refuses_access_denied_or_a_new_reader_before_staging(self):
+        for codes in ([5, 0, 0], [0, 0, 0, 32]):
+            with patch.object(guard, "exclusive_error", side_effect=codes), self.assertRaises(recovery.Busy) as err:
+                recovery.save(*self.source, self.destination)
+            self.assertEqual(err.exception.code, max(codes))
+            self.assertFalse(self.destination.exists())
+            self.assertFalse((self.root / "result.partial").exists())
+
+    def test_snapshot_never_ignores_a_persistent_reader(self):
+        with patch.object(guard, "exclusive_error", return_value=32), self.assertRaises(recovery.Busy) as err:
+            recovery.save(*self.source, self.destination)
+        self.assertEqual(err.exception.code, 32)
+        self.assertFalse((self.root / "result.partial").exists())
+
     def test_occupied_destination_or_staging_is_left_untouched(self):
         self.destination.mkdir()
         with self.assertRaises(FileExistsError):

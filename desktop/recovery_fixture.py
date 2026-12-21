@@ -190,7 +190,8 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     driver.drive("seed", upgrade.PREVIOUS)
     earlier = json.loads((work / "earlier.json").read_bytes())
     profile, song, snapshot = work / "profile", work / "Performance.mid", backup_root / "snapshot"
-    before = recovery.save(app, profile, song, snapshot, installed=edition == "setup")
+    exit_reads = []
+    before = recovery.save(app, profile, song, snapshot, installed=edition == "setup", exit_reads=exit_reads)
     digest = before["sha256"]
     if (before["project"] != earlier["project"] or before["version"] != upgrade.PREVIOUS
             or recovery.verify(snapshot, digest) != before):
@@ -250,7 +251,7 @@ def trial(work, archive, app, edition, unavailable, backup_root):
                               edition=edition, registeredPathChecked=edition == "setup",
                               projectValidated=True, interruptedProjectBytes=32, partialSha256=partial,
                               partialPreserved=True, reuseRefused=True,
-                              profileInterruption=interrupted, seed=earlier,
+                              profileInterruption=interrupted, seed=earlier, exitReads=exit_reads,
                               drives=dict(application=app.drive, working=work.drive, snapshot=snapshot.drive,
                                           interrupted=stopped.drive, restored=restored.drive, distinctVolumes=True),
                               packageSha256=pack.checksum(archive), launcherAbsent=True,

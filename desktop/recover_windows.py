@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import sys
 
-from . import install_check, upgrade
+from . import guard, install_check, upgrade
 
 
 class Busy(PermissionError):
@@ -178,8 +178,27 @@ def copy_set(sources, destination, report):
     return verify(destination, expected)
 
 
-def save(app, profile, song, destination, *, installed=False):
+def wait_closed(app):
+    """Allow transient sharing and lock errors immediately after Studio closes."""
+    paths = {"executable": app / install_check.WIN_EXE, "editor": app / "resources/app/studio.html",
+             "metadata": app / "resources/app/package.json"}
+    for path in paths.values():
+        check_path(path)
+        if not path.is_file():
+            raise ValueError("Unexpected application file")
+    rows = guard.observe_roles(paths)
+    for role, row in zip(guard.ROLES, rows, strict=True):
+        if not guard.released(row, role):
+            raise Busy(role, row["codes"][-1])
+    return rows
+
+
+def save(app, profile, song, destination, *, installed=False, exit_reads=None):
     sources = (app, profile, song)
+    rows = wait_closed(app)
+    if exit_reads is not None:
+        exit_reads.extend(rows)
+    # Keep the immediate probes too. A new reader never restarts the wait.
     report = inspect(*sources)
     if installed or (app / "unins000.exe").exists():
         check_installed(app, report["version"])
