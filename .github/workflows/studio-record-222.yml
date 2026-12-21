@@ -1,0 +1,37 @@
+name: Studio 2.22 isolate Record startup on the 2.21 editor
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fec7e98bceacb4e54eb19140a667368ff25e207d
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify 2.21 and install Chromium
+        run: |
+          echo "ef629e9152e8816180ef1fa791804604acbeb5a7e9beedb681b63cc015282ad6  build/baseline/studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+
+      - name: Rotate writer and voice preparation across four fresh browsers
+        run: |
+          for block in 0 1 2 3; do
+            STUDIO_COLD_ROTATION="$block" node workstation/test_first_audio_ui.cjs --live --cold-record --factors build/baseline/studio.html
+          done

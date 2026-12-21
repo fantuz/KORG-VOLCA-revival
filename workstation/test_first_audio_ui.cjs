@@ -10,10 +10,11 @@ const coldSeries=process.argv.includes('--cold-series')
 const current=process.argv.includes('--study220')
 const paired=process.argv.includes('--cold-record')
 const rotation=process.env.STUDIO_COLD_ROTATION
+const factors=process.argv.includes('--factors')
 const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
-async function trial(browser,file,dense,record,warm,disabled=false){
+async function trial(browser,file,dense,record,warm,disabled=false,variant=null){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -23,7 +24,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -91,6 +92,19 @@ async function trial(browser,file,dense,record,warm,disabled=false){
         await recordStart.apply(this,args)
         recordMs=performance.now()-start
       }
+      // Log the two clocks at the existing startup polls. No extra timers.
+      if(paired){
+        const makeGate=timing.startupGate.bind(timing)
+        timing.startupGate=(...args)=>{
+          const check=makeGate(...args)
+          window.clockPolls=[]
+          return (...params)=>{
+            const result=check(...params)
+            window.clockPolls.push([round(performance.now()-action),round(ctx.currentTime*1000)])
+            return result
+          }
+        }
+      }
       const setup=audio
       let attached,graphReady=false
       // In the cold control only, leave the clock wait, lead and score unchanged.
@@ -105,7 +119,17 @@ async function trial(browser,file,dense,record,warm,disabled=false){
       }
       audio=async function(...args){
         const stamp=performance.now()
-        await setup(...args)
+        if(variant!==null){
+          // 2.21 uses its second audio argument to defer the reserve and
+          // the third to request the writer during graph construction.
+          // The real readyToPlay still prepares the writer after setup.
+          const earlyVoices=!!(variant&2),earlyWriter=!!(variant&1)
+          if(earlyVoices){
+            const wait=timing.startupPoll.bind(timing)
+            timing.startupPoll=()=>wait(null)
+          }
+          await setup(args[0],!earlyVoices,earlyWriter)
+        }else await setup(...args)
         graphReady=true
         if(action!=null)setupMs=performance.now()-stamp
         attached??=(async()=>{
@@ -173,11 +197,15 @@ async function trial(browser,file,dense,record,warm,disabled=false){
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding,disabled,paired})
+    },{dense,record,warm,live,series,sounding,disabled,paired,variant})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
+    if(paired){
+      result.polls=await page.evaluate(()=>window.clockPolls)
+      assert.ok(result.polls.length&&result.polls.at(-1)[1]>=result.clock.targetMs)
+    }
     const witnessed=result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0
     if(!study)assert.ok(witnessed,JSON.stringify(result))
     if(dense){
@@ -248,7 +276,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,result.edition.endsWith('2.21'))
+          assert.equal(data.writer.duringSetup,variant===null?result.edition.endsWith('2.21'):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }
@@ -262,11 +290,28 @@ async function trial(browser,file,dense,record,warm,disabled=false){
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(factors){
+      assert.ok(paired&&live&&files.length===1&&!series)
+      assert.match(rotation??'',/^[0-3]$/)
+      const count=[0,0,0,0]
+      const smoke=process.argv.includes('--smoke')
+      for(let i=0;i<(smoke?16:80);i++){
+        const arm=(Number('0010203112132233'[i%16])+Number(rotation))%4
+        const m=await trial(browser,files[0],true,true,false,false,arm)
+        assert.equal(m.edition,'Volca Revival Studio 2.21')
+        if(arm&2)assert.equal(m.preparation?.phase,'setup')
+        else if(m.preparation)assert.equal(m.preparation.phase,'clock-wait')
+        if(m.status==='observed')count[arm]++
+        console.log('Record factors '+JSON.stringify({rotation,run:i+1,arm,measurement:m}))
+      }
+      assert.ok(count.every(v=>v>=(smoke?1:15)))
+      return
+    }
     if(paired){
       assert.ok(live&&files.length===2&&!series)
       const n=process.argv.includes('--smoke')?(rotation===undefined?1:2):10
