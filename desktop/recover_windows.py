@@ -118,7 +118,38 @@ def new_file(source, destination):
         shutil.copyfileobj(src, out, 1024 * 1024)
 
 
-def copy_set(sources, destination, expected):
+def review(snapshot, digest, partial):
+    """Read only. Report individual matches without approving any staging tree."""
+    if not partial.name.endswith(".partial"):
+        raise ValueError("Expected an interrupted staging folder")
+    distinct(snapshot, partial)
+    saved = verify(snapshot, digest)
+    check_path(partial)
+    if not set(partial.iterdir()).issubset(members(partial)):
+        raise ValueError("Unexpected staging contents")
+    result = dict(format="studio-windows-partial/1", action="preserve-and-retry")
+    for key, path in zip(("application", "profile", "project"), members(partial)):
+        if not os.path.lexists(path):
+            result[key] = "missing"
+            continue
+        check_path(path)
+        try:
+            value = project_digest(path) if key == "project" else upgrade.profile_digest(path, exclude_session=False)
+        except InvalidProject:
+            result[key] = "invalid"
+        except ValueError:
+            # A newly created profile directory may be empty. Reject other errors,
+            # including unexpected links and unreadable entries.
+            if not path.is_dir() or any(path.iterdir()):
+                raise
+            result[key] = "different"
+        else:
+            result[key] = "match" if saved[key] == value else "different"
+    return result
+
+
+def copy_set(sources, destination, report):
+    expected = report["sha256"]
     stage = destination.with_name(destination.name + ".partial")
     check_path(destination.parent)
     distinct(*sources, destination, stage)
@@ -126,9 +157,15 @@ def copy_set(sources, destination, expected):
         raise FileExistsError("Destination occupied")
     stage.mkdir()
     app, profile, song = members(stage)
-    shutil.copytree(sources[0], app, symlinks=True, copy_function=new_file)
-    shutil.copytree(sources[1], profile, symlinks=True, copy_function=new_file)
+    # Stage and check both music sources before writing any executable.
+    # All writes and the final rename take place on the destination volume.
     new_file(sources[2], song)
+    if project_digest(song) != report["project"]:
+        raise ValueError("Staged project changed")
+    shutil.copytree(sources[1], profile, symlinks=True, copy_function=new_file)
+    if upgrade.profile_digest(profile, exclude_session=False) != report["profile"]:
+        raise ValueError("Staged profile changed")
+    shutil.copytree(sources[0], app, symlinks=True, copy_function=new_file)
     verify(stage, expected)
     if inspect(*sources)["sha256"] != expected:
         raise ValueError("Source changed during copy")
@@ -146,19 +183,19 @@ def save(app, profile, song, destination, *, installed=False):
     report = inspect(*sources)
     if installed or (app / "unins000.exe").exists():
         check_installed(app, report["version"])
-    return copy_set(sources, destination, report["sha256"])
+    return copy_set(sources, destination, report)
 
 
 def restore(folder, digest, destination):
     distinct(folder, destination, destination.with_name(destination.name + ".partial"))
-    verify(folder, digest)
-    return copy_set(members(folder), destination, digest)
+    report = verify(folder, digest)
+    return copy_set(members(folder), destination, report)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
-    for action in ("save", "verify", "restore"):
+    for action in ("save", "verify", "restore", "review"):
         command = actions.add_parser(action)
         if action == "save":
             command.add_argument("--installed", action="store_true",
@@ -168,7 +205,9 @@ def main():
         else:
             command.add_argument("snapshot", type=Path)
             command.add_argument("sha256")
-        if action != "verify":
+        if action == "review":
+            command.add_argument("partial", type=Path, help="read a .partial folder without resuming it")
+        elif action != "verify":
             command.add_argument("destination", type=Path)
     args = parser.parse_args()
     if sys.platform != "win32" or sys.version_info < (3, 12):
@@ -178,6 +217,8 @@ def main():
             result = save(args.application, args.profile, args.project, args.destination, installed=args.installed)
         elif args.action == "verify":
             result = verify(args.snapshot, args.sha256)
+        elif args.action == "review":
+            result = review(args.snapshot, args.sha256, args.partial)
         else:
             result = restore(args.snapshot, args.sha256, args.destination)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.TimeoutExpired) as error:

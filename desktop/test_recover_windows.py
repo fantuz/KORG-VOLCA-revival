@@ -104,10 +104,84 @@ class RecoveryTest(unittest.TestCase):
 
     def test_partial_second_copy_retained_after_recovery_elsewhere(self):
         prior = recovery_fixture.partial_copy(self.snapshot, self.digest, self.destination)
+        stage = self.root / "result.partial"
+        self.assertEqual(recovery.review(self.snapshot, self.digest, stage),
+                         dict(format="studio-windows-partial/1", action="preserve-and-retry",
+                              application="missing", profile="missing", project="invalid"))
         self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "fresh"), self.before)
-        self.assertEqual(upgrade.profile_digest(self.root / "result.partial", exclude_session=False), prior)
+        self.assertEqual(upgrade.profile_digest(stage, exclude_session=False), prior)
         self.assertEqual(recovery.verify(self.snapshot, self.digest), self.before)
         self.assertEqual(recovery.inspect(*self.source), self.before)
+
+    def test_profile_cut_after_song_verification_and_fresh_retry(self):
+        store = self.profile / "Local Storage/leveldb/000003.log"
+        store.parent.mkdir(parents=True)
+        store.write_bytes(b"synthetic score" * 9)
+        snapshot = self.root / "full"
+        saved = recovery.save(*self.source, snapshot)
+        digest = saved["sha256"]
+        cut = recovery_fixture.partial_profile(snapshot, digest, self.destination)
+        self.assertEqual(cut["review"], dict(format="studio-windows-partial/1", action="preserve-and-retry",
+                                             application="missing", profile="different", project="match"))
+        self.assertEqual(cut["sourceBytes"], store.stat().st_size)
+        self.assertEqual(cut["copiedBytes"], 32)
+        self.assertEqual(cut["project"], saved["project"])
+        fresh = self.root / "retry"
+        self.assertEqual(recovery.restore(snapshot, digest, fresh), saved)
+        self.assertEqual((fresh / "profile" / store.relative_to(self.profile)).read_bytes(), store.read_bytes())
+        self.assertEqual(upgrade.profile_digest(self.root / "result.partial", exclude_session=False), cut["sha256"])
+        self.assertEqual(recovery.verify(snapshot, digest), saved)
+
+    def test_no_application_written_if_staged_song_or_profile_changes(self):
+        original = recovery.new_file
+        for item in ("Performance.mid", "profile/draft"):
+            folder = self.root / ("test-" + Path(item).name)
+            stage = self.root / (folder.name + ".partial")
+
+            def copy(source, destination):
+                original(source, destination)
+                if Path(destination) == stage / item:
+                    with open(destination, "ab") as output:
+                        output.write(b"!")
+
+            with patch.object(recovery, "new_file", copy), self.assertRaises(ValueError):
+                recovery.restore(self.snapshot, self.digest, folder)
+            self.assertFalse(folder.exists())
+            self.assertFalse((stage / "application").exists())
+            if item == "Performance.mid":
+                self.assertFalse((stage / "profile").exists())
+            self.assertEqual(recovery.verify(self.snapshot, self.digest), self.before)
+
+    def test_review_requires_verified_snapshot_and_separate_staging(self):
+        stage = self.root / "attempt.partial"
+        stage.mkdir()
+        with self.assertRaisesRegex(ValueError, "digest"):
+            recovery.review(self.snapshot, "0" * 64, stage)
+        with self.assertRaisesRegex(ValueError, "separate"):
+            recovery.review(self.snapshot, self.digest, self.snapshot / "nested.partial")
+        with self.assertRaisesRegex(ValueError, "staging"):
+            recovery.review(self.snapshot, self.digest, self.root / "attempt")
+        (stage / "profile").mkdir()
+        self.assertEqual(recovery.review(self.snapshot, self.digest, stage)["profile"], "different")
+        (stage / "unrelated").write_bytes(b"existing")
+        with self.assertRaisesRegex(ValueError, "staging"):
+            recovery.review(self.snapshot, self.digest, stage)
+        self.assertEqual((stage / "unrelated").read_bytes(), b"existing")
+
+    def test_full_staging_review_never_publishes_or_resumes(self):
+        stage = self.root / "result.partial"
+        self.assertEqual(recovery.restore(self.snapshot, self.digest, stage), self.before)
+        self.assertEqual(recovery.review(self.snapshot, self.digest, stage),
+                         dict(format="studio-windows-partial/1", action="preserve-and-retry",
+                              application="match", profile="match", project="match"))
+        self.assertFalse(self.destination.exists())
+        with self.assertRaises(FileExistsError):
+            self.restore()
+        self.assertEqual(recovery.verify(stage, self.digest), self.before)
+
+    def test_cross_volume_fixture_rejects_same_volume(self):
+        with self.assertRaisesRegex(ValueError, "volume"):
+            recovery_fixture.separate_volumes(self.snapshot, self.profile)
 
     def test_occupied_destination_or_staging_is_left_untouched(self):
         self.destination.mkdir()

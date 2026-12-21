@@ -60,7 +60,7 @@ def occupied(snapshot, digest, destination):
 
 
 def partial_copy(snapshot, digest, destination):
-    """Interrupt recovery during the last file, after copying app and profile."""
+    """Interrupt the project copy before any application or profile is staged."""
     stage = destination.with_name(destination.name + ".partial")
     app, profile, song = recovery.members(stage)
     source = snapshot / song.name
@@ -86,18 +86,79 @@ def partial_copy(snapshot, digest, destination):
         pass
     else:
         raise ValueError("Partial restore reused the same destination")
-    try:
-        recovery.verify(stage, digest)
-    except recovery.InvalidProject:
-        pass
-    else:
-        raise ValueError("Accepted incomplete project")
-    report = recovery.verify(snapshot, digest)
+    review = recovery.review(snapshot, digest, stage)
     if (destination.exists() or source.stat().st_size <= 32 or song.read_bytes() != source.read_bytes()[:32]
-            or upgrade.profile_digest(app, exclude_session=False) != report["application"]
-            or upgrade.profile_digest(profile, exclude_session=False) != report["profile"]):
+            or review["project"] != "invalid" or app.exists() or profile.exists()):
         raise ValueError("Unexpected interrupted restore contents")
     return upgrade.profile_digest(stage, exclude_session=False)
+
+
+def partial_profile(snapshot, digest, destination):
+    """Stop in a Chromium storage file after checking the staged MIDI export."""
+    stage = destination.with_name(destination.name + ".partial")
+    app, profile, song = recovery.members(stage)
+    saved = recovery.verify(snapshot, digest)
+    original = snapshot / "profile"
+    files = [p for p in original.rglob("*") if p.is_file() and p.suffix in (".ldb", ".log")
+             and p.relative_to(original).parts[0] in ("Local Storage", "IndexedDB") and p.stat().st_size > 32]
+    if not files:
+        raise ValueError("No populated profile store to interrupt")
+    chosen = max(files, key=lambda p: p.stat().st_size)
+    relative = chosen.relative_to(original)
+    fragment = profile / relative
+    copy = recovery.new_file
+
+    class InterruptedProfile(RuntimeError):
+        pass
+
+    def interrupt(src, dst):
+        if Path(src) != chosen:
+            return copy(src, dst)
+        if Path(dst) != fragment or app.exists() or recovery.project_digest(song) != saved["project"]:
+            raise ValueError("Project verification must precede the profile copy")
+        with chosen.open("rb") as reader, fragment.open("xb") as writer:
+            writer.write(reader.read(32))
+        # A plain OSError is aggregated by shutil.copytree, which would continue
+        # with later files. Stop immediately to model an interrupted driver.
+        raise InterruptedProfile
+
+    with patch.object(recovery, "new_file", interrupt):
+        try:
+            recovery.restore(snapshot, digest, destination)
+        except InterruptedProfile:
+            pass
+        else:
+            raise ValueError("Profile interruption missed")
+    prior = upgrade.profile_digest(stage, exclude_session=False)
+    for check, error in ((lambda: recovery.verify(stage, digest), ValueError),
+                         (lambda: recovery.restore(snapshot, digest, destination), FileExistsError)):
+        try:
+            check()
+        except error:
+            pass
+        else:
+            raise ValueError("Incomplete profile verified or reused")
+    review = recovery.review(snapshot, digest, stage)
+    with chosen.open("rb") as reader:
+        if fragment.read_bytes() != reader.read(32):
+            raise ValueError("Profile fragment changed")
+    if (destination.exists() or app.exists() or review["project"] != "match"
+            or review["profile"] != "different" or review["application"] != "missing"
+            or prior != upgrade.profile_digest(stage, exclude_session=False)):
+        raise ValueError("Unexpected incomplete profile or modified stage")
+    return dict(store=relative.parts[0], sourceBytes=chosen.stat().st_size, copiedBytes=fragment.stat().st_size,
+                project=pack.checksum(song), sha256=prior, verificationRefused=True, reuseRefused=True, review=review)
+
+
+def separate_volumes(snapshot, target):
+    # Different drive letters alone do not establish different volumes.
+    for folder in (snapshot, target):
+        recovery.check_path(folder)
+        if len(folder.drive) != 2 or not folder.drive.endswith(":") or not folder.is_dir():
+            raise ValueError("Expected a local Windows volume")
+    volumes = [folder.stat().st_dev for folder in (snapshot, target)]
+    if snapshot.drive.lower() == target.drive.lower() or not all(volumes) or volumes[0] == volumes[1]:
+        raise ValueError("Recovery test requires two distinct Windows volumes")
 
 
 @contextmanager
@@ -118,7 +179,8 @@ def application(work, archive, edition):
         raise ValueError("Unexpected edition")
 
 
-def trial(work, archive, app, edition, unavailable):
+def trial(work, archive, app, edition, unavailable, backup_root):
+    separate_volumes(backup_root, work)
     role = "editor" if edition == "portable" else "metadata"
     resources = app / "resources/app"
     if pack.checksum(resources / "studio.html") != upgrade.EDITOR_SHA:
@@ -127,7 +189,7 @@ def trial(work, archive, app, edition, unavailable):
     driver.executable = app / install_check.WIN_EXE
     driver.drive("seed", upgrade.PREVIOUS)
     earlier = json.loads((work / "earlier.json").read_bytes())
-    profile, song, snapshot = work / "profile", work / "Performance.mid", work / "snapshot"
+    profile, song, snapshot = work / "profile", work / "Performance.mid", backup_root / "snapshot"
     before = recovery.save(app, profile, song, snapshot, installed=edition == "setup")
     digest = before["sha256"]
     if (before["project"] != earlier["project"] or before["version"] != upgrade.PREVIOUS
@@ -155,12 +217,16 @@ def trial(work, archive, app, edition, unavailable):
         raise ValueError("Recovery refusal did not preserve the copies")
 
     partial = partial_copy(snapshot, digest, work / "interrupted")
+    interrupted = partial_profile(snapshot, digest, work / "profile-copy")
+    stopped = work / "profile-copy.partial"
+    separate_volumes(snapshot, stopped)
 
     # Use a new application path and a new user-data folder, with the same
     # earlier-state expectations as the normal installation rollback driver.
     with TemporaryDirectory(dir=pack.BUILD) as name:
         restored = Path(name).resolve(strict=True)
         destination = restored / "fresh"
+        separate_volumes(snapshot, restored)
         result = recovery.restore(snapshot, digest, destination)
         if result != before:
             raise ValueError("Recovery changed application or profile contents")
@@ -175,6 +241,8 @@ def trial(work, archive, app, edition, unavailable):
         if (reopened != {**earlier, "samples": 3} or state() != damaged
                 or recovery.verify(work / "refused.partial", digest) != refused
                 or upgrade.profile_digest(work / "interrupted.partial", exclude_session=False) != partial
+                or upgrade.profile_digest(stopped, exclude_session=False) != interrupted["sha256"]
+                or recovery.review(snapshot, digest, stopped) != interrupted["review"]
                 or recovery.verify(snapshot, digest) != before
                 or upgrade.profile_digest(destination / "application", exclude_session=False) != before["application"]):
             raise ValueError("Restored project, application or retained original changed")
@@ -182,6 +250,9 @@ def trial(work, archive, app, edition, unavailable):
                               edition=edition, registeredPathChecked=edition == "setup",
                               projectValidated=True, interruptedProjectBytes=32, partialSha256=partial,
                               partialPreserved=True, reuseRefused=True,
+                              profileInterruption=interrupted, seed=earlier,
+                              drives=dict(application=app.drive, working=work.drive, snapshot=snapshot.drive,
+                                          interrupted=stopped.drive, restored=restored.drive, distinctVolumes=True),
                               packageSha256=pack.checksum(archive), launcherAbsent=True,
                               refusal="reader" if role == "editor" else "occupied",
                               readerCode=32 if role == "editor" else None,
@@ -206,8 +277,9 @@ def main():
                 with application(work, archive, edition) as app:
                     # Setup can live on C: while the checkout is on D:.
                     # Keep this disposable rename on the installation volume.
-                    with TemporaryDirectory(dir=app.parent, prefix="studio-unavailable-") as stash:
-                        trial(work, archive, app, edition, Path(stash))
+                    with (TemporaryDirectory(dir=app.parent, prefix="studio-unavailable-") as stash,
+                          TemporaryDirectory(dir=Path(os.environ["LOCALAPPDATA"]), prefix="studio-snapshot-") as root):
+                        trial(work, archive, app, edition, Path(stash), Path(root).resolve(strict=True))
 
 
 if __name__ == "__main__":

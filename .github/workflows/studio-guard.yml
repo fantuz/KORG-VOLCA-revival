@@ -38,7 +38,7 @@ jobs:
         run: python -m unittest desktop.test_recover_windows
       - name: Prepare the isolated Electron driver
         run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
-      - name: Recover the previous Windows ZIP and Setup releases after a partial second copy
+      - name: Restore the prior ZIP and Setup across volumes after project and profile interruptions
         env:
           STUDIO_INSTALL_CHECK: '1'
         run: python -m desktop.recovery_fixture
