@@ -288,6 +288,37 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.21 checks
+
+[Distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/fec7e98bceacb4e54eb19140a667368ff25e207d) · [Results](workstation/results-2.21.md) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/intel.html)
+
+Use the unmodified [2.20 HTML](https://github.com/fantuz/KORG-VOLCA-revival/blob/83ab0a82868c19a25a8f946267492178418a1dbc/studio.html) as `previous.html` and [2.21](https://github.com/fantuz/KORG-VOLCA-revival/blob/fec7e98bceacb4e54eb19140a667368ff25e207d/studio.html) as `studio.html`. Hosted tests use Python 3.12, Node 24 and Playwright 1.62.1. Install Chromium including the headless shell. Use a fresh page per click, keep performance tests serial on a given host and retain every partial report.
+
+```sh
+python -m unittest desktop.test_guard_transitions desktop.test_install_check recovery.test_label_history recovery.test_range_sources
+node --test workstation/test_clock221.cjs workstation/test_intel221.cjs workstation/test_first_audio.cjs workstation/test_long.cjs
+node workstation/test_record221_ui.cjs studio.html
+node workstation/test_onset220_ui.cjs studio.html
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_intel221_ui.cjs previous.html studio.html
+node workstation/test_first_audio_ui.cjs --live --cold-record previous.html studio.html
+node workstation/test_clock_restarts221.cjs previous.html studio.html
+node workstation/test_live_stall_ui.cjs previous.html studio.html studio.html previous.html
+node workstation/test_live_stall_ui.cjs --scenario=pair previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=none previous.html studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=live --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+node --test workstation/test_studies221.cjs workstation/test_traces221.cjs
+node workstation/test_guide221_ui.cjs
+node workstation/test_worksheet221_ui.cjs
+```
+
+The [cold comparison](.github/workflows/studio-warm-221.yml) interleaves both editions and buttons with 20 attempts per combination. The [Apple silicon order check](.github/workflows/studio-order-221.yml) repeats that command four times. Set `STUDIO_COLD_ROTATION` to 0, 1, 2 and 3 in separate launches. The cycle `0010203112132233` repeats five times per browser. The numbers stand for 2.20 Play, 2.21 Play, 2.20 Record and 2.21 Record respectively before rotating the labels. The four launches cover every ordered pair, including a repeat, with each condition in every slot. Retain the first attempt in each browser without assigning a predecessor.
+
+The [restart comparison](.github/workflows/studio-clock-restarts-221.yml) reuses the browser across eight canceled and reopened trials per host. Set `CONTROL_ORDER=reverse` to alternate edition and delay order. Use `--smoke` for shorter functional checks only. For a [paired application check](.github/workflows/studio-intel-apps-221.yml), supply the release build run and the SHA-256 of its Intel DMG on that same commit. The [browser comparison](.github/workflows/studio-intel-221.yml) alternates both editors on one Intel host.
+
+The earlier step 172 and step 373 comparisons still start from **2.19**. Pass the 2.19 path as the first argument to `test_phase_ui.cjs`, followed by the current editor and `--studio221`. The optional `--step172` flag selects the later observation. Keep [physical checkout](workstation/results-2.21.md#remaining-checks) separate from simulated time and virtual MIDI.
+
 ## Studio 2.20 checks
 
 The [distribution revision](https://github.com/fantuz/KORG-VOLCA-revival/tree/83ab0a82868c19a25a8f946267492178418a1dbc) is the source for the published editor and packages. The first clock, start and matched Chromium comparisons used the [timing build](https://github.com/fantuz/KORG-VOLCA-revival/tree/c7d8a9b0b37c945fc3eb26559ec299f683674a5b). The check in `test_studies220.cjs` verifies that restoring just two label assignments reproduces the earlier HTML hash. The correction suppresses the timing label during playback and MIDI Follow, when the detector is off. Use [Studio 2.19](https://github.com/fantuz/KORG-VOLCA-revival/blob/5a2b6638b4b972ba5c08e1225e4dc77139ebce0e/studio.html) as `previous.html`. The [report](workstation/results-2.20.md), guide and evidence checks are on main. The hosted setup uses Python 3.12, Node 24 and Playwright 1.62.1. Install Chromium including the headless shell. Use a display for windowed trials. Keep timing studies serial on a given host. All MIDI and recovery examples use generated material.

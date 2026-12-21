@@ -40,12 +40,12 @@ jobs:
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
       - name: Verify Studio 2.18 through 2.21 measurements and stall replay
-        run: node --test workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs
+        run: node --test workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
-      - name: Replay stalls, scenes and openings, then verify the 2.20 guide and worksheet
+      - name: Replay stalls, scenes and openings, then verify the 2.21 guide and worksheet
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
@@ -58,8 +58,9 @@ jobs:
           node workstation/test_record221_ui.cjs studio.html
           node workstation/test_intel221_ui.cjs build/editor220/studio.html studio.html
           node workstation/test_first_audio_ui.cjs --live --cold-record --smoke build/editor220/studio.html studio.html
-          node workstation/test_guide220_ui.cjs
-          node workstation/test_intel220_ui.cjs
+          node workstation/test_guide221_ui.cjs
+          node workstation/test_intel220_ui.cjs --editor=build/editor220/studio.html
+          node workstation/test_worksheet221_ui.cjs
       - name: Check the standalone web app
         run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
       - name: Check live routes with synthetic ports only

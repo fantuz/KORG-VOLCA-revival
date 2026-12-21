@@ -2,6 +2,10 @@
 
 Use [the latest stable Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) for new projects. The original comparison below used [Studio 2.7](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.7.0). Keep your original project files. The [first candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.1) and [second candidate](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v1.0.0-rc.2) remain available for reproducing older sessions. Their original files, checksums and release history are preserved.
 
+## Follow-up in Studio 2.21
+
+The [17-editor comparison](continuity-2.21.json) includes the two release candidates and stable builds from 2.7 through 2.21. Studio 2.21 reopened all 16 previous Project MIDI exports. The fixture retained identical Project MIDI bytes and all six sequence variants. See the [measurements and limitations](results-2.21.md#installation-and-compatibility).
+
 ## Follow-up in Studio 2.20
 
 The [16-editor comparison](continuity-2.20.json) opened all 15 prior Project MIDI files in Studio 2.20. The two original release candidates and the stable series from 2.7 to 2.20 used the same fixture. Each export preserved the project bytes and all six sequence variants. [Timing and compatibility report](results-2.20.md).

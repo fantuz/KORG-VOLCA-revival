@@ -1,0 +1,2235 @@
+{
+  "job": 156454877474,
+  "windows": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 217.1,
+          "nextStep": 51,
+          "marginMs": 239.333,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 218.5,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 25.833,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.7,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 54.167,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 201.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 201.667
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 221.7,
+          "nextStep": 51,
+          "marginMs": 314,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 221.7,
+        "longestWake": {
+          "windowMs": 288,
+          "nextStep": 51,
+          "marginMs": 314
+        },
+        "minMarginMs": 25.833,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.4,
+        "longestWake": {
+          "windowMs": 75,
+          "nextStep": 12,
+          "marginMs": 166.667
+        },
+        "minMarginMs": 54.167,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 201.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 201.667
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 3,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 217.1,
+          "nextStep": 51,
+          "marginMs": 314,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 217.1,
+        "longestWake": {
+          "windowMs": 288,
+          "nextStep": 51,
+          "marginMs": 314
+        },
+        "minMarginMs": 22.333,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 22.5,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 10,
+          "marginMs": 250
+        },
+        "minMarginMs": 47.333,
+        "worstMs": 0,
+        "maxResidualMs": 0.291,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 204.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 193.667
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 4,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 218.2,
+          "nextStep": 51,
+          "marginMs": 239.333,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 218.2,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 51,
+          "marginMs": 239.333
+        },
+        "minMarginMs": 25.833,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 22.9,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 52,
+          "marginMs": 259
+        },
+        "minMarginMs": 46.167,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 204.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 199
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "intel": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 222.4,
+          "nextStep": 51,
+          "marginMs": 234.363,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 392.061
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 185.984,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 217.687,
+            "marginMs": 174.374,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.573,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 222.4,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 51,
+          "marginMs": 234.363
+        },
+        "minMarginMs": 44,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 392.061,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 174.374
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.547,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 20,
+        "maxGapMs": 98.9,
+        "longestWake": {
+          "windowMs": 400,
+          "nextStep": 12,
+          "marginMs": 327.683
+        },
+        "minMarginMs": 57.546,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 362.864
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 221.8,
+          "nextStep": 51,
+          "marginMs": 306.925,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 380.451
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 174.374,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 165.667,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 221.8,
+        "longestWake": {
+          "windowMs": 288,
+          "nextStep": 51,
+          "marginMs": 306.925
+        },
+        "minMarginMs": 44,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 380.451,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 162.764
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.548,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 27,
+        "maxGapMs": 98.9,
+        "longestWake": {
+          "windowMs": 400,
+          "nextStep": 12,
+          "marginMs": 327.683
+        },
+        "minMarginMs": 53.72,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 362.864
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 3,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 220.5,
+          "nextStep": 51,
+          "marginMs": 289.51,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 389.159
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 183.082,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 174.374,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 220.5,
+        "longestWake": {
+          "windowMs": 288,
+          "nextStep": 51,
+          "marginMs": 289.51
+        },
+        "minMarginMs": 24.765,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 389.159,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 174.374
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.548,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 22,
+        "maxGapMs": 82.5,
+        "longestWake": {
+          "windowMs": 75,
+          "nextStep": 32,
+          "marginMs": 228.788
+        },
+        "minMarginMs": 60.455,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 194.519,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 182.909
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 4,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": 49,
+        "delayMs": 210,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ]
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 210,
+        "wake": {
+          "gapMs": 221.1,
+          "nextStep": 51,
+          "marginMs": 234.363,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 394.964
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 188.887,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 180.179,
+            "shiftMs": 0
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.573,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 221.1,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 51,
+          "marginMs": 234.363
+        },
+        "minMarginMs": 13.155,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 394.964,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 180.179
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.547,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 34,
+        "maxGapMs": 90.9,
+        "longestWake": {
+          "windowMs": 75,
+          "nextStep": 2,
+          "marginMs": 172.62
+        },
+        "minMarginMs": 78.811,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 368.669
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "windows_pair": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": [
+          48,
+          51
+        ],
+        "delayMs": 100,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "pair"
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 100,
+        "wake": {
+          "gapMs": 105.8,
+          "nextStep": 49,
+          "marginMs": 213.333,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 49,
+            "gapMs": 105.8
+          },
+          {
+            "step": 52,
+            "gapMs": 101.8
+          },
+          {
+            "step": 57,
+            "gapMs": 214.5
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 214.5,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 22,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.8,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 38,
+          "marginMs": 248
+        },
+        "minMarginMs": 55.5,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 207,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 204.333
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": [
+          48,
+          51
+        ],
+        "delayMs": 100,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "pair"
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 100,
+        "wake": {
+          "gapMs": 109.1,
+          "nextStep": 50,
+          "marginMs": 338.333,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 397.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 189.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 181.667,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 50,
+            "gapMs": 109.1
+          },
+          {
+            "step": 52,
+            "gapMs": 101.3
+          },
+          {
+            "step": 57,
+            "gapMs": 216.3
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 216.3,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 25.833,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 397.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 181.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.7,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 31,
+          "marginMs": 306.833
+        },
+        "minMarginMs": 55.5,
+        "worstMs": 0,
+        "maxResidualMs": 0.287,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 204.333,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 204.333
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "intel_pair": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": [
+          48,
+          51
+        ],
+        "delayMs": 100,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "pair"
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": 100,
+        "wake": {
+          "gapMs": 107.5,
+          "nextStep": 49,
+          "marginMs": 225.27,
+          "beforeMs": 208,
+          "afterMs": 208
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 392.061
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 185.984,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 177.277,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 49,
+            "gapMs": 107.5
+          },
+          {
+            "step": 52,
+            "gapMs": 101.8
+          },
+          {
+            "step": 57,
+            "gapMs": 218.6
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 1,
+        "lateVoices": 3,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 218.6,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": -7.162,
+        "worstMs": 7.162,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 392.061,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 177.277
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.547,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 29,
+        "maxGapMs": 71.9,
+        "longestWake": {
+          "windowMs": 112,
+          "nextStep": 3,
+          "marginMs": 64.298
+        },
+        "minMarginMs": 53.72,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 368.669
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": [
+          48,
+          51
+        ],
+        "delayMs": 100,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "pair"
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": 100,
+        "wake": {
+          "gapMs": 114.1,
+          "nextStep": 50,
+          "marginMs": 347.367,
+          "beforeMs": 288,
+          "afterMs": 288
+        },
+        "roll": {
+          "windowMs": 400,
+          "extended": true,
+          "entryMs": 394.964
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 188.887,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 180.179,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 50,
+            "gapMs": 114.1
+          },
+          {
+            "step": 52,
+            "gapMs": 101.5
+          },
+          {
+            "step": 57,
+            "gapMs": 215.2
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 4,
+        "maxGapMs": 215.2,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 44,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 394.964,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 180.179
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.545,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 32,
+        "maxGapMs": 131.1,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 9,
+          "marginMs": 489.644
+        },
+        "minMarginMs": 56.52,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 368.669
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "windows_none": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": null,
+        "delayMs": 0,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "none"
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": null,
+        "wake": null,
+        "roll": {
+          "windowMs": 208,
+          "extended": false,
+          "entryMs": 197.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": -10.333,
+            "shiftMs": 10.333
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": -18.333,
+            "shiftMs": 18.333
+          }
+        ],
+        "warnings": [
+          {
+            "step": 57,
+            "gapMs": 216.2
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 2,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 216.2,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": -18.333,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 197.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 2,
+          "minMarginMs": -18.333
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.7,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 44,
+          "marginMs": 309.167
+        },
+        "minMarginMs": 54.167,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 201.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 201.667
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "win32",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": null,
+        "delayMs": 0,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "none"
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": null,
+        "wake": null,
+        "roll": {
+          "windowMs": 288,
+          "extended": false,
+          "entryMs": 277.667
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 208,
+            "marginMs": 69.667,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 216,
+            "marginMs": 61.667,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 57,
+            "gapMs": 217.9
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 217.9,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 25.833,
+        "worstMs": 0,
+        "maxResidualMs": 0.283,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 277.667,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 61.667
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 48000,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.587,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 21.7,
+        "longestWake": {
+          "windowMs": 75,
+          "nextStep": 12,
+          "marginMs": 166.667
+        },
+        "minMarginMs": 54.167,
+        "worstMs": 0,
+        "maxResidualMs": 0.289,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 201.667,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 201.667
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "intel_none": [
+    {
+      "format": "studio-live-stall/1",
+      "trial": 1,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": null,
+        "delayMs": 0,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "none"
+      },
+      "errors": [],
+      "edition": "2.20",
+      "injection": {
+        "blockedMs": null,
+        "wake": null,
+        "roll": {
+          "windowMs": 208,
+          "extended": false,
+          "entryMs": 197.594
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": -8.483,
+            "shiftMs": 8.483
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": -17.19,
+            "shiftMs": 17.19
+          }
+        ],
+        "warnings": [
+          {
+            "step": 57,
+            "gapMs": 215
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 2,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 215,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": -17.19,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 197.594,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 2,
+          "minMarginMs": -17.19
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.547,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 25,
+        "maxGapMs": 115.7,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": 37,
+          "marginMs": 289.349
+        },
+        "minMarginMs": 59.423,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 374.474,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 365.766
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "format": "studio-live-stall/1",
+      "trial": 2,
+      "chromium": "151.0.7922.34",
+      "platform": "darwin",
+      "arch": "x64",
+      "plan": {
+        "intelStep": 175,
+        "intelWakeMs": 349.5,
+        "delayAfterStep": null,
+        "delayMs": 0,
+        "rollStep": 56,
+        "floors": [
+          {
+            "voice": 18,
+            "track": 22,
+            "intelNote": 49,
+            "elapsedMs": 206.077
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "intelNote": 43,
+            "elapsedMs": 214.784
+          }
+        ],
+        "scenario": "none"
+      },
+      "errors": [],
+      "edition": "2.21",
+      "injection": {
+        "blockedMs": null,
+        "wake": null,
+        "roll": {
+          "windowMs": 288,
+          "extended": false,
+          "entryMs": 270.156
+        },
+        "voices": [
+          {
+            "voice": 18,
+            "track": 22,
+            "note": 49,
+            "elapsedMs": 206.077,
+            "marginMs": 64.079,
+            "shiftMs": 0
+          },
+          {
+            "voice": 21,
+            "track": 23,
+            "note": 39,
+            "elapsedMs": 214.785,
+            "marginMs": 55.372,
+            "shiftMs": 0
+          }
+        ],
+        "warnings": [
+          {
+            "step": 57,
+            "gapMs": 215.9
+          }
+        ]
+      },
+      "live": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 44,
+        "loadVoices": 668,
+        "loadPeak": 0.551,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 0,
+        "maxGapMs": 215.9,
+        "longestWake": {
+          "windowMs": 208,
+          "nextStep": null,
+          "marginMs": null
+        },
+        "minMarginMs": 38.195,
+        "worstMs": 0,
+        "maxResidualMs": 0.295,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 270.156,
+          "preview": true,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 55.372
+        }
+      },
+      "balanced": {
+        "status": "ok",
+        "rate": 44100,
+        "steps": 56,
+        "voices": 688,
+        "leadMs": 128,
+        "loadVoices": 668,
+        "loadPeak": 0.547,
+        "attacks": 20,
+        "referenceAttacks": 20,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "sustainedGuards": 30,
+        "maxGapMs": 83.5,
+        "longestWake": {
+          "windowMs": 112,
+          "nextStep": 46,
+          "marginMs": 246.192
+        },
+        "minMarginMs": 61.396,
+        "worstMs": 0,
+        "maxResidualMs": 0.272,
+        "trace": "aligned",
+        "unmatchedMarkers": [],
+        "roll": {
+          "step": 56,
+          "stepMs": 188.714,
+          "preview": false,
+          "restarted": false,
+          "voices": 23,
+          "lateVoices": 0,
+          "minMarginMs": 177.104
+        }
+      },
+      "status": "ok"
+    }
+  ]
+}

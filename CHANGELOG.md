@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.21 · Mac restarts, paired rolls and cold recording](https://github.com/fantuz/KORG-VOLCA-revival/milestone/42) · 21 December 2026
+
+[Download Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.21.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/) · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/intel.html) · [Measurements and exceptions](workstation/results-2.21.md)
+
+- [After cancellation](workstation/long-rehearsal.md), Studio checks that the new clock advances before arming a rehearsal. On Mac, allow 1.5 seconds before restarting a canceled rehearsal. Five immediate retries still timed out on Apple silicon in the [24-trial comparison](workstation/results-2.21.md#mac-clocks-after-cancellation). A full-count recording that failed to align can now identify its first unmatched marker.
+- [Dense local rolls](workstation/phase-recovery.md) receive more preparation time in Live. Already prepared steps may require the next loop for an edit. MIDI and Overdub retain their own timing behavior.
+- [Record set](workstation/live-start.md) starts loading the writer during cold setup. Stop during a pending load preserves the previous take.
+- [Windows Setup](desktop/install_check.md) checks again before installation. Portable upgrade tests cover failed replacement after the original folder has moved.
+- [Bass and Keys](recovery/range_sources.md#review-a-correction-or-withdrawal) preserve corrections and withdrawals without promoting them to independent evidence. Physical recovery remains unverified.
+
 ## [Studio 2.20 · Clock recovery, first notes and scene changes](https://github.com/fantuz/KORG-VOLCA-revival/milestone/41) · 21 December 2026
 
 [Seven downloads and checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.20.0) · **[Interactive 2.20 guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.20/)** · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.20/intel.html) · [Measurements and exceptions](workstation/results-2.20.md)
