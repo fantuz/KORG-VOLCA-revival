@@ -13,8 +13,18 @@ async function run(){
     const file=process.argv[2]||'studio.html'
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
     const click=id=>page.click('#'+id)
-    const save=async id=>{
+    // A scripted sequence of exports can trigger Chromium's burst limit.
+    // Space real download requests and still compare every file on disk.
+    let nextSave=0
+    const download=async id=>{
+      const left=nextSave-Date.now()
+      if(left>0)await new Promise(resolve=>setTimeout(resolve,left))
       const [d]=await Promise.all([page.waitForEvent('download'),click(id)])
+      nextSave=Date.now()+1100
+      return d
+    }
+    const save=async id=>{
+      const d=await download(id)
       return JSON.parse(fs.readFileSync(await d.path(),'utf8'))
     }
     const open=async data=>{
@@ -78,7 +88,7 @@ async function run(){
     assert.doesNotMatch(progress,/percentage points/)
     assert.match(progress,/Bars 9–16 .*%.*\nBars 17–24 · unavailable\nSlowest completed block/)
     assert.equal(await page.locator('#tcLongBlocks li').count(),5)
-    const [d]=await Promise.all([page.waitForEvent('download'),click('tcLongPartialCsv')])
+    const d=await download('tcLongPartialCsv')
     assert.equal(d.suggestedFilename(),'Studio-partial-clock.csv')
     assert.equal(fs.readFileSync(await d.path(),'utf8'),StudioLongRehearsal.clockCsv(mac))
     assert.deepEqual(await save('tcLongSave'),complete)
