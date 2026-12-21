@@ -1,0 +1,42 @@
+name: Studio 2.24 Mac clock stability across three buffer requests
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: SHA-256 of this Studio 2.24 editor
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, order: forward}
+          - {os: macos-26, order: reverse}
+          - {os: macos-15-intel, order: forward}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the editor and install Chromium
+        env:
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          echo "$DIGEST  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Compare fresh starts and retries on Interactive, Balanced and Playback
+        env:
+          RUNNER_IMAGE: ${{ matrix.os }}
+          CONTROL_ORDER: ${{ matrix.order }}
+        run: node workstation/test_clock_restarts224.cjs studio.html

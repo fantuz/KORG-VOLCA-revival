@@ -112,6 +112,8 @@ function lostRoute(text,following){
 // moving clock and every take running until the musician chooses to reset.
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
   if(ctx&&$('audioRecovery').hidden){
+    preparingTake?.abort()
+    $('prepareStatus').textContent='Device list changed. Check your output and prepare again.'
     $('deviceHintAudio').textContent='Devices changed. If audio still works, keep playing.'
     $('deviceNotice').hidden=false
   }

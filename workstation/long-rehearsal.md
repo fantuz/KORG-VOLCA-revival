@@ -1,5 +1,62 @@
 # One-minute rehearsal
 
+## Check both sides of bar 20 in Studio 2.24
+
+Open **MIDI → Timing** and use **Interactive** for the first run. Under
+**One-minute rehearsal**, choose **Live** and **23 parts**. Leave recording
+preparation for a separate pass. A rehearsal cannot start during preparation.
+Choose **Run 60 s** and keep Studio in front. Watch for a sustained slowdown
+in bars 1–20, which can appear as early as the second complete interval.
+**Save clock snapshot** keeps the latest readings while the run continues.
+A save dialog can disturb timing. Save the final report separately.
+
+Studio starts the first series when recording arms. At the first observed
+downbeat of bar 21, it starts a second series. The warning compares successive
+intervals of at least one second each. Both must advance by less than 95% of
+elapsed time and together lose more than 125 ms. Once triggered, a warning
+stays visible even if the clock recovers. The two times in each warning
+measure elapsed seconds from the start of that series. A time of zero
+identifies the first interval, which can only be flagged after the second.
+The detector never changes playback, timing mode or output.
+
+Full-minute JSON reports, snapshots and interrupted runs add `before20`
+pairs of elapsed and audio milliseconds. Reports reaching bar 21 also include
+`after20`. No pair straddles the boundary. A slowdown spanning the boundary
+can therefore escape both warnings. Compare the four-bar totals in the
+clock CSV, which also include the unfinished fraction of each series.
+Files from earlier versions still open. Missing readings remain unavailable.
+
+### Compare audio buffers on one Mac
+
+1. Keep the same power source, output and rate. In **MIDI → Timing**, set
+   **Audio buffer**, then choose **Apply buffer**. Keep the rehearsal mode
+   on **Live** for all three buffer requests, including **Balanced**.
+2. In a fresh window, test Interactive directly, Balanced after canceling
+   in bar one, then Playback directly. Repeat in fresh windows with
+   Interactive after cancellation, Balanced directly and Playback after
+   cancellation. On each retry press **Run 60 s** as soon as available.
+   Keep partial reports and note the buffer and start method for each file.
+3. Reverse the order of all six runs. Repeat the comparison on the external
+   interface separately. Use the [Intel worksheet](../docs/studio-2.24/intel.html)
+   to compare web and desktop with the same buffer and start method. A
+   requested buffer does not establish the actual device configuration.
+
+The [2.24 workflow](../.github/workflows/studio-clock-restarts-224.yml) runs
+twelve muted rehearsals per Mac on the hosted default output. The 1.5 s
+retry wait falls outside the measured minute. For a local repeat on macOS
+use Node, Playwright and Chromium from the repository root.
+
+```sh
+node --test workstation/test_clock224.cjs workstation/test_clock223.cjs
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_clock_restarts224.cjs studio.html
+```
+
+Use `CONTROL_ORDER=reverse` to start with the reversed order. Add
+`--smoke` for three shortened four-bar checks, including one retry.
+Smoke mode simulates the Mac retry policy on other platforms. It cannot
+measure a full minute, compare both series or stand in for a physical Mac.
+
 ## Check the clock after bar 20 in Studio 2.23
 
 In **MIDI → Timing → One-minute rehearsal**, choose **Live** and **23 parts**.

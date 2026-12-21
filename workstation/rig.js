@@ -364,6 +364,7 @@ globalThis.StudioRig=(()=>{
   $('runTiming').onclick=async()=>{
     const out=$('benchResult')
     if(trial)return
+    if(preparingTake){out.textContent='Finish or cancel recording preparation first.';return}
     if(playing||recordPending||recorder?.active||ports.input||ports.output||ports.opening||testController||$('play').disabled){
       out.textContent='Stop playback and recording, finish loopback and disconnect MIDI first.'
       return

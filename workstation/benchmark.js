@@ -199,6 +199,60 @@ globalThis.StudioBenchmark=(()=>{
       (loose?' · Check marker alignment in '+quantity(loose)+' with full attack counts':'')
   }
 
+  // A private timing tap saves one exact worklet onset plus a bounded map
+  // from WAV frames to graph frames. Cross-check both before interpreting
+  // an offset. Never rewrite the original windows or attribute missed notes.
+  function openingClocks(r){
+    const {firstSignal:p,continuity:c,rate,attackMs,markerTrace:trace}=r
+    const frame=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e10
+    if(!p||!c||!frame(c.firstFrame)||!frame(c.frames)||c.frames!==c.wavFrames||
+       ![p.sample,p.armFrame,p.frame].every(frame)||p.frame<p.armFrame||p.sample<128||
+       !Number.isInteger(rate)||rate<8000||rate>768000||!Array.isArray(c.frameChanges)||
+       c.jumps!==c.frameChanges.length||c.jumps>512||!Array.isArray(attackMs)||
+       ![6,20].includes(attackMs.length)||attackMs.length!==trace?.length||
+       attackMs.length!==r.attacks||attackMs.length!==r.referenceAttacks||
+       r.status!=='ok'||!Array.isArray(r.unmatchedMarkers))return
+    const samples=attackMs.map(ms=>Math.round(ms*rate/1000))
+    if(!samples.every((n,i)=>frame(n)&&n<c.frames&&(!i||n>samples[i-1])))return
+    let previous=0,drift=0,total=0,j=0
+    const deltas=[]
+    for(const pair of c.frameChanges){
+      if(!Array.isArray(pair)||pair.length!==2||!pair.every(frame))return
+      const [at,clock]=pair
+      if(at<=previous||at>=c.frames)return
+      while(j<samples.length&&samples[j]<at){deltas.push(drift);j++}
+      const next=clock-c.firstFrame-at
+      total+=Math.abs(next-drift)
+      drift=next
+      previous=at
+    }
+    if(total!==c.jumpFrames||drift!==c.driftFrames)return
+    while(deltas.length<samples.length)deltas.push(drift)
+    if(samples[0]!==p.sample||p.frame!==c.firstFrame+p.sample+deltas[0])
+      return {state:'conflict'}
+    const result={state:'consistent',firstFrame:c.firstFrame,armFrame:p.armFrame,
+      firstJumpSample:c.frameChanges[0]?.[0]??null,
+      onsetFrame:p.frame,wavSample:p.sample,priorDriftFrames:deltas[0],
+      graphMs:round((p.frame-p.armFrame)*1000/rate),wavMs:round(p.sample*1000/rate)}
+    // Count observed onsets at the same clock displacement, independently
+    // of which (if any) marker was matched to each one.
+    result.equalDrift=deltas.filter(d=>d===deltas[0]).length
+    result.count=deltas.length
+    return result
+  }
+
+  // The historical short-report validator also runs in offline worksheets.
+  // Enrich its evidence for Studio without changing that shared validator.
+  function timingEvidence(r){
+    const evidence=probeEvidence(r),opening=openingClocks(r)
+    if(opening)evidence.opening=opening
+    evidence.deadlines=r.markerTrace?.slice(0,2).map(m=>{
+      if(![m.entryMs,m.readyMs].every(Number.isFinite)||m.entryMs<m.readyMs||m.readyMs>=0)return null
+      return m.entryMs<0?'late entry':'late during setup'
+    })
+    return evidence
+  }
+
   // A shifted source is a setup observation. Inspect the second window
   // independently, without assigning a missing note to the next detection.
   function probeSpacing(evidence,shiftMs,state){
@@ -606,5 +660,5 @@ globalThis.StudioBenchmark=(()=>{
     }).join('\n')
   }
   return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
-    observeOpening,probeEvidence,probeSummary,probeSpacing})
+    observeOpening,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()

@@ -88,20 +88,26 @@ globalThis.StudioLongRehearsal=(()=>{
     }))
     const late=[]
     let blockStart,anchor,previous
-    const boundaries=[],clocks=[],after20=[]
-    let lastReading
-    function readLateClock(clock,stamp){
-      if(!lastReading||stamp-lastReading.stamp<1000||after20.length>=150)return
-      after20.push([ms((stamp-lastReading.stamp)/1000),ms(clock-lastReading.clock)])
+    const boundaries=[],clocks=[],before20=[],after20=[]
+    let lastReading,series
+    function readClock(clock,stamp){
+      if(!lastReading||stamp-lastReading.stamp<1000||series.length>=150)return
+      series.push([ms((stamp-lastReading.stamp)/1000),ms(clock-lastReading.clock)])
       lastReading={clock,stamp}
     }
-    const lateTrace=()=>lastReading?{after20:after20.map(pair=>pair.slice())}:{}
+    const copy=pairs=>pairs.map(pair=>pair.slice())
+    const clockTrace=()=>series?{before20:copy(before20),...(series===after20?{after20:copy(after20)}:{})}:{}
     const sample=()=>({maxGapMs:0,visible:true,focused:true})
     let blockClock=sample()
     function closeBlock(clock,stamp){
       clocks.push({...blockClock,playbackMs:ms((stamp-anchor.stamp)/1000),audioClockMs:ms(clock-anchor.clock)})
       anchor={clock,stamp}
-      if(clocks.length===5)lastReading=anchor
+      if(clocks.length===5){
+        // Start a separate series at the observed boundary, as in 2.23.
+        // A short remainder belongs only to the preceding block totals.
+        series=after20
+        lastReading=anchor
+      }
       blockClock=sample()
     }
     let lastClock=-1,lastAdvance,elapsed,observed,buffer,lastUi=-Infinity
@@ -109,12 +115,13 @@ globalThis.StudioLongRehearsal=(()=>{
       if(!anchor||previous==null)return null
       const tail=clocks.length===cycles?null:{...blockClock,
         playbackMs:ms(((previous??anchor.stamp)-anchor.stamp)/1000),audioClockMs:ms(observed-anchor.clock)}
-      return {format:partialFormat,reason,mode,workload,cycles,buffer,clocks:clocks.map(c=>({...c})),tail,...lateTrace()}
+      return {format:partialFormat,reason,mode,workload,cycles,buffer,clocks:clocks.map(c=>({...c})),tail,...clockTrace()}
     }
     return {
       snapshot,
       arm(clock,stamp,hint='interactive'){
         anchor={clock,stamp}
+        if(cycles===8){series=before20;lastReading=anchor}
         buffer=hint
         observed=clock
       },
@@ -133,8 +140,8 @@ globalThis.StudioLongRehearsal=(()=>{
         // Cut on the first observed audio time past the actual downbeat,
         // never on the scheduler's lookahead or an assumed wall-clock beat.
         const n=clocks.length
+        readClock(clock,stamp)
         while(clock>=boundaries[clocks.length+1])closeBlock(clock,stamp)
-        readLateClock(clock,stamp)
         if(stalled)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
         if(onClock&&(n!==clocks.length||stamp-lastUi>=1000)){
           lastUi=stamp
@@ -144,9 +151,9 @@ globalThis.StudioLongRehearsal=(()=>{
       elapsed(start,stop,a,b){
         elapsed={playbackMs:ms((stop-start)/1000),audioClockMs:ms(b-a)}
         if(anchor){
-          readLateClock(b,stop)
+          readClock(b,stop)
           closeBlock(b,stop)
-          Object.assign(elapsed,{clocks,workload,...lateTrace()})
+          Object.assign(elapsed,{clocks,workload,...clockTrace()})
         }
       },
       cycles,origin:null,
@@ -198,7 +205,7 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
-        return review223(report)
+        return review224(report)
       }
     }
   }
@@ -248,6 +255,48 @@ globalThis.StudioLongRehearsal=(()=>{
   function slowClock(r){
     const block=r.tail
     return !!block&&block.playbackMs>=1000&&block.playbackMs-block.audioClockMs>125
+  }
+
+  // Studio 2.24 starts a separate interval series at recorder arm.
+  // Keep the legacy reader intact for older reports and worksheets.
+  function reviewEarly(r,validate){
+    if(!Object.hasOwn(r??{},'before20'))return validate(r)
+    const {before20,...base}=r
+    validate(base)
+    check(base.cycles===8&&base.clocks&&Array.isArray(before20)&&before20.length<=150)
+    check((base.clocks.length>=5)===Object.hasOwn(base,'after20'))
+    const blocks=base.clocks.slice(0,5)
+    if(blocks.length<5&&base.tail)blocks.push(base.tail)
+    const tolerance=.001*(before20.length+blocks.length)
+    let wall=0,audio=0
+    for(const pair of before20){
+      check(Array.isArray(pair)&&pair.length===2&&number(pair[0])&&pair[0]>=1000&&number(pair[1])&&pair[1]>=0)
+      wall+=pair[0]
+      audio+=pair[1]
+      // A reading on one side of a block boundary cannot report audio
+      // from the opposite side. Allow for independent rounding of sums.
+      let elapsed=0,progress=0
+      for(const block of blocks){
+        elapsed+=block.playbackMs
+        progress+=block.audioClockMs
+        if(wall<elapsed-tolerance)check(audio<=progress+tolerance)
+        if(wall>elapsed+tolerance)check(audio>=progress-tolerance)
+      }
+    }
+    const remainder=sum(blocks,'playbackMs')-wall
+    check(remainder>=-tolerance&&remainder<=1000+tolerance&&audio<=sum(blocks,'audioClockMs')+tolerance)
+    return r
+  }
+  const review224=r=>reviewEarly(r,review223)
+  const partial224=r=>reviewEarly(r,extendedReviewPartial)
+  const earlySlowdown=r=>lateSlowdown({after20:r.before20})
+  function earlyClockText(r){
+    if(!r.before20)return ''
+    const slow=earlySlowdown(r)
+    if(!slow)return r.before20.length<2?'Fewer than two clock readings in bars 1–20.':
+      'No sustained slowdown observed in bars 1–20.'
+    return 'First sustained slowdown in bars 1–20 · '+(slow.fromMs/1000).toFixed(2)+'–'+(slow.toMs/1000).toFixed(2)+
+      ' s from start · '+slow.speed.toFixed(1)+'% of elapsed time.'
   }
 
   // Clock readings after bar 20 use disjoint intervals on the two clocks.
@@ -369,7 +418,7 @@ globalThis.StudioLongRehearsal=(()=>{
     check(typeof text==='string'&&text.length<=captureBytes)
     const receipt=JSON.parse(text)
     check(text.length<=bytes||receipt?.restartLog)
-    return review223(receipt)
+    return review224(receipt)
   }
   // Keep the historical validation shared with the archived worksheets.
   // New completed captures may also report whole-take recorder counts.
@@ -420,7 +469,7 @@ globalThis.StudioLongRehearsal=(()=>{
       (w.slowest?'\nSlowest completed block · bars '+w.slowest.firstBar+'–'+w.slowest.lastBar+' · '+describe(w.slowest):'')
   }
   function clockCsv(receipt,includeMiddle=true){
-    const r=receipt?.format===partialFormat?extendedReviewPartial(receipt):review223(receipt)
+    const r=receipt?.format===partialFormat?partial224(receipt):review224(receipt)
     check(r.clocks)
     const rows=[['row','firstBar','lastBar','available','mode','workload','status','trace','rate',
       'elapsedMs','audioMs','speedPercent','maxWakeGapMs','visible','focused',
@@ -523,7 +572,7 @@ globalThis.StudioLongRehearsal=(()=>{
     return r
   }
   function csv(receipt){
-    const r=review223(receipt)
+    const r=review224(receipt)
     const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
       'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
       'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
@@ -630,7 +679,8 @@ globalThis.StudioLongRehearsal=(()=>{
       out.style.whiteSpace='pre-line'
       const summary=windowText(r)
       const timing=r.reason==='snapshot'?recoveryText(r).replace('at interruption','at snapshot'):recoveryText(r)
-      out.textContent=summary?[summary,timing,lateClockText(r)].filter(Boolean).join('\n'):''
+      out.textContent=summary?[summary,timing,earlyClockText(r),lateClockText(r)].filter(Boolean).join('\n'):''
+      out.classList.toggle('tcWarning',!!(earlySlowdown(r)||lateSlowdown(r)))
       out.hidden=!out.textContent
     }
     function showPartial(r){
@@ -653,7 +703,7 @@ globalThis.StudioLongRehearsal=(()=>{
     el('PartialSave').onclick=()=>{if(partial)download('Studio-partial-clock.json',partial)}
     el('Snapshot').onclick=()=>{
       if(!job||job.signal.aborted||!latest)return
-      const data=extendedReviewPartial({...latest,reason:'snapshot'})
+      const data=partial224({...latest,reason:'snapshot'})
       download('Studio-clock-snapshot.json',data)
       status('Clock snapshot requested. The rehearsal continues.')
     }
@@ -740,7 +790,7 @@ globalThis.StudioLongRehearsal=(()=>{
         const input=JSON.parse(raw)
         if(input?.format===partialFormat){
           check(file.size<=bytes)
-          showPartial(extendedReviewPartial(input))
+          showPartial(partial224(input))
           status('Opened partial clock readings.')
         }else{
           render(parse(raw))
@@ -761,7 +811,7 @@ globalThis.StudioLongRehearsal=(()=>{
     window.addEventListener('pagehide',cancel)
     el('Run').onclick=async()=>{
       if(job)return
-      if(playing||recordPending||recorder?.active||ports.input||ports.output||ports.buses.length||
+      if(playing||recordPending||preparingTake||recorder?.active||ports.input||ports.output||ports.buses.length||
         ports.opening||testController||$('play').disabled||$('runTiming').disabled||!$('cancelScan').hidden){
         status('Stop playback and recording, finish other checks and disconnect MIDI first.')
         return
@@ -787,14 +837,14 @@ globalThis.StudioLongRehearsal=(()=>{
             el('Restart').hidden=false
           },
           onClock:r=>{
-            const slow=slowClock(r),sustained=lateSlowdown(r),now=el('Now')
+            const slow=slowClock(r),sustained=earlySlowdown(r)||lateSlowdown(r),now=el('Now')
             if(r.tail&&sum(r.clocks,'playbackMs')+r.tail.playbackMs>=1000){
               latest=r
               el('Snapshot').hidden=false
             }
             now.hidden=false
             now.classList.toggle('tcWarning',slow||!!sustained)
-            now.textContent=[liveClockText(r),lateClockText(r),slow||sustained?
+            now.textContent=[liveClockText(r),earlyClockText(r),lateClockText(r),slow||sustained?
               'Save a snapshot and check the output before playing live.':''].filter(Boolean).join(' · ')
           },
           onPartial:r=>showPartial(r)})
@@ -817,5 +867,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:review223,reviewPartial:extendedReviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,lateSlowdown})
+  return Object.freeze({format,session,parse,review:review224,reviewPartial:partial224,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()

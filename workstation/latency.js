@@ -102,19 +102,26 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // Start the existing poll first. A disconnected node reserve can use
   // that wait without postponing the next clock check by a full poll.
-  startupPoll(voices,cue=null){
+  startupPoll(voices,cue=null,delay=this.settings.poll){
     const waiting=new Promise(resolve=>{
-      if(!cue){setTimeout(resolve,this.settings.poll);return}
+      if(!cue){setTimeout(resolve,delay);return}
       const finish=()=>{
         clearTimeout(timer)
         cue.onended=null
         resolve()
       }
-      const timer=setTimeout(finish,this.settings.poll)
+      const timer=setTimeout(finish,delay)
       cue.onended=finish
     })
     voices?.prepareOpening()
     return waiting
+  }
+  // Near the first dense local Record threshold, check a little sooner.
+  // At most three shorter waits, even if the audio device stops advancing.
+  recordPoll(ctx,remaining){
+    const age=ctx.currentTime
+    return remaining>0&&this.mode==='live'&&ctx.state==='running'&&
+      age>=.028&&age<.040 ? 4 : this.settings.poll
   }
   startupGate(ctx,score,next,ports=null,writing=false,preview=null){
     const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
@@ -122,11 +129,16 @@ globalThis.StudioTiming=class StudioTiming {
     const started=performance.now(),initial=ctx.currentTime
     const eligible=this.mode==='balanced'&&!this.startedClocks.has(ctx)&&
       this.local(ports,writing)&&initial<localLimit
+    let maxPoll=0,maxFlat=0,changed=started
+    this.gateTrace=null
     let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
     return (now=performance.now(),armed=writing)=>{
       const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
       if(clock>last&&first===null)first=now-started
       if(now>stamp){
+        maxPoll=Math.max(maxPoll,elapsed)
+        if(clock!==last)changed=now
+        else if(clock>0)maxFlat=Math.max(maxFlat,now-changed)
         checks++
         if(ctx.state==='running'&&elapsed>=10&&elapsed<=40&&advance>0&&
             Math.abs(advance-elapsed)<=Math.max(6,elapsed*.35))steady++
@@ -141,6 +153,11 @@ globalThis.StudioTiming=class StudioTiming {
         !this.startedClocks.has(ctx)&&clock>=.100&&steady>=3&&ctx.state==='running'
       if(clock<limit&&!early)return null
       const ms=x=>Math.round(x*1000)/1000
+      // Keep the portable timing report schema unchanged. This small
+      // observation belongs to the local transport, not a device latency.
+      this.gateTrace={firstMs:first===null?null:ms(first),
+        afterFirstMs:first===null?null:ms(Math.max(0,now-started-first)),
+        maxPollMs:ms(maxPoll),flatMs:ms(maxFlat)}
       return {policy:initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
         targetMs:ms(limit*1000),clockAgeMs:ms(clock*1000),waitMs:ms(now-started),
         firstProgressMs:first===null?null:ms(first),checks,steady}

@@ -12,6 +12,28 @@ Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later
 
 This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
 
+## Intel alignment in 2.24
+
+Open **MIDI → Timing → Compare saved timing**. Load the [independent 2.23 comparison](../docs/studio-2.23/Repeat-2.22-vs-2.23.json) and expand **First attack & timer gaps**. The starts CSV includes every take and the new clock columns, even when a filter is active. Reading a report leaves the project and its MIDI routes alone.
+
+- Choose **Late probe 1 or 2** to separate a missed deadline during voice setup from a callback that arrived late. The 44.1 kHz Intel desktop had 35 ms left on entry to step 1 and finished 5.635 ms late. The 48 kHz Apple silicon browser entered step 3 already 2.833 ms late after a 102.2 ms gap. All six markers aligned in each take.
+- Choose **Unconfirmed starts** and select the Intel Chromium Live take. All 20 attacks missed their original windows. **First onset on audio graph** uses the first signal's worklet frame relative to the audio frame when recording was armed. **First onset in WAV** uses the independently detected PCM sample relative to the start of the file. Both read 50.431 ms here.
+
+The recorder was armed at graph frame 5,632, but the first reported worklet frame was 256. At WAV sample 128 the worklet reported graph frame 5,760, a forward jump of 5,376 frames (121.905 ms). The first threshold crossing at WAV sample 2,224 maps to graph frame 7,856. All 20 attacks had the same displacement. The median scheduled time minus the WAV onset was +115.511 ms. On the worklet clock it was −6.394 ms. The two upstream meter windows also showed attacks. The WAV and recorder frame counts agree.
+
+This explains how one early jump can offset the entire trace. Its cause on that machine remains unknown. The original windows, alignment warning and withheld step deviations stay in place. Neither readout measures physical output or MIDI latency. A graph comparison requires a complete frame map, a complete take, at least 128 initial frames of silence, and agreement between the first WAV threshold crossing and the worklet message. Conflicting readings are flagged. Earlier files may lack these fields.
+
+### Reproduce the three cases
+
+The [archive checks](test_intel224.cjs) inspect the three original captures. The [muted Chromium replay](test_intel224_ui.cjs) renders the marker score offline at each recorded sample rate. For a late voice the model waits until the recorded ready time. That assumption bounds a possible setup delay. The historical source did not log the first oscillator's actual start. For the offset model only the initial clock jump is injected. The replay keeps all original windows. No physical timing, actual device stall or scheduler restart is inferred. The [2.22 restart model](test_intel223_ui.cjs) is a separate experiment.
+
+Run with Playwright Chromium and the [2.23 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.23.0/studio.html) as `previous.html`. Omit the previous file for the current editor alone.
+
+```sh
+node --test workstation/test_intel224.cjs
+node workstation/test_intel224_ui.cjs previous.html studio.html
+```
+
 ## Restart diagnostics in 2.23
 
 During playback, **MIDI → Timing** shows the last restart step, callback gap, lateness, shift and current offset from the original grid. A fresh start clears this history. To keep every restart from a private test, run **One-minute rehearsal**, expand **Restart timing**, then save the full JSON or export the rehearsal CSV. Partial clock files do not verify note timing.

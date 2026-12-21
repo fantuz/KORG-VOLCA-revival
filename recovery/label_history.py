@@ -71,6 +71,10 @@ def compare_histories(sessions, previous, candidate, result):
             excluded[board] = sorted(set(excluded[board]) | set(prior["source_index"]["excluded"][board]))
 
 
+def _missing_intervals(numbers):
+    return [[a+1, b-1] for a, b in zip(numbers, numbers[1:]) if b > a+1]
+
+
 def compare_chain(sessions, histories, result, numbers=None):
     """Audit adjacent decisions and retain every exclusion, even across forks."""
     count = len(histories)
@@ -80,7 +84,7 @@ def compare_chain(sessions, histories, result, numbers=None):
             any(type(n) is not int or not 1 <= n <= 2147483647 for n in numbers) or
             any(a >= b for a, b in zip(numbers, numbers[1:]))):
         raise ValueError("Use one increasing review number per history")
-    missing = [[a+1, b-1] for a, b in zip(numbers or [], (numbers or [])[1:]) if b > a+1]
+    missing = _missing_intervals(numbers or [])
     transitions, returns, timelines = [], [], []
     excluded = {board: set() for board in board_records.BOARDS}
     conflict = bool(missing)
@@ -121,6 +125,72 @@ def compare_chain(sessions, histories, result, numbers=None):
         result["source_index"]["excluded"][board] = sorted(ids)
     if conflict:
         result["status"] = "conflicts"
+
+
+def _register(sessions, register, result):
+    board_records._bind(register, dict(format="revival-review-register/1", reviews=[]), ("reviews",))
+    rows = register["reviews"]
+    if type(rows) is not list or not 2 <= len(rows) <= 32:
+        raise ValueError("Expected 2 to 32 numbered reviews per register")
+    references = set()
+    for row in rows:
+        if (type(row) is not dict or set(row) != {"number", "reference", "history"}
+                or not acquisitions._reference(row["reference"]) or row["reference"] in references):
+            raise ValueError("Expected a distinct private reference for each review")
+        references.add(row["reference"])
+    # Both comparisons must start from the original exclusions and status.
+    branch = dict(status=result["status"], source_index=deepcopy(result["source_index"]))
+    compare_chain(sessions, [row["history"] for row in rows], branch, [row["number"] for row in rows])
+    return {row["number"]: row for row in rows}, branch
+
+
+def compare_registers(sessions, registers, result):
+    """Use shared review references to distinguish renumbering from repeated decisions."""
+    if type(registers) not in (list, tuple) or len(registers) != 2:
+        raise ValueError("Supply two review registers")
+    first, left = _register(sessions, registers[0], result)
+    second, right = _register(sessions, registers[1], result)
+    low, high = max(min(first), min(second)), min(max(first), max(second))
+    if low > high:
+        raise ValueError("The review numbers must overlap")
+
+    # Compare only recorded numbers. A sparse register can span billions.
+    covered = sorted(n for n in first.keys() | second.keys() if low <= n <= high)
+    matched, competing, relabeled = [], [], []
+    for n in covered:
+        if n not in first or n not in second:
+            continue
+        a, b = first[n], second[n]
+        if a == b:
+            matched.append(n)
+        else:
+            competing.append(dict(number=n, changed_reference=a["reference"] != b["reference"],
+                                  changed_history=a["history"] != b["history"]))
+
+    # Search both entire registers for a moved review, including one moved
+    # outside the shared range. Equal histories alone do not identify it.
+    by_reference = {row["reference"]: row for row in second.values()}
+    for n, a in first.items():
+        b = by_reference.get(a["reference"])
+        if b is not None and b["number"] != n:
+            relabeled.append(dict(first=n, second=b["number"], changed_history=a["history"] != b["history"]))
+
+    report = dict(overlap=[low, high], matched=matched, competing=competing, relabeled=relabeled,
+                  missing_from_first=[n for n in covered if n not in first],
+                  missing_from_second=[n for n in covered if n not in second],
+                  missing_from_both=_missing_intervals(covered),
+                  first=left["history_chain"], second=right["history_chain"])
+    result["register_comparison"] = report
+    for board in board_records.BOARDS:
+        excluded = set(left["source_index"]["excluded"][board]) | set(right["source_index"]["excluded"][board])
+        result["source_index"]["excluded"][board] = sorted(excluded)
+    # Each missing number inside the overlap is also a gap in at least one
+    # chain. Keep conflicts outside the overlap and earlier forks as well.
+    states = (left["status"], right["status"])
+    if competing or relabeled or "conflicts" in states:
+        result["status"] = "conflicts"
+    elif "gaps" in states:
+        result["status"] = "gaps"
 
 
 def apply(sessions, ledger, result):

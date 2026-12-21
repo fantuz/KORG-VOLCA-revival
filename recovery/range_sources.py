@@ -122,9 +122,13 @@ def _source_support(rows, pairs, board, target, excluded):
     return totals
 
 
-def compare(sessions, *, corrections=None, previous=None, earlier=(), review_numbers=None):
+def compare(sessions, *, corrections=None, previous=None, earlier=(), review_numbers=None, registers=None):
     result = collections_review.compare(sessions)
-    if earlier or review_numbers is not None:
+    if registers is not None:
+        if corrections is not None or previous is not None or earlier or review_numbers is not None:
+            raise ValueError("Compare registers separately from individual histories")
+        label_history.compare_registers(sessions, registers, result)
+    elif earlier or review_numbers is not None:
         if corrections is None or previous is None:
             raise ValueError("Missing review history")
         label_history.compare_chain(sessions, [*earlier, previous, corrections], result, review_numbers)
@@ -174,6 +178,8 @@ def main(argv=None):
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--correction-template", action="store_true")
     options.add_argument("--corrections", type=Path)
+    options.add_argument("--registers", type=Path, nargs=2, metavar=("FIRST", "SECOND"),
+                         help="Compare two independent registers with overlapping review numbers")
     cli.add_argument("--previous-corrections", type=Path, action="append", default=[],
                      help="Repeat for each retained history, oldest first")
     cli.add_argument("--review-numbers", type=int, nargs="+",
@@ -198,8 +204,11 @@ def main(argv=None):
         prior = [catalog.read(path) for path in args.previous_corrections]
         if any(x is None for x in prior):
             raise ValueError("Missing earlier history")
+        if args.registers and args.registers[0].samefile(args.registers[1]):
+            raise ValueError("Expected separate register files")
+        registers = [catalog.read(path) for path in args.registers] if args.registers else None
         result = compare(sessions, corrections=ledger, previous=prior[-1] if prior else None,
-                         earlier=prior[:-1], review_numbers=args.review_numbers)
+                         earlier=prior[:-1], review_numbers=args.review_numbers, registers=registers)
     except (ValueError, OSError):
         print("Cannot compare ranges. Check the session folders and instrument records.", file=sys.stderr)
         return 2

@@ -181,13 +181,15 @@ globalThis.StudioTimingCompare=(()=>{
   }
   function startsCsv(a,b){
     const probes=['beforeMs','setupMs','wavPeak','quietMs','meterPeak','meterAttack']
+    const clocks=['state','armFrame','firstFrame','firstJumpSample','onsetFrame','wavSample','priorDriftFrames','graphMs','wavMs','equalDrift','count']
     const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
       'rate','takeStatus','attacks','expected','trace','attribution','firstDetectedMs',
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
       'firstStepMarginMs','firstEntryMarginMs','firstReadyMarginMs','firstShiftMs',
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
       'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields,
-      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k)),'probeSpacing']]
+      'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k)),'probeSpacing',
+      'probe1_deadline','probe2_deadline',...clocks.map(k=>'opening_'+k)]]
     for(const r of starts(a,b)){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
@@ -197,7 +199,8 @@ globalThis.StudioTimingCompare=(()=>{
         t.evidence?.jumps,t.evidence?.frameDelta,...[0,1].flatMap(i=>{
           const p=t.evidence?.probes[i]
           return [p?.beforeMs,p?.setupMs,p?.wavPeak,p?.quietMs,p?.monitor?.peak,p?.monitor?.attack]
-        }),spacing(t)])
+        }),spacing(t),t.evidence?.deadlines?.[0],t.evidence?.deadlines?.[1],
+        ...clocks.map(k=>t.evidence?.opening?.[k])])
     }
     return formatCsv(rows)
   }
@@ -566,6 +569,7 @@ globalThis.StudioTimingCompare=(()=>{
                   <option value="all">Largest first deviations</option>
                   <option value="audio">Longest wait to first audio</option>
                   <option value="late">Late first setups</option>
+                  <option value="deadlines">Late probe 1 or 2</option>
                   <option value="gaps">Longest timer gaps</option>
                   <option value="overdue">Overdue after gap</option>
                   <option value="uncertain">Unconfirmed starts</option>
@@ -715,6 +719,8 @@ globalThis.StudioTimingCompare=(()=>{
       line('Source shift',format(row.shift),row.shift>0)
       t.evidence?.probes.forEach((p,i)=>{
         const id='Probe '+(i+1)+' '
+        const deadline=t.evidence.deadlines?.[i]
+        if(deadline)line(id+'deadline',deadline,true)
         line(id+'before / setup',format(p.beforeMs)+' / '+format(p.setupMs))
         line(id+'WAV / meter peak',format(p.wavPeak)+' / '+format(p.monitor?.peak),p.missing)
         if(p.quietMs!=null)line(id+'WAV separation',p.quietMs===100?'≥100':p.quietMs,p.quietMs<100)
@@ -724,6 +730,16 @@ globalThis.StudioTimingCompare=(()=>{
         line('Worklet clock jumps',t.evidence.jumps)
         line('WAV minus recorder (frames)',t.evidence.frameDelta,t.evidence.frameDelta!==0)
       }
+      const opening=t.evidence?.opening
+      if(opening?.state==='consistent'){
+        line('First onset on audio graph (ms from arm)',format(opening.graphMs))
+        line('First onset in WAV (ms from start)',format(opening.wavMs))
+        line('Arm / first worklet frame',opening.armFrame+' / '+opening.firstFrame,opening.firstFrame<opening.armFrame)
+        if(opening.firstJumpSample!=null)line('First clock jump at WAV sample',opening.firstJumpSample)
+        line('Onset frame / WAV sample',opening.onsetFrame+' / '+opening.wavSample)
+        line('Clock drift before onset (frames)',signed(opening.priorDriftFrames),!!opening.priorDriftFrames)
+        line('Attacks with same drift',opening.equalDrift+' / '+opening.count)
+      }else if(opening?.state==='conflict')line('Onset check','Worklet and WAV disagree',true)
       line('Longest timer gap',format(t.gap)).className='tcKey'
       line(row.next?'Step '+row.next+' margin':'Next step',row.wake==='tail'?'No step pending':signed(row.margin),row.margin<0)
       if(t.trace.state==='offset'||t.trace.state==='unmatched'){
@@ -742,7 +758,8 @@ globalThis.StudioTimingCompare=(()=>{
         const all=starts(sides.A,sides.B),filter=el('StartFilter').value
         const gap=filter==='gaps'||filter==='overdue'
         const score=r=>filter==='audio'?r.take.audio:gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
-        startTakes=all.filter(r=>filter==='audio'?r.take.audio!=null:filter==='late'?r.ready<0:filter==='overdue'?r.margin<0:
+        startTakes=all.filter(r=>filter==='audio'?r.take.audio!=null:filter==='late'?r.ready<0:
+          filter==='deadlines'?r.take.evidence?.deadlines?.some(Boolean):filter==='overdue'?r.margin<0:
           filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
         count.textContent=startTakes.length+' of '+all.length+' takes · '+
           all.filter(r=>r.firstDeviation==null).length+' unconfirmed starts overall'

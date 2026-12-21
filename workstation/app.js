@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.23'
-  document.title='Volca Revival Studio 2.23 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.24'
+  document.title='Volca Revival Studio 2.24 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1077,13 +1077,16 @@ async function readyToPlay(generation,record=false,preview=null){
     let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
     const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
       ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
+    let quick=coldRecord&&stock&&timing.mode==='live'&&!ports.notes?3:0
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await timing.startupPoll(stock,cue)
+        const delay=quick?timing.recordPoll(ctx,quick):timing.settings.poll
+        if(delay<timing.settings.poll)quick--
+        await timing.startupPoll(stock,cue,delay)
         stock=null
         startup=gate(performance.now(),write)
       }
@@ -1184,6 +1187,10 @@ $('prepareTake').onclick=async()=>{
   const idle=()=>!playing&&!recordPending&&!recorder?.active&&!$('play').disabled&&
     timing.local(ports,write)&&!ports.notes
   if(preparingTake)return
+  if($('runTiming').disabled||testController||!$('cancelScan').hidden){
+    status.textContent='Finish or cancel the active timing check before preparing a take.'
+    return
+  }
   if(!idle()){
     status.textContent='Stop playback and recording, disconnect MIDI and turn off Overdub first.'
     return
@@ -1214,7 +1221,8 @@ $('prepareTake').onclick=async()=>{
       throw Error('Preparation interrupted. Check audio and try again.')
     status.textContent='Prepared in '+Math.round(performance.now()-at)+' ms. Close Timing and press Record set when ready.'
   }catch(error){
-    status.textContent=cancelled()?'Preparation canceled. No take started.':error.message
+    if(generation===transportGeneration)
+      status.textContent=cancelled()?'Preparation canceled. No take started.':error.message
   }finally{
     clearTimeout(timer)
     preparingTake=null
@@ -1268,9 +1276,18 @@ $('rec').onclick=async()=>{
       throw err
     }
     if(cancelled()){take.stop();return}
+    const trace=actionAt!==null&&timing.lastStartup&&timing.gateTrace
+    const gateTarget=timing.lastStartup?.targetMs
     pressed($('rec'),true)
     if(!playing)start()
     if(!playing)return
+    const wait=$('takeWait')
+    wait.hidden=!trace
+    if(trace)wait.textContent='Last Record clock check · '+gateTarget+' ms target. '+
+      (trace.firstMs===null?'No clock advance observed. ':
+        'First positive reading '+trace.firstMs+' ms after the check began. Another '+trace.afterFirstMs+' ms to reach the target. ')+
+      'Longest gap between checks '+trace.maxPollMs+' ms. Longest unchanged positive reading '+trace.flatMs+' ms. '+
+      'These intervals exclude initial setup and hardware latency.'
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
   }catch(err){message('Recording unavailable. '+err.message)}
   finally{recordPending=false;$('rec').disabled=false}

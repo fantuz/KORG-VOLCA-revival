@@ -1,0 +1,42 @@
+name: Studio 2.24 cold Record order check on three Macs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56122ce4cc184b6243ac3deeead85bf496c8dfee
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify both editors and install Chromium
+        run: |
+          echo "10415f976154df870608a107ed86183860333a5b81b1aaa7556b53ece860702a  build/baseline/studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+
+          echo "1352def649e180d57949fa90dc1ca09d4c3b957f16bcf56ff7996bacdc137067  studio.html" | shasum -a 256 -c -
+      - name: Rotate every pair of cold buttons across four fresh browsers
+        run: |
+          for block in 0 1 2 3; do
+            STUDIO_COLD_ROTATION="$block" node workstation/test_first_audio_ui.cjs --live --cold-record --studio224 build/baseline/studio.html studio.html
+          done
+      - name: Measure the time spent preparing separately from the next Record click
+        run: node workstation/test_first_audio_ui.cjs --live --prepared --studio224 --cold-record studio.html
+      - name: Compare Record after a device reset, rejected writer load and simulated freeze
+        run: node workstation/test_reset224_ui.cjs studio.html --study

@@ -205,3 +205,47 @@ This example flags missing review 8. Use 2–32 files. Numbered reviews must hav
 The `history_chain` section identifies each adjacent comparison and numbers the redacted histories from 1 in input order. Each returned withdrawal names the pair of file and event positions where it was last seen and where it returned. The comparison uses the same controller, session, withdrawal reference and predecessor reference. Review changed predecessors separately. A conflict at any stage persists even when the first and last copies match. The set of excluded sources covers every supplied branch. Do not count a missing review as verified or use it to authorize a restore.
 
 [Research basis and limits](research.md#missing-reviews-and-returning-withdrawals) · [Fictional Bass and Keys cases](test_label_history.py)
+
+## Reconcile two review registers
+
+Studio 2.24 can compare two independently kept lists of Bass or Keys reviews. Use the original session folders in the same order. Each list needs its own retained copies of the histories, the review numbers and a stable private reference for each decision. Both keepers must already use the same reference for the same review. If only the numbers survive, use the [single chain check](#follow-a-chain-of-reviews). Identical histories can represent two different decisions.
+
+Keep the files private. A register uses the format `revival-review-register/1` and a `reviews` array. Each entry contains the positive integer `number`, a unique `reference` such as `ref:review-six`, and the complete saved `history` object for that review. Include 2–32 entries per file in increasing number order. The two ranges must overlap. Use distinct files, each up to 4 MiB. A repeated number or reference within either file makes that register invalid.
+
+This Python example illustrates the input layout using fictional names. Substitute the actual records from each keeper. It creates new files without replacing existing ones.
+
+```python
+from pathlib import Path
+from librarian import catalog
+
+def register(filename, records):
+    entries = [dict(number=n, reference=ref, history=catalog.read(path))
+               for n, ref, path in records]
+    data = catalog.dumps(dict(format="revival-review-register/1", reviews=entries))
+    with Path(filename).open("xb") as stream:
+        stream.write(data)
+
+register("FIRST.json", [(6, "ref:six", "a/6.json"), (7, "ref:seven", "a/7.json"),
+                        (9, "ref:nine", "a/9.json")])
+register("SECOND.json", [(7, "ref:seven", "b/7.json"), (8, "ref:eight", "b/8.json"),
+                         (9, "ref:nine", "b/9.json")])
+```
+
+```sh
+python -m recovery.range_sources --session FIRST_FOLDER --session SECOND_FOLDER --registers FIRST.json SECOND.json
+```
+
+Read `register_comparison`. The shared range in this example is 7–9. Review 8 is missing from the first list. The second keeper's copy can help investigate the gap, but it cannot silently fill it. Review 6 lies outside the second keeper's range.
+
+| Field | What to check |
+| --- | --- |
+| `matched` | Number, reference and full history agree. |
+| `missing_from_first`, `missing_from_second` | Only one keeper lists this number inside the overlap. |
+| `missing_from_both` | Inclusive ranges unaccounted for inside the overlap. |
+| `competing` | The same number has a different review reference, a different history or both. |
+| `relabeled` | One reference has different numbers across the registers, even outside the overlap. Check whether the history also changed. |
+| `first`, `second` | Inspect each redacted chain for gaps, forks and returning withdrawals throughout its own range. |
+
+Any gap in a chain, divergent history, competing number or relabeled review keeps the result in conflict. Exclusions from both lists remain in effect, including a withdrawal absent from the other file. A clean overlap cannot settle a dispute outside it. The report omits the private references and preserves the original comparison of the session pairs.
+
+Exit 0 still calls for manual review. Exit 1 signals unresolved evidence. Exit 2 means invalid input, including nonoverlapping ranges or a history bound to a different session order. This offline check cannot authenticate either keeper, prove the files independent or establish that a physical restore would work.

@@ -7,6 +7,7 @@
   let job=null,result=null,changed=false
   function ready(){
     if(job)return false
+    if(preparingTake){status('Finish or cancel recording preparation first.');return false}
     if(playing||write||globalThis.StudioAutomation?.armed||recordPending||recorder?.active||ports.input||ports.output||ports.buses.length||
       ports.opening||testController||$('grant').disabled||$('connect').disabled||$('restoreAudio').disabled||
       $('play').disabled||$('runTiming').disabled||!$('cancelScan').hidden){

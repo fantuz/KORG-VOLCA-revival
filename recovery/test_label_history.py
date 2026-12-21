@@ -23,6 +23,132 @@ def corrected(sessions, *events):
     return range_sources.compare(sessions, corrections=ledger)
 
 
+def register(*reviews):
+    return dict(format="revival-review-register/1",
+                reviews=[dict(number=n, reference="ref:" + name, history=h) for n, name, h in reviews])
+
+
+class Registers(unittest.TestCase):
+    def setUp(self):
+        self.rows = [session(i) for i in range(1, 4)]
+        self.base = label_history.template(self.rows)
+
+    def test_overlapping_endpoints_and_repeated_decisions(self):
+        h = self.base
+        a = register((6, "a", h), (7, "b", h))
+        b = register((7, "b", h), (8, "c", h))
+        original = range_sources.compare(self.rows)
+        result = range_sources.compare(self.rows, registers=[a, b])
+        audit = result.pop("register_comparison")
+        self.assertEqual(result, original)
+        self.assertEqual(audit["overlap"], [7, 7])
+        self.assertEqual(audit["matched"], [7])
+        for key in ("relabeled", "competing", "missing_from_first", "missing_from_second", "missing_from_both"):
+            self.assertEqual(audit[key], [])
+
+    def test_one_sided_and_shared_gaps_stay_compact(self):
+        h = self.base
+        last = 2147483647
+        a = register((1, "a", h), (2, "b", h), (last, "z", h))
+        b = register((1, "a", h), (3, "c", h), (last, "z", h))
+        result = range_sources.compare(self.rows, registers=[a, b])
+        audit = result["register_comparison"]
+        self.assertEqual(audit["matched"], [1, last])
+        self.assertEqual(audit["missing_from_first"], [3])
+        self.assertEqual(audit["missing_from_second"], [2])
+        self.assertEqual(audit["missing_from_both"], [[4, last-1]])
+        self.assertEqual(audit["first"]["missing_intervals"], [[3, last-1]])
+        self.assertEqual(audit["second"]["missing_intervals"], [[2, 2], [4, last-1]])
+        self.assertEqual(result["status"], "conflicts")
+
+    def test_moved_review_and_changed_reference_are_distinct(self):
+        h = self.base
+        withdrawn = dict(h, events=[entry(alias=None)])
+        a = register((1, "moved", h), (2, "same", h), (3, "first", h))
+        b = register((2, "same", h), (3, "other", h), (4, "moved", withdrawn))
+        result = range_sources.compare(self.rows, registers=[a, b])
+        audit = result["register_comparison"]
+        self.assertEqual(audit["matched"], [2])
+        self.assertEqual(audit["relabeled"], [dict(first=1, second=4, changed_history=True)])
+        self.assertEqual(audit["competing"], [dict(number=3, changed_reference=True, changed_history=False)])
+        self.assertEqual(result["status"], "conflicts")
+        self.assertEqual(result["source_index"]["excluded"]["main"], [1])
+        b["reviews"][-1]["history"] = h
+        b["reviews"][1]["reference"] = "ref:first"
+        result = range_sources.compare(self.rows, registers=[a, b])
+        self.assertEqual(result["status"], "conflicts")
+        self.assertEqual(result["register_comparison"]["relabeled"],
+                         [dict(first=1, second=4, changed_history=False)])
+
+    def test_competing_reviews_keep_both_withdrawals_for_bass_and_keys(self):
+        for model in ("bass", "keys"):
+            for board in ("main", "panel"):
+                rows = [session(i, model) for i in range(1, 4)]
+                h = label_history.template(rows)
+                a = register((7, "a", h), (8, "b", dict(h, events=[entry(1, board, alias=None)])))
+                b = register((7, "a", h), (8, "b", dict(h, events=[entry(2, board, alias=None)])))
+                originals = deepcopy((a, b, rows))
+                for first, second in ((a, b), (b, a)):
+                    result = range_sources.compare(rows, registers=(first, second))
+                    self.assertEqual(result["register_comparison"]["competing"],
+                                     [dict(number=8, changed_reference=False, changed_history=True)])
+                    self.assertEqual(result["status"], "conflicts")
+                    self.assertEqual(result["source_index"]["excluded"][board], [1, 2])
+                    self.assertFalse(result["range_sources"][board]["ranges"][0]["support"]["witness"])
+                    self.assertEqual(result["pairs"], range_sources.compare(rows)["pairs"])
+                    self.assertEqual(result["physical_restore"], "unverified")
+                    for private in ("ref:", "sessions_sha256", "m-1", "p-1", rows[0][-2][board][0]["sha256"]):
+                        self.assertNotIn(private, json.dumps(result))
+                self.assertEqual((a, b, rows), originals)
+
+    def test_matching_overlap_preserves_conflict_in_earlier_branch(self):
+        h = self.base
+        a = register((1, "a", dict(h, events=[entry(alias=None)])), (2, "b", h))
+        b = register((2, "b", h), (3, "c", h))
+        result = range_sources.compare(self.rows, registers=(a, b))
+        self.assertEqual(result["register_comparison"]["matched"], [2])
+        self.assertEqual(result["status"], "conflicts")
+        self.assertEqual(result["source_index"]["excluded"]["main"], [1])
+
+    def test_invalid_registers_fail_closed(self):
+        h = self.base
+        good = register((1, "a", h), (2, "b", h))
+        for bad in (None, dict(good, extra=1), dict(good, format="v2"), dict(good, reviews=[{}]*2),
+                    register((1, "a", h)), register((1, "a", h), (2, "a", h)),
+                    register((True, "a", h), (2, "b", h)), register((1, "a", h), (1, "b", h)),
+                    register((1, "a", h), (2, "b", label_history.template(self.rows[::-1]))),
+                    register((1, "a", h), (2, "b", dict(h, events=[entry(previous=9)]))),
+                    register((3, "a", h), (4, "b", h))):
+            with self.assertRaises(ValueError):
+                range_sources.compare(self.rows, registers=[good, bad])
+        for extra in (dict(previous=h), dict(corrections=h), dict(earlier=[h]), dict(review_numbers=[1, 2])):
+            with self.assertRaises(ValueError):
+                range_sources.compare(self.rows, registers=[good, good], **extra)
+
+    def test_cli_uses_only_two_separate_files_and_redacts_failures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = []
+            for i, row in enumerate(self.rows):
+                folder = root / str(i)
+                folder.mkdir()
+                for field, value in zip(collections_review.FIELDS, row, strict=True):
+                    (folder / (field + ".json")).write_bytes(catalog.dumps(value))
+                args.extend(["--session", str(folder)])
+            a, b = root / "first.json", root / "second.json"
+            a.write_bytes(catalog.dumps(register((1, "a", self.base), (2, "b", self.base))))
+            b.write_bytes(catalog.dumps(register((1, "b", self.base), (2, "a", self.base))))
+            out, err = StringIO(), StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                self.assertEqual(range_sources.main([*args, "--registers", str(a), str(b)]), 1)
+                self.assertEqual(range_sources.main([*args, "--registers", str(a), str(a)]), 2)
+                b.write_bytes(b'{"reviews": [], "reviews": []}')
+                self.assertEqual(range_sources.main([*args, "--registers", str(a), str(b)]), 2)
+            self.assertEqual(len(json.loads(out.getvalue())["register_comparison"]["relabeled"]), 2)
+            for private in (str(root), "first.json", "second.json", "ref:"):
+                self.assertNotIn(private, out.getvalue() + err.getvalue())
+
+
 class Labels(unittest.TestCase):
     def test_disappearing_and_returning_withdrawal(self):
         for model in ("bass", "keys"):

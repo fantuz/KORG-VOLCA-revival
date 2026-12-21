@@ -31,6 +31,8 @@ async function run(){
     const snapshot=StudioLongRehearsal.reviewPartial(await save('tcLongSnapshot'))
     assert.equal(snapshot.reason,'snapshot')
     assert.ok(snapshot.tail.playbackMs>=1000)
+    assert.ok(snapshot.before20.length>=1)
+    assert.equal(snapshot.after20,undefined)
     assert.ok(await page.isVisible('#tcLongCancel'))
     assert.ok(await page.isDisabled('#tcLongRun'))
     await click('tcLongCancel')
@@ -45,7 +47,16 @@ async function run(){
     assert.deepEqual(await save('tcLongPartialSave'),snapshot)
     assert.deepEqual(await save('tcLongSave'),complete)
     const block={playbackMs:7500,audioClockMs:7500,maxGapMs:30,visible:true,focused:true}
-    const slow={...snapshot,clocks:Array(5).fill(block),after20:[[1000,900],[1000,800]],
+    const early={...snapshot,clocks:[],before20:[[1000,825],[1000,800]],
+      tail:{...block,playbackMs:2000,audioClockMs:1625}}
+    await open(early)
+    await page.waitForFunction(()=>$('tcLongPartialWindows').textContent.includes('First sustained slowdown in bars 1–20'))
+    assert.match(await page.textContent('#tcLongPartialWindows'),/0\.00–2\.00 s from start · 81\.3%/)
+    assert.deepEqual(await save('tcLongPartialSave'),early)
+    await open({...early,before20:[[1000,999],[1000,900]]})
+    await page.waitForFunction(()=>$('tcLongStatus').textContent.includes('Cannot open'))
+    assert.deepEqual(await save('tcLongPartialSave'),early)
+    const slow={...snapshot,clocks:Array(5).fill(block),before20:Array(37).fill([1000,1000]),after20:[[1000,900],[1000,800]],
       tail:{...block,playbackMs:2000,audioClockMs:1700}}
     await open(slow)
     await page.waitForFunction(()=>$('tcLongPartialWindows').textContent.includes('First sustained slowdown'))

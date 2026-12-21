@@ -44,6 +44,13 @@ jobs:
           persist-credentials: false
       - name: Verify Studio 2.22 for clock, restart and recording comparisons
         run: echo "4c50b13c52b9af23386e85f9dedcb66dd76565ebddf616ad723adec29b1a4e66  build/editor222/studio.html" | sha256sum -c -
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 56122ce4cc184b6243ac3deeead85bf496c8dfee
+          path: build/editor223
+          persist-credentials: false
+      - name: Verify Studio 2.23 for clock, restart and recording comparisons
+        run: echo "10415f976154df870608a107ed86183860333a5b81b1aaa7556b53ece860702a  build/editor223/studio.html" | sha256sum -c -
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
@@ -54,7 +61,7 @@ jobs:
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
       - name: Verify Studio 2.18 through 2.23 measurements and stall replay
-        run: node --test workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs
+        run: node --test workstation/test_gate224.cjs workstation/test_clock224.cjs workstation/test_intel224.cjs workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
@@ -63,19 +70,22 @@ jobs:
         run: |
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio223
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio223 --step172
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio224
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio224 --step172
           node workstation/test_scene_transition220_ui.cjs build/baseline/studio.html studio.html
           node workstation/test_onset220_ui.cjs studio.html
           node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
           node workstation/test_record221_ui.cjs studio.html
           node workstation/test_intel221_ui.cjs build/editor220/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio223 build/editor222/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio224 build/editor223/studio.html studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared --studio224 studio.html
           node workstation/test_clock_restarts222.cjs build/editor222/studio.html --smoke
-          node workstation/test_clock_restarts223.cjs studio.html --smoke
-          node workstation/test_intel223_ui.cjs build/editor222/studio.html studio.html
+          node workstation/test_clock_restarts223.cjs build/editor223/studio.html --smoke
+          node workstation/test_clock_restarts224.cjs studio.html --smoke
+          node workstation/test_intel223_ui.cjs build/editor222/studio.html build/editor223/studio.html
+          node workstation/test_intel224_ui.cjs build/editor223/studio.html studio.html
+          node workstation/test_reset224_ui.cjs studio.html
           node workstation/test_intel222_ui.cjs build/editor221/studio.html build/editor222/studio.html
           node workstation/test_guide221_ui.cjs
           node workstation/test_intel220_ui.cjs --editor=build/editor220/studio.html
