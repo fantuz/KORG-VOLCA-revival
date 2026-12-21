@@ -97,7 +97,7 @@ def launch(executable, resources, version, trial):
         return pack.smoke(executable, install_only=True)
 
 
-def windows_registration():
+def windows_registration(field="DisplayVersion"):
     import winreg
 
     name = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\" + APP_ID + "_is1"
@@ -106,7 +106,7 @@ def windows_registration():
     except FileNotFoundError:
         return None
     with key:
-        return winreg.QueryValueEx(key, "DisplayVersion")[0]
+        return winreg.QueryValueEx(key, field)[0]
 
 
 class WindowsInstall:

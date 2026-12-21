@@ -141,8 +141,12 @@ async function main(){
   try{
     const page=await app.firstWindow({timeout:30000})
     const actual=await app.evaluate(({app})=>({version:app.getVersion(),profile:app.getPath('userData'),
-      dir:app.getAppPath()}))
+      dir:app.getAppPath(),exe:app.getPath('exe')}))
     assert.equal(actual.version,version)
+    if(process.platform==='win32'){
+      assert.equal(fs.realpathSync(actual.exe),fs.realpathSync(executablePath))
+      assert.equal(fs.realpathSync(actual.dir),fs.realpathSync(path.join(path.dirname(executablePath),'resources','app')))
+    }
     assert.equal(fs.realpathSync(actual.profile),fs.realpathSync(profile))
     await page.waitForURL('**/studio.html?desktop')
     assert.equal(fs.realpathSync(fileURLToPath(page.url())),fs.realpathSync(path.join(actual.dir,'studio.html')))

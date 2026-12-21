@@ -1,6 +1,6 @@
-"""Hosted Windows rehearsal with the prior portable app and a disposable project."""
+"""Hosted Windows rehearsal for the prior ZIP and per-user Setup releases."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -59,10 +59,67 @@ def occupied(snapshot, digest, destination):
     return recovery.verify(stage, digest)
 
 
-def trial(work, archive, role):
-    with ZipFile(archive) as package:
-        package.extractall(work)
-    app = work / archive.stem
+def partial_copy(snapshot, digest, destination):
+    """Interrupt recovery during the last file, after copying app and profile."""
+    stage = destination.with_name(destination.name + ".partial")
+    app, profile, song = recovery.members(stage)
+    source = snapshot / song.name
+    original = recovery.new_file
+
+    def shorten(src, dst):
+        if dst != song:
+            return original(src, dst)
+        with src.open("rb") as reader, dst.open("xb") as writer:
+            writer.write(reader.read(32))
+        raise InterruptedError("Interrupted project copy")
+
+    with patch.object(recovery, "new_file", shorten):
+        try:
+            recovery.restore(snapshot, digest, destination)
+        except InterruptedError:
+            pass
+        else:
+            raise ValueError("Partial restore was not interrupted")
+    try:
+        recovery.restore(snapshot, digest, destination)
+    except FileExistsError:
+        pass
+    else:
+        raise ValueError("Partial restore reused the same destination")
+    try:
+        recovery.verify(stage, digest)
+    except recovery.InvalidProject:
+        pass
+    else:
+        raise ValueError("Accepted incomplete project")
+    report = recovery.verify(snapshot, digest)
+    if (destination.exists() or source.stat().st_size <= 32 or song.read_bytes() != source.read_bytes()[:32]
+            or upgrade.profile_digest(app, exclude_session=False) != report["application"]
+            or upgrade.profile_digest(profile, exclude_session=False) != report["profile"]):
+        raise ValueError("Unexpected interrupted restore contents")
+    return upgrade.profile_digest(stage, exclude_session=False)
+
+
+@contextmanager
+def application(work, archive, edition):
+    if edition == "portable":
+        with ZipFile(archive) as package:
+            package.extractall(work)
+        yield work / archive.stem
+    elif edition == "setup":
+        installation = install_check.WindowsInstall()
+        installation.unused()
+        installation.install(archive, upgrade.PREVIOUS)
+        try:
+            yield installation.target
+        finally:
+            installation.remove(archive)
+    else:
+        raise ValueError("Unexpected edition")
+
+
+def trial(work, archive, app, edition):
+    role = "editor" if edition == "portable" else "metadata"
     resources = app / "resources/app"
     if pack.checksum(resources / "studio.html") != upgrade.EDITOR_SHA:
         raise ValueError("Unexpected prior editor")
@@ -71,7 +128,7 @@ def trial(work, archive, role):
     driver.drive("seed", upgrade.PREVIOUS)
     earlier = json.loads((work / "earlier.json").read_bytes())
     profile, song, snapshot = work / "profile", work / "Performance.mid", work / "snapshot"
-    before = recovery.save(app, profile, song, snapshot)
+    before = recovery.save(app, profile, song, snapshot, installed=edition == "setup")
     digest = before["sha256"]
     if (before["project"] != earlier["project"] or before["version"] != upgrade.PREVIOUS
             or recovery.verify(snapshot, digest) != before):
@@ -97,6 +154,8 @@ def trial(work, archive, role):
     if refused != before or state() != damaged:
         raise ValueError("Recovery refusal did not preserve the copies")
 
+    partial = partial_copy(snapshot, digest, work / "interrupted")
+
     # Use a new application path and a new user-data folder, with the same
     # earlier-state expectations as the normal installation rollback driver.
     with TemporaryDirectory(dir=pack.BUILD) as name:
@@ -114,10 +173,15 @@ def trial(work, archive, role):
         driver.drive("rollback", upgrade.PREVIOUS)
         reopened = json.loads((restored / "rollback.json").read_bytes())
         if (reopened != {**earlier, "samples": 3} or state() != damaged
+                or recovery.verify(work / "refused.partial", digest) != refused
+                or upgrade.profile_digest(work / "interrupted.partial", exclude_session=False) != partial
                 or recovery.verify(snapshot, digest) != before
                 or upgrade.profile_digest(destination / "application", exclude_session=False) != before["application"]):
             raise ValueError("Restored project, application or retained original changed")
         print(json.dumps(dict(fixture="independent-recovery", fileRole=role, version=upgrade.PREVIOUS,
+                              edition=edition, registeredPathChecked=edition == "setup",
+                              projectValidated=True, interruptedProjectBytes=32, partialSha256=partial,
+                              partialPreserved=True, reuseRefused=True,
                               packageSha256=pack.checksum(archive), launcherAbsent=True,
                               refusal="reader" if role == "editor" else "occupied",
                               readerCode=32 if role == "editor" else None,
@@ -127,19 +191,20 @@ def trial(work, archive, role):
 
 
 def main():
-    if (os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted" or sys.platform != "win32"
-            or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
-            or os.environ.get("GITHUB_REF") != "refs/heads/main"
-            or os.environ.get("STUDIO_INSTALL_CHECK") != "1"):
+    if sys.platform != "win32" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise RuntimeError("Hosted Windows fixture only")
+    if install_check.check_runner(os.environ) != upgrade.WINDOWS:
         raise RuntimeError("Hosted Windows fixture only")
     pack.BUILD.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=pack.BUILD) as temp:
         downloads = Path(temp).resolve(strict=True)
-        upgrade.fetch_previous(upgrade.WINDOWS, downloads, "portable")
-        archive, = downloads.glob("*.zip")
-        for role in ("editor", "metadata"):
-            with TemporaryDirectory(dir=pack.BUILD) as path:
-                trial(Path(path).resolve(strict=True), archive, role)
+        upgrade.fetch_previous(upgrade.WINDOWS, downloads)
+        for edition in ("portable", "setup"):
+            archive, = downloads.glob("*" + upgrade.EDITIONS[edition])
+            with TemporaryDirectory(dir=pack.BUILD) as path, patch.dict(os.environ, STUDIO_INSTALL_EDITION=edition):
+                work = Path(path).resolve(strict=True)
+                with application(work, archive, edition) as app:
+                    trial(work, archive, app, edition)
 
 
 if __name__ == "__main__":

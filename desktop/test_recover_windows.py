@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from . import guard, install_check, recover_windows as recovery, recovery_fixture, upgrade
+from . import guard, install_check, pack, recover_windows as recovery, recovery_fixture, upgrade
 
 
 class RecoveryTest(unittest.TestCase):
@@ -26,7 +26,8 @@ class RecoveryTest(unittest.TestCase):
             version="2.22.0", name="volca-revival-studio", main="main.cjs")))
         self.profile.mkdir()
         (self.profile / "draft").write_text("earlier")
-        self.song.write_bytes(b"MThd-inert")
+        self.project = (pack.ROOT / "docs/Prism-Circuit.mid").read_bytes()
+        self.song.write_bytes(self.project)
         self.snapshot = self.root / "snapshot"
         self.destination = self.root / "result"
         if os.name != "nt":
@@ -48,7 +49,7 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(self.restore(), self.before)
         self.assertEqual(recovery.verify(self.destination, self.digest), self.before)
         self.assertEqual((self.destination / "profile/draft").read_text(), "earlier")
-        self.assertEqual((self.destination / "Performance.mid").read_bytes(), b"MThd-inert")
+        self.assertEqual((self.destination / "Performance.mid").read_bytes(), self.project)
         self.assertEqual((self.profile / "draft").read_text(), "later")
         self.assertEqual(self.song.read_bytes(), b"MThd-later")
         self.assertEqual((self.editor / "studio.html").read_bytes(), b"part")
@@ -59,13 +60,54 @@ class RecoveryTest(unittest.TestCase):
             path = self.snapshot / item
             original = path.read_bytes()
             path.write_bytes(original + b"!")
-            with self.assertRaisesRegex(ValueError, "digest"):
+            with self.assertRaises(ValueError):
                 self.restore()
             path.write_bytes(original)
         with self.assertRaisesRegex(ValueError, "digest"):
             recovery.restore(self.snapshot, "0" * 64, self.destination)
         self.assertFalse(self.destination.exists())
         self.assertFalse((self.root / "result.partial").exists())
+
+    def test_registered_path_and_version_required_only_for_the_installed_source(self):
+        uninstaller = self.app / "unins000.exe"
+        uninstaller.write_bytes(b"inert")
+        for values in ((None,), (str(self.root),), (str(self.app), "2.21.0")):
+            with patch.object(install_check, "windows_registration", side_effect=values):
+                with self.assertRaisesRegex(ValueError, "registered"):
+                    recovery.save(*self.source, self.destination)
+            self.assertFalse((self.root / "result.partial").exists())
+        with patch.object(install_check, "windows_registration", side_effect=[str(self.app), "2.22.0"]):
+            saved = recovery.save(*self.source, self.destination, installed=True)
+        # A restore must still work when the original registration is gone.
+        restored = recovery.restore(self.destination, saved["sha256"], self.root / "recovered")
+        self.assertEqual(restored, saved)
+
+    def test_wrong_edition_cannot_masquerade_as_registered(self):
+        with patch.object(install_check, "windows_registration", side_effect=[str(self.app), "2.22.0"]):
+            with self.assertRaisesRegex(ValueError, "registered"):
+                recovery.save(*self.source, self.destination, installed=True)
+
+    def test_sequence_truncation_and_edited_embedded_song_rejected_before_copy(self):
+        changed = bytearray(self.project)
+        changed[changed.index(b"Volca Revival Studio/1:") + len(b"Volca Revival Studio/1:")] ^= 1
+        sequence = (pack.ROOT / "docs/Controller-study.mid").read_bytes()
+        for invalid in (self.project[:32], sequence, changed, b"MThd" + bytes(16 * 1024 * 1024)):
+            for source in (self.song, self.snapshot / "Performance.mid"):
+                source.write_bytes(invalid)
+                with self.assertRaises(recovery.InvalidProject):
+                    if source == self.song:
+                        recovery.save(*self.source, self.destination)
+                    else:
+                        self.restore()
+                self.assertFalse(self.destination.exists())
+                self.assertFalse((self.root / "result.partial").exists())
+
+    def test_partial_second_copy_retained_after_recovery_elsewhere(self):
+        prior = recovery_fixture.partial_copy(self.snapshot, self.digest, self.destination)
+        self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "fresh"), self.before)
+        self.assertEqual(upgrade.profile_digest(self.root / "result.partial", exclude_session=False), prior)
+        self.assertEqual(recovery.verify(self.snapshot, self.digest), self.before)
+        self.assertEqual(recovery.inspect(*self.source), self.before)
 
     def test_occupied_destination_or_staging_is_left_untouched(self):
         self.destination.mkdir()

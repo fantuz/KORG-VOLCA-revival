@@ -11,9 +11,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 
-from . import install_check, pack, upgrade
+from . import install_check, upgrade
 
 
 class Busy(PermissionError):
@@ -37,6 +38,35 @@ def check_path(path):
     if (not path.is_absolute() or path.resolve(strict=True) != path
             or any(p.is_symlink() or p.is_junction() for p in (path, *path.parents))):
         raise ValueError("Expected a direct local path")
+
+
+def check_installed(app, version):
+    # Registry values are comparisons only, never a source of paths to copy.
+    location = install_check.windows_registration("InstallLocation")
+    if (not location or Path(location) != app or install_check.windows_registration() != version
+            or not (app / "unins000.exe").is_file()):
+        raise ValueError("Unexpected registered application or version")
+
+
+class InvalidProject(ValueError):
+    pass
+
+
+def project_digest(song):
+    limit = 16 * 1024 * 1024
+    if not song.is_file() or song.suffix.lower() != ".mid":
+        raise InvalidProject("Expected a saved Project MIDI")
+    with song.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit or not data.startswith(b"MThd"):
+        raise InvalidProject("Invalid Project MIDI size or header")
+    # Hash exactly the bytes parsed, with no second read of a changing file.
+    validator = Path(__file__).with_name("recovery_project.cjs")
+    result = subprocess.run(["node", validator], input=data, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, timeout=30)
+    if result.returncode or result.stdout != b"project-ok":
+        raise InvalidProject("Missing or unreadable Studio project")
+    return sha256(data).hexdigest()
 
 
 def distinct(*paths):
@@ -67,13 +97,8 @@ def inspect(app, profile, song):
             or f"<title>Volca Revival Studio {edition}</title>" not in editor
             or not editor.rstrip().endswith("</html>")):
         raise ValueError("Unexpected desktop edition")
-    if not song.is_file() or song.suffix.lower() != ".mid":
-        raise ValueError("Expected a saved Project MIDI")
-    with song.open("rb") as stream:
-        if stream.read(4) != b"MThd":
-            raise ValueError("Missing MIDI header")
     result = dict(format="studio-windows-copy/1", version=version, application=application,
-                  profile=saved, project=pack.checksum(song))
+                  profile=saved, project=project_digest(song))
     result["sha256"] = sha256(json.dumps(result, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return result
 
@@ -116,9 +141,12 @@ def copy_set(sources, destination, expected):
     return verify(destination, expected)
 
 
-def save(app, profile, song, destination):
+def save(app, profile, song, destination, *, installed=False):
     sources = (app, profile, song)
-    return copy_set(sources, destination, inspect(*sources)["sha256"])
+    report = inspect(*sources)
+    if installed or (app / "unins000.exe").exists():
+        check_installed(app, report["version"])
+    return copy_set(sources, destination, report["sha256"])
 
 
 def restore(folder, digest, destination):
@@ -133,6 +161,8 @@ def main():
     for action in ("save", "verify", "restore"):
         command = actions.add_parser(action)
         if action == "save":
+            command.add_argument("--installed", action="store_true",
+                                 help="require the registered per-user Setup installation")
             for name in ("application", "profile", "project"):
                 command.add_argument(name, type=Path)
         else:
@@ -145,12 +175,12 @@ def main():
         parser.error("Requires Windows and Python 3.12 or newer")
     try:
         if args.action == "save":
-            result = save(args.application, args.profile, args.project, args.destination)
+            result = save(args.application, args.profile, args.project, args.destination, installed=args.installed)
         elif args.action == "verify":
             result = verify(args.snapshot, args.sha256)
         else:
             result = restore(args.snapshot, args.sha256, args.destination)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.TimeoutExpired) as error:
         reason = str(error) if isinstance(error, Busy) else type(error).__name__
         parser.exit(1, f"Copy unverified ({reason}). Keep the originals. Use a fresh destination for any retry.\n")
     print(json.dumps(result))
