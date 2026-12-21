@@ -59,7 +59,7 @@ async function run(){
     const slow={...snapshot,clocks:Array(5).fill(block),before20:Array(37).fill([1000,1000]),after20:[[1000,900],[1000,800]],
       tail:{...block,playbackMs:2000,audioClockMs:1700}}
     await open(slow)
-    await page.waitForFunction(()=>$('tcLongPartialWindows').textContent.includes('First sustained slowdown'))
+    await page.waitForFunction(()=>$('tcLongPartialWindows').textContent.includes('s after bar 20 · 85.0%'))
     assert.match(await page.textContent('#tcLongPartialWindows'),/at snapshot .*0\.00–2\.00 s after bar 20 · 85\.0%/s)
     assert.deepEqual(await save('tcLongPartialSave'),slow)
     await open(complete)
