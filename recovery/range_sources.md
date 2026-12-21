@@ -171,3 +171,23 @@ Save the template output privately. Keep its original digest and append entries 
 Use a unique local evidence reference for each statement. The first event for a session and controller points to zero. Each later one must name the latest event number for that session and controller, counting from one across the file. A withdrawal is final for this history. Keep the originals and every version of the list. The digest binds the ordered input records. It cannot authenticate the operator or prevent editing of the event list.
 
 The report preserves original pairs and exact disagreements. Corrected or withdrawn reports cannot be independent witnesses for that controller. Reports using the same capture or final input are excluded as well. Cross-controller reuse stays a conflict. The report uses local numbers and revision identifiers in place of the private labels. Review original identities separately before accepting any new service evidence. Exit 1 means unresolved evidence, including a correction. Exit 2 indicates invalid input. This tool never communicates with a board.
+
+## Compare successive histories
+
+Keep the original session folders and an independent copy of the earlier JSON. Check a later version privately with the same ordered sessions.
+
+```sh
+python -m recovery.range_sources --session FIRST --session SECOND --previous-corrections EARLIER.json --corrections LATER.json
+```
+
+Both files must be valid histories for the original records. The report identifies the shared opening sequence under `common_prefix`. Each list numbers events from 1. Removed numbers refer to the earlier file, added numbers to the later file. Each changed pair links the earlier and later numbers for a reused evidence reference. The check compares the actual predecessor even when unrelated events shift the numbering. `reordered` records changes in the relative order of retained evidence.
+
+| State | Interpretation |
+| --- | --- |
+| `identical` | Same ordered decisions. |
+| `extended` | The earlier decisions are intact and followed by additional statements. Review the new statements. |
+| `omitted` | One or more earlier decisions are missing. |
+| `reordered` | Retained decisions moved. Check the removed list as well. |
+| `diverged` | A retained statement changed or new statements compete with the earlier history. |
+
+The two redacted timelines have separate event identifiers. Only a full common prefix permits a continuation. A mismatch reports conflicts and preserves exclusions from both histories, including withdrawals and reused reads. The tool leaves the originals alone. It never selects a winning history or authenticates either file. Exit 1 still means unresolved evidence, including a valid correction. Invalid input returns 2. Hardware restore remains unverified.

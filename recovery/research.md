@@ -271,3 +271,9 @@ Use the [open verification issue](https://github.com/fantuz/KORG-VOLCA-revival/i
 The [W3C provenance data model](https://www.w3.org/TR/prov-dm/) distinguishes revision (§5.2.2) from invalidation (§5.1.8). We apply the distinction to a statement about a board. A correction points back to its predecessor. A withdrawal ends its use for independent support. Neither produces a new acquisition. This is a local review convention and makes no claim about the actual controller or service procedure.
 
 [Rehearse disputed labels](range_sources.md#review-a-correction-or-withdrawal) on private descriptions. The synthetic cross-controller examples cover both instruments. We still need same-revision evidence for each board, retained settings and stored music before considering any independent recovery method demonstrated.
+
+## Studio 2.22 · Preserving successive decisions
+
+The [Oxford Common File Layout 1.1 specification](https://ocfl.io/1.1/spec/#version-directory) keeps earlier version directories intact as further versions are added. [W3C PROV constraints §6.2](https://www.w3.org/TR/prov-constraints/#event-ordering-constraints) describe how to test the consistency of event ordering. For local Bass and Keys reports we apply a stricter project rule. A continuation must keep every earlier decision in its original position. Two individually valid lists can still omit a withdrawal, reorder different controllers or record competing decisions. These checks use neither an OCFL repository nor a PROV validator.
+
+[Compare histories](range_sources.md#compare-successive-histories) before using a later set of board labels. The [synthetic examples](test_label_history.py) preserve earlier disputes and withdrawal exclusions across both controllers. An operator could replace both local copies. Keep an independent earlier record. These comparisons cannot establish physical coverage, successful readback or the safety of restoring a device.

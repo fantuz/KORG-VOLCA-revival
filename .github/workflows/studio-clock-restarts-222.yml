@@ -1,0 +1,34 @@
+name: Studio 2.22 private Mac rehearsal recovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, order: forward}
+          - {os: macos-26, order: reverse}
+          - {os: macos-15-intel, order: forward}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the editor and install Chromium
+        run: |
+          echo "4c50b13c52b9af23386e85f9dedcb66dd76565ebddf616ad723adec29b1a4e66  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Compare direct launches, four retry intervals and the default Mac policy twice
+        env:
+          RUNNER_IMAGE: ${{ matrix.os }}
+          CONTROL_ORDER: ${{ matrix.order }}
+        run: node workstation/test_clock_restarts222.cjs studio.html

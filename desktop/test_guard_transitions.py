@@ -25,6 +25,39 @@ def log(index, refused=False):
 
 
 class TransitionTests(unittest.TestCase):
+    def test_placement_pairs_allow_any_file_order_and_never_copy_raw_text(self):
+        rows = [f"{guard.PLACEMENT}{role} {action}" for role in reversed(guard.ROLES)
+                for action in ("begin", "complete")]
+        for encoding in ("utf-16", "utf-8"):
+            def parse(entries):
+                return guard.placements("\n".join(["Private file name", *entries]).encode(encoding))
+            self.assertEqual(parse(rows), dict.fromkeys(guard.ROLES, "complete"))
+            self.assertEqual(parse(rows[:-1]), {"metadata": "complete", "editor": "complete",
+                                                "executable": "interrupted"})
+            for bad in [rows[1:], rows + rows[:2], [rows[0], rows[2]], [rows[0], rows[3]],
+                        [rows[0] + " private path"], [rows[0], guard.FINAL + "metadata ready 1 0"],
+                        [guard.PLACEMENT + "C:/private begin"]]:
+                self.assertEqual(parse(bad), {})
+
+    def test_incomplete_placement_cannot_pass_even_after_a_clean_external_recheck(self):
+        probe = log(0)
+        raw = probe + b"\n" + probe.replace(guard.MARKER.encode(), guard.FINAL.encode())
+        raw += b"\nStudio file: executable begin\nStudio file: executable complete\nStudio file: editor begin"
+        with TemporaryDirectory() as folder, patch.dict(os.environ, LOCALAPPDATA=folder, APPDATA=folder):
+            path = Path(folder) / "setup.exe"
+            app = install_check.WindowsInstall()
+            def interrupted(package, report, timeout):
+                report.write_bytes(raw)
+                raise subprocess.CalledProcessError(5, package.name)
+            with patch.object(app, "invoke", side_effect=interrupted) as invoke, \
+                    patch.object(app, "recheck") as recheck, self.assertRaises(subprocess.CalledProcessError):
+                app.setup(path, install_check.pack.VERSION)
+            invoke.assert_called_once()
+            recheck.assert_called_once_with(path, "editor")
+            with patch.object(app, "invoke", side_effect=lambda package, report, timeout: report.write_bytes(raw)), \
+                    self.assertRaisesRegex(ValueError, "replacement evidence"):
+                app.setup(path, install_check.pack.VERSION)
+
     def test_both_inno_passes_must_complete_in_order_with_identical_presence(self):
         before = log(1)
         after = log(2).replace(guard.MARKER.encode(), guard.FINAL.encode())
@@ -166,6 +199,45 @@ class PortableTests(unittest.TestCase):
             self.swap()
         sleep.assert_called_once_with(.25)
         self.intact()
+
+    def test_post_promotion_conflict_rolls_back_only_our_candidate(self):
+        # File handles do not always prevent a directory from moving.
+        with patch.object(guard, "exclusive_error", side_effect=[0]*14 + [32]), \
+                self.assertRaisesRegex(PermissionError, "metadata unavailable at promoted"):
+            self.swap()
+        self.intact()
+
+    def test_another_tree_blocks_undo_after_promotion_without_losing_the_retired_one(self):
+        original = Path.rename
+        def occupy(source, target):
+            result = original(source, target)
+            if source == self.next:
+                self.next.mkdir()
+                (self.next / "marker").write_bytes(b"other")
+            return result
+        with patch.object(Path, "rename", occupy), \
+                patch.object(guard, "exclusive_error", side_effect=[0]*12 + [32]), \
+                self.assertRaisesRegex(FileExistsError, "Retired installation retained"):
+            self.swap()
+        self.assertEqual((self.next / "marker").read_bytes(), b"other")
+        self.assertEqual(upgrade.profile_digest(self.current), self.newer)
+        self.assertEqual(upgrade.profile_digest(self.root / "previous-1"), self.earlier)
+
+    def test_occupied_destination_does_not_absorb_the_rollback_tree(self):
+        with patch.object(guard, "exclusive_error", return_value=0):
+            guard_fixture.occupied_promotion(self.current, self.next)
+
+    @unittest.skipUnless(os.name == "nt", "Windows sharing")
+    def test_real_promotion_handle_after_final_read(self):
+        for role in guard.ROLES:
+            with self.subTest(role=role):
+                retry, result = guard_fixture.blocked_portable_copy(self.current, self.next, role)
+                self.assertEqual(result["placement"]["fileRole"], role)
+                self.assertEqual(result["placement"]["winerror"], 32)
+                self.intact()
+        retry()
+        self.assertEqual(upgrade.profile_digest(self.current), self.newer)
+        self.assertEqual(upgrade.profile_digest(self.root / "previous-1"), self.earlier)
 
     @unittest.skipUnless(os.name == "nt", "Windows sharing")
     def test_real_late_reader_before_retirement_and_during_promotion(self):

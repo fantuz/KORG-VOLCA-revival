@@ -94,6 +94,15 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
       }
       // Log the two clocks at the existing startup polls. No extra timers.
       if(paired){
+        const originalCue=TakeRecorder.prototype.openingCue
+        if(originalCue)TakeRecorder.prototype.openingCue=function(target){
+          const cue=originalCue.call(this,target)
+          if(cue){
+            window.cue={targetMs:round(target*1000),endedMs:null}
+            cue.addEventListener('ended',()=>{window.cue.endedMs=round(performance.now()-action)})
+          }
+          return cue
+        }
         const makeGate=timing.startupGate.bind(timing)
         timing.startupGate=(...args)=>{
           const check=makeGate(...args)
@@ -204,6 +213,8 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
     if(paired){
       result.polls=await page.evaluate(()=>window.clockPolls)
+      result.cue=await page.evaluate(()=>window.cue??null)
+      if(result.cue)assert.ok(result.edition.endsWith('2.22')&&record&&result.cue.targetMs===40)
       assert.ok(result.polls.length&&result.polls.at(-1)[1]>=result.clock.targetMs)
     }
     const witnessed=result.initialSilence>=128&&result.audioMs>=result.armMs&&result.armMs>=0
@@ -276,7 +287,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?result.edition.endsWith('2.21'):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22'].includes(result.edition.slice(-4)):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }
@@ -290,7 +301,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
@@ -322,7 +333,7 @@ async function main(){
       if(rotation!==undefined)assert.match(rotation,/^[0-3]$/)
       const order=rotation===undefined?'03122130':'0010203112132233'
       for(let i=0;i<n*8;i++){
-        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=arm%2?'2.21':'2.20'
+        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=process.argv.includes('--studio222')?(arm%2?'2.22':'2.21'):(arm%2?'2.21':'2.20')
         const measurement=await trial(browser,files[arm%2],true,arm>=2,false)
         assert.equal(measurement.edition,'Volca Revival Studio '+edition)
         if(measurement.status==='observed')count[arm]++

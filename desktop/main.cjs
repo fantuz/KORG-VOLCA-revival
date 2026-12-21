@@ -2,8 +2,26 @@
 const { app, BrowserWindow, session, powerMonitor, powerSaveBlocker, dialog } = require('electron')
 const { join } = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { mkdtempSync, writeFileSync } = require('node:fs')
+const { mkdtempSync, readFileSync, writeFileSync } = require('node:fs')
 const { tmpdir } = require('node:os')
+
+// Keep this expectation in the launcher, independent of the two files that
+// a Windows replacement may have left from another edition.
+const releaseVersion = '2.22.0'
+const edition = releaseVersion.replace(/\.0$/, '')
+function matchingEditor() {
+  try {
+    const metadata = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8'))
+    if (metadata.version !== releaseVersion) return false
+    const html = readFileSync(join(__dirname, 'studio.html'), 'utf8')
+    const title = '<title>Volca Revival Studio ' + edition + '</title>'
+    return html.includes(title) && html.indexOf('<title>') === html.lastIndexOf('<title>') &&
+      html.includes("$('edition').textContent='VOLCA REVIVAL  /  Desktop " + edition + "'") &&
+      /<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)
+  } catch {
+    return false
+  }
+}
 
 const page = pathToFileURL(join(__dirname, 'studio.html')).href + '?desktop'
 const smoke = process.argv.includes('--studio-smoke')
@@ -56,6 +74,13 @@ function openStudio() {
   return window.loadURL(page)
 }
 app.whenReady().then(async () => {
+  if (process.platform === 'win32' && !matchingEditor()) {
+    if (!smoke) dialog.showErrorBox('Studio installation incomplete',
+      'Studio could not verify that the editor and package match this version. ' +
+      'Close other copies of Studio and reinstall from a verified download. Keep your project backups.')
+    app.exit(1)
+    return
+  }
   const local = session.defaultSession
   // MIDI access requires Enable or Refresh in the editor. No SysEx or device discovery in CI.
   const allow = (web, permission) => !smoke && permission === 'midi' &&
@@ -83,7 +108,7 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', () => disarm(true))
   }
   if (!smoke) return
-  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop 2.21')"))
+  if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop " + edition + "')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
     if (typeof require !== 'undefined' || typeof process !== 'undefined' ||
@@ -167,7 +192,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.21 synthetic rehearsal failed')
+      throw Error('Studio 2.22 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -182,7 +207,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.21 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.22 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

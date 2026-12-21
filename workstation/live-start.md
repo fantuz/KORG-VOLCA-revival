@@ -27,6 +27,12 @@ For a private check, run **Live** with all **23 parts** in the one-minute rehear
 
 [Read the timing study](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.15.md) · [Interrupted rehearsals](partial-clock.md) · [Live edits](edit-feedback.md)
 
+## Cold Record in 2.22
+
+On a fresh local Live recording with a dense opening, Studio schedules one silent sample at the existing 40 ms audio target. The end of this cue can wake a waiting clock check between browser timers. The timer stays available if the cue cannot run. The transport still checks the actual audio clock, cancellation and the 44 ms opening lead. The silent cue is removed before the writer starts. The check leaves Play, warm starts, MIDI routes, Overdub and ordinary sparse openings alone.
+
+The [controlled comparison](../.github/workflows/studio-record-222.yml) varied the writer request and voice preparation independently in the 2.21 editor. The [release comparison](../.github/workflows/studio-order-222.yml) observes the new cue, samples audio and elapsed time at every clock check, and checks the WAV against an independent signal detector. An earlier audio callback cannot make a stalled device advance.
+
 ## Cold Record in 2.21
 
 Press **Record set** while stopped on the internal clock. Studio requests the local audio writer as soon as the new audio context and master meter exist. It can load while the mixer is built. Like Play, a dense local opening prepares disconnected voices during the clock wait. The writer stays disconnected until the transport is ready. Neither the 40 ms Live warm-up target nor the 44 ms dense opening lead is shortened.

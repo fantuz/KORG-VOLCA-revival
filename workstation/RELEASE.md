@@ -1,4 +1,4 @@
-# Check Mac restarts, prepare Record earlier and protect dense rolls
+# Recover canceled Mac rehearsals and protect dense openings and Windows upgrades
 
 **[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Installation and rollback](../workstation/distribution.md#browser-support-and-upgrades)**
 
@@ -7,28 +7,28 @@
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/volca-revival-studio_2.21.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/Volca-Revival-Studio-2.21.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/volca-revival-studio_2.22.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.21.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.21.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.22.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 One stable release covers the browser, Windows, Linux and both Mac architectures. The desktop packages lack publisher signatures. macOS builds use ad hoc signing without Developer ID or notarization. Keep system protections enabled. The offline browser ZIP includes Studio and four companion tools.
 
-### Try Studio 2.21
+### Try Studio 2.22
 
 | Feature | Try it in Studio |
 | --- | --- |
-| [Restart after cancellation](../workstation/long-rehearsal.md) | Stop a rehearsal and run it again. Inspect the new clock before the first marker. |
+| [Restart after cancellation](../workstation/long-rehearsal.md) | Cancel a timing rehearsal on Mac, then try again. Stop the retry during the wait or let the new clock start. |
 | [Cold Record](../workstation/live-start.md) | Press Record set from a stopped internal clock. Studio loads its writer while preparing audio. |
-| [Dense rolls](../workstation/phase-recovery.md) | Give consecutive rolls and the following notes more preparation time in local Live playback. |
-| [Windows upgrade](../desktop/install_check.md) | Check the destination again immediately before installation. A new reader can still force a refusal. |
-| [Board corrections](../recovery/range_sources.md) | Review a withdrawn or corrected label without counting a second independent read. |
+| [Dense rolls](../workstation/phase-recovery.md) | Use Live with dense openings or busy chords after a roll. An already prepared step can defer an edit to the next loop. |
+| [Windows upgrade](../desktop/install_check.md) | Identify a blocked file by role. Preserve the earlier installation and backup if replacement stops. |
+| [Board corrections](../recovery/range_sources.md) | Compare private Bass or Keys histories for missing or conflicting revisions before counting any independent reads. |
 | [Mid-song clock](../workstation/long-rehearsal.md) | Compare elapsed time with audio progress. Check whether an accumulated delay clears later in the rehearsal. |
 | [Opening evidence](../workstation/live-start.md) | Record a take and compare a measured attack with a recording that starts on an active frame. |
 | [Changing scenes](../workstation/edit-feedback.md) | Replace a queued scene and pause across a meter change. Check the committed downbeat after resuming. |
@@ -72,7 +72,7 @@ One stable release covers the browser, Windows, Linux and both Mac architectures
 | [Bass and Keys](../recovery/record_reconciliation.md) | Check that service reports, memory records and starts refer to the same board before drawing conclusions. |
 | [Cold starts](../workstation/startup.md) | Press **Play** with local audio in Balanced. Studio can start sooner when the audio clock settles. |
 | [Long rehearsal](../workstation/long-rehearsal.md) | In **MIDI → Timing**, play a continuous minute of generated music. Inspect each section for missed attacks and late voice setup. |
-| [Upgrade and rollback](../desktop/install_check.md) | Save a project, a set and any takes in 2.20. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
+| [Upgrade and rollback](../desktop/install_check.md) | Save a project, a set and any takes in 2.21. Check the draft and checkpoint after upgrading. Keep the old files until you have verified the new copy. |
 | [First audio](../workstation/first-audio.md) | Compare the first signal with its notification. [Review starts](../workstation/timing_compare.md#first-attack-and-timer-gaps) to separate the mixer, clock and recorder waits. |
 | [Sustained playback](../workstation/stalls-2.9.md) | Check repeated stalls separately from first-note delay. |
 | [Bass and Keys](../recovery/board_records.md) | Compare board identities and declared memory sizes before relying on a [service history](../recovery/service_history.md). |
@@ -81,7 +81,7 @@ A steady clock can shorten the first wait for local Balanced playback. Dense cho
 
 ### Synthetic checks
 
-The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) checks the offline bundle on four native runners, launches the packaged apps and exercises synthetic MIDI routes, a mixed-meter song, Project MIDI recall, stereo rendering, backup verification and rollback. Five separate jobs check clean installation and removal, then upgrade pinned 2.20 copies. Windows setup and portable packages each have their own installation job. After the first close a test process exits early. The checks restore a verified copy of the old profile, reopen it with 2.20 and try the upgrade again. Power cuts and interrupted installer writes remain untested. The [browser suite](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-web.yml) tests standalone Studio and Pages. [Historical browser results](../workstation/history-2.7.md) cover 21 previously published ZIPs.
+The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) checks the offline bundle on four native runners, launches the packaged apps and exercises synthetic MIDI routes, a mixed-meter song, Project MIDI recall, stereo rendering, backup verification and rollback. Five separate jobs check clean installation and removal, then upgrade pinned 2.21 copies. Windows setup and portable packages each have their own installation job. After the first close a test process exits early. The checks restore a verified copy of the old profile, reopen it with 2.21 and try the upgrade again. Power cuts and interrupted installer writes remain untested. The [browser suite](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-web.yml) tests standalone Studio and Pages. [Historical browser results](../workstation/history-2.7.md) cover 21 previously published ZIPs.
 
 These checks cover software operation. They leave [hardware MIDI](https://github.com/fantuz/KORG-VOLCA-revival/issues/11), [publisher signing](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) and [physical recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/9) open. No firmware updater is included.
 

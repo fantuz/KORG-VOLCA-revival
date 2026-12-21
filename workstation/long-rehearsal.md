@@ -1,5 +1,42 @@
 # One-minute rehearsal
 
+## Restarting on a Mac in Studio 2.22
+
+After canceling a timing rehearsal, press **Run 60 s** again when you are
+ready. On a Mac, Studio allows 1.5 seconds from the previous audio clock
+closing to the next opening. Time you already spent waiting counts. The
+message shows how much time remains when you press Run. **Cancel rehearsal**
+also works during this wait, with no new audio connection. The same rule
+applies after a timeout or an interrupted close. Leave Studio in the
+foreground. If the browser needs a fresh button press, Studio asks you
+to retry. A separate startup check still requires two clock advances.
+
+The pause applies only to retrying the private timing rehearsal. Fresh
+rehearsals, ordinary Play and Record and the short timing pair keep their
+usual starts. Save a partial report before retrying. The pause is outside
+the capture deadline and the elapsed and audio times shown in the report.
+The [2.21 results](results-2.21.md#mac-clocks-after-cancellation) motivated
+this choice. A moving clock at startup can still slow down later.
+
+### Comparing release intervals
+
+The [2.22 study](../.github/workflows/studio-clock-restarts-222.yml) uses
+one muted Chromium browser per Mac with the same default output and a
+fresh page for each trial. Run `node workstation/test_clock_restarts222.cjs studio.html`
+on a Mac. Each host repeats six conditions in reverse order. Direct runs
+start without cancellation. The other five cancel in bar one and click Run
+as soon as available. Four trials override only the minimum release interval
+with 0, 500, 1,000 or 1,500 ms. The fifth uses the built-in Mac timing.
+An automatic delay and a manual delay are never added together.
+
+Compare `gapMs` from confirmed closure to requesting a new audio context
+and `requestMs` from pressing Run to that request. Even a zero setting can
+have a nonzero actual gap. A timeout retains the partial capture. The next
+one-second observation checks reopening and cannot replace the lost minute.
+The study requests no MIDI access and cannot measure physical audio delivery.
+Use `--smoke` for three short checks with simulated Mac detection on any OS.
+Keep those results separate from actual Mac trials.
+
 ## Reopening the clock in Studio 2.21
 
 Cancel a rehearsal in **MIDI → Timing** and start it again. Studio first
@@ -24,8 +61,8 @@ block begins. Check the accumulated delay below before relying on playback.
 
 For a comparison, use the same output and Live mode with 23 parts. Keep
 the browser in front. Repeat immediate starts and starts after a 1.5-second
-pause, then reverse the order. That pause is experimental. Studio has no
-automatic cooldown. Save any partial report before starting again. After a
+pause, then reverse the order. In 2.21 the pause is manual.
+Save any partial report before starting again. After a
 timeout, check startup and the first second of the next rehearsal separately.
 A healthy opening does not guarantee a steady minute.
 

@@ -127,6 +127,9 @@ test('Intel step 2 can miss before the reactive window opens, at both recorded g
     t.observeStep(lead,0)
     for(const voice of opening)t.observeVoice(lead,0)
     t.previewNext(band,timeline.steps[1])
+    // This archived replay models 2.21. Isolate its original 36 ms window
+    // from the new post-opening guard. test_intel222_ui runs both editors.
+    t.cancelRollPair()
     const due=lead+timeline.secondsAt(24),block=128/r.rate
     const ms=s=>+(s*1000).toFixed(3)
     eq(ms(due-lead),first.dueMs)

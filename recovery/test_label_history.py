@@ -87,6 +87,57 @@ class Labels(unittest.TestCase):
             with self.assertRaises(ValueError):
                 corrected(rows, entry(evidence=existing))
 
+    def test_compare_histories_on_both_controllers(self):
+        for model in ("bass", "keys"):
+            rows = [session(i, model) for i in range(1, 4)]
+            original = deepcopy(rows)
+            ledger = label_history.template(rows)
+            a = entry(alias="operator-a")
+            b = entry(2, "panel", alias=None, evidence="ref:withdrawn")
+            c = entry(1, previous=1, alias="operator-c", evidence="ref:third")
+            old = dict(ledger, events=[a, b])
+            for events, expected in [([a, b], "identical"), ([a, b, c], "extended"),
+                                     ([b, a], "reordered"), ([], "omitted"),
+                                     ([a], "omitted"), ([a, c], "diverged"),
+                                     ([dict(a, alias="operator-d"), b], "diverged")]:
+                report = range_sources.compare(rows, previous=old, corrections=dict(ledger, events=events))
+                review = report["history_comparison"]
+                self.assertEqual(review["state"], expected)
+                self.assertEqual(review["previous"]["events"][1]["action"], "withdraw")
+                self.assertEqual(review["common_prefix"], next(
+                    (i for i, pair in enumerate(zip([a, b], events)) if pair[0] != pair[1]), min(2, len(events))))
+                if expected not in ("identical", "extended"):
+                    self.assertEqual(report["status"], "conflicts")
+                self.assertEqual(report["source_index"]["excluded"], {"main": [1], "panel": [2]})
+                self.assertEqual(report["pairs"], corrected(rows)["pairs"])
+                self.assertEqual(report["physical_restore"], "unverified")
+                for private in ("operator-", "ref:", "sessions_sha256", "m-1", "p-2"):
+                    self.assertNotIn(private, json.dumps(report))
+            self.assertEqual(rows, original)
+
+    def test_combined_omissions_and_reordering_keep_both_exclusions(self):
+        rows = [session(i) for i in range(1, 4)]
+        ledger = label_history.template(rows)
+        a, b = entry(), entry(2, "panel", alias=None, evidence="ref:panel")
+        c = entry(3, alias=None, evidence="ref:target")
+        d = entry(1, "panel", alias=None, evidence="ref:more")
+        r = range_sources.compare(rows, previous=dict(ledger, events=[a, b, c]),
+                                  corrections=dict(ledger, events=[b, a, d]))
+        diff = r["history_comparison"]
+        self.assertTrue(diff["reordered"])
+        self.assertEqual((diff["removed"], diff["added"], diff["changed"]), ([3], [3], []))
+        self.assertEqual(r["source_index"]["excluded"], {"main": [1, 3], "panel": [1, 2]})
+        self.assertFalse(r["range_sources"]["main"]["ranges"][0]["support"]["witness"])
+
+    def test_history_validation_precedes_comparison(self):
+        rows = [session(1), session(2)]
+        good = label_history.template(rows)
+        for bad in (label_history.template(rows[::-1]), dict(good, events=[entry(previous=4)])):
+            with self.assertRaises(ValueError):
+                range_sources.compare(rows, previous=bad, corrections=good)
+            with self.assertRaises(ValueError):
+                range_sources.compare(rows, previous=good, corrections=bad)
+
     def test_private_cli_rejects_reordered_session_folders(self):
         with tempfile.TemporaryDirectory() as directory:
             args = []
@@ -103,6 +154,14 @@ class Labels(unittest.TestCase):
             ledger["events"] = [entry()]
             path = Path(directory) / "private.json"
             path.write_bytes(catalog.dumps(ledger))
+            earlier = Path(directory) / "previous.json"
+            earlier.write_bytes(catalog.dumps(dict(ledger, events=[])))
+            check = [*args, "--previous-corrections", str(earlier)]
+            out = StringIO()
+            with redirect_stdout(out), redirect_stderr(StringIO()):
+                self.assertEqual(range_sources.main(check), 2)
+                self.assertEqual(range_sources.main([*check, "--corrections", str(path)]), 1)
+            self.assertEqual(json.loads(out.getvalue())["history_comparison"]["state"], "extended")
             with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
                 self.assertEqual(range_sources.main([*args, "--corrections", str(path)]), 1)
                 self.assertEqual(range_sources.main([*args[2:], *args[:2], "--corrections", str(path)]), 2)

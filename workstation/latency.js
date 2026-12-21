@@ -46,6 +46,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.burstGuards=0
     this.sustainedGuards=0
     this.rollPairGuards=0
+    this.followGuards=0
+    this.chordGuards=0
     this.setupGuards=0
     this.setupPreview=false
     this.setupSeconds=0
@@ -96,8 +98,17 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // Start the existing poll first. A disconnected node reserve can use
   // that wait without postponing the next clock check by a full poll.
-  startupPoll(voices){
-    const waiting=new Promise(resolve=>setTimeout(resolve,this.settings.poll))
+  startupPoll(voices,cue=null){
+    const waiting=new Promise(resolve=>{
+      if(!cue){setTimeout(resolve,this.settings.poll);return}
+      const finish=()=>{
+        clearTimeout(timer)
+        cue.onended=null
+        resolve()
+      }
+      const timer=setTimeout(finish,this.settings.poll)
+      cue.onended=finish
+    })
     voices?.prepareOpening()
     return waiting
   }
@@ -214,7 +225,8 @@ globalThis.StudioTiming=class StudioTiming {
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
-    if((this.pairPreview||this.pairTail)&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
+    if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
+      this.cancelRollPair()
     if(!this.local(ports,writing)){
       this.busyLive=false
       this.setupPreview=false
@@ -311,14 +323,15 @@ globalThis.StudioTiming=class StudioTiming {
   cancelRollPair(){
     this.pairTail=0
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview}
   get horizon(){
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
-    return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
+    return this.guard||this.followOpening?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
@@ -327,8 +340,11 @@ globalThis.StudioTiming=class StudioTiming {
     this.sinceRestart++
     this.steps++
     if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
-    this.pairTail=this.pairStart?2:Math.max(0,this.pairTail-1)
+    if(this.followOpening&&this.horizon===.075)this.followGuards++
+    if(this.chordPreview&&this.horizon===.208)this.chordGuards++
+    this.pairTail=this.pairStart?5:Math.max(0,this.pairTail-1)
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
     if(this.setupPreview)this.setupGuards++
     this.setupPreview=false
     this.stepEntry=now
@@ -364,43 +380,62 @@ globalThis.StudioTiming=class StudioTiming {
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
     this.sustained=false
     this.setupPreview=false
-    if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
+    if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null){
+      this.cancelRollPair()
+      return
+    }
     const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
     const watch=this.mode==='live'&&score.master>0
     // Two back-to-back large steps can exhaust the 208 ms window even
     // without a slow wake to warn us. Only count further for a possible
     // pair. Never extend a pending manual launch, MIDI route or overdub.
-    const paired=watch&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
+    const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
+    if(!paired)this.cancelRollPair()
     const checkPair=paired&&this.stepVoices>=16
+    const checkChord=this.pairTail>0&&this.pairTail<3&&!this.dense
     // A slow chord can consume another step's preparation budget inside
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly
+    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
     const solo=score.mix.some(m=>m.solo)
-    let count=0,audible=0
+    let count=0,audible=0,early=0
     for(let i=0;i<parts.length;i++){
       const mix=score.mix[i]
       if(mix.mute||solo&&!mix.solo)continue
       const n=Score.timeAt(score,i,next.position)
       if(n===null||!Score.active(parts[i].steps[n%parts[i].length],i))continue
       // Gates beyond this step cannot add another onset on it.
-      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
-      count+=events
-      if(mix.level)audible+=events
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8)))break
+      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked})
+      count+=events.length
+      if(mix.level){
+        audible+=events.length
+        if(checkChord)for(const hit of events)if(hit.offset<12)early++
+      }
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8))&&
+          (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
-    this.pairPreview=this.pairStart||paired&&this.pairTail>0&&audible>0
+    // Live keeps its 288 ms preview for the pair and the next two steps.
+    // After the usual three-step guard, the 2.21 misses at 89, 187 and 277
+    // had nine attacks in the first half of the step. Only those clusters
+    // keep 208 ms on the fourth and fifth steps after a pair.
+    this.pairPreview=watch&&(this.pairStart||this.pairTail>3&&audible>0)
+    this.chordPreview=checkChord&&early>=9
+    // A 42 ms wake can exhaust the usual 36 ms before the warning fires.
+    // Give just the next audible step in the same scene the 75 ms minimum.
+    this.followOpening=watch&&paired&&this.openingScene===next.scene&&
+      this.openingStep?.step===this.steps&&this.startLead===this.openingLead()&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
@@ -483,6 +518,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.rollPairGuards)rows.push(this.rollPairGuards+' steps protected after paired rolls up to 288 ms')
+    if(this.chordGuards)rows.push(this.chordGuards+' busy chords protected after paired rolls at 208 ms')
+    if(this.followGuards)rows.push(this.followGuards+' steps protected after dense starts at 75 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')

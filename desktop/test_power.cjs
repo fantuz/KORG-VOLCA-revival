@@ -6,11 +6,13 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const {EventEmitter}=require('node:events')
 const source=fs.readFileSync(require.resolve('./main.cjs'),'utf8')
+const metadata=fs.readFileSync(require.resolve('./package.json'),'utf8')
+const editor=fs.readFileSync(require.resolve('../studio.html'),'utf8')
 
-async function launch(platform='darwin',mode='normal'){
+async function launch(platform='darwin',mode='normal',files={}){
   const web=new EventEmitter(),powerMonitor=new EventEmitter(),held=new Set(),history=[]
   let page
-  const calls=[]
+  const calls=[],dialogs=[],exits=[],reads=[]
   Object.assign(web,{
     setWindowOpenHandler(){}, isDestroyed:()=>false, getURL:()=>page,
     async executeJavaScript(expression){
@@ -22,6 +24,7 @@ async function launch(platform='darwin',mode='normal'){
     }
   })
   const electron={
+    dialog:{showErrorBox:(title,message)=>dialogs.push([title,message])},
     powerMonitor,session:{defaultSession:{setPermissionCheckHandler(){},setPermissionRequestHandler(){},
       webRequest:{onBeforeRequest(){}}}},
     powerSaveBlocker:{
@@ -29,7 +32,7 @@ async function launch(platform='darwin',mode='normal'){
       stop(id){history.push('stop');assert.ok(held.delete(id))}
     },
     app:{on(){},enableSandbox(){},setName(){},setPath(){},whenReady:()=>Promise.resolve(),
-      commandLine:{appendSwitch(){}},exit(status){assert.equal(status,0)}},
+      commandLine:{appendSwitch(){}},exit(status){exits.push(status)}},
     BrowserWindow:class extends EventEmitter{
       constructor(){super();this.webContents=web}
       loadURL(url){page=url}
@@ -37,13 +40,52 @@ async function launch(platform='darwin',mode='normal'){
   }
   const env=mode==='install'?{STUDIO_INSTALL_CHECK:'1'}:{STUDIO_LONG_MODE:'balanced'}
   if(['before','after'].includes(mode))env.STUDIO_BUFFER_CONTROL=mode
-  const modules={electron,'node:fs':{mkdtempSync:()=>''},'node:path':require('node:path'),
+  const readFileSync=(path,encoding)=>{
+    assert.equal(encoding,'utf8')
+    const file=require('node:path').basename(path)
+    reads.push(file)
+    const content=({'package.json':metadata,'studio.html':editor,...files})[file]
+    if(content==null)throw new Error('Private folder name')
+    return content
+  }
+  const modules={electron,'node:fs':{mkdtempSync:()=>'',readFileSync},'node:path':require('node:path'),
     'node:url':require('node:url'),'node:os':require('node:os')}
   vm.runInNewContext(source,{require:key=>modules[key],__dirname,
     process:{platform,arch:'arm64',argv:mode==='normal'?[]:['--studio-smoke'],env,versions:{}}})
   await new Promise(resolve=>setImmediate(resolve))
-  return {web,powerMonitor,history,held,calls}
+  if (!Object.keys(files).length)assert.deepEqual(exits,mode==='normal'?[]:[0])
+  return {web,powerMonitor,history,held,calls,exits,dialogs,reads,page}
 }
+
+test('Windows checks the editor and package before loading a project or arming power handlers',async()=>{
+  const valid=await launch('win32')
+  assert.deepEqual(valid.reads,['package.json','studio.html'])
+  assert.match(valid.page,/studio\.html\?desktop$/)
+  assert.deepEqual([valid.dialogs,valid.exits],[[],[]])
+  assert.deepEqual((await launch('win32','install')).dialogs,[])
+  const version=JSON.parse(metadata).version.replace(/\.0$/,'')
+  const badTitle=editor.replace('Studio '+version+'</title>','Studio 0.0</title>')
+  for(const files of [
+    {'package.json':null},{'package.json':'{'},{'package.json':'{"version":"0.0.0"}'},
+    {'studio.html':null},{'studio.html':editor.slice(0,-20)},{'studio.html':badTitle},
+    {'studio.html':editor.replace('Desktop '+version,"Desktop 0.0")},
+    {'studio.html':editor.replace('<title>','<title>Old</title><title>')}
+  ]){
+    for(const mode of ['normal','smoke']){
+      const {page,exits,dialogs,powerMonitor,calls}=await launch('win32',mode,files)
+      assert.equal(page,undefined)
+      assert.deepEqual(exits,[1])
+      assert.deepEqual(calls,[])
+      assert.equal(powerMonitor.listenerCount('suspend'),0)
+      assert.equal(dialogs.length,mode==='smoke'?0:1)
+      if(dialogs.length){
+        assert.match(dialogs[0][1],/reinstall from a verified download/)
+        assert.doesNotMatch(dialogs[0].join(' '),/Private folder name|studio\.html|package\.json/)
+      }
+    }
+  }
+  for(const other of ['darwin','linux'])assert.deepEqual((await launch(other)).reads,[])
+})
 
 test('desktop sleep, missed suspend and repeated resume disarm only the Studio page',async()=>{
   for(const platform of ['win32','darwin','linux']){

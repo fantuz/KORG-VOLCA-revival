@@ -1,6 +1,6 @@
 // Offline parity test for the released browser bundles. Node 22.2+,
 // Playwright and its Chromium. Supply extracted studio.html files in order:
-// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0] [2.9.0] [2.10.0] [2.11.0] [2.12.0] [2.13.0] [2.14.0] [2.15.0] [2.16.0] [2.17.0] [2.18.0] [2.19.0] [2.20.0] [2.21.0]
+// node workstation/test_rc_continuity.cjs <1.0-rc.1> <1.0-rc.2> <2.7.0> [2.8.0] [2.9.0] [2.10.0] [2.11.0] [2.12.0] [2.13.0] [2.14.0] [2.15.0] [2.16.0] [2.17.0] [2.18.0] [2.19.0] [2.20.0] [2.21.0] [2.22.0]
 // By default use build/history28/studio-v<tag>/studio.html for the first
 // three editors, build/editor28, build/editor29, build/editor210, build/editor211 and build/editor212, build/editor213 through build/editor220 for earlier versions, and studio.html for 2.21.0.
 'use strict'
@@ -239,7 +239,7 @@ async function exercise({rc2,projectMidi,current,sweep}){
 
 async function main(){
   const paths=process.argv.slice(2)
-  assert.ok([0,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(paths.length),'Supply both RC pages, Studio 2.7.0 then optionally 2.8.0, 2.9.0, 2.10.0, 2.11.0, 2.12.0, 2.13.0, 2.14.0, 2.15.0, 2.16.0, 2.17.0, 2.18.0, 2.19.0, 2.20.0 and 2.21.0')
+  assert.ok([0,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(paths.length),'Supply both RC pages, Studio 2.7.0 then optionally 2.8.0, 2.9.0, 2.10.0, 2.11.0, 2.12.0, 2.13.0, 2.14.0, 2.15.0, 2.16.0, 2.17.0, 2.18.0, 2.19.0, 2.20.0, 2.21.0 and 2.22.0')
   if(paths.length!==3)releases.push(['2.8.0','b3e07fe4591c05f79a11e59c36a8c3bc0503e5739344d93e10271b6844e7d6d6'])
   if(!paths.length||paths.length>=5)releases.push(['2.9.0','cba1d70d156cf65b84fce90823ff7f237fe2bcad2d8672008a2f0f0bbfb093d7'])
   if(!paths.length||paths.length>=6)releases.push(['2.10.0','b4dbcdfa4384bca9ec7f3d277e45968a7c288f66a9c38c7313e3bd43306eedc3'])
@@ -253,7 +253,8 @@ async function main(){
   if(!paths.length||paths.length>=14)releases.push(['2.18.0','8e7e8d12ac47f4c9bcdbd47bc414968e49777945edad79fcf35912ca959b3b92'])
   if(!paths.length||paths.length>=15)releases.push(['2.19.0','a640209cf7befd234e6afe5eee69a83eeafb8690ceba8fe0730d0c9c328add75'])
   if(!paths.length||paths.length>=16)releases.push(['2.20.0','20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f'])
-  if(!paths.length||paths.length===17)releases.push(['2.21.0','ef629e9152e8816180ef1fa791804604acbeb5a7e9beedb681b63cc015282ad6'])
+  if(!paths.length||paths.length>=17)releases.push(['2.21.0','ef629e9152e8816180ef1fa791804604acbeb5a7e9beedb681b63cc015282ad6'])
+  if(!paths.length||paths.length>=18)releases.push(['2.22.0','4c50b13c52b9af23386e85f9dedcb66dd76565ebddf616ad723adec29b1a4e66'])
   const browser=await chromium.launch({args:['--mute-audio']})
   const guide=readFileSync(require('node:path').join(__dirname,'../docs/studio-2.7/index.html'),'utf8')
   const sweep=guide.match(/data:audio\/midi;base64,([^"]+)/)[1]
@@ -262,7 +263,7 @@ async function main(){
   let notes,midiHashes
   try{
     for(const [i,[tag,expected]] of releases.entries()){
-      const path=paths[i]??(i===16?'studio.html':i===15?'build/editor220/studio.html':i===14?'build/editor219/studio.html':i===13?'build/editor218/studio.html':i===12?'build/editor217/studio.html':i===11?'build/editor216/studio.html':i===10?'build/editor215/studio.html':i===9?'build/editor214/studio.html':i===8?'build/editor213/studio.html':i===7?'build/editor212/studio.html':i===6?'build/editor211/studio.html':i===5?'build/editor210/studio.html':i===4?'build/editor29/studio.html':i===3?'build/editor28/studio.html':'build/history28/studio-v'+tag+'/studio.html')
+      const path=paths[i]??(i===17?'studio.html':i===16?'build/editor221/studio.html':i===15?'build/editor220/studio.html':i===14?'build/editor219/studio.html':i===13?'build/editor218/studio.html':i===12?'build/editor217/studio.html':i===11?'build/editor216/studio.html':i===10?'build/editor215/studio.html':i===9?'build/editor214/studio.html':i===8?'build/editor213/studio.html':i===7?'build/editor212/studio.html':i===6?'build/editor211/studio.html':i===5?'build/editor210/studio.html':i===4?'build/editor29/studio.html':i===3?'build/editor28/studio.html':'build/history28/studio-v'+tag+'/studio.html')
       assert.equal(sha(readFileSync(path)),expected,'Use the extracted '+tag+' browser file')
       const ctx=await browser.newContext({offline:true,serviceWorkers:'block'})
       const page=await ctx.newPage(),url=pathToFileURL(path).href,errors=[]

@@ -12,6 +12,35 @@ Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later
 
 This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
 
+## Preparing the second step and later chords in 2.22
+
+On a dense local Live start, the first note still has its 44 ms lead. When the very next step in the same scene has sound, Studio allows at least 75 ms to prepare it. The ordinary Live window is 36 ms. The [Intel restart study](clock-restarts-2.21.json) found two callbacks more than 41 ms apart. In each case, all three musical voices on the second step entered the scheduler 4.26 ms late.
+
+After a pair of rolls with at least 16 voices each, Studio also checks the fourth and fifth following steps. If nine audible attacks fall in the first half of such a step, Live and Balanced retain 208 ms of preparation time for that chord. The existing 288 ms Live preview for the pair and two following steps remains in place. A stronger existing warning still takes priority.
+
+These extensions apply to internal playback. Routing MIDI, arming Overdub, restarting or requesting a scene releases the extra preparation window. A step already in the queue may still defer an edit to the next loop. With a simulated 2 ms roll setup the [56-step pressure test](test_matched.cjs) reads 48 steps more than 112 ms early, compared with 37 in 2.21. The dense fixture deliberately repeats paired rolls.
+
+### Replaying Intel deadlines
+
+The [controlled comparison](test_intel222.cjs) uses separate audio and callback clocks. The [2.21 Intel results](results-2.21.md) supply the reported callback gaps, step margins and elapsed time to each late voice. Earlier polls are modeled. For step 2, the preceding reading assumes 50 blocks of 128 frames at 44.1 kHz, leaving 36.375 ms before the next attack. The return at block 64 reproduces the miss. For step 187, a simulated 112 ms pressure window before the gap reproduces the original 108.904 ms of setup time. Unreported voices add no modeled cost.
+
+| Step | Callback gap | 2.21 misses | 2.22 misses | 2.22 least margin |
+| --- | --- | --- | --- | --- |
+| 2, two replays | 42.1 and 41.6 ms | 3 each | 0 each | 71.205 ms |
+| 30 | 307 ms | 0 | 0 | 18.938 ms |
+| 89 | 183.8 ms | 9 | 0 | 193.890 ms |
+| 187 | 48 ms | 3 | 0 | 19.960 ms |
+| 277 | 233.7 ms | 9 | 0 | 198.195 ms |
+
+These results describe target steps under controlled assumptions. The recordings cannot establish the original scheduler state before each callback. No estimate of physical latency or stall frequency follows from the replay.
+
+The [offline editor test](test_intel222_ui.cjs) renders the Bass input separately from the other tracks. It adds notes 14.7 ms before steps 2 and 12, checks a queued scene and armed Overdub, and records an outgoing note and six clock pulse timestamps on a simulated MIDI port. Use the [2.21 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.21.0/studio.html) as `previous.html` and 2.22 as `studio.html`.
+
+```sh
+node --test workstation/test_intel222.cjs workstation/test_traces221.cjs workstation/test_matched.cjs
+node workstation/test_intel222_ui.cjs previous.html studio.html
+```
+
 ## Protecting the steps after paired rolls in 2.21
 
 In the [2.20 Intel desktop comparison](intel-apps-2.20.json), a 262.2 ms gap interrupted a dense passage. The scheduler arrived at step 415 just 15.546 ms late, below the restart threshold. Three notes and the reference marker missed their deadlines. The marker was ready 21.351 ms late. The preceding rolls on steps 412 and 413 gave advance notice of a busy passage, even though the delayed step itself had only four voices.

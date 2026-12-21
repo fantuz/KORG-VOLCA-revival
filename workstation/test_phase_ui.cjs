@@ -80,8 +80,9 @@ async function main(){
       wakeMs:intel.report.maxGapMs,rate:intel.report.rate,placement:'modeled'}
   ]
   const files=process.argv.slice(2)
-  const candidate=files.includes('--studio221')?'2.21':'2.20'
-  if(candidate==='2.21')files.splice(files.indexOf('--studio221'),1)
+  const flag=files.find(x=>['--studio221','--studio222'].includes(x))
+  const candidate=flag?'2.'+flag.slice(-2):'2.20'
+  if(flag)files.splice(files.indexOf(flag),1)
   if(files.at(-1)==='--step172'){
     files.pop()
     const {job,report}=require('./rehearsals-2.20.json').find(t=>

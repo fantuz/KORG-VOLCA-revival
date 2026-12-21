@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.21'
-  document.title='Volca Revival Studio 2.21 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.22'
+  document.title='Volca Revival Studio 2.22 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1075,17 +1075,22 @@ async function readyToPlay(generation,record=false,preview=null){
   let startup=gate()
   if(!startup){
     let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
+    const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
+      ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await timing.startupPoll(stock)
+        await timing.startupPoll(stock,cue)
         stock=null
         startup=gate(performance.now(),write)
       }
-    }finally{if($('status').textContent===notice)message(previous)}
+    }finally{
+      if(cue){cue.onended=null;cue.disconnect()}
+      if($('status').textContent===notice)message(previous)
+    }
   }
   if(generation!==transportGeneration)return false
   timing.lastStartup=startup

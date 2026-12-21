@@ -311,7 +311,7 @@ globalThis.StudioBenchmark=(()=>{
 
   // Bound the wait for Cancel, not the lifetime of the device. A slow close
   // must still finish before the next private timing context can open.
-  let closing=null,interrupted=false
+  let closing=null,interrupted=false,closedAt=null
   function release(ctx){
     const request=closing={ctx}
     request.done=(async()=>{
@@ -322,16 +322,27 @@ globalThis.StudioBenchmark=(()=>{
           return
         }
       }
-      if(request===closing)closing=null
+      if(request===closing){
+        closedAt=performance.now()
+        closing=null
+      }
     })()
     return request.done
   }
-  async function take(song,mode,signal,load,sustained,session=null,onRestart){
+  async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry){
     // A cancellation can return control before the device releases its
     // clock. Join that exact close on an immediate retry, never open two.
-    if(closing)await bounded(closing.failed?release(closing.ctx):closing.done,signal,300).catch(()=>{})
+    if(closing){
+      if(session)interrupted=true
+      await bounded(closing.failed?release(closing.ctx):closing.done,signal,300).catch(()=>{})
+    }
     if(signal?.aborted)throw Error('Timing check cancelled.')
     if(closing)throw Error('Previous timing audio is still closing. Try again shortly. If this persists, save your project and reopen Studio.')
+    if(session&&interrupted&&closedAt!==null){
+      const delay=StudioLongRehearsal.retryDelay()
+      if(delay)await StudioLongRehearsal.waitForRetry(closedAt+delay,signal,onRetry)
+      if(signal?.aborted)throw Error('Timing check cancelled.')
+    }
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
@@ -538,7 +549,7 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,workload='dense'}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,onRetry,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
     const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload,onClock)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
@@ -547,7 +558,7 @@ globalThis.StudioBenchmark=(()=>{
     busy=true
     try{
       const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
-      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart)
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart,onRetry)
       interrupted=false
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.

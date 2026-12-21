@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.21</title>
+<title>Volca Revival Studio 2.22</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1324,7 +1324,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.21</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.22</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -6557,6 +6557,23 @@ globalThis.TakeRecorder = (() => {
       this.bus=bus
       this.finish=finish
     }
+    // One zero sample ends at the existing opening threshold. Its ended
+    // event is a wake-up hint only. The transport always reads the clock.
+    openingCue(target){
+      const ctx=this.ctx
+      if(!Number.isFinite(target)||target<=ctx.currentTime)return null
+      let source
+      try{
+        source=ctx.createBufferSource()
+        source.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+        source.connect(this.bus)
+        source.start(target)
+        return source
+      }catch{
+        source?.disconnect()
+        return null
+      }
+    }
     // Load the processor during an existing warm-up. No input is connected
     // or recorded until start(). A cancelled warm-up can leave a pending load.
     prepare(){
@@ -7401,6 +7418,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.burstGuards=0
     this.sustainedGuards=0
     this.rollPairGuards=0
+    this.followGuards=0
+    this.chordGuards=0
     this.setupGuards=0
     this.setupPreview=false
     this.setupSeconds=0
@@ -7451,8 +7470,17 @@ globalThis.StudioTiming=class StudioTiming {
   }
   // Start the existing poll first. A disconnected node reserve can use
   // that wait without postponing the next clock check by a full poll.
-  startupPoll(voices){
-    const waiting=new Promise(resolve=>setTimeout(resolve,this.settings.poll))
+  startupPoll(voices,cue=null){
+    const waiting=new Promise(resolve=>{
+      if(!cue){setTimeout(resolve,this.settings.poll);return}
+      const finish=()=>{
+        clearTimeout(timer)
+        cue.onended=null
+        resolve()
+      }
+      const timer=setTimeout(finish,this.settings.poll)
+      cue.onended=finish
+    })
     voices?.prepareOpening()
     return waiting
   }
@@ -7569,7 +7597,8 @@ globalThis.StudioTiming=class StudioTiming {
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
-    if((this.pairPreview||this.pairTail)&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
+    if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
+      this.cancelRollPair()
     if(!this.local(ports,writing)){
       this.busyLive=false
       this.setupPreview=false
@@ -7666,14 +7695,15 @@ globalThis.StudioTiming=class StudioTiming {
   cancelRollPair(){
     this.pairTail=0
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview}
   get horizon(){
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
-    return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
+    return this.guard||this.followOpening?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
@@ -7682,8 +7712,11 @@ globalThis.StudioTiming=class StudioTiming {
     this.sinceRestart++
     this.steps++
     if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
-    this.pairTail=this.pairStart?2:Math.max(0,this.pairTail-1)
+    if(this.followOpening&&this.horizon===.075)this.followGuards++
+    if(this.chordPreview&&this.horizon===.208)this.chordGuards++
+    this.pairTail=this.pairStart?5:Math.max(0,this.pairTail-1)
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
     if(this.setupPreview)this.setupGuards++
     this.setupPreview=false
     this.stepEntry=now
@@ -7719,43 +7752,62 @@ globalThis.StudioTiming=class StudioTiming {
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
     this.pairStart=this.pairPreview=false
+    this.followOpening=this.chordPreview=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
     this.sustained=false
     this.setupPreview=false
-    if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null)return
+    if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null){
+      this.cancelRollPair()
+      return
+    }
     const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
     const watch=this.mode==='live'&&score.master>0
     // Two back-to-back large steps can exhaust the 208 ms window even
     // without a slow wake to warn us. Only count further for a possible
     // pair. Never extend a pending manual launch, MIDI route or overdub.
-    const paired=watch&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
+    const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
+    if(!paired)this.cancelRollPair()
     const checkPair=paired&&this.stepVoices>=16
+    const checkChord=this.pairTail>0&&this.pairTail<3&&!this.dense
     // A slow chord can consume another step's preparation budget inside
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly
+    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
     const solo=score.mix.some(m=>m.solo)
-    let count=0,audible=0
+    let count=0,audible=0,early=0
     for(let i=0;i<parts.length;i++){
       const mix=score.mix[i]
       if(mix.mute||solo&&!mix.solo)continue
       const n=Score.timeAt(score,i,next.position)
       if(n===null||!Score.active(parts[i].steps[n%parts[i].length],i))continue
       // Gates beyond this step cannot add another onset on it.
-      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
-      count+=events
-      if(mix.level)audible+=events
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8)))break
+      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked})
+      count+=events.length
+      if(mix.level){
+        audible+=events.length
+        if(checkChord)for(const hit of events)if(hit.offset<12)early++
+      }
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8))&&
+          (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
-    this.pairPreview=this.pairStart||paired&&this.pairTail>0&&audible>0
+    // Live keeps its 288 ms preview for the pair and the next two steps.
+    // After the usual three-step guard, the 2.21 misses at 89, 187 and 277
+    // had nine attacks in the first half of the step. Only those clusters
+    // keep 208 ms on the fourth and fifth steps after a pair.
+    this.pairPreview=watch&&(this.pairStart||this.pairTail>3&&audible>0)
+    this.chordPreview=checkChord&&early>=9
+    // A 42 ms wake can exhaust the usual 36 ms before the warning fires.
+    // Give just the next audible step in the same scene the 75 ms minimum.
+    this.followOpening=watch&&paired&&this.openingScene===next.scene&&
+      this.openingStep?.step===this.steps&&this.startLead===this.openingLead()&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
@@ -7838,6 +7890,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
     if(this.rollPairGuards)rows.push(this.rollPairGuards+' steps protected after paired rolls up to 288 ms')
+    if(this.chordGuards)rows.push(this.chordGuards+' busy chords protected after paired rolls at 208 ms')
+    if(this.followGuards)rows.push(this.followGuards+' steps protected after dense starts at 75 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
@@ -8309,7 +8363,7 @@ globalThis.StudioBenchmark=(()=>{
 
   // Bound the wait for Cancel, not the lifetime of the device. A slow close
   // must still finish before the next private timing context can open.
-  let closing=null,interrupted=false
+  let closing=null,interrupted=false,closedAt=null
   function release(ctx){
     const request=closing={ctx}
     request.done=(async()=>{
@@ -8320,16 +8374,27 @@ globalThis.StudioBenchmark=(()=>{
           return
         }
       }
-      if(request===closing)closing=null
+      if(request===closing){
+        closedAt=performance.now()
+        closing=null
+      }
     })()
     return request.done
   }
-  async function take(song,mode,signal,load,sustained,session=null,onRestart){
+  async function take(song,mode,signal,load,sustained,session=null,onRestart,onRetry){
     // A cancellation can return control before the device releases its
     // clock. Join that exact close on an immediate retry, never open two.
-    if(closing)await bounded(closing.failed?release(closing.ctx):closing.done,signal,300).catch(()=>{})
+    if(closing){
+      if(session)interrupted=true
+      await bounded(closing.failed?release(closing.ctx):closing.done,signal,300).catch(()=>{})
+    }
     if(signal?.aborted)throw Error('Timing check cancelled.')
     if(closing)throw Error('Previous timing audio is still closing. Try again shortly. If this persists, save your project and reopen Studio.')
+    if(session&&interrupted&&closedAt!==null){
+      const delay=StudioLongRehearsal.retryDelay()
+      if(delay)await StudioLongRehearsal.waitForRetry(closedAt+delay,signal,onRetry)
+      if(signal?.aborted)throw Error('Timing check cancelled.')
+    }
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
@@ -8536,7 +8601,7 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,workload='dense'}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,onRetry,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
     const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload,onClock)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
@@ -8545,7 +8610,7 @@ globalThis.StudioBenchmark=(()=>{
     busy=true
     try{
       const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
-      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart)
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart,onRetry)
       interrupted=false
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.
@@ -8639,6 +8704,40 @@ globalThis.StudioLongRehearsal=(()=>{
   function restartText(r){
     return 'Before recording, the reopened clock advanced '+r.audioClockMs.toFixed(1)+
       ' ms in '+r.playbackMs.toFixed(1)+' ms across '+r.advances+' advances.'
+  }
+  // Only a private Mac rehearsal retry needs the observed release interval.
+  // Keep the preceding clock readings and capture deadline separate.
+  function retryDelay(platform=globalThis.navigator?.platform){
+    return /^Mac/i.test(platform)?1500:0
+  }
+  async function waitForRetry(deadline,signal,onRetry){
+    const active=globalThis.navigator?.userActivation?.isActive
+    const remaining=()=>Math.ceil(deadline-performance.now())
+    if(signal?.aborted)throw Error('Timing check cancelled.')
+    if(remaining()<=0)return
+    onRetry?.(remaining())
+    await new Promise((resolve,reject)=>{
+      let timer
+      const cancel=()=>{
+        clearTimeout(timer)
+        reject(Error('Timing check cancelled.'))
+      }
+      function checkTime(){
+        const delay=remaining()
+        if(delay>0)timer=setTimeout(checkTime,delay)
+        else{
+          signal?.removeEventListener('abort',cancel)
+          resolve()
+        }
+      }
+      if(signal?.aborted)return cancel()
+      signal?.addEventListener('abort',cancel,{once:true})
+      checkTime()
+    })
+    if(signal?.aborted)throw Error('Timing check cancelled.')
+    if(globalThis.document?.hidden||active&&!globalThis.navigator?.userActivation?.isActive)
+      throw Error('Audio released. Bring Studio to the foreground and press Run 60 s again.')
+    onRetry?.(0)
   }
   function session(mode,cycles,progress,workload='dense',onClock){
     // The shorter option exercises the full path in tests, without advertising
@@ -9198,9 +9297,11 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Partial').hidden=el('Now').hidden=el('Restart').hidden=true
       level.hidden=el('Cancel').hidden=false
       el('Detail').hidden=true
-      status('Running silently. Keep Studio in the foreground…')
+      const running='Running silently. Keep Studio in the foreground…'
+      status(running)
       try{
         const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
+          onRetry:ms=>status(ms?'Waiting '+(Math.ceil(ms/100)/10).toFixed(1)+' s before reopening Mac audio. You can cancel.':running),
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
           onRestart:r=>{
             el('Restart').textContent=restartText(r)
@@ -9230,7 +9331,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,slowClock})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock})
 })()
 </script>
 <script>
@@ -9298,8 +9399,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.21'
-  document.title='Volca Revival Studio 2.21 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.22'
+  document.title='Volca Revival Studio 2.22 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -10311,17 +10412,22 @@ async function readyToPlay(generation,record=false,preview=null){
   let startup=gate()
   if(!startup){
     let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
+    const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
+      ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        await timing.startupPoll(stock)
+        await timing.startupPoll(stock,cue)
         stock=null
         startup=gate(performance.now(),write)
       }
-    }finally{if($('status').textContent===notice)message(previous)}
+    }finally{
+      if(cue){cue.onended=null;cue.disconnect()}
+      if($('status').textContent===notice)message(previous)
+    }
   }
   if(generation!==transportGeneration)return false
   timing.lastStartup=startup
@@ -10966,12 +11072,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.21.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.22.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.21.html'
+    a.download='Volca-Revival-Studio-2.22.html'
     a.click()
   }
 }

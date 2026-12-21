@@ -139,17 +139,17 @@ function sweep(mode,preview,cost,watchSetup=true){
 }
 
 test('advance notice protects first roll setups under modeled Intel Mac pressure',()=>{
-  for(const [cost,prior,earlyBefore,earlyAfter] of [[.002,0,29,37],[.092,160,24,37],[.154,40,45,49]]){
+  for(const [cost,prior,earlyBefore,earlyAfter] of [[.002,0,29,48],[.092,160,24,48],[.154,40,45,51]]){
     for(const mode of ['live','balanced','stage']){
       const old=sweep(mode,false,cost),roll=sweep(mode,true,cost,false),candidate=sweep(mode,true,cost)
       assert.equal(candidate[3],668)
       if(mode==='stage')assert.deepEqual(candidate,old)
       else{
         assert.deepEqual(old,[0,prior,0,668,earlyBefore])
-        // With 92 ms setup, the Live pair preview alone covers the same
-        // four additional steps as the slower-setup guard in both modes.
-        assert.deepEqual(roll,[0,0,0,668,mode==='live'&&cost===.092?41:earlyAfter])
-        assert.deepEqual(candidate,[0,0,0,668,cost===.092?41:earlyAfter])
+        // Track the extra early reads on the sustained paired-roll score.
+        // A 154 ms setup warning already covers some of these later chords.
+        assert.deepEqual(roll,[0,0,0,668,earlyAfter])
+        assert.deepEqual(candidate,[0,0,0,668,earlyAfter])
       }
     }
   }

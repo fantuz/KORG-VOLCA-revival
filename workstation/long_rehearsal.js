@@ -43,6 +43,40 @@ globalThis.StudioLongRehearsal=(()=>{
     return 'Before recording, the reopened clock advanced '+r.audioClockMs.toFixed(1)+
       ' ms in '+r.playbackMs.toFixed(1)+' ms across '+r.advances+' advances.'
   }
+  // Only a private Mac rehearsal retry needs the observed release interval.
+  // Keep the preceding clock readings and capture deadline separate.
+  function retryDelay(platform=globalThis.navigator?.platform){
+    return /^Mac/i.test(platform)?1500:0
+  }
+  async function waitForRetry(deadline,signal,onRetry){
+    const active=globalThis.navigator?.userActivation?.isActive
+    const remaining=()=>Math.ceil(deadline-performance.now())
+    if(signal?.aborted)throw Error('Timing check cancelled.')
+    if(remaining()<=0)return
+    onRetry?.(remaining())
+    await new Promise((resolve,reject)=>{
+      let timer
+      const cancel=()=>{
+        clearTimeout(timer)
+        reject(Error('Timing check cancelled.'))
+      }
+      function checkTime(){
+        const delay=remaining()
+        if(delay>0)timer=setTimeout(checkTime,delay)
+        else{
+          signal?.removeEventListener('abort',cancel)
+          resolve()
+        }
+      }
+      if(signal?.aborted)return cancel()
+      signal?.addEventListener('abort',cancel,{once:true})
+      checkTime()
+    })
+    if(signal?.aborted)throw Error('Timing check cancelled.')
+    if(globalThis.document?.hidden||active&&!globalThis.navigator?.userActivation?.isActive)
+      throw Error('Audio released. Bring Studio to the foreground and press Run 60 s again.')
+    onRetry?.(0)
+  }
   function session(mode,cycles,progress,workload='dense',onClock){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
@@ -601,9 +635,11 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Partial').hidden=el('Now').hidden=el('Restart').hidden=true
       level.hidden=el('Cancel').hidden=false
       el('Detail').hidden=true
-      status('Running silently. Keep Studio in the foreground…')
+      const running='Running silently. Keep Studio in the foreground…'
+      status(running)
       try{
         const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
+          onRetry:ms=>status(ms?'Waiting '+(Math.ceil(ms/100)/10).toFixed(1)+' s before reopening Mac audio. You can cancel.':running),
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
           onRestart:r=>{
             el('Restart').textContent=restartText(r)
@@ -633,5 +669,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,slowClock})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock})
 })()

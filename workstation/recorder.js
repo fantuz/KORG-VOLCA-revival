@@ -109,6 +109,23 @@ globalThis.TakeRecorder = (() => {
       this.bus=bus
       this.finish=finish
     }
+    // One zero sample ends at the existing opening threshold. Its ended
+    // event is a wake-up hint only. The transport always reads the clock.
+    openingCue(target){
+      const ctx=this.ctx
+      if(!Number.isFinite(target)||target<=ctx.currentTime)return null
+      let source
+      try{
+        source=ctx.createBufferSource()
+        source.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+        source.connect(this.bus)
+        source.start(target)
+        return source
+      }catch{
+        source?.disconnect()
+        return null
+      }
+    }
     // Load the processor during an existing warm-up. No input is connected
     // or recorded until start(). A cancelled warm-up can leave a pending load.
     prepare(){

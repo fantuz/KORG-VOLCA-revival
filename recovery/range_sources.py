@@ -122,9 +122,13 @@ def _source_support(rows, pairs, board, target, excluded):
     return totals
 
 
-def compare(sessions, *, corrections=None):
+def compare(sessions, *, corrections=None, previous=None):
     result = collections_review.compare(sessions)
-    if corrections is not None:
+    if previous is not None:
+        if corrections is None:
+            raise ValueError("A previous history needs a candidate")
+        label_history.compare_histories(sessions, previous, corrections, result)
+    elif corrections is not None:
         label_history.apply(sessions, corrections, result)
     target_id = len(sessions)
     direct = [pair for pair in result["pairs"] if pair["b"] == target_id]
@@ -166,12 +170,16 @@ def main(argv=None):
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--correction-template", action="store_true")
     options.add_argument("--corrections", type=Path)
+    cli.add_argument("--previous-corrections", type=Path,
+                     help="Check whether --corrections preserves the earlier ordered decisions")
     args = cli.parse_args(argv)
     try:
         if not 2 <= len(args.session) <= collections_review.MAX_SESSIONS:
             raise ValueError("Invalid session count")
         sessions = [[catalog.read(folder / (name + ".json")) for name in collections_review.FIELDS]
                     for folder in args.session]
+        if args.previous_corrections and not args.corrections:
+            raise ValueError("Missing candidate")
         if args.correction_template:
             collections_review.compare(sessions)
             print(json.dumps(label_history.template(sessions), indent=2))
@@ -179,7 +187,10 @@ def main(argv=None):
         ledger = catalog.read(args.corrections) if args.corrections else None
         if args.corrections and ledger is None:
             raise ValueError("Expected a corrections ledger")
-        result = compare(sessions, corrections=ledger)
+        prior = catalog.read(args.previous_corrections) if args.previous_corrections else None
+        if args.previous_corrections and prior is None:
+            raise ValueError("Missing earlier history")
+        result = compare(sessions, corrections=ledger, previous=prior)
     except (ValueError, OSError):
         print("Cannot compare ranges. Check the session folders and instrument records.", file=sys.stderr)
         return 2

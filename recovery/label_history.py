@@ -1,5 +1,6 @@
 """Review later label statements without rewriting a Bass or Keys session."""
 
+from copy import deepcopy
 from hashlib import sha256
 import re
 
@@ -22,6 +23,52 @@ def _references(value):
             yield from _references(item)
     elif acquisitions._reference(value):
         yield value
+
+
+def compare_histories(sessions, previous, candidate, result):
+    """Check for a strict continuation, without assigning trust to either copy."""
+    prior = deepcopy(result)
+    apply(sessions, previous, prior)
+    apply(sessions, candidate, result)
+    old, new = previous["events"], candidate["events"]
+    prefix = 0
+    for left, right in zip(old, new):
+        if left != right:
+            break
+        prefix += 1
+
+    # Event numbers are local to a list. Compare the actual predecessor
+    # references so a deleted event on another board cannot hide a fork.
+    def index(events):
+        return {e["evidence"]: (n, e["session"], e["board"], e["alias"],
+                                events[e["previous"]-1]["evidence"] if e["previous"] else None)
+                for n, e in enumerate(events, 1)}
+
+    before, after = index(old), index(new)
+    retained = [key for key in before if key in after]
+    changed = [[before[k][0], after[k][0]] for k in retained if before[k][1:] != after[k][1:]]
+    removed = [v[0] for k, v in before.items() if k not in after]
+    added = [v[0] for k, v in after.items() if k not in before]
+    reordered = retained != [key for key in after if key in before]
+    if prefix == len(old):
+        state = "extended" if added else "identical"
+    elif changed or added:
+        state = "diverged"
+    else:
+        state = "reordered" if reordered else "omitted"
+
+    result["history_comparison"] = dict(
+        state=state, common_prefix=prefix, removed=removed, added=added,
+        changed=changed, reordered=reordered,
+        previous=prior.get("label_history", dict(events=[], cross_controller=[])),
+        candidate=result.get("label_history", dict(events=[], cross_controller=[])))
+    if prefix != len(old):
+        result["status"] = "conflicts"
+        # Do not reinstate a withdrawn source, even if the new list is empty.
+        # Preserve exclusions from both independently validated histories.
+        for board in board_records.BOARDS:
+            excluded = result["source_index"]["excluded"]
+            excluded[board] = sorted(set(excluded[board]) | set(prior["source_index"]["excluded"][board]))
 
 
 def apply(sessions, ledger, result):
