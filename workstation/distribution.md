@@ -34,7 +34,7 @@ The [Studio 2.25 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if ($entries.Count -ne 180) { throw "Expected 180 checksums" }
+if ($entries.Count -ne 181) { throw "Expected 181 checksums" }
 foreach ($entry in $entries) {
     $expected, $name = $entry -split '  ', 2
     $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256 -ErrorAction Stop).Hash

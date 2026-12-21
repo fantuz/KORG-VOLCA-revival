@@ -1,0 +1,68 @@
+name: Studio 2.25 Apple silicon desktop timeout check
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Studio build run from this exact revision
+        type: string
+        required: true
+      digest:
+        description: Expected Apple silicon disk image SHA-256
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repeat:
+    runs-on: macos-26
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Fetch the original 2.25 Apple silicon build
+        env:
+          BUILD_ID: ${{ inputs.build }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_ID" --jq '.head_sha + ":" + .path')" = "$GITHUB_SHA:.github/workflows/studio.yml"
+          if ! gh run download "$BUILD_ID" --repo "$GITHUB_REPOSITORY" --name "studio-macOS-ARM64" --dir build/ci; then
+            gh release download studio-v2.25.0 --repo "$GITHUB_REPOSITORY" --pattern '*-macos-arm64.dmg' --dir build/ci
+          fi
+      - name: Repeat all three workloads on three fresh launches
+        env:
+          STUDIO_LONG_MODE: balanced
+          EXPECTED: ${{ inputs.digest }}
+        shell: python
+        run: |
+          import os, plistlib
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd()))
+          from desktop import pack
+          image, = Path("build/ci").rglob("Volca-Revival-Studio-2.25.0-macos-arm64.dmg")
+          if pack.checksum(image) != os.environ["EXPECTED"]:
+              raise ValueError("Different disk image")
+          pack.BUILD.mkdir(parents=True, exist_ok=True)
+          mount = Path("build/disk").resolve()
+          mount.mkdir()
+          app = mount.parent / (pack.TITLE + ".app")
+          pack.run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, image.resolve(), timeout=60)
+          try:
+              pack.run("ditto", mount / app.name, app, timeout=90)
+          finally:
+              pack.run("hdiutil", "detach", mount, timeout=45)
+          pack.run("codesign", "--verify", "--deep", "--strict", app, timeout=60)
+          info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+          if info["CFBundleShortVersionString"] != "2.25.0":
+              raise ValueError("Wrong bundle version")
+          for attempt in range(1, 4):
+              print("Apple silicon repeat", attempt, pack.checksum(image), flush=True)
+              pack.smoke(app / "Contents/MacOS/Electron")

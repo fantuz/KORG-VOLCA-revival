@@ -12,6 +12,27 @@ Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later
 
 This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
 
+## First deadlines in 2.25
+
+Choose **MIDI → Timing → Compare saved timing → First attack & timer gaps**. Open the [2.24 independent comparison](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/Repeat-2.23-vs-2.24.json) and select **Late probe 1 or 2**. Look for the Intel desktop Live reference take with a **−10.83 ms** ready margin. Its first callback had the full 24 ms, and the probe still entered voice construction with 24 ms left. Setup took 34.83 ms on the audio clock. The source moved 10.83 ms later. All six attacks aligned and the largest measured deviation was 13.356 ms.
+
+For an aligned Live take without a restart, compare **24 ms lead · modeled margin** with **44 ms lead · modeled margin**. Studio subtracts the first ready margin from the observed lead to get the work done before the first probe was ready. It then subtracts this elapsed audio time from each lead. This includes any earlier voices in the first step. Missing or inconsistent timings suppress the model.
+
+| First local Live opening | Clock target | Lead | Modeled margin for 34.83 ms of work |
+| --- | ---: | ---: | ---: |
+| Reference | 60 ms | 24 ms | −10.83 ms |
+| Dense | 40 ms | 44 ms | +9.17 ms |
+
+The model holds the work fixed. Real dense openings have more voices. Both targets plus their leads total 84 ms of audio time. This does not establish the elapsed time from a click to a speaker. The [offline replay](test_intel225_ui.cjs) tests the two budgets on the same six-marker score and delays only the first marker. Its rendered peaks can differ from the original capture.
+
+A fresh local Live start with a single unshifted Bass VCO 1 attack can now prepare three gains, a filter and two oscillators during its existing clock wait. The nodes remain disconnected until a matching sequenced voice uses them. A ready clock skips the preparation. MIDI input, output, routed buses, external clock, Overdub, previews and dense openings retain their prior behavior. The six-node reserve changes no deadline. The reference benchmark records `preparedBass` when it runs in Live. A successful reservation alone cannot establish how much of a previous delay came from allocation.
+
+### A short timing check timed out
+
+Choose **Timeouts with progress** in the same panel. Studio retains the last stage, elapsed time, audio clock reading, steps and probes queued, setup misses, restarts and any observed first margin and longest timer gap. You can tell an unfinished start from a wait for the recorder or the offline reference. The desktop check uses the same data as the browser. The starts CSV adds `timeout_` fields when a snapshot is available.
+
+Queued probes may never have sounded. A timed-out take remains unavailable with no attack count or inferred score. No partial WAV is kept. A canceled test, process exit, or an older file such as the [2.24 Apple silicon timeout](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/Hosted-2.23-vs-2.24.json) can lack this evidence. Save the original report before retrying and compare the same workload and mode order on the same output.
+
 ## Intel alignment in 2.24
 
 Open **MIDI → Timing → Compare saved timing**. Load the [independent 2.23 comparison](../docs/studio-2.23/Repeat-2.22-vs-2.23.json) and expand **First attack & timer gaps**. The starts CSV includes every take and the new clock columns, even when a filter is active. Reading a report leaves the project and its MIDI routes alone.
