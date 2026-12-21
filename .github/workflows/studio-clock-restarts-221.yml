@@ -1,0 +1,40 @@
+name: Studio 2.20 and 2.21 repeated immediate and delayed Mac restarts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, order: forward}
+          - {os: macos-26, order: reverse}
+          - {os: macos-15-intel, order: forward}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 83ab0a82868c19a25a8f946267492178418a1dbc
+          path: build/baseline
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify both editors and install Chromium
+        run: |
+          echo "20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f  build/baseline/studio.html" | shasum -a 256 -c -
+          echo "ef629e9152e8816180ef1fa791804604acbeb5a7e9beedb681b63cc015282ad6  studio.html" | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Measure eight dense restarts on a single browser with the original 150 second limit
+        env:
+          RUNNER_IMAGE: ${{ matrix.os }}
+          CONTROL_ORDER: ${{ matrix.order }}
+        run: node workstation/test_clock_restarts221.cjs build/baseline/studio.html studio.html

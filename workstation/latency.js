@@ -45,6 +45,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.previewGuards=0
     this.burstGuards=0
     this.sustainedGuards=0
+    this.rollPairGuards=0
     this.setupGuards=0
     this.setupPreview=false
     this.setupSeconds=0
@@ -139,6 +140,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.guard=0
     this.pressure=0
     this.dense=0
+    this.cancelRollPair()
     this.busyLive=false
     this.rollPreview=false
     this.burstUntil=null
@@ -181,6 +183,7 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.cancelRollPair()
     this.recovery=recover?{shift,remaining:shift}:null
     return next
   }
@@ -211,6 +214,7 @@ globalThis.StudioTiming=class StudioTiming {
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
+    if((this.pairPreview||this.pairTail)&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
     if(!this.local(ports,writing)){
       this.busyLive=false
       this.setupPreview=false
@@ -304,9 +308,14 @@ globalThis.StudioTiming=class StudioTiming {
     const recent=this.gaps.slice().sort((x,y)=>x-y)
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview}
+  cancelRollPair(){
+    this.pairTail=0
+    this.pairStart=this.pairPreview=false
+  }
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview}
   get horizon(){
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
+    if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
     return this.guard?Math.max(.075,this.settings.ahead):this.settings.ahead
@@ -317,6 +326,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
+    if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
+    this.pairTail=this.pairStart?2:Math.max(0,this.pairTail-1)
+    this.pairStart=this.pairPreview=false
     if(this.setupPreview)this.setupGuards++
     this.setupPreview=false
     this.stepEntry=now
@@ -351,6 +363,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.pairStart=this.pairPreview=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
@@ -360,6 +373,11 @@ globalThis.StudioTiming=class StudioTiming {
     const uneven=Math.abs(this.clockRun)>=2&&score.master>0&&this.mode!=='stage'
     const stressed=this.sustainedUntil!==null&&score.master>0
     const watch=this.mode==='live'&&score.master>0
+    // Two back-to-back large steps can exhaust the 208 ms window even
+    // without a slow wake to warn us. Only count further for a possible
+    // pair. Never extend a pending manual launch, MIDI route or overdub.
+    const paired=watch&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
+    const checkPair=paired&&this.stepVoices>=16
     // A slow chord can consume another step's preparation budget inside
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
@@ -379,8 +397,10 @@ globalThis.StudioTiming=class StudioTiming {
       const events=Score.events(parts[i],i,n,n+1,{linked:score.linked}).length
       count+=events
       if(mix.level)audible+=events
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=8))break
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8)))break
     }
+    this.pairStart=checkPair&&audible>=16
+    this.pairPreview=this.pairStart||paired&&this.pairTail>0&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
@@ -462,6 +482,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.pressureGuards)rows.push(this.pressureGuards+' extensions to 112 ms')
     if(this.denseGuards)rows.push(this.denseGuards+' dense extensions to 208 ms')
     if(this.previewGuards)rows.push(this.previewGuards+' early roll extensions to 208 ms')
+    if(this.rollPairGuards)rows.push(this.rollPairGuards+' steps protected after paired rolls up to 288 ms')
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')

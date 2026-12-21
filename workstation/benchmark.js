@@ -311,22 +311,27 @@ globalThis.StudioBenchmark=(()=>{
 
   // Bound the wait for Cancel, not the lifetime of the device. A slow close
   // must still finish before the next private timing context can open.
-  let closing=null
-  async function release(ctx){
+  let closing=null,interrupted=false
+  function release(ctx){
     const request=closing={ctx}
-    try{await ctx.close()}
-    catch{
-      if(ctx.state!=='closed'){
-        request.failed=true
-        return
+    request.done=(async()=>{
+      try{await ctx.close()}
+      catch{
+        if(ctx.state!=='closed'){
+          request.failed=true
+          return
+        }
       }
-    }
-    closing=null
+      if(request===closing)closing=null
+    })()
+    return request.done
   }
-  async function take(song,mode,signal,load,sustained,session=null){
-    if(closing?.failed)await bounded(release(closing.ctx),null,300).catch(()=>{})
-    if(closing)throw Error('Previous timing audio is still closing. Try again shortly. If this persists, save your project and reopen Studio.')
+  async function take(song,mode,signal,load,sustained,session=null,onRestart){
+    // A cancellation can return control before the device releases its
+    // clock. Join that exact close on an immediate retry, never open two.
+    if(closing)await bounded(closing.failed?release(closing.ctx):closing.done,signal,300).catch(()=>{})
     if(signal?.aborted)throw Error('Timing check cancelled.')
+    if(closing)throw Error('Previous timing audio is still closing. Try again shortly. If this persists, save your project and reopen Studio.')
     const timing=new StudioTiming()
     timing.select(mode)
     const {poll}=timing.settings
@@ -395,8 +400,16 @@ globalThis.StudioBenchmark=(()=>{
       const opening=[load??song,loadSteps?.[0]??steps[0]]
       let stock=band&&timing.opening(ctx,...opening)?band.voices:null
       const gate=timing.startupGate(ctx,...opening)
+      const restart=session&&interrupted?StudioLongRehearsal.restartGate(ctx,running):null
       let startup
-      while(!closed&&!(startup=gate())){
+      while(!closed){
+        const stamp=performance.now()
+        startup=gate(stamp)
+        const progress=restart?.(stamp,!!startup)
+        if(startup&&(!restart||progress.ready)){
+          if(restart)onRestart?.(progress)
+          break
+        }
         await timing.startupPoll(stock)
         stock=null
       }
@@ -525,7 +538,7 @@ globalThis.StudioBenchmark=(()=>{
 
   // One clock and one uninterrupted capture for the entire rehearsal.
   // The ordinary paired benchmark keeps its original score and receipt.
-  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,workload='dense'}={}){
+  async function rehearse({signal,mode='balanced',cycles=8,onProgress,onClock,onPartial,onRestart,workload='dense'}={}){
     if(busy)throw Error('A timing check is already running.')
     const session=StudioLongRehearsal.session(mode,cycles,onProgress,workload,onClock)
     if(signal?.aborted)throw Error('Rehearsal cancelled.')
@@ -534,7 +547,8 @@ globalThis.StudioBenchmark=(()=>{
     busy=true
     try{
       const song=session.repeat(fixture(true)),load=workload==='reference'?null:session.repeat(denseFixture(true))
-      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session)
+      const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,true,session,onRestart)
+      interrupted=false
       // Reuse one offline four-bar reference. Compare all bars with a
       // single offset so a mid-song slip survives the block boundaries.
       const ref=await bounded(StudioMix.render(fixture(true),-1,1,4).then(measure),signal,6000)
@@ -543,6 +557,7 @@ globalThis.StudioBenchmark=(()=>{
       const measured=await bounded(measure(wav,trace,continuity),signal,6000)
       return session.finish(metrics,compare(measured,reference,true,cycles))
     }catch(error){
+      interrupted=true
       const reason=signal?.aborted?'cancelled':error.message?.startsWith('Audio timed out')?'timeout':
         error.message?.startsWith('Audio clock stopped')?'stopped':'interrupted'
       const partial=session.snapshot(reason)

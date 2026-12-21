@@ -120,10 +120,13 @@ globalThis.TakeRecorder = (() => {
       }
       return this.module
     }
-    async start({timing=false,actionAt=null}={}){
+    async start({timing=false,actionAt=null,cancelled=null}={}){
+      if(!this.node)await this.prepare()
+      if(this.abandoned)throw Error("Audio was interrupted.")
+      // Stop can arrive during the module load. Keep the prepared module
+      // for a retry, but don't connect a writer or start a cancelled take.
+      if(cancelled?.())return
       if(!this.node){
-        await this.prepare()
-        if(this.abandoned)throw Error("Audio was interrupted.")
         // The timing recorder consumes the meter directly. Connecting
         // another silent destination can let the browser change clocks
         // after prolonged silence. The ordinary set recorder is unchanged.

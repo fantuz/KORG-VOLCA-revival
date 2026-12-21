@@ -8,7 +8,8 @@ const live=process.argv.includes('--live')
 const warmSeries=process.argv.includes('--warm-series')
 const coldSeries=process.argv.includes('--cold-series')
 const current=process.argv.includes('--study220')
-const study=current||process.argv.includes('--study219')
+const paired=process.argv.includes('--cold-record')
+const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
 async function trial(browser,file,dense,record,warm,disabled=false){
@@ -21,7 +22,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -66,6 +67,24 @@ async function trial(browser,file,dense,record,warm,disabled=false){
         }
       }
       const recordStart=TakeRecorder.prototype.start
+      if(paired){
+        const createURL=URL.createObjectURL.bind(URL)
+        URL.createObjectURL=blob=>{
+          const href=createURL(blob)
+          window.latestBlob={href,blob}
+          return href
+        }
+        const load=TakeRecorder.prototype.prepare
+        TakeRecorder.prototype.prepare=function(...args){
+          const first=!this.module
+          const task=load.apply(this,args)
+          if(first){
+            window.writer={requestedMs:round(performance.now()-action),duringSetup:!graphReady}
+            task.then(()=>{window.writer.readyMs=round(performance.now()-action)},()=>{})
+          }
+          return task
+        }
+      }
       TakeRecorder.prototype.start=async function(...args){
         const start=performance.now()
         await recordStart.apply(this,args)
@@ -153,7 +172,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding,disabled})
+    },{dense,record,warm,live,series,sounding,disabled,paired})
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
@@ -167,7 +186,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
       result.preparation=await page.evaluate(()=>window.preparation??null)
       if(await page.evaluate(()=>!!timing.openingStep)){
         const {step,voices,late,minimumMs}=await page.evaluate(()=>timing.openingStep)
-        if(current&&result.edition.endsWith('2.20')){
+        if(paired||current&&result.edition.endsWith('2.20')){
           result.margins=await page.evaluate(()=>{
             const {firstMs,lastMs}=timing.openingStep
             return {firstMs:+firstMs.toFixed(3),lastMs:+lastMs.toFixed(3)}
@@ -200,7 +219,7 @@ async function trial(browser,file,dense,record,warm,disabled=false){
       if(warm)assert.equal(result.clock.policy,'warm')
       if(result.clock.policy==='steady')assert.ok(result.clock.steady>=3&&result.clock.clockAgeMs>=100)
     }
-    if(result.clock&&!record&&!warm){
+    if(result.clock&&!record&&!warm&&!paired){
       await page.click('#play')
       await page.waitForFunction(()=>playing)
       const replay=await page.evaluate(()=>({lead:timing.startLead,target:timing.lastStartup.targetMs}))
@@ -214,23 +233,54 @@ async function trial(browser,file,dense,record,warm,disabled=false){
         const own=await page.evaluate(()=>({raw:recorder.firstSignal,rate:ctx.sampleRate,
           estimated:TakeRecorder.firstMs(recorder.firstSignal,ctx.sampleRate),
           ui:document.getElementById('takeLatency').textContent}))
-        assert.equal(own.raw.frame,await page.evaluate(()=>window.firstFrame))
-        assert.ok(own.ui.includes(Math.round(own.estimated)+' ms'))
+        if(own.raw.sample>=128&&own.estimated!=null)assert.ok(own.ui.includes(Math.round(own.estimated)+' ms'))
+        else assert.ok(paired&&own.ui.includes('Audio present'))
+        if(!paired)assert.equal(own.raw.frame,await page.evaluate(()=>window.firstFrame))
         result.recordEstimateMs=own.estimated
+        if(paired){
+          const data=await page.evaluate(async()=>{
+            if(window.latestBlob.href!==document.getElementById('wav').href)throw Error('Missing take')
+            const wav=await window.latestBlob.blob.arrayBuffer()
+            const samples=new Int16Array(wav,44)
+            const signal=samples.findIndex(v=>Math.abs(v)>=66)
+            return {writer:window.writer,frames:samples.length/2,first:Math.floor(signal/2),
+              deltaFrames:recorder.firstSignal.frame-window.firstFrame}
+          })
+          assert.equal(data.first,own.raw.sample)
+          assert.equal(data.writer.duringSetup,result.edition.endsWith('2.21'))
+          assert.ok(data.writer.readyMs>=data.writer.requestedMs)
+          result.wav=data
+        }
       }
     }
     assert.deepEqual(errors,[])
     assert.equal(await page.evaluate(()=>!!ports.access),false)
-    if(study)return {...result,browser:browser.version(),status:witnessed?'observed':'unverified-onset'}
+    const verified=witnessed&&(!paired||!record||result.wav.first>=128&&result.wav.deltaFrames===0)
+    if(study)return {...result,browser:browser.version(),status:verified?'observed':'unverified-onset'}
     console.log(JSON.stringify({browser:browser.version(),...result}))
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(paired){
+      assert.ok(live&&files.length===2&&!series)
+      const n=process.argv.includes('--smoke')?1:10
+      const count=[0,0,0,0]
+      // Both buttons on both editions, then reverse. Each click gets a new page.
+      for(let i=0;i<n*8;i++){
+        const arm=[0,3,1,2,2,1,3,0][i%8],edition=arm%2?'2.21':'2.20'
+        const measurement=await trial(browser,files[arm%2],true,arm>=2,false)
+        assert.equal(measurement.edition,'Volca Revival Studio '+edition)
+        if(measurement.status==='observed')count[arm]++
+        console.log('Cold click '+JSON.stringify({run:i+1,arm,edition,measurement}))
+      }
+      assert.ok(count.every(v=>v>=(n===1?1:15)),'Too few verified starts')
+      return
+    }
     if(study){
       assert.ok(series&&live&&files.length===2)
       // Rotate all three cold conditions, then reverse, to vary startup order.

@@ -146,9 +146,9 @@ test('advance notice protects first roll setups under modeled Intel Mac pressure
       if(mode==='stage')assert.deepEqual(candidate,old)
       else{
         assert.deepEqual(old,[0,prior,0,668,earlyBefore])
-        assert.deepEqual(roll,[0,0,0,668,earlyAfter])
-        // A costly roll pulls four additional following steps over 112 ms
-        // ahead at the middle setting, without dropping or doubling voices.
+        // With 92 ms setup, the Live pair preview alone covers the same
+        // four additional steps as the slower-setup guard in both modes.
+        assert.deepEqual(roll,[0,0,0,668,mode==='live'&&cost===.092?41:earlyAfter])
         assert.deepEqual(candidate,[0,0,0,668,cost===.092?41:earlyAfter])
       }
     }

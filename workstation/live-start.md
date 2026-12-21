@@ -26,3 +26,11 @@ The [2.14 Intel observation](https://github.com/fantuz/KORG-VOLCA-revival/blob/m
 For a private check, run **Live** with all **23 parts** in the one-minute rehearsal. Save either the complete report or the partial file and compare the same output in the [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.15/intel.html). Use the short sustained timing comparison for onset detail. A probe's residual after alignment, a scheduled voice's margin, elapsed time and the delay through your speakers are different measurements. The tests have no microphone or physical MIDI input.
 
 [Read the timing study](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.15.md) · [Interrupted rehearsals](partial-clock.md) · [Live edits](edit-feedback.md)
+
+## Cold Record in 2.21
+
+Press **Record set** while stopped on the internal clock. Studio requests the local audio writer as soon as the new audio context and master meter exist. It can load while the mixer is built. Like Play, a dense local opening prepares disconnected voices during the clock wait. The writer stays disconnected until the transport is ready. Neither the 40 ms Live warm-up target nor the 44 ms dense opening lead is shortened.
+
+If you press Stop while the writer is loading, the canceled request cannot arm a recording. The previous WAV remains available until a new take replaces it. If you join playback or follow MIDI, the first-signal measurement stays blank. A blank measurement does not imply silence. Always save a take you want to keep before closing the tab.
+
+The paired study starts on a fresh page for every click, with 20 Play and 20 Record clicks per edition per computer. A separate observer checks both buttons. For Record, it also checks the clicked WAV link, the actual first nonquiet stereo sample and the recorder's own audio frame. A short lead-in or disagreement between observers is reported separately. Cold refers to a fresh audio context within a running browser. The timing excludes the physical audio interface and speakers.

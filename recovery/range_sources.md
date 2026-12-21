@@ -149,3 +149,25 @@ pair, including two earlier reports. Exit 2 means an invalid collection or
 unreadable input. A majority cannot resolve conflicting evidence. The
 [research notes](research.md) explain why exact range boundaries matter.
 Physical recovery and whole-instrument coverage remain unverified.
+
+## Review a correction or withdrawal
+
+Studio 2.21 can keep a private list of later statements alongside an ordered set of original Bass or Keys sessions. Use the same session folders in the same order throughout. The last session is still the target.
+
+```sh
+python -m recovery.range_sources --session FIRST --session SECOND --correction-template
+python -m recovery.range_sources --session FIRST --session SECOND --corrections PRIVATE.json
+```
+
+Save the template output privately. Keep its original digest and append entries to `events`. This fictional pair corrects the panel alias from the first session's coverage record, then withdraws that correction.
+
+```json
+[
+  {"session":1,"board":"panel","previous":0,"alias":"panel-b","evidence":"ref:review-one"},
+  {"session":1,"board":"panel","previous":1,"alias":null,"evidence":"ref:review-two"}
+]
+```
+
+Use a unique local evidence reference for each statement. The first event for a session and controller points to zero. Each later one must name the latest event number for that session and controller, counting from one across the file. A withdrawal is final for this history. Keep the originals and every version of the list. The digest binds the ordered input records. It cannot authenticate the operator or prevent editing of the event list.
+
+The report preserves original pairs and exact disagreements. Corrected or withdrawn reports cannot be independent witnesses for that controller. Reports using the same capture or final input are excluded as well. Cross-controller reuse stays a conflict. The report uses local numbers and revision identifiers in place of the private labels. Review original identities separately before accepting any new service evidence. Exit 1 means unresolved evidence, including a correction. Exit 2 indicates invalid input. This tool never communicates with a board.

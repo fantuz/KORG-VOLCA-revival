@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.20'
-  document.title='Volca Revival Studio 2.20 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.21'
+  document.title='Volca Revival Studio 2.21 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -296,6 +296,7 @@ function selectScene(s){
     const detail=(replaced?' · Replaced '+S.letters[sceneLaunch.scene]:'')+
       (prior?' · '+S.letters[prior.scene]+' already scheduled for bar '+fmt(prior.bar+1):'')
     sceneLaunch={scene:s,bar,detail}
+    timing.cancelRollPair()
     clock.queued=s
   }else{
     if(clock)halt(true)
@@ -846,7 +847,7 @@ function applyMix(){
   graph.update(tempoScore())
 }
 let health,paintFrame
-async function audio(rebuild=false,coldPlay=false){
+async function audio(rebuild=false,coldPlay=false,coldRecord=false){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
@@ -854,13 +855,16 @@ async function audio(rebuild=false,coldPlay=false){
     const owner=ctx=new AudioContext({latencyHint:StudioOutput.current})
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
     try{
-      graph=new StudioMix(ctx,p)
       meter=ctx.createAnalyser();meter.fftSize=1024
+      recorder=new TakeRecorder(ctx,meter,saveTake)
+      // Load only on a Record request. The writer stays disconnected until
+      // the transport has checked its generation and audio is ready.
+      if(coldRecord&&owner.audioWorklet)recorder.prepare()
+      graph=new StudioMix(ctx,p)
       levels=new Float32Array(meter.fftSize)
       graph.output.connect(meter);meter.connect(ctx.destination)
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
-      recorder=new TakeRecorder(ctx,meter,saveTake)
       applyMix()
       paintFrame=requestAnimationFrame(update)
     }catch(err){suspendStudio('Cannot prepare audio.');throw err}
@@ -958,6 +962,8 @@ function schedule(firstStamp){
     }
     when+=scheduleOne(when,firstStamp)
     timing.previewNext(p,clock,ports,write)
+    // advance() can clear clock.queued before the requested bar is read.
+    if(sceneLaunch&&sceneLaunch.state!=='Reached')timing.cancelRollPair()
     firstStamp=undefined
     now=ctx.currentTime
   }
@@ -1059,7 +1065,8 @@ function playState(){
 let transportGeneration=0
 async function readyToPlay(generation,record=false,preview=null){
   const coldPlay=!ctx&&!record
-  await audio(false,coldPlay)
+  const coldRecord=!ctx&&record
+  await audio(false,coldPlay||coldRecord,coldRecord)
   if(generation!==transportGeneration)return false
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
@@ -1067,7 +1074,7 @@ async function readyToPlay(generation,record=false,preview=null){
   const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write,preview)
   let startup=gate()
   if(!startup){
-    let stock=coldPlay&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
+    let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
@@ -1201,9 +1208,14 @@ $('rec').onclick=async()=>{
     const generation=transportGeneration
     if(!await readyToPlay(generation,true))return
     const take=recorder,owner=health
-    try{await owner.wait(take.start({actionAt}))}
-    catch(err){if(owner===health)suspendStudio('Recording could not start.');throw err}
-    if(generation!==transportGeneration){take.stop();return}
+    const cancelled=()=>generation!==transportGeneration||owner!==health
+    try{await owner.wait(take.start({actionAt,cancelled}))}
+    catch(err){
+      if(cancelled())return
+      suspendStudio('Recording could not start.')
+      throw err
+    }
+    if(cancelled()){take.stop();return}
     pressed($('rec'),true)
     if(!playing)start()
     if(!playing)return

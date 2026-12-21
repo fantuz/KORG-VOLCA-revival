@@ -12,6 +12,23 @@ Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later
 
 This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
 
+## Protecting the steps after paired rolls in 2.21
+
+In the [2.20 Intel desktop comparison](intel-apps-2.20.json), a 262.2 ms gap interrupted a dense passage. The scheduler arrived at step 415 just 15.546 ms late, below the restart threshold. Three notes and the reference marker missed their deadlines. The marker was ready 21.351 ms late. The preceding rolls on steps 412 and 413 gave advance notice of a busy passage, even though the delayed step itself had only four voices.
+
+In local Live playback, Studio now looks for a step with at least 16 voice setups followed by another with at least 16 audible starts, including retriggers. It can schedule the second step and any audible steps in the following two positions up to **288 ms** early. This keeps an extra 80 ms beyond the usual dense window. The four-step per callback limit stays in place. The existing 400 ms guards for a long wake or slow setup still take priority.
+
+Check **MIDI → Timing** for the paired-roll counter. An edit may need the next loop if its step is already prepared. The extra guard is canceled on a restart, manual scene request, MIDI route or Overdub. Already scheduled sounds keep their deadlines. Balanced and Stage use their existing queues.
+
+The [step 415 replay](test_intel221.cjs) uses the measured late voice setup times, a simulated 262.2 ms gap and eight timer phases. It assumes the audio clock advanced at real speed through the gap. It schedules all 5,504 voices including 160 reference events. With the 2.20 editor, all four deadlines were missed at each phase. The 2.21 editor prepared all four before the gap with at least 275 ms remaining. These are simulated deadlines. A longer interruption, an isolated slow chord or a stall outside the protected passage can still make notes late.
+
+The [scene test](test_intel221_ui.cjs) also interrupts steps 17 and 20 while switching from a 3/8 bar to a requested 4/4 scene. The second interruption cancels the first correction. It checks the displayed scene and seven rendered attacks against the schedule, then checks note and pulse times on a simulated MIDI output. MIDI playback keeps the original step intervals. Use the [2.20 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.20.0/studio.html) as `previous.html` and Studio 2.21 as `studio.html`.
+
+```sh
+node --test workstation/test_intel221.cjs
+node workstation/test_intel221_ui.cjs previous.html studio.html
+```
+
 ## Controlled replay
 
 The [2.19 traces](rehearsals-2.19.json) supplied two examples. The [offline comparison](phase-2.20.json) schedules a marker-only score in the real editor with simulated clock readings, then renders a continuous minute in muted Chromium. All four recordings retained 160 of 160 aligned attacks and one restart. Measurements use one median offset against the original reference over all 32 bars. Each reported final residual is the last attack’s offset less that median.

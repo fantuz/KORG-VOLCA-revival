@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from librarian import catalog
-from . import board_records, collections_review
+from . import board_records, collections_review, label_history
 
 
 def _compare_ranges(rows, target, earlier, number):
@@ -122,8 +122,10 @@ def _source_support(rows, pairs, board, target, excluded):
     return totals
 
 
-def compare(sessions):
+def compare(sessions, *, corrections=None):
     result = collections_review.compare(sessions)
+    if corrections is not None:
+        label_history.apply(sessions, corrections, result)
     target_id = len(sessions)
     direct = [pair for pair in result["pairs"] if pair["b"] == target_id]
     boards = {}
@@ -161,13 +163,23 @@ def compare(sessions):
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--session", type=Path, action="append", required=True, metavar="FOLDER")
+    options = cli.add_mutually_exclusive_group()
+    options.add_argument("--correction-template", action="store_true")
+    options.add_argument("--corrections", type=Path)
     args = cli.parse_args(argv)
     try:
         if not 2 <= len(args.session) <= collections_review.MAX_SESSIONS:
             raise ValueError("Invalid session count")
         sessions = [[catalog.read(folder / (name + ".json")) for name in collections_review.FIELDS]
                     for folder in args.session]
-        result = compare(sessions)
+        if args.correction_template:
+            collections_review.compare(sessions)
+            print(json.dumps(label_history.template(sessions), indent=2))
+            return 0
+        ledger = catalog.read(args.corrections) if args.corrections else None
+        if args.corrections and ledger is None:
+            raise ValueError("Expected a corrections ledger")
+        result = compare(sessions, corrections=ledger)
     except (ValueError, OSError):
         print("Cannot compare ranges. Check the session folders and instrument records.", file=sys.stderr)
         return 2

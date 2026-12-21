@@ -4,6 +4,7 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -24,6 +25,32 @@ def log(index, refused=False):
 
 
 class TransitionTests(unittest.TestCase):
+    def test_both_inno_passes_must_complete_in_order_with_identical_presence(self):
+        before = log(1)
+        after = log(2).replace(guard.MARKER.encode(), guard.FINAL.encode())
+        def matches(raw):
+            return guard.confirmed(guard.parse(raw), guard.parse(raw, final=True))
+        self.assertTrue(matches(before + b"\n" + after))
+        for raw in (before, after, after + b"\n" + before,
+                    before + b"\n" + after + b"\n" + after,
+                    before + b"\n" + after.replace(b"executable ready 1 0", b"executable absent 1 2"),
+                    before + b"\n" + after.replace(b"metadata ready 4 0", b"metadata ready 3 0")):
+            self.assertFalse(matches(raw))
+
+    def test_final_refusal_rechecks_but_cannot_turn_into_automatic_retry(self):
+        blocked = log(1, True).replace(guard.MARKER.encode(), guard.FINAL.encode())
+        with TemporaryDirectory() as folder, patch.dict(os.environ, LOCALAPPDATA=folder, APPDATA=folder):
+            path = Path(folder) / "setup.exe"
+            def refuse(package, report, timeout):
+                report.write_bytes(log(0) + b"\n" + blocked)
+                raise subprocess.CalledProcessError(4, package.name)
+            app = install_check.WindowsInstall()
+            with patch.object(app, "invoke", side_effect=refuse) as invoke, \
+                    patch.object(app, "recheck") as observe, self.assertRaises(subprocess.CalledProcessError):
+                app.setup(path, install_check.pack.VERSION)
+            invoke.assert_called_once()
+            observe.assert_called_once_with(path, "editor")
+
     def test_all_roles(self):
         for i in range(3):
             for refused in (False, True):
@@ -113,6 +140,45 @@ class PortableTests(unittest.TestCase):
                 self.swap()
             sleep.assert_not_called()
             self.intact()
+
+    def test_new_reader_at_each_swap_boundary_leaves_original_in_place(self):
+        for checks, action in ((3, "retire"), (6, "retired"), (9, "promote")):
+            with self.subTest(action=action), patch.object(
+                    guard, "exclusive_error", side_effect=[0] * checks + [32]), \
+                    patch.object(install_check.time, "sleep") as sleep, \
+                    self.assertRaisesRegex(PermissionError, f"before {action}, Windows error 32"):
+                self.swap()
+            sleep.assert_not_called()
+            self.intact()
+
+    def test_recheck_promotion_between_rename_attempts(self):
+        original = Path.rename
+        def temporary_lock(source, target):
+            if source == self.next:
+                exc = PermissionError("simulated folder conflict")
+                exc.winerror = 32
+                raise exc
+            return original(source, target)
+        with patch.object(Path, "rename", temporary_lock), \
+                patch.object(guard, "exclusive_error", side_effect=[0] * 15 + [33]), \
+                patch.object(install_check.time, "sleep") as sleep, \
+                self.assertRaisesRegex(PermissionError, "before promote, Windows error 33"):
+            self.swap()
+        sleep.assert_called_once_with(.25)
+        self.intact()
+
+    @unittest.skipUnless(os.name == "nt", "Windows sharing")
+    def test_real_late_reader_before_retirement_and_during_promotion(self):
+        for role in guard.ROLES:
+            for retired in (False, True):
+                with self.subTest(role=role, retired=retired):
+                    retry, result = guard_fixture.portable_arrival(self.current, self.next, role, 1, retired)
+                    self.assertEqual(result["blocked"]["fileRole"], role)
+                    self.assertEqual(result["restoredAfterRetire"], retired)
+                    self.intact()
+        retry()
+        self.assertEqual(upgrade.profile_digest(self.current), self.newer)
+        self.assertEqual(upgrade.profile_digest(self.root / "previous-1"), self.earlier)
 
     @unittest.skipUnless(os.name == "nt", "Windows sharing")
     def test_real_second_reader_invalidates_previous_success(self):

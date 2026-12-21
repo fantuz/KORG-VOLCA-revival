@@ -218,9 +218,10 @@ test('Cancel releases the private clock before another rehearsal even after a de
     AudioWorkletNode:class{},OfflineAudioContext:class{},
     AudioContext:class{
       constructor(){
-        this.state='running';this.currentTime=1;this.sampleRate=48000
+        this.state='running';this.began=performance.now();this.sampleRate=48000
         this.id=1+created.length;created.push(this.id)
       }
+      get currentTime(){return 1+(performance.now()-this.began)/1000}
       createGain(){return node}
       createAnalyser(){return node}
       async close(){
@@ -244,10 +245,12 @@ test('Cancel releases the private clock before another rehearsal even after a de
   for(const file of ['./long_rehearsal.js','./benchmark.js'])
     vm.runInNewContext(require('node:fs').readFileSync(require.resolve(file),'utf8'),sandbox)
   const {rehearse}=sandbox.StudioBenchmark
+  const restarted=[]
   const cancel=async()=>{
     const controller=new AbortController()
     let partial
     await assert.rejects(rehearse({mode:'live',workload:'reference',signal:controller.signal,
+      onRestart:r=>restarted.push(r),
       onProgress:()=>controller.abort(),onPartial:r=>{partial=r}}),/cancelled/)
     assert.equal(partial.reason,'cancelled')
   }
@@ -255,10 +258,13 @@ test('Cancel releases the private clock before another rehearsal even after a de
   assert.deepEqual(logs,['discard','disconnect','close'])
   await assert.rejects(rehearse({workload:'reference'}),/still closing/)
   assert.deepEqual(created,[1])
+  const retry=cancel() // begin while the previous close is still pending
+  assert.deepEqual(created,[1])
   settle()
-  await new Promise(resolve=>setImmediate(resolve))
-  await cancel() // the second close fails
+  await retry // the retry joins the first close, then its own close fails
   await cancel() // retry it before allocating the third context
+  assert.equal(restarted.length,2)
+  assert.ok(restarted.every(r=>r.ready&&r.advances>=2&&r.audioClockMs>=12))
   assert.deepEqual(created,[1,2,3])
   assert.deepEqual(releases,[1,2,2,3])
 })
@@ -347,7 +353,9 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.deepEqual(Array.from(result.rollTrace,row=>[row.step,row.voices]),
       [[6,20],[7,23],[13,20],[14,23]])
     assert.ok(result.rollTrace.every(row=>Number.isFinite(row.minMarginMs)&&!row.lateVoices&&!row.restarted))
-    assert.equal(result.rollTrace.filter(row=>row.preview).length,2)
+    // Live now previews the second large step too, even without a wake warning.
+    assert.deepEqual(Array.from(result.rollTrace.filter(row=>row.preview),row=>row.step),
+      result===loaded.live?[6,7,13,14]:[6,13])
   }
   assert.match(describe(loaded),/Dense .*167 extra voices/)
 })

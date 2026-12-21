@@ -265,3 +265,9 @@ Use the [open verification issue](https://github.com/fantuz/KORG-VOLCA-revival/i
 3. Log the author link, claim, artifact type, evidence level, known contradictions, what would disprove it and a small reproducible test. A version label alone is insufficient. A public hash for a ZIP cannot corroborate a hash of a WAV, extracted program or installed memory.
 4. Record whether the finding is **reported**, **reproduced locally**, **independently reproduced** or **unresolved**. Keep a cited report in its own category until someone repeats the measurement. Publish links, observations and original synthetic tests only. Never post unit identifiers, vendor binaries, service reports or raw personal captures.
 5. Route the test to the appropriate job above. A playback match cannot clear a failed extraction, and no automated check promotes an instrument to safe for installation.
+
+## 21 December 2026 · Retaining a changed board identification
+
+The [W3C provenance data model](https://www.w3.org/TR/prov-dm/) distinguishes revision (§5.2.2) from invalidation (§5.1.8). We apply the distinction to a statement about a board. A correction points back to its predecessor. A withdrawal ends its use for independent support. Neither produces a new acquisition. This is a local review convention and makes no claim about the actual controller or service procedure.
+
+[Rehearse disputed labels](range_sources.md#review-a-correction-or-withdrawal) on private descriptions. The synthetic cross-controller examples cover both instruments. We still need same-revision evidence for each board, retained settings and stored music before considering any independent recovery method demonstrated.

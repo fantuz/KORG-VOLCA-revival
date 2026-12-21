@@ -8,7 +8,7 @@ const {session,parse,csv,clockState}=StudioLongRehearsal
 
 // Walk the real synthetic score with deterministic deadlines. Recording and
 // the scheduler's actual clocks are exercised separately in test_long_ui.
-function simulate({miss=()=>false,cycles=1,signal=true,omit=false,stamp}={}){
+function simulate({miss=()=>false,cycles=1,signal=true,omit=false,stamp,displace}={}){
   const bars=[]
   const s=session('live',cycles,(bar,total)=>bars.push([bar,total]))
   s.origin=1
@@ -61,9 +61,21 @@ function simulate({miss=()=>false,cycles=1,signal=true,omit=false,stamp}={}){
   assert.equal(bars.length,4*cycles)
   assert.deepEqual(bars.at(-1),[4*cycles,4*cycles])
   if(omit)live.attacks.pop()
+  if(displace)live.trace[displace-1].dueMs+=90
   if(stamp)s.elapsed(0,stamp(a.seconds*1000),1,1+a.seconds)
   return s.finish(m,StudioBenchmark.compare(live,reference,true,cycles))
 }
+
+test('a full attack count preserves the first unmatched marker and withholds block peaks',()=>{
+  const r=simulate({cycles:8,displace:61})
+  assert.deepEqual([r.attacks,r.trace,r.firstUnmatched,r.status],[160,'unmatched',61,'incomplete'])
+  assert.ok(r.blocks.every(b=>b.peakMs===null))
+  assert.deepEqual(parse(JSON.stringify(r)),r)
+  for(const n of [0,-1,1.1,161,'61',null])assert.throws(()=>parse(JSON.stringify({...r,firstUnmatched:n})))
+  assert.throws(()=>parse(JSON.stringify({...simulate(),firstUnmatched:1})))
+  delete r.firstUnmatched
+  assert.deepEqual(parse(JSON.stringify(r)),r)
+})
 
 test('one 60-second score, 448 steps, 5344 load voices and 160 probes share one offset',()=>{
   const report=simulate({cycles:8})

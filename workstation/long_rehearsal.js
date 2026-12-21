@@ -20,6 +20,29 @@ globalThis.StudioLongRehearsal=(()=>{
     if(Math.abs(diff)>1000)return diff>0?'slow':'fast'
     return r.clocks?.some(c=>Math.abs(c.playbackMs-c.audioClockMs)>125)?'uneven':'steady'
   }
+  // A fresh AudioContext may already have a positive currentTime even
+  // when its clock is now stuck. Check advances since resume in the usual
+  // warmup polls. Nothing is recorded or scheduled until both gates pass.
+  function restartGate(ctx,started){
+    let last=ctx.currentTime,since=last,advances=0
+    return (stamp,warmed=true)=>{
+      const clock=ctx.currentTime
+      if(ctx.state!=='running'||clock<last){
+        since=clock
+        advances=0
+      }else if(clock>last)advances++
+      last=clock
+      const playbackMs=ms((stamp-started)/1000),audioClockMs=ms(clock-since)
+      const ready=warmed&&advances>=2&&audioClockMs>=12
+      if(!ready&&playbackMs>=10000)
+        throw Error('Audio clock stopped during restart. No new take. Check the output and try again.')
+      return {ready,advances,playbackMs,audioClockMs}
+    }
+  }
+  function restartText(r){
+    return 'Before recording, the reopened clock advanced '+r.audioClockMs.toFixed(1)+
+      ' ms in '+r.playbackMs.toFixed(1)+' ms across '+r.advances+' advances.'
+  }
   function session(mode,cycles,progress,workload='dense',onClock){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
@@ -123,6 +146,8 @@ globalThis.StudioLongRehearsal=(()=>{
           lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
           minMarginMs:m.minMarginMs,blocks,late,...elapsed}
+        if(trace==='unmatched'&&r.unmatchedMarkers?.length)
+          report.firstUnmatched=r.unmatchedMarkers[0]
         report.status=complete(report)?'ok':'incomplete'
         if(r.continuity&&report.clocks){
           const {frames,wavFrames,jumps}=r.continuity
@@ -171,9 +196,13 @@ globalThis.StudioLongRehearsal=(()=>{
   function liveClockText(r){
     const overall=clockText(r)
     const block=r.tail
-    if(!block||block.playbackMs<1000||block.playbackMs-block.audioClockMs<=125)return overall
+    if(!slowClock(r))return overall
     return overall+' · Current block '+(100*block.audioClockMs/block.playbackMs).toFixed(1)+
       '% · '+block.maxGapMs+' ms longest wake gap'
+  }
+  function slowClock(r){
+    const block=r.tail
+    return !!block&&block.playbackMs>=1000&&block.playbackMs-block.audioClockMs>125
   }
 
   function review(r){
@@ -183,7 +212,9 @@ globalThis.StudioLongRehearsal=(()=>{
     check(exact(r,['format','mode','cycles','steps','voices','loadVoices','probes','rate','attacks',
       'referenceAttacks','trace','maxResidualMs','lateSteps','lateVoices','restarts','maxGapMs',
       'sustainedGuards','minMarginMs','blocks','late','status',...(elapsed?['playbackMs','audioClockMs']:[]),
-      ...(sampled?['clocks','workload']:[])]))
+      ...(sampled?['clocks','workload']:[]),...(Object.hasOwn(r,'firstUnmatched')?['firstUnmatched']:[])]))
+    if(Object.hasOwn(r,'firstUnmatched'))
+      check(r.trace==='unmatched'&&count(r.firstUnmatched,r.probes)&&r.firstUnmatched>=1)
     check(r.format===format&&modes.includes(r.mode)&&[1,8].includes(r.cycles))
     if(sampled){
       check(elapsed&&['dense','reference'].includes(r.workload)&&Array.isArray(r.clocks)&&r.clocks.length===r.cycles)
@@ -393,6 +424,7 @@ globalThis.StudioLongRehearsal=(()=>{
         </div>
         <progress id="tcLongProgress" aria-label="Bars scheduled" max="32" value="0" hidden></progress>
         <output id="tcLongStatus" role="status"></output>
+        <p id="tcLongRestart" hidden></p>
         <p id="tcLongNow" hidden></p>
         <section id="tcLongPartial" hidden>
           <p id="tcLongPartialText" class="tcWarning"></p>
@@ -481,6 +513,8 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Result').classList.toggle('tcWarning',!!warning||incomplete||r.lateVoices>0||r.restarts>0)
       el('Result').textContent=(incomplete?'Incomplete':'Captured')+' · '+r.mode+' · '+r.cycles*7.5+' s · '+
         r.rate+' Hz · '+r.attacks+'/'+r.probes+' probes · '+r.trace+
+        (r.firstUnmatched?' · First unmatched marker '+r.firstUnmatched+
+          ' (block '+Math.ceil(r.firstUnmatched/20)+')':'')+
         (alignment?' · Check marker alignment despite the full count. Block deviations withheld.':'')+
         (r.trace==='aligned'&&r.maxResidualMs==null?' · reference drift':'')+
         (reference?' · probes only':r.blocks.some(b=>!b.signal)?' · missing load signal':' · 23 parts')+
@@ -537,6 +571,7 @@ globalThis.StudioLongRehearsal=(()=>{
           render(parse(raw))
           status('Opened rehearsal report.')
         }
+        el('Restart').hidden=true
       }catch{
         if(id===revision)status('Cannot open this file. Choose a Studio rehearsal JSON up to 128 KiB.')
       }
@@ -563,14 +598,23 @@ globalThis.StudioLongRehearsal=(()=>{
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
-      el('Partial').hidden=el('Now').hidden=true
+      el('Partial').hidden=el('Now').hidden=el('Restart').hidden=true
       level.hidden=el('Cancel').hidden=false
       el('Detail').hidden=true
       status('Running silently. Keep Studio in the foreground…')
       try{
         const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
-          onClock:r=>{el('Now').hidden=false;el('Now').textContent=liveClockText(r)},
+          onRestart:r=>{
+            el('Restart').textContent=restartText(r)
+            el('Restart').hidden=false
+          },
+          onClock:r=>{
+            const slow=slowClock(r),now=el('Now')
+            now.hidden=false
+            now.classList.toggle('tcWarning',slow)
+            now.textContent=liveClockText(r)+(slow?' · Slow audio clock. Check the output before playing live.':'')
+          },
           onPartial:r=>showPartial(r)})
         if(!job.signal.aborted){render(report);status('')}
       }catch(e){status(e.message)}
@@ -589,5 +633,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText})
+  return Object.freeze({format,session,parse,review:reviewCapture,reviewPartial,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,slowClock})
 })()

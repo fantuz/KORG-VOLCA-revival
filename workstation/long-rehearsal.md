@@ -1,5 +1,34 @@
 # One-minute rehearsal
 
+## Reopening the clock in Studio 2.21
+
+Cancel a rehearsal in **MIDI → Timing** and start it again. Studio first
+joins any pending close for up to 300 ms. If the previous timing context
+is still open, Studio refuses the new take. A rejected close can be retried.
+This check keeps the two private audio graphs from overlapping.
+
+After a cancellation, timeout or other interrupted rehearsal, Studio checks
+the new clock during its normal warmup. A positive clock value alone is
+insufficient. Studio waits for two forward readings covering at least 12 ms
+of audio since the check began, alongside the usual startup requirements.
+Suspension or backward movement resets that evidence. If the clock still
+cannot qualify after ten seconds of polling, the check stops before arming
+the recorder. The 150-second rehearsal deadline is unchanged.
+
+The **Before recording** line shows audio and elapsed milliseconds from
+these checks. It appears only for a fresh restart and is separate from the
+downloaded report. It excludes worklet arming, playback and speaker latency.
+During capture, a block at least one second old and over 125 ms behind shows
+a slow-clock warning. The warning clears as the block recovers or the next
+block begins. Check the accumulated delay below before relying on playback.
+
+For a comparison, use the same output and Live mode with 23 parts. Keep
+the browser in front. Repeat immediate starts and starts after a 1.5-second
+pause, then reverse the order. That pause is experimental. Studio has no
+automatic cooldown. Save any partial report before starting again. After a
+timeout, check startup and the first second of the next rehearsal separately.
+A healthy opening does not guarantee a steady minute.
+
 ## Did the audio catch up?
 
 In 2.20, **MIDI → Timing** compares elapsed time with audio progress at every four-bar observation. Look below the four clock windows for the first point more than 125 ms behind, the peak cumulative delay and the final difference. Earlier small losses add up. A return to normal speed stops the delay growing, but the clock only catches up when the accumulated delay returns to 125 ms or less. A later relapse is a new delay.
@@ -227,3 +256,7 @@ Add `--smoke` for a four-bar restart. Full comparisons use 32 bars.
 The study retains interrupted timelines separately from full reports.
 A completed study can contain a timeout. The original release check
 still fails on a timeout. Neither check measures physical audio delivery.
+
+### Finding the first unmatched marker
+
+A full attack count can hide a matching failure. When the count is full but an attack cannot be assigned to its expected marker window, new reports include `firstUnmatched`, numbered from 1. The results display identifies the marker and its four-bar block. The capture stays incomplete and block peaks stay blank. Older reports that omitted the index still open. Their original first mismatch cannot be inferred from the totals.
