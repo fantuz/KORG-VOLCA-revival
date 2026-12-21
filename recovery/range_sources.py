@@ -122,9 +122,13 @@ def _source_support(rows, pairs, board, target, excluded):
     return totals
 
 
-def compare(sessions, *, corrections=None, previous=None):
+def compare(sessions, *, corrections=None, previous=None, earlier=(), review_numbers=None):
     result = collections_review.compare(sessions)
-    if previous is not None:
+    if earlier or review_numbers is not None:
+        if corrections is None or previous is None:
+            raise ValueError("Missing review history")
+        label_history.compare_chain(sessions, [*earlier, previous, corrections], result, review_numbers)
+    elif previous is not None:
         if corrections is None:
             raise ValueError("A previous history needs a candidate")
         label_history.compare_histories(sessions, previous, corrections, result)
@@ -170,15 +174,17 @@ def main(argv=None):
     options = cli.add_mutually_exclusive_group()
     options.add_argument("--correction-template", action="store_true")
     options.add_argument("--corrections", type=Path)
-    cli.add_argument("--previous-corrections", type=Path,
-                     help="Check whether --corrections preserves the earlier ordered decisions")
+    cli.add_argument("--previous-corrections", type=Path, action="append", default=[],
+                     help="Repeat for each retained history, oldest first")
+    cli.add_argument("--review-numbers", type=int, nargs="+",
+                     help="Independent review numbers in order, including the candidate")
     args = cli.parse_args(argv)
     try:
         if not 2 <= len(args.session) <= collections_review.MAX_SESSIONS:
             raise ValueError("Invalid session count")
         sessions = [[catalog.read(folder / (name + ".json")) for name in collections_review.FIELDS]
                     for folder in args.session]
-        if args.previous_corrections and not args.corrections:
+        if (args.previous_corrections or args.review_numbers) and not args.corrections:
             raise ValueError("Missing candidate")
         if args.correction_template:
             collections_review.compare(sessions)
@@ -187,10 +193,13 @@ def main(argv=None):
         ledger = catalog.read(args.corrections) if args.corrections else None
         if args.corrections and ledger is None:
             raise ValueError("Expected a corrections ledger")
-        prior = catalog.read(args.previous_corrections) if args.previous_corrections else None
-        if args.previous_corrections and prior is None:
+        if len(args.previous_corrections) > 31 or (args.review_numbers and not args.previous_corrections):
+            raise ValueError("Invalid review chain")
+        prior = [catalog.read(path) for path in args.previous_corrections]
+        if any(x is None for x in prior):
             raise ValueError("Missing earlier history")
-        result = compare(sessions, corrections=ledger, previous=prior)
+        result = compare(sessions, corrections=ledger, previous=prior[-1] if prior else None,
+                         earlier=prior[:-1], review_numbers=args.review_numbers)
     except (ValueError, OSError):
         print("Cannot compare ranges. Check the session folders and instrument records.", file=sys.stderr)
         return 2

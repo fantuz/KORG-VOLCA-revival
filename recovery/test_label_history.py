@@ -24,6 +24,55 @@ def corrected(sessions, *events):
 
 
 class Labels(unittest.TestCase):
+    def test_disappearing_and_returning_withdrawal(self):
+        for model in ("bass", "keys"):
+            for board in ("main", "panel"):
+                sessions = [session(i, model) for i in range(1, 5)]
+                other = "main" if board == "panel" else "panel"
+                base = label_history.template(sessions)
+                withdrawal = entry(1, board, alias=None, evidence="ref:private")
+                early = dict(base, events=[withdrawal])
+                middle = dict(base, events=[entry(2, other, alias=None)])
+                late = dict(base, events=[entry(3, board, alias=None, evidence="ref:third"), withdrawal])
+                original = deepcopy([early, middle, late])
+                result = range_sources.compare(sessions, earlier=[early], previous=middle,
+                                               corrections=late, review_numbers=[6, 7, 9])
+                chain = result["history_chain"]
+                self.assertEqual(chain["missing_intervals"], [[8, 8]])
+                self.assertEqual(chain["returned_withdrawals"], [dict(last_seen=[1, 1], returned=[3, 2])])
+                self.assertEqual([x["state"] for x in chain["transitions"]], ["diverged", "diverged"])
+                self.assertEqual(result["status"], "conflicts")
+                self.assertEqual(result["source_index"]["excluded"], {board: [1, 3], other: [2]})
+                self.assertEqual(result["physical_restore"], "unverified")
+                self.assertNotIn("ref:", json.dumps(result))
+                self.assertEqual([early, middle, late], original)
+
+    def test_clean_chain_and_missing_review_with_identical_endpoints(self):
+        sessions = [session(i) for i in range(1, 4)]
+        base = label_history.template(sessions)
+        args = dict(previous=base, corrections=base, earlier=[base])
+        result = range_sources.compare(sessions, **args)
+        self.assertEqual(result["status"], range_sources.compare(sessions)["status"])
+        self.assertIsNone(result["history_chain"]["review_numbers"])
+        missing = range_sources.compare(sessions, **args, review_numbers=[1, 5, 6])
+        self.assertEqual(missing["status"], "conflicts")
+        self.assertEqual(missing["history_chain"]["missing_intervals"], [[2, 4]])
+        for invalid in ([1, 2], [True, 2, 3], [1, 3, 2], [1, 2, 2], [0, 1, 2]):
+            with self.assertRaises(ValueError):
+                range_sources.compare(sessions, **args, review_numbers=invalid)
+        with self.assertRaises(ValueError):
+            range_sources.compare(sessions, earlier=[base]*31, previous=base, corrections=base)
+
+    def test_middle_branch_exclusion_survives_matching_endpoints(self):
+        rows = [session(i) for i in range(1, 4)]
+        base = label_history.template(rows)
+        middle = dict(base, events=[entry(1, "main", alias=None)])
+        result = range_sources.compare(rows, earlier=[base], previous=middle, corrections=base)
+        self.assertEqual(result["status"], "conflicts")
+        self.assertEqual(result["source_index"]["excluded"]["main"], [1])
+        self.assertEqual(result["range_sources"]["main"]["ranges"][0]["support"]["witness"], [2])
+        self.assertEqual(result["history_chain"]["returned_withdrawals"], [])
+
     def test_revision_and_withdrawal_are_not_witnesses(self):
         for model in ("bass", "keys"):
             for board in ("main", "panel"):
@@ -162,6 +211,11 @@ class Labels(unittest.TestCase):
                 self.assertEqual(range_sources.main(check), 2)
                 self.assertEqual(range_sources.main([*check, "--corrections", str(path)]), 1)
             self.assertEqual(json.loads(out.getvalue())["history_comparison"]["state"], "extended")
+            out = StringIO()
+            with redirect_stdout(out), redirect_stderr(StringIO()):
+                self.assertEqual(range_sources.main([*check, "--previous-corrections", str(path),
+                    "--corrections", str(earlier), "--review-numbers", "1", "2", "4"]), 1)
+            self.assertEqual(json.loads(out.getvalue())["history_chain"]["missing_intervals"], [[3, 3]])
             with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
                 self.assertEqual(range_sources.main([*args, "--corrections", str(path)]), 1)
                 self.assertEqual(range_sources.main([*args[2:], *args[:2], "--corrections", str(path)]), 2)

@@ -494,6 +494,7 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+        ...(timing.restarts?{restartLog:timing.restartLog()}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
@@ -600,7 +601,8 @@ globalThis.StudioBenchmark=(()=>{
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
-        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'
+        r.late+'/'+r.steps+' late steps · '+r.restarts+' restarts · '+r.p95GapMs+' ms p95 wake gap'+
+        (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
   return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,

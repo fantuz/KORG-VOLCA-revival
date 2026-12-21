@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.22</title>
+<title>Volca Revival Studio 2.23</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -165,7 +165,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.22</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.23</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -592,6 +592,12 @@
  <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
  <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
  <p id="timingStatus"></p>
+ <details id="takePrep" class="benchPanel">
+  <summary>Prepare recording</summary>
+  <p>Before a live set, start the audio clock and load the WAV writer in silence. Use internal timing with MIDI disconnected and Overdub off. No take starts until you press Record set.</p>
+  <div class="actions"><button id="prepareTake">Prepare recording</button><button id="cancelPrepare" hidden>Cancel</button></div>
+  <output id="prepareStatus" role="status">Preparation is optional. Repeat it if the audio device changes.</output>
+ </details>
  <details id="outputPanel" class="benchPanel">
   <summary>Audio buffer</summary>
   <p>Check how fast the output clock runs. Larger buffers may help uneven playback but can delay the first sound. Your browser may ignore a request.</p>

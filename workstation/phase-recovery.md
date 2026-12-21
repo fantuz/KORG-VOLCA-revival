@@ -12,6 +12,37 @@ Each step keeps a snapshot of its time map. Note offsets, rolls, gates and later
 
 This corrects a shift in scheduled event times. A device clock running slowly relative to elapsed time is a separate problem. Check the [rehearsal clocks](long-rehearsal.md) to identify that behavior. A late attack can remain late even if later bars are back on time.
 
+## Restart diagnostics in 2.23
+
+During playback, **MIDI → Timing** shows the last restart step, callback gap, lateness, shift and current offset from the original grid. A fresh start clears this history. To keep every restart from a private test, run **One-minute rehearsal**, expand **Restart timing**, then save the full JSON or export the rehearsal CSV. Partial clock files do not verify note timing.
+
+When a restart occurs, the new JSON contains `restartLog.events`. The [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/intel.html) can check those events. Each CSV row marked `restart` represents one rescheduled step. Older files still show totals by block. A block cannot identify an exact step.
+
+| Field | Meaning |
+| --- | --- |
+| `step` | One-based step in the uninterrupted rehearsal. Each 7/8 bar has 14 steps. |
+| `gapMs` | Elapsed time between scheduler calls. Blank if no previous call was observed. |
+| `originalMs` | Deadline in the original score relative to its first step. |
+| `dueMs` | Deadline before this restart, including any earlier shift still outstanding. |
+| `lateMs` | Audio time past that deadline when the scheduler reached the step. |
+| `shiftMs`, `queuedMs` | The added delay includes the restart lead. The new deadline equals the prior deadline plus the added delay. |
+| `recover` | Whether gradual correction began. A later interruption can stop it. |
+| `restartLog.endOffsetMs` | Extra time still in the queue after the final step. This can include an unrecovered earlier delay. |
+
+### Replaying the 394.4 ms Intel gap
+
+The [2.22 desktop minute](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50708211700/job/156472525390) recorded one restart in bars 21–24, a longest callback gap of 394.4 ms and a 128.662 ms peak deviation. The earlier report cannot establish whether the longest gap caused the restart. Two controlled tests use that same gap with different assumptions.
+
+- The [marker replay](test_intel223_ui.cjs) places a restart at step 281 and models 116.662 ms of lateness, so the Live lead of 12 ms yields a 128.662 ms shift. In both editors, the 160 attacks aligned, the queue rejoined the original grid at step 353 and the final attack residual was −0.001 ms. The [scheduler test](test_intel223.cjs) also tries all 56 possible placements in that four-bar block.
+- In a separate score, both clocks advanced at equal speed through a gap starting 40 ms before step 17. The scheduler arrived 354.4 ms late. The resulting 366.4 ms shift exceeded the correction limit. Both editors rendered a local Bass edit 0.454 ms after the new step 18 deadline. The note had been added 14.7 ms before that deadline. With a MIDI route, the edit waited for a later loop. Scene G reached bar 3 in both cases. The simulated output sent the rescheduled note and six clock pulses at the expected times.
+
+These tests use modeled clocks during scheduling, offline Chromium rendering and simulated ports. They do not measure a physical Mac or instrument. Use the [2.22 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.22.0/studio.html) as `previous.html` and Studio 2.23 as `studio.html`.
+
+```sh
+node --test workstation/test_intel223.cjs
+node workstation/test_intel223_ui.cjs previous.html studio.html
+```
+
 ## Preparing the second step and later chords in 2.22
 
 On a dense local Live start, the first note still has its 44 ms lead. When the very next step in the same scene has sound, Studio allows at least 75 ms to prepare it. The ordinary Live window is 36 ms. The [Intel restart study](clock-restarts-2.21.json) found two callbacks more than 41 ms apart. In each case, all three musical voices on the second step entered the scheduler 4.26 ms late.

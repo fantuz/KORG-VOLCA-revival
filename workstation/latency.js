@@ -37,6 +37,10 @@ globalThis.StudioTiming=class StudioTiming {
   resetGaps(){
     this.gaps=[]
     this.previousWake=null
+    this.wakeGapMs=null
+    this.firstDue=null
+    this.restartEvents=[]
+    this.gridOffset=0
     this.maxGapMs=null
     this.longestWake=null
     this.wakeGuards=0
@@ -196,7 +200,19 @@ globalThis.StudioTiming=class StudioTiming {
     this.sinceRestart=0
     this.cancelRollPair()
     this.recovery=recover?{shift,remaining:shift}:null
+    // Use the sampled callback and audio clocks only. Keep the original
+    // deadline even if another pause interrupts a previous correction.
+    const ms=x=>Math.round(x*1e6)/1000
+    const before=due-(this.firstDue??due)
+    if(this.restartEvents.length===448)this.restartEvents.shift()
+    this.restartEvents.push({step:this.steps,gapMs:this.wakeGapMs,
+      originalMs:ms(before-this.gridOffset),dueMs:ms(before),lateMs:ms(now-due),
+      shiftMs:ms(shift),queuedMs:ms(before+shift),recover})
+    this.gridOffset+=shift
     return next
+  }
+  restartLog(){
+    return {events:this.restartEvents.slice(),endOffsetMs:Math.round(this.gridOffset*1e6)/1000}
   }
   // Snapshot once per step so later queued edits use the same time map.
   // Reclaim 1/40 of the time above the 240 BPM floor (96 ticks/quarter).
@@ -210,7 +226,9 @@ globalThis.StudioTiming=class StudioTiming {
       return elapsed
     }
     const reclaim=(ticks,duration)=>Math.min(remaining,Math.max(0,duration-ticks/384)/40)
-    this.recovery.remaining-=reclaim(24,elapsed(24))
+    const correction=reclaim(24,elapsed(24))
+    this.recovery.remaining-=correction
+    this.gridOffset=Math.max(0,this.gridOffset-correction)
     return ticks=>{
       const duration=elapsed(ticks)
       return duration-reclaim(ticks,duration)
@@ -222,6 +240,7 @@ globalThis.StudioTiming=class StudioTiming {
     const previous=this.previousWake
     if(!Number.isFinite(now)||now<0)return
     this.previousWake=now
+    this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
@@ -336,6 +355,7 @@ globalThis.StudioTiming=class StudioTiming {
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
+    this.firstDue??=when
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
@@ -498,6 +518,9 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
+    const e=this.restartEvents.at(-1)
+    if(e)rows.push('Last restart at step '+e.step+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
+      ' · '+e.lateMs+' ms late · shifted '+e.shiftMs+' ms · queue now '+ms(this.gridOffset)+' behind original grid')
     if(this.recovery)rows.push('Live restart shift '+ms(this.recovery.shift)+
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',

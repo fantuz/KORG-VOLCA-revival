@@ -1,5 +1,50 @@
 # One-minute rehearsal
 
+## Check the clock after bar 20 in Studio 2.23
+
+In **MIDI → Timing → One-minute rehearsal**, choose **Live** and **23 parts**.
+After one second, **Save clock snapshot** downloads the latest clock readings
+without stopping the rehearsal. Keep the window in front. The download or a
+save dialog can itself affect timing. Open this JSON later with **Open
+rehearsal JSON**. A snapshot has the reason `snapshot`. It cannot verify
+attacks, replace a complete recording or predict whether the minute finishes.
+If the clock later times out, save that partial report separately.
+
+Starting at the first observed boundary after bar 20, Studio measures
+non-overlapping intervals of at least one elapsed second. Each interval
+ends with the first scheduler observation after one second. Studio reports
+the first pair in which **both** intervals advance by less than 95% of
+elapsed time and together lose more than 125 ms. Times are relative to the
+observed boundary. A single long gap does not qualify by itself. A slowdown
+warning stays visible even if the clock recovers. It never switches the
+buffer, starts audio or changes Play or Record.
+
+The JSON field `after20` holds up to 150 pairs of elapsed and audio
+milliseconds. The final fraction of a second still counts in the four-bar
+totals. Earlier files and runs stopped before this boundary have no such
+measurements. Their existing blocks still open. The clock CSV retains its
+four-bar observations. Use the JSON in Studio 2.23 or later for individual
+readings.
+
+For a repeatable check, keep the same system output and compare fresh
+starts with retries after canceling in the first bar. Repeat in reverse
+order. Under **Audio buffer**, try **Interactive** and **Playback** with
+**Apply buffer**, repeating the same four runs per request. Restore your
+usual setting afterward. The browser may ignore a buffer request, and
+larger buffers can delay the first sound. Repeat separately on the
+built-in output and an external interface. The [Mac comparison](../.github/workflows/studio-clock-restarts-223.yml)
+uses only the hosted default output. It cannot measure speaker latency.
+
+```sh
+node --test workstation/test_clock223.cjs
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_clock_restarts223.cjs studio.html
+```
+
+The last command runs eight minutes of score on a Mac. Use
+`CONTROL_ORDER=reverse` to start with the other order. Add `--smoke` on
+any platform to simulate the Mac retry policy with two four-bar runs.
+
 ## Restarting on a Mac in Studio 2.22
 
 After canceling a timing rehearsal, press **Run 60 s** again when you are

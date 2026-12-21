@@ -60,6 +60,7 @@ async function replay(plan){
   const reference={attacks:Array.from({length:8},(_,b)=>ref.attacks.map(a=>({...a,ms:a.ms+b*7500}))).flat()}
   const result=StudioBenchmark.compare(pass,reference,true,8)
   return {edition:document.title,plan,settled,steps:timing.steps,restarts:timing.restarts,
+    ...(plan.details&&timing.restartLog?{restartLog:timing.restartLog()}:{}),
     lateSteps:timing.late,lateVoices:timing.lateVoices,firstLate:trace.find(r=>r.shiftMs>0)??null,
     attacks:result.attacks,trace:result.traceCheck.state,blockPeaksMs:result.blockPeaksMs,
     endShiftMs:ms(when-lead-map.seconds),finalResidualMs:
@@ -80,7 +81,7 @@ async function main(){
       wakeMs:intel.report.maxGapMs,rate:intel.report.rate,placement:'modeled'}
   ]
   const files=process.argv.slice(2)
-  const flag=files.find(x=>['--studio221','--studio222'].includes(x))
+  const flag=files.find(x=>['--studio221','--studio222','--studio223'].includes(x))
   const candidate=flag?'2.'+flag.slice(-2):'2.20'
   if(flag)files.splice(files.indexOf(flag),1)
   if(files.at(-1)==='--step172'){
@@ -125,4 +126,5 @@ async function main(){
     }
   }finally{await browser.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={replay}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

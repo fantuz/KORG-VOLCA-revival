@@ -293,6 +293,8 @@ $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
 function suspendStudio(reason){
+  preparingTake?.abort()
+  $('prepareStatus').textContent='Prepare again after restoring audio.'
   const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write
   routeChange++
   ports.cancelAccess()

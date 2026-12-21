@@ -27,6 +27,12 @@ For a private check, run **Live** with all **23 parts** in the one-minute rehear
 
 [Read the timing study](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.15.md) · [Interrupted rehearsals](partial-clock.md) · [Live edits](edit-feedback.md)
 
+## Prepare recording in 2.23
+
+Before a performance, stop playback, use internal timing, disconnect MIDI routes and turn off Overdub. Open **MIDI → Timing → Prepare recording** and press **Prepare recording**. Studio opens its regular audio output and loads the WAV writer without starting playback or replacing a take. When the preparation time appears, close Timing. Press **Record set** when you want to begin. The regular Record button also works without this step.
+
+Preparation moves work before the click. Its elapsed time is separate from click-to-signal latency. It leaves the output open, including after cancellation. It does not start a recording, use a microphone, send MIDI or change your project. Repeat the check after switching devices or restoring audio. On a first dense Live recording the 40 ms clock check and the 44 ms opening lead still apply.
+
 ## Cold Record in 2.22
 
 On a fresh local Live recording with a dense opening, Studio schedules one silent sample at the existing 40 ms audio target. The end of this cue can wake a waiting clock check between browser timers. The timer stays available if the cue cannot run. The transport still checks the actual audio clock, cancellation and the 44 ms opening lead. The silent cue is removed before the writer starts. The check leaves Play, warm starts, MIDI routes, Overdub and ordinary sparse openings alone.

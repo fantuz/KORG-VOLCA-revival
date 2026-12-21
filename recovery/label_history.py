@@ -71,6 +71,58 @@ def compare_histories(sessions, previous, candidate, result):
             excluded[board] = sorted(set(excluded[board]) | set(prior["source_index"]["excluded"][board]))
 
 
+def compare_chain(sessions, histories, result, numbers=None):
+    """Audit adjacent decisions and retain every exclusion, even across forks."""
+    count = len(histories)
+    if not 2 <= count <= 32:
+        raise ValueError("Supply 2 to 32 retained histories")
+    if numbers is not None and (len(numbers) != count or
+            any(type(n) is not int or not 1 <= n <= 2147483647 for n in numbers) or
+            any(a >= b for a, b in zip(numbers, numbers[1:]))):
+        raise ValueError("Use one increasing review number per history")
+    missing = [[a+1, b-1] for a, b in zip(numbers or [], (numbers or [])[1:]) if b > a+1]
+    transitions, returns, timelines = [], [], []
+    excluded = {board: set() for board in board_records.BOARDS}
+    conflict = bool(missing)
+    for i, (old, new) in enumerate(zip(histories, histories[1:]), 1):
+        pair = deepcopy(result)
+        compare_histories(sessions, old, new, pair)
+        diff = pair["history_comparison"]
+        prior = diff.pop("previous")
+        current = diff.pop("candidate")
+        if i == 1:
+            timelines.append(prior)
+        timelines.append(current)
+        transitions.append(dict(earlier=i, later=i+1, **diff))
+        conflict |= pair["status"] == "conflicts"
+        for board in board_records.BOARDS:
+            excluded[board].update(pair["source_index"]["excluded"][board])
+
+    # Match a withdrawal by its content and predecessor, never just a reused
+    # reference. Number changes in unrelated sessions must not hide a return.
+    seen = {}
+    for i, ledger in enumerate(histories, 1):
+        events = ledger["events"]
+        for n, event in enumerate(events, 1):
+            if event["alias"] is not None:
+                continue
+            prev = event["previous"]
+            key = (event["session"], event["board"], event["evidence"],
+                   events[prev-1]["evidence"] if prev else None)
+            if key in seen and seen[key][0] < i-1:
+                returns.append(dict(last_seen=seen[key], returned=[i, n]))
+            seen[key] = [i, n]
+
+    apply(sessions, histories[-1], result)
+    result["history_chain"] = dict(review_numbers=numbers, missing_intervals=missing,
+                                   transitions=transitions, histories=timelines,
+                                   returned_withdrawals=returns)
+    for board, ids in excluded.items():
+        result["source_index"]["excluded"][board] = sorted(ids)
+    if conflict:
+        result["status"] = "conflicts"
+
+
 def apply(sessions, ledger, result):
     """Keep the original pair decisions, restrict the downstream witnesses."""
     expected = template(sessions)

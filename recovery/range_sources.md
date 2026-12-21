@@ -191,3 +191,17 @@ Both files must be valid histories for the original records. The report identifi
 | `diverged` | A retained statement changed or new statements compete with the earlier history. |
 
 The two redacted timelines have separate event identifiers. Only a full common prefix permits a continuation. A mismatch reports conflicts and preserves exclusions from both histories, including withdrawals and reused reads. The tool leaves the originals alone. It never selects a winning history or authenticates either file. Exit 1 still means unresolved evidence, including a valid correction. Invalid input returns 2. Hardware restore remains unverified.
+
+## Follow a chain of reviews
+
+For two or more retained histories, repeat the earlier-file option in order and put the most recent candidate last. Keep all original sessions in the same order. If you have an independent review register, supply its numbers in the same order, including the final candidate.
+
+```sh
+python -m recovery.range_sources --session FIRST --session SECOND --previous-corrections A.json --previous-corrections B.json --corrections C.json --review-numbers 6 7 9
+```
+
+This example flags missing review 8. Use 2–32 files. Numbered reviews must have strictly increasing positive numbers. Gaps between supplied numbers appear as inclusive ranges. A review that was never retained cannot be inferred from two matching files alone. Leave off the numbers if the sequence is unknown. A single earlier file with no numbers retains the 2.22 report format.
+
+The `history_chain` section identifies each adjacent comparison and numbers the redacted histories from 1 in input order. Each returned withdrawal names the pair of file and event positions where it was last seen and where it returned. The comparison uses the same controller, session, withdrawal reference and predecessor reference. Review changed predecessors separately. A conflict at any stage persists even when the first and last copies match. The set of excluded sources covers every supplied branch. Do not count a missing review as verified or use it to authorize a restore.
+
+[Research basis and limits](research.md#missing-reviews-and-returning-withdrawals) · [Fictional Bass and Keys cases](test_label_history.py)

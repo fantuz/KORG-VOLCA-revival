@@ -13,6 +13,7 @@ const rotation=process.env.STUDIO_COLD_ROTATION
 const factors=process.argv.includes('--factors')
 const cueSeries=process.argv.includes('--cue-series')
 const studio223=process.argv.includes('--studio223')
+const prepSeries=process.argv.includes('--prepared')
 const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
@@ -26,7 +27,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -212,7 +213,18 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
         window.previewPeak=round(peak)
         audio=instrumented
       }
-      if(warm){
+      if(prepSeries&&warm){
+        // Exercise the same button as a performer. Include module load in
+        // preparation, then start a separate stopwatch on the Record click.
+        window.beforePrep=JSON.stringify(p)
+        $('prepareTake').addEventListener('click',()=>{action=performance.now()},{once:true,capture:true})
+        window.checkPreparation=async()=>{
+          await attached
+          if(recorder.active||recorder.node||playing||takeURL||JSON.stringify(p)!==window.beforePrep)
+            throw Error('Preparation changed the take or project')
+          action=null
+        }
+      }else if(warm){
         await audio()
         await attached
         while(ctx.currentTime<.55)await new Promise(r=>setTimeout(r,12))
@@ -234,11 +246,25 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries})
+    },{dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries})
+    let prepMs
+    if(prepSeries&&warm){
+      await page.click('#midi')
+      await page.click('#toTest')
+      await page.click('#takePrep summary')
+      await page.click('#prepareTake')
+      await page.waitForFunction(()=>!$('prepareTake').disabled)
+      const message=await page.textContent('#prepareStatus')
+      assert.match(message,/^Prepared in \d+ ms/,message)
+      prepMs=Number(message.match(/\d+/)[0])
+      await page.evaluate(()=>window.checkPreparation())
+      await page.keyboard.press('Escape')
+    }
     await page.click(record?'#rec':'#play')
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
+    if(prepSeries&&warm)result.prepMs=prepMs
     if(paired){
       result.polls=await page.evaluate(()=>window.clockPolls)
       result.cue=await page.evaluate(()=>window.cue??null)
@@ -335,11 +361,24 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--prepared','--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(prepSeries){
+      assert.ok(paired&&live&&files.length===1&&!series&&!cueSeries)
+      const count=[0,0],smoke=process.argv.includes('--smoke')
+      for(let i=0;i<(smoke?4:40);i++){
+        const prepared=Number('01101001'[i%8])
+        const measurement=await trial(browser,files[0],true,true,!!prepared)
+        assert.equal(measurement.edition,'Volca Revival Studio 2.23')
+        if(measurement.status==='observed')count[prepared]++
+        console.log('Prepared take '+JSON.stringify({run:i+1,prepared,measurement}))
+      }
+      assert.ok(count.every(v=>v>=(smoke?1:15)))
+      return
+    }
     if(cueSeries){
       assert.ok(paired&&live&&files.length===1&&!series)
       assert.match(rotation??'',/^[0-3]$/)

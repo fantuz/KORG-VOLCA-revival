@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.22'
-  document.title='Volca Revival Studio 2.22 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.23'
+  document.title='Volca Revival Studio 2.23 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -95,7 +95,7 @@ function initial(){
 }
 let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
-let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false
+let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false,preparingTake=null
 let rack='melody',externalTempo=0
 let activeMap,activeBar,measureMap
 function tempoScore(){
@@ -1120,6 +1120,7 @@ function start(preview=null){
   playState()
 }
 function halt(reset,interrupted=false){
+  preparingTake?.abort()
   $('editFeedback').textContent=''
   liveEdits.end(interrupted?'Interrupted before read':reset?'Stopped before read':'Paused before read')
   if(liveEdits.dirty)paintEditVisits()
@@ -1175,6 +1176,52 @@ $('play').onclick=async()=>{
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)
+// A performer can pay the cold clock cost before the downbeat. Only load
+// the module. No recording node, timing.begin, playback or MIDI request.
+$('cancelPrepare').onclick=()=>preparingTake?.abort()
+$('prepareTake').onclick=async()=>{
+  const status=$('prepareStatus'),generation=transportGeneration
+  const idle=()=>!playing&&!recordPending&&!recorder?.active&&!$('play').disabled&&
+    timing.local(ports,write)&&!ports.notes
+  if(preparingTake)return
+  if(!idle()){
+    status.textContent='Stop playback and recording, disconnect MIDI and turn off Overdub first.'
+    return
+  }
+  const job=preparingTake=new AbortController()
+  $('prepareTake').disabled=true
+  $('cancelPrepare').hidden=false
+  status.textContent='Preparing the audio clock and writer…'
+  const at=performance.now()
+  let timer
+  const cancelled=()=>job.signal.aborted||generation!==transportGeneration||!idle()
+  try{
+    const stop=new Promise((_,reject)=>{
+      job.signal.addEventListener('abort',()=>reject(Error('Preparation canceled.')),{once:true})
+      timer=setTimeout(()=>reject(Error('Preparation timed out. Check your audio output and retry.')),4000)
+    })
+    await Promise.race([audio(false,true,true),stop])
+    if(cancelled())throw Error('Preparation canceled.')
+    const owner=ctx,writer=recorder
+    await Promise.race([writer.prepare(),stop])
+    if(timing.opening(owner,p,clock??S.cursor(p),ports,write)&&!cancelled()&&owner===ctx)
+      voices.prepareOpening()
+    const observed=owner.currentTime
+    while(!cancelled()&&ctx===owner&&owner.state==='running'&&
+      (owner.currentTime<timing.settings.warmup||owner.currentTime<=observed))
+      await Promise.race([new Promise(resolve=>setTimeout(resolve,16)),stop])
+    if(cancelled()||ctx!==owner||recorder!==writer||owner.state!=='running')
+      throw Error('Preparation interrupted. Check audio and try again.')
+    status.textContent='Prepared in '+Math.round(performance.now()-at)+' ms. Close Timing and press Record set when ready.'
+  }catch(error){
+    status.textContent=cancelled()?'Preparation canceled. No take started.':error.message
+  }finally{
+    clearTimeout(timer)
+    preparingTake=null
+    $('prepareTake').disabled=false
+    $('cancelPrepare').hidden=true
+  }
+}
 function saveTake(blob,partial=false){
   recorder.active=false
   $('rec').disabled=false
