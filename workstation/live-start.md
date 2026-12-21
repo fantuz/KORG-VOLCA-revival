@@ -46,3 +46,13 @@ Press **Record set** while stopped on the internal clock. Studio requests the lo
 If you press Stop while the writer is loading, the canceled request cannot arm a recording. The previous WAV remains available until a new take replaces it. If you join playback or follow MIDI, the first-signal measurement stays blank. A blank measurement does not imply silence. Always save a take you want to keep before closing the tab.
 
 The paired study starts on a fresh page for every click, with 20 Play and 20 Record clicks per edition per computer. A separate observer checks both buttons. For Record, it also checks the clicked WAV link, the actual first nonquiet stereo sample and the recorder's own audio frame. A short lead-in or disagreement between observers is reported separately. Cold refers to a fresh audio context within a running browser. The timing excludes the physical audio interface and speakers.
+
+## Cold Record checks in 2.25
+
+Choose **MIDI → Timing → Response → Live**. A dense opening means at least eight audible attacks in the first step. Stop Studio, use the internal clock with MIDI disconnected and turn off Overdub. After a take, open **Prepare recording** to inspect the clock.
+
+The first positive reading and the remaining wait add up to the time spent checking the clock. Within that wait, Studio reports the longest gap between checks. It also reports the longest span of repeated positive readings with checks no more than 16 ms apart. Every longer interval breaks that span. Its duration goes into a separate total, even if the clock readings on either side agree. A slow callback can hide clock progress. These observations exclude graph setup, the writer and hardware output latency.
+
+If the wait is long, use **Prepare recording** before the performance. Complete or cancel any rehearsal first. Preparation moves work ahead of Record, so include that time when comparing immediate starts.
+
+The 2.25 experiment uses one editor and randomized pairs of cold clicks. One schedule checks every 8 ms. The other can request at most three 4 ms checks near the 40 ms target. The silent cue and 44 ms opening lead remain the same in both. Each click opens a fresh page. A positive result requires 128 preceding silent frames and agreement between the saved WAV, its writer and the independent tap.

@@ -1,4 +1,4 @@
-# Detect early clock stalls, trace Record latency and verify recovery
+# Trace missed beats, inspect recording delays and recover across drives
 
 **[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Handbook](../workstation/README.md) · [Installation and rollback](../workstation/distribution.md#browser-support-and-upgrades)**
 
@@ -7,23 +7,28 @@
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/volca-revival-studio_2.24.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/Volca-Revival-Studio-2.24.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/volca-revival-studio_2.25.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.24.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.24.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.25.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 One stable release covers the browser, Windows, Linux and both Mac architectures. The desktop packages lack publisher signatures. macOS builds use ad hoc signing without Developer ID or notarization. Keep system protections enabled. The offline browser ZIP includes Studio and four companion tools.
 
-### Try Studio 2.24
+### Try Studio 2.25
 
 | Feature | Try it in Studio |
 | --- | --- |
+| [Scheduling stalls](../workstation/long-rehearsal.md) | Review a delayed beat alongside the sustained clock warnings. |
+| [Recording waits](../workstation/live-start.md#cold-record-checks-in-225) | Separate repeated clock readings from long gaps between checks. |
+| [Intel timing](../workstation/phase-recovery.md) | Compare setup time against both opening leads. Keep incomplete measurements separate. |
+| [Windows recovery](../desktop/install_check.md#review-an-interrupted-restore-across-drives) | Inspect an interrupted copy and retry in a fresh destination on another drive. |
+| [Bass and Keys](../recovery/coverage-2.25.md) | Compare both ends of a declared range of reviews. |
 | [Early clock checks](../workstation/long-rehearsal.md) | Compare the beginning and end of a one-minute rehearsal. Finish it before preparing a take. |
 | [Record startup](../workstation/live-start.md) | After a take, open MIDI → Timing → Prepare recording to see when the clock first moved and how long it took to reach the start threshold. |
 | [Intel alignment](../workstation/phase-recovery.md) | Compare the scheduled audio with recorded samples before attributing a shifted marker to the scheduler. |

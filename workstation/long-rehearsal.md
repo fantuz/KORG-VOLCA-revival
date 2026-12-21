@@ -1,5 +1,66 @@
 # One-minute rehearsal
 
+## Scheduling stalls in Studio 2.25
+
+Choose **MIDI → Timing → One-minute rehearsal** and run **Live** with
+**23 parts**. Start with the Interactive audio buffer, then compare
+Balanced on the same output. Keep the rehearsal mode and system load
+the same. Save the report for each take, including any interrupted run.
+
+**Scheduling stall** appears when a scheduler callback follows a gap of
+at least 125 ms and at least one voice misses its deadline on a step
+scheduled by that callback. Studio keeps the first affected step visible.
+A long gap with enough headroom does not trigger this warning. A slow audio
+clock can occur independently. Check the sustained warnings as well.
+
+- **Entry** is the time left until the step deadline when scheduling began,
+  before any restart. Positive entry with a negative **least margin** means
+  a voice became late during setup. The margin uses each voice's own offset.
+- **Grid offset** compares the queued step deadline with the same step on
+  the original 7/8 timeline. A delayed voice can have zero grid offset.
+- **Next sounding step** shows the following step with voices. Check its
+  margin and grid offset to see if the scheduler had time to spare again.
+  A positive margin cannot establish that every output sounded on time.
+
+When a stall occurs the rehearsal JSON includes a bounded `stall` record.
+Snapshots and interrupted files can contain the warning before the next
+step is available. Their readings describe scheduling only. The CSV adds
+the same fields at the end of each row as take-wide values. Older completed
+reports still open. Studio uses their first 128 detailed misses to identify
+an affected step. A missing next step stays unavailable. Older Studio
+versions may reject new files containing this field.
+
+### Replay the seven late voices at step 227
+
+On [macOS 26, Balanced retry 5](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50803051470/job/156804464592)
+a callback followed a 249.6 ms gap. Step 227 in bar 17 began with 3.5 ms
+to spare. Six ordinary parts and the marker missed their deadlines.
+The marker finished setup 28.5 ms late. The grid offset was zero.
+Neither sustained slowdown check triggered. See the [original 2.24
+observations](mac-clocks-2.24.md).
+
+The [replay](replay_clock225.cjs) uses the actual score, scheduler and
+seven recorded setup times. Voice two had a 12-tick note offset and
+finished on time. The simulation assigns it the first voice's setup time.
+The original report did not log step 228's headroom. In the model, step
+228 is due 150 ms after 227. Waiting 10 ms after the late marker and
+spending 8 ms on setup leaves 103.5 ms. With a 110 ms wait, 3.5 ms
+remains. Both modeled steps keep the original phase. These calculations
+do not measure speaker or MIDI latency.
+
+```sh
+node workstation/replay_clock225.cjs
+node --test workstation/test_clock225.cjs
+node workstation/test_clock225_ui.cjs studio.html
+node workstation/test_clock_restarts225.cjs studio.html --smoke
+```
+
+The [hosted comparison](../.github/workflows/studio-clock-restarts-225.yml)
+uses eight fresh browser pages on each Mac. Interactive and Balanced
+each get two direct starts and two retries after canceling in the first bar.
+The second group reverses the first group's order. The shortened smoke
+run checks only the paths and isolation. It cannot measure a full minute.
+
 ## Check both sides of bar 20 in Studio 2.24
 
 Open **MIDI → Timing** and use **Interactive** for the first run. Under

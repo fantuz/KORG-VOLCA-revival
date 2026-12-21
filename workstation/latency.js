@@ -100,6 +100,23 @@ globalThis.StudioTiming=class StudioTiming {
   preopened(ctx){
     return this.mode==='live'&&ctx?.state==='running'&&ctx.currentTime>=this.settings.warmup ? ctx : null
   }
+  // Spend the existing first wait on the six nodes of an isolated Bass
+  // attack. The tag restricts their use to the first local sequenced step.
+  bassStock(voices,ctx,score,next,ports=null,writing=false){
+    if(!voices?.prepareBass||!ctx||!next||this.mode!=='live'||this.startedClocks.has(ctx)||
+       !this.local(ports,writing)||ports?.notes||!score?.master||score.mix[0]?.voice)return
+    let bass=false
+    for(const [i,part] of score.scenes[next.scene].entries()){
+      if(!score.mix[i].level||!Score.audible(score,i))continue
+      const n=Score.timeAt(score,i,next.position)
+      if(n===null)continue
+      const events=Score.events(part,i,n,n+1,{linked:score.linked})
+      if(!events.length)continue
+      if(i!==0||events.length!==1||events[0].offset!==0)return
+      bass=true
+    }
+    if(bass)return {prepareOpening:()=>voices.prepareBass()}
+  }
   // Start the existing poll first. A disconnected node reserve can use
   // that wait without postponing the next clock check by a full poll.
   startupPoll(voices,cue=null,delay=this.settings.poll){
@@ -131,12 +148,19 @@ globalThis.StudioTiming=class StudioTiming {
       this.local(ports,writing)&&initial<localLimit
     let maxPoll=0,maxFlat=0,changed=started
     this.gateTrace=null
+    this.gateSamples=null
+    // A positive reading either side of a long gap cannot show how the
+    // clock behaved between callbacks. Keep the original span for old data.
+    let sampled=0,run=0,unobserved=0,gaps=0
     let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
     return (now=performance.now(),armed=writing)=>{
       const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
       if(clock>last&&first===null)first=now-started
       if(now>stamp){
         maxPoll=Math.max(maxPoll,elapsed)
+        if(elapsed>16){unobserved+=elapsed;gaps++}
+        run=elapsed<=16&&clock===last&&clock>0?run+elapsed:0
+        sampled=Math.max(sampled,run)
         if(clock!==last)changed=now
         else if(clock>0)maxFlat=Math.max(maxFlat,now-changed)
         checks++
@@ -155,6 +179,7 @@ globalThis.StudioTiming=class StudioTiming {
       const ms=x=>Math.round(x*1000)/1000
       // Keep the portable timing report schema unchanged. This small
       // observation belongs to the local transport, not a device latency.
+      this.gateSamples={sampledFlatMs:ms(sampled),longIntervals:gaps,longMs:ms(unobserved)}
       this.gateTrace={firstMs:first===null?null:ms(first),
         afterFirstMs:first===null?null:ms(Math.max(0,now-started-first)),
         maxPollMs:ms(maxPoll),flatMs:ms(maxFlat)}

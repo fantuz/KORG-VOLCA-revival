@@ -12,13 +12,14 @@ const paired=process.argv.includes('--cold-record')
 const rotation=process.env.STUDIO_COLD_ROTATION
 const factors=process.argv.includes('--factors')
 const cueSeries=process.argv.includes('--cue-series')
+const studio225=process.argv.includes('--studio225')
 const studio224=process.argv.includes('--studio224')
 const studio223=process.argv.includes('--studio223')
 const prepSeries=process.argv.includes('--prepared')
 const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
-async function trial(browser,file,dense,record,warm,disabled=false,variant=null){
+async function trial(browser,file,dense,record,warm,disabled=false,variant=null,schedule=null){
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1040,height:800}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -28,7 +29,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   })
   try{
     await page.goto(file.startsWith('https://')?file:pathToFileURL(file).href)
-    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries})=>{
+    await page.evaluate(async ({dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries,schedule})=>{
       project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture())
       setTimingMode(live?'live':'balanced')
       function observer(){
@@ -144,6 +145,21 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
           }
         }
       }
+      if(schedule){
+        // Same bytes, same cue, same clock threshold and lead. Only the
+        // return value that controls the shorter timer changes.
+        const poll=timing.recordPoll.bind(timing)
+        const wait=timing.startupPoll.bind(timing)
+        window.delays=[]
+        timing.recordPoll=(...args)=>{
+          const ms=poll(...args)
+          return schedule==='fixed'?timing.settings.poll:ms
+        }
+        timing.startupPoll=(stock,cue,delay)=>{
+          window.delays.push(delay)
+          return wait(stock,cue,delay)
+        }
+      }
       const setup=audio
       let attached,graphReady=false
       // In the cold control only, leave the clock wait, lead and score unchanged.
@@ -247,7 +263,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
         return lead
       }
       document.getElementById(record?'rec':'play').addEventListener('click',()=>{action=performance.now()},{capture:true,once:true})
-    },{dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries})
+    },{dense,record,warm,live,series,sounding,disabled,paired,variant,cueSeries,prepSeries,schedule})
     let prepMs
     if(prepSeries&&warm){
       await page.click('#midi')
@@ -267,15 +283,22 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
     if(prepSeries&&warm)result.prepMs=prepMs
     if(paired){
-      if(result.edition.endsWith('2.24')){
+      if(/ 2\.2[45]$/.test(result.edition)){
         result.gateTrace=await page.evaluate(()=>timing.gateTrace)
         const {firstMs,afterFirstMs,maxPollMs,flatMs}=result.gateTrace
         assert.equal(firstMs,result.clock.firstProgressMs)
         assert.ok(Math.abs(result.clock.waitMs-firstMs-afterFirstMs)<.002&&maxPollMs>=0&&flatMs>=0)
       }
+      if(schedule){
+        result.samples=await page.evaluate(()=>timing.gateSamples)
+        result.delays=await page.evaluate(()=>window.delays)
+        const label=await page.textContent('#takeWait')
+        assert.ok(label.includes(result.samples.sampledFlatMs+' ms'))
+        if(result.samples.longIntervals)assert.ok(label.includes('Clock movement between those checks is unknown.'))
+      }
       result.polls=await page.evaluate(()=>window.clockPolls)
       result.cue=await page.evaluate(()=>window.cue??null)
-      if(result.cue)assert.ok(/ 2\.2[234]$/.test(result.edition)&&record&&result.cue.targetMs===40)
+      if(result.cue)assert.ok(/ 2\.2[2345]$/.test(result.edition)&&record&&result.cue.targetMs===40)
       if(cueSeries){
         result.schedule=await page.evaluate(()=>window.cueTimers)
         assert.equal(result.schedule.length,result.polls.length-1)
@@ -354,7 +377,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24'].includes(result.edition.slice(-4)):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25'].includes(result.edition.slice(-4)):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }
@@ -368,18 +391,35 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null)
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--prepared','--studio224','--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--prepared','--studio225','--polls','--studio224','--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
+    if(process.argv.includes('--polls')){
+      assert.ok(paired&&live&&files.length===1&&!series&&!cueSeries&&!prepSeries&&studio225)
+      const {orders,validate}=require('./polls225.cjs')
+      const block=Number(process.env.STUDIO_POLL_BLOCK??0)
+      const seed=Number(process.env.STUDIO_POLL_SEED??require('node:crypto').randomInt(1,0x100000000))
+      const smoke=process.argv.includes('--smoke')
+      const plan=orders(seed,smoke?2:20)
+      const rows=[]
+      for(const [index,schedule] of plan.entries()){
+        const measurement=await trial(browser,files[0],true,true,false,false,null,schedule)
+        const row={block,seed,index,schedule,measurement}
+        console.log('Poll pair '+JSON.stringify(row))
+        rows.push(row)
+      }
+      validate(rows,smoke)
+      return
+    }
     if(prepSeries){
       assert.ok(paired&&live&&files.length===1&&!series&&!cueSeries)
       const count=[0,0],smoke=process.argv.includes('--smoke')
       for(let i=0;i<(smoke?4:40);i++){
         const prepared=Number('01101001'[i%8])
         const measurement=await trial(browser,files[0],true,true,!!prepared)
-        assert.equal(measurement.edition,'Volca Revival Studio '+(studio224?'2.24':'2.23'))
+        assert.equal(measurement.edition,'Volca Revival Studio '+(studio225?'2.25':studio224?'2.24':'2.23'))
         if(measurement.status==='observed')count[prepared]++
         console.log('Prepared take '+JSON.stringify({run:i+1,prepared,measurement}))
       }
@@ -427,7 +467,7 @@ async function main(){
       if(rotation!==undefined)assert.match(rotation,/^[0-3]$/)
       const order=rotation===undefined?'03122130':'0010203112132233'
       for(let i=0;i<n*8;i++){
-        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=studio224?(arm%2?'2.24':'2.23'):studio223?(arm%2?'2.23':'2.22'):process.argv.includes('--studio222')?(arm%2?'2.22':'2.21'):(arm%2?'2.21':'2.20')
+        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=studio225?(arm%2?'2.25':'2.24'):studio224?(arm%2?'2.24':'2.23'):studio223?(arm%2?'2.23':'2.22'):process.argv.includes('--studio222')?(arm%2?'2.22':'2.21'):(arm%2?'2.21':'2.20')
         const measurement=await trial(browser,files[arm%2],true,arm>=2,false)
         assert.equal(measurement.edition,'Volca Revival Studio '+edition)
         if(measurement.status==='observed')count[arm]++

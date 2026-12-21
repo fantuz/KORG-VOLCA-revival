@@ -1,0 +1,71 @@
+name: Studio 2.25 Intel first deadlines and setup margins
+on:
+  workflow_dispatch:
+    inputs:
+      editor_sha:
+        description: SHA-256 of the current 2.25 editor
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  compare:
+    defaults:
+      run:
+        shell: bash
+    runs-on: macos-15-intel
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1a509be870387a498df696bf9df1ea7bd09ca92c
+          path: build/editor224
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify Intel host and both editors
+        env:
+          EDITOR: ${{ inputs.editor_sha }}
+        run: |
+          test "$(uname -m)" = x86_64
+          [[ "$EDITOR" =~ ^[0-9a-f]{64}$ ]]
+          echo "$EDITOR  studio.html" | shasum -a 256 -c -
+          echo "1352def649e180d57949fa90dc1ca09d4c3b957f16bcf56ff7996bacdc137067  build/editor224/studio.html" | shasum -a 256 -c -
+          cmp studio.html docs/index.html
+          grep -Fq '<title>Volca Revival Studio 2.25</title>' studio.html
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Replay the 34.83 ms setup, then verify timeouts
+        run: |
+          set -o pipefail
+          mkdir -p build/first
+          node --test workstation/test_intel225.cjs
+          node workstation/test_intel225_ui.cjs build/editor224/studio.html studio.html | tee build/first/replay.log
+      - name: Compare cold reference and dense starts on one host
+        run: |
+          set -o pipefail
+          for trial in 224a 225a 225b 224b; do
+            editor=studio.html
+            if [[ "$trial" = 224* ]]; then editor=build/editor224/studio.html; fi
+            loads="reference dense"
+            if [[ "$trial" = *b ]]; then loads="dense reference"; fi
+            for load in $loads; do
+              echo "Intel block $trial $load"
+              args=()
+              if [[ "$load" = dense ]]; then args+=(--dense); fi
+              node workstation/test_benchmark.cjs "$editor" "${args[@]}" --browser=chromium --observe --runs=4 --json="build/first/$trial-$load.json" | tee "build/first/$trial-$load.jsonl"
+            done
+          done
+          node workstation/intel225.cjs build/first
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: intel-deadlines-225
+          path: build/first/
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,8 +1,10 @@
-# Volca Revival Studio 2.24
+# Volca Revival Studio 2.25
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.24 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.25 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
-**New in 2.24** · Check for clock slowdown during the first bars, see what delayed a recording in MIDI → Timing → Prepare recording, and compare [audio and WAV alignment](phase-recovery.md). Before a Windows upgrade, verify the saved project and see [how to recover a partial copy](../desktop/install_check.md).
+**New in 2.25** · Check the [one-minute rehearsal](long-rehearsal.md) for isolated late callbacks. Review [Record waits](live-start.md#cold-record-checks-in-225) and [Intel deadlines](phase-recovery.md). On Windows, [check a partial copy](../desktop/install_check.md#review-an-interrupted-restore-across-drives) before retrying on another drive.
+
+**From 2.24** · Check for clock slowdown during the first bars, see what delayed a recording in MIDI → Timing → Prepare recording, and compare [audio and WAV alignment](phase-recovery.md). Before a Windows upgrade, verify the saved project and see [how to recover a partial copy](../desktop/install_check.md).
 
 **From 2.23** · [Prepare recording](live-start.md#prepare-recording-in-223) from MIDI → Timing before a performance. [Save a clock snapshot](long-rehearsal.md) during a private rehearsal, [inspect a restart](phase-recovery.md) or [check your Windows recovery copy](../desktop/install_check.md) independently. For Bass and Keys, [review successive histories](../recovery/range_sources.md).
 
@@ -91,7 +93,7 @@ To test a machine, disconnect MIDI and choose **Dense → Balanced vs Stage → 
 
 Choose **Load**, then **Play**. Offline, choose **Try Prism Circuit** in the footer. Stop and open [Sample kit](samples.md) for the ten Beats lanes. Choose VCO 1, VCO 2 or Keys Chords and [Edit patch](synth.md) for Modular, FM Bell or FM Electric. All the sounds in this example were synthesized for Studio. No device is required.
 
-Studio 2.24 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
+Studio 2.25 opens older songs. Preserve your original files before adding samples or patches. Review the audio choice on export, including Project MIDI. To compare light and dense arrangements, try [MIDI → Timing → Compare timing](benchmark.md).
 
 ## More instruments
 

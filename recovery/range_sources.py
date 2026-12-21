@@ -179,7 +179,7 @@ def main(argv=None):
     options.add_argument("--correction-template", action="store_true")
     options.add_argument("--corrections", type=Path)
     options.add_argument("--registers", type=Path, nargs=2, metavar=("FIRST", "SECOND"),
-                         help="Compare two independent registers with overlapping review numbers")
+                         help="Compare two registers with overlapping declared or observed coverage")
     cli.add_argument("--previous-corrections", type=Path, action="append", default=[],
                      help="Repeat for each retained history, oldest first")
     cli.add_argument("--review-numbers", type=int, nargs="+",

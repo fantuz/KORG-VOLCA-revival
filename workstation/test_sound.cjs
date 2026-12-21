@@ -359,6 +359,29 @@ test('cell removal discards queued parts of a roll or chord without cutting soun
   assert.equal(engine.live.size,0)
 })
 
+
+test('single Bass stock stays disconnected until its one tagged Live attack',()=>{
+  const engine=new Voices(ctx)
+  engine.prepareBass()
+  const bank=engine.bassReserve
+  const nodes=[...bank.gains,...bank.filters,...Array.from(bank.tones.values()).flat()]
+  assert.equal(new Set(nodes).size,6)
+  assert.ok(nodes.every(n=>n.target===undefined&&n.startAt===undefined))
+  engine.prepareBass()
+  engine.hit(track,1,.05,36,104,'bass')
+  assert.equal(engine.bassReserve,bank)
+  engine.hit(track,1.25,.05,36,104,'bass',{opening:{}})
+  const [manual,tagged]=engine.live
+  assert.equal(engine.bassReserve,null)
+  assert.equal(bank.gains.length+bank.filters.length,0)
+  assert.ok(!nodes.includes(manual.bus)&&nodes.includes(tagged.bus))
+  assert.ok(tagged.sources.every(n=>nodes.includes(n)&&n.startAt===1.25))
+  const limited=new Voices({...ctx,createOscillator(){throw Error('no allocation')}})
+  limited.prepareBass()
+  assert.equal(limited.bassReserve,undefined)
+  assert.equal(limited.live.size,0)
+})
+
 test('opening stock is disconnected, single-use, bounded and specific to a context',()=>{
   const engine=new Voices(ctx),unrelated=new Voices(ctx)
   engine.prepareOpening()

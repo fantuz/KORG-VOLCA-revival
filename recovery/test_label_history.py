@@ -110,6 +110,75 @@ class Registers(unittest.TestCase):
         self.assertEqual(result["status"], "conflicts")
         self.assertEqual(result["source_index"]["excluded"]["main"], [1])
 
+    def declared(self, first, last, *reviews):
+        return dict(register(*reviews), format="revival-review-register/2", coverage=[first, last])
+
+    def test_missing_endpoints_stay_visible_even_when_all_retained_reviews_match(self):
+        for model in ("bass", "keys"):
+            rows = [session(i, model=model) for i in range(1, 4)]
+            h = label_history.template(rows)
+            a = self.declared(2, 10, (4, "a", h), (7, "b", h))
+            b = self.declared(3, 9, (4, "a", h), (7, "b", h))
+            original = deepcopy([a, b])
+            result = range_sources.compare(rows, registers=[a, b])
+            report = result["register_comparison"]
+            self.assertEqual(report["overlap"], [3, 9])
+            self.assertEqual(report["matched"], [4, 7])
+            self.assertEqual(report["missing_from_both"], [[3, 3], [5, 6], [8, 9]])
+            self.assertEqual(report["first"]["missing_intervals"], [[2, 3], [5, 6], [8, 10]])
+            self.assertTrue(report["second"]["declared"])
+            self.assertEqual(result["status"], "conflicts")
+            self.assertEqual(original, [a, b])
+
+    def test_declared_overlap_can_be_completely_empty(self):
+        h = self.base
+        a = self.declared(1, 2147483646, (1, "a", h))
+        b = self.declared(2, 2147483647, (2147483647, "b", h))
+        result = range_sources.compare(self.rows, registers=[a, b])
+        report = result["register_comparison"]
+        self.assertEqual(report["matched"], [])
+        self.assertEqual(report["missing_from_both"], [[2, 2147483646]])
+        self.assertEqual(result["status"], "conflicts")
+
+    def test_mixed_registers_report_an_unseen_edge_and_keep_original_exclusions(self):
+        h = self.base
+        a = self.declared(2, 4, (3, "middle", h))
+        b = register((2, "first", h), (3, "middle", h), (4, "last", dict(h, events=[entry(alias=None)])))
+        result = range_sources.compare(self.rows, registers=[a, b])
+        report = result["register_comparison"]
+        self.assertEqual(report["missing_from_first"], [2, 4])
+        self.assertEqual(report["missing_from_both"], [])
+        self.assertEqual(report["second"]["coverage"], [2, 4])
+        self.assertFalse(report["second"]["declared"])
+        self.assertIn(1, result["source_index"]["excluded"]["main"])
+
+    def test_one_retained_number_preserves_both_disputed_histories(self):
+        h = self.base
+        a = self.declared(5, 5, (5, "hidden", dict(h, events=[entry(1, alias=None)])))
+        b = self.declared(5, 5, (5, "hidden", dict(h, events=[entry(2, alias=None)])))
+        for pair in ([a, b], [b, a]):
+            result = range_sources.compare(self.rows, registers=pair)
+            report = result["register_comparison"]
+            self.assertEqual(report["competing"], [dict(number=5, changed_reference=False, changed_history=True)])
+            self.assertNotEqual(report["first"]["histories"], report["second"]["histories"])
+            self.assertTrue({1, 2}.issubset(result["source_index"]["excluded"]["main"]))
+            self.assertNotIn("ref:hidden", json.dumps(report))
+            self.assertEqual(result["status"], "conflicts")
+
+    def test_only_declared_registers_accept_one_bound_history(self):
+        h = self.base
+        a = self.declared(4, 4, (4, "a", h))
+        self.assertEqual(range_sources.compare(self.rows, registers=[a, deepcopy(a)])["status"],
+                         range_sources.compare(self.rows)["status"])
+        for bounds in ([5, 4], [False, 4], [0, 4], [1, 2147483648], [1, 3], [1], None, "14", [4.0, 4]):
+            with self.assertRaises(ValueError):
+                range_sources.compare(self.rows, registers=[a, dict(a, coverage=bounds)])
+        for bad in (dict(a, reviews=[]), dict(a, other=True),
+                    self.declared(1, 3, (1, "a", h)), self.declared(1, 5, (True, "a", h)),
+                    self.declared(4, 4, (4, "a", label_history.template(self.rows[::-1])))):
+            with self.assertRaises(ValueError):
+                range_sources.compare(self.rows, registers=[a, bad])
+
     def test_invalid_registers_fail_closed(self):
         h = self.base
         good = register((1, "a", h), (2, "b", h))

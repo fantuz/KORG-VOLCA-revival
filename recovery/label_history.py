@@ -127,11 +127,26 @@ def compare_chain(sessions, histories, result, numbers=None):
         result["status"] = "conflicts"
 
 
+def _uncovered(numbers, first, last):
+    # Two sentinels include empty endpoints without expanding a sparse range.
+    return _missing_intervals([first - 1, *numbers, last + 1])
+
+
 def _register(sessions, register, result):
-    board_records._bind(register, dict(format="revival-review-register/1", reviews=[]), ("reviews",))
+    declared = type(register) is dict and register.get("format") == "revival-review-register/2"
+    if declared:
+        board_records._bind(register, dict(format="revival-review-register/2", coverage=[], reviews=[]),
+                            ("coverage", "reviews"))
+        bounds = register["coverage"]
+        if (type(bounds) is not list or len(bounds) != 2
+                or any(type(n) is not int or not 1 <= n <= 2147483647 for n in bounds)
+                or bounds[0] > bounds[1]):
+            raise ValueError("Expected inclusive first and last review numbers")
+    else:
+        board_records._bind(register, dict(format="revival-review-register/1", reviews=[]), ("reviews",))
     rows = register["reviews"]
-    if type(rows) is not list or not 2 <= len(rows) <= 32:
-        raise ValueError("Expected 2 to 32 numbered reviews per register")
+    if type(rows) is not list or not (1 if declared else 2) <= len(rows) <= 32:
+        raise ValueError("Expected up to 32 reviews, at least two without declared coverage")
     references = set()
     for row in rows:
         if (type(row) is not dict or set(row) != {"number", "reference", "history"}
@@ -140,7 +155,23 @@ def _register(sessions, register, result):
         references.add(row["reference"])
     # Both comparisons must start from the original exclusions and status.
     branch = dict(status=result["status"], source_index=deepcopy(result["source_index"]))
-    compare_chain(sessions, [row["history"] for row in rows], branch, [row["number"] for row in rows])
+    numbers = [row["number"] for row in rows]
+    if declared and any(type(n) is not int or not bounds[0] <= n <= bounds[1] for n in numbers):
+        raise ValueError("A review falls outside the declared coverage")
+    if len(rows) == 1:
+        # A single retained review still binds the inventory to the sessions.
+        apply(sessions, rows[0]["history"], branch)
+        history = branch.get("label_history", dict(events=[], cross_controller=[]))
+        branch["history_chain"] = dict(review_numbers=numbers, transitions=[], histories=[history],
+                                       returned_withdrawals=[])
+    else:
+        compare_chain(sessions, [row["history"] for row in rows], branch, numbers)
+    if not declared:
+        bounds = [numbers[0], numbers[-1]]
+    missing = _uncovered(numbers, *bounds)
+    branch["history_chain"].update(coverage=bounds.copy(), declared=declared, missing_intervals=missing)
+    if missing:
+        branch["status"] = "conflicts"
     return {row["number"]: row for row in rows}, branch
 
 
@@ -150,7 +181,8 @@ def compare_registers(sessions, registers, result):
         raise ValueError("Supply two review registers")
     first, left = _register(sessions, registers[0], result)
     second, right = _register(sessions, registers[1], result)
-    low, high = max(min(first), min(second)), min(max(first), max(second))
+    a_span, b_span = (side["history_chain"]["coverage"] for side in (left, right))
+    low, high = max(a_span[0], b_span[0]), min(a_span[1], b_span[1])
     if low > high:
         raise ValueError("The review numbers must overlap")
 
@@ -178,7 +210,7 @@ def compare_registers(sessions, registers, result):
     report = dict(overlap=[low, high], matched=matched, competing=competing, relabeled=relabeled,
                   missing_from_first=[n for n in covered if n not in first],
                   missing_from_second=[n for n in covered if n not in second],
-                  missing_from_both=_missing_intervals(covered),
+                  missing_from_both=_uncovered(covered, low, high),
                   first=left["history_chain"], second=right["history_chain"])
     result["register_comparison"] = report
     for board in board_records.BOARDS:

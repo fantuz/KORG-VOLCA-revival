@@ -249,3 +249,14 @@ Read `register_comparison`. The shared range in this example is 7–9. Review 8 
 Any gap in a chain, divergent history, competing number or relabeled review keeps the result in conflict. Exclusions from both lists remain in effect, including a withdrawal absent from the other file. A clean overlap cannot settle a dispute outside it. The report omits the private references and preserves the original comparison of the session pairs.
 
 Exit 0 still calls for manual review. Exit 1 signals unresolved evidence. Exit 2 means invalid input, including nonoverlapping ranges or a history bound to a different session order. This offline check cannot authenticate either keeper, prove the files independent or establish that a physical restore would work.
+
+### Compare declared coverage in Studio 2.25
+
+A keeper can now state the review numbers they expected to retain. Use the existing `--registers` command with format `revival-review-register/2`, an inclusive `"coverage": [6, 12]` field and the same `reviews` array. Keep each original separately. Derive the limits from a dated inventory or receipt independent of the surviving rows. Guessing the limits from the first and last files would hide losses at the edges.
+
+- Version 2 accepts 1–32 strictly increasing numbered rows within its declared bounds. Each bound is an integer from 1 to 2,147,483,647. Even a single survivor must contain a valid history bound to the session order. An empty register cannot establish that binding.
+- Version 1 still needs 2–32 rows. It infers coverage between the first and last observed numbers. It cannot establish that either endpoint is intact. The two files may use different versions.
+- `first` and `second` each show `coverage`, `declared`, the redacted histories and all `missing_intervals` in their own range. The shared `overlap` uses the two ranges. A number missing from just one keeper appears in the one-sided lists. A shared loss appears as an inclusive interval in `missing_from_both`, even if no review survived in the overlap.
+- Matching rows never erase a gap. Missing edges outside the shared range still block a clean comparison. Both histories and their combined exclusions survive when a review number or reference is disputed.
+
+See the [worked Bass and Keys example](coverage-2.25.md). This checks the paper trail. It cannot certify coverage of the physical memory.

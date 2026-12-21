@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.24'
-  document.title='Volca Revival Studio 2.24 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.25'
+  document.title='Volca Revival Studio 2.25 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1078,6 +1078,7 @@ async function readyToPlay(generation,record=false,preview=null){
     const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
       ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
     let quick=coldRecord&&stock&&timing.mode==='live'&&!ports.notes?3:0
+    if(!stock&&(coldPlay||coldRecord))stock=timing.bassStock(voices,ctx,p,clock??S.cursor(p),ports,write)
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
     message(notice)
@@ -1277,7 +1278,7 @@ $('rec').onclick=async()=>{
     }
     if(cancelled()){take.stop();return}
     const trace=actionAt!==null&&timing.lastStartup&&timing.gateTrace
-    const gateTarget=timing.lastStartup?.targetMs
+    const gateTarget=timing.lastStartup?.targetMs,samples=timing.gateSamples
     pressed($('rec'),true)
     if(!playing)start()
     if(!playing)return
@@ -1286,8 +1287,12 @@ $('rec').onclick=async()=>{
     if(trace)wait.textContent='Last Record clock check · '+gateTarget+' ms target. '+
       (trace.firstMs===null?'No clock advance observed. ':
         'First positive reading '+trace.firstMs+' ms after the check began. Another '+trace.afterFirstMs+' ms to reach the target. ')+
-      'Longest gap between checks '+trace.maxPollMs+' ms. Longest unchanged positive reading '+trace.flatMs+' ms. '+
-      'These intervals exclude initial setup and hardware latency.'
+      'Longest gap between checks '+trace.maxPollMs+' ms. '+
+      'Longest repeated positive reading with checks at most 16 ms apart '+samples.sampledFlatMs+' ms. '+
+      (samples.longIntervals?samples.longIntervals+' longer '+(samples.longIntervals===1?'interval':'intervals')+
+        ' totaling '+samples.longMs+' ms. Clock movement between those checks is unknown. ':'')+
+      'These intervals are part of the wait and exclude setup and hardware latency.'+
+      (trace.afterFirstMs+trace.firstMs>=120?' Try Prepare recording before the next take.':'')
     message('Recording the master output. Press Record again to finish. Limit 10 minutes.')
   }catch(err){message('Recording unavailable. '+err.message)}
   finally{recordPending=false;$('rec').disabled=false}

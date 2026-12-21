@@ -161,6 +161,15 @@ globalThis.StudioTimingCompare=(()=>{
   // A probe's setup and a delayed callback have separate clocks. Never
   // attribute a recorded onset to the first step when marker matching failed.
   const spacing=t=>StudioBenchmark.probeSpacing(t.evidence,t.events?.[0]?.shiftMs,t.trace.state)
+  // A same-work replay for the first Live marker. The alternative margin
+  // changes only the lead. It does not model a different chord or move audio.
+  function leadReplay(t){
+    const first=t.events?.[0],step=first?.stepMs,ready=first?.readyMs
+    if(t.attribution!=='aligned'||t.restarts||![24,44].includes(t.lead)||
+       ![step,t.entry,ready].every(number)||step>t.lead||step<t.entry||t.entry<ready)return
+    const work=round(t.lead-ready)
+    return {work,reference:round(24-work),dense:round(44-work)}
+  }
   function starts(a,b){
     const rows=[]
     for(const [side,groups] of [['A',a],['B',b]])if(groups){
@@ -170,6 +179,7 @@ globalThis.StudioTimingCompare=(()=>{
           const later=t.events?.slice(1).filter(e=>e.deviation!=null)
           const peak=later?.reduce((x,y)=>!x||Math.abs(y.deviation)>Math.abs(x.deviation)?y:x,null)
           rows.push({side,group:g,pair:i+1,first:p.first,mode,take:t,
+            replay:mode==='live'?leadReplay(t):undefined,
             firstDeviation:probe?.deviation??null,laterPeak:peak?Math.abs(peak.deviation):null,
             laterStep:peak?.step??null,step:probe?.stepMs??null,entry:t.entry??null,
             ready:probe?.readyMs??null,shift:probe?.shiftMs??null,
@@ -182,6 +192,8 @@ globalThis.StudioTimingCompare=(()=>{
   function startsCsv(a,b){
     const probes=['beforeMs','setupMs','wavPeak','quietMs','meterPeak','meterAttack']
     const clocks=['state','armFrame','firstFrame','firstJumpSample','onsetFrame','wavSample','priorDriftFrames','graphMs','wavMs','equalDrift','count']
+    const entries=starts(a,b)
+    const timeouts=entries.some(r=>r.take.progress)?StudioBenchmark.timeoutFields:[]
     const rows=[['source','edition','workload','injectedGapMs','pair','firstMode','mode',
       'rate','takeStatus','attacks','expected','trace','attribution','firstDetectedMs',
       'takePeakMs','firstDeviationMs','laterPeakMs','laterPeakStep','armMs','startLeadMs',
@@ -189,8 +201,8 @@ globalThis.StudioTimingCompare=(()=>{
       'maxGapMs','nextState','nextStep','nextMarginMs','lateVoices','lateSteps','restarts',
       'dueMinusAttackMs','mappedGapMs','actionToAudioMs','actionToNoticeMs','sustainedGuards',...startupFields,
       'workletJumps','wavMinusRecorderFrames',...[1,2].flatMap(i=>probes.map(k=>'probe'+i+'_'+k)),'probeSpacing',
-      'probe1_deadline','probe2_deadline',...clocks.map(k=>'opening_'+k)]]
-    for(const r of starts(a,b)){
+      'probe1_deadline','probe2_deadline',...clocks.map(k=>'opening_'+k),...timeouts.map(k=>'timeout_'+k)]]
+    for(const r of entries){
       const {group:g,take:t}=r
       rows.push([r.side,g.source?'Studio · '+g.source:'',g.workload,g.gap,r.pair,r.first,r.mode,
         t.rate,t.status,t.attacks,g.expected,t.trace.state,t.attribution??'unavailable',t.first,
@@ -200,7 +212,7 @@ globalThis.StudioTimingCompare=(()=>{
           const p=t.evidence?.probes[i]
           return [p?.beforeMs,p?.setupMs,p?.wavPeak,p?.quietMs,p?.monitor?.peak,p?.monitor?.attack]
         }),spacing(t),t.evidence?.deadlines?.[0],t.evidence?.deadlines?.[1],
-        ...clocks.map(k=>t.evidence?.opening?.[k])])
+        ...clocks.map(k=>t.evidence?.opening?.[k]),...timeouts.map(k=>t.progress?.[k])])
     }
     return formatCsv(rows)
   }
@@ -286,7 +298,29 @@ globalThis.StudioTimingCompare=(()=>{
       check(lines.length<=limit)
       try{data=lines.map(row=>JSON.parse(row))}catch{check(false)}
     }
-    return review(data)
+    return reviewWithProgress(data)
+  }
+  // Older offline worksheets use the same unextended validator above. Add
+  // progress only to unavailable takes and keep them out of all summaries.
+  function reviewWithProgress(data){
+    const groups=review(data)
+    const rows=Array.isArray(data)?data:[data]
+    if(!rows.some(r=>r.balanced.progress||(r.live??r.stage).progress))return groups
+    const pending=new Map()
+    for(const g of groups)pending.set(g,g.pairs.filter(p=>
+      p.balanced.status==='unavailable'||p[g.other].status==='unavailable'))
+    for(const r of rows){
+      if(r.balanced.status!=='unavailable'&&(r.live??r.stage).status!=='unavailable')continue
+      const [key]=review(r)
+      const g=groups.find(group=>group.sourceId===key.sourceId&&group.workload===key.workload&&
+        group.other===key.other&&group.gap===key.gap)
+      const pair=pending.get(g).shift()
+      for(const mode of ['balanced',g.other]){
+        const progress=StudioBenchmark.timeoutProgress(r[mode],g.workload)
+        if(progress)pair[mode].progress=progress
+      }
+    }
+    return groups
   }
   function summary(group,mode){
     if(!group||!group.pairs[0][mode])return null
@@ -573,6 +607,7 @@ globalThis.StudioTimingCompare=(()=>{
                   <option value="gaps">Longest timer gaps</option>
                   <option value="overdue">Overdue after gap</option>
                   <option value="uncertain">Unconfirmed starts</option>
+                  <option value="timeouts">Timeouts with progress</option>
                 </select></label>
                 <button id="tcStartCsv">Save starts CSV</button>
               </div>
@@ -661,6 +696,7 @@ globalThis.StudioTimingCompare=(()=>{
       el('Status').classList.toggle('tcWarning',warn)
     }
     function describe(s,count){
+      if(s.progress)return StudioBenchmark.timeoutText(s.progress)
       const parts=[s.status,s.attacks===undefined?'No measurement':s.attacks+'/'+count+' attacks']
       if(s.worst!=null)parts.push('Worst '+s.worst+' ms at #'+s.marker+' ('+signed(s.deviation)+' ms)')
       if(s.lateVoices)parts.push(s.lateVoices+' late voice setups')
@@ -717,6 +753,13 @@ globalThis.StudioTimingCompare=(()=>{
       for(const [label,v] of [['Step 1 margin',row.step],['Probe entry margin',row.entry],
         ['Probe ready margin',row.ready]])line(label,signed(v),v<0)
       line('Source shift',format(row.shift),row.shift>0)
+      if(row.replay){
+        const model=row.replay
+        line('Time to first probe ready',format(model.work))
+        line('24 ms lead · modeled margin',signed(model.reference),model.reference<0)
+        line('44 ms lead · modeled margin',signed(model.dense),model.dense<0)
+        put(detail,'p','The model holds setup work fixed. Live uses a 24 ms lead for the reference and 44 ms for a dense opening. A negative margin means late. Changing the score can change the work.')
+      }
       t.evidence?.probes.forEach((p,i)=>{
         const id='Probe '+(i+1)+' '
         const deadline=t.evidence.deadlines?.[i]
@@ -760,12 +803,12 @@ globalThis.StudioTimingCompare=(()=>{
         const score=r=>filter==='audio'?r.take.audio:gap?r.take.gap??-1:r.firstDeviation==null?-1:Math.abs(r.firstDeviation)
         startTakes=all.filter(r=>filter==='audio'?r.take.audio!=null:filter==='late'?r.ready<0:
           filter==='deadlines'?r.take.evidence?.deadlines?.some(Boolean):filter==='overdue'?r.margin<0:
-          filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
+          filter==='timeouts'?!!r.take.progress:filter==='uncertain'?r.firstDeviation==null:true).sort((x,y)=>score(y)-score(x))
         count.textContent=startTakes.length+' of '+all.length+' takes · '+
           all.filter(r=>r.firstDeviation==null).length+' unconfirmed starts overall'
         for(const [i,r] of startTakes.entries()){
           const value=filter==='audio'?format(r.take.audio):gap?format(r.take.gap):signed(r.firstDeviation)
-          put(picker,'option',r.side+' · '+value+' ms · '+title(r.mode)+' · Pair '+r.pair+
+          put(picker,'option',r.side+' · '+(r.take.progress?'Timeout':value+' ms')+' · '+title(r.mode)+' · Pair '+r.pair+
             ' · '+title(r.group.workload)+' · '+r.group.source).value=i
         }
       }
@@ -1132,7 +1175,7 @@ globalThis.StudioTimingCompare=(()=>{
       }
       el('Use'+side).onclick=()=>{
         revision[side]++
-        try{load(side,review(latest),'Latest timing check')}
+        try{load(side,reviewWithProgress(latest),'Latest timing check')}
         catch(e){status(e.message,true)}
       }
     }
@@ -1203,6 +1246,6 @@ globalThis.StudioTimingCompare=(()=>{
     }}
   }
   const root=globalThis.document?.getElementById('timingCompare')
-  return Object.freeze({review,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,starts,startsCsv,rolls,rollCsv,
+  return Object.freeze({review:reviewWithProgress,compare,parse,csv,byOrder,orderCsv,matched,matchedCsv,starts,startsCsv,rolls,rollCsv,
     rollMatches,rollMatchesCsv,...(root?mount(root):{})})
 })()

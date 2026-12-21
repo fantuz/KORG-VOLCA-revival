@@ -77,6 +77,83 @@ globalThis.StudioLongRehearsal=(()=>{
       throw Error('Audio released. Bring Studio to the foreground and press Run 60 s again.')
     onRetry?.(0)
   }
+  // Studio 2.25 · scheduling stalls
+  // A missed voice on a step entered after a long callback gap is a
+  // different observation from two seconds of slow audio-clock progress.
+  const stallThreshold=125
+  const stepGrid=[0,137.5,287.5,437.5,587.5,737.5,875,1000,1125,1250,1375,1500,1625,1750]
+  const gridMs=step=>Math.floor((step-1)/14)*1875+stepGrid[(step-1)%14]
+  // Older takes retain the first 128 misses. Do not reconstruct later
+  // deadlines or the next step's headroom from a block minimum.
+  function schedulingStall(r){
+    if(r.stall)return r.stall
+    const e=r.late?.find(v=>v.wakeMs>=stallThreshold)
+    if(!e)return null
+    const missed=r.late.filter(v=>v.step===e.step&&v.wakeMs===e.wakeMs)
+    const at=missed.find(v=>!v.offsetTicks)
+    return {step:e.step,wakeMs:e.wakeMs,entryMs:e.stepMs,late:missed.length,
+      marginMs:Math.min(...missed.map(v=>v.marginMs)),
+      phaseMs:at?Math.round((at.dueMs-gridMs(e.step))*1000)/1000:null,next:null}
+  }
+  function reviewStall(r,validate){
+    if(!Object.hasOwn(r??{},'stall'))return validate(r)
+    const {stall:s,...base}=r
+    validate(base)
+    const fields=['step','entryMs','marginMs','phaseMs']
+    const valid=e=>count(e.step,448)&&e.step>0&&number(e.entryMs)&&number(e.marginMs)&&
+      number(e.phaseMs)&&e.phaseMs>=0
+    check(r.cycles===8&&r.before20&&exact(s,[...fields,'wakeMs','late','next'])&&valid(s)&&
+      number(s.wakeMs)&&s.wakeMs>=stallThreshold&&
+      s.wakeMs<=Math.max(...r.clocks.map(c=>c.maxGapMs),r.tail?.maxGapMs??0)&&
+      count(s.late,r.workload==='reference'?1:64)&&s.late>0&&s.marginMs<=0)
+    const sounding=n=>r.workload==='dense'||[0,2,5,8,11].includes((n-1)%14)
+    check(sounding(s.step))
+    let next=s.step+1
+    while(next<=448&&!sounding(next))next++
+    if(s.next!==null)check(exact(s.next,fields)&&valid(s.next)&&s.next.step===next)
+    if(r.format===partialFormat)return r
+    check(!!s.next===(next<=448))
+    const first=schedulingStall(base)
+    const listed=r.late.filter(e=>e.step===s.step)
+    const truncated=r.late.length<r.lateVoices&&s.step>=r.late.at(-1).step
+    if(first)check(first.step===s.step&&first.wakeMs===s.wakeMs&&first.entryMs===s.entryMs)
+    else check(truncated)
+    check(listed.every(v=>v.wakeMs===s.wakeMs&&v.stepMs===s.entryMs&&v.marginMs>=s.marginMs))
+    check(truncated?s.late>=listed.length:s.late===listed.length&&s.marginMs===first.marginMs)
+    const block=r.blocks[Math.floor((s.step-1)/56)]
+    check(s.late<=total(block)&&s.marginMs>=block.minMarginMs)
+    for(const e of s.next?[s,s.next]:[s]){
+      const b=r.blocks[Math.floor((e.step-1)/56)]
+      check(e.marginMs>=b.minMarginMs&&(r.restarts||e.phaseMs===0))
+      const missed=r.late.filter(v=>v.step===e.step)
+      for(const voice of missed)check(voice.stepMs===e.entryMs&&voice.marginMs>=e.marginMs&&
+        (voice.offsetTicks||Math.abs(voice.dueMs-gridMs(e.step)-e.phaseMs)<.002))
+      if(r.late.length===r.lateVoices||e.step<r.late.at(-1).step)
+        check(missed.length?e.marginMs===Math.min(...missed.map(v=>v.marginMs)):e.marginMs>=0)
+    }
+    return r
+  }
+  const review225=r=>reviewStall(r,review224)
+  const partial225=r=>reviewStall(r,partial224)
+  // Rehearsal capture
+  function stallText(r){
+    const s=schedulingStall(r)
+    if(!s)return ''
+    const detail=e=>'entry '+e.entryMs+' ms · least margin '+e.marginMs+' ms'+
+      (e.phaseMs===null?'':' · grid offset '+e.phaseMs+' ms')
+    const cut=!r.stall&&r.late.length<r.lateVoices&&r.late.at(-1).step===s.step
+    return 'Scheduling stall · bar '+Math.ceil(s.step/14)+', step '+s.step+' · '+s.wakeMs+
+      ' ms wake gap · '+(cut?'at least ':'')+s.late+(s.late===1?' late voice':' late voices')+' · '+detail(s)+
+      (s.next?' · Next sounding step '+s.next.step+' · '+detail(s.next):'')
+  }
+  function addStallColumns(rows,r){
+    if(!r.stall)return
+    const s=r.stall,n=s.next
+    rows[0].push('stallStep','stallWakeMs','stallLateVoices','stallEntryMs','stallMarginMs','stallGridOffsetMs',
+      'followingStep','followingEntryMs','followingMarginMs','followingGridOffsetMs')
+    for(const row of rows.slice(1))
+      row.push(s.step,s.wakeMs,s.late,s.entryMs,s.marginMs,s.phaseMs,n?.step,n?.entryMs,n?.marginMs,n?.phaseMs)
+  }
   function session(mode,cycles,progress,workload='dense',onClock){
     // The shorter option exercises the full path in tests, without advertising
     // eight disconnected runs as one long performance.
@@ -87,6 +164,23 @@ globalThis.StudioLongRehearsal=(()=>{
       ordinary:0,roll:0,probe:0,minMarginMs:Infinity,signal:false,restarts:0,peakMs:null
     }))
     const late=[]
+    let stall,notifyStall=false,entered,queued
+    const capturedStall=()=>stall?{stall:{...stall,next:stall.next&&{...stall.next}}}:{}
+    function observeDeadline(step,wakeMs,entryMs,marginMs){
+      if(!stall){
+        stall={step,wakeMs,entryMs,late:0,marginMs,phaseMs:0,next:null}
+        notifyStall=true
+      }
+      if(step!==stall.step&&!stall.next){
+        stall.next={step,entryMs,marginMs,phaseMs:0}
+        notifyStall=true
+      }
+      const row=step===stall.step?stall:stall.next
+      row.marginMs=Math.min(row.marginMs,marginMs)
+      if(row===stall)stall.late++
+      // Probes run after step(), load voices just before it.
+      if(entered===step)row.phaseMs=queued-gridMs(step)
+    }
     let blockStart,anchor,previous
     const boundaries=[],clocks=[],before20=[],after20=[]
     let lastReading,series
@@ -115,7 +209,7 @@ globalThis.StudioLongRehearsal=(()=>{
       if(!anchor||previous==null)return null
       const tail=clocks.length===cycles?null:{...blockClock,
         playbackMs:ms(((previous??anchor.stamp)-anchor.stamp)/1000),audioClockMs:ms(observed-anchor.clock)}
-      return {format:partialFormat,reason,mode,workload,cycles,buffer,clocks:clocks.map(c=>({...c})),tail,...clockTrace()}
+      return {format:partialFormat,reason,mode,workload,cycles,buffer,clocks:clocks.map(c=>({...c})),tail,...clockTrace(),...capturedStall()}
     }
     return {
       snapshot,
@@ -143,7 +237,8 @@ globalThis.StudioLongRehearsal=(()=>{
         readClock(clock,stamp)
         while(clock>=boundaries[clocks.length+1])closeBlock(clock,stamp)
         if(stalled)throw Error('Audio clock stopped advancing for 10 s. Keep Studio in the foreground and try again.')
-        if(onClock&&(n!==clocks.length||stamp-lastUi>=1000)){
+        if(onClock&&(notifyStall||n!==clocks.length||stamp-lastUi>=1000)){
+          notifyStall=false
           lastUi=stamp
           onClock(snapshot('running'))
         }
@@ -165,7 +260,14 @@ globalThis.StudioLongRehearsal=(()=>{
       },
       voice(index,voice,source,track,hit,due,ready,start,stepMs,wakeMs){
         const block=blocks[Math.floor(index/56)]
-        block.minMarginMs=Math.min(block.minMarginMs,ms(due-ready))
+        const margin=ms(due-ready)
+        block.minMarginMs=Math.min(block.minMarginMs,margin)
+        // Read the existing timestamps only. Capture the first affected step
+        // and the next sounding step, even beyond the late-detail limit.
+        if(cycles===8&&anchor&&(stall?index+1===stall.step&&ready>due||
+          index+1>stall.step&&(!stall.next||index+1===stall.next.step):
+          ready>due&&wakeMs>=stallThreshold))
+          observeDeadline(index+1,wakeMs,stepMs,margin)
         if(ready<=due)return
         block[source]++
         if(late.length<limit)late.push({step:index+1,voice,source,track:track+1,
@@ -175,6 +277,12 @@ globalThis.StudioLongRehearsal=(()=>{
       step(index,restarted,samples,when,now,rate){
         const block=blocks[Math.floor(index/56)]
         if(restarted)block.restarts++
+        if(cycles===8&&anchor){
+          entered=index+1
+          queued=ms(when-this.origin)
+          const row=stall?.step===entered?stall:stall?.next
+          if(row?.step===entered)row.phaseMs=queued-gridMs(entered)
+        }
         // The meter looks backwards while the scheduler looks ahead. Require
         // its entire window to be past the first bar of this actual block,
         // allowing for a restart and the preceding mixer's release tail.
@@ -196,7 +304,7 @@ globalThis.StudioLongRehearsal=(()=>{
           referenceAttacks:r.referenceAttacks,trace,maxResidualMs:peak,
           lateSteps:m.late,lateVoices:m.lateVoices,restarts:m.restarts,
           maxGapMs:m.maxGapMs,sustainedGuards:m.sustainedGuards,
-          minMarginMs:m.minMarginMs,blocks,late,...elapsed}
+          minMarginMs:m.minMarginMs,blocks,late,...elapsed,...capturedStall()}
         if(trace==='unmatched'&&r.unmatchedMarkers?.length)
           report.firstUnmatched=r.unmatchedMarkers[0]
         report.status=complete(report)?'ok':'incomplete'
@@ -205,7 +313,7 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
-        return review224(report)
+        return review225(report)
       }
     }
   }
@@ -418,7 +526,7 @@ globalThis.StudioLongRehearsal=(()=>{
     check(typeof text==='string'&&text.length<=captureBytes)
     const receipt=JSON.parse(text)
     check(text.length<=bytes||receipt?.restartLog)
-    return review224(receipt)
+    return review225(receipt)
   }
   // Keep the historical validation shared with the archived worksheets.
   // New completed captures may also report whole-take recorder counts.
@@ -469,7 +577,7 @@ globalThis.StudioLongRehearsal=(()=>{
       (w.slowest?'\nSlowest completed block · bars '+w.slowest.firstBar+'–'+w.slowest.lastBar+' · '+describe(w.slowest):'')
   }
   function clockCsv(receipt,includeMiddle=true){
-    const r=receipt?.format===partialFormat?partial224(receipt):review224(receipt)
+    const r=receipt?.format===partialFormat?partial225(receipt):review225(receipt)
     check(r.clocks)
     const rows=[['row','firstBar','lastBar','available','mode','workload','status','trace','rate',
       'elapsedMs','audioMs','speedPercent','maxWakeGapMs','visible','focused',
@@ -489,6 +597,7 @@ globalThis.StudioLongRehearsal=(()=>{
     }
     r.clocks.forEach((c,i)=>put('block',i*4+1,i*4+4,interval([c])))
     if(r.tail)put('tail',r.clocks.length*4+1,null,interval([r.tail]))
+    addStallColumns(rows,r)
     return rows.map(row=>row.map(v=>'"'+String(v??'')+'"').join(',')).join('\r\n')+'\r\n'
   }
   // The clock can return to its usual rate without recovering lost time.
@@ -572,7 +681,7 @@ globalThis.StudioLongRehearsal=(()=>{
     return r
   }
   function csv(receipt){
-    const r=review224(receipt)
+    const r=review225(receipt)
     const rows=[['row','mode','rate','status','trace','block','lateOrdinary','lateRoll','lateProbe',
       'restarts','signal','minMarginMs','peakDeviationMs','step','voice','source','track','part',
       'note','offsetTicks','dueMs','readyMs','marginMs','shiftMs','stepMs','wakeMs']]
@@ -597,6 +706,7 @@ globalThis.StudioLongRehearsal=(()=>{
         row.push(r.workload,clockState(r),c.playbackMs,c.audioClockMs,c.maxGapMs,c.visible,c.focused)
       }
     }
+    addStallColumns(rows,r)
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -679,8 +789,8 @@ globalThis.StudioLongRehearsal=(()=>{
       out.style.whiteSpace='pre-line'
       const summary=windowText(r)
       const timing=r.reason==='snapshot'?recoveryText(r).replace('at interruption','at snapshot'):recoveryText(r)
-      out.textContent=summary?[summary,timing,earlyClockText(r),lateClockText(r)].filter(Boolean).join('\n'):''
-      out.classList.toggle('tcWarning',!!(earlySlowdown(r)||lateSlowdown(r)))
+      out.textContent=summary?[stallText(r),summary,timing,earlyClockText(r),lateClockText(r)].filter(Boolean).join('\n'):''
+      out.classList.toggle('tcWarning',!!(schedulingStall(r)||earlySlowdown(r)||lateSlowdown(r)))
       out.hidden=!out.textContent
     }
     function showPartial(r){
@@ -703,7 +813,7 @@ globalThis.StudioLongRehearsal=(()=>{
     el('PartialSave').onclick=()=>{if(partial)download('Studio-partial-clock.json',partial)}
     el('Snapshot').onclick=()=>{
       if(!job||job.signal.aborted||!latest)return
-      const data=partial224({...latest,reason:'snapshot'})
+      const data=partial225({...latest,reason:'snapshot'})
       download('Studio-clock-snapshot.json',data)
       status('Clock snapshot requested. The rehearsal continues.')
     }
@@ -790,7 +900,7 @@ globalThis.StudioLongRehearsal=(()=>{
         const input=JSON.parse(raw)
         if(input?.format===partialFormat){
           check(file.size<=bytes)
-          showPartial(partial224(input))
+          showPartial(partial225(input))
           status('Opened partial clock readings.')
         }else{
           render(parse(raw))
@@ -837,14 +947,14 @@ globalThis.StudioLongRehearsal=(()=>{
             el('Restart').hidden=false
           },
           onClock:r=>{
-            const slow=slowClock(r),sustained=earlySlowdown(r)||lateSlowdown(r),now=el('Now')
+            const slow=slowClock(r),sustained=earlySlowdown(r)||lateSlowdown(r),stall=stallText(r),now=el('Now')
             if(r.tail&&sum(r.clocks,'playbackMs')+r.tail.playbackMs>=1000){
               latest=r
               el('Snapshot').hidden=false
             }
             now.hidden=false
-            now.classList.toggle('tcWarning',slow||!!sustained)
-            now.textContent=[liveClockText(r),earlyClockText(r),lateClockText(r),slow||sustained?
+            now.classList.toggle('tcWarning',slow||!!sustained||!!stall)
+            now.textContent=[liveClockText(r),stall,earlyClockText(r),lateClockText(r),slow||sustained||stall?
               'Save a snapshot and check the output before playing live.':''].filter(Boolean).join(' · ')
           },
           onPartial:r=>showPartial(r)})
@@ -867,5 +977,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:review224,reviewPartial:partial224,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
+  return Object.freeze({format,session,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()

@@ -57,6 +57,19 @@ globalThis.Voices = class Voices {
     }
   }
 
+  prepareBass() {
+    if (this.reserve || this.bassReserve) return
+    const ctx = this.ctx
+    try {
+      const sine = ctx.createOscillator(), saw = ctx.createOscillator()
+      saw.type = 'sawtooth'
+      this.bassReserve = {gains:[ctx.createGain(),ctx.createGain(),ctx.createGain()],
+        filters:[ctx.createBiquadFilter()],tones:new Map([['sine',[sine]],['sawtooth',[saw]]])}
+    } catch {
+      // Allocate on demand if this output cannot prepare the reserve.
+    }
+  }
+
   hit(destination, when, seconds, midi, velocity, timbre, options = {}, retry = true) {
     if (![when, seconds, midi, velocity].every(Number.isFinite) || seconds <= 0 || velocity <= 0) return
     const ctx = this.ctx
@@ -70,7 +83,11 @@ globalThis.Voices = class Voices {
     const hz = f => Math.min(ctx.sampleRate * .46, Math.max(5, f))
     const pitch = key => 440 * 2 ** ((key - 69) / 12)
     const root = pitch(midi)
-    const stock = this.reserve
+    let stock = this.reserve
+    if (!stock && this.bassReserve && options.opening && timbre === 'bass' && !options.voice && !options.sample) {
+      stock = this.bassReserve
+      this.bassReserve = null
+    }
     const makeGain = () => stock?.gains.pop() ?? ctx.createGain()
     const bus = makeGain()
     bus.gain.value = .90 * level  // Reserve headroom for coincident attacks.

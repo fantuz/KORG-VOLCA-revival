@@ -349,6 +349,34 @@ globalThis.StudioBenchmark=(()=>{
       maxLevelDifferenceDb:round(Math.max(...live.map((a,i)=>Math.abs(a.db-offline[i].db))))}
   }
 
+  // A short trial can expire before the recorder hands back a WAV. Preserve
+  // the scheduling state only. Counts below are queued work, never detections.
+  const timeoutFields=['phase','elapsedMs','clockMs','steps','probes','voices','lateVoices','restarts','maxGapMs','firstReadyMs']
+  function timeoutProgress(value,workload){
+    if(!value||value.status!=='unavailable'||value.reason!=='Audio timed out. Keep Studio active and try again.')return
+    const p=value.progress,long=workload==='sustained',steps=long?56:14,marks=markerSteps(long)
+    const count=n=>Number.isSafeInteger(n)&&n>=0
+    const ms=n=>Number.isFinite(n)&&n>=0&&n<=1e7
+    if(!p||!['resume','clock','arm','schedule','flush','reference'].includes(p.phase)||
+        !ms(p.elapsedMs)||!ms(p.clockMs)||!count(p.steps)||p.steps>steps||
+        p.probes!==marks.filter(s=>s<=p.steps).length||!count(p.voices)||
+        p.voices<p.probes||p.voices>p.probes+(workload==='reference'?0:long?668:167)||
+        !count(p.lateVoices)||p.lateVoices>p.voices||!count(p.restarts)||p.restarts>p.steps||
+        !(p.maxGapMs===null||ms(p.maxGapMs)&&p.maxGapMs<=p.elapsedMs+.01)||
+        !(p.probes?Number.isFinite(p.firstReadyMs)&&ms(Math.abs(p.firstReadyMs)):p.firstReadyMs===null)||
+        (['resume','clock','arm'].includes(p.phase)&&(p.steps||p.voices||p.maxGapMs!==null))||
+        (['flush','reference'].includes(p.phase)&&p.steps!==steps))return
+    return Object.fromEntries(timeoutFields.map(k=>[k,p[k]]))
+  }
+  function timeoutText(p){
+    const stage={resume:'resuming audio',clock:'waiting for the clock',arm:'arming the recorder',
+      schedule:'scheduling or waiting for the tail',flush:'finishing the WAV',reference:'rendering the reference'}
+    return 'Timeout while '+stage[p.phase]+' · '+p.elapsedMs+' ms elapsed · '+p.clockMs+' ms audio clock · '+
+      p.steps+' steps and '+p.probes+' probes queued · '+p.lateVoices+'/'+p.voices+' late voice setups · '+
+      p.restarts+' restarts'+(p.maxGapMs==null?'':' · '+p.maxGapMs+' ms longest gap')+
+      (p.firstReadyMs==null?'':' · '+p.firstReadyMs+' ms first probe margin')+' · No attack count.'
+  }
+
   // Bound pending permissions, suspended audio clocks and worklet flushes.
   // No signal or recording is retained after this run.
   async function bounded(task,signal,ms){
@@ -405,7 +433,11 @@ globalThis.StudioBenchmark=(()=>{
     const buffer=globalThis.StudioOutput?.current??'interactive'
     const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
-    let interval,recorder,monitor,closed=false
+    let interval,recorder,monitor,closed=false,phase='resume'
+    const markers=[]
+    const progress=()=>({phase,elapsedMs:round(performance.now()-started),clockMs:round(ctx.currentTime*1000),
+      steps:timing.steps,probes:markers.length,voices:timing.voices,lateVoices:timing.lateVoices,
+      restarts:timing.restarts,maxGapMs:round(timing.maxGapMs),firstReadyMs:markers[0]?.readyMs??null})
     async function capture(){
       const graph=new StudioMix(ctx,song)
       // Match Studio's pre-roll through the post-master meter. The monitoring
@@ -427,7 +459,7 @@ globalThis.StudioBenchmark=(()=>{
         // independently metered before both signals hit the silent monitor.
         band.output.connect(loadMeter).connect(silence)
       }
-      const markers=[],rollTrace=[]
+      const rollTrace=[]
       let wakeMs,stepMs
       function schedule(target,mixer,step,remaining,elapsed,roll){
         const {scene,position}=step
@@ -461,9 +493,12 @@ globalThis.StudioBenchmark=(()=>{
       if(ctx.state!=='running')await ctx.resume()
       if(closed)return
       const running=performance.now()
+      phase='clock'
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      let stock=band&&timing.opening(ctx,...opening)?band.voices:null
+      let stock=band&&timing.opening(ctx,...opening)?band.voices:
+        !band&&!session?timing.bassStock(graph.voices,ctx,...opening):null
+      let preparedBass=false
       const gate=timing.startupGate(ctx,...opening)
       const restart=session&&interrupted?StudioLongRehearsal.restartGate(ctx,running):null
       let startup
@@ -476,15 +511,18 @@ globalThis.StudioBenchmark=(()=>{
           break
         }
         await timing.startupPoll(stock)
+        if(!band&&stock)preparedBass=!!graph.voices.bassReserve
         stock=null
       }
       if(closed)return
       const ready=performance.now()
+      phase='arm'
       await recorder.start({timing:true,actionAt:started})
       if(closed)return
       const armed=performance.now(),startupMs=round(armed-started)
       Object.assign(startup,{contextMs:round(created-started),graphMs:round(connected-created),
         resumeMs:round(running-connected),clockMs:round(ready-running),recorderMs:round(armed-ready)})
+      phase='schedule'
       const lead=timing.begin(ctx,...opening)
       const startClock=ctx.currentTime
       let when=startClock+lead,j=0
@@ -542,12 +580,15 @@ globalThis.StudioBenchmark=(()=>{
       })
       clearInterval(interval)
       if(session)session.elapsed(armed,performance.now(),startClock,ctx.currentTime)
+      phase='flush'
       recorder.stop()
       const wav=await done
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,steps:timing.steps,late:timing.late,restarts:timing.restarts,
+      return {wav,trace,...(!session?{snapshot:progress()}:{}),...(!session&&!band&&mode==='live'?{preparedBass}:{}),
+        firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
+        steps:timing.steps,late:timing.late,restarts:timing.restarts,
         ...(timing.restarts?{restartLog:timing.restartLog()}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
@@ -560,6 +601,10 @@ globalThis.StudioBenchmark=(()=>{
         outputMs:round(ctx.outputLatency*1000)}
     }
     try{return await bounded(capture(),signal,session?session.cycles*17000+14000:sustained?13000:6000)}
+    catch(error){
+      if(!session&&!signal?.aborted&&error.message?.startsWith('Audio timed out'))error.progress=progress()
+      throw error
+    }
     finally{
       closed=true
       clearInterval(interval)
@@ -586,8 +631,17 @@ globalThis.StudioBenchmark=(()=>{
           if(signal?.aborted)throw Error('Timing check cancelled.')
           if(typeof AudioContext==='undefined'||typeof OfflineAudioContext==='undefined'||typeof AudioWorkletNode==='undefined')
             throw Error('Timing requires Web Audio, offline rendering and AudioWorklet.')
-          const {wav,trace,continuity,...metrics}=await take(song,mode,signal,load,sustained)
-          reference??=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
+          const {wav,trace,continuity,snapshot,...metrics}=await take(song,mode,signal,load,sustained)
+          if(!reference){
+            const at=performance.now()
+            try{
+              reference=await bounded(StudioMix.render(song,-1,1,sustained?4:1).then(measure),signal,sustained?3200:1600)
+            }catch(error){
+              if(!signal?.aborted&&error.message?.startsWith('Audio timed out'))error.progress={
+                ...snapshot,phase:'reference',elapsedMs:round(snapshot.elapsedMs+performance.now()-at)}
+              throw error
+            }
+          }
           report[mode]={...metrics,...compare(await measure(wav,trace,continuity),reference,sustained)}
           const result=report[mode],pulse=metrics.firstSignal
           if(pulse&&result.status==='ok'&&Math.round(result.firstAttackMs*result.rate/1000)===pulse.sample){
@@ -596,7 +650,11 @@ globalThis.StudioBenchmark=(()=>{
           }
           if(load&&report[mode].status==='ok'&&!(metrics.loadVoices===(sustained?668:167)&&metrics.loadPeak>0))
             Object.assign(report[mode],{status:'incomplete',reason:'No signal detected from the dense mix.'})
-        }catch(e){report[mode]={status:'unavailable',reason:e.message}}
+        }catch(e){
+          const result=report[mode]={status:'unavailable',reason:e.message}
+          const progress=timeoutProgress({...result,progress:e.progress},report.workload)
+          if(progress)result.progress=progress
+        }
       }
       return report
     }finally{busy=false}
@@ -638,6 +696,8 @@ globalThis.StudioBenchmark=(()=>{
         (report.workload==='sustained'?' · Sustained':report.workload==='dense'?' · Dense':'')
       const counts=r.attacks==null?'':r.attacks+'/'+(report.workload==='sustained'?20:6)+' attacks'+traceWarning([r.traceCheck])+' · '
       if(r.status!=='ok'){
+        const progress=timeoutProgress(r,report.workload)
+        if(progress)return label+' · '+r.reason+' '+timeoutText(progress)
         const evidence=probeEvidence(r)
         return (label+' · '+counts+r.reason+
           (r.unmatchedMarkers?.length?' Unmatched markers '+r.unmatchedMarkers.join(', ')+'.':'')+
@@ -660,5 +720,5 @@ globalThis.StudioBenchmark=(()=>{
     }).join('\n')
   }
   return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
-    observeOpening,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
+    observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()
