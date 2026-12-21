@@ -1,0 +1,1466 @@
+{
+  "release": {
+    "run": 50857480672,
+    "jobs": {
+      "157008303933": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "macOS-ARM64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": "b0fbc0015ae4b73c7486029a2a07b7e9764a94fcecc36a002343c35fefed6c22"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "93272b17204df1c7ae68566bd40250749ba4b1e301b5fb83331c8cbd9201ef9c",
+            "restoredSha256": "93272b17204df1c7ae68566bd40250749ba4b1e301b5fb83331c8cbd9201ef9c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "034e802e0729c4e8aa19bcdba45839fc03a9b85ff769e27a2d7668de874b1ad3",
+            "toSha256": "b0fbc0015ae4b73c7486029a2a07b7e9764a94fcecc36a002343c35fefed6c22",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "157008306391": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Windows-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": "54ff1bd4b3f3702f86acb6b160638ffb25e384decb6d9847cc75695bdda8c8ec"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "117e76f648ffcc3d106db59e5bf9e8d68a84d287792edba1eb5727292798de6d",
+            "restoredSha256": "117e76f648ffcc3d106db59e5bf9e8d68a84d287792edba1eb5727292798de6d",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "5accf0d8d3d3c0b372db73e7c1e31f0ae22b2d644ba759fed9449ff3f1ebc95e",
+            "toSha256": "54ff1bd4b3f3702f86acb6b160638ffb25e384decb6d9847cc75695bdda8c8ec",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "157008306565": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Linux-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": "1d8cfc55fe9d692e1498df20f05008a6c0fcd9a4c2aad5f35688013fb7a0b432",
+          "volca-revival-studio_2.25.0_amd64.deb": "3a2a7099e80b505d71a893c3bb8901c85360f48cc4f389ef8097488fb5696498"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.25.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "eb227bc2e29e7ca30fdd7d816d680665de8ed8d90290c2c5901ac114815a3375",
+            "restoredSha256": "eb227bc2e29e7ca30fdd7d816d680665de8ed8d90290c2c5901ac114815a3375",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "5662ba05f80ee8fd61b0ebe7cc64104aa622d200b135577b5093d9379fc4de0a",
+            "toSha256": "1d8cfc55fe9d692e1498df20f05008a6c0fcd9a4c2aad5f35688013fb7a0b432",
+            "removed": true
+          },
+          "volca-revival-studio_2.25.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "639c44e4d79757ce1c8ea1d2d850ef3aa1fa4e7e37e05557990a662c0b0cbaac",
+            "restoredSha256": "639c44e4d79757ce1c8ea1d2d850ef3aa1fa4e7e37e05557990a662c0b0cbaac",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "c377ca27955e4ac2fb3baf4905c67a396f7cd408bacb49e05b4050436526bb01",
+            "toSha256": "3a2a7099e80b505d71a893c3bb8901c85360f48cc4f389ef8097488fb5696498",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "157008306569": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Windows-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": "2d4599ad246ad65f02b5f532536821843d89d5483598c991d91099e9ce49eaac"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "b968005b1555444816871704330fb0dcc6743140514442007b8cfe8764dda489",
+            "restoredSha256": "b968005b1555444816871704330fb0dcc6743140514442007b8cfe8764dda489",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "34fd3c936028676683dbc00cb6047743654ed8fd76ce13b64dc641803b48649b",
+            "toSha256": "2d4599ad246ad65f02b5f532536821843d89d5483598c991d91099e9ce49eaac",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "before": {
+            "treeSha256": "3517ef6aaa27f206fa78c6e175219558594b248d9ee0f50a20a26e93b2e8687a",
+            "profileSha256": "b968005b1555444816871704330fb0dcc6743140514442007b8cfe8764dda489",
+            "shortcutSha256": "dbbe173666544f177acdb0d54fb689bcfcc9df7875efb813db23e78187ca47f4"
+          },
+          "after": {
+            "treeSha256": "3517ef6aaa27f206fa78c6e175219558594b248d9ee0f50a20a26e93b2e8687a",
+            "profileSha256": "b968005b1555444816871704330fb0dcc6743140514442007b8cfe8764dda489",
+            "shortcutSha256": "dbbe173666544f177acdb0d54fb689bcfcc9df7875efb813db23e78187ca47f4"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.24.0",
+            "observerDelayMs": 15,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  47
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  47
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  47
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 62
+          },
+          {
+            "stage": "reopen",
+            "version": "2.24.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 2,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 20
+          },
+          {
+            "stage": "open",
+            "version": "2.25.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "restart",
+            "version": "2.25.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 11
+          },
+          {
+            "stage": "rollback",
+            "version": "2.24.0",
+            "observerDelayMs": 20,
+            "appClosedMs": 1,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 20
+          },
+          {
+            "stage": "retry",
+            "version": "2.25.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 2,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 20
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.25.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 2,
+            "driverDoneMs": 30,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          }
+        ],
+        "edition": "setup"
+      },
+      "157008380417": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "macOS-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": "b9a655619e627c5352b05b2870af2811f4986a7cbf9b8e69a588b264383411a6"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "f01ccafb13468eb903da15a154a7ef5a53beaa4291a6e211047d204145a5d031",
+            "restoredSha256": "f01ccafb13468eb903da15a154a7ef5a53beaa4291a6e211047d204145a5d031",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "97682bdbb703b8a3daad97c57a09a42e587283712ba607b329c5c3be317726c2",
+            "toSha256": "b9a655619e627c5352b05b2870af2811f4986a7cbf9b8e69a588b264383411a6",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      }
+    }
+  },
+  "repeat": {
+    "run": 50857488059,
+    "jobs": {
+      "157013292527": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "macOS-ARM64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": "c2cee90b2a98870f32951e69a7b79d5b6c42fca06fcea203d09954d381f5e590"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "0d1d094748b1bf9efc1ea898a9c54765af4e05bdb0aada553a168ca8339bf47c",
+            "restoredSha256": "0d1d094748b1bf9efc1ea898a9c54765af4e05bdb0aada553a168ca8339bf47c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "034e802e0729c4e8aa19bcdba45839fc03a9b85ff769e27a2d7668de874b1ad3",
+            "toSha256": "c2cee90b2a98870f32951e69a7b79d5b6c42fca06fcea203d09954d381f5e590",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "157013294244": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "macOS-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": "d3c7e6e039f081d3c3549e4c55fd3fe51c0a09a92023be4c6338c65d9156c70d"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "478c63ad8ef039e544451dbfdf8f67d74c488efc0efd7918f50f26c77565593c",
+            "restoredSha256": "478c63ad8ef039e544451dbfdf8f67d74c488efc0efd7918f50f26c77565593c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "97682bdbb703b8a3daad97c57a09a42e587283712ba607b329c5c3be317726c2",
+            "toSha256": "d3c7e6e039f081d3c3549e4c55fd3fe51c0a09a92023be4c6338c65d9156c70d",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "157013294378": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Windows-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": "bec3b9ed13a7d1513d4e5f30367c02142c64d39499568b22cf871bdb406f44c6"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "d105cd4c83919baad40b904d42d1ee38063ef38ccb00ad33e36914e57d598c55",
+            "restoredSha256": "d105cd4c83919baad40b904d42d1ee38063ef38ccb00ad33e36914e57d598c55",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "34fd3c936028676683dbc00cb6047743654ed8fd76ce13b64dc641803b48649b",
+            "toSha256": "bec3b9ed13a7d1513d4e5f30367c02142c64d39499568b22cf871bdb406f44c6",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "before": {
+            "treeSha256": "3fac5b5dd4fc2970d2fa4a1633415f5e768c9063a272796aa202d9ce62a2d943",
+            "profileSha256": "d105cd4c83919baad40b904d42d1ee38063ef38ccb00ad33e36914e57d598c55",
+            "shortcutSha256": "9eafb92f2baacb7ce1970e9987ca69a64b55fd80761e5639837464a7b040cfdd"
+          },
+          "after": {
+            "treeSha256": "3fac5b5dd4fc2970d2fa4a1633415f5e768c9063a272796aa202d9ce62a2d943",
+            "profileSha256": "d105cd4c83919baad40b904d42d1ee38063ef38ccb00ad33e36914e57d598c55",
+            "shortcutSha256": "9eafb92f2baacb7ce1970e9987ca69a64b55fd80761e5639837464a7b040cfdd"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.24.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 24,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 25
+          },
+          {
+            "stage": "reopen",
+            "version": "2.24.0",
+            "observerDelayMs": 2,
+            "appClosedMs": 2,
+            "driverDoneMs": 24,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 2
+          },
+          {
+            "stage": "open",
+            "version": "2.25.0",
+            "observerDelayMs": 8,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 8
+          },
+          {
+            "stage": "restart",
+            "version": "2.25.0",
+            "observerDelayMs": 3,
+            "appClosedMs": 1,
+            "driverDoneMs": 21,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 3
+          },
+          {
+            "stage": "rollback",
+            "version": "2.24.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "retry",
+            "version": "2.25.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.25.0",
+            "observerDelayMs": 15,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 15
+          }
+        ],
+        "edition": "setup"
+      },
+      "157013294527": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Windows-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": "2f53fb68896e00f13ccba7a369a8bf8860c86742efc66f5de659925735d665af"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "59c0b4d94eca383f39a4e47fe617cd4b3696163d827e43d25362d85e5e1866a7",
+            "restoredSha256": "59c0b4d94eca383f39a4e47fe617cd4b3696163d827e43d25362d85e5e1866a7",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "5accf0d8d3d3c0b372db73e7c1e31f0ae22b2d644ba759fed9449ff3f1ebc95e",
+            "toSha256": "2f53fb68896e00f13ccba7a369a8bf8860c86742efc66f5de659925735d665af",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "157013294698": {
+        "format": "studio-install/1",
+        "version": "2.25.0",
+        "runner": "Linux-X64",
+        "commit": "d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b",
+        "digests": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": "f2aa7bc32bab2941a7cf4b997a2e527a2e94cd89fa07a46931730b728d9af67c",
+          "volca-revival-studio_2.25.0_amd64.deb": "c909dba4692e128ab4a60c03fad25be11b19b3003658b7f4904df042356f94de"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.25.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "5a7cb3936c5272964c0d4efbed9c66221ee841a59ed5c1e857c929201b35a985",
+            "restoredSha256": "5a7cb3936c5272964c0d4efbed9c66221ee841a59ed5c1e857c929201b35a985",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "5662ba05f80ee8fd61b0ebe7cc64104aa622d200b135577b5093d9379fc4de0a",
+            "toSha256": "f2aa7bc32bab2941a7cf4b997a2e527a2e94cd89fa07a46931730b728d9af67c",
+            "removed": true
+          },
+          "volca-revival-studio_2.25.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "79d013a504430c5bb1b65b82776d8cd6eb21c07ae56bcd69011a15891f539583",
+            "restoredSha256": "79d013a504430c5bb1b65b82776d8cd6eb21c07ae56bcd69011a15891f539583",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.24.0",
+            "fromSha256": "c377ca27955e4ac2fb3baf4905c67a396f7cd408bacb49e05b4050436526bb01",
+            "toSha256": "c909dba4692e128ab4a60c03fad25be11b19b3003658b7f4904df042356f94de",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      }
+    }
+  }
+}

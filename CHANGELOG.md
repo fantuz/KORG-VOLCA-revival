@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.25 · Scheduling stalls and recovery across drives](https://github.com/fantuz/KORG-VOLCA-revival/milestone/46) · 21 December 2026
+
+[Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/) · [Results and limitations](workstation/results-2.25.md)
+
+- [One-minute rehearsal](workstation/long-rehearsal.md) identifies a late scheduling callback, missed voices, the grid offset and the following step alongside sustained clock warnings.
+- [Cold Record](workstation/live-start.md#cold-record-checks-in-225) distinguishes closely sampled repeated readings from long gaps. The [paired experiment](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/#record) compares two timer schedules with one editor.
+- [Intel timing](workstation/phase-recovery.md#first-deadlines-in-225) prepares a single Bass opening during an existing Live wait. Short timing tests retain progress on timeout. The comparison shows how much lead the same setup would have needed.
+- [Windows recovery](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/windows.html) verifies the project and profile before the application copy, keeps interrupted folders intact and checks a new restore across drives.
+- [Bass and Keys](recovery/coverage-2.25.md) report missing review numbers at either boundary, including when no reviews survive in the shared interval.
+- [Project continuity](workstation/rc-continuity.md) includes both 1.0 candidates and all 2.7–2.25 editors.
+
 ## [Studio 2.24 · Early clock warnings and recording alignment](https://github.com/fantuz/KORG-VOLCA-revival/milestone/45) · 21 December 2026
 
 [Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.24.0) · [Field guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/) · [Measurements and exceptions](workstation/results-2.24.md)

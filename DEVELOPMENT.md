@@ -89,10 +89,10 @@ The [Keys comparison page](firmware/keys_variant.md) and the [Kick tests](recove
 
 The [web template](workstation/RELEASE.md) and [desktop template](desktop/RELEASE.md) supply the headlines and highlights. Write guide links relative to the repository root from either template, for example `../workstation/rehearsal.md`. The renderer pins them to the appropriate tag.
 
-1. Set the stable version in `workstation/package.py` and the matching preview version in `desktop/package.json` and `desktop/pack.py`. Update the visible labels, offline filename, preview link and native launch assertion. Run `python -m workstation.bundle`.
+1. Set the stable version in `workstation/package.py` and the matching stable version in `desktop/package.json` and `desktop/pack.py`. Update the visible labels, offline filename, preview link and native launch assertion. Run `python -m workstation.bundle`.
 2. Run `python -m desktop.release --update`. Review both templates and the [download guide](workstation/distribution.md). Keep the table markers. Run `python -m unittest workstation.test_release workstation.test_package`. Each inventory rejects assets from the other edition.
 3. Check the [browser suite](.github/workflows/studio-web.yml) on the intended revision. The optional Pages check requires the public site to have updated. Run [packaging](.github/workflows/studio.yml) on main with the draft option. Four builders must agree on the portable ZIP. Staging renders sizes and direct links in `build/WEB-RELEASE.md` and `build/RELEASE.md`. The web draft uses `build/web-review` with one ZIP and its checksum. The desktop draft uses `build/review` with six native packages and a separate list.
-4. Review both drafts against the target commit, exact asset names, sizes and hashes. Publish desktop as a prerelease. Publish web as stable after its compatibility checks. Verify the public links and compare the hosted page with the extracted HTML. To reproduce a ZIP, use the release tag because the archive includes documentation.
+4. Review both drafts against the target commit, exact asset names, sizes and hashes. For Studio 2.7 and later publish all seven verified downloads under one stable tag after the browser, installation and recovery checks. Verify the public links and compare the hosted page with the extracted HTML. To reproduce a ZIP, use the release tag because the archive includes documentation.
 
 ## First run
 
@@ -287,6 +287,29 @@ node workstation/timing_lead.cjs
 ```
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
+
+## Studio 2.25 checks
+
+Use Node 24, Python 3.12, Playwright 1.62.1 and the browsers in the [web workflow](.github/workflows/studio-web.yml). The [release revision](https://github.com/fantuz/KORG-VOLCA-revival/tree/d62d3fa7ae5ea8fbef966ba5d52e73e12cf8c96b) contains the packaged files. The [results](workstation/results-2.25.md) and tests of archived observations live on main. Check the editor against SHA-256 `f340004b8aba2fe37d7b2544ebabae0e4f73b088dc1d07e3d26ef981f5a09466` before interpreting a run.
+
+```sh
+python -m unittest recovery.test_label_history recovery.test_range_sources desktop.test_recover_windows
+node --test workstation/test_polls225.cjs workstation/test_clock225.cjs workstation/test_intel225.cjs
+node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --polls --studio225 studio.html
+node workstation/test_clock225_ui.cjs studio.html
+node workstation/intel225.cjs workstation/intel-2.25.json
+node --test workstation/test_actions225.cjs workstation/test_restarts225.cjs workstation/test_studies225.cjs workstation/test_windows225.cjs workstation/test_intel_results225.cjs
+node workstation/test_guide225_ui.cjs
+node workstation/test_clocks225_ui.cjs
+node workstation/test_worksheet225_ui.cjs
+node workstation/test_windows225_ui.cjs
+```
+
+For the [cold study](.github/workflows/studio-order-225.yml), omit `--smoke` and launch a separate browser for each `STUDIO_POLL_BLOCK` from 0 to 3. Save the emitted seed. Use `STUDIO_POLL_SEED` with that block to reproduce the order. Software audio timing will vary. The shorter polling schedule can request at most three 4 ms checks near 40 ms. Both arms keep the same cue, 44 ms lead and WAV checks. To time preparation separately replace `--polls` with `--prepared` in the full run. Compare only clicks with independent evidence of the first signal.
+
+For the offline comparison, keep [Studio 2.24](https://github.com/fantuz/KORG-VOLCA-revival/blob/1a509be870387a498df696bf9df1ea7bd09ca92c/studio.html) in `build/editor224/studio.html` with the earlier pinned editors. Run `node workstation/test_rc_continuity.cjs` to test all 21. For the [Windows exercise](.github/workflows/studio-guard.yml), use separate disposable hosted machines. The recovery test uses the pinned 2.24 ZIP and Setup. Never use personal profiles for the interruption fixture.
+
+To publish one stable release, follow [the desktop process](desktop/RELEASE.md). Verify the release image digests before running [the Intel app comparison](.github/workflows/studio-intel-apps-225.yml) and [Apple silicon repetition](.github/workflows/studio-arm-recheck-225.yml). Keep the application revision unchanged until both jobs have started.
 
 ## Studio 2.24 checks
 

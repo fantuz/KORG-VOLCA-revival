@@ -1,6 +1,6 @@
 # Studio 2.25 measurements
 
-[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/) · [Desktop verification](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672) · [Rehearsal instructions](long-rehearsal.md#scheduling-stalls-in-studio-225)
+[Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/) · [Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0) · [Reproduction](../DEVELOPMENT.md#studio-225-checks)
 
 **Try the Balanced audio buffer first if you hear skips on Intel Mac.** All 12 Balanced recordings in the Mac clock study aligned. Interactive missed one marker and 39 voice deadlines across two Intel runs. Both buffers sometimes played slowly. Compare them on your own output. This buffer request is independent of the Live, Balanced and Stage scheduling modes.
 
@@ -168,13 +168,26 @@ All 18 minutes preserved all 2,880 markers with zero late voices. The independen
 
 ## Installation and compatibility
 
-[Cross-drive evidence](lock-controls-2.25.json) · [Walkthrough](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/windows.html)
+[Installation receipts](installations-2.25.json) · [Windows probes](windows-probes-2.25.json) · [Cross-drive evidence](lock-controls-2.25.json) · [Walkthrough](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/windows.html)
 
-Apple silicon installation checks are pending. Both rounds have verified the Windows, Linux and Intel Mac formats.
+| Platform | Format | Release | Independent |
+| --- | --- | --- | --- |
+| Linux-X64 | All | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/157008306565) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/157013294698) |
+| Windows-X64 | portable | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/157008306391) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/157013294527) |
+| Windows-X64 | setup | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/157008306569) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/157013294378) |
+| macOS-ARM64 | All | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/157008303933) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/157013292527) |
+| macOS-X64 | All | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/157008380417) | [Passed](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/157013294244) |
+
+Both rounds covered all six formats, including two Linux packages. Each completed clean installation, upgrade from 2.24, interruption of the test driver, rollback, profile restoration, retry, restart and removal. Projects, checkpoints, drafts and three samples were checked after recovery. The installation records pin source and package digests.
+
+| Round | Busy exit | Read checks | First sample | Maximum bound (ms) |
+| --- | --- | --- | --- | --- |
+| Release | 7 | 21 | 21 | 62 |
+| Independent | 7 | 21 | 21 | 25 |
 
 The independent build’s [first Setup restart](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/156982556488) left the executable busy at the two-second check. The driver failed that attempt. The editor and metadata were immediately readable. A [read-only follow-up](setup-locks-2.25.json) still saw Windows sharing code 32 at 5,765 ms and first observed exclusive access at 6,015 ms after observation began. These samples bound the change without identifying the reader. The successful retry used the same installer on a fresh machine.
 
-Setup refused a busy destination with exit code 7. In the two successful runs, 42 of 42 file probes succeeded on their first sample.
+Setup refused a busy destination with exit code 7. The maximum bound is the time at which availability was observed after exit. The actual release time of a locked file could be earlier.
 
 ### Recovery across drives
 
@@ -196,7 +209,7 @@ The [21-editor comparison](continuity-2.25.json) reopened all 20 earlier Project
 
 The [earlier checkpoint](https://github.com/fantuz/KORG-VOLCA-revival/tree/a43d798246b1f812f00256e88c249d4db6449ed9) used for the browser studies contains the identical editor. Later changes to packaged documentation and release checks left the application bytes unchanged.
 
-GitHub reported insufficient Apple silicon runner capacity. The macOS 15 recording job completed on retry. The independent Windows Setup retry passed on another machine.
+GitHub reported no available Apple silicon runner on four attempts ([recording study](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857185173/job/156969142959), [independent installation](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/156982556288), [release installation](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857480672/job/156994813611), [independent installation](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/156999622306)). The affected jobs completed on retry. The Windows Setup failure described above occurred during a running job. It is preserved separately from the passing installation receipts. The timing archives retain original job numbers. GitHub assigns new job numbers when it carries successful jobs into a later attempt.
 
 - Editor SHA-256 `f340004b8aba2fe37d7b2544ebabae0e4f73b088dc1d07e3d26ef981f5a09466`
 - Offline ZIP SHA-256 `49b4b48c22258ef73bb5e74edc6105dbbfc305f3e54b53da5d9789e4b2c7fe9a`

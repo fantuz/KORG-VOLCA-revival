@@ -70,7 +70,9 @@ jobs:
       - name: Verify Studio 2.18 through 2.24 measurements and stall replay
         run: node --test workstation/test_gate224.cjs workstation/test_clock224.cjs workstation/test_intel224.cjs workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs workstation/test_actions224.cjs workstation/test_restarts224.cjs workstation/test_studies224.cjs workstation/test_windows224.cjs
       - name: Verify 2.25 scheduling, recording and timing evidence
-        run: node --test workstation/test_polls225.cjs workstation/test_clock225.cjs workstation/test_intel225.cjs
+        run: node --test workstation/test_polls225.cjs workstation/test_clock225.cjs workstation/test_intel225.cjs workstation/test_actions225.cjs workstation/test_restarts225.cjs workstation/test_studies225.cjs workstation/test_windows225.cjs workstation/test_intel_results225.cjs
+      - name: Verify the Studio 2.25 Intel setup and WAV offsets
+        run: node workstation/intel225.cjs workstation/intel-2.25.json
       - name: Verify the four Intel comparison blocks and replay evidence
         run: node workstation/intel224.cjs --check workstation/intel-probes-2.24.json
       - name: Install Playwright and browser engines
@@ -116,6 +118,10 @@ jobs:
           node workstation/test_clocks224_ui.cjs
           node workstation/test_worksheet224_ui.cjs
           node workstation/test_windows224_ui.cjs
+          node workstation/test_guide225_ui.cjs
+          node workstation/test_clocks225_ui.cjs
+          node workstation/test_worksheet225_ui.cjs
+          node workstation/test_windows225_ui.cjs
       - name: Check the standalone web app
         run: node workstation/test_stable_web.cjs studio.html --browser=all --require-audio
       - name: Check live routes with synthetic ports only
