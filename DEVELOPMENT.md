@@ -288,6 +288,38 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.22 checks
+
+[Distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/e70aebc9335ea6d1015b7ddf348b4df280b47c85) · [Results](workstation/results-2.22.md) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/intel.html)
+
+Use the verified [2.21 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/fec7e98bceacb4e54eb19140a667368ff25e207d/studio.html) as `previous.html` and [2.22](https://github.com/fantuz/KORG-VOLCA-revival/blob/e70aebc9335ea6d1015b7ddf348b4df280b47c85/studio.html) as `studio.html`. Hosted checks use Python 3.12, Node 24 and Playwright 1.62.1. Use a fresh page per click. Keep performance tests serial per host and save every attempt, including incomplete traces.
+
+```sh
+python -m unittest desktop.test_guard_transitions desktop.test_install_check recovery.test_label_history recovery.test_range_sources
+node --test desktop/test_power.cjs workstation/test_clock222.cjs workstation/test_intel222.cjs workstation/test_cue222.cjs
+node workstation/test_record221_ui.cjs studio.html
+node workstation/test_onset220_ui.cjs studio.html
+node workstation/test_intel222_ui.cjs previous.html studio.html
+node workstation/test_clock_restarts222.cjs studio.html
+node workstation/test_live_stall_ui.cjs previous.html studio.html studio.html previous.html
+node workstation/test_live_stall_ui.cjs --scenario=pair previous.html studio.html
+node workstation/test_live_stall_ui.cjs --scenario=none previous.html studio.html
+node workstation/test_long_ui.cjs studio.html --full --mode=live --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+node --test workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_actions222.cjs workstation/test_windows222.cjs
+node workstation/test_guide222_ui.cjs
+node workstation/test_worksheet222_ui.cjs
+```
+
+Use the [Record controls](.github/workflows/studio-record-222.yml) and [Play and Record comparison](.github/workflows/studio-order-222.yml) to rotate order across four browser launches. Set `STUDIO_COLD_ROTATION` to 0, 1, 2 and 3 in turn for each command. The first command varies setup order in the earlier editor. The second compares both shipping editors.
+
+```sh
+node workstation/test_first_audio_ui.cjs --live --cold-record --factors previous.html
+node workstation/test_first_audio_ui.cjs --live --cold-record --studio222 previous.html studio.html
+```
+
+The [Mac restart study](.github/workflows/studio-clock-restarts-222.yml) runs direct, controlled and automatic restarts twice per host. Use `CONTROL_ORDER=reverse` for the alternate order. The [Intel browser comparison](.github/workflows/studio-intel-222.yml) alternates editors. The [application comparison](.github/workflows/studio-intel-apps-222.yml) takes a build ID and the verified Intel disk image digest from that commit. Reproduce steps 172 and 373 from [2.19](https://github.com/fantuz/KORG-VOLCA-revival/blob/5a2b6638b4b972ba5c08e1225e4dc77139ebce0e/studio.html) with `test_phase_ui.cjs`, `--studio222` and optionally `--step172`. The [Windows preflight](.github/workflows/studio-guard.yml) runs only on disposable fixtures. Use separate installations to assess release packages.
+
 ## Studio 2.21 checks
 
 [Distribution source](https://github.com/fantuz/KORG-VOLCA-revival/tree/fec7e98bceacb4e54eb19140a667368ff25e207d) · [Results](workstation/results-2.21.md) · [Intel worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/intel.html)

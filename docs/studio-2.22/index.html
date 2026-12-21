@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore Mac rehearsal recovery, Intel stalls, cold recording, interrupted Windows updates and Bass and Keys evidence histories.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Volca Revival Studio 2.22 · Field guide</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#b8bed2;--line:#3b4359;--panel:#252942;--dark:#11131f;--mint:#86ead1;--gold:#ffbc88;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 80vw 630px at 17% 0,#203648,transparent),#11131f;font:16px/1.52 system-ui,sans-serif}
+main{max-width:1360px;margin:auto;padding:0 clamp(18px,4.5vw,64px)}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover{color:#edf0ff}
+button,input,select{font:inherit;color:inherit;accent-color:var(--mint);cursor:pointer}
+button,select{font-weight:600;border:1px solid var(--line);border-radius:7px;background:var(--dark);padding:10px 15px}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+header,header div,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header{padding-block:26px}
+.brand{gap:12px;font-size:17px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.brand span{border:1px solid #5968a0;padding:3px 8px;border-radius:6px;letter-spacing:.03em;color:var(--mint);font:600 14px var(--mono)}
+header a{font-size:15px;font-weight:600;text-decoration:none}
+.launch{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;color:#13162c;background:var(--mint)}
+.launch:hover{background:#dfe4ff;color:#13162c}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:6px;background:var(--dark);border:1px solid #38435d;border-radius:12px}
+nav a{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:7px;color:var(--dim);font-size:15px;line-height:1.2;font-weight:650;text-decoration:none;min-height:48px;padding:8px}
+nav a span{font:13px var(--mono);color:#9aabb3}
+nav a:hover{background:var(--panel)}
+nav [aria-current]{background:#203f4a;color:var(--mint);box-shadow:inset 0 0 0 1px #3a786c}
+nav [aria-current] span{color:inherit}
+article{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.38fr);align-items:start;gap:clamp(30px,5vw,76px);margin:clamp(34px,4.5vw,62px) 0}
+.eyebrow{color:var(--gold);font:600 13px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.046em;margin:12px 0 22px}
+h2{font-size:23px;letter-spacing:-.025em}
+h3{font-size:17px}
+p,ol{color:#dbe3e7;margin:15px 0}
+ol{padding-left:23px}
+li{padding-left:4px;margin-bottom:12px}
+li::marker{font-weight:650;color:var(--mint)}
+aside{border-left:3px solid var(--gold);margin:22px 0;padding-left:16px;font-size:15px;color:var(--dim)}
+strong{color:var(--ink)}
+.small,figcaption,footer{color:var(--dim);font-size:14px}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#242c48,#191d30);border-radius:12px;padding:clamp(16px,2.1vw,28px)}
+.panel h2{font-size:20px}
+.panel p:last-child,.panel aside:last-child{margin-bottom:0}
+.panel hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+select{max-width:100%;font-size:15px}
+label{display:block;font-weight:600}
+.wide{width:100%;margin-top:7px}
+
+.reading{background:var(--dark);border-radius:8px;padding:17px;margin-top:18px;overflow-wrap:anywhere}
+.reading h3,.reading b{color:var(--mint)}
+.reading p{margin:6px 0 0;font-size:15px}
+input[type=range]{width:100%;margin:5px 0 8px;min-height:36px}
+
+output{color:var(--mint);font:600 17px var(--mono)}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,5vw,70px)}
+.shelf,footer{border-top:1px solid var(--line);padding:28px 0}
+.shelf p{font-size:15px;max-width:60ch;color:var(--dim)}
+.shelf ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0}
+.shelf li{margin:0;padding:0}
+.shelf li a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);padding:12px 14px;border-radius:6px;font-size:14px;color:var(--ink);text-decoration:none;font-weight:600;min-height:48px;height:100%}
+.shelf li a:hover{outline:1px solid var(--mint);color:var(--mint)}
+.shelf small{font:12px var(--mono);color:var(--mint);white-space:nowrap}
+footer{justify-content:flex-start}
+footer span{margin-right:auto}
+@media(max-width:995px){
+ article{grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:28px}
+ nav a{gap:7px}
+
+ .shelf li a{padding:10px}
+}
+@media(max-width:825px){
+ main{max-width:720px}
+ header{padding-block:18px}
+ nav{display:flex;flex-wrap:wrap}
+ nav a{flex:1 1 28%;min-height:44px}
+ article,.shelf{grid-template-columns:minmax(0,1fr)}
+ article{margin:32px 0;gap:24px}
+ h1{font-size:clamp(32px,6vw,42px);margin:8px 0 14px}
+ aside{margin:18px 0}
+}
+@media(max-width:560px){
+ header div:not(.brand){width:100%}
+ nav a{gap:5px;padding:5px;font-size:14px}
+ nav a span{display:none}
+ .brand{width:100%;gap:6px;font-size:clamp(12px,3.95vw,16px);letter-spacing:.065em;flex-wrap:nowrap}
+ .brand svg{width:26px}
+ .brand span{font-size:13px}
+ footer span{width:100%}
+ .shelf ul{grid-template-columns:minmax(0,1fr);gap:7px}
+ .shelf li a{padding:10px 14px}
+}
+
+.tag{font:600 12px var(--mono);letter-spacing:.025em;color:var(--mint)}
+article section,.shelf>*{min-width:0}
+article a{font-weight:600}
+small{color:var(--dim)}
+label{font-size:14px}
+.atlas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:18px}
+.atlas label{min-width:0}
+.board{background:var(--dark);border:1px solid var(--line);border-radius:10px;padding:16px;margin-block:18px}
+.board p{margin:0}
+.board .small{font-size:13px}
+.mono{font:600 14px/1.5 var(--mono);color:var(--mint)}
+.amber,.reading .amber{color:var(--gold)}
+#trace{width:100%;height:auto;display:block;margin:12px 0}
+#trace path,#trace line{stroke:var(--line);stroke-width:1.5;fill:none}
+#trace polyline{fill:none;stroke:var(--mint);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#trace circle{fill:var(--dark);stroke:var(--mint);stroke-width:3}
+#trace circle:last-child{fill:var(--mint)}
+#trace .target{stroke:var(--gold);stroke-dasharray:7 7;stroke-width:2}
+#trace text{fill:var(--gold);font:600 18px var(--mono)}
+#trace .dim{fill:var(--dim)}
+#restartStudy{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(22px,4vw,56px);margin:0}
+#restartStudy h2{margin:5px 0 18px}
+#restartStudy table{align-self:center}
+#restartStudy small,#restartStudy td span{display:block}
+#restartStudy tbody tr:last-child>*{border:0}
+#restartStudy tbody tr:last-child{background:#86ead109}
+#restartStudy tbody td{line-height:1.4;font-variant-numeric:tabular-nums}
+#restartStudy table{table-layout:fixed}
+#restartStudy th:first-child{width:28%}
+#restartStudy th,#restartStudy td{overflow-wrap:anywhere}
+#restartStudy select{margin-block:6px 10px}
+.budget{height:14px;overflow:hidden;border-radius:5px;margin:13px 0 9px;background:repeating-linear-gradient(120deg,#674936 0 6px,#4d382c 6px 12px)}
+.budget span{display:block;background:var(--mint);height:100%}
+#resumeCheck{display:flex;align-items:center;gap:8px;font-weight:500}
+#resumeCheck input{width:19px;height:19px}
+#resumeCheck:has(:disabled){opacity:.6}
+.meter{position:relative;height:20px;background:#37415b;border-radius:5px;margin-block:8px 15px}
+.meter:after{position:absolute;content:"";left:75%;bottom:-4px;top:-4px;border-left:2px solid var(--ink)}
+.meter span{position:absolute;background:var(--mint);top:0;bottom:0;border-radius:4px}
+.meter .miss{background:repeating-linear-gradient(115deg,#ffc28f 0 6px,#c88c60 6px 12px)}
+.meterSet{margin-top:18px}
+.startChart{display:block;width:100%;height:auto;margin:18px 0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#2b3147 calc(20% - 1px) 20%)}
+.startChart path{fill:none;stroke:var(--mint);stroke-width:4;stroke-linejoin:round}
+.startChart line{stroke-width:2;stroke:var(--gold);stroke-dasharray:5 5}
+.startChart circle{fill:var(--gold);stroke:#000;stroke-width:2}
+.startChart text{font:19px var(--mono);fill:var(--gold)}
+#factorDetails,#coldPanel{grid-column:1/-1;margin-top:0}
+#factorDetails summary{margin-bottom:18px}
+#coldPanel,#factorPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(22px,4vw,56px)}
+#coldPanel h2{margin-top:6px}
+#coldPanel table{margin-top:8px;font-size:14px}
+#coldPanel tr>*{padding-block:6px}
+#coldPanel thead th:nth-child(2){color:var(--gold)}
+#coldPanel thead th:nth-child(3){color:var(--mint)}
+#coldChart{display:block;width:100%;height:auto;margin:14px 0}
+#coldChart path{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+#coldChart .axes{stroke:#36465c;stroke-width:1.3}
+#coldChart text{fill:var(--dim);font:17px var(--mono)}
+#rankOld{stroke:var(--gold);stroke-dasharray:6 6}
+#rankNew{stroke:var(--mint)}
+#rankLine{stroke:var(--ink);stroke-width:1.5}
+#rankOldDot{fill:var(--dark);stroke:var(--gold);stroke-width:3}
+#rankNewDot{fill:var(--mint);stroke:var(--dark);stroke-width:2}
+#coldPanel .reading h3{color:var(--ink)}
+#factorPanel h2{margin-top:6px}
+#factorPanel .small{margin-top:0}
+@media(max-width:825px){
+ #factorPanel,#coldPanel{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:450px){
+ .startChart text{font-size:28px}
+ #coldChart text{font-size:24px}
+ #coldPanel table,#coldPanel tr>*{font-size:13px}
+ #restartStudy table{font-size:12px}
+ #restartStudy th:first-child{width:26%}
+}
+#restartStudy td,#restartStudy th{padding:7px 8px}
+#restartStudy th:first-child{padding-left:0}
+@media(max-width:825px){
+ #restartStudy{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:450px){
+ #restartStudy td,#restartStudy th{padding:7px 3px;font-size:12px}
+ #restartStudy .mono,#restartStudy small{font-size:12px}
+}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps b{display:block;color:var(--ink);font:600 clamp(17px,1.6vw,22px) var(--mono);margin:3px 0}
+.detail{color:var(--dim);font:14px/1.5 system-ui,sans-serif}
+section p:first-of-type.eyebrow{color:var(--gold)}
+.detail a{font-weight:600}
+#signal{display:block;margin-block:12px;max-height:140px;width:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#2b3147 calc(12.5% - 1px) 12.5%)}
+#signal path{stroke:var(--mint);stroke-width:2;fill:none}
+#signal line{stroke:var(--gold);stroke-width:2;stroke-dasharray:5 5}
+.sequence{list-style:none;padding:0;margin:15px 0 0}
+.sequence li{padding:0;margin:0;display:grid;grid-template-columns:28px 1fr;align-items:baseline;gap:11px}
+.sequence li:before{content:attr(data-n);font:600 13px/26px var(--mono);color:var(--mint);border:1px solid var(--line);text-align:center;border-radius:50%}
+.sequence li+li{margin-top:12px}
+.sequence .blocked:before{color:var(--gold);border-color:#8a6247}
+.sequence small{display:block;line-height:1.45;margin-top:3px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:15px}
+summary{font-weight:650;color:var(--mint);cursor:pointer}
+details label{margin-top:14px}
+#studies,#downloads,footer{border-top:1px solid var(--line);padding:28px 0}
+.shelf{padding:0;border:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child{text-align:left}
+tbody th{font-weight:500;color:var(--dim)}
+#results{margin-top:20px}
+#download{display:inline-flex;justify-content:center;gap:10px;margin-top:16px;font-weight:700;text-decoration:none}
+#history strong{color:var(--mint)}
+@media(min-width:826px) and (max-width:1024px){
+ nav a{gap:5px;font-size:14px}
+ .shelf ul{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:550px){
+ .atlas{grid-template-columns:minmax(0,1fr)}
+ .steps{gap:6px}
+ .steps small{font-size:11px}
+ .steps b{font-size:15px}
+ .board{padding:12px}
+ .small,.detail,th,td{font-size:13px}
+ select{padding:10px 6px}
+ #trace text{font-size:23px}
+ nav a{flex:1 1 30%;text-align:center}
+}
+@media(prefers-reduced-motion:no-preference){nav a,button,.launch{transition:background .15s,color .15s}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.22</span>
+ </div>
+ <div><a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.22.0">Release notes</a><a class="launch" href="../">Open Studio <span aria-hidden="true">↗</span></a></div>
+</header>
+<nav aria-label="Guide chapters">
+ <a href="#clocks" aria-current="page"><span>01</span>Restart</a>
+ <a href="#rolls"><span>02</span>Intel timing</a>
+ <a href="#record"><span>03</span>Record</a>
+ <a href="#upgrade"><span>04</span>Windows</a>
+ <a href="#research"><span>05</span>Bass &amp; Keys</a>
+</nav>
+
+<article data-page="clocks">
+ <div>
+  <p class="eyebrow">01 &nbsp; / &nbsp; After cancellation</p>
+  <h1>When can I restart a rehearsal?</h1>
+  <p>On a Mac, press <strong>Run 60 s</strong> as soon as it returns. After an interruption the next timing rehearsal waits for the previous audio clock to close and allows 1.5 seconds before opening another one. Time already spent waiting counts.</p>
+  <ol>
+   <li>Open <strong>MIDI → Timing → One-minute rehearsal</strong>. Select Live and 23 parts. Start and cancel in the first bar.</li>
+   <li>Run it again. You can still cancel while Studio waits. If asked, bring Studio to the foreground and press Run again.</li>
+   <li>Check the clock after bar 20. A normal first second can still precede a slowdown. Save partial results separately.</li>
+  </ol>
+  <aside>The pause applies after canceling, timing out or retrying a failed closure on a Mac. Play and Record stay available on their usual schedule. The full capture retains its 150-second limit.</aside>
+  <p class="detail">In <a href="../studio-2.21/#clocks">earlier Mac tests</a> with 2.20 and 2.21, all 12 restarts with a pause finished. Of 12 immediate retries across all three Macs, five timed out. All five were on Apple silicon.</p>
+  <p class="detail"><a href="intel.html">Try the Intel worksheet ↗</a> &nbsp; · &nbsp; <a href="#studies">Compare the runs ↓</a></p>
+  <section class="panel" aria-labelledby="restartTitle">
+   <div class="row"><h2 id="restartTitle">Try the pause</h2><span class="tag">MAC SIMULATION</span></div>
+   <div class="board">
+    <div class="row"><label for="retryTime">Run pressed after closure</label><output id="retryLabel" for="retryTime"></output></div>
+    <input type="range" min="0" max="2000" step="50" id="retryTime" value="500">
+    <div class="budget" aria-hidden="true"><span id="spent"></span></div>
+    <div class="row small"><span class="mono" id="usedTime"></span><span class="mono amber" id="leftTime"></span></div>
+   </div>
+   <label id="resumeCheck"><input type="checkbox" id="cancelRetry">Cancel during the wait</label>
+   <div class="reading" role="status"><h3 id="pauseTitle"></h3><p id="pauseNote"></p></div>
+  </section>
+ </div>
+ <section class="panel" aria-labelledby="clockTitle">
+  <h2 id="clockTitle">Does the new clock advance?</h2>
+  <div id="afterRetry">
+  <p class="detail">Studio checks for two advances covering at least 12 ms during warm-up. A suspended clock resets the count.</p>
+  <label class="wide" for="scenario">Audio response</label>
+  <select id="scenario" class="wide">
+   <option value="running">Three small advances</option>
+   <option value="jump">One jump, then no progress</option>
+   <option value="frozen">Frozen at a positive time</option>
+   <option value="resume">Suspension and resume</option>
+  </select>
+  <div class="board">
+   <div class="row"><span class="small">Audio progress since resume</span><span class="mono" id="clockProgress"></span></div>
+   <svg id="trace" viewBox="0 0 520 164" aria-hidden="true">
+    <path d="M8 8V148H512 M8 106H512 M8 22H512 M134 8V148 M260 8V148 M386 8V148 M512 8V148"/>
+    <line x1="8" y1="64" x2="512" y2="64" class="target"/>
+    <text x="12" y="55">12 ms</text>
+    <polyline id="line" points=""></polyline><g id="points"></g>
+   </svg>
+   <div class="row"><label for="position">Sampling point</label><output id="positionText" for="position"></output></div>
+   <input id="position" type="range" min="0" max="3" value="3" step="1">
+   <div class="steps">
+    <div><small>Elapsed</small><b id="elapsed"></b></div>
+    <div><small>Advances</small><b id="advances"></b></div>
+    <div><small>Clock check</small><b id="status"></b></div>
+   </div>
+  </div>
+  <p id="clockNote" role="status"></p>
+  <hr>
+  <div class="row"><label for="block">Audio in one elapsed second</label><output id="blockText" for="block"></output></div>
+  <input id="block" type="range" min="500" max="1000" value="875">
+  <p id="warning" class="detail" role="status"></p>
+  <p class="detail">The sample spacing is illustrative. The timing report measures playback separately from this startup check.</p>
+  </div>
+  <p id="noClock" hidden>The new clock never opened. Clear the cancel option to explore how Studio checks the clock.</p>
+  <details>
+   <summary>Which bars need a closer look?</summary>
+   <p class="detail">Even a take with all 160 attacks can fail to align. New reports can identify the first unmatched marker. Find its four-bar block below. The older reports cannot supply missing evidence.</p>
+   <div class="row"><label for="marker">First unmatched marker</label><output id="markerText" for="marker"></output></div>
+   <input type="range" min="1" max="160" id="marker" value="61">
+   <p id="locationText" class="mono" role="status"></p>
+  </details>
+ </section>
+ <section id="restartStudy" class="panel" aria-labelledby="studyTitle">
+  <div>
+   <p class="eyebrow">Measured · Hosted Chromium</p>
+   <h2 id="studyTitle">Six start methods across three Macs</h2>
+   <p id="trialOverview">35 of 36 captures aligned. All six automatic restarts finished with no late voices. One still fell 3.51 seconds behind. Two tries per method cannot establish the best delay.</p>
+   <label for="restartHost">Computer</label>
+   <select id="restartHost" class="wide">
+    <option value="macos-15">Apple silicon · macOS 15</option>
+    <option value="macos-26" selected>Apple silicon · macOS 26</option>
+    <option value="macos-15-intel">Intel · macOS 15</option>
+   </select>
+   <label for="restartUnit">What to compare</label>
+   <select id="restartUnit" class="wide">
+    <option value="duration">Audio and elapsed time</option>
+    <option value="gap">Actual release interval</option>
+    <option value="tail">Speed after bar 20</option>
+    <option value="lag">Peak and final lag</option>
+   </select>
+   <p id="restartSummary" role="status"></p>
+   <p class="detail" id="restartFinding"></p>
+   <p id="restartKey" class="detail"></p>
+   <p class="detail">Fresh starts skip cancellation. Controls set a minimum wait of 0 to 1,500 ms. Auto uses the built-in 1,500 ms policy. The second pass reversed the order.</p>
+   <p class="detail"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/clock-restarts-2.22.json">Inspect all 36 trials ↗</a></p>
+  </div>
+  <table aria-labelledby="studyTitle restartHost" aria-describedby="restartKey">
+   <thead><tr><th scope="col">Method</th><th scope="col">First try</th><th scope="col">Second try</th></tr></thead>
+   <tbody id="restartRows"></tbody>
+  </table>
+ </section>
+</article>
+
+<article data-page="rolls" hidden>
+ <section>
+  <p class="eyebrow">02 &nbsp; / &nbsp; Intel Mac · Live</p>
+  <h1>Can the second chord beat a stall?</h1>
+  <p>On two 2.21 Intel restarts, three voices landed 4.26 ms late on step 2. The first chord was ready. The next one could fall outside Live’s usual 36 ms window just before a long gap between scheduler calls.</p>
+  <p>Studio 2.22 reserves at least <strong>75 ms</strong> for the next sounding step after a dense opening in the same scene. The first chord still uses a 44 ms lead. A dense chord after paired rolls can also receive a 208 ms window in Live or Balanced.</p>
+  <aside>Preparing sound earlier can defer a late edit until the next loop. The extra preparation stays out of MIDI routes, Overdub and pending manual scene changes.</aside>
+  <p class="detail"><a href="intel.html#afterCancel">Try the Intel Mac worksheet ↗</a> &nbsp; · &nbsp; <a href="../studio-2.21/#rolls">Earlier step 415 replay ↗</a></p>
+  <details>
+   <summary>What if I edit just before the beat?</summary>
+   <p class="detail">The <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/test_intel222_ui.cjs">controlled test</a> makes a Bass edit 14.7 ms before the note during local playback. It checks the same song with separate MIDI, Overdub and scene controls.</p>
+   <label>Playback route<select id="route" class="wide">
+    <option value="local">Local Live</option>
+    <option value="midi">Simulated MIDI output</option>
+    <option value="overdub">Overdub</option>
+    <option value="scene">Scene requested</option>
+   </select></label>
+   <p class="detail">Lookahead at steps 2, 7 and 12, in milliseconds.</p>
+   <p id="windows" class="mono" role="status"></p>
+   <p class="detail" id="routeText"></p>
+  </details>
+ </section>
+ <section class="panel" aria-labelledby="rollTitle">
+  <div class="row"><h2 id="rollTitle">Meet the deadline</h2><span class="tag">CONTROLLED REPLAY</span></div>
+  <p>Choose an earlier Intel incident. Both schedules use the same score, recorded gap and known voice setup times.</p>
+  <label for="incident">Step and scheduler gap</label>
+  <select id="incident" class="wide">
+   <option value="0">2 · Live · 42.1 ms</option>
+   <option value="1">2 · Live · 41.6 ms</option>
+   <option value="2">30 · Live · 307 ms</option>
+   <option value="3">89 · Balanced · 183.8 ms</option>
+   <option value="4">187 · Live · 48 ms</option>
+   <option value="5">277 · Live · 233.7 ms</option>
+  </select>
+  <div class="board">
+   <div class="row small"><span>Earlier</span><span>Later</span></div>
+   <div class="meterSet">
+    <div class="row"><span>Studio 2.21</span><span class="mono" id="priorMargin"></span></div>
+    <div class="meter" aria-hidden="true"><span id="priorMeasure"></span></div>
+    <div class="row"><span>Studio 2.22</span><span class="mono" id="currentMargin"></span></div>
+    <div class="meter" aria-hidden="true"><span id="currentMeasure"></span></div>
+   </div>
+   <p class="small">White marks the deadline. Green extends left for time remaining. Stripes extend right for a missed deadline.</p>
+  </div>
+  <div class="reading" role="status">
+   <h3 id="margin"></h3>
+   <p id="entry"></p>
+   <p id="interpret"></p>
+  </div>
+  <p class="detail">The replay estimates the previous check time and the cost of preparing voices without timestamps. Different stalls can still delay a note. <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/intel-replay-2.22.json">Replay records ↗</a></p>
+ </section>
+</article>
+
+<article data-page="record" hidden>
+ <section>
+  <p class="eyebrow">03 &nbsp; / &nbsp; Cold recording</p>
+  <h1>What delays a cold recording?</h1>
+  <p>On a fresh clock, Studio loads the recorder early and prepares the opening voices during warm-up. A delayed timer can still keep it waiting even when the audio clock is ready.</p>
+  <p>For dense local Live recording, a silent one-frame cue can request a check at the existing <strong>40 ms</strong> target. The clock still has to reach the target. The cue does not enter your WAV.</p>
+  <p>To compare a cold take with Play, reopen the same song in a fresh tab before each attempt. Use the same output and sound settings. A previous preview can leave the clock warm.</p>
+  <p>The time beside the WAV measures the interval from the Record click to the first detected master signal, including any musical rest. It excludes the trip from your output device to your ears.</p>
+  <aside>Already playing or following MIDI? Studio saves the take with no onset label. That blank reading tells you nothing about the volume of the recording.</aside>
+  <p class="detail"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/live-start.md">Read the recording notes ↗</a></p>
+ </section>
+ <section class="panel" aria-labelledby="recordTitle">
+  <div class="row"><h2 id="recordTitle">Find the first signal</h2><span class="tag">48 kHz EXAMPLE</span></div>
+  <label for="take" class="wide">How did recording start?</label>
+  <select class="wide" id="take">
+   <option value="cold">Stopped · internal clock</option>
+   <option value="playing">Playback already running</option>
+   <option value="follow">Following incoming MIDI</option>
+   <option value="quiet">Silent take</option>
+   <option value="missing">Timestamp unavailable</option>
+  </select>
+  <div class="board">
+   <div class="row"><label for="silence">Quiet frames before signal</label><output id="frames" for="silence"></output></div>
+   <svg id="signal" viewBox="0 0 512 124" role="img" aria-label="Illustrative waveform with a vertical line at frame 128">
+    <line x1="256" y1="0" x2="256" y2="124"/><path id="wave" d="M0 62H512"/>
+   </svg>
+   <input id="silence" type="range" min="0" max="240" value="127">
+   <div class="row small"><span>0 frames</span><span class="amber">128</span><span>240 frames</span></div>
+  </div>
+  <div class="reading" role="status">
+   <h3 id="onset"></h3><p id="takeNote"></p>
+  </div>
+  <p class="detail">Try 127 and 128 frames. The example arms 20 ms after the click. Its waveform is illustrative. Studio counts a signal from 66 signed 16-bit sample units in either channel.</p>
+ </section>
+ <section id="coldPanel" class="panel" aria-labelledby="coldTitle">
+  <div>
+   <p class="eyebrow">Cold starts · Chromium</p>
+   <h2 id="coldTitle">Did Record start sooner?</h2>
+   <p>Compared with 2.21, the median Record onset came 19.35 ms sooner on Intel and 12.55 ms sooner on Apple silicon with macOS 26. On that Apple silicon Mac, the 95th percentile rose by 17.20 ms and the maximum by 190.40 ms.</p>
+   <p>The median arrived 1.45 ms later on Apple silicon with macOS 15 and 0.05 ms later on Windows. These differences describe the tested machines.</p>
+   <label>Computer<select class="wide" id="coldHost">
+    <option value="Apple silicon 26">Apple silicon · macOS 26</option>
+    <option value="Apple silicon 15">Apple silicon · macOS 15</option>
+    <option value="Intel 15">Intel · macOS 15</option>
+    <option>Windows</option>
+   </select></label>
+   <label class="wide">Action<select class="wide" id="coldButton"><option>Record</option><option>Play</option></select></label>
+   <table aria-label="Milliseconds from click to first signal">
+    <thead><tr><th scope="col">Onset · ms</th><th scope="col">2.21</th><th scope="col">2.22</th></tr></thead>
+    <tbody id="coldStats"></tbody>
+   </table>
+   <p class="detail">All <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/cold-order-2.22.json">1,280 clicks</a> produced verified signals. All 12 opening voices met their deadlines each time. Each click used a new audio clock in an open browser. The 640 Record trials also matched the onset in the saved WAV.</p>
+  </div>
+  <div>
+   <h2>From fastest click to slowest</h2>
+   <div class="board">
+    <div class="row small"><span>First signal · ms</span><span>80 clicks per version</span></div>
+    <svg id="coldChart" viewBox="0 0 520 250" role="img" aria-label="Sorted onset times in milliseconds. The dashed line shows 2.21. The solid line shows 2.22.">
+     <path class="axes" d="M60 10V240H508 M60 40H508 M60 90H508 M60 140H508 M60 190H508"/>
+     <text x="5" y="47">600</text><text x="5" y="97">450</text><text x="5" y="147">300</text><text x="5" y="197">150</text>
+     <path id="rankNew"/><path id="rankOld"/>
+     <line id="rankLine" y1="10" y2="240"/><circle id="rankOldDot" r="9"/><circle id="rankNewDot" r="6"/>
+    </svg>
+    <div class="row"><label for="rank">Rank by time</label><output id="rankText" for="rank"></output></div>
+    <input id="rank" type="range" min="1" max="80" value="76">
+    <div class="row" role="status"><span class="mono amber" id="rankPrior"></span><span class="mono" id="rankCurrent"></span></div>
+   </div>
+   <div class="reading" role="status"><h3 id="centerShift"></h3><p id="tailShift"></p></div>
+   <p class="detail">Rank 76 is the 95th percentile. Drag to 80 for the maximum. Each line sorts its own clicks by time. Equal ranks can come from different runs. Smaller is quicker.</p>
+  </div>
+ </section>
+ <details id="factorDetails">
+  <summary>Explore the earlier 2.21 setup experiments</summary>
+ <section id="factorPanel" class="panel" aria-labelledby="factorTitle">
+  <div>
+   <p class="eyebrow">Apple silicon · 2.21 baseline</p>
+   <h2 id="factorTitle">Follow a real cold start</h2>
+   <p>Each condition used 80 Record clicks with the previous editor. Choose when to load the writer and prepare the voices. The chart shows one run. The two medians cover all qualified starts in that condition.</p>
+   <label>Computer<select class="wide" id="recordHost"><option value="15">Apple silicon · macOS 15</option><option value="26">Apple silicon · macOS 26</option></select></label>
+   <div class="atlas">
+    <label>Load writer<select id="writer" class="wide"><option value="1">During setup</option><option value="0">After setup</option></select></label>
+    <label>Prepare voices<select id="opening" class="wide"><option value="0">Clock wait</option><option value="2">During setup</option></select></label>
+   </div>
+   <p class="detail">These 2.21 controls isolate setup costs. A median in this panel cannot establish what changed in 2.22. <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/record-factors-2.22.json">All 640 observations ↗</a></p>
+  </div>
+  <div>
+   <div class="row"><h2>Audio clock since the click</h2><span class="tag" id="sampleRun"></span></div>
+   <div class="board">
+    <div class="row small"><span>Audio time ↑</span><span>Time since click →</span></div>
+    <svg viewBox="0 0 500 176" class="startChart" role="img" aria-label="Audio progress at successive checks, with the 40 millisecond target marked">
+     <line id="target40" x1="8" x2="492"/><text id="targetLabel" x="9">40 ms</text>
+     <path id="startupPath"/><circle id="sampleDot" r="6"/>
+    </svg>
+    <div class="row"><label for="poll">Clock check</label><output id="pollText" for="poll"></output></div>
+    <input type="range" min="1" max="2" id="poll" value="1">
+    <p id="sampleTime" class="mono" role="status"></p>
+   </div>
+   <div class="reading" role="status">
+    <h3 id="firstMedian"></h3><p id="waitMedian"></p>
+   </div>
+  </div>
+ </section>
+ </details>
+</article>
+
+<article data-page="upgrade" hidden>
+ <section>
+  <p class="eyebrow">04 &nbsp; / &nbsp; Windows file locks</p>
+  <h1>What survives an interrupted upgrade?</h1>
+  <p>Setup checks three files again just before it starts copying. A reader arriving even later can still interrupt the write. In six of nine installer controls, the destination already contained some new files.</p>
+  <ol>
+   <li>Save Project MIDI and a Librarian backup separately. Keep a verified copy of your working app or its installer. Close Studio before upgrading.</li>
+   <li>If copying stops, leave that installation closed. Close any reader and check the destination before trying again. A mixture of versions needs repair or a verified separate copy.</li>
+   <li>After a clean install or rollback, verify the version, reopen a copy of your project and check your settings.</li>
+  </ol>
+  <aside>The portable ZIP has no automatic updater. These folder swaps model manual replacement. If an unrelated folder appears at the destination, keep all copies separate.</aside>
+  <p class="detail"><a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50707593379/job/156470569268">Windows preflight ↗</a> &nbsp; · &nbsp; <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/lock-controls-2.22.json">Raw records ↗</a></p>
+ </section>
+ <section class="panel" aria-labelledby="lockTitle">
+  <div class="row"><h2 id="lockTitle">Replay the interruption</h2><span class="tag">21 WINDOWS TESTS</span></div>
+  <div class="atlas">
+   <label>Package<select class="wide" id="package">
+    <option value="setup">Installer</option><option value="portable">Portable test</option><option value="occupied">Occupied folder</option>
+   </select></label>
+   <label>Visit<select class="wide" id="visit">
+    <option value="upgrade">Upgrade</option><option value="rollback">Rollback</option><option value="retry">Retry</option>
+   </select></label>
+  </div>
+  <label>Reader opens<select class="wide" id="role">
+   <option value="executable">Studio executable</option><option value="editor">Editor HTML</option><option value="metadata">App metadata</option>
+  </select></label>
+  <div class="board" role="status">
+   <div class="row"><span class="small" id="lockFile"></span><span class="mono amber" id="refusal"></span></div>
+   <ol class="sequence">
+    <li data-n="1"><div><strong id="checkTitle"></strong><small id="arrival"></small></div></li>
+    <li data-n="2" class="blocked"><div><strong id="reason" class="amber"></strong><small id="consequence"></small></div></li>
+    <li data-n="3"><div><strong><span id="rollbackTitle"></span></strong><small id="original"></small></div></li>
+    <li data-n="4"><div><strong><span id="outcomeTitle"></span></strong><small id="restored"></small></div></li>
+   </ol>
+  </div>
+  <p class="detail">These Windows controls used inert files. The tests prepared a separate rollback copy. Setup does not promise automatic restoration. Power loss during replacement remains untested.</p>
+ </section>
+</article>
+
+<article data-page="research" hidden>
+ <section>
+  <p class="eyebrow">05 &nbsp; / &nbsp; Bass &amp; Keys preservation</p>
+  <h1>Did a correction go missing?</h1>
+  <p>Two board labels were disputed. First, the main board label changed from A to C. Then the panel label B was withdrawn. That order matters when a later copy of the notes arrives.</p>
+  <p>Compare a proposed history with those two statements. An added correction must link to the last one for that board. If a withdrawal disappears, keep both histories and investigate.</p>
+  <aside>This fictional exercise cannot establish that a Bass or Keys can be backed up or restored. The companion tools compare local observations. They do not access an instrument.</aside>
+  <p class="detail"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/recovery/range_sources.md">Source history ↗</a> &nbsp; · &nbsp; <a href="https://github.com/fantuz/KORG-VOLCA-revival/issues/9">Physical assessment ↗</a></p>
+ </section>
+ <section class="panel" aria-labelledby="sourceTitle">
+  <div class="row"><h2 id="sourceTitle">Compare two histories</h2><span class="tag">SYNTHETIC</span></div>
+  <div class="atlas">
+   <label>Instrument<select id="model" class="wide"><option>Bass</option><option>Keys</option></select></label>
+   <label>Proposed history<select id="revision" class="wide">
+    <option value="omitted">Omit withdrawal</option><option value="reordered">Reverse the order</option>
+    <option value="diverged">Change first label</option><option value="extended">Append correction</option>
+    <option value="identical">Keep both</option>
+   </select></label>
+  </div>
+  <div class="board" id="history" role="status">
+   <p id="modelName" class="small"></p>
+   <ol class="sequence">
+    <li data-n="1"><div><strong>Saved history</strong><small>Main A → C<br>Panel B withdrawn</small></div></li>
+    <li data-n="2"><div><strong>Proposed history</strong><small id="newLabel"></small></div></li>
+    <li data-n="3"><div><strong id="decision"></strong><small id="evidence"></small></div></li>
+   </ol>
+  </div>
+  <div class="reading"><h3>0 new independent reads</h3><p>Both controllers stay excluded from independent support in this example. Correcting a label or copying a history cannot add another read.</p></div>
+ </section>
+</article>
+
+<section id="studies" aria-labelledby="compareTitle">
+ <div class="shelf">
+  <div>
+   <p class="eyebrow">Measurements &nbsp; / &nbsp; Synthetic tests</p>
+   <h2 id="compareTitle">Compare Studio 2.21 and 2.22</h2>
+   <p>Explore the release and repeat builds separately. The editions use the same test patterns on different runners. Load and hardware can differ. Markers can line up even if some musical voices missed a deadline.</p>
+   <p>For one example, choose <strong>Intel Mac</strong> and <strong>Live</strong>. Switch between desktop and Chromium. Peak measures how far a recorded marker moved after alignment. Gap measures the longest pause between scheduler calls.</p>
+   <p class="detail"><a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.22.md">Measurements, methods and exceptions ↗</a></p>
+   <ul>
+    <li><a href="Hosted-2.21-vs-2.22.json" download>Release comparison <small>JSON ↓</small></a></li>
+    <li><a href="Repeat-2.21-vs-2.22.json" download>Repeat comparison <small>JSON ↓</small></a></li>
+    <li><a href="Rehearsal-2.22.json" download>One-minute rehearsal <small>JSON ↓</small></a></li>
+    <li><a href="../studio-2.21/">Previous field guide <small>2.21 ↗</small></a></li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h2>Short takes</h2>
+   <div class="atlas">
+    <label>Build<select class="wide" id="round"><option value="0">Release</option><option value="1">Repeat</option></select></label>
+    <label>Playback mode<select class="wide" id="mode"><option value="live">Live</option><option value="balanced">Balanced</option><option value="stage">Stage</option></select></label>
+    <label>Computer<select class="wide" id="machine">
+     <option value="all">All computers</option><option value="darwin-x64">Intel Mac</option>
+     <option value="darwin-arm64">Apple silicon</option><option value="win32-x64">Windows x64</option><option value="linux-x64">Linux x64</option>
+    </select></label>
+    <label>Player<select class="wide" id="player">
+     <option value="all">Both players</option><option value="electron">Desktop</option><option value="chromium">Chromium</option>
+    </select></label>
+   </div>
+   <button type="button" id="loadStudy">Load comparison</button>
+   <span class="detail" id="loaded" role="status"></span>
+   <table id="results" hidden>
+    <thead><tr><th scope="col">Measure</th><th scope="col">2.21</th><th scope="col">2.22</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <p class="detail">This panel reads the selected public file when you request it. For an offline check, open a downloaded comparison in Studio under <strong>MIDI → Timing</strong>.</p>
+  </div>
+ </div>
+</section>
+<section id="downloads" class="shelf" aria-labelledby="downloadTitle">
+ <div>
+  <h2 id="downloadTitle">Take Studio with you</h2>
+  <p>The web ZIP opens without installation. The desktop packages lack publisher signatures. The Mac builds are not notarized. Read the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/distribution.md">platform instructions</a> before upgrading.</p>
+ </div>
+ <div>
+  <label for="platform">Platform and package</label>
+  <select id="platform" class="wide">
+   <option>Web · portable ZIP</option><option>Windows x64 · installer</option><option>Windows x64 · portable ZIP</option>
+   <option>Mac · Apple silicon DMG</option><option>Mac · Intel DMG</option><option>Linux x64 · DEB</option>
+   <option>Linux x64 · tar.gz</option>
+  </select>
+  <div class="row">
+   <a class="launch" id="download" href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/Volca-Revival-Studio-2.22-portable.zip">Download ZIP ↓</a>
+   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/SHA256SUMS.txt">SHA-256 checksums</a>
+  </div>
+ </div>
+</section>
+<footer><span>Volca Revival Studio · Field guide 2.22</span><a href="intel.html">Intel worksheet</a><a href="https://github.com/fantuz/KORG-VOLCA-revival">GitHub</a><a href="../">Open Studio</a></footer>
+</main>
+
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const put=(id,v)=>{$(id).textContent=v}
+const on=(id,fn)=>$(id).addEventListener('input',fn)
+const chapters=Array.from(document.querySelectorAll('[data-page]'))
+function displayChapter(){
+ const hash=location.hash.slice(1)
+ const chapter=chapters.find(el=>el.dataset.page===hash)
+ if(!chapter&&['studies','downloads'].includes(hash))return
+ const current=chapter||chapters[0]
+ for(const el of chapters)el.hidden=el!==current
+ for(const link of document.querySelectorAll('nav a')){
+  if(link.hash==='#'+current.dataset.page)link.setAttribute('aria-current','page')
+  else link.removeAttribute('aria-current')
+ }
+}
+addEventListener('hashchange',displayChapter)
+displayChapter()
+
+function showPause(){
+ const elapsed=+$('retryTime').value,left=Math.max(0,1500-elapsed)
+ const cancel=$('cancelRetry')
+ cancel.disabled=!left
+ if(!left)cancel.checked=false
+ put('retryLabel',elapsed+' ms')
+ $('spent').style.width=Math.min(100,elapsed/15)+'%'
+ put('usedTime',Math.min(elapsed,1500)+' ms counted')
+ put('leftTime',left+' ms left')
+ $('afterRetry').hidden=cancel.checked
+ $('noClock').hidden=!cancel.checked
+ put('pauseTitle',cancel.checked?'Canceled':left?'Wait '+left+' ms':'Open the new clock now')
+ put('pauseNote',cancel.checked?'No new clock opens. Start a fresh attempt when you are ready.':
+  'Studio checks for an active user gesture before reopening. If that has expired, press Run again.')
+}
+on('retryTime',showPause);on('cancelRetry',showPause);showPause()
+
+// clock-restarts-2.22.json, in round order within each method. Each sample is
+// [status, audio seconds, elapsed seconds, late voices, close gap ms, request
+// delay ms, audio speed through bar 20 %, speed after bar 20 %, peak lag ms,
+// final lag ms]. A timeout preserves the last measured partial block.
+const trials={
+ 'macos-15':[
+  [["Aligned",60.13,60.21,9,null,12.6,99.9,99.9,72.667,72.667],["Aligned",60.13,60.13,0,null,6.3,100,100,6.667,2.199]],
+  [["Aligned",60.13,60.84,0,54.5,3.5,99.6,97.7,707.267,707.267],["Aligned",60.13,92.07,0,48.3,2.7,100,41.4,31941.366,31941.366]],
+  [["Aligned",60.13,61.34,0,598.6,547.9,98.4,97.4,1206.134,1206.134],["Aligned",60.13,61.32,0,614,561.4,98,98.1,1195.067,1195.067]],
+  [["Aligned",60.13,61.11,0,1020.6,971.5,98.7,97.8,979.3,979.3],["Aligned",60.14,60.24,0,1003.4,951.1,100,99.6,108.3,108.3]],
+  [["Aligned",60.14,62.29,0,1519.1,1469.8,96.5,96.7,2149.498,2149.498],["Aligned",60.13,61.29,0,1601.6,1548.2,99.1,96.5,1160.7,1160.7]],
+  [["Aligned",60.13,60.85,0,1532.7,1485.9,98.1,100,716.966,716.033],["Aligned",60.13,60.35,0,1555.9,1500.9,99.8,99.4,226.5,226.5]]
+ ],
+ 'macos-26':[
+  [["Aligned",60.13,62.2,0,null,7.2,96.5,96.9,2070.067,2070.067],["Aligned",60.13,62.98,0,null,8,96.9,93.3,2846.167,2846.167]],
+  [["Timeout",31.12,149.79,null,54.6,3.3,null,null,118665.5,118665.5],["Aligned",60.13,64.44,0,54.4,3.8,92.2,95.2,4312.7,4310.933]],
+  [["Aligned",60.13,60.23,0,507.9,454.6,99.9,99.8,95.8,92.167],["Aligned",60.14,60.3,0,537.9,488,99.7,99.8,164.701,164.701]],
+  [["Aligned",60.13,61.18,0,1047.2,1000.1,99.6,96.2,1045.167,1045.167],["Aligned",60.14,61.72,0,1007.7,943.4,96.9,98.3,1580.7,1580.7]],
+  [["Aligned",60.13,62.02,0,1522.9,1478.8,96.3,98,1888.799,1888.799],["Aligned",60.13,60.78,0,1510.1,1456.9,98.3,100,648.133,646.333]],
+  [["Aligned",60.13,63.63,0,1615.4,1545.4,96.2,91.8,3506.967,3506.967],["Aligned",60.13,60.13,0,1520.9,1474.3,100,100,2.433,2.433]]
+ ],
+ 'macos-15-intel':[
+  [["Aligned",60.13,60.35,0,null,9.6,99.6,99.7,215.125,215.125],["Aligned",60.13,60.56,0,null,13.5,100,98.1,430.726,430.726]],
+  [["Aligned",60.13,60.52,0,129.7,5.1,99.4,99.3,383.024,383.024],["Aligned",60.13,60.51,0,232.5,4.6,99,100,372.032,371.524]],
+  [["Aligned",60.13,60.27,0,593.1,472.1,99.6,100,144.93,144.93],["Aligned",60.13,60.29,0,501.7,371,99.6,99.9,161.526,161.526]],
+  [["Aligned",60.13,60.49,0,1015.2,896.2,99.1,100,361.332,361.332],["Aligned",60.13,60.19,0,1013,883.6,99.9,99.9,54.025,54.025]],
+  [["Aligned",60.13,60.15,0,1601.2,1488.3,100,99.9,26.045,25.83],["Aligned",60.13,60.28,0,1508.6,1363.6,99.8,99.6,151.445,149.427]],
+  [["Aligned",60.13,60.23,0,1561.1,1329.7,100,99.5,104.33,104.33],["Aligned",60.13,60.23,0,1528.1,1486.6,100,99.6,100.329,100.329]]
+ ]
+}
+function showTrials(){
+ const host=$('restartHost').value,rows=trials[host],unit=$('restartUnit').value
+ const body=$('restartRows')
+ body.replaceChildren()
+ const completed=rows.flat().filter(t=>t[0]==='Aligned'||t[0]==='Incomplete')
+ const aligned=completed.filter(t=>t[0]==='Aligned').length
+ put('restartSummary',completed.length+' of 12 captures finished. '+aligned+' matched all markers.')
+ put('restartFinding',{
+  'macos-15':'One immediate retry took 92.07 seconds. After bar 20 the clock ran at 41.4% of real time. The first fresh start also had nine late voices.',
+  'macos-26':'One immediate retry timed out after 31.12 seconds of audio. The first automatic retry completed, though 60.13 seconds of audio took 63.63 seconds to play.',
+  'macos-15-intel':'Both automatic retries finished within 105 ms of real time. Even with no added delay, opening a new clock took more than 129 ms after closure.'
+ }[host])
+ put('restartKey',{
+  duration:'Audio / elapsed seconds. A partial capture carries no late voice count. A full minute of audio can take longer than a minute to play.',
+  gap:'Compare the interval from closure to reopening (above, in ms) with the delay after pressing Run (below). Fresh starts have no previous clock.',
+  lag:'Peak lag above and final lag below, in milliseconds. Positive means audio is behind. A return to normal speed can leave lost time unrecovered. A timeout ends at the last reading.',
+  tail:'Audio speed as a percentage of elapsed time. Compare bars 1–20 with 21–32. 100% is real time. A missing block leaves its whole interval unmeasured.'
+ }[unit])
+ const methods=['Fresh','0 ms','500 ms','1,000 ms','1,500 ms','Auto']
+ for(const [i,pair] of rows.entries()){
+  const row=body.insertRow()
+  const head=document.createElement('th')
+  head.scope='row';head.textContent=methods[i]
+  row.append(head)
+  for(const [status,audio,elapsed,late,gap,request,early,tail,peak,final] of pair){
+   const cell=row.insertCell()
+   const value=(x,suffix)=>x===null?'—':x.toFixed(1)+suffix
+   const [main,detail]=unit==='duration'?[audio.toFixed(2)+' / '+elapsed.toFixed(2),late===null?'No count':late+' late']:
+     unit==='lag'?[value(peak,''),value(final,'')]:
+     unit==='tail'?[value(early,'%'),value(tail,'%')]:[value(gap,' ms'),value(request,' ms')]
+   const flag=document.createElement('span')
+   flag.className=status==='Aligned'?'mono':'mono amber'
+   flag.textContent=status
+   const number=document.createElement('span'),caption=document.createElement('small')
+   number.textContent=main;caption.textContent=detail
+   cell.append(flag,number,caption)
+  }
+ }
+}
+on('restartHost',showTrials);on('restartUnit',showTrials);showTrials()
+
+// Elapsed milliseconds, audio time in milliseconds and an optional suspension.
+const examples={
+ running:[[0,0],[8,4],[16,8],[24,12]],
+ jump:[[0,0],[8,20],[16,20],[24,20]],
+ frozen:[[0,1000],[1000,1000],[5000,1000],[10000,1000]],
+ resume:[[0,0],[8,8],[16,8,true],[24,17],[32,21]]
+}
+function showClock(){
+ const key=$('scenario').value,rows=examples[key],index=+$('position').value
+ let last=rows[0][1],start=last,n=0,plot=[]
+ for(let i=0;i<=index;i++){
+  const [,clock,suspended]=rows[i]
+  if(suspended){start=clock;n=0}
+  else if(clock>last)n++
+  last=clock
+  plot.push([8+504*i/(rows.length-1),148-7*(clock-start)])
+ }
+ const elapsed=rows[index][0],audio=last-start,ready=n>=2&&audio>=12
+ const stopped=!ready&&elapsed>=10000
+ put('positionText',(index+1)+' / '+rows.length)
+ put('clockProgress',audio+' ms')
+ put('elapsed',elapsed>=1000?elapsed/1000+' s':elapsed+' ms')
+ put('advances',n)
+ put('status',ready?'Ready':stopped?'Stopped':'Waiting')
+ $('status').style.color=ready?'var(--mint)':'var(--gold)'
+ $('line').setAttribute('points',plot.map(p=>p.join(',')).join(' '))
+ $('points').replaceChildren(...plot.map(([x,y])=>{
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle')
+  dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',5)
+  return dot
+ }))
+ const reason=ready?'The reopened clock passes. Recording can begin once the other startup checks finish.':
+   stopped?'Ten seconds passed without enough clock movement. Studio stops the attempt before recording.':
+   rows[index][2]?'Suspension resets the counter. Only movement after resume counts.':
+   key==='jump'&&index?'A single jump exceeds 12 ms. The clock still needs a second advance.':
+   'Waiting for two advances and at least 12 ms of clock progress.'
+ put('clockNote',reason)
+}
+function chooseClock(){
+ const last=examples[$('scenario').value].length-1
+ $('position').max=last
+ $('position').value=last
+ showClock()
+}
+function showBlock(){
+ const audio=+$('block').value,behind=1000-audio
+ put('blockText',audio+' ms')
+ put('warning',behind+' ms behind. '+(behind>125?'Slow audio clock. Check your output before playing live.':'No warning. The block must fall more than 125 ms behind after at least one second.'))
+ $('warning').classList.toggle('amber',behind>125)
+}
+on('scenario',chooseClock);on('position',showClock);on('block',showBlock)
+chooseClock();showBlock()
+function locate(){
+ const n=+$('marker').value,block=Math.ceil(n/20)
+ put('markerText',n+' / 160')
+ put('locationText','Block '+block+' · Bars '+(4*block-3)+'–'+4*block)
+}
+on('marker',locate);locate()
+
+// Intel controlled replay. Each row gives both minimum margins, both
+// late voice counts, total voices and the 2.22 step entry margin in ms.
+const incidents=[
+ [-4.26,71.205,3,0,3,71.205],
+ [-4.26,71.205,3,0,3,71.205],
+ [18.938,18.938,0,0,3,18.938],
+ [-56.632,193.89,9,0,9,205.5],
+ [-53.636,19.96,3,0,9,182.5],
+ [-61.488,198.195,9,0,10,204]
+]
+function showRoll(){
+ const i=$('incident').selectedIndex
+ const [prior,current,then,now,voices,entry]=incidents[i]
+ for(const [key,ms] of [['prior',prior],['current',current]]){
+  put(key+'Margin',Math.abs(ms).toFixed(3)+(ms<0?' ms late':' ms left'))
+  const bar=$(key+'Measure')
+  bar.style.left=75-Math.max(ms,0)/3+'%'
+  bar.style.width=Math.abs(ms)/3+'%'
+  bar.classList.toggle('miss',ms<0)
+ }
+ put('margin','Late voices · '+then+' → '+now+' across '+voices+' voices')
+ if(then===now)put('margin','Both schedules met all '+voices+' deadlines')
+ put('entry','Studio 2.22 entered this step '+entry.toFixed(3)+' ms before the beat.')
+ put('interpret',i<2?'At the last check before the stall, the beat was 36.375 ms away. The earlier version waited another cycle. With 75 ms, Studio could prepare the notes ahead of the gap.':
+   i===2?'A 307 ms gap can fit when it starts early. Both schedules had 18.938 ms to spare when the scheduler returned.':
+   i===4?'Even entering 108.904 ms early left too little time for the final voices. The longer window lets setup start before the gap.':
+   'The gap ended after the deadline. The 208 ms window let Studio schedule this chord before the gap began.')
+}
+on('incident',showRoll);showRoll()
+const routes={
+ local:['75 · 288 · 208','Studio queued the edit and a later chord edit. Both sounded on the first loop in this test. Already prepared notes can still defer a change.'],
+ midi:['36 · 208 · 36','The simulated output kept the first note at 149 ms and six clock ticks in this step. No MIDI device was connected.'],
+ overdub:['36 · 208 · 36','Overdub kept its existing windows for changes made during recording.'],
+ scene:['75 · 208 · 36','The request came after step 2. Later steps kept the original windows and the next scene began on bar 2.']
+}
+function showScene(){
+ const [windows,note]=routes[$('route').value]
+ put('windows',windows+' ms');put('routeText',note)
+}
+on('route',showScene);showScene()
+
+function showTake(){
+ const kind=$('take').value,n=+$('silence').value,quiet=kind==='quiet'
+ const unmeasured=kind==='playing'||kind==='follow'
+ const timed=n>=128
+ const label=unmeasured?'No timing label':quiet?'No signal detected':!timed?'Audio present · onset unconfirmed':
+  kind==='missing'?'Audio present · clock unavailable':'First audio ≈ '+Math.round(20+n/48)+' ms'
+ const note=unmeasured?'The detector was off. Play the saved WAV to check the sound.':
+  quiet?'Nothing crossed the detector threshold. Check mutes and levels.':
+  !timed?'The WAV contains audio. A lead-in shorter than 128 frames cannot confirm when the attack began.':
+  kind==='missing'?'The WAV contains audio but the timestamp is missing.':
+  'The time includes 20 ms to arm plus '+(n/48).toFixed(3)+' ms of quiet audio.'
+ $('silence').disabled=quiet
+ put('frames',quiet?'—':n)
+ $('wave').setAttribute('d',Array.from({length:257},(_,i)=>{
+  const t=i-n
+  const v=t<0||quiet?0:Math.cos(.78*t)*Math.exp(-t/37)*50
+  return (i?'L':'M')+i*2+' '+(62-v).toFixed(1)
+ }).join(' '))
+ put('onset',label);put('takeNote',note)
+}
+on('take',showTake);on('silence',showTake);showTake()
+
+// Sorted click-to-first-signal times (ms) from cold-order-2.22.json.
+// Play 2.21, Play 2.22, Record 2.21, Record 2.22. Keep all 80 per row.
+const coldStarts={
+ 'Apple silicon 26':[
+  [99.742,112.342,135.542,140.742,141.042,141.342,141.842,142.242,143.742,146.142,146.342,147.142,147.442,153.742,154.542,155.342,157.442,157.542,160.642,171.642,174.242,176.442,176.742,176.742,177.142,177.142,178.142,180.642,188.042,188.042,191.942,193.542,193.642,193.742,194.242,195.842,195.942,198.142,199.342,203.242,205.742,207.342,208.042,208.142,208.542,209.142,210.842,211.242,211.742,211.842,218.742,220.142,220.142,221.642,222.542,224.242,230.842,241.442,245.342,247.742,248.042,260.742,274.542,276.442,281.342,296.342,305.342,317.742,322.542,374.842,376.442,379.842,393.242,394.342,413.342,427.942,448.042,455.542,497.242,623.442],
+  [98.642,101.542,125.642,127.542,135.442,140.742,142.242,142.642,144.342,144.942,145.642,145.842,151.942,153.642,154.442,156.042,156.742,158.942,160.542,162.742,172.042,173.242,173.442,175.342,176.142,176.842,177.042,177.942,178.342,178.842,187.742,189.042,189.942,190.642,191.642,192.542,193.742,193.742,196.642,199.042,204.542,204.742,205.142,207.642,208.242,208.542,209.042,209.242,209.642,210.242,210.742,211.442,211.442,211.542,211.742,213.042,213.242,213.642,217.442,226.242,227.442,242.242,245.942,246.342,255.142,257.342,276.242,278.842,291.342,297.242,302.842,311.342,311.642,321.742,336.542,340.042,372.142,377.342,393.642,396.142],
+  [103.542,107.042,119.542,131.442,136.142,142.742,144.542,144.642,146.642,146.842,147.542,147.642,148.842,154.942,160.342,173.642,175.542,176.042,176.042,176.942,177.442,178.242,180.442,180.542,182.542,186.842,190.942,192.442,193.742,193.842,194.242,194.442,194.642,195.542,195.742,196.342,198.342,198.442,199.542,203.942,204.642,205.442,207.742,207.742,208.942,209.142,209.142,209.342,210.342,211.242,211.542,211.742,212.042,212.142,214.742,223.842,224.742,224.842,226.742,228.542,230.242,236.042,244.042,246.242,258.942,262.942,277.442,279.242,285.142,293.742,323.242,345.042,347.242,359.842,366.542,375.642,381.142,392.442,393.342,453.542],
+  [107.542,107.842,129.542,130.242,130.942,131.542,131.642,132.942,136.142,137.842,137.942,140.242,141.542,143.242,143.442,144.542,144.942,153.642,158.442,163.142,164.242,164.442,164.542,165.742,169.442,169.642,171.842,172.942,175.742,177.442,181.242,181.642,182.042,185.042,186.542,187.342,188.042,190.042,190.742,191.342,192.142,192.842,193.542,194.042,196.242,196.942,198.442,199.542,199.642,203.342,204.342,205.742,212.142,213.242,221.542,229.442,230.942,235.642,238.442,249.242,255.242,258.842,259.942,269.042,270.042,285.342,288.242,301.842,310.042,322.342,332.742,353.242,357.242,359.242,361.442,392.842,401.442,615.742,624.042,643.942]
+ ],
+ 'Apple silicon 15':[
+  [127.642,132.142,141.942,142.242,142.842,144.442,154.542,156.242,157.142,159.942,163.242,164.642,169.442,173.442,175.742,179.042,182.442,188.742,188.942,190.242,190.642,190.742,191.542,192.442,193.642,195.442,196.442,196.542,197.542,204.942,206.342,207.342,210.142,210.642,212.142,212.942,213.642,214.142,217.242,226.042,226.342,226.942,227.742,228.642,229.742,239.742,241.942,243.742,244.642,245.842,259.042,259.942,261.842,268.942,276.542,276.842,277.942,278.442,281.342,281.742,292.442,294.442,300.642,309.542,311.442,314.342,320.742,327.442,336.142,361.442,376.742,379.242,387.242,405.842,409.042,421.042,430.442,443.242,443.742,501.142],
+  [128.042,128.542,130.242,131.342,137.942,141.642,142.342,142.842,143.742,145.042,156.942,157.242,159.042,161.642,162.142,164.042,167.542,171.342,172.642,178.442,178.942,181.442,188.242,191.742,201.042,203.042,204.042,205.142,206.342,206.642,207.842,209.042,209.442,210.542,211.742,212.342,214.408,214.442,215.942,220.742,228.208,228.842,229.342,239.142,240.842,242.842,243.442,244.242,247.042,254.442,260.442,261.642,261.642,262.342,273.442,275.442,276.042,276.442,277.342,278.842,279.642,280.942,285.342,291.542,292.142,306.742,308.442,318.242,321.742,325.042,327.642,360.742,364.242,382.042,390.642,402.542,409.642,409.942,430.542,459.642],
+  [125.842,127.542,142.442,142.842,143.042,143.942,144.542,144.942,145.942,146.742,147.142,156.142,158.642,163.742,168.342,171.842,173.742,176.742,177.842,177.842,179.042,179.042,179.442,187.842,194.442,194.642,194.842,194.942,195.242,195.342,196.042,196.442,197.042,205.842,206.342,207.142,207.142,208.042,209.642,210.042,210.842,210.942,216.942,219.642,224.042,226.542,226.842,227.642,230.042,232.642,234.742,238.542,241.742,255.842,256.742,258.142,258.842,260.042,260.642,262.442,263.342,274.242,275.542,278.142,278.242,279.142,280.442,283.142,283.642,318.842,319.842,336.542,391.142,392.042,407.642,411.042,414.842,438.542,457.142,634.642],
+  [128.042,128.142,128.442,129.642,135.642,135.842,136.742,136.742,140.842,143.042,143.742,143.842,144.642,146.342,149.442,150.542,152.242,152.642,152.742,157.342,157.742,161.642,172.842,179.242,183.442,185.242,185.742,185.742,186.542,188.342,189.442,191.342,192.742,193.342,194.342,195.042,195.342,203.542,208.942,210.342,213.442,215.442,219.842,220.642,222.642,229.342,229.542,234.342,234.942,235.142,239.842,241.442,245.642,247.642,249.242,249.442,252.242,254.942,255.642,259.742,260.542,265.842,268.042,269.642,270.742,274.242,276.242,282.642,313.842,315.942,350.742,373.542,384.642,388.842,405.542,407.842,426.242,463.342,612.342,615.342]
+ ],
+ 'Intel 15':[
+  [103.823,110.423,122.523,122.923,125.023,126.123,130.623,132.823,135.423,137.323,137.723,137.823,139.723,140.123,140.923,144.823,148.623,149.023,149.523,151.123,152.223,153.123,153.923,154.123,154.223,158.123,158.923,160.323,163.423,165.123,167.523,168.523,171.823,173.123,173.423,174.123,174.423,174.723,175.823,176.223,178.123,179.623,179.723,180.123,180.123,180.423,180.523,182.423,182.523,187.723,187.823,189.623,191.423,196.223,197.423,202.923,203.923,203.923,205.323,208.623,208.623,213.823,216.323,232.523,236.523,245.323,254.423,259.023,262.523,262.723,266.323,269.523,274.623,282.723,283.923,290.423,302.623,307.423,317.523,611.423],
+  [101.123,104.523,106.923,107.523,108.223,108.223,115.123,116.623,117.823,120.523,124.923,125.023,125.123,125.723,125.923,126.223,126.623,126.723,127.823,129.623,132.223,132.323,134.623,135.023,136.923,139.323,140.523,145.023,146.123,146.723,153.823,154.123,156.023,158.823,160.323,163.923,164.323,165.223,167.423,168.323,169.623,170.123,172.923,173.023,173.423,174.323,174.423,174.823,175.323,176.523,176.623,177.723,178.523,179.223,179.923,180.823,181.123,181.223,181.423,190.123,196.023,196.223,202.323,212.823,216.423,231.323,234.023,238.423,245.423,248.723,249.423,253.223,257.023,257.123,267.123,270.823,291.623,320.023,320.123,333.623],
+  [106.123,121.723,129.323,129.823,130.023,130.123,130.223,130.723,131.023,135.623,137.823,140.923,141.223,142.723,142.823,144.223,144.823,145.423,145.923,147.023,153.323,154.823,156.323,156.523,157.223,157.223,157.323,157.823,158.023,158.923,162.423,164.323,167.623,168.123,169.623,172.223,174.523,175.323,176.223,176.723,177.523,177.623,178.423,179.223,180.223,181.523,181.623,181.723,182.023,182.023,182.223,183.123,183.523,183.623,183.923,184.123,184.123,184.123,184.523,184.923,185.523,193.023,196.023,197.223,197.823,199.523,202.423,202.523,215.523,237.523,244.523,245.123,247.123,251.423,260.323,277.523,292.923,298.823,315.723,480.623],
+  [104.723,105.323,108.323,113.723,115.923,117.123,117.723,122.623,123.323,128.523,129.823,130.423,130.623,135.423,136.223,136.723,139.523,140.423,142.323,143.023,143.323,143.623,143.723,144.323,144.923,144.923,145.423,147.123,147.323,147.423,148.423,149.023,150.523,151.123,152.423,153.123,155.623,155.923,156.023,157.223,158.323,161.623,165.123,165.823,168.523,170.823,176.723,176.923,178.023,178.123,178.823,179.023,180.123,180.223,180.823,180.923,181.823,182.623,183.223,184.523,187.023,197.323,201.823,205.723,207.823,219.223,220.823,222.223,236.123,236.523,236.723,239.923,240.723,244.723,247.223,249.223,252.523,254.023,270.323,328.723]
+ ],
+ 'Windows':[
+  [134.342,134.642,135.342,135.842,136.742,137.442,138.442,140.342,140.742,140.942,141.642,142.142,142.142,142.142,142.342,142.642,142.742,142.842,143.142,143.842,144.042,144.142,144.142,144.342,144.442,144.442,144.642,144.742,144.842,144.842,144.942,144.942,144.942,145.142,145.242,145.442,145.642,145.742,145.742,145.942,146.042,146.042,146.542,146.942,147.342,147.642,147.842,148.442,149.142,149.142,149.442,149.542,149.642,150.042,150.842,151.642,151.942,152.042,155.042,155.142,156.042,156.342,156.342,156.642,156.642,157.042,157.842,162.642,163.342,167.242,168.742,168.842,169.342,171.942,172.842,172.942,186.042,193.942,194.142,216.642],
+  [134.142,135.742,136.642,136.742,140.942,141.642,141.742,141.742,142.042,142.142,142.142,142.242,142.342,142.942,143.042,143.042,143.342,143.342,143.442,143.442,143.742,143.742,143.942,144.442,145.142,145.242,145.442,145.442,145.542,145.542,145.642,145.742,145.842,145.842,146.542,146.542,146.642,146.742,146.942,146.942,147.942,148.042,148.442,148.542,149.642,150.242,150.242,150.342,151.042,151.242,151.542,151.842,151.842,151.842,152.142,152.442,153.242,153.442,153.942,154.242,155.542,155.942,156.142,157.142,157.142,157.442,157.942,159.242,161.642,163.242,163.742,164.742,165.942,166.742,169.242,171.442,183.742,186.142,208.842,228.342],
+  [135.542,135.542,135.942,138.542,139.742,140.242,140.342,141.742,142.542,142.542,142.642,142.642,142.742,142.942,143.542,143.642,143.742,143.742,143.742,143.842,143.942,143.942,144.142,144.442,144.942,145.442,145.442,145.542,145.742,146.142,146.142,146.142,146.742,146.742,146.742,146.842,146.942,147.142,147.442,147.842,148.042,148.042,149.142,149.142,149.342,149.442,149.742,150.042,150.442,150.842,150.842,151.842,152.542,152.842,153.442,154.842,154.842,154.942,155.342,157.842,158.742,158.842,160.942,161.442,162.642,162.742,163.642,165.042,165.542,166.642,167.642,170.342,170.942,172.042,174.342,177.342,180.242,181.042,186.442,234.042],
+  [136.342,137.342,137.742,138.242,138.742,140.342,142.242,143.142,143.342,143.542,143.742,143.842,144.042,144.242,144.342,144.742,145.042,145.142,145.342,145.342,145.342,145.442,145.542,145.642,145.642,145.742,145.842,145.942,146.142,146.642,146.742,146.742,146.842,146.842,146.942,147.342,147.442,147.442,147.542,147.842,148.142,148.142,148.842,149.242,150.042,150.042,150.142,150.442,150.542,151.242,151.342,151.342,151.942,152.142,155.042,156.442,156.942,157.742,158.242,158.842,159.042,159.542,160.342,161.142,161.242,162.242,162.842,163.042,163.742,165.742,166.442,167.842,171.442,173.042,176.542,177.042,183.442,186.842,193.342,202.242]
+ ]
+}
+function selectedStarts(){
+ const start=$('coldButton').value==='Play'?0:2
+ return coldStarts[$('coldHost').value].slice(start,start+2)
+}
+const rankX=i=>60+448*i/79,rankY=t=>240-t/3
+function showRank(){
+ const i=+$('rank').value-1
+ put('rankText',(i+1)+' / 80')
+ const x=rankX(i)
+ $('rankLine').setAttribute('x1',x);$('rankLine').setAttribute('x2',x)
+ for(const [edition,values] of selectedStarts().entries()){
+  const dot=$(edition?'rankNewDot':'rankOldDot')
+  dot.setAttribute('cx',x);dot.setAttribute('cy',rankY(values[i]))
+  put(edition?'rankCurrent':'rankPrior',(edition?'2.22':'2.21')+' · '+values[i].toFixed(3)+' ms')
+ }
+}
+function showCold(){
+ const pair=selectedStarts()
+ const rows=$('coldStats')
+ rows.replaceChildren()
+ for(const [i,values] of pair.entries()){
+  const path=values.map((v,k)=>(k?'L':'M')+rankX(k).toFixed(2)+' '+rankY(v).toFixed(2)).join(' ')
+  $(i?'rankNew':'rankOld').setAttribute('d',path)
+ }
+ const stats=pair.map(v=>[(v[39]+v[40])/2,v[75],v[79]])
+ for(const [i,label] of ['Median','95th','Slowest'].entries()){
+  const row=rows.insertRow(),head=document.createElement('th')
+  head.scope='row';head.textContent=label
+  row.append(head)
+  for(const values of stats)row.insertCell().textContent=values[i].toFixed(3)
+ }
+ function shift(i){
+  const delta=stats[1][i]-stats[0][i]
+  return Math.abs(delta).toFixed(3)+' ms '+(delta>0?'later':'sooner')
+ }
+ put('centerShift',$('coldButton').value+' median · '+shift(0))
+ put('tailShift','95th percentile · '+shift(1)+'. Slowest click · '+shift(2)+'.')
+ showRank()
+}
+on('coldHost',showCold);on('coldButton',showCold);on('rank',showRank);showCold()
+
+// Apple silicon control study on 2.21. Four setup combinations on each
+// machine. First run number, median audio onset and wait, then [wall, audio]
+// at each clock check in that first run. All times in milliseconds.
+const baselines={
+ '15':[
+  [1,195.69,134.35,[[13.5,0],[45.7,0],[60.5,0],[71.7,0],[88,0],[106.1,0],[133.1,5.333],[153.9,5.333],[170.7,5.333],[187.6,5.333],[220.7,5.333],[238.4,5.333],[250.9,5.333],[260.4,10.667],[271,21.333],[287.7,42.667]]],
+  [3,194.99,133,[[8.7,5.333],[17.8,16],[30.9,16],[40.2,16],[57.5,16],[76.1,32],[91.7,48]]],
+  [5,196.09,133.5,[[11.8,5.333],[26.3,21.333],[43.1,21.333],[58.8,21.333],[69.1,21.333],[77.5,21.333],[93.4,21.333],[112.4,21.333],[128.3,21.333],[142.6,32],[151.3,37.333],[162.9,48]]],
+  [7,194.99,132.1,[[14.8,10.667],[24.6,21.333],[37.7,21.333],[60.9,21.333],[77.6,21.333],[91.3,21.333],[107.5,21.333],[126.4,26.667],[158.1,53.333]]]
+ ],
+ '26':[
+  [1,195.94,134.9,[[6.4,0],[15.5,0],[25.7,0],[38.6,5.333],[47.1,5.333],[65,5.333],[80.6,5.333],[99.4,5.333],[117.8,5.333],[130.6,10.667],[163.8,42.667]]],
+  [3,196.64,136.55,[[13.9,10.667],[43.4,37.333],[55,37.333],[66.3,37.333],[78.3,37.333],[94.6,48]]],
+  [5,197.34,135.45,[[18.7,5.333],[30.6,21.333],[46.5,21.333],[58.4,21.333],[73.7,21.333],[94.5,21.333],[105.2,26.667],[123.2,48]]],
+  [7,190.44,127.3,[[11.9,5.333],[20.1,16],[30.4,16],[46.5,16],[64.9,16],[80.9,16],[96.3,16],[111.9,16],[121.4,21.333],[132.1,26.667],[145.3,42.667]]]
+ ]
+}
+function inspectPoll(){
+ const sample=baselines[$('recordHost').value][+$('writer').value + +$('opening').value]
+ const [run,first,wait,polls]=sample
+ const x=ms=>8+484*ms/polls.at(-1)[0]
+ const y=ms=>165-145*ms/Math.max(50,polls.at(-1)[1])
+ const index=+$('poll').value-1,[wall,audio]=polls[index]
+ put('sampleRun','RUN '+run)
+ put('pollText',(index+1)+' / '+polls.length)
+ put('sampleTime',wall.toFixed(1)+' ms elapsed · '+audio.toFixed(1)+' ms audio')
+ $('target40').setAttribute('y1',y(40));$('target40').setAttribute('y2',y(40))
+ $('targetLabel').setAttribute('y',y(40)-8)
+ $('startupPath').setAttribute('d',polls.map(([t,a],i)=>(i?'L':'M')+x(t)+' '+y(a)).join(' '))
+ $('sampleDot').setAttribute('cx',x(wall));$('sampleDot').setAttribute('cy',y(audio))
+ put('firstMedian',first.toFixed(2)+' ms to first audio')
+ put('waitMedian','Median clock wait of '+wait.toFixed(2)+' ms across 80 cold recordings.')
+}
+function chooseStart(){
+ const [,,,polls]=baselines[$('recordHost').value][+$('writer').value + +$('opening').value]
+ $('poll').max=polls.length;$('poll').value=polls.length
+ inspectPoll()
+}
+for(const id of ['recordHost','writer','opening'])on(id,chooseStart)
+on('poll',inspectPoll);chooseStart()
+
+// 18 Windows readers and three unrelated destinations. The test harness
+// kept a rollback copy independent of the installation under test.
+function showLock(){
+ const setup=$('package').value==='setup',occupied=$('package').value==='occupied'
+ const stage=$('visit').value,i=$('role').selectedIndex
+ const name=['VolcaRevivalStudio.exe','studio.html','package.json'][i]
+ $('role').disabled=occupied
+ const changed=setup&&i!==0
+ put('lockFile',occupied?'Portable destination':name)
+ put('refusal',occupied?'Occupied':setup?'Exit 5':'Swap blocked')
+ put('checkTitle',occupied?'Old folder moved aside':'Final check passes')
+ put('arrival',occupied?'An unrelated folder appears at the intended location.':
+   'A reader opens '+name+' during replacement, after the final check.')
+ put('reason',occupied?'Replacement stops':'Windows error 32')
+ put('consequence',occupied?'The test leaves the unrelated folder alone.':
+   !setup?'The incoming folder cannot move into place.':
+   !changed?'Setup stops at the first file.':i===1?'Setup already replaced the executable.':
+   'Setup already replaced both the executable and the editor.')
+ put('rollbackTitle',occupied?'Three folders kept separate':changed?'Destination changed':'Original intact')
+ put('original',occupied?'The incoming folder and the retired version both survive alongside the unrelated destination.':
+   'The restored copy matches the separate rollback copy. The project and edited profile survive.')
+ put('outcomeTitle',occupied?'Check before continuing':'New attempt succeeds')
+ put('restored',occupied?'The test ends without replacing the destination. Preserve each copy until you can identify it.':
+   'After the reader closes, a fresh '+stage+' completes.')
+}
+for(const id of ['package','visit','role'])on(id,showLock)
+showLock()
+
+const labels={
+ omitted:['Main A → C',1,'The missing withdrawal cannot restore the panel report.'],
+ reordered:['Panel B withdrawn · Main A → C',0,'The changes are present but their order differs.'],
+ diverged:['Main A → D · Panel B withdrawn',0,'The same evidence reference now names a different board.'],
+ extended:['Main A → C · Panel B withdrawn · Main C → D',2,'A new main correction links to the earlier one. The panel withdrawal still applies.'],
+ identical:['Main A → C · Panel B withdrawn',2,'Both copies carry the same two statements in the same order.']
+}
+function showHistory(){
+ put('modelName',$('model').value+' · Session 1')
+ const state=$('revision').value
+ const [description,prefix,note]=labels[state]
+ put('newLabel',description)
+ put('decision',(prefix<2?'Conflict':'History preserved')+' · '+state)
+ put('evidence',prefix+' of 2 match from the start. '+note)
+}
+on('model',showHistory);on('revision',showHistory);showHistory()
+
+let measurements=null
+function clearStudy(){
+ measurements=null
+ $('results').hidden=true
+ $('results').tBodies[0].replaceChildren()
+ put('loaded','')
+}
+function showResults(){
+ if(!measurements)return
+ const mode=$('mode').value,machine=$('machine').value,player=$('player').value,rows=[]
+ const subset=measurements.filter(t=>(machine==='all'||machine===t.platform+'-'+t.arch)&&
+  (player==='all'||player===t.browser))
+ for(const edition of ['Studio 2.21','Studio 2.22']){
+  const tests=subset.filter(t=>t.edition===edition&&t[mode]).map(t=>t[mode])
+  const aligned=tests.filter(t=>t.status==='ok'&&t.traceCheck?.state==='aligned')
+  const complete=tests.filter(t=>t.status==='ok')
+  const known=tests.filter(t=>Number.isSafeInteger(t.lateVoices))
+  const missing=tests.length-known.length
+  const peaks=aligned.map(t=>t.maxResidualMs).filter(Number.isFinite)
+  const gaps=tests.map(t=>t.maxGapMs).filter(Number.isFinite)
+  rows.push([tests.length,complete.length,aligned.length,
+   known.length?known.reduce((s,t)=>s+t.lateVoices,0)+(missing?' ('+missing+' unknown)':''):'—',
+   peaks.length?Math.max(...peaks).toFixed(3)+' ms':'—',
+   gaps.length?Math.max(...gaps).toFixed(1)+' ms':'—'])
+ }
+ const titles=['Short takes','Completed','Aligned','Late voices','Peak · aligned','Longest gap']
+ const body=$('results').tBodies[0]
+ body.replaceChildren()
+ for(let i=0;i<titles.length;i++){
+  const row=body.insertRow(),title=document.createElement('th')
+  title.scope='row';title.textContent=titles[i];row.append(title)
+  for(const data of rows)row.insertCell().textContent=data[i]
+ }
+ $('results').hidden=false
+}
+$('loadStudy').onclick=async()=>{
+ clearStudy()
+ $('loadStudy').disabled=$('round').disabled=true
+ put('loaded',' Loading…')
+ try{
+  const src=document.querySelectorAll('#studies a[download]')[+$('round').value].href
+  const response=await fetch(src,{credentials:'omit',redirect:'error'})
+  if(!response.ok)throw Error('Unavailable')
+  const data=await response.json()
+  if(!Array.isArray(data)||data.length!==192)throw Error('Wrong file')
+  for(const edition of ['Studio 2.21','Studio 2.22']){
+   const group=data.filter(t=>t.edition===edition)
+   if(group.length!==96||!group.every(t=>t.format==='studio-timing/1'&&t.balanced&&!!t.stage!==!!t.live)||
+      group.filter(t=>t.stage).length!==20)throw Error('Incomplete data')
+  }
+  measurements=data
+  showResults()
+  put('loaded',' Loaded')
+ }catch{
+  clearStudy()
+  put('loaded',' Unable to read that comparison. Try the JSON download.')
+ }finally{$('loadStudy').disabled=$('round').disabled=false}
+}
+on('round',clearStudy)
+for(const id of ['mode','player','machine'])on(id,showResults)
+const base='https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.22.0/'
+const files=['Volca-Revival-Studio-2.22-portable.zip','Volca-Revival-Studio-2.22.0-windows-x64-setup.exe','Volca-Revival-Studio-2.22.0-windows-x64.zip','Volca-Revival-Studio-2.22.0-macos-arm64.dmg','Volca-Revival-Studio-2.22.0-macos-x64.dmg','volca-revival-studio_2.22.0_amd64.deb','Volca-Revival-Studio-2.22.0-linux-amd64.tar.gz']
+function chooseAsset(){
+ const n=$('platform').selectedIndex
+ $('download').href=base+files[n]
+ put('download','Download '+['ZIP','EXE','ZIP','DMG','DMG','DEB','tar.gz'][n]+' ↓')
+}
+on('platform',chooseAsset);chooseAsset()
+</script>
+</body>
+</html>

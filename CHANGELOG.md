@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.22 · Recover canceled rehearsals and prepare busy steps](https://github.com/fantuz/KORG-VOLCA-revival/milestone/43) · 21 December 2026
+
+[Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.22.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/) · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.22/intel.html) · [Measurements and exceptions](workstation/results-2.22.md)
+
+- [Mac rehearsal recovery](workstation/long-rehearsal.md) counts time since the old audio context closed. You can cancel the wait. Normal Play and Record do not inherit it.
+- [Cold Record](workstation/live-start.md#cold-record-in-222) can recheck the audio clock between timer callbacks. The new cue is silent. The measured report separates clock wait from writer and voice preparation.
+- [Intel scheduling](workstation/phase-recovery.md#preparing-the-second-step-and-later-chords-in-222) gives the second step after a dense opening and busy chords after rolls more time. Some live edits may need the next loop.
+- [Windows upgrades](desktop/install_check.md) identify an interrupted copy by file role. The new launcher can detect a mixed editor and package version. A failed copy can leave partial changes. Reinstall a complete version before opening it.
+- [Bass and Keys research](recovery/range_sources.md#compare-successive-histories) now compares histories of corrections and withdrawals. Physical recovery remains unverified.
+
 ## [Studio 2.21 · Mac restarts, paired rolls and cold recording](https://github.com/fantuz/KORG-VOLCA-revival/milestone/42) · 21 December 2026
 
 [Download Studio](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.21.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/) · [Intel Mac worksheet](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.21/intel.html) · [Measurements and exceptions](workstation/results-2.21.md)
