@@ -1,0 +1,160 @@
+"""Copy a closed Studio installation, profile and Project MIDI without starting Studio.
+
+Run as python -m desktop.recover_windows from a trusted source checkout on Windows.
+All copies go to fresh locations. No installation, launch, overwrite or cleanup.
+"""
+
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+
+from . import install_check, pack, upgrade
+
+
+class Busy(PermissionError):
+    def __init__(self, role, code):
+        self.role = role
+        self.code = code
+        super().__init__(f"Busy {role}, Windows code {code}")
+
+
+def available(app):
+    conflict = install_check.portable_conflict(app)
+    if conflict:
+        raise Busy(*conflict)
+
+
+def members(folder):
+    return folder / "application", folder / "profile", folder / "Performance.mid"
+
+
+def check_path(path):
+    if (not path.is_absolute() or path.resolve(strict=True) != path
+            or any(p.is_symlink() or p.is_junction() for p in (path, *path.parents))):
+        raise ValueError("Expected a direct local path")
+
+
+def distinct(*paths):
+    for i, path in enumerate(paths):
+        if any(path.is_relative_to(other) or other.is_relative_to(path) for other in paths[:i]):
+            raise ValueError("Expected separate trees")
+
+
+def inspect(app, profile, song):
+    distinct(app, profile, song)
+    for path in (app, profile, song):
+        check_path(path)
+    available(app)
+    # Reject links throughout the trees before inspecting individual files.
+    application = upgrade.profile_digest(app, exclude_session=False)
+    saved = upgrade.profile_digest(profile, exclude_session=False)
+    package = app / "resources/app"
+    metadata = json.loads((package / "package.json").read_bytes())
+    version = metadata["version"]
+    if (metadata["name"] != "volca-revival-studio" or metadata["main"] != "main.cjs"
+            or not re.fullmatch(r"\d+\.\d+\.\d+", version)
+            or not (app / install_check.WIN_EXE).stat().st_size):
+        raise ValueError("Unexpected desktop package")
+    launcher = (package / "main.cjs").read_text(encoding="utf-8")
+    editor = (package / "studio.html").read_text(encoding="utf-8")
+    edition = version.removesuffix(".0")
+    if (f"const releaseVersion = '{version}'" not in launcher
+            or f"<title>Volca Revival Studio {edition}</title>" not in editor
+            or not editor.rstrip().endswith("</html>")):
+        raise ValueError("Unexpected desktop edition")
+    if not song.is_file() or song.suffix.lower() != ".mid":
+        raise ValueError("Expected a saved Project MIDI")
+    with song.open("rb") as stream:
+        if stream.read(4) != b"MThd":
+            raise ValueError("Missing MIDI header")
+    result = dict(format="studio-windows-copy/1", version=version, application=application,
+                  profile=saved, project=pack.checksum(song))
+    result["sha256"] = sha256(json.dumps(result, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return result
+
+
+def verify(folder, digest):
+    check_path(folder)
+    if set(folder.iterdir()) != set(members(folder)):
+        raise ValueError("Unexpected recovery contents")
+    result = inspect(*members(folder))
+    if result["sha256"] != digest:
+        raise ValueError("Recovery digest mismatch")
+    return result
+
+
+def new_file(source, destination):
+    with open(source, "rb") as src, open(destination, "xb") as out:
+        shutil.copyfileobj(src, out, 1024 * 1024)
+
+
+def copy_set(sources, destination, expected):
+    stage = destination.with_name(destination.name + ".partial")
+    check_path(destination.parent)
+    distinct(*sources, destination, stage)
+    if os.path.lexists(destination):
+        raise FileExistsError("Destination occupied")
+    stage.mkdir()
+    app, profile, song = members(stage)
+    shutil.copytree(sources[0], app, symlinks=True, copy_function=new_file)
+    shutil.copytree(sources[1], profile, symlinks=True, copy_function=new_file)
+    new_file(sources[2], song)
+    verify(stage, expected)
+    if inspect(*sources)["sha256"] != expected:
+        raise ValueError("Source changed during copy")
+    available(app)
+    # This tool is Windows-only. Path.rename on Windows refuses an occupied
+    # destination even when another process created an empty directory.
+    if os.path.lexists(destination):
+        raise FileExistsError("Destination occupied")
+    stage.rename(destination)
+    return verify(destination, expected)
+
+
+def save(app, profile, song, destination):
+    sources = (app, profile, song)
+    return copy_set(sources, destination, inspect(*sources)["sha256"])
+
+
+def restore(folder, digest, destination):
+    distinct(folder, destination, destination.with_name(destination.name + ".partial"))
+    verify(folder, digest)
+    return copy_set(members(folder), destination, digest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest="action", required=True)
+    for action in ("save", "verify", "restore"):
+        command = actions.add_parser(action)
+        if action == "save":
+            for name in ("application", "profile", "project"):
+                command.add_argument(name, type=Path)
+        else:
+            command.add_argument("snapshot", type=Path)
+            command.add_argument("sha256")
+        if action != "verify":
+            command.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    if sys.platform != "win32" or sys.version_info < (3, 12):
+        parser.error("Requires Windows and Python 3.12 or newer")
+    try:
+        if args.action == "save":
+            result = save(args.application, args.profile, args.project, args.destination)
+        elif args.action == "verify":
+            result = verify(args.snapshot, args.sha256)
+        else:
+            result = restore(args.snapshot, args.sha256, args.destination)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        reason = str(error) if isinstance(error, Busy) else type(error).__name__
+        parser.exit(1, f"Copy unverified ({reason}). Keep the originals. Use a fresh destination for any retry.\n")
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

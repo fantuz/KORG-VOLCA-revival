@@ -1,0 +1,130 @@
+"""Recovery checks using inert files only. No application or installer runs here."""
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from . import guard, install_check, recover_windows as recovery, recovery_fixture
+
+
+class RecoveryTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve(strict=True)
+        self.app, self.profile, self.song = recovery.members(self.root / "working")
+        self.source = (self.app, self.profile, self.song)
+        self.editor = self.app / "resources/app"
+        self.editor.mkdir(parents=True)
+        (self.app / install_check.WIN_EXE).write_bytes(b"inert")
+        (self.app / "DevToolsActivePort").write_bytes(b"ordinary app file")
+        (self.editor / "studio.html").write_text("<title>Volca Revival Studio 2.22</title></html>")
+        (self.editor / "main.cjs").write_text("const releaseVersion = '2.22.0'")
+        (self.editor / "package.json").write_text(json.dumps(dict(
+            version="2.22.0", name="volca-revival-studio", main="main.cjs")))
+        self.profile.mkdir()
+        (self.profile / "draft").write_text("earlier")
+        self.song.write_bytes(b"MThd-inert")
+        self.snapshot = self.root / "snapshot"
+        self.destination = self.root / "result"
+        if os.name != "nt":
+            probe = patch.object(guard, "exclusive_error", return_value=0)
+            probe.start()
+            self.addCleanup(probe.stop)
+        self.before = recovery.save(*self.source, self.snapshot)
+        self.digest = self.before["sha256"]
+
+    def restore(self):
+        return recovery.restore(self.snapshot, self.digest, self.destination)
+
+    def test_missing_launcher_and_partial_copy_do_not_block_independent_restore(self):
+        (self.editor / "main.cjs").rename(self.root / "unavailable")
+        for role in ("studio.html", "package.json"):
+            (self.editor / role).write_bytes(b"part")
+        (self.profile / "draft").write_text("later")
+        self.song.write_bytes(b"MThd-later")
+        self.assertEqual(self.restore(), self.before)
+        self.assertEqual(recovery.verify(self.destination, self.digest), self.before)
+        self.assertEqual((self.destination / "profile/draft").read_text(), "earlier")
+        self.assertEqual((self.destination / "Performance.mid").read_bytes(), b"MThd-inert")
+        self.assertEqual((self.profile / "draft").read_text(), "later")
+        self.assertEqual(self.song.read_bytes(), b"MThd-later")
+        self.assertEqual((self.editor / "studio.html").read_bytes(), b"part")
+        self.assertFalse((self.editor / "main.cjs").exists())
+
+    def test_check_all_bytes_and_digest_before_copying(self):
+        for item in ("application/DevToolsActivePort", "profile/draft", "Performance.mid"):
+            path = self.snapshot / item
+            original = path.read_bytes()
+            path.write_bytes(original + b"!")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                self.restore()
+            path.write_bytes(original)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            recovery.restore(self.snapshot, "0" * 64, self.destination)
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.root / "result.partial").exists())
+
+    def test_occupied_destination_or_staging_is_left_untouched(self):
+        self.destination.mkdir()
+        with self.assertRaises(FileExistsError):
+            self.restore()
+        stage = self.root / "new.partial"
+        stage.mkdir()
+        with self.assertRaises(FileExistsError):
+            recovery.restore(self.snapshot, self.digest, self.root / "new")
+        self.assertEqual(list(stage.iterdir()), [])
+        self.assertEqual(list(self.destination.iterdir()), [])
+
+    @unittest.skipUnless(os.name == "nt", "Windows directory promotion")
+    def test_racing_destination_retains_both_trees(self):
+        self.assertEqual(recovery_fixture.occupied(self.snapshot, self.digest, self.destination), self.before)
+        self.assertEqual(recovery.verify(self.snapshot, self.digest), self.before)
+
+    @unittest.skipUnless(os.name == "nt", "Windows sharing")
+    def test_real_windows_reader_after_verification(self):
+        for role in ("editor", "metadata"):
+            self.assertEqual(recovery_fixture.late_reader(
+                self.snapshot, self.digest, self.root / role, role), self.before)
+        self.assertEqual(self.restore(), self.before)
+
+    def test_changed_source_retains_staging_and_never_publishes(self):
+        original = recovery.verify
+
+        def intervene(folder, digest):
+            result = original(folder, digest)
+            if folder.name == "result.partial":
+                (self.snapshot / "profile/draft").write_text("modified")
+            return result
+
+        with patch.object(recovery, "verify", intervene), self.assertRaisesRegex(ValueError, "changed"):
+            self.restore()
+        self.assertFalse(self.destination.exists())
+        self.assertEqual(original(self.root / "result.partial", self.digest), self.before)
+
+    def test_invalid_sources_and_overlap(self):
+        with self.assertRaises(ValueError):
+            recovery.save(*self.source, self.profile / "nested")
+        with self.assertRaises(ValueError):
+            recovery.restore(self.snapshot, self.digest, self.snapshot / "nested")
+        for name in ("main.cjs", "studio.html"):
+            path = self.editor / name
+            previous = path.read_bytes()
+            path.write_bytes(b"2.21")
+            with self.assertRaises(ValueError):
+                recovery.save(*self.source, self.destination)
+            path.write_bytes(previous)
+        self.assertFalse(self.destination.exists())
+
+    def test_guard_read_failure_does_not_create_staging(self):
+        with patch.object(guard, "exclusive_error", return_value=5), self.assertRaises(recovery.Busy):
+            self.restore()
+        self.assertFalse((self.root / "result.partial").exists())
+
+    def test_full_recovery_driver_cannot_launch_locally(self):
+        with patch.dict(os.environ, RUNNER_ENVIRONMENT="local"), patch.object(upgrade, "fetch_previous") as fetch:
+            with self.assertRaisesRegex(RuntimeError, "Hosted Windows"):
+                recovery_fixture.main()
+            fetch.assert_not_called()
