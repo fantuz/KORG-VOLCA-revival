@@ -1,0 +1,40 @@
+{
+  "run": 50803062638,
+  "job": 156781827373,
+  "complete": false,
+  "failures": [
+    "Original deadline details still visible after changing selection",
+    "Cold sparse Play had no independently observed preceding silence"
+  ],
+  "completedBalanced": 40,
+  "completedLive": 10,
+  "unconfirmed": {
+    "format": "studio-action/1",
+    "edition": "Volca Revival Studio 2.24",
+    "button": "Play",
+    "chord": "sparse",
+    "context": "cold",
+    "rate": 44100,
+    "armMs": 293.9,
+    "leadMs": 24,
+    "initialSilence": 0,
+    "contextMs": 7.1,
+    "mixerAndSetupMs": 12.5,
+    "resumeMs": 0,
+    "firstProgressMs": 292,
+    "recordMs": 0,
+    "remainingMs": 274.3,
+    "clock": {
+      "policy": "fixed",
+      "targetMs": 60,
+      "clockAgeMs": 214.785,
+      "waitMs": 269.7,
+      "firstProgressMs": 269.7,
+      "checks": 2,
+      "steady": 0
+    },
+    "audioMs": 282.29,
+    "noticeMs": 611.7,
+    "firstMarginMs": 18.195011337868465
+  }
+}

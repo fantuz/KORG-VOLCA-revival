@@ -5,6 +5,9 @@ permissions:
   contents: read
 jobs:
   compare:
+    defaults:
+      run:
+        shell: bash
     runs-on: macos-15-intel
     timeout-minutes: 25
     steps:
@@ -31,6 +34,7 @@ jobs:
           node node_modules/playwright/cli.js install --only-shell chromium
       - name: Alternate release order and play each mode first
         run: |
+          set -o pipefail
           mkdir -p build/measurements
           node --test workstation/test_intel224.cjs
           node workstation/test_intel224_ui.cjs build/previous/studio.html studio.html | tee build/measurements/alignment.jsonl
@@ -44,12 +48,15 @@ jobs:
           done
       - name: Measure real Play and Record clicks with both editions
         run: |
+          set -o pipefail
           node workstation/test_first_audio_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html studio.html build/previous/studio.html build/previous/studio.html studio.html | tee build/measurements/actions.jsonl
       - name: Repeat real clicks in Live with cold and running clocks
         run: |
+          set -o pipefail
           node workstation/test_first_audio_ui.cjs --live build/previous/studio.html studio.html studio.html build/previous/studio.html | tee build/measurements/live.jsonl
       - name: Separate a delayed opening chord from ordinary trials
         run: |
+          set -o pipefail
           node workstation/test_opening_ui.cjs build/previous/studio.html studio.html studio.html build/previous/studio.html | tee build/measurements/injected.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

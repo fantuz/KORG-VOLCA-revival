@@ -61,7 +61,14 @@ async function inspect(page){
   const data=[intel,apple,offset]
   const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tcOpenA')])
   await picker.setFiles({name:'three.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+  // Opening <details> dispatches toggle asynchronously. Wait for both
+  // the file and this render so neither can reset the selection later.
+  await page.evaluate(()=>{
+    window.startsOpened=new Promise(resolve=>$('tcStarts').addEventListener('toggle',()=>resolve(true),{once:true}))
+  })
   await page.click('#tcStarts summary')
+  await page.evaluate(()=>window.startsOpened)
+  await page.waitForFunction(()=>$('tcStartTake').options.length===6)
   const choose=value=>page.selectOption('#tcStartFilter',value)
   const count=()=>page.locator('#tcStartTake option').count()
   const text=()=>page.textContent('#tcStartDetail')
