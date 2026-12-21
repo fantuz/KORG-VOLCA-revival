@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Follow an interrupted Windows recovery across two drives. Compare a complete song and a partial profile, then retry from the original snapshot.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Windows recovery · Volca Revival Studio 2.25</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f5ff;--dim:#b8bed2;--line:#414966;--panel:#252942;--dark:#11131f;--mint:#86ead1;--gold:#ffbc88;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 80vw 630px at 17% 0,#203648,transparent),var(--dark);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:0 clamp(18px,4.5vw,64px)}
+a{color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.23em}
+a:hover{color:#edf0ff}
+button{color:inherit;cursor:pointer;font:600 15px/1.4 system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--dark);padding:12px}
+button:disabled{opacity:.54;cursor:default}
+button:enabled:hover,button[aria-pressed=true]{border-color:var(--mint)}
+button[aria-pressed=true]{background:#1e3d49;color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,header div,.row,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+header{padding-block:26px;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:17px;text-transform:uppercase;letter-spacing:.12em;font-weight:750}
+.brand span{border:1px solid #5968a0;padding:3px 8px;border-radius:6px;letter-spacing:.03em;color:var(--mint);font:600 14px var(--mono)}
+header a{font-size:15px;font-weight:600;text-decoration:none}
+.launch{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:7px;color:#13162c;background:var(--mint)}
+.launch:enabled:hover,a.launch:hover{background:#dfe4ff;color:#13162c}
+section{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);align-items:start;gap:clamp(30px,4.5vw,66px);margin:clamp(30px,4.3vw,62px) 0}
+.eyebrow{color:var(--gold);font:600 13px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(35px,3.55vw,52px);letter-spacing:-.046em;margin:12px 0 22px}
+h2{font-size:23px;letter-spacing:-.025em;margin:10px 0}
+p{color:#dbe3e7;margin:15px 0}
+strong{color:var(--ink)}
+aside{border-left:3px solid var(--gold);margin:22px 0;padding-left:16px;font-size:15px;color:var(--dim)}
+.small,footer,dd{color:var(--dim);font-size:14px}
+.panel{border:1px solid var(--line);background:linear-gradient(135deg,#242c48,#191d30);border-radius:13px;padding:clamp(14px,2.1vw,28px)}
+.pick,.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.pick button{text-align:left}
+.pick small{display:block;color:var(--dim);font-weight:450;font-size:14px;line-height:1.4;margin-top:6px}
+.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 24px}
+.steps button{font-size:14px;padding:10px 3px;min-height:48px}
+.steps span{font:13px var(--mono);display:block;color:var(--dim);margin-bottom:2px}
+.steps [aria-pressed=true] span{color:inherit}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:20px 0}
+th,td{text-align:left;padding:13px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child{padding-left:0;width:36%}
+td{padding-right:0}
+tbody th{font-weight:600}
+thead th{color:var(--dim);font:13px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+td span{color:var(--mint);font-weight:650}
+td .warn{color:var(--gold)}
+td small{display:block;color:var(--dim);font:14px/1.5 system-ui,sans-serif}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--mint)}
+details{margin-top:17px;border-top:1px solid var(--line)}
+dd{margin:4px 0 16px;font-family:var(--mono);overflow-wrap:anywhere}
+dt{font-size:14px}
+footer{padding:24px 0 36px;border-top:1px solid var(--line)}
+footer div{display:flex;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:900px){section{grid-template-columns:1fr;gap:10px}main{max-width:740px}}
+.partial{font-family:var(--mono);color:var(--gold);font-size:.95em}
+@media(max-width:540px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps span{display:inline;margin-right:6px}.brand{font-size:14px;gap:7px;letter-spacing:.05em}header{padding:16px 0}header div{width:100%}.pick{grid-template-columns:1fr}.pick small{margin-top:2px}.launch{padding:10px 12px}th,td{font-size:14px;padding:11px 5px}th:first-child{width:34%}.row{gap:10px}}
+@media(max-width:350px){.brand svg{display:none}}
+.route{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.drive{padding:12px;border:1px solid var(--line);border-radius:8px;flex:auto;background:#161d31}
+.drive strong{display:block;color:var(--mint);font:600 24px var(--mono)}
+.drive span{font-size:14px;color:var(--dim)}
+.route b{color:var(--dim)}
+#cut{display:block;width:100%;text-align:left;padding:14px 16px;border-color:var(--gold);margin-top:18px;color:var(--gold)}
+#cut:hover{background:#252942}
+code{overflow-wrap:anywhere}
+@media(max-width:460px){.route{gap:4px}.drive{padding:9px 5px}.drive span{font-size:13px}.route b{font-size:13px}.drive strong{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="var(--mint)" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 15v13M10 6v13M17 12v13M24 4v13"/><path d="M31 10v13" stroke="var(--gold)"/></svg>
+  Volca Revival Studio <span>2.25</span>
+ </div>
+ <div><a href="./">← Field guide</a><a class="launch" href="../">Open Studio <span aria-hidden="true">↗</span></a></div>
+</header>
+<section>
+<div>
+  <p class="eyebrow">Windows · Upgrade recovery</p>
+  <h1>Recover a set across drives</h1>
+  <p>A saved song may be intact even when the profile copy stops. Follow the same project through four restore attempts from a verified snapshot on another volume.</p>
+  <div class="route" aria-label="Drive sequence">
+    <div class="drive"><strong id="working"></strong><span>Working</span></div>
+    <b aria-hidden="true">→</b><div class="drive"><strong id="snapshot"></strong><span>Snapshot</span></div>
+    <b aria-hidden="true">→</b><div class="drive"><strong id="restored"></strong><span>Fresh copy</span></div>
+  </div>
+  <aside><strong>If Setup stopped copying files, leave that installation closed.</strong> Keep the old profile and the new files separate. <a href="#next">Find your next step</a>.</aside>
+  <h2 id="choose">Choose a Windows edition</h2>
+  <div class="pick" role="group" aria-labelledby="choose">
+    <button id="metadata" aria-pressed="true">Setup installer<small>The destination is already taken.</small></button>
+    <button id="editor" aria-pressed="false">Portable ZIP<small>A reader locks the staged editor.</small></button>
+  </div>
+  <button id="cut">Jump to the interrupted profile →</button>
+  <p class="small">These controlled tests used Studio 2.24 on a disposable Windows host with distinct volume IDs. The two volumes can share a physical disk. This page displays the results. It never reads your files or launches an app.</p>
+  <details id="failed">
+    <summary>Why the first snapshot stopped</summary>
+    <p>In the <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50855858117/job/156964495292">first test</a>, Windows returned sharing violation 32 on the portable executable after Studio exited. The snapshot stopped before copying. The test could not identify the reader.</p>
+    <p>The helper now checks for lingering readers for up to two seconds before saving. It still needs exclusive access to the executable, editor and metadata. A new reader after that check stops the copy immediately. The <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50856289554/job/156966015386">second attempt</a> still found the executable busy after that wait.</p>
+    <p>The <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50856839642/job/156967930065">follow-up test</a> checked all three files after the original app exited and again after the recovered app exited. A continuing sharing violation gets up to ten seconds of observation on the test host. The helper still runs its own checks.</p>
+    <p id="observer"></p>
+    <p id="exit"></p>
+    <p>In a separate <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50857488059/job/156982556488">2.25 Setup check</a>, only the executable stayed busy after restart. Windows still refused exclusive access at 5.765 seconds and allowed it at 6.015 seconds. The test stopped at its two-second limit. Later checks only observed the file.</p>
+  </details>
+  <noscript><p>Enable JavaScript to explore each stage, or read the recovery instructions below.</p></noscript>
+</div>
+<div class="panel">
+  <nav class="steps" aria-label="Recovery stages">
+    <button aria-pressed="true"><span>01</span> Snapshot</button>
+    <button aria-pressed="false"><span>02</span> Damage</button>
+    <button aria-pressed="false"><span>03</span> Refusal</button>
+    <button aria-pressed="false"><span>04</span> Song</button>
+    <button aria-pressed="false"><span>05</span> Profile</button>
+    <button aria-pressed="false"><span>06</span> Reopen</button>
+  </nav>
+  <div aria-live="polite" aria-atomic="true">
+    <p class="eyebrow" id="position">01 / 06 · Setup installer</p>
+    <h2 id="title">Prepare a separate copy</h2>
+    <p id="description">The test checked the registered installation, saved a song and a separate draft, then closed Studio and verified the snapshot.</p>
+  </div>
+  <table aria-label="Condition of each file or folder">
+    <thead><tr><th scope="col">Item</th><th scope="col">Observed state</th></tr></thead>
+    <tbody id="items"></tbody>
+  </table>
+  <div class="row">
+    <button id="back" disabled>← Back</button>
+    <button id="forward" class="launch">Next step →</button>
+  </div>
+  <details id="evidence">
+    <summary>Compare test digests</summary>
+    <p class="small">Compare the saved copy with the complete attempts, then compare the two Project MIDI exports. Each full copy digest combines the version, app, profile and song. The two interrupted folders each have their own file inventory digest. The profile changes on launch.</p>
+    <dl id="digests"></dl>
+    <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/lock-controls-2.25.json">Inspect both records</a>
+  </details>
+</div>
+</section>
+<section id="next">
+<div>
+  <p class="eyebrow">On your own computer</p>
+  <h2>Choose a recovery path</h2>
+  <p>The recovery helper runs separately from Setup. It requires Windows, Python 3.12 or newer, Node.js 24 on PATH and a trusted Studio source checkout. It requires a snapshot made before the interruption. Setup cannot automatically undo a partial installation.</p>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/desktop/install_check.md#windows-recovery-without-the-launcher">Read the PowerShell instructions ↗</a>
+</div>
+<div>
+  <details>
+    <summary>My profile copy stopped after the MIDI check</summary>
+    <p>Leave the failed folder closed. From a trusted 2.25 source checkout use the <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/desktop/install_check.md#review-an-interrupted-restore-across-drives">read-only review</a> with your original snapshot, saved digest and the <code>.partial</code> folder.</p>
+    <p>If the project matches while the profile differs, the saved song passed its checks. The draft and checkpoints may be incomplete. Even if every part matches, keep the staging folder separate. Restore from the verified snapshot into a fresh folder and verify the complete result before launch.</p>
+  </details>
+  <details>
+    <summary>I’m preparing an upgrade</summary>
+    <p>Keep a verified installer. Export Project MIDI and a separate Librarian backup. Close Studio. Save the working app, closed profile and song together. Add <code>--installed</code> for Setup so the helper checks the registered directory and version. Omit the flag for a portable ZIP. Keep the printed digest separately. Back up other projects and recordings too.</p>
+  </details>
+  <details>
+    <summary>Setup stopped and I have a verified snapshot</summary>
+    <p>Leave the interrupted installation closed. Never run an uninstaller from a recovered copy. Check the snapshot against your saved digest. Restore to a fresh folder and verify it before launching the restored copy with its own profile. Check your draft and checkpoint first, then open the saved Project MIDI. Keep the newer profile separately.</p>
+  </details>
+  <details>
+    <summary>Setup stopped and I have no snapshot</summary>
+    <p>Preserve your existing profile, projects, samples and recordings. Close Studio and anything reading its files. Reinstall a complete version from a <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0">verified download</a> before opening your music. A missing backup cannot be recreated by copying a damaged installation.</p>
+  </details>
+  <details>
+    <summary>My MIDI file failed the project check</summary>
+    <p>The helper checks the embedded score and checksum before copying. A sequence-only MIDI file does not contain the full project. Check Node.js and use a known working Studio copy to save Project MIDI under a new name. Keep the original.</p>
+  </details>
+  <details>
+    <summary>The recovery helper stopped</summary>
+    <p>Keep the snapshot, the working files and any <span class="partial">.partial</span> folder separate. If a file is busy, close its reader. If a destination already exists, leave it untouched. Verify the source digest again before trying a different, unused folder. Stop if verification fails.</p>
+  </details>
+</div>
+</section>
+<footer>
+  <span>Controlled faults · Windows x64 · Studio 2.24 Setup and portable ZIP</span>
+  <div><a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50856839642/job/156967930065">Hosted test</a>
+  <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/desktop/recovery_fixture.py">Test source</a></div>
+</footer>
+</main>
+<script>
+'use strict'
+const byId=id=>document.getElementById(id)
+const controls=[...document.querySelectorAll('.steps button')]
+const scenarios=[byId('editor'),byId('metadata')]
+const observations=[
+  {
+    "observed": [
+      {
+        "stage": "seed",
+        "files": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "matchingProcesses": null,
+        "follow": []
+      },
+      {
+        "stage": "rollback",
+        "files": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "matchingProcesses": null,
+        "follow": []
+      }
+    ],
+    "snapshot": {
+      "format": "studio-windows-copy/1",
+      "version": "2.24.0",
+      "application": "460dd7cec4fd8355338668fd89e3374e10c6f8cd04c826dff39fc5bc52a01f08",
+      "profile": "5b9b5769db3dbce644b34b7cdae9cf4fe9161930d8027acd87b0398842b65bc6",
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "sha256": "e2af5639c7f70e62da9b3733713362849d4b047640527f1a20ca7abd4c91c04a"
+    },
+    "restoredSha256": "e2af5639c7f70e62da9b3733713362849d4b047640527f1a20ca7abd4c91c04a",
+    "refusedSha256": "e2af5639c7f70e62da9b3733713362849d4b047640527f1a20ca7abd4c91c04a",
+    "partialSha256": "bdd1f7b3b47f7f0c3eb4917cddd8da266ed7a354b928f8a76cd07054179a636d",
+    "profileInterruption": {
+      "store": "Local Storage",
+      "sourceBytes": 187493,
+      "copiedBytes": 32,
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "sha256": "aaa24beeeed172846f08e0707a45c7324a4c0aa7f9ef742fc1f8b294de2cbb41",
+      "verificationRefused": true,
+      "reuseRefused": true,
+      "review": {
+        "format": "studio-windows-partial/1",
+        "action": "preserve-and-retry",
+        "application": "missing",
+        "profile": "different",
+        "project": "match"
+      }
+    },
+    "reopened": {
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+      "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+      "samples": 3
+    },
+    "drives": {
+      "application": "D:",
+      "working": "D:",
+      "snapshot": "C:",
+      "interrupted": "D:",
+      "restored": "D:",
+      "distinctVolumes": true
+    },
+    "exitReads": [
+      {
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      }
+    ]
+  },
+  {
+    "observed": [
+      {
+        "stage": "seed",
+        "files": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "matchingProcesses": null,
+        "follow": []
+      },
+      {
+        "stage": "rollback",
+        "files": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "matchingProcesses": null,
+        "follow": []
+      }
+    ],
+    "snapshot": {
+      "format": "studio-windows-copy/1",
+      "version": "2.24.0",
+      "application": "07283cd560f0ac9c9e8954f2649401d282a9cd16022949bffb917880ee2e6d84",
+      "profile": "780f746b62b93b0aaf4eff43e1a8fe5a49b3c53a76e2a27701e233b56973d2a1",
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "sha256": "2d7e460e12d2564d4e18c68a67f5d6ad72ea3121263e4b3a4049ee61c0c732a3"
+    },
+    "restoredSha256": "2d7e460e12d2564d4e18c68a67f5d6ad72ea3121263e4b3a4049ee61c0c732a3",
+    "refusedSha256": "2d7e460e12d2564d4e18c68a67f5d6ad72ea3121263e4b3a4049ee61c0c732a3",
+    "partialSha256": "bdd1f7b3b47f7f0c3eb4917cddd8da266ed7a354b928f8a76cd07054179a636d",
+    "profileInterruption": {
+      "store": "Local Storage",
+      "sourceBytes": 187493,
+      "copiedBytes": 32,
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "sha256": "23e4852b6eafa75e6a1b7c02f33ee66333379069fb335776197281436000df8e",
+      "verificationRefused": true,
+      "reuseRefused": true,
+      "review": {
+        "format": "studio-windows-partial/1",
+        "action": "preserve-and-retry",
+        "application": "missing",
+        "profile": "different",
+        "project": "match"
+      }
+    },
+    "reopened": {
+      "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+      "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+      "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+      "samples": 3
+    },
+    "drives": {
+      "application": "C:",
+      "working": "D:",
+      "snapshot": "C:",
+      "interrupted": "D:",
+      "restored": "D:",
+      "distinctVolumes": true
+    },
+    "exitReads": [
+      {
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      }
+    ]
+  }
+]
+let view=1, step=0
+function show(){
+  const record=observations[view]
+  const {drives,profileInterruption:cut,snapshot,reopened}=record
+  for(const k of ['working','snapshot','restored'])byId(k).textContent=drives[k]
+  const times=record.observed.map(v=>Math.max(...[...v.files,...v.follow].map(r=>r.samplesMs.at(-1))))
+  byId('observer').textContent='All files were readable on the first check in this run. The recorded intervals were '+times[0]+' ms and '+times[1]+' ms, rounded to the nearest millisecond. They start when the observer began checking. The delay from closing Studio is unknown.'
+  const first=record.exitReads.filter(row=>row.codes.length===1).length
+  byId('exit').textContent='Before the snapshot, '+first+' of 3 files were available on the first check. The last successful read was observed '+Math.max(...record.exitReads.map(r=>r.samplesMs.at(-1)))+' ms after checking began.'
+  const locked=view===0
+  const title=locked?'Portable ZIP':'Setup installer'
+  const file=locked?'editor':'package metadata'
+  scenarios.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===view)))
+  controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===step)))
+  byId('position').textContent='0'+(step+1)+' / 06 · '+title
+  const before=['Snapshot','Verified','Saved song, profile and app on '+drives.snapshot]
+  const working=['Working files','Preserved','Damaged app and newer profile left alone']
+  const trace=[
+    ['Prepare a separate copy',
+      'The test saved a song, changed its title and tempo, then saved a checkpoint. After Studio closed, the helper checked the embedded score and checksum before copying the song, profile and app.',
+      [['Application','Studio 2.24',locked?'Verified Windows portable ZIP':'Registered install path and version verified'],
+       ['Profile','Earlier rehearsal','Draft and checkpoint on '+drives.working],
+       ['Project MIDI','Saved performance','Original song with three samples'],before]],
+    ['Keep the damaged files closed',
+      'The test cut the '+file+' down to 32 bytes, moved the launcher out of the application and changed the working profile. Recovery had to run independently.',
+      [['Application','Cannot start','Launcher missing',true],
+       [locked?'Editor':'Metadata','Truncated','Only 32 bytes remain',true],
+       ['Profile','Changed','Kept separate from the earlier draft'],before]],
+    [locked?'Stop when a file is busy':'Keep the occupied folder intact',
+      locked?'After verification, another reader opened the staged editor. Windows reported sharing violation 32. Recovery stopped before moving the staged folder into place.':
+             'A different folder took the intended name after the final check. Windows refused the rename. The existing folder kept its own contents.',
+      [['Destination',locked?'Still unused':'Already occupied',locked?'Reader blocked the editor':'Existing contents retained',true],
+       ['Staged copy','Kept separately','Digest matched after the refusal'],working,before]],
+    ['Leave the partial copy alone',
+      'On the second attempt the MIDI copy stopped after 32 bytes. The project check rejected it. No profile or application was copied.',
+      [['Project MIDI','Incomplete','Only 32 bytes copied',true],
+       ['Staging folder','Kept as .partial','The helper refused to reuse it',true],
+       ['Destination','Still unused','The incomplete copy stayed in staging'],before]],
+    ['Check the song and profile separately',
+      'On the third attempt the copied song passed validation. The test interrupted a '+cut.sourceBytes.toLocaleString('en-US')+'-byte '+cut.store+' file after '+cut.copiedBytes+' bytes. The helper stopped before writing any Studio executable.',
+      [['Project MIDI','Match','Embedded song verified on '+drives.interrupted],
+       ['Profile','Different','Only '+cut.copiedBytes+' bytes of the selected file',true],
+       ['Application','Missing','No executable copied'],
+       ['Staging folder','Keep separate','Verification and reuse both refused',true]]],
+    ['Try a new folder and reopen',
+      'The fourth attempt restored from '+drives.snapshot+' to a new folder on '+drives.restored+'. All three earlier attempts stayed untouched. Studio opened with its own restored profile. The test checked the earlier draft and checkpoint, opened Saved performance and exported Project MIDI again.',
+      [['Restored app','Launched','The complete prior release'],
+       ['Profile','Draft and checkpoint matched','Earlier rehearsal at 121 BPM'],
+       ['Project MIDI','Identical export','All '+reopened.samples+' samples reopened'],working]]
+  ]
+  const [heading,body,rows]=trace[step]
+  byId('title').textContent=heading
+  byId('description').textContent=body
+  const items=byId('items')
+  items.replaceChildren()
+  for(const [name,status,detail,warn] of rows){
+    const row=items.insertRow()
+    const head=document.createElement('th')
+    head.scope='row'
+    head.textContent=name
+    row.append(head)
+    const cell=row.insertCell()
+    const state=document.createElement('span'),note=document.createElement('small')
+    state.textContent=status
+    if(warn)state.className='warn'
+    note.textContent=detail
+    cell.append(state,note)
+  }
+  const receipts=[['Saved copy',snapshot.sha256],['Original Project MIDI',snapshot.project]]
+  if(step>=2)receipts.push(['After the refused restore',record.refusedSha256])
+  if(step>=3)receipts.push(['Interrupted project folder',record.partialSha256])
+  if(step>=4)receipts.push(['Interrupted profile folder',cut.sha256],['Project MIDI inside that folder',cut.project])
+  if(step===5)receipts.push(['Fresh restore before launch',record.restoredSha256],['Re-exported Project MIDI',reopened.project],['Recovered draft',reopened.draft],['Checkpoint',reopened.checkpoint])
+  const evidence=byId('digests')
+  evidence.replaceChildren()
+  for(const [label,value] of receipts){
+    const dt=document.createElement('dt'),dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    evidence.append(dt,dd)
+  }
+  byId('back').disabled=step===0
+  byId('forward').textContent=step===5?'Start again ↺':'Next step →'
+}
+function navigate(next){
+  step=next
+  const backToStart=step===0&&document.activeElement===byId('back')
+  show()
+  if(backToStart)controls[0].focus({preventScroll:true})
+  const panel=document.querySelector('.panel')
+  const top=panel.getBoundingClientRect().top
+  if(top<0||top>innerHeight*.55)panel.scrollIntoView()
+}
+scenarios.forEach((control,i)=>control.onclick=()=>{
+  view=i
+  // On a narrow display place the stage controls next in the keyboard path.
+  if(matchMedia('(max-width:900px)').matches)controls[step].focus({preventScroll:true})
+  navigate(step)
+})
+controls.forEach((control,i)=>control.onclick=()=>navigate(i))
+byId('cut').onclick=()=>{
+  navigate(4)
+  controls[4].focus()
+}
+byId('back').onclick=()=>navigate(Math.max(0,step-1))
+byId('forward').onclick=()=>navigate((step+1)%controls.length)
+show()
+</script>
+</body>
+</html>

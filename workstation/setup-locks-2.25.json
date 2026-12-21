@@ -1,0 +1,162 @@
+[
+  {
+    "round": "repeat",
+    "run": 50857488059,
+    "job": 156982556488,
+    "buildJob": 156970193717,
+    "file": "Volca-Revival-Studio-2.25.0-windows-x64-setup.exe",
+    "digest": "bec3b9ed13a7d1513d4e5f30367c02142c64d39499568b22cf871bdb406f44c6",
+    "events": [
+      {
+        "at": "2026-12-21T17:45:24.898+00:00",
+        "phase": "exit-read",
+        "state": "still-busy",
+        "stage": "restart",
+        "version": "2.25.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 2,
+        "driverDoneMs": 39,
+        "fileRole": "executable",
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "samplesMs": [
+          0,
+          93,
+          203,
+          297,
+          390,
+          500,
+          593,
+          703,
+          797,
+          906,
+          1000,
+          1109,
+          1203,
+          1297,
+          1406,
+          1500,
+          1609,
+          1703,
+          1812,
+          1906,
+          2000
+        ],
+        "result": "still-busy"
+      },
+      {
+        "at": "2026-12-21T17:45:24.898+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.25.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 2,
+        "driverDoneMs": 39,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T17:45:24.898+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.25.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 2,
+        "driverDoneMs": 39,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T17:45:28.909+00:00",
+        "phase": "exit-followup",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.25.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 2,
+        "driverDoneMs": 39,
+        "fileRole": "executable",
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          0
+        ],
+        "samplesMs": [
+          2250,
+          2500,
+          2750,
+          3000,
+          3250,
+          3500,
+          3750,
+          4000,
+          4250,
+          4500,
+          4765,
+          5015,
+          5265,
+          5515,
+          5765,
+          6015
+        ],
+        "result": "available"
+      }
+    ],
+    "failed": {
+      "at": "2026-12-21T17:45:28.909+00:00",
+      "phase": "driver",
+      "state": "failed",
+      "error": "ValueError",
+      "stage": "restart",
+      "version": "2.25.0"
+    }
+  }
+]
