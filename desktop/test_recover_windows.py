@@ -206,6 +206,19 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual(err.exception.code, 32)
         self.assertFalse((self.root / "result.partial").exists())
 
+    def test_disposable_observer_retains_refusal_and_requires_confirmed_availability(self):
+        rows = [dict(fileRole=role, result="still-busy" if i == 0 else "available")
+                for i, role in enumerate(guard.ROLES)]
+        later = [dict(fileRole="executable", result="available")]
+        with (patch.object(guard, "observe_roles", return_value=rows),
+              patch.object(recovery_fixture, "running_copy", return_value=0),
+              patch.object(guard, "follow_sharing", side_effect=[[], later]),
+              patch("builtins.print")):
+            with self.assertRaisesRegex(ValueError, "still busy"):
+                recovery_fixture.after_exit(self.app, "portable", "seed")
+            result = recovery_fixture.after_exit(self.app, "portable", "seed")
+            self.assertEqual(result, dict(stage="seed", files=rows, matchingProcesses=0, follow=later))
+
     def test_occupied_destination_or_staging_is_left_untouched(self):
         self.destination.mkdir()
         with self.assertRaises(FileExistsError):

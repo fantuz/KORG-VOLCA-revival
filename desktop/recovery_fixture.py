@@ -4,12 +4,47 @@ from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from . import install_check, pack, recover_windows as recovery, upgrade
+from . import guard, install_check, pack, recover_windows as recovery, upgrade
+
+
+def running_copy(exe):
+    """Count only processes using this fixture executable. This cannot identify an external reader."""
+    if sys.platform != "win32" or install_check.check_runner(os.environ) != upgrade.WINDOWS:
+        raise RuntimeError("Hosted Windows fixture only")
+    command = ("@(Get-Process -Name VolcaRevivalStudio -ErrorAction SilentlyContinue | "
+               "Where-Object { $_.Path -eq $env:STUDIO_OBSERVED_EXE }).Count")
+    result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
+                            env={**os.environ, "STUDIO_OBSERVED_EXE": str(exe)},
+                            capture_output=True, text=True, timeout=8, check=True)
+    return int(result.stdout.strip())
+
+
+def after_exit(app, edition, stage):
+    """Observe the disposable seed or restored launch before the next operation."""
+    paths = {"executable": app / install_check.WIN_EXE, "editor": app / "resources/app/studio.html",
+             "metadata": app / "resources/app/package.json"}
+    start = time.monotonic()
+    files = guard.observe_roles(paths, start=start)
+    follow = []
+    running = None
+    if any(row["result"] != "available" for row in files):
+        running = running_copy(paths["executable"])
+        follow = guard.follow_sharing(paths, files, start)
+    record = dict(stage=stage, files=files, matchingProcesses=running, follow=follow)
+    print(json.dumps(dict(phase="recovery-exit", edition=edition, **record)), flush=True)
+    status = {row["fileRole"]: row["result"] for row in files + follow}
+    if status != dict.fromkeys(guard.ROLES, "available"):
+        raise ValueError("Disposable application files still busy after exit")
+    # This is a driver observation only. The original helper must still
+    # perform its own complete check, including all immediate refusal points.
+    return record
 
 
 def late_reader(snapshot, digest, destination, role):
@@ -188,6 +223,7 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     driver = upgrade.Upgrade(None, work, {})
     driver.executable = app / install_check.WIN_EXE
     driver.drive("seed", upgrade.PREVIOUS)
+    observed = [after_exit(app, edition, "seed")]
     earlier = json.loads((work / "earlier.json").read_bytes())
     profile, song, snapshot = work / "profile", work / "Performance.mid", backup_root / "snapshot"
     exit_reads = []
@@ -238,6 +274,7 @@ def trial(work, archive, app, edition, unavailable, backup_root):
         driver.work = restored
         driver.executable = destination / "application" / install_check.WIN_EXE
         driver.drive("rollback", upgrade.PREVIOUS)
+        observed.append(after_exit(destination / "application", edition, "rollback"))
         reopened = json.loads((restored / "rollback.json").read_bytes())
         if (reopened != {**earlier, "samples": 3} or state() != damaged
                 or recovery.verify(work / "refused.partial", digest) != refused
@@ -251,7 +288,7 @@ def trial(work, archive, app, edition, unavailable, backup_root):
                               edition=edition, registeredPathChecked=edition == "setup",
                               projectValidated=True, interruptedProjectBytes=32, partialSha256=partial,
                               partialPreserved=True, reuseRefused=True,
-                              profileInterruption=interrupted, seed=earlier, exitReads=exit_reads,
+                              profileInterruption=interrupted, seed=earlier, exitReads=exit_reads, observed=observed,
                               drives=dict(application=app.drive, working=work.drive, snapshot=snapshot.drive,
                                           interrupted=stopped.drive, restored=restored.drive, distinctVolumes=True),
                               packageSha256=pack.checksum(archive), launcherAbsent=True,
