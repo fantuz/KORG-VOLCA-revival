@@ -311,6 +311,30 @@ begin
   // Process-scoped fixture handle. It survives until this installer exits.
   Log('Fixture reader opened after preparation');
 end;
+
+// Install an actual reader after both successful preflights, just before
+// Inno tries to replace the selected file. No callback in this fixture
+// aborts a successful reader acquisition or pretends to fail the copy.
+procedure FixtureBegin;
+var
+  Name, Role: String;
+  Reader, Probe, Code: Integer;
+begin
+  StudioBeginFile;
+  Role := StudioFileRole;
+  if (Role = '') or (Role <> ExpandConstant('{param:DuringCopy|}')) then Exit;
+  Name := ExpandConstant(CurrentFilename);
+  Reader := StudioOpen(Name, $80000000, 1, 0, 3, 0, 0);
+  if Reader = -1 then Exit;
+  Probe := StudioOpen(Name, $80000000, 0, 0, 3, 0, 0);
+  if Probe = -1 then
+  begin
+    Code := DLLGetLastError;
+    Log('Fixture promotion reader: ' + Role + ' ' + IntToStr(Code));
+  end
+  else
+    StudioClose(Probe);
+end;
 """
 
 
@@ -418,6 +442,162 @@ def late_readers(root):
                                       retryAfterRefusal=True, **evidence)), flush=True)
 
 
+def blocked_setup_copy(root, folder, target, version, role):
+    """After two ready probes, let Inno encounter the active reader itself."""
+    command = [root / (version + ".exe"), "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES",
+               "/NORESTART", "/DIR=" + str(target)]
+    log = folder / "blocked.log"
+    rc = subprocess.run([*command, "/LOG=" + str(log), "/DuringCopy=" + role],
+                        cwd=root, timeout=35).returncode
+    raw = log.read_bytes()
+    placed = guard.placements(raw)
+    ready = [guard.decision(k, "ready", [0]) for k in guard.ROLES]
+    if (rc not in (4, 5) or guard.parse(raw) != ready or guard.parse(raw, final=True) != ready
+            or f"Fixture promotion reader: {role} 32" not in guard.decode(raw)
+            or placed.get(role) != "interrupted" or guard.BUSY in guard.decode(raw)):
+        raise ValueError(f"Unconfirmed Inno copy conflict for {role}, exit {rc}, placement {placed}")
+
+    def retry():
+        after = folder / "retry.log"
+        subprocess.run([*command, "/LOG=" + str(after)], cwd=root, timeout=35, check=True)
+        data = after.read_bytes()
+        if (not guard.confirmed(guard.parse(data), guard.parse(data, final=True))
+                or guard.placements(data) != dict.fromkeys(guard.ROLES, "complete")):
+            raise ValueError("Unconfirmed Setup retry after placement conflict")
+
+    return retry, dict(exitCode=rc, initialReady=True, finalReady=True,
+                       placement=placed, readerCode=32)
+
+
+def blocked_portable_copy(target, candidate, role):
+    """Open a real child after the last readiness event. Run the original rename."""
+    events = []
+    name = FILES[guard.ROLES.index(role)]
+    ready, attempts = [], []
+    original = Path.rename
+    expected = upgrade.profile_digest(candidate)
+    before = upgrade.profile_digest(target)
+
+    def swap():
+        install_check.replace_folder(candidate, target, 1, check_portable=True)
+
+    with ExitStack() as readers:
+        def observe(phase, state, **details):
+            if phase == "portable-final" and state == "ready":
+                ready.append(details["action"])
+            if phase == "portable-placement" and state == "refused":
+                events.append(details)
+
+        def rename(source, dest):
+            if source == candidate and dest == target:
+                if ready != ["retire", "retired", "promote"] or attempts:
+                    raise ValueError("Expected one real promotion after the last check")
+                readers.enter_context((source / name).open("rb"))
+                attempts.append(True)
+            return original(source, dest)
+
+        with patch.object(Path, "rename", rename), patch.object(install_check, "event", side_effect=observe):
+            try:
+                swap()
+            except PermissionError:
+                pass
+            else:
+                raise ValueError("Portable swap missed a new promotion reader")
+    if (attempts != [True] or len(events) != 1 or events[0]["action"] not in ("blocked", "promoted")
+            or events[0]["fileRole"] != role or events[0]["winerror"] != 32
+            or upgrade.profile_digest(candidate) != expected or upgrade.profile_digest(target) != before):
+        raise ValueError("Unconfirmed portable copy conflict or restoration")
+    return swap, dict(placement=events[0], finalReady=True, readerCode=32)
+
+
+def occupied_promotion(target, candidate):
+    """Race a nonempty destination against promotion. Neither tree may be merged."""
+    original = Path.rename
+    before, after = map(upgrade.profile_digest, (target, candidate))
+    retired = target.parent / "previous-1"
+    unknown = target / "other.txt"
+    events = []
+
+    def rename(source, dest):
+        if source == candidate and dest == target:
+            target.mkdir()
+            unknown.write_bytes(b"other application")
+        return original(source, dest)
+
+    def observe(phase, state, **details):
+        if phase == "portable-placement" and state == "preserved":
+            events.append(details["action"])
+
+    with patch.object(Path, "rename", rename), patch.object(install_check, "event", side_effect=observe):
+        try:
+            install_check.replace_folder(candidate, target, 1, check_portable=True)
+        except FileExistsError:
+            pass
+        else:
+            raise ValueError("Occupied destination accepted")
+    if (events != ["retired"] or upgrade.profile_digest(retired) != before
+            or upgrade.profile_digest(candidate) != after or list(target.iterdir()) != [unknown]
+            or unknown.read_bytes() != b"other application"):
+        raise ValueError("Occupied destination or recoverable trees changed")
+
+
+def promotion_conflicts(root):
+    for i, (visit, version) in enumerate((("upgrade", "next"), ("rollback", "prior"), ("retry", "next"))):
+        old = "next" if version == "prior" else "prior"
+        for package in ("setup", "portable", "occupied"):
+            roles = (None,) if package == "occupied" else guard.ROLES
+            for role in roles:
+                folder = root / f"promotion-{package}-{visit}-{role}"
+                target, candidate, saved, profile, snapshot = (
+                    folder / name for name in ("Current", "candidate", "backup", "profile", "snapshot"))
+                text_tree(target, old)
+                text_tree(candidate, version)
+                before = upgrade.copy_profile(target, saved)
+                expected = upgrade.profile_digest(candidate)
+                profile.mkdir()
+                project = folder / "song.json"
+                song = b'{"steps":[1,5,7]}'
+                project.write_bytes(song)
+                draft = profile / "draft"
+                draft.write_bytes(song)
+                saved_profile = upgrade.copy_profile(profile, snapshot)
+                draft.write_bytes(b'{"steps":[1,6]}')
+                working = upgrade.profile_digest(profile)
+
+                def verify():
+                    if (upgrade.profile_digest(saved) != before or project.read_bytes() != song
+                            or upgrade.profile_digest(profile) != working or working == saved_profile
+                            or upgrade.profile_digest(snapshot) != saved_profile):
+                        raise ValueError("Rollback copy, external project or profile changed")
+
+                shared = dict(stage=visit, rollbackSha256=before, workingProfilePreserved=True,
+                              projectPreserved=True, snapshotSha256=saved_profile)
+                if package == "occupied":
+                    occupied_promotion(target, candidate)
+                    verify()
+                    print(json.dumps(dict(fixture="occupied-promotion", package="portable",
+                                          destinationPreserved=True, candidatePreserved=True,
+                                          retiredSha256=upgrade.profile_digest(folder / "previous-1"),
+                                          **shared)), flush=True)
+                    continue
+                if package == "setup":
+                    retry, evidence = blocked_setup_copy(root, folder, target, version, role)
+                else:
+                    retry, evidence = blocked_portable_copy(target, candidate, role)
+                verify()
+                # A failing Inno copy may follow successful replacements. Never
+                # assume the original folder is usable or restore over that tree.
+                original_intact = target.exists() and upgrade.profile_digest(target) == before
+                restored = upgrade.copy_profile(saved, folder / "restored", before)
+                retry()
+                verify()
+                if upgrade.profile_digest(target) != expected or upgrade.profile_digest(folder / "restored") != before:
+                    raise ValueError("Unverified copy or failed explicit retry")
+                print(json.dumps(dict(fixture="promotion-reader", package=package, fileRole=role,
+                                      originalIntact=original_intact, restoredSha256=restored,
+                                      retryAfterRefusal=True, **shared, **evidence)), flush=True)
+
+
 def transition_probes(compiler, include, root):
     """Run two text-only installers against the same three destinations in each sequence."""
     def content(version, role):
@@ -430,7 +610,8 @@ def transition_probes(compiler, include, root):
             source.write_bytes(content(version, role))
             dest = Path(name)
             folder = Path("{app}") / dest.parent
-            files.append(f'Source: "{source.name}"; DestDir: "{folder}"; DestName: "{dest.name}"; Flags: ignoreversion')
+            files.append(f'Source: "{source.name}"; DestDir: "{folder}"; DestName: "{dest.name}"; '
+                         'Flags: ignoreversion; BeforeInstall: FixtureBegin; AfterInstall: StudioEndFile')
         script = root / (version + ".iss")
         script.write_text(rf"""[Setup]
 AppName=Studio transition fixture
@@ -540,6 +721,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         earlier_roles(root)
         portable_handoff(root)
         late_readers(root)
+        promotion_conflicts(root)
 
 
 if __name__ == "__main__":

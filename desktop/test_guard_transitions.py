@@ -160,7 +160,7 @@ class PortableTests(unittest.TestCase):
                 raise exc
             return original(source, target)
         with patch.object(Path, "rename", temporary_lock), \
-                patch.object(guard, "exclusive_error", side_effect=[0] * 15 + [33]), \
+                patch.object(guard, "exclusive_error", side_effect=[0] * 18 + [33]), \
                 patch.object(install_check.time, "sleep") as sleep, \
                 self.assertRaisesRegex(PermissionError, "before promote, Windows error 33"):
             self.swap()

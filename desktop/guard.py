@@ -8,6 +8,7 @@ ROLES = ("executable", "editor", "metadata")
 BUSY = "Studio setup guard: busy destination"
 MARKER = "Studio probe: "
 FINAL = "Studio final: "
+PLACEMENT = "Studio file: "
 LINE = re.compile(r"(executable|editor|metadata) (waiting|refused|absent|ready|close-failed) ([1-9]) (-?[0-9]{1,10})")
 SHARING_ATTEMPTS = 9
 RECHECK_MS = 2000
@@ -72,6 +73,32 @@ def confirmed(initial, final):
     return (tuple(r["fileRole"] for r in initial) == ROLES
             and all(r["decision"] in ("absent", "ready") for r in initial)
             and states(initial) == states(final))
+
+
+def placements(data):
+    """Identify an interrupted replacement, without guessing which process held a lock."""
+    result = {}
+    pending = None
+    for line in decode(data).splitlines():
+        if PLACEMENT not in line:
+            if result and (MARKER in line or FINAL in line):
+                return {}
+            continue
+        match = re.fullmatch(r"(executable|editor|metadata) (begin|complete)", line.partition(PLACEMENT)[2])
+        if not match:
+            return {}
+        role, state = match.groups()
+        if state == "begin":
+            if pending or role in result:
+                return {}
+            result[role] = "interrupted"
+            pending = role
+        elif role == pending:
+            result[role] = "complete"
+            pending = None
+        else:
+            return {}
+    return result
 
 
 def exclusive_error(path):

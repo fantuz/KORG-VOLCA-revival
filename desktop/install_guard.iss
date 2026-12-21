@@ -131,6 +131,41 @@ begin
   Result := StudioInspect(False);
 end;
 
+// A late reader can still arrive while the installer replaces files. Mark
+// the actual copy boundaries without parsing localized errors or logging paths.
+function StudioFileRole: String;
+var
+  Name: String;
+begin
+  Name := CurrentFilename;
+  Result := '';
+  if (CompareText(Name, '{app}\VolcaRevivalStudio.exe') = 0) or
+     (CompareText(Name, ExpandConstant('{app}\VolcaRevivalStudio.exe')) = 0) then
+    Result := 'executable'
+  else if (CompareText(Name, '{app}\resources\app\studio.html') = 0) or
+          (CompareText(Name, ExpandConstant('{app}\resources\app\studio.html')) = 0) then
+    Result := 'editor'
+  else if (CompareText(Name, '{app}\resources\app\package.json') = 0) or
+          (CompareText(Name, ExpandConstant('{app}\resources\app\package.json')) = 0) then
+    Result := 'metadata';
+end;
+
+procedure StudioBeginFile;
+var
+  Role: String;
+begin
+  Role := StudioFileRole;
+  if Role <> '' then Log('Studio file: ' + Role + ' begin');
+end;
+
+procedure StudioEndFile;
+var
+  Role: String;
+begin
+  Role := StudioFileRole;
+  if Role <> '' then Log('Studio file: ' + Role + ' complete');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Failure: String;

@@ -111,7 +111,7 @@ def summary(path):
     for row in rows:
         if row["state"] == "start" and row is not rows[-1]:
             continue
-        if row["state"] == "complete" and row["phase"] not in ("clean-install", "download", "upgrade", "job", "setup-step"):
+        if row["state"] == "complete" and row["phase"] not in ("clean-install", "download", "upgrade", "job", "setup-step", "setup-placement"):
             continue
         label = row.get("package") or row.get("stage") or row.get("action") or row.get("area") or "—"
         duration = f"{row['elapsedMs']/1000:.2f} s" if "elapsedMs" in row else "—"
@@ -121,7 +121,9 @@ def summary(path):
             detail = f"Attempt {row['attempt']}"
             if "winerror" in row:
                 detail += f" · Windows code {row['winerror']}"
-        if row["phase"] == "portable-final":
+        if row["phase"] == "setup-placement":
+            label = row["fileRole"]
+        if row["phase"] in ("portable-final", "portable-placement"):
             label = row["action"] + " · " + row.get("fileRole", "all three files")
             if "winerror" in row:
                 detail = f"Windows code {row['winerror']}"
