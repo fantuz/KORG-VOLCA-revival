@@ -60,8 +60,10 @@ jobs:
           package-manager-cache: false
       - name: Check original listening examples and MIDI data
         run: node --test fm/test_reference.cjs workstation/test_examples.cjs
-      - name: Verify Studio 2.18 through 2.23 measurements and stall replay
-        run: node --test workstation/test_gate224.cjs workstation/test_clock224.cjs workstation/test_intel224.cjs workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs
+      - name: Verify Studio 2.18 through 2.24 measurements and stall replay
+        run: node --test workstation/test_gate224.cjs workstation/test_clock224.cjs workstation/test_intel224.cjs workstation/test_clock223.cjs workstation/test_intel223.cjs workstation/test_live_stall.cjs workstation/test_studies218.cjs workstation/test_studies219.cjs workstation/test_traces219.cjs workstation/test_studies220.cjs workstation/test_traces220.cjs workstation/test_studies221.cjs workstation/test_traces221.cjs workstation/test_actions222.cjs workstation/test_studies222.cjs workstation/test_restarts222.cjs workstation/test_windows222.cjs workstation/test_actions223.cjs workstation/test_studies223.cjs workstation/test_restarts223.cjs workstation/test_windows223.cjs workstation/test_replay223.cjs workstation/test_actions224.cjs workstation/test_restarts224.cjs workstation/test_studies224.cjs workstation/test_windows224.cjs
+      - name: Verify the four Intel comparison blocks and replay evidence
+        run: node workstation/intel224.cjs --check workstation/intel-probes-2.24.json
       - name: Install Playwright and browser engines
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
@@ -97,6 +99,8 @@ jobs:
           node workstation/test_clocks223_ui.cjs
           node workstation/test_worksheet223_ui.cjs
           node workstation/test_windows223_ui.cjs
+          node workstation/test_guide224_ui.cjs
+          node workstation/test_clocks224_ui.cjs
           node workstation/test_worksheet224_ui.cjs
           node workstation/test_windows224_ui.cjs
       - name: Check the standalone web app

@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.24 · Early clock warnings and recording alignment](https://github.com/fantuz/KORG-VOLCA-revival/milestone/45) · 21 December 2026
+
+[Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.24.0) · [Field guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/) · [Measurements and exceptions](workstation/results-2.24.md)
+
+- [One-minute rehearsals](workstation/long-rehearsal.md) preserve early clock intervals and separate preparation from the private audio checks. Compare Interactive, Balanced and Playback in the [clock explorer](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/clocks.html).
+- Dense local Live recordings check the clock up to three times at a shorter interval near the 40 ms threshold. The 44 ms opening lead stays in place. Read back the first progress, remaining wait and longest gap in MIDI → Timing → Prepare recording.
+- [Alignment evidence](workstation/phase-recovery.md#intel-alignment-in-224) keeps the original timing warning when a shift in the WAV can account for missed windows. The starts CSV includes both clocks.
+- [Windows recovery](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.24/windows.html) checks the registered Setup path and saved Project MIDI file. A retry leaves a partial copy intact.
+- [Bass and Keys](recovery/registers-2.24.md) compare two sets of review numbers. Withdrawals in either register still exclude a source.
+- [Older projects](workstation/rc-continuity.md) opened across twenty editors, including both archived 1.0 release candidates.
+
 ## [Studio 2.23 · Prepare recordings and trace timing interruptions](https://github.com/fantuz/KORG-VOLCA-revival/milestone/44) · 21 December 2026
 
 [Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.23.0) · [Interactive field guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/) · [Measurements and exceptions](workstation/results-2.23.md)

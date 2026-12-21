@@ -288,6 +288,35 @@ node workstation/timing_lead.cjs
 
 The last experiment requires Playwright Chromium and a complete HTML bundle. The [manual experiment](.github/workflows/studio-timing.yml) also runs it on Linux. The test changes only the temporary page’s initial lead. Release files stay unchanged.
 
+## Studio 2.24 checks
+
+Use Node 24, Python 3.12 and the browsers from [the web workflow](.github/workflows/studio-web.yml). The [source revision](https://github.com/fantuz/KORG-VOLCA-revival/commit/1a509be870387a498df696bf9df1ea7bd09ca92c) contains the editor that was used in the release jobs. The [measurement report](workstation/results-2.24.md) on main includes the results and the validation scripts.
+
+```sh
+python -m workstation.bundle
+python -m desktop.release
+python -m workstation.package
+python -m unittest desktop.test_install_check desktop.test_recover_windows recovery.test_label_history recovery.test_range_sources workstation.test_package workstation.test_release workstation.test_daw workstation.test_host
+node --test workstation/test_gate224.cjs workstation/test_clock224.cjs workstation/test_intel224.cjs workstation/test_actions224.cjs workstation/test_restarts224.cjs workstation/test_studies224.cjs workstation/test_windows224.cjs
+node workstation/intel224.cjs --check workstation/intel-probes-2.24.json
+node workstation/test_reset224_ui.cjs studio.html --study
+node workstation/test_partial_clock_ui.cjs studio.html
+node workstation/test_prepare223_ui.cjs studio.html
+node workstation/test_clock_restarts224.cjs studio.html --smoke
+node workstation/test_guide224_ui.cjs
+node workstation/test_worksheet224_ui.cjs
+node workstation/test_clocks224_ui.cjs
+node workstation/test_windows224_ui.cjs
+```
+
+The published packages and all five installation receipts come from [run 50803045320](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/50803045320) at the pinned source revision. Reassemble the complete run with the same checks as the staging job. Set the source revision for local verification from the recorded run and require split Windows receipts. Confirm all six native digests and the portable ZIP before creating a draft. In the timing files this build is called Repeat. The first build (Hosted) is kept for comparison only.
+
+For the historical editor check, keep the [2.23 editor](https://github.com/fantuz/KORG-VOLCA-revival/blob/56122ce4cc184b6243ac3deeead85bf496c8dfee/studio.html) in `build/editor223/studio.html` beside the earlier releases listed in [the continuity script](workstation/test_rc_continuity.cjs). The script checks the SHA-256 of every input before using it. Run `node workstation/test_rc_continuity.cjs` to compare all twenty versions.
+
+Run the [paired cold checks](.github/workflows/studio-order-224.yml) in four fresh Chromium launches. Each rotation uses 80 clicks. Keep Play and Record separate, count unverified onsets and compare the saved PCM onset to an independent observation. The separate preparation experiment uses 40 clicks. The reset study alternates preparation within each group of eight trials. The freeze, writer rejection and device reset are simulated in a muted browser. The [clock experiment](.github/workflows/studio-clock-restarts-224.yml) requires the SHA-256 of the tested editor. The [Intel comparison](.github/workflows/studio-intel-224.yml) runs the old and new editors in both orders. [Intel package comparisons](.github/workflows/studio-intel-apps-224.yml) use the verified image from the draft build and a pinned public release.
+
+Run the [Windows fixture](.github/workflows/studio-guard.yml) on a disposable runner. The [installation checks](.github/workflows/studio.yml) use isolated hosts for two editions of Windows, both Mac architectures and Linux. Never point the fixture at a personal installation. To repeat the [review exercise](recovery/range_sources.md#reconcile-two-review-registers), use fictional histories. Keep personal records out of the repository.
+
 ## Studio 2.23 checks
 
 [Source for all seven packages](https://github.com/fantuz/KORG-VOLCA-revival/tree/56122ce4cc184b6243ac3deeead85bf496c8dfee) · [Measurement report](workstation/results-2.23.md) · [Guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.23/)

@@ -1,0 +1,1932 @@
+{
+  "release": {
+    "portableJob": 156798364090,
+    "portableEvents": [
+      {
+        "at": "2026-12-21T13:11:20.679+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      },
+      {
+        "at": "2026-12-21T13:11:27.833+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      },
+      {
+        "at": "2026-12-21T13:11:32.895+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      }
+    ],
+    "job": 156798364182,
+    "events": [
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:11:50.888+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:12:08.230+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:12:09.690+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 24,
+        "appClosedMs": 2,
+        "driverDoneMs": 26,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:09.690+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 24,
+        "appClosedMs": 2,
+        "driverDoneMs": 26,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:09.690+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 24,
+        "appClosedMs": 2,
+        "driverDoneMs": 26,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:14.859+00:00",
+        "phase": "setup-probe",
+        "state": "refused",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "refused",
+        "reason": "sharing",
+        "winerror": 32,
+        "attempts": 9,
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:15.472+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 4,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:15.472+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 4,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:15.472+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 4,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:15.474+00:00",
+        "phase": "setup-recheck",
+        "state": "available",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:27.370+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:12:27.372+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:12:28.708+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 24,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:28.708+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 24,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:28.708+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 24,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:29.995+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:29.995+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:29.995+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 25,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:12:41.103+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:12:45.017+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 2,
+        "appClosedMs": 1,
+        "driverDoneMs": 27,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:45.017+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 2,
+        "appClosedMs": 1,
+        "driverDoneMs": 27,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:45.017+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 2,
+        "appClosedMs": 1,
+        "driverDoneMs": 27,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:12:56.089+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:12:57.318+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 7,
+        "appClosedMs": 1,
+        "driverDoneMs": 26,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:57.318+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 7,
+        "appClosedMs": 1,
+        "driverDoneMs": 26,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:12:57.319+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 7,
+        "appClosedMs": 1,
+        "driverDoneMs": 26,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:13:01.244+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 6,
+        "appClosedMs": 2,
+        "driverDoneMs": 27,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:13:01.244+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 6,
+        "appClosedMs": 2,
+        "driverDoneMs": 27,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:13:01.244+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 6,
+        "appClosedMs": 2,
+        "driverDoneMs": 27,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      }
+    ]
+  },
+  "repeat": {
+    "portableJob": 156924481327,
+    "portableEvents": [
+      {
+        "at": "2026-12-21T13:04:55.810+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      },
+      {
+        "at": "2026-12-21T13:05:00.473+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      },
+      {
+        "at": "2026-12-21T13:05:04.912+00:00",
+        "phase": "portable-placement",
+        "state": "ready",
+        "action": "promoted"
+      }
+    ],
+    "job": 156924481409,
+    "events": [
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:04:44.260+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-probe",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-final",
+        "state": "absent",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "absent",
+        "reason": "missing",
+        "winerror": 3,
+        "attempts": 1,
+        "codes": [
+          3
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:05:03.242+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:05:05.324+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 29,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:05.324+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 29,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:05.324+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "seed",
+        "version": "2.23.0",
+        "observerDelayMs": 29,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          31
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:10.312+00:00",
+        "phase": "setup-probe",
+        "state": "refused",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "refused",
+        "reason": "sharing",
+        "winerror": 32,
+        "attempts": 9,
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:11.188+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 11,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:11.188+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 11,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:11.188+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "reopen",
+        "version": "2.23.0",
+        "observerDelayMs": 11,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:11.190+00:00",
+        "phase": "setup-recheck",
+        "state": "available",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:05:24.174+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:05:25.924+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 17,
+        "appClosedMs": 2,
+        "driverDoneMs": 35,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:25.924+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 17,
+        "appClosedMs": 2,
+        "driverDoneMs": 35,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:25.924+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "open",
+        "version": "2.24.0",
+        "observerDelayMs": 17,
+        "appClosedMs": 2,
+        "driverDoneMs": 35,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:27.710+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 15,
+        "appClosedMs": 1,
+        "driverDoneMs": 35,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:27.710+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 15,
+        "appClosedMs": 1,
+        "driverDoneMs": 35,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:27.710+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "restart",
+        "version": "2.24.0",
+        "observerDelayMs": 15,
+        "appClosedMs": 1,
+        "driverDoneMs": 35,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:40.984+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.984+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.984+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.984+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.986+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.986+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:40.986+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:05:40.986+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:05:40.986+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.23.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:05:45.108+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 2,
+        "driverDoneMs": 34,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:45.108+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 2,
+        "driverDoneMs": 34,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:45.108+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "rollback",
+        "version": "2.23.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 2,
+        "driverDoneMs": 34,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          15
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-probe",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-final",
+        "state": "ready",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata",
+        "decision": "ready",
+        "reason": "available",
+        "winerror": 0,
+        "attempts": 1,
+        "codes": [
+          0
+        ]
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "executable"
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "metadata"
+      },
+      {
+        "at": "2026-12-21T13:05:57.906+00:00",
+        "phase": "setup-placement",
+        "state": "complete",
+        "package": "Volca-Revival-Studio-2.24.0-windows-x64-setup.exe",
+        "fileRole": "editor"
+      },
+      {
+        "at": "2026-12-21T13:05:59.616+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 32,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:59.618+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 32,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:05:59.618+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry",
+        "version": "2.24.0",
+        "observerDelayMs": 10,
+        "appClosedMs": 1,
+        "driverDoneMs": 32,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          0
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:06:03.291+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "executable",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          16
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:06:03.291+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "editor",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          16
+        ],
+        "result": "available"
+      },
+      {
+        "at": "2026-12-21T13:06:03.291+00:00",
+        "phase": "exit-read",
+        "state": "available",
+        "stage": "retry-restart",
+        "version": "2.24.0",
+        "observerDelayMs": 12,
+        "appClosedMs": 1,
+        "driverDoneMs": 31,
+        "fileRole": "metadata",
+        "codes": [
+          0
+        ],
+        "samplesMs": [
+          16
+        ],
+        "result": "available"
+      }
+    ]
+  }
+}
