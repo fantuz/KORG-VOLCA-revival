@@ -10,6 +10,7 @@ import sys
 import tempfile
 from threading import Timer
 import time
+from unittest.mock import patch
 
 from . import guard, install_check, upgrade
 from .progress import recording
@@ -285,6 +286,138 @@ def check_transition(raw, index, refused):
     return rows
 
 
+# Only the text installers contain this handler. Inno runs event attributes
+# before the main CurStepChanged, so the fixture opens a real reader after
+# PrepareToInstall without relying on log buffering or a particular race time.
+LATE_READER = r"""
+<event('CurStepChanged')>
+procedure InjectReader(Step: TSetupStep);
+var
+  FileName, Role: String;
+  Reader: Integer;
+begin
+  if Step <> ssInstall then Exit;
+  Role := ExpandConstant('{param:FixtureReader|}');
+  if Role = 'executable' then
+    FileName := '{app}\VolcaRevivalStudio.exe'
+  else if Role = 'editor' then
+    FileName := '{app}\resources\app\studio.html'
+  else if Role = 'metadata' then
+    FileName := '{app}\resources\app\package.json'
+  else
+    Exit;
+  Reader := StudioOpen(ExpandConstant(FileName), $80000000, 1, 0, 3, 0, 0);
+  if Reader = -1 then Abort;
+  // Process-scoped fixture handle. It survives until this installer exits.
+  Log('Fixture reader opened after preparation');
+end;
+"""
+
+
+def setup_arrival(root, target, version, role, visit):
+    """Check a reader acquired between both passes of the production guard."""
+    log = target.parent / f"blocked-{visit}.log"
+    command = [root / (version + ".exe"), "/SP-", "/VERYSILENT", "/SUPPRESSMSGBOXES",
+               "/NORESTART", "/DIR=" + str(target)]
+    rc = subprocess.run([*command, "/LOG=" + str(log), "/FixtureReader=" + role],
+                        cwd=root, timeout=35).returncode
+    raw = log.read_bytes()
+    start, final = guard.parse(raw), guard.parse(raw, final=True)
+    ready = [guard.decision(k, "ready", [0]) for k in guard.ROLES]
+    refused = guard.decision(role, "refused", [32] * guard.SHARING_ATTEMPTS)
+    if (not rc or start != ready or final != ready[:guard.ROLES.index(role)] + [refused]
+            or "Fixture reader opened after preparation" not in guard.decode(raw)
+            or guard.BUSY not in guard.decode(raw)):
+        raise ValueError("New reader did not block Setup at the final check")
+
+    def retry():
+        after = log.with_suffix(".retry.log")
+        subprocess.run([*command, "/LOG=" + str(after)], cwd=root, timeout=35, check=True)
+        data = after.read_bytes()
+        if guard.parse(data) != ready or guard.parse(data, final=True) != ready:
+            raise ValueError("Missing double check on the explicit retry")
+
+    return retry, dict(exitCode=rc, initial=start, final=final)
+
+
+def portable_arrival(target, candidate, role, visit, after_retire):
+    """Acquire a new file reader at the real readiness event in this fixture only."""
+    index = guard.ROLES.index(role)
+    action = "promote" if after_retire else "retire"
+    trigger = ("portable-final", "ready") if after_retire else ("portable-probe", "ready")
+    opened, blocked = [], []
+    expected = upgrade.profile_digest(candidate)
+
+    def swap():
+        install_check.replace_folder(candidate, target, visit, check_portable=True)
+
+    with ExitStack() as readers:
+        def observe(phase, state, **details):
+            if (phase, state) == trigger and (not after_retire or details.get("action") == "retired"):
+                opened.append(readers.enter_context(((candidate if after_retire else target) / FILES[index]).open("rb")))
+            if phase == "portable-final" and state == "refused":
+                blocked.append(details)
+
+        with patch.object(install_check, "event", side_effect=observe):
+            try:
+                swap()
+            except PermissionError:
+                pass
+            else:
+                raise ValueError("Portable replacement accepted a late reader")
+        if (len(opened) != 1 or blocked != [dict(action=action, fileRole=role, winerror=32)]
+                or upgrade.profile_digest(candidate) != expected
+                or (candidate.parent / f"previous-{visit}").exists()):
+            raise ValueError("Portable replacement failed to preserve the candidate or restore Current")
+    return swap, dict(blocked=blocked[0], restoredAfterRetire=after_retire)
+
+
+def late_readers(root):
+    """Every stage and role pair must refuse, preserve three independent copies, then retry."""
+    for package in ("setup", "portable"):
+        for sequence in range(3):
+            folder = root / f"late-{package}-{sequence}"
+            target, profile, snapshot = (folder / name for name in ("Current", "profile", "snapshot"))
+            text_tree(target, "prior")
+            project = folder / "external.song"
+            song = b'{"notes":[3,8,12]}'
+            project.write_bytes(song)
+            profile.mkdir()
+            draft = profile / "draft.json"
+            draft.write_bytes(song)
+            saved = upgrade.copy_profile(profile, snapshot)
+            draft.write_bytes(b'{"notes":[2,9,13]}')
+            working = upgrade.profile_digest(profile)
+
+            def verify(digest):
+                if (upgrade.profile_digest(target) != digest or project.read_bytes() != song
+                        or upgrade.profile_digest(profile) != working or working == saved
+                        or upgrade.profile_digest(snapshot) != saved):
+                    raise ValueError("Unexpected application, project, profile or snapshot change")
+
+            for i, (stage, version) in enumerate((("upgrade", "next"), ("rollback", "prior"), ("retry", "next"))):
+                before = upgrade.profile_digest(target)
+                candidate = folder / f"candidate-{i}"
+                text_tree(candidate, version)
+                after = upgrade.profile_digest(candidate)
+                role = guard.ROLES[(i + sequence) % 3]
+                if package == "setup":
+                    retry, evidence = setup_arrival(root, target, version, role, i + 1)
+                else:
+                    retry, evidence = portable_arrival(target, candidate, role, i + 1, i != sequence)
+                verify(before)
+                retry()
+                verify(after)
+                if stage == "rollback":
+                    upgrade.copy_profile(snapshot, folder / "restored", saved)
+                if i and upgrade.profile_digest(folder / "restored") != saved:
+                    raise ValueError("Rollback failed to retain the isolated profile copy")
+                print(json.dumps(dict(fixture="late-reader", package=package, sequence=sequence, stage=stage,
+                                      fileRole=role, originalIntact=True, projectPreserved=True,
+                                      workingProfilePreserved=True, snapshotSha256=saved,
+                                      retryAfterRefusal=True, **evidence)), flush=True)
+
+
 def transition_probes(compiler, include, root):
     """Run two text-only installers against the same three destinations in each sequence."""
     def content(version, role):
@@ -311,7 +444,7 @@ Uninstallable=no
 OutputDir=.
 OutputBaseFilename={version}
 [Files]
-""" + "\n".join(files) + f'\n#include "{include}"\n', encoding="utf-8-sig")
+""" + "\n".join(files) + f'\n#include "{include}"\n' + LATE_READER, encoding="utf-8-sig")
         subprocess.run([compiler, "/Qp", script], cwd=root, timeout=45, check=True)
 
     # Rotate the held role and delay. Each stage sees a short, extended
@@ -406,6 +539,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         transition_probes(compiler, include, root)
         earlier_roles(root)
         portable_handoff(root)
+        late_readers(root)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import time
 ROLES = ("executable", "editor", "metadata")
 BUSY = "Studio setup guard: busy destination"
 MARKER = "Studio probe: "
+FINAL = "Studio final: "
 LINE = re.compile(r"(executable|editor|metadata) (waiting|refused|absent|ready|close-failed) ([1-9]) (-?[0-9]{1,10})")
 SHARING_ATTEMPTS = 9
 RECHECK_MS = 2000
@@ -29,14 +30,17 @@ def decision(role, result, errors):
                 attempts=len(errors), codes=errors)
 
 
-def parse(data, *, legacy=False):
+def parse(data, *, legacy=False, final=False):
     """Return only complete, sequential probe decisions. Empty means unconfirmed."""
     records = []
     errors = []
+    marker = FINAL if final else MARKER
     for line in decode(data).splitlines():
-        if MARKER not in line:
+        if final and (records or errors) and MARKER in line:
+            return []  # An initial check cannot follow the final pass.
+        if marker not in line:
             continue
-        match = LINE.fullmatch(line.partition(MARKER)[2])
+        match = LINE.fullmatch(line.partition(marker)[2])
         if not match or len(records) == len(ROLES):
             return []
         role, result, attempt, code = match.groups()
@@ -59,6 +63,15 @@ def parse(data, *, legacy=False):
     if len(records) != len(ROLES) and records[-1]["decision"] not in ("refused", "close-failed"):
         return []
     return records
+
+
+def confirmed(initial, final):
+    """A successful second check must find the same three presence states."""
+    def states(rows):
+        return tuple((r["fileRole"], r["decision"]) for r in rows)
+    return (tuple(r["fileRole"] for r in initial) == ROLES
+            and all(r["decision"] in ("absent", "ready") for r in initial)
+            and states(initial) == states(final))
 
 
 def exclusive_error(path):

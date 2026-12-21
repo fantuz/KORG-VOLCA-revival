@@ -173,9 +173,12 @@ class WindowsInstall:
             # Starting with 2.16, both the prior and current installers can
             # extend an uninterrupted sequence of sharing violations.
             rows = guard.parse(raw)
+            final = guard.parse(raw, final=True)
             marker = guard.BUSY in guard.decode(raw)
         for row in rows:
             event("setup-probe", row["decision"], package=package.name, **row)
+        for row in final:
+            event("setup-final", row["decision"], package=package.name, **row)
         if not rows:
             # Older packages had a generic refusal marker only. Neither an
             # exit code nor a partial or unparseable log identifies a lock.
@@ -188,19 +191,19 @@ class WindowsInstall:
                 raise ValueError("Setup unexpectedly accepted a busy destination")
             if not isinstance(failed, subprocess.CalledProcessError) or failed.returncode != 7:
                 raise failed
-            if not marker or rows != [guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)]:
+            if final or not marker or rows != [guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)]:
                 raise ValueError("Installer refusal did not identify the busy destination")
             return rows[0]
         if failed:
             # Observe only a confirmed refusal. A later successful read must
             # never convert this failed visit to a pass or re-run Setup.
-            if (isinstance(failed, subprocess.CalledProcessError) and failed.returncode == 7
-                    and marker and rows and rows[-1]["decision"] == "refused"
-                    and rows[-1]["reason"] in ("sharing", "lock")):
-                self.recheck(package, rows[-1]["fileRole"])
+            last = final or rows
+            if (isinstance(failed, subprocess.CalledProcessError) and (final or failed.returncode == 7)
+                    and marker and last and last[-1]["decision"] == "refused"
+                    and last[-1]["reason"] in ("sharing", "lock")):
+                self.recheck(package, last[-1]["fileRole"])
             raise failed
-        if version == pack.VERSION and (marker or len(rows) != 3
-                                        or any(r["decision"] not in ("absent", "ready") for r in rows)):
+        if version == pack.VERSION and (marker or not guard.confirmed(rows, final)):
             raise ValueError("Missing Windows Setup preflight evidence")
 
     def install(self, package, version):
@@ -251,7 +254,17 @@ def portable_conflict(folder):
     return None
 
 
-def rename_folder(source, target, *, check_portable=False):
+def require_portable(folder, action):
+    """A new conflict after acceptance cancels this visit without restarting the wait."""
+    conflict = portable_conflict(folder)
+    if conflict:
+        role, code = conflict
+        event("portable-final", "refused", action=action, fileRole=role, winerror=code)
+        raise PermissionError(f"Portable {role} unavailable before {action}, Windows error {code}")
+    event("portable-final", "ready", action=action)
+
+
+def rename_folder(source, target, *, check_portable=False, retired_portable=None):
     # Windows can retain a handle after the last Electron window closes.
     # Never merge trees, modify permissions or retry unrelated errors.
     for attempt in range(41):
@@ -270,6 +283,12 @@ def rename_folder(source, target, *, check_portable=False):
                 time.sleep(0.25)
                 continue
             event("portable-probe", "ready", attempt=attempt + 1)
+            require_portable(source, "retire")
+        if retired_portable is not None:
+            # A directory rename can succeed with a child still open. Repeat
+            # both checks on each promotion attempt, including rename retries.
+            require_portable(retired_portable, "retired")
+            require_portable(source, "promote")
         try:
             source.rename(target)
             return
@@ -293,7 +312,7 @@ def replace_folder(source, target, replacing, *, check_portable=False):
             rename_folder(target, retired, check_portable=check_portable)
     try:
         with phase("rename", 15, action="promote"):
-            rename_folder(source, target)
+            rename_folder(source, target, retired_portable=retired if check_portable and replacing else None)
     except (OSError, RuntimeError):
         if replacing:
             if os.path.lexists(target):

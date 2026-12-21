@@ -1,4 +1,8 @@
 [Code]
+var
+  StudioFinalPass: Boolean;
+  StudioInitialFiles: Integer;
+
 // Keep the exclusive read check. Capture the Windows error before any retry.
 // Only the three fixed roles and numeric results go into Studio's log markers.
 // The hosted Inno 6 compiler emits a 32-bit Setup, even for an x64 payload.
@@ -9,8 +13,14 @@ function StudioClose(Handle: Integer): Boolean;
   external 'CloseHandle@kernel32.dll stdcall setuponly';
 
 procedure StudioReport(Role, State: String; Attempt, Code: Integer);
+var
+  Prefix: String;
 begin
-  Log('Studio probe: ' + Role + ' ' + State + ' ' + IntToStr(Attempt) + ' ' + IntToStr(Code));
+  if StudioFinalPass then
+    Prefix := 'Studio final: '
+  else
+    Prefix := 'Studio probe: ';
+  Log(Prefix + Role + ' ' + State + ' ' + IntToStr(Attempt) + ' ' + IntToStr(Code));
 end;
 
 function StudioCheck(FileName, Role: String; var Probe: Integer): String;
@@ -79,11 +89,12 @@ begin
   end;
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function StudioInspect(FinalPass: Boolean): String;
 var
-  ExeProbe, EditorProbe, MetadataProbe: Integer;
+  ExeProbe, EditorProbe, MetadataProbe, FilesFound: Integer;
   Failure: String;
 begin
+  StudioFinalPass := FinalPass;
   ExeProbe := -1;
   EditorProbe := -1;
   MetadataProbe := -1;
@@ -93,10 +104,44 @@ begin
       Failure := StudioCheck(ExpandConstant('{app}\resources\app\studio.html'), 'editor', EditorProbe);
     if Failure = '' then
       Failure := StudioCheck(ExpandConstant('{app}\resources\app\package.json'), 'metadata', MetadataProbe);
+    if Failure = '' then
+    begin
+      FilesFound := 0;
+      if ExeProbe <> -1 then FilesFound := FilesFound + 1;
+      if EditorProbe <> -1 then FilesFound := FilesFound + 2;
+      if MetadataProbe <> -1 then FilesFound := FilesFound + 4;
+      if not FinalPass then
+        StudioInitialFiles := FilesFound
+      else if StudioInitialFiles <> FilesFound then
+      begin
+        Log('Studio setup guard: destination changed');
+        Failure := 'The Studio installation changed during setup. Check the folder and try again.';
+      end;
+    end;
   finally
     StudioRelease(MetadataProbe, 'metadata', Failure);
     StudioRelease(EditorProbe, 'editor', Failure);
     StudioRelease(ExeProbe, 'executable', Failure);
   end;
   Result := Failure;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := StudioInspect(False);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Failure: String;
+begin
+  if CurStep <> ssInstall then Exit;
+  // PrepareToInstall runs before Inno checks for other applications. A new
+  // reader can arrive after that pass. Stop before starting file writes.
+  Failure := StudioInspect(True);
+  if Failure <> '' then
+  begin
+    SuppressibleMsgBox(Failure, mbError, MB_OK, IDOK);
+    Abort;
+  end;
 end;

@@ -121,7 +121,11 @@ def summary(path):
             detail = f"Attempt {row['attempt']}"
             if "winerror" in row:
                 detail += f" · Windows code {row['winerror']}"
-        if row["phase"] == "setup-probe" and "fileRole" in row:
+        if row["phase"] == "portable-final":
+            label = row["action"] + " · " + row.get("fileRole", "all three files")
+            if "winerror" in row:
+                detail = f"Windows code {row['winerror']}"
+        if row["phase"] in ("setup-probe", "setup-final") and "fileRole" in row:
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
             detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"

@@ -272,7 +272,8 @@ class InstallTests(unittest.TestCase):
                 return
             if path == setup:
                 code = 0 if self.registration else 3
-                log.write_text("Private path\n" + "".join(probe_log(role, code) for role in guard.ROLES))
+                initial = "".join(probe_log(role, code) for role in guard.ROLES)
+                log.write_text("Private path\n" + initial + initial.replace(guard.MARKER, guard.FINAL))
             self.registration = pack.VERSION if path == setup else upgrade.PREVIOUS
             self.installs.append(self.registration)
             app = target / "resources/app"
