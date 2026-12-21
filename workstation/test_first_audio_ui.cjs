@@ -9,6 +9,7 @@ const warmSeries=process.argv.includes('--warm-series')
 const coldSeries=process.argv.includes('--cold-series')
 const current=process.argv.includes('--study220')
 const paired=process.argv.includes('--cold-record')
+const rotation=process.env.STUDIO_COLD_ROTATION
 const study=current||paired||process.argv.includes('--study219')
 const series=warmSeries||coldSeries
 const sounding=process.argv.includes('--sounding')
@@ -268,17 +269,21 @@ async function main(){
   try{
     if(paired){
       assert.ok(live&&files.length===2&&!series)
-      const n=process.argv.includes('--smoke')?1:10
+      const n=process.argv.includes('--smoke')?(rotation===undefined?1:2):10
       const count=[0,0,0,0]
-      // Both buttons on both editions, then reverse. Each click gets a new page.
+      // The original test alternates then reverses. The follow-up cycles
+      // through all 16 ordered pairs (including repeats) and rotates the
+      // four labels across fresh browsers. Never count a wrap between browsers.
+      if(rotation!==undefined)assert.match(rotation,/^[0-3]$/)
+      const order=rotation===undefined?'03122130':'0010203112132233'
       for(let i=0;i<n*8;i++){
-        const arm=[0,3,1,2,2,1,3,0][i%8],edition=arm%2?'2.21':'2.20'
+        const arm=(Number(order[i%order.length])+Number(rotation??0))%4,edition=arm%2?'2.21':'2.20'
         const measurement=await trial(browser,files[arm%2],true,arm>=2,false)
         assert.equal(measurement.edition,'Volca Revival Studio '+edition)
         if(measurement.status==='observed')count[arm]++
-        console.log('Cold click '+JSON.stringify({run:i+1,arm,edition,measurement}))
+        console.log('Cold click '+JSON.stringify({run:i+1,arm,edition,rotation,measurement}))
       }
-      assert.ok(count.every(v=>v>=(n===1?1:15)),'Too few verified starts')
+      assert.ok(count.every(v=>v>=(n<=2?1:15)),'Too few verified starts')
       return
     }
     if(study){

@@ -23,9 +23,22 @@ const web=JSON.parse(read(fixtures+'Chromium-2.13-vs-2.14.json')).filter(t=>t.ed
 const desktop=structuredClone(web)
 for(const pair of desktop)pair.edition='VOLCA REVIVAL  /  Desktop 2.20'
 desktop[0].live.markerTrace[0].readyMs=1.5
+// The archived worksheet targets the validators shipped in 2.20.
+const local='build/editor220/studio.html'
+const archive=args.find(s=>s.startsWith('--editor='))?.slice(9)??(fs.existsSync(local)?local:null)
+const editor=archive?read(archive):require('node:child_process').execFileSync('git',
+ ['show','83ab0a82868c19a25a8f946267492178418a1dbc:studio.html'],{encoding:'utf8',maxBuffer:4*1024*1024})
+assert.equal(require('node:crypto').createHash('sha256').update(editor).digest('hex'),
+ '20d4cc4587bc9b02ad86e5dc773b2203a1369e80dee8df644fdc2b3beb32fc9f')
+const moduleText=name=>{
+ const matches=[...editor.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+   .filter(m=>m[1].includes('globalThis.'+name+'=(()=>{'))
+ assert.equal(matches.length,1,name)
+ return matches[0][1]
+}
 const validateSource=(source,b)=>{
   const piece=(source,left,right)=>{const start=source.indexOf(left),stop=source.indexOf(right,start+1);if(start===-1||stop===-1)throw Error('Missing validator fragment');return source.slice(start,stop).trimEnd()}
-  const timings=read('workstation/timing_compare.js')
+  const timings=moduleText('StudioTimingCompare')
   const pairs=[
     '  // Studio 2.20 · marker alignment and short-report validation',
     '  const reviewPairs=(()=>{',
@@ -56,7 +69,7 @@ const validateSource=(source,b)=>{
   ].join('\n')
   return [long,pairs]
 }
-const validators=validateSource(read('workstation/long_rehearsal.js'),read('workstation/benchmark.js'))
+const validators=validateSource(moduleText('StudioLongRehearsal'),moduleText('StudioBenchmark'))
 const tests=async page=>{
  const requests=[],errors=[],blocked=[]
  await page.addInitScript(()=>{
