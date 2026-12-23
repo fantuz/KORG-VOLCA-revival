@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from . import release, stage
@@ -92,6 +93,23 @@ def find_draft():
     return found[0] if found else None
 
 
+def read_back(manifest, body, *, uploaded_to=None):
+    """A successful GitHub write can precede its appearance in the release list."""
+    for delay in (0, 2, 5, 10):
+        if delay:
+            time.sleep(delay)
+        item = find_draft()
+        if item is None:
+            continue
+        if uploaded_to is not None and item["id"] != uploaded_to:
+            raise ValueError("Draft changed during upload. Review manually.")
+        # Re-read only on absence. Conflicting metadata and digests fail at once.
+        missing = pending(manifest, item, body)
+        if uploaded_to is None or not missing:
+            return item
+    raise ValueError("Draft or uploaded files unavailable. Check GitHub before retrying the same run.")
+
+
 def draft(folder, manifest):
     # Use the maintainer's existing CLI account. Never create, update or move a tag.
     tag = json.loads(gh("api", f"repos/{REPO}/git/ref/tags/{release.TAG}"))
@@ -102,14 +120,11 @@ def draft(folder, manifest):
     if current is None:
         gh("release", "create", release.TAG, "-R", REPO, "--verify-tag", "--draft",
            "--target", manifest["commit"], "--title", manifest["title"], "--notes-file", folder / "RELEASE.md")
-        current = find_draft()
-        if current is None:
-            raise ValueError("New draft unavailable. Retry after checking GitHub.")
+        current = read_back(manifest, body)
     names = pending(manifest, current, body)
     if names:
         gh("release", "upload", release.TAG, "-R", REPO, *(folder / "review" / n for n in names))
-    if pending(manifest, find_draft(), body):
-        raise ValueError("Draft incomplete. Retry with the same run.")
+    read_back(manifest, body, uploaded_to=current["id"])
     print("Verified draft and all eight assets. Publication remains a separate maintainer action.")
 
 

@@ -16,7 +16,7 @@ class HandoffTests(unittest.TestCase):
                       files={"a": {"bytes": 2, "sha256": "3"*64}, "b": {"bytes": 4, "sha256": "4"*64}})
         self.a = dict(name="a", size=2, state="uploaded", digest="sha256:"+"3"*64)
         self.b = dict(name="b", size=4, state="uploaded", digest="sha256:"+"4"*64)
-        self.d = dict(tag_name=release.TAG, draft=True, prerelease=False, name="Demo",
+        self.d = dict(id=7, tag_name=release.TAG, draft=True, prerelease=False, name="Demo",
                       target_commitish=self.sha, assets=[self.a], body="notes")
         self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (self.folder/"RELEASE.md").write_text("notes", encoding="utf8")
@@ -37,6 +37,31 @@ class HandoffTests(unittest.TestCase):
             self.assertEqual(gh.call_count, 3)
             self.assertEqual(gh.call_args_list[1].args, ("release","upload",release.TAG,"-R",handoff.REPO,
                                                         self.folder/"review"/"b"))
+
+    def test_lagging_release_list_retries_only_reads(self):
+        empty = dict(self.d, assets=[])
+        full = dict(self.d, assets=[self.a, self.b])
+        with patch.object(handoff.time, "sleep") as sleep, patch.object(
+                handoff, "find_draft", side_effect=[None, None, empty, None, self.d, full]), patch.object(
+                handoff, "gh", side_effect=[self.ref, "", ""]) as gh:
+            handoff.draft(self.folder, self.m)
+            self.assertEqual([c.args[:2] for c in gh.call_args_list[1:]],
+                             [("release", "create"), ("release", "upload")])
+            self.assertEqual(sleep.call_count, 3)
+
+    def test_bounded_readback_and_replaced_draft(self):
+        with patch.object(handoff.time, "sleep") as sleep, patch.object(
+                handoff, "find_draft", return_value=None), patch.object(
+                handoff, "gh", side_effect=[self.ref, ""]) as gh:
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                handoff.draft(self.folder, self.m)
+            self.assertEqual(gh.call_count, 2)
+            self.assertEqual(sleep.call_count, 3)
+        with patch.object(handoff.time, "sleep") as sleep, patch.object(
+                handoff, "find_draft", return_value=dict(self.d, id=8, assets=[self.a, self.b])):
+            with self.assertRaisesRegex(ValueError, "changed during upload"):
+                handoff.read_back(self.m, "notes", uploaded_to=7)
+            sleep.assert_not_called()
 
     def test_changed_release_and_mixed_assets_are_never_repaired_in_place(self):
         for diff in (dict(draft=False),dict(prerelease=True),dict(name="different"),dict(body="different"),

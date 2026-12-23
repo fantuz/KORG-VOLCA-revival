@@ -1,6 +1,6 @@
 # Studio 2.27 · Scene launches, MONOTRIBE preservation and timing
 
-[Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) · [Illustrated walkthrough](guide-2.27.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198) · [Timing data](timing-2.27.json) · [Windows lock observations](windows-lock-2.27.json)
+[Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) · [Illustrated walkthrough](guide-2.27.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0) · [Timing data](timing-2.27.json) · [Installation receipts](installations-2.27.json)
 
 ## Hear and recover the original set
 
@@ -77,6 +77,16 @@ The [first job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/513426
 
 The job failed. Later reads cannot turn that failure into a passing installation receipt. The [independent Windows run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51346632336/job/158631364773) repeated the ten Setup phases with the original installer. All seven observed exits released the three files within 46 ms of exit on that host. The [Windows investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/171#issuecomment-7994817315) remains open.
 
-## Release progress
+## Builds and installation evidence
 
-All four native builds, [web checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342705604) and [recovery checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342700221) passed. The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198) still needs an Apple silicon installation receipt and a successful retry of Windows Setup before verification can finish. The [supplemental checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51346632336) remain separate. Use [Studio on Pages](https://fantuz.github.io/KORG-VOLCA-revival/) while the desktop installers are under review.
+[Build revision](https://github.com/fantuz/KORG-VOLCA-revival/commit/9e6ebb08e193a97c93cffad81d5beab70aee2ae8) · [Release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198) · [Browser checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342705604) · [Recovery and replay](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342700221)
+
+Each build host ran 83 Python and 536 JavaScript tests. The four builds agreed on the offline ZIP. A separate local extraction verified all 190 internal hashes and exercised playback, file exchange, scene changes and the input meter.
+
+[macOS 26 · ARM64](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158645826272) · [macOS 15 · Intel](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158626229921) · [Linux](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158626229128) · [Windows setup](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158643622973) · [Windows portable](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158626229054)
+
+The [first macOS 26 job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198/job/158626229114) expired in the GitHub queue without a runner. Its retry used the same Apple silicon image. Five successful installation jobs cover six native packages. Windows Setup passed on a fresh runner after the failed check above. The same runner performed the full upgrade sequence, including the busy-file refusal. Installation checks used disposable projects, then upgraded from 2.26, interrupted the driver after closing the application, rolled back, retried, restarted and removed the app. They checked project, recovery draft, checkpoint, sample and Project MIDI data. An interrupted test driver does not simulate a power failure during a disk write.
+
+The [supplementary run](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51346632336) tested the same Apple silicon DMG on macOS 15 and repeated Windows Setup. The [receipts](installations-2.27.json) keep these results separate. Their dispatch commit identifies the independent workflow. Their tested revision and package hashes match the release. The [read-only staging job](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51342699198) matched the primary receipts with all six packages and the browser ZIP. The [maintainer handoff](../desktop/RELEASE.md#verified-handoff-in-227) reproduced the inventory and checked the upload against the original bytes. GitHub initially omitted the new draft from the list. After confirming the draft ID, the second invocation resumed that draft. The helper on main now retries delayed reads automatically.
+
+Keep the source set and project before upgrading. Windows and Linux packages lack publisher signatures. Mac builds use ad hoc signing without notarization. Keep system protections enabled and consult the [installation guide](distribution.md). No instrument firmware was included or installed.

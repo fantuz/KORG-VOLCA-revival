@@ -1,6 +1,6 @@
 # Release notes
 
-## [Studio 2.27 · Scene launch and Live originals](https://github.com/fantuz/KORG-VOLCA-revival/issues/271)
+## [Studio 2.27 · Scene launch and Live originals](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0) · 23 December 2026
 
 | Try it | What changed |
 | --- | --- |
@@ -9,6 +9,8 @@
 | [Recover a performance](recovery/monotribe_original.md) | In Studio, hear or export the complete original set and compare the recovered pattern audio. |
 | [Replay Mac stalls](workstation/mac-timing-2.27.md) | Review the corrected 2.26 trace and how Studio prepares costly rolls and reacts to clock slowdown. |
 | [Review a release](desktop/RELEASE.md) | Preserve the checksum inventory and notes in read-only CI. Resume a private draft with the same verified files. |
+
+[Illustrated guide](workstation/guide-2.27.md) · [Timing, browser and installation results](workstation/results-2.27.md) · [Saved source and physical evidence](recovery/research.md)
 
 ## [Studio 2.26 · Synth motion](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0) · 23 December 2026
 
