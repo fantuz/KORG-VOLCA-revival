@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.29</title>
+<title>Volca Revival Studio 2.30</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -818,6 +818,23 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #tsLights summary{cursor:pointer;font-size:14px;font-weight:700}
 #tsLights [hidden]{display:none}
 #tsLampPanel .actions{gap:5px}
+#tribeSync .tsView{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tsView{max-width:170px}
+#tsCompare{border-top:1px solid var(--line);margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#tsCompare .tsSources{display:grid;gap:5px;margin:8px 0;overflow-wrap:anywhere}
+#tsSources>div{display:grid;grid-template-columns:75px minmax(0,1fr);align-items:baseline;gap:4px;background:#202730;padding:7px 10px;border-radius:5px}
+#tsSources b{color:var(--mint)}
+#tsSources small{grid-column:2;color:#bfccda}
+#tsVerdicts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#tsVerdicts button{display:grid;min-width:0;gap:2px;padding:5px 0;justify-items:center;background:#202730;color:var(--sub);border:1px solid transparent}
+#tsVerdicts button[data-state="Same"]{background:#1b3838;color:var(--mint)}
+#tsVerdicts button[data-state="Changed"]{background:#47391f;color:#ffcf87}
+#tsVerdicts button[data-state="Conflict"]{background:#542d21;color:#ffad9a}
+#tsVerdicts button[aria-pressed=true]{border-color:currentColor}
+#tsVerdicts b{font-size:16px}
+#tribeSync #tsVerdict{color:var(--text)}
+#tribeSync #tsPairStatus.tsBad{color:#ffd395}
+#tsPairStatus:empty{display:none}
 #tsLampPanel button{padding:6px 10px;font-size:13px;min-height:34px}
 #tsLampPanel .actions button[aria-pressed=true]{background:var(--mint);color:#102221}
 #tsLampPanel b{font-size:12px}
@@ -1371,7 +1388,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.29</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.30</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1544,6 +1561,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <label>Source A<select id="tsPositionA"><option value="1">Saved</option><option value="live">Live</option></select></label>
   <label>Source B<select id="tsPositionB"><option value="1">Saved</option><option value="live">Live</option></select></label>
   <button id="tsRefresh">Read records</button><button id="tsExample">Try example</button>
+  <button id="tsPairDemo">Compare two clips</button>
  </div>
  <div id="tsUnits"></div>
  <h3 id="tsOrder"></h3>
@@ -1551,15 +1569,32 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <p>Each turn shows eight full positions. Skipped pads, rolls and Half Tempo can affect what you hear. Matching edges alone cannot confirm a handoff.</p>
  <details id="tsLights" class="tsCard">
   <summary>Compare ACTIVE STEP lights</summary>
-  <p>Use an existing OS 2 recording of ACTIVE STEP with no part selected. A blinking light means the four parts disagree. Leave uncertain lights unknown.</p>
+  <p>Use existing OS 2 footage. When a PART is held, choose that part for all eight steps. If the view is unclear, choose Unknown.</p>
   <button id="tsStartLights">Add light observations</button>
   <div id="tsLampPanel" hidden>
    <div class="actions"><button id="tsLampA">Unit A</button><button id="tsLampB">Unit B</button><span id="tsLampSource"></span></div>
-   <p>Pick a step, then its light. The four rows show the original part notes. A question mark means unknown.</p>
+   <label class="tsView">Recorded view<select id="tsView"></select></label>
+   <p id="tsViewHint"></p>
    <div id="tsLampGrid"></div>
    <div id="tsLampChoices" role="group" aria-label="Observed light" class="actions"><b id="tsLampStep"></b></div>
    <output id="tsLampResult" aria-live="polite"></output>
-   <p>Save worksheet keeps both units’ lights and part notes. Use Studio 2.29 or later to reopen it. No changes are made to My notes or the handoff times.</p>
+   <section id="tsCompare" aria-labelledby="tsCompareTitle">
+    <h3 id="tsCompareTitle">Compare recordings</h3>
+    <p id="tsCompareHint">Use this worksheet as the later recording. Choose an earlier worksheet with lights for the same units.</p>
+    <div id="tsBeforeAfter" hidden>
+     <div class="tsSources" id="tsSources"></div>
+     <div id="tsVerdicts" role="group" aria-label="Steps across recordings"></div>
+     <output id="tsVerdict" aria-live="polite"></output>
+     <p id="tsSummary"></p>
+    </div>
+    <div class="actions">
+     <button id="tsEarlier">Choose earlier worksheet</button><button id="tsPairSave" hidden>Save comparison</button>
+     <button id="tsForget" hidden>Remove earlier</button>
+    </div>
+    <input type="file" id="tsEarlierFile" accept=".json" hidden>
+    <p id="tsPairStatus" role="status"></p>
+   </section>
+   <p>Save worksheet keeps only the current recording. Save comparison keeps both. Use Open worksheet for either download. Comparisons and part views require Studio 2.30.</p>
   </div>
  </details>
  <h3>Handoff observations</h3>
@@ -9466,6 +9501,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
+    this.fillSteps=this.tailSteps=0
+    this.tailUntil=null
+    this.afterPair=this.fillPreview=false
     this.earlyScene=null
     this.earlyChord=false
     this.gridOffset=0
@@ -9763,6 +9801,9 @@ globalThis.StudioTiming=class StudioTiming {
       if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
     }
     this.sampleClock(now,audio,ports,writing)
+    if(this.tailUntil!==null&&now>=this.tailUntil)this.tailUntil=null
+    if((this.afterPair||this.fillPreview)&&(!this.local(ports,writing)||ports?.notes))
+      this.cancelRollPair()
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if(this.earlyScene!=null&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
@@ -9801,6 +9842,10 @@ globalThis.StudioTiming=class StudioTiming {
     // Cover a short burst, then return to the previous policy.
     if(gap>=50&&this.mode!=='stage'){
       this.protect()
+      // A single delayed wake with a pair already in the queue preceded
+      // the Intel stall. Limit this reserve to the next 150 ms of wall
+      // time and at most the first three steps following the pair.
+      if(this.afterPair&&gap<1000)this.tailUntil=now+150
       const last=this.lastSlowWake
       // On a busy host even an on-time callback can run for 319 ms
       // inside a single roll. Give upcoming local chords one second
@@ -9885,6 +9930,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.tailUntil=null
+    this.afterPair=this.fillPreview=false
     this.earlyScene=null
     this.earlyChord=false
     this.pairTail=0
@@ -9895,12 +9942,13 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
+  get preview(){return this.fillPreview||this.tailUntil!==null||this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
+    if(this.tailUntil!==null)return .512
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
     if(this.extraRoll)return .432
     if(this.clockCoverUntil!==null||this.rollCover||this.gapCoverUntil!==null)return .400
-    if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
+    if(this.fillPreview||this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
@@ -9925,6 +9973,9 @@ globalThis.StudioTiming=class StudioTiming {
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
+    if(this.tailUntil!==null)this.tailSteps++
+    if(this.fillPreview&&this.horizon===.400)this.fillSteps++
+    this.afterPair=this.fillPreview=false
     this.firstDue??=when
     if(when>now&&this.futureSteps.length<16)this.futureSteps.push(when)
     this.openingWindow=false
@@ -9979,6 +10030,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.afterPair=this.fillPreview=false
     this.earlyChord=false
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
@@ -10000,6 +10052,13 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
+    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16
+    this.afterPair=running&&this.pairTail>=3
+    if(!this.afterPair)this.tailUntil=null
+    // A local roll following a busy chord can consume most of 208 ms
+    // inside the step, even before the marker starts. Inspect at most
+    // the first 16 audible hits. Don't extend intervening sparse steps.
+    const fill=running&&this.stepVoices>=8&&this.horizon<.400
     // Step four of a cold Balanced opening had eight late backing voices
     // before any roll or repeat-stall warning. Keep the sparse intervening
     // steps editable. Never carry the opening reserve into another bar.
@@ -10017,7 +10076,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkAudible=fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -10037,10 +10096,11 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair||this.recentRoll?.again?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
+    this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
     // After the usual three-step guard, the 2.21 misses at 89, 187 and 277
     // had nine attacks in the first half of the step. Only those clusters
@@ -10141,6 +10201,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(miss)rows.push('First late voices at step '+miss.step+' · '+miss.voices+' late · '+miss.minimumMs+' ms minimum margin')
     if(this.earlyChordSteps)rows.push(this.earlyChordSteps+' opening chords protected at 208 ms')
     if(this.restCoverSteps)rows.push(this.restCoverSteps+' rests read early after a Live warning')
+    if(this.fillSteps)rows.push(this.fillSteps+' dense fills with 400 ms lookahead')
+    if(this.tailSteps)rows.push(this.tailSteps+' steps after paired rolls with 512 ms lookahead')
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')
@@ -10784,17 +10846,21 @@ globalThis.StudioBenchmark=(()=>{
         band.output.connect(loadMeter).connect(silence)
       }
       const rollTrace=[]
+      const setup=band&&session?.cycles===8?StudioLongRehearsal.setupTrace():null
       let wakeMs,stepMs
       function schedule(target,mixer,step,remaining,elapsed,roll){
         const {scene,position}=step
         for(const [i,part] of target.scenes[scene].entries()){
           const n=Score.timeAt(target,i,position)
           if(n===null)continue
+          const hits=Score.events(part,i,n,remaining+n,{linked:target.linked})
+          if(!hits.length)continue
           const mix=Score.params(target,scene,i,n)
-          for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
+          for(const hit of hits){
             const entry=target===song?ctx.currentTime:null
             const start=mixer.hit(target,i,hit,when,mix,elapsed,undefined,timing.openingTag)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
+            if(setup)setup.voice(j,entry,ready)
             timing.observeVoice(due,ready)
             if(session)session.voice(j,timing.stepVoices,target===song?'probe':roll?'roll':'ordinary',
               i,hit,due,ready,start,stepMs,wakeMs)
@@ -10870,6 +10936,7 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
               stepMs=round((when-now)*1000)
+              if(setup)setup.begin(j,now,stepMs)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
                 // The marker sequence opens on step zero and its first
@@ -10882,8 +10949,8 @@ globalThis.StudioBenchmark=(()=>{
               const elapsed=timing.stepTime(t=>secondsAt(j*24+t)-base)
               if(band){
                 if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
-                // Only the silent load mix counts here. Reuse the voice
-                // timestamps above, with no extra reads of the audio clock.
+                // Only the silent load mix counts here. The full minute
+                // adds two clock reads to bracket the meter work.
                 const roll=loadSteps[j].position>=5?
                   {step:j+1,stepMs,preview,restarted,voices:0,lateVoices:0,minMarginMs:Infinity}:null
                 schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed,roll)
@@ -10891,11 +10958,14 @@ globalThis.StudioBenchmark=(()=>{
                   roll.minMarginMs=round(roll.minMarginMs)
                   rollTrace.push(roll)
                 }
+                if(setup)setup.meterIn(j,ctx.currentTime)
                 loadMeter.getFloatTimeDomainData(samples)
-                for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
+                for(let k=0;k<samples.length;k++)loadPeak=Math.max(loadPeak,Math.abs(samples[k]))
+                if(setup)setup.meterOut(j,ctx.currentTime)
               }
               if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
+              if(setup)setup.end(j)
               when+=elapsed(24)
               j++
               if(band)timing.previewNext(load,loadSteps[j])
@@ -10916,7 +10986,9 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+      return {wav,trace,...(setup?{setup:setup.finish(timing)}:{}),
+        ...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+        fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,
         earlyChordSteps:timing.earlyChordSteps,restCoverSteps:timing.restCoverSteps,
         ...(timing.lateHistory.length?{lateHistory:timing.lateHistory}:{}),
         clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
@@ -11060,6 +11132,8 @@ globalThis.StudioBenchmark=(()=>{
         (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
         (r.earlyChordSteps?r.earlyChordSteps+' opening chords protected · ':'')+
         (r.restCoverSteps?r.restCoverSteps+' rests read early · ':'')+
+        (r.fillSteps?r.fillSteps+' dense fills protected · ':'')+
+        (r.tailSteps?r.tailSteps+' steps protected after paired rolls · ':'')+
         (r.lateHistory?.length?'First late voice at step '+r.lateHistory[0].step+' · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
@@ -11208,7 +11282,83 @@ globalThis.StudioLongRehearsal=(()=>{
     }
     return r
   }
-  const review225=r=>reviewStall(r,review224)
+  // For the dense minute, record existing audio-clock readings after
+  // each voice and around the marker. Only the meter needs extra reads.
+  // Allocate all storage once and materialise the selected rows after
+  // capture. There are 5,344 backing hits in the fixed 32-bar score.
+  function setupTrace(){
+    const table=()=>new Float64Array(448)
+    const entry=table(),before=table(),after=table(),attack=table(),ready=table()
+    const voices=new Float64Array(5344),offsets=new Uint16Array(449)
+    attack.fill(-1)
+    let start=0,hits=0,peak=0
+    return {
+      begin(i,now,margin){
+        start=now
+        entry[i]=margin
+      },
+      voice(i,probe,clock){
+        if(probe===null)voices[hits++]=clock-start
+        else{
+          attack[i]=probe-start
+          ready[i]=clock-start
+        }
+      },
+      meterIn(i,clock){before[i]=clock-start},
+      meterOut(i,clock){after[i]=clock-start},
+      end(i){
+        offsets[i+1]=hits
+        if(Math.max(after[i],ready[i])>Math.max(after[peak],ready[peak]))peak=i
+      },
+      finish(timing){
+        const late=timing.lateHistory[0]?.step
+        const selected=new Set([94,95,146,peak+1])
+        if(late)selected.add(late)
+        const rows=Array.from(selected).sort((a,b)=>a-b).map(step=>{
+          const i=step-1
+          return {step,entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
+            meterInMs:ms(before[i]),meterOutMs:ms(after[i]),
+            probeInMs:attack[i]<0?null:ms(attack[i]),probeOutMs:attack[i]<0?null:ms(ready[i])}
+        })
+        return {fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,peakStep:peak+1,rows}
+      }
+    }
+  }
+  const endMs=row=>row.probeOutMs??row.meterOutMs
+  function review225(r){
+    if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
+    const {setup:s,...base}=r
+    reviewStall(base,review224)
+    check(r.cycles===8&&r.workload==='dense'&&r.clocks&&
+      exact(s,['fillSteps','tailSteps','peakStep','rows'])&&count(s.peakStep,448)&&s.peakStep>0&&
+      count(s.fillSteps,448)&&count(s.tailSteps,448-s.fillSteps)&&
+      (r.mode==='balanced'||!s.fillSteps&&!s.tailSteps)&&Array.isArray(s.rows))
+    const expected=new Set([94,95,146,s.peakStep])
+    if(r.late.length)expected.add(r.late[0].step)
+    check(s.rows.length===expected.size)
+    let previous=0
+    for(const row of s.rows){
+      check(exact(row,['step','entryMs','voiceMs','meterInMs','meterOutMs','probeInMs','probeOutMs'])&&
+        expected.delete(row.step)&&row.step>previous&&number(row.entryMs)&&Array.isArray(row.voiceMs))
+      previous=row.step
+      const index=(row.step-1)%14
+      check(row.voiceMs.length===[12,3,7,9,9,20,23,12,3,7,10,9,20,23][index])
+      const times=[...row.voiceMs,row.meterInMs,row.meterOutMs]
+      if([0,2,5,8,11].includes(index))times.push(row.probeInMs,row.probeOutMs)
+      else check(row.probeInMs===null&&row.probeOutMs===null)
+      check(times.every((n,i)=>number(n)&&n>=(i?times[i-1]:0)&&n<=r.audioClockMs+.002))
+      for(const miss of r.late)if(miss.step===row.step){
+        const at=miss.source==='probe'?row.probeOutMs:row.voiceMs[miss.voice-1]
+        check(miss.stepMs===row.entryMs&&number(at))
+        // Entry precedes any rescheduling. Only compare on-grid hits
+        // when their effective deadline was not shifted on this step.
+        if(!miss.offsetTicks&&!r.restarts)
+          check(Math.abs(row.entryMs-at-miss.marginMs)<.002)
+      }
+    }
+    check(endMs(s.rows.find(row=>row.step===s.peakStep))===Math.max(...s.rows.map(endMs)))
+    return r
+  }
   const partial225=r=>reviewStall(r,partial224)
   // Rehearsal capture
   function stallText(r){
@@ -11388,6 +11538,7 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
+        if(m.setup)report.setup=m.setup
         return review225(report)
       }
     }
@@ -11730,8 +11881,8 @@ globalThis.StudioLongRehearsal=(()=>{
           check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
             count(w.nextStep,e?.step)&&w.nextStep>=Math.max(1,prior)&&(!prior||w.nextStep-prior<=4)&&
             count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
-            [36,75,112,208,288,400,432,448].includes(w.windowMs)&&
-            (w.windowMs!==432||r.mode==='live')&&(w.windowMs!==448||r.mode==='balanced')&&
+            [36,75,112,208,288,400,432,448,512].includes(w.windowMs)&&
+            (w.windowMs!==432||r.mode==='live')&&(w.windowMs<448||r.mode==='balanced')&&
             (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
           prior=w.nextStep
         }
@@ -11815,6 +11966,29 @@ globalThis.StudioLongRehearsal=(()=>{
       }
     }
     addStallColumns(rows,r)
+    if(r.setup){
+      const base=rows[0].length
+      rows[0].push('setupEntryMs','sinceEntryMs','intervalMs')
+      for(const row of rows.slice(1))row.push(...Array(3))
+      for(const detail of r.setup.rows){
+        let last=0
+        function point(source,at,voice){
+          const row=['setup',r.mode,r.rate,r.status,r.trace,Math.ceil(detail.step/56),
+            ...Array(7),detail.step,voice,source]
+          row.push(...Array(base-row.length))
+          row.push(detail.entryMs,at,ms((at-last)/1000))
+          rows.push(row)
+          last=at
+        }
+        detail.voiceMs.forEach((at,i)=>point('backing',at,i+1))
+        point('meter-in',detail.meterInMs)
+        point('meter-out',detail.meterOutMs)
+        if(detail.probeInMs!==null){
+          point('probe-in',detail.probeInMs)
+          point('probe-out',detail.probeOutMs,detail.voiceMs.length+1)
+        }
+      }
+    }
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -11857,6 +12031,7 @@ globalThis.StudioLongRehearsal=(()=>{
         </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
+          <p id="tcLongSetup" hidden></p>
           <details id="tcLongShifts" hidden>
             <summary id="tcLongShiftTitle"></summary>
             <p>Times start at the original first step. Wake gap uses elapsed time. Deadlines use audio time. The final offset is the time still added to the score after any corrections.</p>
@@ -11955,6 +12130,13 @@ globalThis.StudioLongRehearsal=(()=>{
         r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'+
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
         (warning?' · '+warning:'')
+      el('Setup').hidden=!r.setup
+      if(r.setup){
+        const s=r.setup,row=s.rows.find(x=>x.step===s.peakStep)
+        el('Setup').textContent='Longest measured setup at step '+row.step+' · '+endMs(row)+
+          ' ms of audio time · '+row.voiceMs.length+' backing voices · meter '+
+          (row.meterOutMs-row.meterInMs).toFixed(3)+' ms. See the rehearsal CSV for each interval.'
+      }
       const log=r.restartLog
       el('Shifts').hidden=!r.restarts
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
@@ -12089,7 +12271,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
+  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()
 </script>
 <script>
@@ -12157,8 +12339,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.29'
-  document.title='Volca Revival Studio 2.29 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.30'
+  document.title='Volca Revival Studio 2.30 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13173,12 +13355,14 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
-      const mix=S.params(p,c.scene,i,n)
       const options={chase:chaseFlux,recording:write&&i===part}
       const events=S.playEvents(p,c.scene,i,n,n+remaining,options)
       // The wire has integer note numbers. Keep pitch changes in the step
       // where they occur so a stop or seek can still cancel the unsent ones.
       const wire=ports.notes&&(p.monotribeFlux||p.monotribeMotion)&&(i===4||i===8)
+      // An empty local step has no envelope to build. A separate MIDI
+      // pitch change may still need the part settings on a held note.
+      const mix=events.length||wire?S.params(p,c.scene,i,n):null
       if(wire&&S.audible(p,i)){
         const stampMs=t=>elapsed(t)*1000
         for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true,notesOnly:!globalThis.StudioAutomation?.sending}))
@@ -21328,23 +21512,90 @@ globalThis.TribeSync=(()=>{
   const observed='revival-monotribe-sync/3'
   const parts=['synth','bd','sd','hh'],names=['Synth','Kick','Snare','Hat']
   const lamps=['Unknown','Lit','Blinking','Dark']
-  // Global ACTIVE STEP shows agreement across four parts. Never turn a
-  // compatible assignment into a recorded observation or infer a handoff.
-  function possibilities(values,lamp){
-    check(lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
+  const scoped='revival-monotribe-sync/4',pairFormat='revival-monotribe-comparison/1'
+  const views=['All parts',...names,'Unknown']
+  const hasPanel=w=>w.format===observed||w.format===scoped
+  const viewOf=(w,k)=>w.format===scoped?w.views[k]:views[0]
+  function selectView(w,k,view){
+    validate(w)
+    check(hasPanel(w)&&sides.includes(k)&&views.includes(view))
+    const next=structuredClone(w)
+    next.views??={A:views[0],B:views[0]}
+    next.views[k]=view
+    if(sides.every(s=>next.views[s]===views[0])){
+      delete next.views
+      next.format=observed
+    }else next.format=scoped
+    return validate(next)
+  }
+  // Each integer represents one assignment to Synth, BD, SD and HH.
+  // Unknown display context contributes no constraints. A blinking
+  // individual step is a reason to review the observation, never an edit.
+  function assignments(values,lamp,view){
+    check(views.includes(view)&&lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
     const matches=[]
     for(let bits=0;bits<16;bits++){
-      const assignment=parts.map((_,i)=>!!(bits&(1<<i)))
-      const state=bits===0?'Dark':bits===15?'Lit':'Blinking'
-      if(lamp!=='Unknown'&&lamp!==state)continue
-      if(assignment.every((v,i)=>values[i]===null||values[i]===v))matches.push(assignment)
+      const state=view==='Unknown'?null:view==='All parts'?(bits===0?'Dark':bits===15?'Lit':'Blinking'):
+        (bits&(1<<names.indexOf(view)))?'Lit':'Dark'
+      if(view!=='Unknown'&&lamp!=='Unknown'&&lamp!==state)continue
+      if(values.every((v,i)=>v===null||v===!!(bits&(1<<i))))matches.push(bits)
     }
+    return matches
+  }
+  function possibilities(values,lamp,view=views[0]){
+    const matches=assignments(values,lamp,view)
     const implied=[]
     if(matches.length)for(const [i,value] of values.entries()){
-      if(value===null&&matches.every(row=>row[i]===matches[0][i]))
-        implied.push({part:names[i],active:matches[0][i]})
+      if(value===null&&matches.every(bits=>!((bits^matches[0])&(1<<i))))
+        implied.push({part:names[i],active:!!(matches[0]&(1<<i))})
     }
     return {count:matches.length,implied}
+  }
+  function comparePanel(earlier,later,unit){
+    for(const w of [earlier,later]){
+      validate(w)
+      check(hasPanel(w)&&sides.includes(unit))
+    }
+    check(earlier.example===later.example)
+    const sameSource=earlier.units[unit].position===later.units[unit].position
+    const compatible=(w,i)=>{
+      const {lights,lanes}=w.panel[unit]
+      return assignments(lanes.map(row=>row[i]),lights[i],viewOf(w,unit))
+    }
+    return Array.from({length:8},(_,i)=>{
+      const a=compatible(earlier,i),b=compatible(later,i)
+      if(!a.length||!b.length)return {state:'Conflict',earlier:!a.length,later:!b.length}
+      if(!sameSource)return {state:'Different sources'}
+      const common=a.filter(x=>b.includes(x))
+      if(common.length)return {state:a.length===1&&b.length===1?'Same':'Uncertain',common:common.length}
+      // Disjoint assignment sets need not force a particular part to change.
+      const forced=names.filter((_,j)=>a.every(x=>b.every(y=>(x^y)&(1<<j))))
+      return {state:'Changed',forced}
+    })
+  }
+  function pair(earlier,later){
+    comparePanel(earlier,later,'A')
+    return structuredClone({format:pairFormat,earlier,later})
+  }
+  function openFile(text){
+    check(typeof text==='string'&&text.length<=65536)
+    const row=RecoveryRig.parse(text)
+    if(row?.format===pairFormat){
+      fields(row,['format','earlier','later'])
+      return pair(row.earlier,row.later)
+    }
+    check(text.length<=24576)
+    return {earlier:null,later:validate(row)}
+  }
+  function examplePair(){
+    const earlier=withLights(example())
+    earlier.reference='Clip 1 · opening, 00:03'
+    const later=selectView(earlier,'A','Hat')
+    later.reference='Clip 2 · return, 00:18'
+    // Earlier A3 was inferred off. Later A3 is known on in the Hat view.
+    later.panel.A.lights=['Lit','Dark','Lit','Dark','Unknown','Lit','Dark','Unknown']
+    later.panel.B.lights[2]='Blinking'
+    return pair(earlier,later)
   }
   function snapshot(w,records){
     const result={}
@@ -21358,7 +21609,7 @@ globalThis.TribeSync=(()=>{
   }
   function withLights(w,saved){
     validate(w)
-    check(w.format!==observed)
+    check(!hasPanel(w))
     const next=structuredClone(w)
     next.format=observed
     next.cycles??=[]
@@ -21377,7 +21628,7 @@ globalThis.TribeSync=(()=>{
   function append(w){
     validate(w)
     check(cycles(w).length<maxCycles)
-    return {...structuredClone(w),format:w.format===observed?observed:repeated,cycles:[...structuredClone(w.cycles||[]),
+    return {...structuredClone(w),format:hasPanel(w)?w.format:repeated,cycles:[...structuredClone(w.cycles||[]),
       {AB:{last:null,next:null},BA:{last:null,next:null}}]}
   }
   function remove(w,index){
@@ -21387,7 +21638,7 @@ globalThis.TribeSync=(()=>{
     rows.splice(index,1)
     for(const key of links)Object.assign(next.transitions[key],rows[0][key])
     next.cycles=rows.slice(1)
-    if(!next.cycles.length&&next.format!==observed){delete next.cycles;next.format=format}
+    if(!next.cycles.length&&!hasPanel(next)){delete next.cycles;next.format=format}
     return validate(next)
   }
   function series(w){
@@ -21451,8 +21702,13 @@ globalThis.TribeSync=(()=>{
     check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)))
   }
   function validate(w){
-    const panel=w?.format===observed,multi=panel||w?.format===repeated
-    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[])])
+    const selected=w?.format===scoped,panel=selected||w?.format===observed,multi=panel||w?.format===repeated
+    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[]),
+      ...(selected?['views']:[])])
+    if(selected){
+      fields(w.views,sides)
+      for(const k of sides)check(views.includes(w.views[k]))
+    }
     check((multi||w.format===format)&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
       w.reference.length<=160&&!/[\x00-\x1f\x7f\ud800-\udfff]/u.test(w.reference))
     fields(w.units,sides);fields(w.transitions,links)
@@ -21528,7 +21784,7 @@ globalThis.TribeSync=(()=>{
       $('tsCycle').disabled=!valid
       $('tsAdd').disabled=!valid||cycles(w).length===maxCycles
       $('tsRemove').disabled=!valid||cycles(w).length===1
-      $('tsSave').disabled=!valid
+      $('tsSave').disabled=$('tsPairSave').disabled=!valid
     }
     function totals(){
       const root=$('tsTotals')
@@ -21605,18 +21861,93 @@ globalThis.TribeSync=(()=>{
           ' · Difference '+(offset>0?'+':'')+offset+' ms'))
       }
     }
+    let earlier=null
+    for(const view of views)$('tsView').add(new Option(view,view))
+    function comparison(){
+      const active=!!earlier
+      $('tsBeforeAfter').hidden=$('tsPairSave').hidden=$('tsForget').hidden=!active
+      $('tsCompareHint').hidden=active
+      $('tsPairSave').disabled=!validInput
+      const list=$('tsVerdicts'),sources=$('tsSources')
+      list.replaceChildren();sources.replaceChildren()
+      if(!active){
+        $('tsVerdict').textContent=$('tsSummary').textContent=''
+        return
+      }
+      const results=comparePanel(earlier,w,side)
+      for(const [tag,clip] of [['Earlier',earlier],['Current',w]]){
+        const row=add(sources,'div')
+        add(row,'b','',tag)
+        const source=clip.units[side].position==='live'?'Live':'Saved'
+        add(row,'strong','',side+' · '+source+' · '+viewOf(clip,side)+' · '+clip.panel[side].lights[pad])
+        add(row,'small','',clip.reference||'No recording reference')
+      }
+      const keys={Changed:'Δ',Same:'=',Uncertain:'?',Conflict:'!', 'Different sources':'–'}
+      for(const [i,r] of results.entries()){
+        const b=add(list,'button','',String(i+1))
+        b.type='button';b.dataset.state=r.state
+        b.setAttribute('aria-label','Step '+(i+1)+' · '+r.state)
+        b.setAttribute('aria-pressed',String(i===pad))
+        add(b,'b','',keys[r.state])
+        b.onclick=()=>{pad=i;showLights();list.children[i].focus({preventScroll:true})}
+      }
+      const r=results[pad]
+      let detail
+      if(r.state==='Conflict')detail='Check the '+(r.earlier&&r.later?'two recordings':r.earlier?'earlier recording':'current recording')+'. The light conflicts with the view or notes.'
+      if(r.state==='Different sources')detail='Saved and Live are separate sources. Compare the same position.'
+      if(r.state==='Same')detail='All four active step settings must match.'
+      if(r.state==='Uncertain')detail='Uncertain. '+r.common+(r.common===1?' combination fits':' combinations fit')+' both recordings.'
+      if(r.state==='Changed')detail=r.forced.length?'Active step changed for '+r.forced.join(', ')+'.':'At least one active step setting changed. Which part is unknown.'
+      $('tsVerdict').textContent=side+' · Step '+(pad+1)+' · '+detail
+      $('tsSummary').textContent=Object.entries(keys).map(([state,symbol])=>{
+        const n=results.filter(x=>x.state===state).length
+        return n?symbol+' '+n+' '+state.toLowerCase():''
+      }).filter(Boolean).join('   ·   ')
+    }
+    function pairMessage(text,bad=false){
+      $('tsPairStatus').textContent=text
+      $('tsPairStatus').classList.toggle('tsBad',bad)
+    }
+    $('tsView').onchange=()=>{
+      w=selectView(w,side,$('tsView').value);edited=true
+      showLights();msg('View changed for all eight lights on '+side+'. Original part notes retained.')
+    }
+    $('tsForget').onclick=()=>{
+      earlier=null;comparison()
+      pairMessage('Earlier worksheet removed. The current recording is unchanged.')
+    }
+    $('tsPairSave').onclick=()=>{
+      if(!validInput||!earlier)return
+      download('monotribe-comparison.private.json',pair(earlier,w))
+      edited=false
+      pairMessage('Both worksheets saved together. Retain the original recordings.')
+    }
+    $('tsPairDemo').onclick=()=>{
+      if(!replace())return
+      const demo=examplePair()
+      use(demo.later,undefined,demo.earlier)
+      pad=2;showLights()
+      $('tsCompare').scrollIntoView({block:'center'})
+      msg('Two synthetic recordings. Choose steps 2 and 3, then check unit B.')
+    }
     function showLights(){
-      const visible=w.format===observed
+      const visible=hasPanel(w)
       $('tsStartLights').hidden=visible
       $('tsLampPanel').hidden=!visible
       $('tsStartLights').textContent=w.example?'Load sample lights':'Add light observations'
       const grid=$('tsLampGrid')
       grid.replaceChildren()
+      comparison()
       if(!visible)return
       const unit=w.units[side],{lights,lanes}=w.panel[side]
+      const view=viewOf(w,side)
+      $('tsView').value=view
+      $('tsViewHint').textContent=view==='All parts'?'Blinking means the parts disagree. A question mark is an unknown part note.':
+        view==='Unknown'?'Lights are retained but cannot constrain the notes until the view is known.':
+        'Lit means active and dark means skipped for '+view+' only. Check blinking steps against the original clip.'
       const source=unit.position==='live'?'Live':'Saved'
       for(const k of sides)$('tsLamp'+k).setAttribute('aria-pressed',String(k===side))
-      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v))
+      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v,view))
       const conflicts=results.flatMap((r,i)=>r.count?[]:[i+1])
       $('tsLampSource').textContent=(w.example?'Example · ':'')+side+' · '+source+' · '+
         lights.filter(l=>l!=='Unknown').length+'/8 lights observed'+(conflicts.length?' · Check '+conflicts.join(', '):'')
@@ -21658,11 +21989,12 @@ globalThis.TribeSync=(()=>{
       button.id='tsSet'+lamp
       button.onclick=()=>{w.panel[side].lights[pad]=lamp;edited=true;showLights()}
     }
-    function use(next,source){
+    function use(next,source,previous=null){
       w=validate(next);edited=false;selected=0
+      earlier=previous;pairMessage('')
       saved=snapshot(w,source)
       side='A';pad=0
-      $('tsLights').open=w.format===observed
+      $('tsLights').open=hasPanel(w)
       showLights()
       $('tsRef').value=w.reference
       for(const k of sides){
@@ -21690,7 +22022,7 @@ globalThis.TribeSync=(()=>{
           row[key][k]=field.value===''?null:field.valueAsNumber
         }
         w=validate(next)
-        draw();msg('Unsaved · save a separate private worksheet before closing.')
+        draw();comparison();msg('Unsaved · save a separate private worksheet before closing.')
         $('tsSave').disabled=false
       }catch{
         for(const key of links)$('tsResult'+key).textContent='Check the time fields.'
@@ -21729,21 +22061,36 @@ globalThis.TribeSync=(()=>{
       download('monotribe-sync.private.json',validate(w))
       edited=false;msg('Download prepared. Keep the worksheet with your source recording.')
     }
-    $('tsOpen').onclick=()=>$('tsFile').click()
-    $('tsFile').onchange=async()=>{
-      const file=$('tsFile').files[0]
-      $('tsFile').value=''
-      if(!file||loading||!replace())return
+    async function readSheet(input,compare){
+      const file=input.files[0]
+      input.value=''
+      if(!file||loading||(!compare&&!replace()))return
       loading=true
       const controls=[...dialog.querySelectorAll('button:enabled,select:enabled,input:enabled')]
       controls.forEach(el=>el.disabled=true)
       try{
-        check(file.size<=24576)
+        check(file.size<=(compare?24576:65536))
         const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-        use(parse(text));msg('Saved worksheet opened. Its snapshot is separate from current records.')
-      }catch{msg('Invalid worksheet. Current observations unchanged.',true)}
-      finally{controls.forEach(el=>el.disabled=false);loading=false;refreshControls(validInput)}
+        if(compare){
+          const previous=parse(text)
+          comparePanel(previous,w,side)
+          earlier=previous
+          comparison()
+          pairMessage('Earlier recording loaded. Save comparison to keep both worksheets together.')
+        }else{
+          const data=openFile(text)
+          use(data.later,undefined,data.earlier)
+          msg(data.earlier?'Comparison opened. Both original references retained.':'Saved worksheet opened. Its snapshot is separate from current records.')
+        }
+      }catch{
+        if(compare)pairMessage('Choose a single worksheet with lights. Keep examples separate from private recordings. Nothing changed.',true)
+        else msg('Invalid worksheet. Current observations unchanged.',true)
+      }finally{controls.forEach(el=>el.disabled=false);loading=false;refreshControls(validInput)}
     }
+    $('tsOpen').onclick=()=>$('tsFile').click()
+    $('tsFile').onchange=()=>readSheet($('tsFile'),false)
+    $('tsEarlier').onclick=()=>$('tsEarlierFile').click()
+    $('tsEarlierFile').onchange=()=>readSheet($('tsEarlierFile'),true)
     dialog.oncancel=e=>{if(loading||!replace())e.preventDefault()}
     $('tsClose').onclick=()=>{if(!loading&&replace())dialog.close()}
     dialog.onclose=()=>{
@@ -21756,7 +22103,8 @@ globalThis.TribeSync=(()=>{
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities,
+    selectView,comparePanel,pair,openFile,examplePair}
 })()
 </script>
 <script>

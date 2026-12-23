@@ -460,17 +460,21 @@ globalThis.StudioBenchmark=(()=>{
         band.output.connect(loadMeter).connect(silence)
       }
       const rollTrace=[]
+      const setup=band&&session?.cycles===8?StudioLongRehearsal.setupTrace():null
       let wakeMs,stepMs
       function schedule(target,mixer,step,remaining,elapsed,roll){
         const {scene,position}=step
         for(const [i,part] of target.scenes[scene].entries()){
           const n=Score.timeAt(target,i,position)
           if(n===null)continue
+          const hits=Score.events(part,i,n,remaining+n,{linked:target.linked})
+          if(!hits.length)continue
           const mix=Score.params(target,scene,i,n)
-          for(const hit of Score.events(part,i,n,remaining+n,{linked:target.linked})){
+          for(const hit of hits){
             const entry=target===song?ctx.currentTime:null
             const start=mixer.hit(target,i,hit,when,mix,elapsed,undefined,timing.openingTag)
             const due=when+elapsed(hit.offset),ready=ctx.currentTime
+            if(setup)setup.voice(j,entry,ready)
             timing.observeVoice(due,ready)
             if(session)session.voice(j,timing.stepVoices,target===song?'probe':roll?'roll':'ordinary',
               i,hit,due,ready,start,stepMs,wakeMs)
@@ -546,6 +550,7 @@ globalThis.StudioBenchmark=(()=>{
             timing.wake(stamp,j<steps.length?when:null,now)
             while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
               stepMs=round((when-now)*1000)
+              if(setup)setup.begin(j,now,stepMs)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
                 // The marker sequence opens on step zero and its first
@@ -558,8 +563,8 @@ globalThis.StudioBenchmark=(()=>{
               const elapsed=timing.stepTime(t=>secondsAt(j*24+t)-base)
               if(band){
                 if(j&&loadSteps[j].scene!==loadSteps[j-1].scene)band.voices.stop(when)
-                // Only the silent load mix counts here. Reuse the voice
-                // timestamps above, with no extra reads of the audio clock.
+                // Only the silent load mix counts here. The full minute
+                // adds two clock reads to bracket the meter work.
                 const roll=loadSteps[j].position>=5?
                   {step:j+1,stepMs,preview,restarted,voices:0,lateVoices:0,minMarginMs:Infinity}:null
                 schedule(load,band,loadSteps[j],7-loadSteps[j].position,elapsed,roll)
@@ -567,11 +572,14 @@ globalThis.StudioBenchmark=(()=>{
                   roll.minMarginMs=round(roll.minMarginMs)
                   rollTrace.push(roll)
                 }
+                if(setup)setup.meterIn(j,ctx.currentTime)
                 loadMeter.getFloatTimeDomainData(samples)
-                for(const sample of samples)loadPeak=Math.max(loadPeak,Math.abs(sample))
+                for(let k=0;k<samples.length;k++)loadPeak=Math.max(loadPeak,Math.abs(samples[k]))
+                if(setup)setup.meterOut(j,ctx.currentTime)
               }
               if(session)session.step(j,restarted,samples,when,now,ctx.sampleRate)
               schedule(song,graph,steps[j],steps.length-j,elapsed)
+              if(setup)setup.end(j)
               when+=elapsed(24)
               j++
               if(band)timing.previewNext(load,loadSteps[j])
@@ -592,7 +600,9 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+      return {wav,trace,...(setup?{setup:setup.finish(timing)}:{}),
+        ...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+        fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,
         earlyChordSteps:timing.earlyChordSteps,restCoverSteps:timing.restCoverSteps,
         ...(timing.lateHistory.length?{lateHistory:timing.lateHistory}:{}),
         clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
@@ -736,6 +746,8 @@ globalThis.StudioBenchmark=(()=>{
         (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
         (r.earlyChordSteps?r.earlyChordSteps+' opening chords protected · ':'')+
         (r.restCoverSteps?r.restCoverSteps+' rests read early · ':'')+
+        (r.fillSteps?r.fillSteps+' dense fills protected · ':'')+
+        (r.tailSteps?r.tailSteps+' steps protected after paired rolls · ':'')+
         (r.lateHistory?.length?'First late voice at step '+r.lateHistory[0].step+' · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+

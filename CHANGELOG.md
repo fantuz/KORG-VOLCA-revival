@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.30 · Dense passages and longer scene playback](https://github.com/fantuz/KORG-VOLCA-revival/issues/277)
+
+| Try it | What changed |
+| --- | --- |
+| [Play a dense passage](workstation/mac-timing-2.30.md) | Balanced can prepare a busy fill earlier. Inspect the time spent on individual voices and the meter in a saved minute. |
+| [Compare Intel starts](.github/workflows/studio-intel-230.yml) | Compare the published 2.28 and 2.29 apps in both orders. Chromium opens the editors extracted from the same disk images. |
+| [Replay recorded jumps](monotribe/scenes.md) | Known launches can queue 1.5 seconds ahead. Follow pending releases when the incoming clock changes or stops. |
+| [Compare MONOTRIBE clips](workstation/guide-2.30.md) | Compare part and global views, keep references to both recordings and distinguish a necessary change from an uncertain step. |
+| [Review upgrade stops](desktop/install_check.md) | Compare a launch and a project import. A second resource check can show what changed after access returned. |
+
 ## [Studio 2.29 · Backing notes and scene playback](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.29.0) · 23 December 2026
 
 | Try it | What changed |

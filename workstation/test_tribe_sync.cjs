@@ -6,6 +6,81 @@ require('../recovery/preservation.js')
 require('../recovery/rig.js')
 require('./tribe_sync.js')
 const T=TribeSync,P=Preservation
+test('Every part view covers all ternary lane notes and never infers from an unknown display',()=>{
+  for(const [j,view] of ['Synth','Kick','Snare','Hat','Unknown'].entries()){
+    for(let pattern=0;pattern<81;pattern++){
+      const values=Array.from({length:4},(_,i)=>[null,true,false][Math.floor(pattern/3**i)%3])
+      const all=2**values.filter(x=>x===null).length
+      for(const light of ['Unknown','Lit','Dark','Blinking']){
+        const row=T.possibilities(values,light,view)
+        const free=view==='Unknown'||light==='Unknown'
+        const count=free?all:light==='Blinking'?0:values[j]===null?all/2:
+          values[j]===(light==='Lit')?all:0
+        assert.equal(row.count,count)
+        if(free||!count)assert.deepEqual(row.implied,[])
+      }
+    }
+  }
+})
+
+test('Global and individual evidence leave the sources intact across export and reload',()=>{
+  const {earlier,later}=T.examplePair(),before=JSON.stringify([earlier,later])
+  const a=T.comparePanel(earlier,later,'A'),b=T.comparePanel(earlier,later,'B')
+  assert.deepEqual(a[1],{state:'Uncertain',common:4})
+  assert.deepEqual(a[2],{state:'Changed',forced:['Hat']})
+  assert.deepEqual(a[6],{state:'Uncertain',common:1})
+  assert.deepEqual(b[2],{state:'Changed',forced:[]})
+  assert.equal(a[0].state,'Same')
+  const copy=T.openFile(JSON.stringify(T.pair(earlier,later)))
+  assert.deepEqual(copy,{format:'revival-monotribe-comparison/1',earlier,later})
+  copy.later.panel.A.lanes[3][2]=false
+  assert.deepEqual(T.comparePanel(copy.earlier,copy.later,'A')[2],{state:'Conflict',earlier:false,later:true})
+  copy.later.units.B.position='live'
+  assert.equal(T.comparePanel(earlier,copy.later,'B')[2].state,'Different sources')
+  assert.equal(JSON.stringify([earlier,later]),before)
+  assert.deepEqual(T.remove(T.append(later),1),later)
+  assert.equal(T.parse(JSON.stringify(T.selectView(later,'A','All parts'))).format,earlier.format)
+  const max=w=>{for(let i=1;i<T.maxCycles;i++)w=T.append(w);return w}
+  const many=T.pair(max(earlier),max(later))
+  assert.deepEqual(T.openFile(JSON.stringify(many,null,2)),many)
+})
+
+test('Compare only matching evidence types and reject ambiguous or corrupt saves',()=>{
+  const {earlier,later}=T.examplePair()
+  assert.throws(()=>T.pair(earlier,T.example()))
+  assert.throws(()=>T.pair(earlier,{...later,example:false}))
+  assert.throws(()=>T.selectView(earlier,'C','Hat'))
+  assert.throws(()=>T.comparePanel(earlier,later,'X'))
+  for(const edit of [w=>w.later.views.A='BD',w=>delete w.later.views.B,w=>w.extra=0,
+    w=>w.later.panel.B.lights.push('Unknown'),w=>w.earlier.views={A:'Hat',B:'Hat'},
+    w=>w.earlier.panel.B.lanes[0][0]='on',w=>w.earlier.reference='A'.repeat(161)]){
+    const w=T.examplePair()
+    edit(w)
+    assert.throws(()=>T.openFile(JSON.stringify(w)))
+  }
+  const raw=JSON.stringify(T.examplePair())
+  assert.throws(()=>T.openFile(raw.replace('"views"', '"views":{},"views"')))
+  assert.throws(()=>T.openFile(' '.repeat(65536)+raw))
+  assert.throws(()=>T.parse(raw))
+  assert.deepEqual(T.openFile(JSON.stringify(T.example())),{earlier:null,later:T.example()})
+})
+
+test('Exhaust all 256 fully observed transitions for each unit',()=>{
+  for(const side of ['A','B']){
+    const first=T.withLights(T.example()),second=structuredClone(first)
+    first.panel[side].lights.fill('Unknown')
+    second.panel[side].lights.fill('Unknown')
+    for(let a=0;a<16;a++)for(let b=0;b<16;b++){
+      for(let i=0;i<4;i++){
+        first.panel[side].lanes[i][0]=!!(a&1<<i)
+        second.panel[side].lanes[i][0]=!!(b&1<<i)
+      }
+      const row=T.comparePanel(first,second,side)[0]
+      assert.equal(row.state,a===b?'Same':'Changed')
+      if(a!==b)assert.deepEqual(row.forced,['Synth','Kick','Snare','Hat'].filter((_,i)=>(a^b)&1<<i))
+    }
+  }
+})
 test('Every ternary note mask and aggregate light preserve exactly the compatible combinations',()=>{
   const states=[null,false,true]
   for(let n=0;n<81;n++)for(const lamp of ['Unknown','Lit','Blinking','Dark']){

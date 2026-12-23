@@ -1,6 +1,7 @@
 """Controlled Windows sharing conflicts in a hosted, disposable text installation."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import os
 from pathlib import Path
@@ -174,12 +175,18 @@ def long_reader(root):
         release.start()
         try:
             gate = guard.observe_roles(paths, start=start)
-            later = guard.follow_sharing(paths, gate, start)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                users = pool.submit(file_users.after_conflict, paths, gate, start)
+                later = guard.follow_sharing(paths, gate, start)
+                during = users.result()
+            after = file_users.after_release(paths, during, later, start)
         finally:
             release.join()
-    print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later)), flush=True)
+    print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later,
+                          during=during, after=after)), flush=True)
     if (gate[0]["result"] != "still-busy" or set(gate[0]["codes"]) != {32} or guard.released(gate[0])
             or len(later) != 1 or later[0]["result"] != "available" or later[0]["codes"][-1] != 0
+            or len(after) != 1 or after[0]["firstFreeMs"] != later[0]["samplesMs"][-1]
             or later[0]["samplesMs"][0] <= gate[0]["samplesMs"][-1]
             or path.read_bytes() != b"old"):
         raise ValueError("Long reader did not survive the initial gate and clear afterward")

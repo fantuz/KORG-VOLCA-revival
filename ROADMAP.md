@@ -80,7 +80,9 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.29 results](workstation/results-2.29.md) · [Public release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.29.0) · [Replay the timing evidence](workstation/check_release229.cjs) · [Replay three Windows locks](desktop/test_locks229.py)
 
-**Proposed Studio 2.30**
+[Studio 2.30](https://github.com/fantuz/KORG-VOLCA-revival/issues/277) adds [dense step measurements](workstation/mac-timing-2.30.md), a [paired Intel experiment](.github/workflows/studio-intel-230.yml), [longer scene replay](monotribe/scenes.md), [two-clip comparisons](workstation/guide-2.30.md) and [Windows launch controls](desktop/install_check.md).
+
+**Studio 2.30 research questions**
 
 1. Measure how long individual voices and analyser work take during [dense steps on Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/issues/276) and [Intel](https://github.com/fantuz/KORG-VOLCA-revival/issues/57). Replay steps 94–95 and 146 with the original score and preserve the order of all notes. Check the cost of measuring these delays.
 2. Compare Intel desktop 2.28 and 2.29 in both orders on the same Mac. Keep the browser as a control and break down cold startup by audio context, graph and clock wait. Continue [wall and audio clock comparisons](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) alongside the upper tail of startup times.

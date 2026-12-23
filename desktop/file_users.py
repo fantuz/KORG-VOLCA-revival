@@ -68,15 +68,35 @@ def snapshot(path, *, fixture_pid=None):
         return dict(state="unknown")
 
 
+def _observe(paths, role, origin):
+    start = time.monotonic()
+    observation = snapshot(paths[role])
+    return dict(fileRole=role, startedMs=round((start - origin) * 1000),
+                endedMs=round((time.monotonic() - origin) * 1000), **observation)
+
+
 def after_conflict(paths, gate, origin):
     """Inspect only files still busy at the deadline. Leave results unchanged."""
+    return [_observe(paths, row["fileRole"], origin) for row in gate
+            if row["result"] == "still-busy" and row["codes"][-1] in (32, 33)]
+
+
+def after_release(paths, initial, followup, origin):
+    """Compare aggregate counts only after a successful delayed read."""
+    previous = {item["fileRole"]: item for item in initial}
     result = []
-    for row in gate:
-        if row["result"] != "still-busy" or row["codes"][-1] not in (32, 33):
-            continue
+    for row in followup:
         role = row["fileRole"]
-        start = time.monotonic()
-        observation = snapshot(paths[role])
-        result.append(dict(fileRole=role, startedMs=round((start - origin) * 1000),
-                           endedMs=round((time.monotonic() - origin) * 1000), **observation))
+        if role not in previous or row["result"] != "available" or row["codes"][-1] != 0:
+            continue
+        before = previous[role]
+        after = _observe(paths, role, origin)
+        first_free = row["samplesMs"][-1]
+        # A slow first query can overlap the successful read. Categorize
+        # that result as unknown, even if both queries returned a list.
+        comparison = "unknown"
+        if (before["state"] == after["state"] == "observed"
+                and before["endedMs"] < first_free <= after["startedMs"]):
+            comparison = "same" if before["categories"] == after["categories"] else "changed"
+        result.append(dict(firstFreeMs=first_free, comparison=comparison, **after))
     return result

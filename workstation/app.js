@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.29'
-  document.title='Volca Revival Studio 2.29 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.30'
+  document.title='Volca Revival Studio 2.30 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1078,12 +1078,14 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
-      const mix=S.params(p,c.scene,i,n)
       const options={chase:chaseFlux,recording:write&&i===part}
       const events=S.playEvents(p,c.scene,i,n,n+remaining,options)
       // The wire has integer note numbers. Keep pitch changes in the step
       // where they occur so a stop or seek can still cancel the unsent ones.
       const wire=ports.notes&&(p.monotribeFlux||p.monotribeMotion)&&(i===4||i===8)
+      // An empty local step has no envelope to build. A separate MIDI
+      // pitch change may still need the part settings on a held note.
+      const mix=events.length||wire?S.params(p,c.scene,i,n):null
       if(wire&&S.audible(p,i)){
         const stampMs=t=>elapsed(t)*1000
         for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true,notesOnly:!globalThis.StudioAutomation?.sending}))

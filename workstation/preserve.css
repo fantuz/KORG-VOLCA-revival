@@ -18,6 +18,23 @@
 #tsLights summary{cursor:pointer;font-size:14px;font-weight:700}
 #tsLights [hidden]{display:none}
 #tsLampPanel .actions{gap:5px}
+#tribeSync .tsView{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tsView{max-width:170px}
+#tsCompare{border-top:1px solid var(--line);margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#tsCompare .tsSources{display:grid;gap:5px;margin:8px 0;overflow-wrap:anywhere}
+#tsSources>div{display:grid;grid-template-columns:75px minmax(0,1fr);align-items:baseline;gap:4px;background:#202730;padding:7px 10px;border-radius:5px}
+#tsSources b{color:var(--mint)}
+#tsSources small{grid-column:2;color:#bfccda}
+#tsVerdicts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#tsVerdicts button{display:grid;min-width:0;gap:2px;padding:5px 0;justify-items:center;background:#202730;color:var(--sub);border:1px solid transparent}
+#tsVerdicts button[data-state="Same"]{background:#1b3838;color:var(--mint)}
+#tsVerdicts button[data-state="Changed"]{background:#47391f;color:#ffcf87}
+#tsVerdicts button[data-state="Conflict"]{background:#542d21;color:#ffad9a}
+#tsVerdicts button[aria-pressed=true]{border-color:currentColor}
+#tsVerdicts b{font-size:16px}
+#tribeSync #tsVerdict{color:var(--text)}
+#tribeSync #tsPairStatus.tsBad{color:#ffd395}
+#tsPairStatus:empty{display:none}
 #tsLampPanel button{padding:6px 10px;font-size:13px;min-height:34px}
 #tsLampPanel .actions button[aria-pressed=true]{background:var(--mint);color:#102221}
 #tsLampPanel b{font-size:12px}

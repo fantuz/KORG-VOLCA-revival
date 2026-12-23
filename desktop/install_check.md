@@ -89,15 +89,15 @@ Run `python -m unittest desktop.test_recover_windows` for the inert local checks
 
 ## Interrupted upgrade, rollback and retry
 
-Each runner downloads the matching [2.24 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.24.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.24.json). The published Studio 2.24 files came from the second build. The other candidate has different native hashes. An altered record or download stops the test before installing the older app. Studio also checks the installed 2.24 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/1a509be870387a498df696bf9df1ea7bd09ca92c/studio.html) before opening it.
+Each runner downloads the matching [2.29 packages](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.29.0). The [upgrade test](upgrade.py) requires the exact SHA-256 from the release section of the [published installation records](../workstation/installations-2.29.json). An altered record or download stops the test before installing the older app. Studio also checks the installed 2.29 editor against the [released source](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.29.0/studio.html) before opening it.
 
 The [profile test](upgrade.cjs) uses [Playwright for Electron](https://playwright.dev/docs/api/class-electron) to run each installed executable with the sandbox enabled, muted audio and no MIDI device requests. Each package pair has its own temporary [user data folder](https://www.electronjs.org/docs/latest/api/app#appgetpathname). The test checks the running app version, page location and profile path.
 
-1. Start 2.24 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
-2. Upgrade to 2.25 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
-3. Open 2.25 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
-4. Reinstall the matching 2.24 package. Check the snapshot again and restore it to a separate, empty location. Open 2.24 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
-5. Retry 2.25 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
+1. Start 2.29 with an empty profile. Save a three-sample Prism Circuit arrangement called *Saved performance* as Project MIDI outside the app. Change the title and tempo, let the editor save *Earlier rehearsal* as the local draft and create a verified Librarian checkpoint. Close Studio and take a verified snapshot of the profile.
+2. Upgrade to 2.30 at the same executable path. Run Setup or `dpkg --install` over the existing installation. On Mac, replace the whole app bundle and check its signature. For portable editions, replace the entire extracted folder. Use the same replacement method in each direction without uninstalling.
+3. Open 2.30 on the original profile. Verify the draft and checkpoint against the original digests. Import *Saved performance* through the file input and require all three samples and a byte-identical Project MIDI export. Close the app. The test driver writes a pending receipt and exits with code 75 before accepting the update. A fresh driver must reopen the changed draft and verify the checkpoint and song.
+4. Reinstall the matching 2.29 package. Check the snapshot again and restore it to a separate, empty location. Open 2.29 on the restored copy, leaving the upgraded profile alone. Verify *Earlier rehearsal* and its checkpoint, then import and re-export *Saved performance* again.
+5. Retry 2.30 on the recovered profile. Verify the saved song, samples and checkpoint on launch and again after restart. Check the untouched snapshot, remove Studio and verify that the external files and packages are unchanged.
 
 The profile digest covers relative file and folder names and file contents. It excludes file permissions, timestamps and five root-level Chromium session entries (`SingletonCookie`, `SingletonLock`, `SingletonSocket`, `DevToolsActivePort` and `RunningChromeVersion`). Unexpected links fail the check. Only compare snapshot digests within the same trial.
 
@@ -115,17 +115,22 @@ The first pass runs in [Preparing to Install](https://jrsoftware.org/inno-setup/
 
 Both passes cover three filenames and their presence, without comparing contents. A reader can still arrive between releasing the final checks and copying files. Neither pass reserves files throughout replacement or covers power loss.
 
-The [hosted test](setup_steps.py) keeps a read handle on the 2.24 EXE while the actual 2.25 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
+The [hosted test](setup_steps.py) keeps a read handle on the 2.29 EXE while the actual 2.30 installer attempts to upgrade it. [Windows sharing rules](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) prevent an exclusive open during that interval. The gate requires [Inno exit code 7](https://jrsoftware.org/inno-setup/documentation/topic_setupexitcodes.htm), the guard marker and nine consecutive executable sharing violations. A different refusal or a successful install fails the control. After closing the reader, the test must obtain an exclusive read before the normal upgrade can proceed. The receipt includes this trace as `busyDestination.recheck`.
 
 The receipt's `busyDestination` record compares SHA-256 measurements from each side of that refused upgrade. They cover every directory name, relative filename and file content under the installation, the bytes of the Start menu shortcut and the profile digest described above. Setup must leave the old version registered and the executable and editor in place. The gate also matches the profile digest to the original saved snapshot. These checks omit registry values other than the displayed version, timestamps and permissions.
 
 ### Reopening a project during an upgrade
 
-The 2.29 [driver](upgrade.cjs) opens the prior edition three times on a disposable Windows host. Each visit starts from a separate verified copy of the same saved profile. Each verifies the original draft and checkpoint, imports the three-sample Project MIDI and verifies the exported bytes. The same ready and finish signals keep the imported song open through each comparison.
+The 2.30 [driver](upgrade.cjs) opens the prior edition four times on a disposable Windows host. Each visit starts from a separate verified copy of the same saved profile and checks the three-sample draft and checkpoint. The test holds the window open using the same ready and finish signals. Each of the first three visits waits 1.2 seconds after readiness, matching the eight 150 ms waits in the Setup sharing check.
 
-1. **Reopen alone** (`reopen-only`) waits 1.2 seconds with no controlled reader. This matches the eight 150 ms waits in the Setup sharing check.
-2. **Reopen with a reader** (`reopen-reader`) holds the executable open for the same interval. An exclusive read must return sharing code 32 while it is held. The reader closes before Studio exits. Setup never runs during this control. The receipt retains `busyDestination.readerControlCode`. The installed files, registration, Start menu shortcut and original profile must be intact after each of the first two visits.
-3. **Reopen during Setup** (`reopen`) keeps the app running while a controlled reader holds the executable and Setup attempts an upgrade. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). A running copy of Studio alone does not establish a sharing conflict.
+| Visit | Open score | What runs while Studio is open |
+| --- | --- | --- |
+| `launch-only` | *Earlier rehearsal* | The app loads the draft. The driver skips reading, importing and exporting the Project MIDI. |
+| `reopen-only` | *Saved performance* | The driver imports the saved project and later verifies the re-export. No controlled reader or installer runs. |
+| `reopen-reader` | *Saved performance* | The driver holds a reader on the executable. An exclusive read must report sharing code 32 while held. The reader closes before Studio exits. |
+| `reopen` | *Saved performance* | A reader holds the executable while Setup attempts an upgrade. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). |
+
+The receipt retains `busyDestination.readerControlCode`. The installed files, registration, Start menu shortcut, original profile and external Project MIDI must remain intact after each control. A conflict on the launch control stops the test before it imports any project.
 
 After Setup exits, the same open page must still have the identical score, checkpoint and autosaved draft. It must export the original Project MIDI bytes. The test checks the saved file and untouched profile separately and records `busyDestination.projectReopened`. Only then can a normal upgrade start. This tests a project open through a refusal. Close Studio before upgrading on your own computer.
 
@@ -133,7 +138,7 @@ After Setup exits, the same open page must still have the identical score, check
 
 The observer starts before each launch. When Node sees a successful [Electron child exit](https://nodejs.org/api/child_process.html#event-exit), it publishes a timestamp to the test driver. The driver samples the executable, editor and metadata in one pass and repeats only pending sharing or lock conflicts. A persistent conflict, missing file or access error stops this test before the next visit. The journal keeps the `exit-read` readings even on a refusal.
 
-The Windows Setup receipt contains nine `exitReads` entries in order, `seed`, `reopen-only`, `reopen-reader`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The three extra visits use the previous release. The six standard visits are unchanged. Each entry includes the following measurements.
+The Windows Setup receipt contains ten `exitReads` entries in order, `seed`, `launch-only`, `reopen-only`, `reopen-reader`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The four extra visits use the previous release. The six standard visits are unchanged. Each entry includes the following measurements.
 
 | Field | Interpretation |
 | --- | --- |
@@ -155,9 +160,11 @@ When a file remains busy at the gate, an `exit-processes` journal entry records 
 
 If sharing code 32 or lock code 33 persists, [the diagnostic](file_users.py) asks Windows Restart Manager which applications or services are using that particular installed file. It starts after the two-second check and runs alongside the follow-up samples. The `exit-resources` journal records the file role, observation interval and counts by category. It omits paths, process IDs, application and service names and session data. The observer never requests shutdown or restart.
 
+If a follow-up read later succeeds, `exit-resources-after` records a second snapshot of the same file. Its `firstFreeMs` field gives the first successful follow-up read relative to the start of sampling. Compare this with the second snapshot's `startedMs` and `endedMs`. Waiting for other busy files can delay that snapshot. The journal labels the aggregate counts `same` or `changed` only when both queries returned lists and the first query finished before the successful read. Otherwise the comparison is `unknown`. Identical counts could represent different processes. A successful later read leaves the original two-second refusal intact.
+
 An empty result means Windows listed no users at query time. A category such as `service` is a lead. It cannot prove who denied exclusive access. A failed or incomplete query is `unknown`, with a numeric Windows error when available. All three outcomes leave the failed exit check unchanged. See Microsoft's [resource registration](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmregisterresources), [affected application list](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmgetlist) and [application types](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/ne-restartmanager-rm_app_type).
 
-The [Windows preflight](../.github/workflows/studio-guard.yml) checks visibility on a temporary text file. A separate process holds it open, then closes it. Look for `resource-reader` in the logs. A positive calibration reports `fixture` during the hold and an empty category list after release. Exclusive reads must independently return code 32 and then zero. This experiment uses a known process only on the disposable file.
+The [Windows preflight](../.github/workflows/studio-guard.yml) checks visibility on a temporary text file. A separate process holds it open, then closes it. Look for `resource-reader` in the logs. A positive calibration reports `fixture` during the hold and an empty category list after release. Exclusive reads must independently return code 32 and then zero. This experiment uses a known process only on the disposable file. The separate `long-reader` fixture holds a disposable file for three seconds and records the initial and later snapshots alongside the failed gate and successful follow-up.
 
 ### Compare the three reopens
 
@@ -165,11 +172,15 @@ The [Windows preflight](../.github/workflows/studio-guard.yml) checks visibility
 
 [Studio 2.28’s independent run](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/installations-2.28.json) found a conflict on the first launch of the previous edition, before either reopen. The executable was still busy at 4,765 ms. The first successful follow-up was at 5,015 ms. The other two files were readable at 31 ms. The process check saw zero matching Studio processes. The owner remains unknown.
 
-Compare `seed` and all three reopen rows first on the same host, then on a second host using the [independent recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-install-recheck.yml) with identical package digests. Compare the last conflict, first successful read, observer delay and `reopen-control` duration. Setup adds startup and teardown time to the third visit. The order is fixed, and an unrelated reader can arrive at any point. A difference alone cannot identify the cause.
+[Studio 2.29's Windows diagnostics](../workstation/results-2.29.md#windows-file-locks-and-recovery) found the same symptom after an import with and without a controlled reader. Both executables were still busy at 2,750 ms and first observed free at 3,000 ms. A retry on another host became available at 4,250 ms. All three snapshots showed one console-category user. Those runs lacked a second snapshot after release.
 
-Replay the original failed sequence without launching Studio or running an installer.
+Compare `launch-only` with `reopen-only` on the same host to isolate the project import and export. Then compare the reader and Setup controls. Repeat on a second host using the [independent recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-install-recheck.yml) with identical package digests. Compare the last conflict, first successful read, observer delay and `reopen-control` duration. Setup adds startup and teardown time to the fourth visit. The order is fixed, and an unrelated reader can arrive at any point. A difference alone cannot identify the cause.
+
+Replay the previous failures and check both controls without launching Studio or running an installer.
 
 ```console
+node --test desktop/test_upgrade_exit.cjs
+python -m unittest desktop.test_locks229 desktop.test_install_check.InstallTests.test_release_snapshot_requires_confirmed_read_and_separate_intervals
 python -m unittest desktop.test_install_check.InstallTests.test_replay_227_refused_reopen_and_late_release_with_unknown_process_count
 python -m unittest desktop.test_install_check.InstallTests.test_replay_228_seed_lock_keeps_a_resource_hint_separate_from_the_failure
 ```
@@ -187,7 +198,7 @@ Setup reports which file it could not read. The **executable** runs Studio, the 
 
 For every check Setup uses [CreateFileW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) with read access, no sharing and `OPEN_EXISTING`. It reads the result with [DLLGetLastError](https://jrsoftware.org/inno-setup/documentation/topic_isxfunc_dllgetlasterror.htm). A missing file or path on the first attempt is expected for a fresh install. A disappearance after a conflict cannot clear that check. Windows reports whether the probe succeeded, without identifying the application holding a file.
 
-The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` and `setup-final` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. The driver marks missing initial evidence as `unconfirmed`. Both 2.24 and 2.25 perform two passes. The current installer must also report three complete file replacements for a successful test. Full logs stay in temporary folders on the disposable runner.
+The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` and `setup-final` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. The driver marks missing initial evidence as `unconfirmed`. Both 2.29 and 2.30 perform two passes. The current installer must also report three complete file replacements for a successful test. Full logs stay in temporary folders on the disposable runner.
 
 After a confirmed refusal for code 32 or 33 on a disposable test host, `setup-recheck` records up to 21 exclusive read attempts at roughly 100 ms intervals over a two-second window. `samplesMs` lists elapsed milliseconds from the start of observation after Setup exits. The last sample includes scheduling and read time. A result of `available` gives the first observed success, `still-busy` means the file stayed occupied through sampling, `late` marks a success outside the gate and `failed` stops on another error (−1 if no code was available). A successful read cannot reverse a failed upgrade or trigger an automatic retry.
 
@@ -262,7 +273,7 @@ On Windows Server 2025, one host carries out ten steps. Each step checks the sou
 | `prepare` | Package inventory, verified previous installer and saved Project MIDI | 240 s | 6 min |
 | `clean` | Clean launch, removal of app, registration and shortcut | 360 s | 8 min |
 | `seed` | Old installation, saved profile and three-sample project | 300 s | 7 min |
-| `busy` | Reference reopen followed by refused upgrade, exclusive access regained and original installation preserved | 160 s | 4 min |
+| `busy` | Launch-only, imported project and reader controls followed by refused upgrade, exclusive access regained and original installation preserved | 160 s | 4 min |
 | `update` | Controlled interruption after the first close and successful restart | 360 s | 8 min |
 | `rollback` | Old version installed again and verified | 165 s | 5 min |
 | `restore` | Verified snapshot copied into a separate profile and reopened | 220 s | 6 min |

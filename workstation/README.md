@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.29
+# Volca Revival Studio 2.30
+
+**[Compare two MONOTRIBE recordings](guide-2.30.md)** · Choose **Inventory → Monotribe SYNC → Compare two clips** in [Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian). See which steps must differ. [Check dense passages](mac-timing-2.30.md) or [replay recorded scenes](../monotribe/scenes.md) during a browser pause.
 
 **[Compare MONOTRIBE lights](guide-2.29.md)** · Open [Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian), choose **Inventory → Monotribe SYNC** and try the example. [Check early backing voices](mac-timing-2.29.md) or [replay a scene take](../monotribe/scenes.md).
 

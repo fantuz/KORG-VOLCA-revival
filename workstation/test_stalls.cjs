@@ -110,13 +110,14 @@ const offsets=steps.map(({scene,position},i)=>{
   return beats.concat(Score.events(markers.scenes[marker.scene][0],0,marker.position,14))
     .map(hit=>map.secondsAt(i*24+hit.offset)-map.secondsAt(i*24))
 })
-function replay(mode,enabled,phase,cost=setupMs,pauses=true){
+function replay(mode,enabled,phase,cost=setupMs,pauses=true,current=false){
   const t=new StudioTiming()
   t.select(mode)
   let due=t.begin({},song,steps[0]),wake=0,j=0,long=0
   while(j<steps.length){
     let now=wake
     t.wake(now*1000,due,now)
+    if(!current)t.tailUntil=null
     if(!enabled)t.sustainedUntil=null // keep all other 2.8 guards
     for(let budget=4;budget--&&j<steps.length&&due<now+t.horizon;){
       if(due-now>.208)long++
@@ -130,6 +131,9 @@ function replay(mode,enabled,phase,cost=setupMs,pauses=true){
       const at=map.secondsAt(j*24)
       due+=map.secondsAt(++j*24)-at
       t.previewNext(song,steps[j])
+      // Isolate the original sustained-wake intervention from 2.30's
+      // proactive reserve. Exercise the combined policy below too.
+      if(!current)t.fillPreview=t.afterPair=false
       if(pauses&&(j===49||j===50))now+=.060
     }
     wake=Math.max(now,wake+(t.settings.poll+(wake?0:phase))/1000)
@@ -139,7 +143,7 @@ function replay(mode,enabled,phase,cost=setupMs,pauses=true){
   return [t.late,t.restarts,t.lateVoices,long,t.sustainedGuards]
 }
 test('replay final-roll setup at all 20 millisecond timer phases',()=>{
-  const sweep=(mode,enabled,cost,pauses)=>Array.from({length:20},(_,i)=>replay(mode,enabled,i,cost,pauses))
+  const sweep=(mode,enabled,cost,pauses,current)=>Array.from({length:20},(_,i)=>replay(mode,enabled,i,cost,pauses,current))
     .reduce((total,row)=>row.map((x,i)=>x+total[i]),[0,0,0,0,0])
   for(const mode of ['live','stage'])
     assert.deepEqual(sweep(mode,true),sweep(mode,false))
@@ -147,6 +151,9 @@ test('replay final-roll setup at all 20 millisecond timer phases',()=>{
   assert.deepEqual(sweep('balanced',false),[0,0,100,0,0])
   assert.deepEqual(sweep('balanced',true),[0,0,0,80,80])
   assert.ok(sweep('balanced',true,500)[2]>0,'overruns beyond the window remain visible')
+  assert.deepEqual(sweep('balanced',true,setupMs,true,true).slice(0,3),[0,0,0])
+  assert.deepEqual(sweep('balanced',false,setupMs,true,true).slice(0,3),[0,0,0])
+  assert.ok(sweep('balanced',true,500,true,true)[2]>0)
 })
 
 test('Live protects the next busy local step after a severe wake and then expires',()=>{

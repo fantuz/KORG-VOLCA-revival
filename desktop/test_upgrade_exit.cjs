@@ -3,7 +3,12 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {EventEmitter}=require('node:events')
-const {closeAndWait}=require('./upgrade.cjs')
+const {createHash}=require('node:crypto')
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+const vm=require('node:vm')
+const {exercise,closeAndWait}=require('./upgrade.cjs')
 
 for(const first of ['close','exit']){
   test('independent close and child exit timestamps with '+first+' first',async t=>{
@@ -31,3 +36,54 @@ test('an abnormal exit cannot publish a successful stamp',async()=>{
   await assert.rejects(closeAndWait(app,1000,()=>{stamped=true}),/Unexpected Electron exit/)
   assert.equal(stamped,false)
 })
+
+for(const stage of ['launch-only','reopen-only']){
+  test(stage+' verifies the draft independently of Project MIDI import',async t=>{
+    const work=fs.mkdtempSync(path.join(os.tmpdir(),'studio-exit-'))
+    const file=name=>path.join(work,name)
+    t.after(()=>{
+      for(const name of fs.readdirSync(work))fs.unlinkSync(file(name))
+      fs.rmdirSync(work)
+    })
+    const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
+    const bytes=Buffer.from('synthetic song')
+    const draft={name:'Earlier rehearsal',samples:3}
+    const previous={draft:digest(JSON.stringify(draft)),checkpoint:'saved',project:digest(bytes)}
+    fs.writeFileSync(file('earlier.json'),JSON.stringify(previous))
+    fs.writeFileSync(file(stage+'-finished'),'')
+    // No Project MIDI exists on disk for launch-only. Any attempted read fails.
+    if(stage==='reopen-only')fs.writeFileSync(file('Performance.mid'),bytes)
+    let imported=0,exported=0,checks=0
+    const context=vm.createContext({
+      StudioPreservation:{},ports:{},playing:false,draftPaused:false,unsavedProject:false,
+      navigator:{},window:{},document:{getElementById:()=>({hasAttribute:()=>false})},
+      p:draft,storageKey:'draft',localStorage:{getItem:()=>JSON.stringify(context.p)},
+      StudioCheckpoints:{inspect:()=>{
+        checks++
+        return {points:[{copy:{pin:previous.checkpoint},name:draft.name}]}
+      }},
+      Score:{sampleCount:song=>song.samples},
+      MidiFile:{encode:()=>{exported++;return bytes}}
+    })
+    const page={
+      setDefaultTimeout(){},textContent(){return 'Desktop 1.2'},
+      evaluate:callback=>vm.runInContext('('+callback+')',context)(),
+      waitForFunction:(callback,arg)=>assert.ok(vm.runInContext('('+callback+')',context)(arg)),
+      setInputFiles(selector,source){
+        assert.equal(selector,'#file')
+        assert.equal(source,file('Performance.mid'))
+        imported++
+        context.p={name:'Saved performance',samples:3}
+      }
+    }
+    const result=await exercise(page,work,stage,'1.2.0')
+    assert.ok(fs.existsSync(file(stage+'-ready')))
+    if(stage==='launch-only'){
+      assert.deepEqual([imported,exported,checks],[0,0,3])
+      assert.deepEqual(result,{draft:previous.draft,checkpoint:previous.checkpoint,samples:3})
+    }else{
+      assert.deepEqual([imported,exported,checks],[1,1,4])
+      assert.deepEqual(result,{...previous,samples:3})
+    }
+  })
+}

@@ -138,7 +138,7 @@ test('Stop before a prepared launch clears its attacks and releases the currentl
   midi.stop()
   eq(queued,[])
   eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50])
-  ok(sent.some(m=>m[1]===128&&m[2]===50))
+  eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50])
   eq(sent.at(-1),[100,224,0,64])
   eq(sent.filter(m=>m[1]===252).length,1)
   const short=simulator({replay,clearable:false})
@@ -147,14 +147,86 @@ test('Stop before a prepared launch clears its attacks and releases the currentl
 })
 
 test('beyond the replay reserve only the current slot is chased after multiple missed jumps',()=>{
-  const replay={steps:40,launches:[{at:8,slot:1},{at:16,slot:2},{at:24,slot:1}]}
+  const replay={steps:64,launches:[{at:8,slot:1},{at:32,slot:2},{at:40,slot:1}]}
   const {at,queued,sent}=simulator({replay})
   at(0)
-  at(1830)
-  at(2200)
+  at(2830)
+  at(3200)
   eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,51,51])
-  ok(!sent.some(m=>m[1]===248&&m[0]>=1812.5&&m[0]<1925))
-  ok(queued.every(m=>m[0]>=2200))
+  ok(!sent.some(m=>m[1]===248&&m[0]>=2812.5&&m[0]<2925))
+  ok(queued.every(m=>m[0]>=3200))
+})
+
+test('replay crosses two jumps during 1.2 s of silence from the UI, then ends with one Stop',()=>{
+  for(const offset of [-50,0,100]){
+    const replay={steps:19,launches:[{at:8,slot:2},{at:16,slot:1}]}
+    const {at,midi,sent,queued}=simulator({replay,offset})
+    at(0)
+    eq(midi.releaseState,'queued')
+    at(1200)
+    at(1500)
+    midi.stop()
+    eq(queued,[])
+    eq(midi.releaseState,'')
+    eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,52,51])
+    eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50,52,51])
+    eq(sent.filter(m=>m[1]===248).length,19*6)
+    eq(sent.filter(m=>m[1]>=250).map(m=>m[1]),[250,252])
+  }
+})
+
+test('a late Stop cancels a future repeat of the same key without releasing an unplayed key',()=>{
+  const replay={steps:30,launches:[{at:8,slot:1},{at:16,slot:0},{at:24,slot:2}]}
+  const {at,midi,sent,queued}=simulator({replay})
+  at(0)
+  at(650)
+  ok(queued.some(m=>m[1]===144&&m[2]===50))
+  midi.stop()
+  eq(queued,[])
+  eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50,51])
+})
+
+test('an incoming clock stopping one pulse before launch cannot send the next slot, even with trim',()=>{
+  for(const offset of [-50,0,100]){
+    const follower={steps:9,launches:[{at:8,slot:1}]}
+    const {at,queued,sent,midi}=simulator({follower,offset,clock:false})
+    at(0)
+    for(let n=1;n<=47;n++){
+      if(n===36)midi.scene(8,24)
+      at(n*2500/240)
+    }
+    eq(midi.releaseState,'pending')
+    ok(!queued.some(m=>m[1]===144))
+    midi.stop()
+    eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50])
+    eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50])
+    eq(midi.releaseState,'')
+  }
+})
+
+test('an incoming final sustain follows tempo changes without erasing an attack or reopening its gate',()=>{
+  for(const bpm of [90,200]){
+    const queue=[]
+    let now=0,clears=0
+    const port={send(data,at=now){queue.push([at,...data])},clear(){clears++;queue.length=0}}
+    const midi=player(port,{length:768,events:[{at:0,data:[144,60,99]}]},()=>now,
+      {follower:{steps:2,launches:[]},offset:50})
+    midi.advance(0,120,0,2)
+    eq(queue,[[50,144,60,99],[300,128,60,0]])
+    now=25
+    midi.advance(1/6,bpm,now,2)
+    eq(clears,0)
+    now=75
+    midi.advance(.5,bpm,now,2)
+    const due=now+50+1.5*15000/bpm
+    eq(clears,1)
+    eq(queue,[[due,128,60,0]])
+    eq(midi.releaseState,'queued')
+    now=due+1
+    midi.advance(1.99,120,now,2)
+    eq(clears,1)
+    eq(midi.releaseState,'')
+  }
 })
 
 test('rejoining a replay cannot chase automation from a slot the take skipped',()=>{

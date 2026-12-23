@@ -25,13 +25,20 @@ The take preserves musical steps and slot choices. It uses the final patterns fo
 
 ## If the browser stalls during replay
 
-Studio 2.29 opens the same `monotribe-scenes/1` files and uses the same buttons as 2.28.
+Studio 2.30 opens the same `monotribe-scenes/1` files and uses the same buttons as 2.28 and 2.29.
 
-**Internal clock.** On **Replay take**, Live can prepare 750 ms of the known route ahead of playback. Audio changes slots at the scheduled time even if the display freezes. MIDI outputs with a queue that can be cleared also receive advance timestamps for notes, bends, controllers, clock and the final releases and Stop. The reserve moves with playback, so a long take does not need thousands of scheduled steps at startup. **Stop** discards future events and releases held notes. At a natural end a positive MIDI offset can leave the transport active briefly while the last releases run.
+**Internal clock.** On **Replay take**, Live can prepare 1.5 seconds of the known route ahead of playback. Audio changes slots at the scheduled time even if the display freezes. MIDI outputs with a queue that can be cleared also receive advance timestamps for notes, bends, controllers, clock and the final releases and Stop. The reserve moves with playback, so a long take does not need thousands of scheduled steps at startup. **Stop** clears future events and releases the keys due to be sounding, even when another appearance of the same key is already scheduled. At a natural end a positive MIDI offset can leave the transport active briefly while the last releases run.
 
 The extended queue applies only to a saved route. Recording, ordinary playback and MIDI ports without a clear function retain a shorter MIDI window. A pause longer than the available lead can still interrupt the music. On return the internal player seeks the current slot and sounding gates, skipping missed attacks. If output clock has fallen behind, it resumes at a sixteenth with song position and Continue.
 
-**Incoming clock.** Audio waits for the actual launch pulse. If the page stops receiving pulses, the audio renderer fades out at the earlier of the estimated take end or 250 ms after the last pulse. A late batch cannot restart a lost clock. When no future launch or MIDI event remains, Live can timestamp the last held release up to 250 ms ahead using the measured tempo. A tempo change in that interval can alter the exact alignment. If the clock drops earlier, emergency MIDI release still requires the browser thread to run. Wait for the page to respond, then arm **Replay take** again and send a fresh Start.
+**Incoming clock.** Audio and MIDI wait for the actual scene launch pulse, even with negative output trim. If pulses stop, the audio renderer fades out at the earlier of the estimated take end or 250 ms after the last pulse. A late batch cannot restart a lost clock. In a final sustain with no more attacks or jumps, the player first estimates the release within 250 ms of the end. Once all earlier events are due, a cancellable port can move a future release when measured tempo changes by at least 5% and the estimate shifts by at least 12 ms. A note that already ended stays silent.
+
+| Beside Replay take | What it means |
+| --- | --- |
+| **MIDI release pending** | At least one scheduled note still needs a release time. A lost input clock during a frozen page can leave an external note sounding after local audio stops. |
+| **MIDI release queued** | All scheduled notes have release times and at least one release is still in the future. The port has accepted the request. Hardware delivery is unconfirmed. |
+
+The status follows the output queue, including upcoming notes. The display also pauses when the browser stalls. If clock loss interrupts a pending release, Live requests note-off when the page responds. Check any held notes, use **Panic** if needed, then arm **Replay take** again and send a fresh Start.
 
 ### File conventions
 
@@ -67,10 +74,25 @@ node monotribe/test_scenes_ui.cjs --long
 node monotribe/test_scene_take_ui.cjs
 node monotribe/test_scene_take_ui.cjs --long
 node monotribe/test_scene_stalls_ui.cjs
+node monotribe/scene_receiver_ui.cjs
+node monotribe/scene_receiver_ui.cjs --long
 node monotribe/scene_delay_ui.cjs
 ```
 
 Append the published Live URL or a local HTML path to a browser command. The browser uses simulated MIDI ports and a muted Web Audio graph. It samples the backing after gain changes. An independent pitch check distinguishes both units of both patterns, while the visible slot distinguishes repeated occurrences. The deterministic checks also cover 40–240 BPM, output offsets from −50 to +100 ms, worker revisions, the step limit and a stalled scheduler.
+
+### A 1.2 second pause in 2.30
+
+The [receiver rehearsal](scene_receiver_ui.cjs) uses a 61-step take that ends partway through a turn. A separate Worker consumes simulated MIDI while the page stalls. The longer test uses overlapping delayed copies of the muted audio monitor to sample more than one analyser window. This keeps the audio measurement independent of UI updates. No MIDI device or speaker is required.
+
+| Test | What to check |
+| --- | --- |
+| Pause before two internal launches | Both changes land. The receiver hears all eight note pairs, 366 clocks and one Start and Stop. Check the requested and processed message counts inside the pause. |
+| Pause before the ending | The last release is queued before the pause. Audio ends on the recorded step. The receiver ends with an empty queue. |
+| Stop before a pause | Only the first two notes play. No future slot sounds during the pause or afterwards. |
+| Incoming 192 → 156 BPM, pause one pulse before launch | Only five notes play. Local audio fades after about 250 ms. Check the later MIDI release request and the separate Worker receipt time. No output clock is echoed. |
+
+Worker delays reflect software scheduling. A message due very close to a pause boundary can land on either side. The rehearsal reports raw counts and checks individual delivery within the pause for deadlines at least 40 ms from both edges. The offline tests also check the final sustain at slower and faster tempos, negative and positive trim, and a 2.83-second gap that exhausts the reserve.
 
 ### Replaying through a blocked browser in 2.29
 

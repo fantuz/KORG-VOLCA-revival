@@ -2,6 +2,20 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.30
+
+Build the editors with `python -m workstation.bundle`, `python -m monotribe.page` and `python -m recovery.restore_page`. Use `python -m desktop.release --update` after changing versions. The [release process](desktop/RELEASE.md) covers staging, linked notes and integrity checks.
+
+| Goal | Local check from the repository root |
+| --- | --- |
+| Scheduling and evidence | `node --test workstation/test_mac230.cjs workstation/test_matched.cjs workstation/test_stalls.cjs workstation/test_tribe_sync.cjs monotribe/test_scene_take.cjs` |
+| Compare clips | `node workstation/test_recordings230_ui.cjs studio.html` checks the two saved worksheets, unchanged projects, rejected files and four viewport widths. |
+| Measure the observer | `node workstation/measure_dense230.cjs` compares clock reads and collection on a fixed schedule. Read the [timing notes](workstation/mac-timing-2.30.md). |
+| Separate MIDI receiver | `node monotribe/scene_receiver_ui.cjs docs/monotribe.html --long` tests two 1.2 second pauses, Stop and incoming clock loss. |
+| Windows replay | `python -m unittest desktop.test_locks229 desktop.test_install_check desktop.test_handoff` and `node --test desktop/test_upgrade_exit.cjs` use offline data. Actual installer tests run on disposable hosted machines. |
+
+The UI checks require Playwright Chromium. The [Intel startup workflow](.github/workflows/studio-intel-230.yml) checks the published Intel disk image digests and editor hashes before running each edition. A fresh process and a fresh user profile isolate each Live start. A process launch includes automation overhead. Treat it separately from recorder measurements. The second mode in each trial is Balanced and always follows Live.
+
 ## Studio 2.29
 
 Regenerate the checked-in editors with `python -m workstation.bundle`, `python -m monotribe.page` and `python -m recovery.restore_page`. Run `node --test workstation/test_mac229.cjs workstation/test_tribe_sync.cjs monotribe/test_scene_take.cjs`, then `node workstation/test_comparisons_ui.cjs studio.html` and `node monotribe/test_scene_stalls_ui.cjs` with Playwright and Chromium. Use the [timing procedure](workstation/mac-timing-2.29.md) and the [Intel workflow](.github/workflows/studio-intel-229.yml) for matched comparisons. The Intel workflow verifies the digest of each editor before measurement.

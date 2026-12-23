@@ -21,10 +21,14 @@ DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 160, "update": 3
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
 GUARD = guard.BUSY
-REOPENS = {"reopen-only": "reopened-only", "reopen-reader": "reopened-reader", "reopen": "reopened"}
+REOPENS = {"launch-only": "launched-only", "reopen-only": "reopened-only",
+           "reopen-reader": "reopened-reader", "reopen": "reopened"}
 CONTROL_SECONDS = (guard.SHARING_ATTEMPTS - 1) * .150  # Setup's eight waits
 EXIT_ORDER = ["seed", *REOPENS, *upgrade.STAGES[1:]]
-EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 4, 6, 6, 7, 8, 9, 9], strict=True))
+# Keep the six upgrade exits distinct from the previous-version controls.
+EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 1, 3, 3, 4, 5, 6, 6], strict=True))
+for _step in STEPS[STEPS.index("busy"):]:
+    EXIT_COUNTS[_step] += len(REOPENS)
 
 
 def read_exit_stamp(stamp):
@@ -137,7 +141,7 @@ class ObservedUpgrade(upgrade.Upgrade):
                 done.set()
             if failure and not stamp.is_file():
                 raise failure
-            observed, delay, _, rows = watch.result()
+            observed, delay, origin, rows = watch.result()
             try:
                 offset = int(closed.read_text(encoding="ascii")) - observed
             except (OSError, ValueError):
@@ -146,10 +150,16 @@ class ObservedUpgrade(upgrade.Upgrade):
                           appClosedMs=offset, driverDoneMs=returned - observed)
             for row in rows:
                 event("exit-read", row["result"], **timing, **row)
-            for sample in users.result():
+            initial = users.result()
+            for sample in initial:
                 event("exit-resources", **timing, **sample)
-            for row in follow.result():
+            later = follow.result()
+            for row in later:
                 event("exit-followup", row["result"], **timing, **row)
+            # Retain the failed gate and follow-up even if this final
+            # read-only query is unavailable. Never use it for acceptance.
+            for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin):
+                event("exit-resources-after", **timing, **sample)
             sample = process.result()
             if sample is not None:
                 state = "unknown" if sample["matchingProcesses"] is None else "observed"
@@ -186,7 +196,7 @@ def capture_original(app, work):
 
 
 def reopen_control(stage, app, setup, work, trial):
-    """Keep the imported project open while varying only the work after readiness."""
+    """Hold the previous app open after launch, then compare the imported project."""
     ready, finished = (work / (stage + suffix) for suffix in ("-ready", "-finished"))
     checks.absent(ready, finished)
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -199,7 +209,7 @@ def reopen_control(stage, app, setup, work, trial):
                     raise ValueError("Project did not reopen before control")
                 time.sleep(.025)
             started = time.monotonic()
-            if stage == "reopen-only":
+            if stage in ("launch-only", "reopen-only"):
                 time.sleep(CONTROL_SECONDS)
             else:
                 with app.executable.open("rb"):
@@ -215,7 +225,11 @@ def reopen_control(stage, app, setup, work, trial):
         finally:
             finished.touch(exist_ok=False)
         visit.result()
-    if (json.loads((work / (stage + ".json")).read_bytes()) != dict(trial.before, samples=3)
+    expected = dict(trial.before, samples=3)
+    if stage == "launch-only":
+        # No MIDI file read or export by the driver on this visit.
+        del expected["project"]
+    if (json.loads((work / (stage + ".json")).read_bytes()) != expected
             or pack.checksum(work / "Performance.mid") != trial.before["project"]):
         raise ValueError("Reopened project changed during control")
     event("reopen-control", "verified", stage=stage, elapsedMs=elapsed)

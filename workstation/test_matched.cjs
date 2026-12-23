@@ -149,13 +149,16 @@ test('advance notice protects first roll setups under modeled Intel Mac pressure
         assert.deepEqual(old,[0,prior,0,668,earlyBefore])
         // Track the extra early reads on the sustained paired-roll score.
         // A 154 ms setup warning already covers some of these later chords.
-        assert.deepEqual(roll,[0,0,0,668,earlyAfter])
+        // The Balanced 2.30 fill reserve reads one additional step more
+        // than 112 ms ahead in the 92 ms case, even without setup history.
+        const fill=mode==='balanced'&&cost===.092?1:0
+        assert.deepEqual(roll,[0,0,0,668,earlyAfter+fill])
         // With repeated 92 ms setup costs, Live 2.27 reads 49 steps more
         // than 112 ms ahead. The 2.28 repeat reserve also moves step 46
         // across that threshold. Both runs retain every voice.
         const earlier=mode==='live'&&cost===.092?1:0
         if(earlier)assert.deepEqual(sweep(mode,true,cost,true,false),[0,0,0,668,49])
-        assert.deepEqual(candidate,[0,0,0,668,earlyAfter+2*earlier])
+        assert.deepEqual(candidate,[0,0,0,668,earlyAfter+fill+2*earlier])
       }
     }
   }

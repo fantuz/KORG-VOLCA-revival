@@ -46,6 +46,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
+    this.fillSteps=this.tailSteps=0
+    this.tailUntil=null
+    this.afterPair=this.fillPreview=false
     this.earlyScene=null
     this.earlyChord=false
     this.gridOffset=0
@@ -343,6 +346,9 @@ globalThis.StudioTiming=class StudioTiming {
       if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
     }
     this.sampleClock(now,audio,ports,writing)
+    if(this.tailUntil!==null&&now>=this.tailUntil)this.tailUntil=null
+    if((this.afterPair||this.fillPreview)&&(!this.local(ports,writing)||ports?.notes))
+      this.cancelRollPair()
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if(this.earlyScene!=null&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
@@ -381,6 +387,10 @@ globalThis.StudioTiming=class StudioTiming {
     // Cover a short burst, then return to the previous policy.
     if(gap>=50&&this.mode!=='stage'){
       this.protect()
+      // A single delayed wake with a pair already in the queue preceded
+      // the Intel stall. Limit this reserve to the next 150 ms of wall
+      // time and at most the first three steps following the pair.
+      if(this.afterPair&&gap<1000)this.tailUntil=now+150
       const last=this.lastSlowWake
       // On a busy host even an on-time callback can run for 319 ms
       // inside a single roll. Give upcoming local chords one second
@@ -465,6 +475,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.tailUntil=null
+    this.afterPair=this.fillPreview=false
     this.earlyScene=null
     this.earlyChord=false
     this.pairTail=0
@@ -475,12 +487,13 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
+  get preview(){return this.fillPreview||this.tailUntil!==null||this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
+    if(this.tailUntil!==null)return .512
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
     if(this.extraRoll)return .432
     if(this.clockCoverUntil!==null||this.rollCover||this.gapCoverUntil!==null)return .400
-    if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
+    if(this.fillPreview||this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
     if(this.pressure)return .112
@@ -505,6 +518,9 @@ globalThis.StudioTiming=class StudioTiming {
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
+    if(this.tailUntil!==null)this.tailSteps++
+    if(this.fillPreview&&this.horizon===.400)this.fillSteps++
+    this.afterPair=this.fillPreview=false
     this.firstDue??=when
     if(when>now&&this.futureSteps.length<16)this.futureSteps.push(when)
     this.openingWindow=false
@@ -559,6 +575,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.afterPair=this.fillPreview=false
     this.earlyChord=false
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
@@ -580,6 +597,13 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
+    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16
+    this.afterPair=running&&this.pairTail>=3
+    if(!this.afterPair)this.tailUntil=null
+    // A local roll following a busy chord can consume most of 208 ms
+    // inside the step, even before the marker starts. Inspect at most
+    // the first 16 audible hits. Don't extend intervening sparse steps.
+    const fill=running&&this.stepVoices>=8&&this.horizon<.400
     // Step four of a cold Balanced opening had eight late backing voices
     // before any roll or repeat-stall warning. Keep the sparse intervening
     // steps editable. Never carry the opening reserve into another bar.
@@ -597,7 +621,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkAudible=fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -617,10 +641,11 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair||this.recentRoll?.again?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
+    this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
     // After the usual three-step guard, the 2.21 misses at 89, 187 and 277
     // had nine attacks in the first half of the step. Only those clusters
@@ -721,6 +746,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(miss)rows.push('First late voices at step '+miss.step+' · '+miss.voices+' late · '+miss.minimumMs+' ms minimum margin')
     if(this.earlyChordSteps)rows.push(this.earlyChordSteps+' opening chords protected at 208 ms')
     if(this.restCoverSteps)rows.push(this.restCoverSteps+' rests read early after a Live warning')
+    if(this.fillSteps)rows.push(this.fillSteps+' dense fills with 400 ms lookahead')
+    if(this.tailSteps)rows.push(this.tailSteps+' steps after paired rolls with 512 ms lookahead')
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')

@@ -66,6 +66,7 @@
     <button id="replayScenes" hidden>Replay take</button>
     <button id="saveScenes" hidden>Save take</button>
     <output id="takeStatus"></output>
+    <span id="releaseState" hidden></span>
     <details id="sceneHistory" hidden>
       <summary>Launch history</summary>
       <ol id="takeEvents"></ol>
@@ -340,6 +341,7 @@
   <p><b>Scene launch.</b> With Chain playing, tap a slot to start that pattern on the next turn or pattern boundary. The order continues from that slot. Tap another slot to replace a cue, or Cancel while it is queued. A late tap waits for the next boundary. A recording in progress finishes first. The pattern editor and saved order stay unchanged.</p>
   <p><b>Overdub.</b> Select a unit and pattern in the playback order. Overdub follows the next eight-position turn for that unit. Use a ribbon, Space and arrows, or notes on its input channel. Your held notes replace only the ticks you play. Lift to keep the backing. Stop or cancel to discard.</p>
   <p><b>Record scenes.</b> Stop, choose Record scenes and launch slots. With MIDI clock, send Start and clock. Stop to keep the take. Replay take repeats the landed jumps once. Play always follows the original order. Save take downloads a separate JSON file with the final patterns and up to 4,096 steps. Use Open to recover it. Save project and Studio export keep the set only. The take omits live tempo changes and uses completed overdubs throughout.</p>
+  <p><b>MIDI releases during replay.</b> Pending means that a note still needs its release. Queued means that the browser has received a future release time. Neither confirms delivery to the instrument. If incoming clock stops during a freeze, local sound can fade before the browser can send a release. Use Panic when the page responds if a note hangs.</p>
   <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Record uses the internal clock. Overdub follows either clock. Note input and sequencer output have separate switches.</p>
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Motion.</b> Open CC automation and choose Try motion demo. Play the filter sweep on A. Draw a new shape or move to a tick, adjust Value and press Set point. Record CC replaces one lane over the next complete turn. In Analog sound, choose a drum to adjust its level, tuning and decay.</p>

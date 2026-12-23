@@ -82,15 +82,39 @@ function instrument(){
     }
   }
   const frame=()=>Math.round(ctx.currentTime*ctx.sampleRate)
+  // The analyser holds only 32,768 frames. For the longer pauses capture
+  // overlapping delayed copies of that same post-fade monitor. Each copy
+  // ends one stride earlier. No extra signal reaches the audio output.
+  const history=[]
+  let stride=ring.length
+  function extendRing(){
+    const mute=ctx.createGain()
+    mute.gain.value=0
+    mute.connect(ctx.destination)
+    stride=Math.min(24576,Math.round(ctx.sampleRate/2))
+    for(let samples=stride;samples<ctx.sampleRate*1.8;samples+=stride){
+      const delay=ctx.createDelay(2),monitor=ctx.createAnalyser()
+      delay.delayTime.value=samples/ctx.sampleRate
+      monitor.fftSize=ring.length
+      tap.connect(delay).connect(monitor).connect(mute)
+      history.push(monitor)
+    }
+  }
   function capture(){
     if(!run)return
     const end=frame(), count=end-previous
     if(!count)return
-    tap.getFloatTimeDomainData(ring)
+    const blocks=[]
+    for(let i=0;i<=history.length&&i*stride<count;i++){
+      const source=i?history[i-1]:tap
+      source.getFloatTimeDomainData(ring)
+      blocks.unshift(ring.slice(-Math.min(stride,count-i*stride)))
+    }
     if(frame()!==end)return
     // Do not invent samples if a busy renderer missed an entire ring.
-    if(count>ring.length)run.missed+=count-ring.length
-    run.blocks.push(ring.slice(-count))
+    const capacity=stride*(1+history.length)
+    if(count>capacity)run.missed+=count-capacity
+    run.blocks.push(...blocks)
     previous=end
   }
   setInterval(capture,50)
@@ -206,7 +230,7 @@ function instrument(){
     delete data.blocks
     return {...data,hz,anchors,transitions,peak,openingMs,endMs,gapMs:1000*gap/rate,samples:pcm.length}
   }
-  window.rehearse={begin,finish,get done(){return run?.done},
+  window.rehearse={begin,finish,extendRing,get done(){return run?.done},
     disconnect(){input.state='disconnected';grant.dispatchEvent(new Event('statechange'))}}
 }
 

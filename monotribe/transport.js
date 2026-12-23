@@ -21,6 +21,14 @@ globalThis.TribeTransport=(()=>{
     let phase=0,cue=null
     let armed=null,record=null,replay=null,nextLaunch=0,prepared=0
     let followerGain
+    function releaseView(){
+      const state=replay?io.releaseState:''
+      const label=$('releaseState')
+      if(label.dataset.state===state)return
+      label.dataset.state=state
+      label.hidden=!state
+      label.textContent=state?'MIDI release '+state:''
+    }
     function sceneView(){
       sceneState(running,cue,{armed:!!armed,recording:!!record||armed==='record',
         replaying:!!replay||!!armed&&armed!=='record',count:record?.count??nextLaunch})
@@ -129,6 +137,7 @@ globalThis.TribeTransport=(()=>{
       followerGain=null
       running=false
       cue=null
+      releaseView()
       follows=0
       paint()
     }
@@ -271,8 +280,8 @@ globalThis.TribeTransport=(()=>{
     function replayAudio(at){
       const launches=replay.launches
       const horizon=at+TribePorts.replayLeadMs*cache.count/(1000*cache.buffer.duration)
-      // Advance the display only for landed jumps. Audio can prepare two
-      // adjacent eight-step launches at high tempos in the same callback.
+      // Advance the display only for landed jumps. Audio can prepare
+      // several adjacent eight-step launches in the same callback.
       let repaint=false
       while(cue&&cue.at<=at){
         phase=cue.phase
@@ -320,6 +329,7 @@ globalThis.TribeTransport=(()=>{
       try{scenes(at,cache.bpm)}
       catch{stop();notice('Scene launch stopped. Check audio access.');return}
       io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime),endStep())
+      if(replay)releaseView()
       if(running)ribbon.sync(at+phase)
     }
     function background(bpm){
@@ -461,6 +471,7 @@ globalThis.TribeTransport=(()=>{
       }
       if(!replay||pulseTime-pulseStamp<2500/target)
         io.advance(pos,target,pulseTime,endStep())
+      if(replay)releaseView()
       if(!running)return
       ribbon.sync(pos+phase)
       show(Math.floor(pos+phase)%count)
@@ -480,6 +491,7 @@ globalThis.TribeTransport=(()=>{
           return
         }
         const skipped=armed&&e.type==='continue'
+        const pendingRelease=e.type==='loss'&&replay&&io.releaseState==='pending'
         halt(['loss','disconnect'].includes(e.type)?e.type:'stop',e.type==='start')
         if(skipped)notice('Scene take cancelled. Arm again and send MIDI Start to begin at step 1.')
         if(['start','disconnect','locate'].includes(e.type))phase=0
@@ -488,7 +500,8 @@ globalThis.TribeTransport=(()=>{
         const labels={start:'Waiting for first clock',continue:'Waiting to continue',
           stop:'Stopped',pause:'Paused locally',loss:'Clock lost',disconnect:'Disconnected',
           locate:'Located at '+(Math.floor(e.position)+1)}
-        $('midiState').textContent=labels[e.type]+(e.type==='loss'||e.type==='pause'?' · Send Start or Continue.':'')
+        $('midiState').textContent=labels[e.type]+(pendingRelease?' · MIDI release requested. Check held notes.':'')+
+          (e.type==='loss'||e.type==='pause'?' · Send Start or Continue.':'')
         if(e.type==='disconnect'){cache=null;io.clockChanged();connected()}
       }
     })

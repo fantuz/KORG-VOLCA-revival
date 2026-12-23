@@ -99,6 +99,7 @@ async function main(){
           const ms=result.longestWake.windowMs
           if(ms===288)assert.ok(dense&&result===report.live,'Only local Live paired rolls use 288 ms')
           else if(ms===432)assert.ok(dense&&result===report.live,'Only repeated local Live rolls use 432 ms')
+          else if(ms===512)assert.ok(dense&&result===report.balanced,'Only dense Balanced can extend after a pair')
           else if(ms===448)assert.equal(result,report.balanced,'Only Balanced covers recurring severe delays')
           else assert.ok([36,75,112,208,400].includes(ms))
         }

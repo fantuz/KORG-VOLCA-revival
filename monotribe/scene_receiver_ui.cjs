@@ -1,4 +1,4 @@
-// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html]
+// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long]
 // Rehearse a partial final turn with an independent, simulated output queue.
 // A Worker time is software evidence only. No physical MIDI access or audio output.
 'use strict'
@@ -35,13 +35,20 @@ function receive(){
   postMessage('ready')
 }
 
-async function measure(browser,target,at){
-  const {page,set,errors,$}=await setup(browser,target)
+async function measure(browser,target,at,ms=500,action='replay'){
+  const {page,set,errors,$,click}=await setup(browser,target)
+  const external=action==='dropout',cancel=action==='cancel'
   const take={format:'monotribe-scenes/1',set,clock:'internal',steps:61,end:'stop',
     launches:[{at:16,grid:8,slot:1},{at:32,grid:32,slot:2},{at:40,grid:8,slot:1}]}
   await $('file').setInputFiles({name:'partial.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(take))})
   await $('replayScenes').waitFor({state:'visible'})
-  await page.evaluate(async ({src,at})=>{
+  if(external){
+    await page.locator('#sync > summary').click()
+    await click('midiConnect')
+    await $('midiInput').selectOption('rehearsal-in')
+  }
+  await page.evaluate(async ({src,at,ms,external,cancel})=>{
+    if(ms>500)rehearse.extendRing()
     const port=(await navigator.requestMIDIAccess()).outputs.get('rehearsal-out')
     if(port?.id!=='rehearsal-out')throw Error('Expected the rehearsal fixture')
     const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
@@ -62,14 +69,20 @@ async function measure(browser,target,at){
     window.sceneProbe=(run,pulse,...args)=>{
       probe(run,pulse,...args)
       if(pulse<at||run.block)return
+      run.release=document.getElementById('releaseState')?.textContent
+      run.trigger=pulse
+      if(external)run.lastPulse=performance.timeOrigin+run.clock[pulse].when
+      if(cancel)document.getElementById('play').click()
       const start=performance.now()
-      while(performance.now()-start<500){}
+      while(performance.now()-start<ms){}
       run.block=[performance.timeOrigin+start,performance.timeOrigin+performance.now()]
     }
-    rehearse.begin({mode:'master',tempos:[192,192],action:'replayScenes'})
-  },{src:'('+receive.toString()+')()',at})
+    rehearse.begin({mode:external?'follower':'master',tempos:[192,external?156:192],action:'replayScenes'})
+  },{src:'('+receive.toString()+')()',at,ms,external,cancel})
   await page.waitForFunction(()=>rehearse.done)
   await page.waitForSelector('#play.running',{state:'detached'})
+  if(external)ok((await $('midiState').textContent()).includes('Clock lost · MIDI release requested'))
+  if(ms>500)ok(await $('releaseState').isHidden())
   const buffer=await page.evaluate(()=>rehearse.finish())
   const {heard,pending}=await page.evaluate(()=>collect())
   await page.close()
@@ -79,24 +92,61 @@ async function measure(browser,target,at){
   const gaps=heard.map(e=>e.played-e.due).sort((a,b)=>a-b)
   const [from,to]=buffer.block
   const during=heard.filter(e=>e.due>=from&&e.due<to)
-  const report={steps:take.steps,pauseAtPulse:at,blockedMs:round(to-from),pending,
+  const expected=[57,69,76,81,57,76,81,76].slice(0,cancel?2:external?5:8)
+  const wrongPitch=expected.filter((note,i)=>!Number.isFinite(buffer.hz[i])||
+    Math.abs(buffer.hz[i]-440*2**((note-69)/12))>65).length
+  const report={action,steps:take.steps,pauseAtPulse:buffer.trigger,blockedMs:round(to-from),pending,
     start:by(250).length,stop:by(252).length,clock:by(248).length,
-    attacks:note(9),releases:note(8),missedFrames:buffer.missed,
-    audioEndMs:round(buffer.endMs+(64-take.steps)*15000/192),
+    attacks:note(9),releases:note(8),missedFrames:buffer.missed,wrongPitch,releaseAtPause:buffer.release,
     dueDuringPause:during.length,processedDuringPause:during.filter(e=>e.played>=from&&e.played<to).length,
     queuedBeforePause:during.filter(e=>e.arrival<from).length,
     workerDelayP95Ms:round(gaps[Math.ceil(gaps.length*.95)-1]),workerDelayMaxMs:round(gaps.at(-1))}
+  if(external){
+    const last=buffer.clock[at]
+    report.audioAfterPulseMs=round(buffer.endMs+1000*(buffer.anchors.at(-1)+120/156-last.time))
+    report.midiAfterPulseMs=round(1000*(buffer.releases.at(-1).time-last.time))
+    report.workerAfterPulseMs=round(heard.findLast(e=>e.bytes[0]>>4===8).played-buffer.lastPulse)
+  }else if(cancel){
+    report.afterStop=heard.filter(e=>e.due>from&&e.bytes[0]>>4===9).length
+    report.audioStopMs=round(buffer.endMs+1000*(buffer.anchors.at(-1)+120/192-buffer.anchors[0])-buffer.trigger*2500/192)
+  }else report.audioEndMs=round(buffer.endMs+(64-take.steps)*15000/192)
   console.log(JSON.stringify(report))
-  eq([pending,report.start,report.stop,report.clock,report.missedFrames],[0,1,1,61*6,0])
-  eq(report.attacks,[57,69,76,81,57,76,81,76])
+  eq([pending,report.missedFrames,wrongPitch],[0,0,0])
+  eq(report.attacks,expected)
   eq(report.releases,report.attacks)
+  eq([report.start,report.stop],external?[0,0]:[1,1])
+  if(external){
+    eq(report.clock,0)
+    eq(report.releaseAtPause,'MIDI release pending')
+    ok(Math.abs(report.audioAfterPulseMs-250)<50)
+    ok(report.midiAfterPulseMs>=ms-40)
+    ok(report.workerAfterPulseMs>=ms-10)
+    return
+  }
+  if(cancel){
+    eq(report.afterStop,0)
+    ok(report.clock>0&&report.clock<at+6)
+    ok(Math.abs(report.audioStopMs)<50)
+    return
+  }
+  eq(report.clock,61*6)
   ok(Math.abs(report.audioEndMs)<3)
-  ok(during.length>0&&report.processedDuringPause>0)
+  // Keep the raw edge counts. The boundary clocks could be only a
+  // fraction of a millisecond from the start or end of the pause.
+  const core=during.filter(e=>e.due>=from+40&&e.due<to-40)
+  ok(core.length>0&&core.every(e=>e.arrival<from&&e.played>=from&&e.played<to))
+  if(ms>500&&at===285)eq(report.releaseAtPause,'MIDI release queued')
 }
 
 ;(async()=>{
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
-    for(const at of [228,354])await measure(browser,process.argv[2],at)
+    const args=process.argv.slice(2),target=args.find(a=>a!=='--long')
+    if(args.includes('--long')){
+      await measure(browser,target,167,1200)
+      await measure(browser,target,285,1200)
+      await measure(browser,target,80,1200,'cancel')
+      await measure(browser,target,239,1200,'dropout')
+    }else for(const at of [228,354])await measure(browser,target,at)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

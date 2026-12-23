@@ -9,23 +9,90 @@ globalThis.TribeSync=(()=>{
   const observed='revival-monotribe-sync/3'
   const parts=['synth','bd','sd','hh'],names=['Synth','Kick','Snare','Hat']
   const lamps=['Unknown','Lit','Blinking','Dark']
-  // Global ACTIVE STEP shows agreement across four parts. Never turn a
-  // compatible assignment into a recorded observation or infer a handoff.
-  function possibilities(values,lamp){
-    check(lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
+  const scoped='revival-monotribe-sync/4',pairFormat='revival-monotribe-comparison/1'
+  const views=['All parts',...names,'Unknown']
+  const hasPanel=w=>w.format===observed||w.format===scoped
+  const viewOf=(w,k)=>w.format===scoped?w.views[k]:views[0]
+  function selectView(w,k,view){
+    validate(w)
+    check(hasPanel(w)&&sides.includes(k)&&views.includes(view))
+    const next=structuredClone(w)
+    next.views??={A:views[0],B:views[0]}
+    next.views[k]=view
+    if(sides.every(s=>next.views[s]===views[0])){
+      delete next.views
+      next.format=observed
+    }else next.format=scoped
+    return validate(next)
+  }
+  // Each integer represents one assignment to Synth, BD, SD and HH.
+  // Unknown display context contributes no constraints. A blinking
+  // individual step is a reason to review the observation, never an edit.
+  function assignments(values,lamp,view){
+    check(views.includes(view)&&lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
     const matches=[]
     for(let bits=0;bits<16;bits++){
-      const assignment=parts.map((_,i)=>!!(bits&(1<<i)))
-      const state=bits===0?'Dark':bits===15?'Lit':'Blinking'
-      if(lamp!=='Unknown'&&lamp!==state)continue
-      if(assignment.every((v,i)=>values[i]===null||values[i]===v))matches.push(assignment)
+      const state=view==='Unknown'?null:view==='All parts'?(bits===0?'Dark':bits===15?'Lit':'Blinking'):
+        (bits&(1<<names.indexOf(view)))?'Lit':'Dark'
+      if(view!=='Unknown'&&lamp!=='Unknown'&&lamp!==state)continue
+      if(values.every((v,i)=>v===null||v===!!(bits&(1<<i))))matches.push(bits)
     }
+    return matches
+  }
+  function possibilities(values,lamp,view=views[0]){
+    const matches=assignments(values,lamp,view)
     const implied=[]
     if(matches.length)for(const [i,value] of values.entries()){
-      if(value===null&&matches.every(row=>row[i]===matches[0][i]))
-        implied.push({part:names[i],active:matches[0][i]})
+      if(value===null&&matches.every(bits=>!((bits^matches[0])&(1<<i))))
+        implied.push({part:names[i],active:!!(matches[0]&(1<<i))})
     }
     return {count:matches.length,implied}
+  }
+  function comparePanel(earlier,later,unit){
+    for(const w of [earlier,later]){
+      validate(w)
+      check(hasPanel(w)&&sides.includes(unit))
+    }
+    check(earlier.example===later.example)
+    const sameSource=earlier.units[unit].position===later.units[unit].position
+    const compatible=(w,i)=>{
+      const {lights,lanes}=w.panel[unit]
+      return assignments(lanes.map(row=>row[i]),lights[i],viewOf(w,unit))
+    }
+    return Array.from({length:8},(_,i)=>{
+      const a=compatible(earlier,i),b=compatible(later,i)
+      if(!a.length||!b.length)return {state:'Conflict',earlier:!a.length,later:!b.length}
+      if(!sameSource)return {state:'Different sources'}
+      const common=a.filter(x=>b.includes(x))
+      if(common.length)return {state:a.length===1&&b.length===1?'Same':'Uncertain',common:common.length}
+      // Disjoint assignment sets need not force a particular part to change.
+      const forced=names.filter((_,j)=>a.every(x=>b.every(y=>(x^y)&(1<<j))))
+      return {state:'Changed',forced}
+    })
+  }
+  function pair(earlier,later){
+    comparePanel(earlier,later,'A')
+    return structuredClone({format:pairFormat,earlier,later})
+  }
+  function openFile(text){
+    check(typeof text==='string'&&text.length<=65536)
+    const row=RecoveryRig.parse(text)
+    if(row?.format===pairFormat){
+      fields(row,['format','earlier','later'])
+      return pair(row.earlier,row.later)
+    }
+    check(text.length<=24576)
+    return {earlier:null,later:validate(row)}
+  }
+  function examplePair(){
+    const earlier=withLights(example())
+    earlier.reference='Clip 1 · opening, 00:03'
+    const later=selectView(earlier,'A','Hat')
+    later.reference='Clip 2 · return, 00:18'
+    // Earlier A3 was inferred off. Later A3 is known on in the Hat view.
+    later.panel.A.lights=['Lit','Dark','Lit','Dark','Unknown','Lit','Dark','Unknown']
+    later.panel.B.lights[2]='Blinking'
+    return pair(earlier,later)
   }
   function snapshot(w,records){
     const result={}
@@ -39,7 +106,7 @@ globalThis.TribeSync=(()=>{
   }
   function withLights(w,saved){
     validate(w)
-    check(w.format!==observed)
+    check(!hasPanel(w))
     const next=structuredClone(w)
     next.format=observed
     next.cycles??=[]
@@ -58,7 +125,7 @@ globalThis.TribeSync=(()=>{
   function append(w){
     validate(w)
     check(cycles(w).length<maxCycles)
-    return {...structuredClone(w),format:w.format===observed?observed:repeated,cycles:[...structuredClone(w.cycles||[]),
+    return {...structuredClone(w),format:hasPanel(w)?w.format:repeated,cycles:[...structuredClone(w.cycles||[]),
       {AB:{last:null,next:null},BA:{last:null,next:null}}]}
   }
   function remove(w,index){
@@ -68,7 +135,7 @@ globalThis.TribeSync=(()=>{
     rows.splice(index,1)
     for(const key of links)Object.assign(next.transitions[key],rows[0][key])
     next.cycles=rows.slice(1)
-    if(!next.cycles.length&&next.format!==observed){delete next.cycles;next.format=format}
+    if(!next.cycles.length&&!hasPanel(next)){delete next.cycles;next.format=format}
     return validate(next)
   }
   function series(w){
@@ -132,8 +199,13 @@ globalThis.TribeSync=(()=>{
     check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)))
   }
   function validate(w){
-    const panel=w?.format===observed,multi=panel||w?.format===repeated
-    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[])])
+    const selected=w?.format===scoped,panel=selected||w?.format===observed,multi=panel||w?.format===repeated
+    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[]),
+      ...(selected?['views']:[])])
+    if(selected){
+      fields(w.views,sides)
+      for(const k of sides)check(views.includes(w.views[k]))
+    }
     check((multi||w.format===format)&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
       w.reference.length<=160&&!/[\x00-\x1f\x7f\ud800-\udfff]/u.test(w.reference))
     fields(w.units,sides);fields(w.transitions,links)
@@ -209,7 +281,7 @@ globalThis.TribeSync=(()=>{
       $('tsCycle').disabled=!valid
       $('tsAdd').disabled=!valid||cycles(w).length===maxCycles
       $('tsRemove').disabled=!valid||cycles(w).length===1
-      $('tsSave').disabled=!valid
+      $('tsSave').disabled=$('tsPairSave').disabled=!valid
     }
     function totals(){
       const root=$('tsTotals')
@@ -286,18 +358,93 @@ globalThis.TribeSync=(()=>{
           ' · Difference '+(offset>0?'+':'')+offset+' ms'))
       }
     }
+    let earlier=null
+    for(const view of views)$('tsView').add(new Option(view,view))
+    function comparison(){
+      const active=!!earlier
+      $('tsBeforeAfter').hidden=$('tsPairSave').hidden=$('tsForget').hidden=!active
+      $('tsCompareHint').hidden=active
+      $('tsPairSave').disabled=!validInput
+      const list=$('tsVerdicts'),sources=$('tsSources')
+      list.replaceChildren();sources.replaceChildren()
+      if(!active){
+        $('tsVerdict').textContent=$('tsSummary').textContent=''
+        return
+      }
+      const results=comparePanel(earlier,w,side)
+      for(const [tag,clip] of [['Earlier',earlier],['Current',w]]){
+        const row=add(sources,'div')
+        add(row,'b','',tag)
+        const source=clip.units[side].position==='live'?'Live':'Saved'
+        add(row,'strong','',side+' · '+source+' · '+viewOf(clip,side)+' · '+clip.panel[side].lights[pad])
+        add(row,'small','',clip.reference||'No recording reference')
+      }
+      const keys={Changed:'Δ',Same:'=',Uncertain:'?',Conflict:'!', 'Different sources':'–'}
+      for(const [i,r] of results.entries()){
+        const b=add(list,'button','',String(i+1))
+        b.type='button';b.dataset.state=r.state
+        b.setAttribute('aria-label','Step '+(i+1)+' · '+r.state)
+        b.setAttribute('aria-pressed',String(i===pad))
+        add(b,'b','',keys[r.state])
+        b.onclick=()=>{pad=i;showLights();list.children[i].focus({preventScroll:true})}
+      }
+      const r=results[pad]
+      let detail
+      if(r.state==='Conflict')detail='Check the '+(r.earlier&&r.later?'two recordings':r.earlier?'earlier recording':'current recording')+'. The light conflicts with the view or notes.'
+      if(r.state==='Different sources')detail='Saved and Live are separate sources. Compare the same position.'
+      if(r.state==='Same')detail='All four active step settings must match.'
+      if(r.state==='Uncertain')detail='Uncertain. '+r.common+(r.common===1?' combination fits':' combinations fit')+' both recordings.'
+      if(r.state==='Changed')detail=r.forced.length?'Active step changed for '+r.forced.join(', ')+'.':'At least one active step setting changed. Which part is unknown.'
+      $('tsVerdict').textContent=side+' · Step '+(pad+1)+' · '+detail
+      $('tsSummary').textContent=Object.entries(keys).map(([state,symbol])=>{
+        const n=results.filter(x=>x.state===state).length
+        return n?symbol+' '+n+' '+state.toLowerCase():''
+      }).filter(Boolean).join('   ·   ')
+    }
+    function pairMessage(text,bad=false){
+      $('tsPairStatus').textContent=text
+      $('tsPairStatus').classList.toggle('tsBad',bad)
+    }
+    $('tsView').onchange=()=>{
+      w=selectView(w,side,$('tsView').value);edited=true
+      showLights();msg('View changed for all eight lights on '+side+'. Original part notes retained.')
+    }
+    $('tsForget').onclick=()=>{
+      earlier=null;comparison()
+      pairMessage('Earlier worksheet removed. The current recording is unchanged.')
+    }
+    $('tsPairSave').onclick=()=>{
+      if(!validInput||!earlier)return
+      download('monotribe-comparison.private.json',pair(earlier,w))
+      edited=false
+      pairMessage('Both worksheets saved together. Retain the original recordings.')
+    }
+    $('tsPairDemo').onclick=()=>{
+      if(!replace())return
+      const demo=examplePair()
+      use(demo.later,undefined,demo.earlier)
+      pad=2;showLights()
+      $('tsCompare').scrollIntoView({block:'center'})
+      msg('Two synthetic recordings. Choose steps 2 and 3, then check unit B.')
+    }
     function showLights(){
-      const visible=w.format===observed
+      const visible=hasPanel(w)
       $('tsStartLights').hidden=visible
       $('tsLampPanel').hidden=!visible
       $('tsStartLights').textContent=w.example?'Load sample lights':'Add light observations'
       const grid=$('tsLampGrid')
       grid.replaceChildren()
+      comparison()
       if(!visible)return
       const unit=w.units[side],{lights,lanes}=w.panel[side]
+      const view=viewOf(w,side)
+      $('tsView').value=view
+      $('tsViewHint').textContent=view==='All parts'?'Blinking means the parts disagree. A question mark is an unknown part note.':
+        view==='Unknown'?'Lights are retained but cannot constrain the notes until the view is known.':
+        'Lit means active and dark means skipped for '+view+' only. Check blinking steps against the original clip.'
       const source=unit.position==='live'?'Live':'Saved'
       for(const k of sides)$('tsLamp'+k).setAttribute('aria-pressed',String(k===side))
-      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v))
+      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v,view))
       const conflicts=results.flatMap((r,i)=>r.count?[]:[i+1])
       $('tsLampSource').textContent=(w.example?'Example · ':'')+side+' · '+source+' · '+
         lights.filter(l=>l!=='Unknown').length+'/8 lights observed'+(conflicts.length?' · Check '+conflicts.join(', '):'')
@@ -339,11 +486,12 @@ globalThis.TribeSync=(()=>{
       button.id='tsSet'+lamp
       button.onclick=()=>{w.panel[side].lights[pad]=lamp;edited=true;showLights()}
     }
-    function use(next,source){
+    function use(next,source,previous=null){
       w=validate(next);edited=false;selected=0
+      earlier=previous;pairMessage('')
       saved=snapshot(w,source)
       side='A';pad=0
-      $('tsLights').open=w.format===observed
+      $('tsLights').open=hasPanel(w)
       showLights()
       $('tsRef').value=w.reference
       for(const k of sides){
@@ -371,7 +519,7 @@ globalThis.TribeSync=(()=>{
           row[key][k]=field.value===''?null:field.valueAsNumber
         }
         w=validate(next)
-        draw();msg('Unsaved · save a separate private worksheet before closing.')
+        draw();comparison();msg('Unsaved · save a separate private worksheet before closing.')
         $('tsSave').disabled=false
       }catch{
         for(const key of links)$('tsResult'+key).textContent='Check the time fields.'
@@ -410,21 +558,36 @@ globalThis.TribeSync=(()=>{
       download('monotribe-sync.private.json',validate(w))
       edited=false;msg('Download prepared. Keep the worksheet with your source recording.')
     }
-    $('tsOpen').onclick=()=>$('tsFile').click()
-    $('tsFile').onchange=async()=>{
-      const file=$('tsFile').files[0]
-      $('tsFile').value=''
-      if(!file||loading||!replace())return
+    async function readSheet(input,compare){
+      const file=input.files[0]
+      input.value=''
+      if(!file||loading||(!compare&&!replace()))return
       loading=true
       const controls=[...dialog.querySelectorAll('button:enabled,select:enabled,input:enabled')]
       controls.forEach(el=>el.disabled=true)
       try{
-        check(file.size<=24576)
+        check(file.size<=(compare?24576:65536))
         const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
-        use(parse(text));msg('Saved worksheet opened. Its snapshot is separate from current records.')
-      }catch{msg('Invalid worksheet. Current observations unchanged.',true)}
-      finally{controls.forEach(el=>el.disabled=false);loading=false;refreshControls(validInput)}
+        if(compare){
+          const previous=parse(text)
+          comparePanel(previous,w,side)
+          earlier=previous
+          comparison()
+          pairMessage('Earlier recording loaded. Save comparison to keep both worksheets together.')
+        }else{
+          const data=openFile(text)
+          use(data.later,undefined,data.earlier)
+          msg(data.earlier?'Comparison opened. Both original references retained.':'Saved worksheet opened. Its snapshot is separate from current records.')
+        }
+      }catch{
+        if(compare)pairMessage('Choose a single worksheet with lights. Keep examples separate from private recordings. Nothing changed.',true)
+        else msg('Invalid worksheet. Current observations unchanged.',true)
+      }finally{controls.forEach(el=>el.disabled=false);loading=false;refreshControls(validInput)}
     }
+    $('tsOpen').onclick=()=>$('tsFile').click()
+    $('tsFile').onchange=()=>readSheet($('tsFile'),false)
+    $('tsEarlier').onclick=()=>$('tsEarlierFile').click()
+    $('tsEarlierFile').onchange=()=>readSheet($('tsEarlierFile'),true)
     dialog.oncancel=e=>{if(loading||!replace())e.preventDefault()}
     $('tsClose').onclick=()=>{if(!loading&&replace())dialog.close()}
     dialog.onclose=()=>{
@@ -437,5 +600,6 @@ globalThis.TribeSync=(()=>{
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities,
+    selectView,comparePanel,pair,openFile,examplePair}
 })()

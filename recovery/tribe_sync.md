@@ -1,5 +1,11 @@
 # Monotribe SYNC worksheet
 
+## Compare successive clips in Studio 2.30
+
+In **Inventory → Monotribe SYNC**, choose **Compare two clips** for a synthetic example. See the [illustrated comparison](../workstation/guide-2.30.md). Record the view for each physical unit separately. Use **Unknown** if the relevant controls cannot be identified in the recording. The earlier combined-light workflow below still works.
+
+Save the earlier and later worksheets separately. Open the later worksheet and choose the earlier one under **Compare recordings**. An earlier worksheet must already include lights. The separate comparison download contains both worksheets, with no executable code or audio. Use **Open worksheet** to reopen it. Files are unencrypted. [Evidence and limits](research.md).
+
 Open [Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) and select **Inventory → Monotribe SYNC**. No MIDI permission, instrument, recording or cable is needed. The worksheet sends no pulses. It documents a possible two-unit Link Sequence, separately from playback in the Studio song.
 
 ## Compare active parts in Studio 2.29

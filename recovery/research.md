@@ -1,5 +1,15 @@
 # Independent firmware research
 
+## 23 December 2026 · MONOTRIBE recordings can show a different view of the same steps
+
+The [KORG OS 2 addendum, page 1](https://www.hexawe.net/mess/bleHOLe/monotribe_OS%20v20_EFGSJ1.pdf#page=1) distinguishes a held part during ACTIVE STEP from the combined display. [KORG's feature description](https://www.korg.com/us/products/dj/monotribe/page_1.php) confirms four independent active-step settings. The [owner’s manual, page 14](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=14) describes the PART indicators and cautions that they can blink as a low-battery warning. Distinguish the PART indicators from the eight step buttons. A glowing PART indicator alone does not tell us what the performer held.
+
+For a recording, log the unit and the evidence that identifies the display. Mark the view unknown if a hand or edit obscures it. Keep the original clip and time range for each observation. Use a new worksheet if the view changes. Compare A to A and B to B only after checking which instrument the camera showed. Matching labels are a convention supplied by the observer.
+
+[Studio 2.30](../workstation/guide-2.30.md) enumerates the 16 active or skipped combinations for a single step in each recording. It eliminates settings inconsistent with part notes or the observed light. A lit individual step constrains just the held part. In this model blinking in an individual view triggers review. An unknown view keeps the light as evidence and draws no inference from it. No assignment in one clip means conflicting evidence. Two valid but disjoint sets require a change. A part is named only if it differs in every possible pairing. If the sets overlap, a change is unproven. A single shared assignment proves equal settings only when it is the sole possibility in each clip.
+
+[Tests](../workstation/test_tribe_sync.cjs) cover 1,944 combinations of view, light and partial part notes plus all 256 fully observed transitions per unit. Equality concerns the active mask only. Notes, drum hits, Flux gestures, timing, saved patterns and firmware cannot be recovered from that equality. No physical MONOTRIBE was read or written.
+
 ## 23 December 2026 · How much can one ACTIVE STEP light prove?
 
 KORG’s [OS 2 addendum, page 1](https://www.hexawe.net/mess/bleHOLe/monotribe_OS%20v20_EFGSJ1.pdf#page=1) describes two distinct displays. With a part held, ACTIVE STEP refers to that part. With no part selected, each LED summarizes all four. KORG also describes [independent parts and linked playback](https://www.korg.com/us/products/dj/monotribe/page_1.php). A linked handoff says when the next unit begins. It cannot identify the active parts or tell us which drum hits were recorded.

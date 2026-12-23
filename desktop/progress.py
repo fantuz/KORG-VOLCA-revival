@@ -136,7 +136,7 @@ def summary(path):
             count = row["matchingProcesses"]
             detail = ("Process count unavailable" if count is None else f"Matching app processes {count}")
             detail += " · interval from first observation · lock owner unknown"
-        if row["phase"] == "exit-resources":
+        if row["phase"] in ("exit-resources", "exit-resources-after"):
             label = row["stage"] + " · " + row["fileRole"]
             duration = f"{row['startedMs']}–{row['endedMs']} ms"
             if row["state"] == "observed":
@@ -147,6 +147,9 @@ def summary(path):
                 if "winerror" in row:
                     detail += f" · Windows code {row['winerror']}"
             detail += " · ownership unconfirmed"
+            if row["phase"] == "exit-resources-after":
+                detail += (f" · first free read {row['firstFreeMs']} ms"
+                           f" · category counts {row['comparison']} · original check failed")
         if row["phase"] in ("setup-recheck", "exit-read", "exit-followup"):
             label = row["fileRole"]
             duration = f"{row['samplesMs'][-1]} ms"

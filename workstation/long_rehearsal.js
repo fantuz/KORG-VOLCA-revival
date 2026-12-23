@@ -133,7 +133,83 @@ globalThis.StudioLongRehearsal=(()=>{
     }
     return r
   }
-  const review225=r=>reviewStall(r,review224)
+  // For the dense minute, record existing audio-clock readings after
+  // each voice and around the marker. Only the meter needs extra reads.
+  // Allocate all storage once and materialise the selected rows after
+  // capture. There are 5,344 backing hits in the fixed 32-bar score.
+  function setupTrace(){
+    const table=()=>new Float64Array(448)
+    const entry=table(),before=table(),after=table(),attack=table(),ready=table()
+    const voices=new Float64Array(5344),offsets=new Uint16Array(449)
+    attack.fill(-1)
+    let start=0,hits=0,peak=0
+    return {
+      begin(i,now,margin){
+        start=now
+        entry[i]=margin
+      },
+      voice(i,probe,clock){
+        if(probe===null)voices[hits++]=clock-start
+        else{
+          attack[i]=probe-start
+          ready[i]=clock-start
+        }
+      },
+      meterIn(i,clock){before[i]=clock-start},
+      meterOut(i,clock){after[i]=clock-start},
+      end(i){
+        offsets[i+1]=hits
+        if(Math.max(after[i],ready[i])>Math.max(after[peak],ready[peak]))peak=i
+      },
+      finish(timing){
+        const late=timing.lateHistory[0]?.step
+        const selected=new Set([94,95,146,peak+1])
+        if(late)selected.add(late)
+        const rows=Array.from(selected).sort((a,b)=>a-b).map(step=>{
+          const i=step-1
+          return {step,entryMs:entry[i],voiceMs:Array.from(voices.subarray(offsets[i],offsets[i+1]),ms),
+            meterInMs:ms(before[i]),meterOutMs:ms(after[i]),
+            probeInMs:attack[i]<0?null:ms(attack[i]),probeOutMs:attack[i]<0?null:ms(ready[i])}
+        })
+        return {fillSteps:timing.fillSteps,tailSteps:timing.tailSteps,peakStep:peak+1,rows}
+      }
+    }
+  }
+  const endMs=row=>row.probeOutMs??row.meterOutMs
+  function review225(r){
+    if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
+    const {setup:s,...base}=r
+    reviewStall(base,review224)
+    check(r.cycles===8&&r.workload==='dense'&&r.clocks&&
+      exact(s,['fillSteps','tailSteps','peakStep','rows'])&&count(s.peakStep,448)&&s.peakStep>0&&
+      count(s.fillSteps,448)&&count(s.tailSteps,448-s.fillSteps)&&
+      (r.mode==='balanced'||!s.fillSteps&&!s.tailSteps)&&Array.isArray(s.rows))
+    const expected=new Set([94,95,146,s.peakStep])
+    if(r.late.length)expected.add(r.late[0].step)
+    check(s.rows.length===expected.size)
+    let previous=0
+    for(const row of s.rows){
+      check(exact(row,['step','entryMs','voiceMs','meterInMs','meterOutMs','probeInMs','probeOutMs'])&&
+        expected.delete(row.step)&&row.step>previous&&number(row.entryMs)&&Array.isArray(row.voiceMs))
+      previous=row.step
+      const index=(row.step-1)%14
+      check(row.voiceMs.length===[12,3,7,9,9,20,23,12,3,7,10,9,20,23][index])
+      const times=[...row.voiceMs,row.meterInMs,row.meterOutMs]
+      if([0,2,5,8,11].includes(index))times.push(row.probeInMs,row.probeOutMs)
+      else check(row.probeInMs===null&&row.probeOutMs===null)
+      check(times.every((n,i)=>number(n)&&n>=(i?times[i-1]:0)&&n<=r.audioClockMs+.002))
+      for(const miss of r.late)if(miss.step===row.step){
+        const at=miss.source==='probe'?row.probeOutMs:row.voiceMs[miss.voice-1]
+        check(miss.stepMs===row.entryMs&&number(at))
+        // Entry precedes any rescheduling. Only compare on-grid hits
+        // when their effective deadline was not shifted on this step.
+        if(!miss.offsetTicks&&!r.restarts)
+          check(Math.abs(row.entryMs-at-miss.marginMs)<.002)
+      }
+    }
+    check(endMs(s.rows.find(row=>row.step===s.peakStep))===Math.max(...s.rows.map(endMs)))
+    return r
+  }
   const partial225=r=>reviewStall(r,partial224)
   // Rehearsal capture
   function stallText(r){
@@ -313,6 +389,7 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
+        if(m.setup)report.setup=m.setup
         return review225(report)
       }
     }
@@ -655,8 +732,8 @@ globalThis.StudioLongRehearsal=(()=>{
           check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
             count(w.nextStep,e?.step)&&w.nextStep>=Math.max(1,prior)&&(!prior||w.nextStep-prior<=4)&&
             count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
-            [36,75,112,208,288,400,432,448].includes(w.windowMs)&&
-            (w.windowMs!==432||r.mode==='live')&&(w.windowMs!==448||r.mode==='balanced')&&
+            [36,75,112,208,288,400,432,448,512].includes(w.windowMs)&&
+            (w.windowMs!==432||r.mode==='live')&&(w.windowMs<448||r.mode==='balanced')&&
             (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
           prior=w.nextStep
         }
@@ -740,6 +817,29 @@ globalThis.StudioLongRehearsal=(()=>{
       }
     }
     addStallColumns(rows,r)
+    if(r.setup){
+      const base=rows[0].length
+      rows[0].push('setupEntryMs','sinceEntryMs','intervalMs')
+      for(const row of rows.slice(1))row.push(...Array(3))
+      for(const detail of r.setup.rows){
+        let last=0
+        function point(source,at,voice){
+          const row=['setup',r.mode,r.rate,r.status,r.trace,Math.ceil(detail.step/56),
+            ...Array(7),detail.step,voice,source]
+          row.push(...Array(base-row.length))
+          row.push(detail.entryMs,at,ms((at-last)/1000))
+          rows.push(row)
+          last=at
+        }
+        detail.voiceMs.forEach((at,i)=>point('backing',at,i+1))
+        point('meter-in',detail.meterInMs)
+        point('meter-out',detail.meterOutMs)
+        if(detail.probeInMs!==null){
+          point('probe-in',detail.probeInMs)
+          point('probe-out',detail.probeOutMs,detail.voiceMs.length+1)
+        }
+      }
+    }
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
@@ -782,6 +882,7 @@ globalThis.StudioLongRehearsal=(()=>{
         </section>
         <div id="tcLongDetail" hidden>
           <p id="tcLongResult"></p>
+          <p id="tcLongSetup" hidden></p>
           <details id="tcLongShifts" hidden>
             <summary id="tcLongShiftTitle"></summary>
             <p>Times start at the original first step. Wake gap uses elapsed time. Deadlines use audio time. The final offset is the time still added to the score after any corrections.</p>
@@ -880,6 +981,13 @@ globalThis.StudioLongRehearsal=(()=>{
         r.restarts+' restarts · '+r.maxGapMs+' ms longest wake gap'+
         (r.playbackMs?' · '+(r.playbackMs/1000).toFixed(2)+' s elapsed for '+(r.audioClockMs/1000).toFixed(2)+' s of audio':'')+
         (warning?' · '+warning:'')
+      el('Setup').hidden=!r.setup
+      if(r.setup){
+        const s=r.setup,row=s.rows.find(x=>x.step===s.peakStep)
+        el('Setup').textContent='Longest measured setup at step '+row.step+' · '+endMs(row)+
+          ' ms of audio time · '+row.voiceMs.length+' backing voices · meter '+
+          (row.meterOutMs-row.meterInMs).toFixed(3)+' ms. See the rehearsal CSV for each interval.'
+      }
       const log=r.restartLog
       el('Shifts').hidden=!r.restarts
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
@@ -1014,5 +1122,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
+  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()

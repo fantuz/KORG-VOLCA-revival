@@ -9,7 +9,8 @@ const {fileURLToPath}=require('node:url')
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
-const reopenProfiles=new Map([['reopen-only','reopened-only'],['reopen-reader','reopened-reader'],['reopen','reopened']])
+const reopenProfiles=new Map([['launch-only','launched-only'],['reopen-only','reopened-only'],
+  ['reopen-reader','reopened-reader'],['reopen','reopened']])
 
 async function closeAndWait(app,timeout=20000,onExit=null){
   // Playwright closing the window alone is insufficient for replacing a portable folder.
@@ -81,7 +82,8 @@ async function exercise(page,work,phase,version){
     return
   }
   const earlier=JSON.parse(fs.readFileSync(state))
-  assert.equal(digest(fs.readFileSync(file)),earlier.project)
+  const launchOnly=phase==='launch-only'
+  if(!launchOnly)assert.equal(digest(fs.readFileSync(file)),earlier.project)
   const before=await inspect()
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
@@ -89,16 +91,18 @@ async function exercise(page,work,phase,version){
   if(phase==='open'||phase==='rollback'||reopenProfiles.has(phase)){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
-    // Only after checking autosave, reopen the different saved song through the normal importer.
-    await page.setInputFiles('#file',file)
-    await page.waitForFunction(title=>p.name===title,songTitle)
+    if(!launchOnly){
+      // Check autosave before reopening the different song through the normal importer.
+      await page.setInputFiles('#file',file)
+      await page.waitForFunction(title=>p.name===title,songTitle)
+    }
   }
   if(reopenProfiles.has(phase)){
-    // Use the same ready/finish handshake for all three disposable visits.
-    // Recheck the open page before the driver allows an upgrade.
+    // The launch and import controls wait for the same interval after readiness.
     const opened=await inspect()
-    assert.equal(opened.title,songTitle)
+    assert.equal(opened.title,launchOnly?draftTitle:songTitle)
     assert.equal(opened.pin,earlier.checkpoint)
+    if(launchOnly)assert.deepEqual(opened,before)
     fs.writeFileSync(path.join(work,phase+'-ready'),'ready',{flag:'wx'})
     const deadline=performance.now()+70000
     while(!fs.existsSync(path.join(work,phase+'-finished'))){
@@ -106,6 +110,7 @@ async function exercise(page,work,phase,version){
       await new Promise(resolve=>setTimeout(resolve,25))
     }
     assert.deepEqual(await inspect(),opened)
+    if(launchOnly)return {draft:digest(opened.draft),checkpoint:opened.pin,samples:opened.samples}
   }
   const result=await inspect()
   assert.equal(result.title,songTitle)

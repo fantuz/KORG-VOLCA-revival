@@ -194,6 +194,8 @@ summary{cursor:pointer;width:fit-content}
 #recordScenes:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--orange)}
 #recordScenes[aria-pressed=true]{border-color:var(--orange);color:var(--orange)}
 #takeStatus{font:12px/1.5 var(--mono);color:var(--muted);margin-left:5px}
+#releaseState{font:12px/1.5 var(--mono);color:var(--mint)}
+#releaseState[data-state=pending]{color:#ffca84}
 #replayScenes[aria-pressed=true],#sceneHistory summary{color:var(--mint)}
 #sceneHistory{margin-left:auto}
 #sceneHistory[open]{width:100%}
