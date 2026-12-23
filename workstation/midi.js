@@ -90,7 +90,7 @@ globalThis.MidiFile = (() => {
       const {scene,position,end}=song[k]
       const n=S.timeAt(p,i,position)
       if (n===null) continue
-      const hits=S.events(p.scenes[scene][i],i,n,Infinity,{linked:p.linked})
+      const hits=S.playEvents(p,scene,i,n,Infinity,{midi:true,chase:k===0})
       const mix=S.params(p,scene,i,n)
       if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
       for (const [cc,value] of controls(i,mix)) {

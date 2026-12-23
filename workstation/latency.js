@@ -84,7 +84,7 @@ globalThis.StudioTiming=class StudioTiming {
       if(!score.mix[i].level||!Score.audible(score,i))continue
       const n=Score.timeAt(score,i,next.position)
       if(n===null)continue
-      attacks+=Score.events(part,i,n,n+1,{linked:score.linked}).length
+      attacks+=Score.playEvents(score,next.scene,i,n,n+1).length
       if(attacks>=8)return true
     }
     return false
@@ -110,7 +110,7 @@ globalThis.StudioTiming=class StudioTiming {
       if(!score.mix[i].level||!Score.audible(score,i))continue
       const n=Score.timeAt(score,i,next.position)
       if(n===null)continue
-      const events=Score.events(part,i,n,n+1,{linked:score.linked})
+      const events=Score.playEvents(score,next.scene,i,n,n+1)
       if(!events.length)continue
       if(i!==0||events.length!==1||events[0].offset!==0)return
       bass=true
@@ -227,7 +227,7 @@ globalThis.StudioTiming=class StudioTiming {
     const rest=this.local(ports,writing)&&!ports?.notes&&next?.step>0&&next.queued==null&&
       this.openingScene===next.scene&&score.scenes[next.scene].every((lane,i)=>{
         const n=Score.timeAt(score,i,next.position)
-        return n===null||!Score.events(lane,i,n,n+1,{linked:score.linked}).length
+        return n===null||!Score.playEvents(score,next.scene,i,n,n+1).length
       })
     first.restart=voices.stop(now,first,rest?this.settings.lead:0)
   }
@@ -476,9 +476,11 @@ globalThis.StudioTiming=class StudioTiming {
       const mix=score.mix[i]
       if(mix.mute||solo&&!mix.solo)continue
       const n=Score.timeAt(score,i,next.position)
-      if(n===null||!Score.active(parts[i].steps[n%parts[i].length],i))continue
+      if(n===null)continue
+      if(!(i>=4&&i<12&&(score.monotribeFlux||score.monotribeDrums))&&
+          !Score.active(parts[i].steps[n%parts[i].length],i))continue
       // Gates beyond this step cannot add another onset on it.
-      const events=Score.events(parts[i],i,n,n+1,{linked:score.linked})
+      const events=Score.playEvents(score,next.scene,i,n,n+1)
       count+=events.length
       if(mix.level){
         audible+=events.length

@@ -88,7 +88,7 @@ globalThis.MidiDevices=(()=>{
       for(let step=0;step<16;step++){
         const n=Score.timeAt(project,i,step)
         if(n===null)continue
-        for(const event of Score.events(row,i,n,Infinity,{linked:project.linked})){
+        for(const event of Score.playEvents(project,scene,i,n,Infinity,{midi:true})){
           const target=route(config,i,event)
           if(!target&&config.track!==i){excluded=true;continue}
           if(!audible){silent=true;continue}

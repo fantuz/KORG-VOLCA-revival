@@ -21,7 +21,7 @@ Each pattern has four independent controller lanes per unit. One lane lasts eigh
 
 **Draw** across the graph with a finger or mouse. Continuous drags fill the intervening ticks. For a precise change, move **Tick** and **Value**, then choose **Set point** or **Delete point**. A value holds until the next point. If tick zero has no point, the final value wraps around. Clear lane affects only the displayed controller. Undo restores the previous edit.
 
-**Record CC** captures a replacement lane over the next complete turn for the selected unit and pattern. Start from stopped on Internal or arm before Start or Continue on external clock. Move **Value**, or enable **CC input** and send the selected controller on the matching synth channel. Other controllers and the other unit cannot write into this lane. The last change within a tick wins. An empty pass, Cancel, a tab interruption, Stop or a lost external clock keeps the previous lane. A completed pass updates playback. Dense sets can introduce a pause while the buffer rebuilds.
+**Record CC** captures a replacement lane over the next complete turn for the selected unit and pattern. Start from stopped on Internal or arm before Start or Continue on external clock. Move **Value**, or enable **CC input** and send the selected controller on the matching synth channel. Other controllers and the other unit cannot write into this lane. The last change within a tick wins. An empty pass, Cancel, a tab interruption, Stop or a lost external clock keeps the previous lane. A completed pass updates playback. [The old backing continues](overdub.md) until the new one is ready.
 
 Incoming controls also affect subsequent ribbon and MIDI note previews. Deselect CC input to clear monitored settings. **CC output** is a separate switch for recorded automation. Nothing forwards raw input directly. Playback transmits only the four supported controllers on the assigned synth channels. A receiver can retain the final value after Stop. Check its mapping before enabling this feature.
 
@@ -41,6 +41,8 @@ The [MIDI transport specification](https://midi.org/summary-of-midi-1-0-messages
 
 ## Compensate a measured output delay
 
+[Calibrate each output](calibration.md) to review an offset report, use a live correction or explicitly save a named profile.
+
 **Output offset** shifts scheduled notes, bends, automation and clock in whole milliseconds from −50 to +100. Start at zero. When the receiver is consistently late, use a negative number. For an early receiver use a positive number. Changing the setting stops playback. Internal playback adds enough initial audio lead to send early events. Incoming external events cannot be sent into the past. Stop can cut off the delayed tail.
 
 The [offline offset tool](../recovery/monotribe_offset.md) compares two existing logs of the same calibration passage. Its demo deliberately adds a 4 ms delay and should suggest −4 ms. That number belongs only to the demo. A recommendation requires aligned timestamps and matching, distinct note probes. The tool withholds a correction for ambiguous or unstable timing. A constant offset cannot remove jitter.
@@ -58,7 +60,7 @@ Each unit has separate **Kick**, **Snare** and **Hat** settings in each pattern.
 
 ## Keep the right files
 
-- **Save project** retains every controller point, voice setting and exact gesture. New motion or drum edits produce `monotribe-set/3`. Earlier panels and both prior set formats still load. MIDI devices, permissions, routing switches and the offset stay local to the session.
+- **Save project** retains every controller point, voice setting and exact gesture. New motion or drum edits produce `monotribe-set/3`. Earlier panels and both prior set formats still load. MIDI devices, permissions and routing choices stay local to the session. [Output profiles](calibration.md) save only an alias and offset when requested.
 - **WAV** preserves the simulated audio. **MIDI** carries the recorded controller changes. An explicit CC 11 lane takes precedence over pad expression messages for that turn, with attack velocity reflecting pad volume. The event trace includes controller changes at their local ticks. [Verify it against the virtual sequencer](performance.md#verify-a-set).
-- **VOLCA Studio** can now carry the original Flux events alongside its eight-step grid. Studio plays the grid. Select **Details** to check the number of stored takes. On return to Live, a changed synth grid leaves the exact take available but disabled. Clear **Keep exact Flux takes** when exporting for older builds. Simulator CC curves, voice settings and the original pads under a take require the simulator save.
+- **VOLCA Studio** plays the [original Flux gestures and intermediate drum hits](../workstation/native.md) alongside its editable grid. Select **Details** to check the number of active takes. On return to Live, a changed synth grid leaves the exact take available but disabled. Clear **Keep exact Flux and drum takes** when exporting for older builds. Simulator CC curves, voice settings and the original pads under a take require the simulator save.
 - [Compare the two simulator saves](../recovery/monotribe_performance.md) and [verify retained takes against a Studio download](../recovery/monotribe_flux.md). These checks cover musical data. Hardware backup and restoration remain unverified.

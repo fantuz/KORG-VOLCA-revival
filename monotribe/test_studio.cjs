@@ -96,14 +96,20 @@ test('skip packing and the selected window follow the audible source in a shorte
   pat.panel.a.kick[2].level=123
   Object.assign(pat.panel.b.hat[1],{level:51,half:84,roll:3})
   const {project,counts}=toStudio(set)
-  eq(counts.droppedHits,5)
+  eq([counts.drumHits,counts.droppedHits],[5,0])
+  const legacy=toStudio(set,null,{preserveFlux:false})
+  eq(legacy.counts.droppedHits,5)
+  ok(!Object.hasOwn(legacy.project,'monotribeDrums'))
+  eq(legacy.project.scenes,project.scenes)
   ok(counts.packed>=2)
   eq(project.scenes[0][5].steps[7].velocity,123)
-  const native=fromStudio(project).set.patterns[0].panel
-  const a=panel.render(pat.panel,32,32), b=panel.render(native,32)
+  const native=fromStudio(project).set.patterns[0]
+  eq(native.panel.a.kick,pat.panel.a.kick)
+  eq(native.panel.b.hat,pat.panel.b.hat)
+  const a=panel.render(pat.panel,32,32), b=panel.render(native.panel,32,native.start)
   for(const [i,f] of b.entries()){
     eq(f.notes,a[i].notes)
-    eq(f.hits,a[i].hits.filter(h=>h.tick===0))
+    eq(f.hits,a[i].hits)
   }
 })
 
@@ -312,4 +318,147 @@ test('v3 controller and drum settings stay out of the Studio grid and its automa
   ok(warnings.some(s=>s.includes('3 simulator CC events')))
   eq(project,toStudio(takes(),base).project)
   eq(fromStudio(project).set.patterns[0].flux.a,set.patterns[0].flux.a)
+})
+
+function drumPattern(linked=true){
+  const source=Score.make(true)
+  source.linked=linked
+  const {set}=fromStudio(source)
+  const p=set.patterns[0]
+  p.start=32
+  Object.assign(p.panel.a.kick[3],{active:false,half:71,roll:4})
+  Object.assign(p.panel.a.kick[4],{level:0,half:37,roll:3})
+  Object.assign(p.panel.a.snare[0],{level:36,half:21,roll:4})
+  Object.assign(p.panel.b.hat[3],{level:20,half:96,roll:2})
+  Object.assign(p.panel.b.kick[6],{level:0,half:102})
+  return set
+}
+
+test('active masks, hidden strikes, linked turns and rotated rolls match both playback models',()=>{
+  for(const linked of [true,false]){
+    const set=drumPattern(linked), src=set.patterns[0]
+    const {project}=toStudio(set)
+    eq(Score.drumTake(project,0,5).pads,src.panel.a.kick)
+    eq(Score.drumTake(project,0,5).rotation,(linked?16:32)%7)
+    const native=fromStudio(project).set, target=native.patterns[0]
+    const input=panel.render(src.panel,64,src.start)
+    const output=panel.render(target.panel,64,target.start)
+    for(const [j,f] of input.entries()){
+      eq(output[j].hits,f.hits)
+      eq(output[j].pads.kick,f.pads.kick)
+      eq(output[j].notes,f.notes)
+      for(const i of f.unit==='a'?[5,6,7]:[9,10,11]){
+        const pos=Score.timeAt(project,i,f.index-src.start)
+        const played=Score.playEvents(project,0,i,pos)
+        eq(played.map(h=>[h.offset,h.velocity]),f.hits.filter(h=>h.part===Score.tracks[i].type)
+          .map(h=>[h.tick,h.level]))
+        for(const h of played)ok(h.gate<=12 && h.gate>0 && h.gate+h.offset<=24)
+      }
+    }
+    eq(toStudio(native,project).project,project)
+    eq(Score.drumTake(project,0,4),null)
+    eq(Score.drumTake(project,0,12),null)
+    eq(Score.drumEvents(project,0,5,null),[])
+  }
+})
+
+test('an intermediate-only lane stays audible and four strikes per half have independent velocities',()=>{
+  const {set}=fromStudio(Score.make())
+  Object.assign(set.patterns[0].panel.b.hat[0],{half:97,roll:4})
+  const {project,counts}=toStudio(set)
+  eq([counts.hits,counts.drumHits],[0,4])
+  const expected=[12,15,18,21].map(offset=>({offset,velocity:97,note:42,gate:3}))
+  eq(Score.playEvents(project,0,11,0),expected)
+  eq(Score.playEvents(project,0,11,1),[])
+  ok(!fromStudio(project).warnings.some(s=>s.includes('silence')))
+  eq(Score.playEvents(project,0,11,8),expected)
+  eq(Score.drumEvents(project,0,9,0),null)
+})
+
+test('incompatible linked window keeps the playing order and an untouched overlay keeps its original pads',()=>{
+  const source=Score.make()
+  source.linked=true
+  const {set}=fromStudio(source)
+  const p=set.patterns[0]
+  p.start=32
+  p.panel.a.kick.forEach((s,j)=>Object.assign(s,{active:[1,3,5].includes(j),half:30+j}))
+  const {project}=toStudio(set)
+  eq(Score.drumTake(project,0,5).rotation,1)
+  // The new 24-step cycle has no room for a second 32-step window.
+  project.linked=false
+  const loaded=fromStudio(project)
+  ok(loaded.warnings.some(s=>s.includes('no common drum start')))
+  eq(loaded.set.patterns[0].panel.a.kick.slice(0,3).map(s=>s.half),[33,35,31])
+  eq(toStudio(loaded.set,project).project,project)
+  loaded.set.patterns[0].panel.a.kick[0].half=60
+  eq(Score.playEvents(toStudio(loaded.set,project).project,0,5,0)[0].velocity,60)
+})
+
+test('any grid velocity or length edit invalidates only its drum row and never resurrects stale strikes',()=>{
+  const set=drumPattern(), original=toStudio(set).project
+  for(const mutate of [
+    row=>row.length=6,
+    row=>row.steps[0].velocity=8,
+    row=>row.steps[7].velocity=90
+  ]){
+    const p=json(original), row=p.scenes[0][5]
+    mutate(row)
+    eq(Score.drumTake(p,0,5),null)
+    ok(Score.drumTake(p,0,6))
+    for(let n=0;n<8;n++)eq(Score.playEvents(p,0,5,n),Score.events(row,5,n))
+    const loaded=fromStudio(p)
+    eq(loaded.counts.staleDrums,1)
+    ok(loaded.warnings.some(s=>s.includes('scene A / unit A kick')))
+    ok(loaded.set.patterns[0].panel.a.kick.every(s=>!s.half&&s.roll===1))
+    eq(toStudio(loaded.set,p).project,p)
+    const guarded=toStudio(set,p)
+    eq(guarded.counts.protectedDrums,1)
+    eq(guarded.project.scenes[0][5],row)
+    eq(guarded.project.monotribeDrums,p.monotribeDrums)
+    eq(toStudio(set,p,{preserveFlux:false}).project.scenes[0][5],row)
+  }
+})
+
+test('locks preserve drum takes, explicit edits replace them, and clearing extra strikes removes the field',()=>{
+  const {set}=fromStudio(Score.make())
+  set.patterns[0].panel.b.snare[4].half=82
+  const {project}=toStudio(set)
+  project.scenes[0][10].locks[4]={cutoff:92,color:1,decay:48}
+  project.mix[10].mute=true
+  const loaded=fromStudio(project).set
+  const pad=loaded.patterns[0].panel.b.snare[4]
+  eq(pad.half,82)
+  pad.half=126
+  eq(Score.playEvents(toStudio(loaded,project).project,0,10,4)[0].velocity,126)
+  eq(Score.playEvents(project,0,10,4)[0].velocity,82)
+  pad.half=0
+  ok(!Object.hasOwn(toStudio(loaded,project).project,'monotribeDrums'))
+})
+
+test('all 48 drum lanes survive JSON and malformed or duplicate attachments fail validation',()=>{
+  const {set}=fromStudio(Score.make())
+  for(const scene of set.patterns)for(const u of ['a','b'])for(const part of ['kick','snare','hat'])
+    for(const pad of scene.panel[u][part])Object.assign(pad,{level:49,half:100,roll:4})
+  const {project,counts}=toStudio(set)
+  eq([counts.drumRows,counts.drumHits],[48,48*8*7])
+  eq(fromStudio(json(project)).set,set)
+  for(const edit of [
+    list=>list.length=0,
+    list=>list[0]=list[1],
+    list=>list[0].part='synth',
+    list=>list[0].unit='c',
+    list=>list[0].scene=8,
+    list=>list[0].rotation=8,
+    list=>list[0].pads.pop(),
+    list=>list[0].pads.forEach(s=>s.active=false),
+    list=>list[0].pads[4].active=0,
+    list=>list[0].pads[7].half=128,
+    list=>list[0].pads[7].roll=0,
+    list=>list[0].pads[3].level=-1
+  ]){
+    const p=json(project)
+    edit(p.monotribeDrums)
+    throws(()=>Score.validate(p))
+    throws(()=>fromStudio(p))
+  }
 })

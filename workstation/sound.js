@@ -146,6 +146,12 @@ globalThis.Voices = class Voices {
       if (glide) {
         osc.frequency.exponentialRampToValueAtTime(hz(root * ratio), t + Math.min(.075, seconds * .7))
       }
+      // Flux ties keep the oscillator phase and amplitude envelope alive.
+      // Convert each pitch independently before applying the patch ratio.
+      if (options.retune) for (const {time, note} of options.retune) {
+        if (time > 0 && time < seconds)
+          osc.frequency.setValueAtTime(hz(ratio * pitch(note)), t + time)
+      }
       return osc
     }
 

@@ -16,6 +16,25 @@ function difference(expected,actual){
   return null
 }
 
+// Compare the original events with what Studio would schedule in one full
+// local turn. Ignore mix and sound. A tied pitch change is not an attack.
+function playbackMismatch(project,scene,i,source){
+  const desired=Array(192).fill(null),played=Array(192).fill(null)
+  for(const e of source)for(let t=0;t<e.gate;t++)
+    desired[e.at+t]=e.pitch*2+Number(!t&&!e.tie)
+  for(let n=0;n<8;n++)for(const hit of Score.playEvents(project,scene,i,n)){
+    let note=hit.note,point=0
+    for(let k=0;k<hit.gate;k++){
+      const at=n*24+hit.offset+k
+      if(played[at]!==null)return at
+      if(hit.retune?.[point]?.tick===k)note=hit.retune[point++].note
+      played[at]=Math.round(note*100)*2+Number(k===0)
+    }
+  }
+  const changed=desired.findIndex((v,j)=>v!==played[j])
+  return changed===-1?null:changed
+}
+
 function compare(original,studio){
   const set=model.read(original)
   const project=Score.upgrade(studio)
@@ -42,10 +61,13 @@ function compare(original,studio){
     if(stale)counts.stale++
     if(flagChanged)counts.flagChanged++
     if(reopenedFlagChanged)counts.reopenedFlagChanged++
-    if(data==='equal' && !stale && !flagChanged && !reopenedFlagChanged)counts.exact++
+    const played=!!expected?.on && !!Score.fluxTake(project,scene,unit==='a'?4:8)
+    const firstPlaybackDifference=played?playbackMismatch(project,scene,unit==='a'?4:8,expected.events):null
+    if(data==='equal' && !stale && !flagChanged && !reopenedFlagChanged &&
+        (!expected.on||played&&firstPlaybackDifference===null))counts.exact++
     lanes.push({scene:Score.letters[scene],unit:unit.toUpperCase(),data,firstChange,
       expectedEvents:expected?.events.length??0,storedEvents:saved?.events.length??0,
-      stale,flagChanged,reopenedFlagChanged})
+      stale,flagChanged,reopenedFlagChanged,playbackTicks:played?192:0,firstPlaybackDifference})
   }
   const status=!lanes.length?'no-takes':counts.exact===lanes.length?'verified':'differences'
   return {format:'monotribe-flux-report/1',status,counts,lanes,physicalRecovery:'unverified'}

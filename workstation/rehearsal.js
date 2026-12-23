@@ -72,7 +72,7 @@ globalThis.StudioRehearsal=(()=>{
         if(!Score.audible(song,i)||!song.mix[i].level)continue
         const n=Score.timeAt(song,i,s.position)
         if(n===null)continue
-        for(const e of Score.events(row,i,n,n+plan.steps.length-j,{linked:song.linked}))
+        for(const e of Score.playEvents(song,s.scene,i,n,n+plan.steps.length-j,{chase:j===0}))
           mix.hit(song,i,e,when,Score.params(song,s.scene,i,n),elapsed)
       }
     }

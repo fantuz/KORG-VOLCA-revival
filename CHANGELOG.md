@@ -1,5 +1,17 @@
 # Release notes
 
+## [MONOTRIBE Live · Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) · 23 December 2026
+
+| Try it | What changed |
+| --- | --- |
+| [Listen in Studio](workstation/native.md) | Load Ribbon Relay and press Play. Native playback follows original pitch, ties and off-grid attacks in live playback, rehearsal, WAV and stems. |
+| [Check the drum rows](recovery/monotribe_drums.md) | Keep both halves of each step, rolls, velocities and skipped pads. Editing a row in Studio activates its ordinary grid. |
+| [Record Flux or CC](monotribe/overdub.md) | The current loop plays while a background worker prepares the next one. An eight-millisecond crossfade joins them at the same musical position. |
+| [Calibrate a MIDI output](monotribe/calibration.md) | Switch between separate output offsets, review existing logs and save optional named profiles locally. |
+| [Check the original take](recovery/monotribe_flux.md) | Compare stored gestures and 192 ticks of Studio playback per active take with the original set. |
+
+Updated on Pages and in the standalone HTML files. For earlier Studio installers, export a grid copy from Live. MIDI note output rounds to whole semitones. Hardware timing and restoration remain unverified.
+
 ## [MONOTRIBE Live · Motion and timing](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
 
 | Try it | What changed |

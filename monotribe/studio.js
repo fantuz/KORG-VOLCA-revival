@@ -11,14 +11,53 @@ globalThis.TribeStudio=(()=>{
   const rowName=(scene,unit)=>'scene '+score.letters[scene]+' / unit '+unit.toUpperCase()
   const sameEvents=(a,b)=>a.length===b.length && a.every((e,i)=>
     ['at','pitch','gate','tie'].every(k=>e[k]===b[i][k]))
-  const sameRow=(a,b)=>a.length===b.length && a.steps.every((s,i)=>
-    ['note','half','gate','tie'].every(k=>s[k]===b.steps[i][k]))
+  const {sameSynth:sameRow,fluxMatches:matches,fluxGrid:ribbon}=score
   const losses=()=>({collisions:0,rounded:0,shifted:0,gates:0,retriggered:0})
-  // Studio owns the audible grid. Compare field values, including hidden
-  // cells. Metadata order, mix and lock changes cannot invalidate a take.
-  function matches(row,take){
-    return sameRow(row,take) && (!take.on ||
-      sameRow(row,{length:8,steps:ribbon(take.events,losses())}))
+  const local=(p,start)=>start/(p.mode==='link'?2:1)
+  const activeCount=pads=>pads.filter(s=>s.active).length
+  const extraHits=pads=>pads.reduce((n,s)=>s.active?
+    n+(s.level?s.roll-1:0)+(s.half?s.roll:0):n,0)
+  const drumCounts=()=>({drumRows:0,drumHits:0,staleDrums:0})
+  const drumName=t=>rowName(t.scene,t.unit)+' '+t.part
+  const drumIndex=t=>(t.unit==='a'?4:8)+panel.parts.indexOf(t.part)
+
+  // Recover a shared 32-step window when possible. Other Studio rows are
+  // already packed from that window, so undo their rotation exactly once.
+  function restoreDrums(project,patterns,counts,warnings){
+    const stale=[]
+    for(const [scene,pattern] of patterns.entries()){
+      const takes=[]
+      for(const t of project.monotribeDrums??[]){
+        if(t.scene!==scene)continue
+        if(!score.drumMatches(project.scenes[scene][drumIndex(t)],t)){
+          stale.push(drumName(t))
+          continue
+        }
+        takes.push(t)
+        counts.drumRows++
+        counts.drumHits+=extraHits(t.pads)
+      }
+      if(!takes.length)continue
+      const p=pattern.panel, cycle=panel.cycle(p)
+      let start=0
+      while(start<cycle && !takes.every(t=>local(p,start)%activeCount(t.pads)===t.rotation))start+=32
+      if(start>=cycle){
+        // Studio can change the common link mode or shorten unrelated rows,
+        // leaving no compatible window. Keep the audible order in this case.
+        warnings.push('Scene '+score.letters[scene]+' has no common drum start. Kept playback order with packed pads.')
+        for(const t of takes)p[t.unit][t.part]=score.clone(score.drumPads(t))
+        continue
+      }
+      pattern.start=start
+      if(start)for(const [unit] of units)for(const part of panel.parts){
+        const row=p[unit][part], n=activeCount(row), shift=local(p,start)%n
+        p[unit][part]=row.map((s,j)=>j<n?row[(n+j-shift)%n]:s)
+      }
+      for(const t of takes)p[t.unit][t.part]=score.clone(t.pads)
+    }
+    counts.staleDrums=stale.length
+    if(counts.drumRows)warnings.push(`Recovered ${counts.drumRows} drum rows with ${counts.drumHits} extra strikes per pass.`)
+    if(stale.length)warnings.push('Kept the edited Studio grid for '+stale.join(', ')+'. Its earlier drum settings stay in the source project.')
   }
 
   function restoreTakes(project,patterns,counts,warnings){
@@ -47,7 +86,7 @@ globalThis.TribeStudio=(()=>{
     const project=score.upgrade(data)
     const counts={patterns:project.scenes.length,notes:0,hits:0,otherCells:0,locks:0,
       muted:0,timing:project.timing?.length??0,automation:project.automation?.length??0,
-      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0}
+      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts()}
     const warnings=['Simulator playback uses its own sounds and levels. Keep the Studio file for its mix, effects, metadata and other instruments.']
     const patterns=project.scenes.map(scene=>{
       const p={format:'monotribe-panel/1',mode:project.linked?'link':'both',bpm:project.bpm}
@@ -67,7 +106,8 @@ globalThis.TribeStudio=(()=>{
       return model.read(p).patterns[0]
     })
     for(let i=4;i<12;i++) if(!score.audible(project,i)||!project.mix[i].level||!project.master) counts.muted++
-    if(!counts.notes && !counts.hits) warnings.push('All Monotribe lanes are empty. This import will play silence.')
+    restoreDrums(project,patterns,counts,warnings)
+    if(!counts.notes && !counts.hits && !counts.drumHits) warnings.push('All Monotribe lanes are empty. This import will play silence.')
     if(counts.muted) warnings.push(`${counts.muted} muted or silent Studio lanes can sound here.`)
     if(counts.otherCells) warnings.push(`${counts.otherCells} occupied cells on other instruments stay in Studio.`)
     if(counts.locks||counts.automation) warnings.push(`${counts.locks} Monotribe locks and ${counts.automation} automation lanes stay in Studio.`)
@@ -80,70 +120,56 @@ globalThis.TribeStudio=(()=>{
     return {set,warnings,counts}
   }
 
-  // Studio has two pitch slots per step with a shared gate. Pick the longest
-  // gesture in each slot, then split longer holds into tied whole steps.
-  function ribbon(events,counts){
-    const grid=Array(16).fill(null)
-    for(const event of events){
-      const i=Math.min(15,Math.round(event.at/12))
-      if(grid[i]) counts.collisions++
-      if(!grid[i] || event.gate>grid[i].gate) grid[i]=event
-    }
-    const notes=grid.flatMap((e,i)=>e?[{...e,start:i*12,note:Math.round(e.pitch/100)}]:[])
-    const steps=score.empty(4).steps
-    let previous
-    for(const [i,e] of notes.entries()){
-      if(e.pitch!==e.note*100) counts.rounded++
-      if(e.start!==e.at) counts.shifted++
-      const end=Math.min(e.start+e.gate,notes[i+1]?.start??192)
-      if(end-e.start!==e.gate) counts.gates++
-      const tie=e.tie && previous?.end===e.start && previous.note===e.note && e.start%24===0
-      if(e.tie && !tie) counts.retriggered++
-      for(let at=e.start;at<end;){
-        const s=steps[Math.floor(at/24)], next=Math.min(end,at+24-at%24)
-        let gate=next-at
-        if(at%24){
-          s.half=e.note
-          if(s.note!==null && s.gate!==gate){
-            counts.gates++
-            gate=Math.max(gate,s.gate)
-          }
-        }else{
-          s.note=e.note
-          s.tie=at>e.start || tie
-        }
-        s.gate=gate
-        at=next
-      }
-      previous={end,note:e.note}
-    }
-    return steps
-  }
-
-  function writeRow(row,part,unit,pattern,counts){
-    const pads=pattern.panel[unit][part], active=pads.filter(s=>s.active)
-    const start=pattern.start/(pattern.panel.mode==='link'?2:1)%active.length
-    const flux=pattern.flux[unit]
-    if(part==='synth'){
-      counts.expression+=active.filter(s=>s.volume!==100).length
-      if(flux.on){
-        counts.flux+=flux.events.length
-        row.length=8
-        row.steps=ribbon(flux.events,counts)
+  function writeDrum(row,part,unit,pattern,scene,drums,counts,protectedRows){
+    const pads=pattern.panel[unit][part], length=activeCount(pads)
+    const rotation=local(pattern.panel,pattern.start)%length
+    const entry={scene,unit,part,rotation,pads}
+    const packed=score.drumPads(entry)
+    const grid={length,steps:packed.map(s=>({velocity:s.level}))}
+    const i=drums.findIndex(t=>t.scene===scene&&t.unit===unit&&t.part===part)
+    const old=drums[i], reordered=packed.some((s,j)=>s!==pads[j])
+    const detail=pads.some(s=>s.half||s.roll!==1)
+    // The imported display may be packed because Studio changed the shared
+    // link mode. Preserve the source layout when that display is untouched.
+    if(old && !reordered && score.drumMatches(row,old) &&
+      score.drumPads(old).every((s,j)=>['active','level','half','roll'].every(k=>s[k]===packed[j][k])))return
+    if(old && !score.drumMatches(row,old)){
+      if(score.drumMatches(row,entry) && !detail)return
+      if(score.drumMatches(grid,old)){
+        protectedRows.push(drumName(entry))
         return
       }
-      counts.storedFlux+=flux.events.length
-    }else for(const s of active){
-      if(s.level) counts.droppedHits+=s.roll-1
-      if(s.half) counts.droppedHits+=s.roll
     }
+    // A plain Studio row stays plain when a different lane's recovered
+    // start necessitated rotating its display without changing its music.
+    const carry=detail || reordered && (old || !score.drumMatches(row,entry) ||
+      pads.some((s,j)=>s.active!==(j<length)))
+    if(reordered)counts.packed++
+    Object.assign(row,grid)
+    if(carry){
+      if(old)drums[i]=entry
+      else drums.push(entry)
+    }else if(old)drums.splice(i,1)
+  }
+
+  function writeSynthGrid(row,unit,pattern,counts){
+    const pads=pattern.panel[unit].synth, active=pads.filter(s=>s.active)
+    const start=local(pattern.panel,pattern.start)%active.length
+    const flux=pattern.flux[unit]
+    counts.expression+=active.filter(s=>s.volume!==100).length
+    if(flux.on){
+      counts.flux+=flux.events.length
+      row.length=8
+      row.steps=ribbon(flux.events,counts)
+      return
+    }
+    counts.storedFlux+=flux.events.length
     // Pack skips into Studio's hidden tail. Preserve hidden cells and use
     // the selected 32-step window as the lane's first audible position.
     const packed=[...active.slice(start),...active.slice(0,start),...pads.filter(s=>!s.active)]
     if(packed.some((s,i)=>s!==pads[i])) counts.packed++
     row.length=active.length
-    row.steps=packed.map(s=>part==='synth'?
-      {note:s.note,gate:s.gate,tie:s.tie,half:s.half}:{velocity:s.level})
+    row.steps=packed.map(s=>({note:s.note,gate:s.gate,tie:s.tie,half:s.half}))
   }
 
   function writeSynth(row,pattern,scene,unit,takes,counts,protectedRows,skip){
@@ -157,7 +183,7 @@ globalThis.TribeStudio=(()=>{
       protectedRows.push(rowName(scene,unit))
       return
     }
-    if(!skip) writeRow(row,'synth',unit,pattern,counts)
+    if(!skip) writeSynthGrid(row,unit,pattern,counts)
     if(stale){
       if(sameRow(row,before)) return
       if(sameRow(row,old)){
@@ -176,13 +202,14 @@ globalThis.TribeStudio=(()=>{
     else takes.push(entry)
   }
 
-  function toStudio(data,source,{preserveFlux=true}={}){
+  function toStudio(data,source,{preserveFlux=true,preserveDrums=preserveFlux}={}){
     const set=model.read(data), merge=source!=null
     const project=merge?score.clone(score.upgrade(source)):score.make()
     const takes=project.monotribeFlux??[], protectedRows=[]
+    const drums=project.monotribeDrums??[], protectedDrums=[]
     const counts={patterns:set.patterns.length,notes:0,hits:0,packed:0,droppedHits:0,expression:0,
       skippedUnits:0,linkChanges:0,flux:0,storedFlux:0,...losses(),
-      takes:0,preserved:0,suppressed:0,protected:0,automation:0}
+      takes:0,preserved:0,suppressed:0,protected:0,automation:0,...drumCounts()}
     const warnings=[]
     if(merge){
       warnings.push('Replaces Monotribe sequences by scene number. Keeps original Studio tempo, timing, scene order, link mode, locks by position, mix, samples, metadata and all other instruments.')
@@ -207,7 +234,7 @@ globalThis.TribeStudio=(()=>{
         for(const [i,part] of panel.parts.entries()){
           const row=project.scenes[index][first+i]
           if(part==='synth') writeSynth(row,pattern,index,unit,takes,counts,protectedRows,false)
-          else writeRow(row,part,unit,pattern,counts)
+          else writeDrum(row,part,unit,pattern,index,drums,counts,protectedDrums)
           count(row,part,counts)
         }
       }
@@ -218,8 +245,27 @@ globalThis.TribeStudio=(()=>{
     if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}.`)
     if(counts.packed) warnings.push(`${counts.packed} lanes reordered for skips or starting position.`)
     if(counts.expression) warnings.push(`${counts.expression} synth pads lose volume changes. Quiet pads may sound.`)
-    if(counts.droppedHits) warnings.push(`${counts.droppedHits} drum half-step or roll hits omitted.`)
-    if(counts.flux) warnings.push(`Studio playback approximates ${counts.flux} Flux events. ${counts.shifted} shifted, ${counts.rounded} pitches rounded, ${counts.collisions} collisions omitted, ${counts.gates} gate adjustments, ${counts.retriggered} ties retriggered.`)
+    counts.protectedDrums=protectedDrums.length
+    if(protectedDrums.length)warnings.push('Kept newer Studio drum edits in '+protectedDrums.join(', ')+'.')
+    if(preserveDrums && drums.length){
+      project.monotribeDrums=drums
+      for(const t of drums){
+        if(score.drumMatches(project.scenes[t.scene][drumIndex(t)],t)){
+          counts.drumRows++
+          counts.drumHits+=extraHits(t.pads)
+        }else counts.staleDrums++
+      }
+      warnings.push(`Saved ${drums.length} drum rows with ${counts.drumHits} extra strikes per pass. Older Studio versions may reject this project.`)
+      if(counts.staleDrums)warnings.push(`${counts.staleDrums} earlier drum rows remain inactive because the Studio grid changed.`)
+    }else{
+      delete project.monotribeDrums
+      if(drums.length){
+        for(const t of drums)if(score.drumMatches(project.scenes[t.scene][drumIndex(t)],t))
+          counts.droppedHits+=extraHits(t.pads)
+        warnings.push(`Compatibility export omits ${drums.length} drum rows of pad settings, including ${counts.droppedHits} half-step or roll strikes.`)
+      }
+    }
+    if(counts.flux) warnings.push(`The Studio grid approximates ${counts.flux} Flux events. ${counts.shifted} shifted, ${counts.rounded} pitches rounded, ${counts.collisions} collisions omitted, ${counts.gates} gate adjustments, ${counts.retriggered} ties retriggered.`)
     counts.protected=protectedRows.length
     if(protectedRows.length) warnings.push('Kept the newer Studio synth edits in '+protectedRows.join(', ')+'. For the original take alone, create a new project.')
     if(preserveFlux && takes.length){

@@ -59,6 +59,7 @@ globalThis.StudioMix = class StudioMix {
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin,
+        retune:event.retune?.map(r=>({time:elapsed(event.offset+r.tick)-offset,note:r.note})),
         opening:event.offset===0?opening:undefined})
   }
   static editWindow(score,parts,elapsed,remaining){
@@ -93,7 +94,7 @@ globalThis.StudioMix = class StudioMix {
       const occupied=edit.occupied.has(i)
       if((occupied&&!replace)||this.ctx.state!=='running'){outcome??='unchanged';continue}
       if(when<=this.ctx.currentTime+.006){outcome??='late';continue}
-      const events=Score.events(lane,i,pos,pos+edit.remaining,{linked:p.linked})
+      const events=Score.playEvents(p,scene,i,pos,pos+edit.remaining)
       if(occupied){
         // An origin can recur several times in one queue. Only replace
         // this occurrence, including its offset chord or later roll hits.
@@ -184,7 +185,7 @@ globalThis.StudioMix = class StudioMix {
         const n=Score.timeAt(p,i,position)
         if(n===null)continue
         const part=p.scenes[scene][i]
-        const events=Score.events(part,i,n,n+steps.length-j,{linked:p.linked})
+        const events=Score.playEvents(p,scene,i,n,n+steps.length-j,{chase:j===0})
         for(const e of events){
           const start=frame(j,e.offset)-origin
           const stop=cut===null?null:frame(cut)-origin
@@ -194,7 +195,8 @@ globalThis.StudioMix = class StudioMix {
           const gate=secondsAt(t+e.gate)-secondsAt(t)
           const last=start+Math.ceil((gate+1)*rate)
           length=Math.max(length,Math.min(last,stop??Infinity))
-          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n)})
+          const retune=e.retune?.map(r=>({time:secondsAt(t+r.tick)-secondsAt(t),note:r.note}))
+          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n),retune})
         }
       }
     }
@@ -202,7 +204,7 @@ globalThis.StudioMix = class StudioMix {
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
-    for(const [k,{i,e,start,stop,gate,mix}] of pending.entries()){
+    for(const [k,{i,e,start,stop,gate,mix,retune}] of pending.entries()){
       if(k && k%64===0){
         // Let transport timers and the Cancel control run during dense fills.
         await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
@@ -217,7 +219,7 @@ globalThis.StudioMix = class StudioMix {
       }
       // Keep floating division from rounding an exact attack up by one sample.
       voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
-        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined})
+        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
     }
     const audio=await ctx.startRendering()
@@ -247,7 +249,7 @@ globalThis.StudioMix = class StudioMix {
           const pos=Score.timeAt(p,i,c.position)
           if(pos===null)continue
           const m=Score.params(p,c.scene,i,pos)
-          for(const hit of Score.events(l,i,pos,Infinity,{linked:p.linked})){
+          for(const hit of Score.playEvents(p,c.scene,i,pos,Infinity,{chase:j===0})){
             if(++attacks>16000)throw Error('Too many voices in one render. Use a shorter range.')
             graph.hit(p,i,hit,when,m,elapsed)
           }

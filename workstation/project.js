@@ -245,8 +245,9 @@ globalThis.Score = (() => {
     const timed=!legacy && p && Object.hasOwn(p,'timing')
     const automated=!legacy && p && Object.hasOwn(p,'automation')
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
+    const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
-      ...(flux?{monotribeFlux:[]}:{})})
+      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{})})
     // Studio edits its normal eight cells. Keep an independent snapshot of
     // that projection so Live can detect an edit before re-enabling a take.
     if(flux){
@@ -280,6 +281,28 @@ globalThis.Score = (() => {
           check(!event.tie||event.at===end)
           end=event.at+event.gate
         }
+      }
+    }
+    if(drums){
+      const saved=p.monotribeDrums, seen=new Set()
+      check(Array.isArray(saved)&&saved.length>0&&saved.length<=48)
+      for(const take of saved){
+        shape(take,{scene:0,unit:'',part:'',rotation:0,pads:[]})
+        int(take.scene,0,7)
+        check(take.unit==='a'||take.unit==='b')
+        check(['kick','snare','hat'].includes(take.part))
+        const id=take.scene+take.unit+take.part
+        check(!seen.has(id))
+        seen.add(id)
+        array(take.pads,8)
+        for(const pad of take.pads){
+          shape(pad,{active:false,level:0,half:0,roll:1})
+          bool(pad.active)
+          int(pad.level,0,127)
+          int(pad.half,0,127)
+          int(pad.roll,1,4)
+        }
+        int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
       }
     }
     if(timed)checkTiming(p.timing,check)
@@ -385,6 +408,90 @@ globalThis.Score = (() => {
     old.scenes.forEach((scene,j)=>scene.forEach((part,i)=>Object.assign(next.scenes[j][i],part)))
     return validate(next)
   }
+  // Studio has two pitch slots per step with a shared gate. Pick the longest
+  // gesture in each slot, then split longer holds into tied whole steps.
+  function fluxGrid(events,counts={collisions:0,rounded:0,shifted:0,gates:0,retriggered:0}){
+    const grid=Array(16).fill(null)
+    for(const event of events){
+      const i=Math.min(15,Math.round(event.at/12))
+      if(grid[i]) counts.collisions++
+      if(!grid[i] || event.gate>grid[i].gate) grid[i]=event
+    }
+    const notes=grid.flatMap((e,i)=>e?[{...e,start:i*12,note:Math.round(e.pitch/100)}]:[])
+    const steps=empty(4).steps
+    let previous
+    for(const [i,e] of notes.entries()){
+      if(e.pitch!==e.note*100) counts.rounded++
+      if(e.start!==e.at) counts.shifted++
+      const end=Math.min(e.start+e.gate,notes[i+1]?.start??192)
+      if(end-e.start!==e.gate) counts.gates++
+      const tie=e.tie && previous?.end===e.start && previous.note===e.note && e.start%24===0
+      if(e.tie && !tie) counts.retriggered++
+      for(let at=e.start;at<end;){
+        const s=steps[Math.floor(at/24)], next=Math.min(end,at+24-at%24)
+        let gate=next-at
+        if(at%24){
+          s.half=e.note
+          if(s.note!==null && s.gate!==gate){
+            counts.gates++
+            gate=Math.max(gate,s.gate)
+          }
+        }else{
+          s.note=e.note
+          s.tie=at>e.start || tie
+        }
+        s.gate=gate
+        at=next
+      }
+      previous={end,note:e.note}
+    }
+    return steps
+  }
+  // Snapshots include hidden cells. Locks, mixer changes and object key
+  // ordering do not change the musical grid.
+  const sameSynth=(a,b)=>a.length===b.length && a.steps.every((s,j)=>{
+    const e=b.steps[j]
+    return s.note===e.note && s.gate===e.gate && s.tie===e.tie && s.half===e.half
+  })
+  function fluxMatches(row,take){
+    return sameSynth(row,take) && (!take.on || sameSynth(row,{length:8,steps:fluxGrid(take.events)}))
+  }
+  function fluxTake(p,scene,i){
+    if(!p.monotribeFlux || i!==4 && i!==8)return null
+    const unit=i===4?'a':'b'
+    const take=p.monotribeFlux.find(t=>t.scene===scene && t.unit===unit)
+    return take?.on && fluxMatches(p.scenes[scene][i],take)?take:null
+  }
+
+  // Native rows put the active cycle first and keep unused cells in the tail.
+  function drumPads({pads,rotation}){
+    const active=pads.filter(s=>s.active)
+    return [...active.slice(rotation),...active.slice(0,rotation),...pads.filter(s=>!s.active)]
+  }
+  function drumMatches(row,take){
+    return drumPads(take).every((s,j)=>s.active===(j<row.length) && s.level===row.steps[j].velocity)
+  }
+  function drumTake(p,scene,i){
+    if(!p.monotribeDrums || i<5 || i>11 || i===8)return null
+    const unit=i<8?'a':'b',part=tracks[i].type
+    const take=p.monotribeDrums.find(t=>t.scene===scene && t.unit===unit && t.part===part)
+    return take && drumMatches(p.scenes[scene][i],take)?take:null
+  }
+  // n is a local position returned by timeAt. Null means use the ordinary
+  // grid. A matched, silent pad yields an empty event list.
+  function drumEvents(p,scene,i,n){
+    if(n===null)return []
+    const take=drumTake(p,scene,i)
+    if(!take)return null
+    const length=p.scenes[scene][i].length
+    const pad=take.pads.filter(s=>s.active)[(take.rotation+n)%length]
+    const gate=12/pad.roll, hits=[]
+    for(let offset=0;offset<24;offset+=gate){
+      const velocity=offset<12?pad.level:pad.half
+      if(velocity)hits.push({note:tracks[i].pitch,velocity,offset,gate})
+    }
+    return hits
+  }
   function timeAt(p,i,n){
     if(!p.linked||i<4||i>=12)return n
     const phase=n%16
@@ -464,6 +571,86 @@ globalThis.Score = (() => {
     const cutoff=part.locks[n%part.length]?.cutoff??s.cutoff
     return pitches(s).map(note=>({...base,note,gate,offset:s.offset,cutoff}))
   }
+  // A Flux turn is eight local positions, even when the other unit pauses it.
+  // An audio tie retunes a single running oscillator. MIDI note routes have no
+  // agreed bend range, so retrigger only when a tie crosses a semitone boundary.
+  function ribbonEvents(take,n,limit,{chase=false,midi=false}){
+    const begin=n%8*24, end=Math.min(192,begin+(limit-n)*24)
+    const hits=[], source=take.events
+    const key=e=>midi?Math.round(e.pitch/100):e.pitch/100
+    const continues=(e,j)=>e.tie&&(!midi||key(e)===key(source[j-1]))
+    for(let j=0;j<source.length;j++){
+      const e=source[j]
+      if(e.at>=begin+24||e.at>=end)break
+      if(e.at+e.gate<=begin)continue
+      // Cue inside a sustained phrase at the pitch sounding at that point.
+      const at=Math.max(e.at,begin)
+      if(!(chase&&at===begin)&&(e.at<begin||continues(e,j)))continue
+      const hit={note:key(e),offset:at-begin,velocity:96}
+      let stop=e.at+e.gate
+      while(j+1<source.length && stop<end && continues(source[j+1],j+1)){
+        const next=source[++j]
+        if(!midi&&next.pitch!==source[j-1].pitch)
+          (hit.retune??=[]).push({tick:next.at-at,note:key(next)})
+        stop=next.at+next.gate
+      }
+      hit.gate=Math.min(end,stop)-at
+      hits.push(hit)
+    }
+    return hits
+  }
+  // Two linked instruments answer one another. The pad projection is made
+  // by the same code as the file bridge and can be edited like an import.
+  function ribbonRelay(){
+    const p=make()
+    Object.assign(p,{name:'Ribbon Relay',bpm:120,chain:'ABA',chaining:true,linked:true,
+      timing:[{bar:1,tick:0,meter:'8/4'}],monotribeFlux:[],monotribeDrums:[]})
+    Object.assign(p.fx,{delay:22,feedback:34})
+    p.meta.notes='Two linked Monotribes. Follow the traces below the pads. The snare and hat answer between steps.'
+    for(const scene of [0,1])for(const unit of ['a','b']){
+      const first=unit==='a'?4:8, row=p.scenes[scene][first]
+      const base=(unit==='a'?3800:5000)+(scene?500:0)
+      const phrase=unit==='a'?
+        [[0,0,18],[18,58,4,1],[22,300,8,1],[36,0,9],[53,700,13],[68,1200,4],
+          [73,1000,10],[96,0,29],[125,-48,4,1],[129,-500,11,1],[151,300,9],[168,-500,18]]:
+        [[3,700,15],[18,743,7,1],[25,1000,11,1],[42,700,16],[62,300,6],[69,0,14],
+          [101,1200,21],[122,1160,4,1],[126,1000,12,1],[151,700,6],[159,300,10],[181,0,8]]
+      const events=phrase.map(([at,pitch,gate,tie])=>({at,pitch:pitch+base,gate,tie:!!tie}))
+      row.steps=fluxGrid(events)
+      p.monotribeFlux.push({scene,unit,events,on:true,length:8,steps:clone(row.steps)})
+      Object.assign(p.mix[first],{pan:first===4?-18:18,send:first===4?20:50,level:62,cutoff:first===4?55:78})
+      for(const [index,part] of ['kick','snare','hat'].entries()){
+        const track=first+1+index,lane=p.scenes[scene][track]
+        const main=[[118,0,0,0,107,0,0,0],[0,0,0,0,104,0,0,0],[57,0,73,0,52,0,75,0]][index]
+        const pads=main.map(level=>({active:true,level,half:0,roll:1}))
+        if(part==='kick')pads[unit==='a'?6:3].half=78
+        if(part==='snare')Object.assign(pads[7],{half:scene?55:32,roll:scene?3:1})
+        if(part==='hat'){
+          p.mix[track].level=45
+          for(const j of [1,3,5,7])pads[j].half=j===7?55:38
+          pads[unit==='a'?3:7].roll=scene?4:2
+        }
+        lane.steps=pads.map(pad=>({velocity:pad.level}))
+        p.monotribeDrums.push({scene,unit,part,rotation:0,pads})
+      }
+    }
+    return validate(p)
+  }
+  // Use the preserved material only while its own editable row still matches.
+  // Bare events() remains available for the grid editor and legacy readers.
+  function playEvents(p,scene,i,n,limit=Infinity,options={}){
+    if(n===null||n>=limit)return []
+    if(i>=4&&i<12){
+      if(i===4||i===8){
+        const take=fluxTake(p,scene,i)
+        if(take)return ribbonEvents(take,n,limit,options)
+      }else{
+        const hits=drumEvents(p,scene,i,n)
+        if(hits)return hits
+      }
+    }
+    return events(p.scenes[scene][i],i,n,limit,{...options,linked:p.linked})
+  }
   function audible(p,i){
     const m=p.mix[i]
     return !m.mute && (m.solo||!p.mix.some(x=>x.solo))
@@ -484,7 +671,7 @@ globalThis.Score = (() => {
     for(const [i,row] of p.scenes[scene].entries()){
       if(!audible(p,i)||!p.mix[i].level)continue
       const n=timeAt(p,i,position),g=tracks[i].group
-      for(const hit of events(row,i,n,Infinity,{linked:p.linked}))
+      for(const hit of playEvents(p,scene,i,n))
         levels[g]=Math.max(levels[g],hit.velocity)
     }
     return levels
@@ -605,6 +792,7 @@ globalThis.Score = (() => {
     return {steps,bars,events,ticks,seconds,secondsAt,loopTime,tickAt,tempoAt:t=>segment(t).us}
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
+    fluxGrid,fluxMatches,fluxTake,sameSynth,drumPads,drumMatches,drumTake,drumEvents,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline,automation}
+    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay}
 })()

@@ -151,7 +151,10 @@ async function check(browser,url){
   await preview(bridge.toStudio(live,null,{preserveFlux:false}))
   const grid=Score.validate(await download('#acceptStudio','Monotribe.volca.json'))
   ok(!Object.hasOwn(grid,'monotribeFlux'))
-  same(grid.scenes,created.scenes,'Compatibility export changed Studio playback')
+  ok(!Object.hasOwn(grid,'monotribeDrums'))
+  ok(created.monotribeDrums?.length)
+  eq(created.monotribeDrums.filter(t=>Score.drumMatches(created.scenes[t.scene][(t.unit==='a'?5:9)+['kick','snare','hat'].indexOf(t.part)],t)).length,created.monotribeDrums.length)
+  same(grid.scenes,created.scenes,'Compatibility export changed Studio step cells')
   await $('#keepFlux').check()
 
   const project=studioProject(), imported=bridge.fromStudio(project)

@@ -183,6 +183,10 @@ function project(next,warnings=[],checkLoaded){
   p=next
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
+  if(p.monotribeFlux||p.monotribeDrums){
+    rack='tribes';part=4;octave=6
+    document.querySelector('[data-view="early"]').click()
+  }
   clearLiveEdits()
   undo.length=redo.length=0
   persist();render()
@@ -193,6 +197,7 @@ $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
 $('glass').onclick=()=>project(S.glass())
 $('prism').onclick=()=>project(S.prism())
+$('relay').onclick=()=>project(S.ribbonRelay())
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
   const file=e.target.files[0]
@@ -513,8 +518,46 @@ S.tracks.forEach((t,i)=>{
   const summary=t.size===8?add(cells,'div','loopLabel'):null
   lines.push({line,label,mute,solo,gain,pads,summary})
 })
+// Leave the clickable step projection in place and show the audible timing
+// below it, including half-only hits that have no main pad on the grid.
+function drawTake(b,n,flux,drum){
+  let d='',description=''
+  if(flux){
+    const start=n*24
+    const spans=flux.events.filter(e=>e.at<start+24&&e.at+e.gate>start)
+    if(!spans.length)return
+    const pitches=flux.events.map(e=>e.pitch),low=Math.min(...pitches),range=Math.max(100,Math.max(...pitches)-low)
+    d=spans.map(e=>'M'+Math.max(0,e.at-start)+' '+(6-5*(e.pitch-low)/range)+'H'+Math.min(24,e.at+e.gate-start)).join('')
+    description='Flux · '+spans.map(e=>e.pitch/100+' at tick '+e.at).join(', ')
+  }else if(drum){
+    const ticks=[]
+    for(let at=0;at<24;at+=12/drum.roll){
+      const level=at<12?drum.level:drum.half
+      if(!level)continue
+      ticks.push(at)
+      d+='M'+(at+.6)+' 7v-'+(2+5*level/127)
+    }
+    if(!ticks.length)return
+    description='Hit ticks · '+ticks.join(', ')
+  }else return
+  const make=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag)
+  const svg=make('svg'),path=make('path')
+  svg.setAttribute('viewBox','0 0 24 8')
+  svg.setAttribute('preserveAspectRatio','none')
+  svg.setAttribute('class','takeTicks')
+  svg.setAttribute('aria-hidden','true')
+  path.setAttribute('d',d)
+  path.setAttribute('stroke','currentColor')
+  path.setAttribute('stroke-width',flux?'1.6':'1.2')
+  svg.append(path)
+  b.append(svg)
+  b.title+=' · '+description
+  b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+description)
+}
 function drawLane(i){
   const t=S.tracks[i],l=p.scenes[scene][i],m=p.mix[i]
+  const flux=S.fluxTake(p,scene,i),drum=S.drumTake(p,scene,i)
+  const padsInOrder=drum&&S.drumPads(drum)
   const {line,label,mute,solo,gain,pads,summary}=lines[i]
   if(m.sample)label.dataset.sound='Sample'
   else if(m.voice)label.dataset.sound={fm:'Bell',fm2:'Electric',nubass:'NuBass',modular:'Modular',drum:'Drum'}[m.voice]
@@ -542,12 +585,17 @@ function drawLane(i){
     }
     b.title=nameOf(i)+' · '+(n+1)+(n>=l.length?' (outside loop)':'')+' · '+
       (lit?(t.drum?'Velocity '+cell.velocity:S.note(cell.note)+(cell.half!=null?' + '+S.note(cell.half):'')):'Rest')
+    if(t.size===8){
+      b.setAttribute('aria-label',nameOf(i)+' step '+(n+1))
+      if(n<l.length&&(flux||drum))drawTake(b,n,flux,padsInOrder?.[n])
+    }
   })
   if(summary){
     const count=l.steps.slice(0,l.length).filter(s=>S.active(s,i)).length
     summary.textContent=''
     add(summary,'b',null,l.length+(l.length===1?' step':' steps'))
-    add(summary,'span',null,count+(t.drum?(count===1?' hit':' hits'):' active'))
+    const hits=drum?padsInOrder.slice(0,l.length).reduce((sum,s)=>sum+s.roll*(Number(!!s.level)+Number(!!s.half)),0):count
+    add(summary,'span',null,flux?flux.events.length+' Flux':hits+(t.drum?(hits===1?' hit':' hits'):' active'))
     const phase=add(summary,'span','phase')
     for(let j=0;j<l.length;j++)add(phase,'i')
     drawPhase(i)
@@ -911,7 +959,7 @@ function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin,o
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
 }
 async function preview(i,n){
-  const events=S.events(p.scenes[scene][i],i,n,n+1,{recording:true})
+  const events=S.playEvents(p,scene,i,n,n+1,{recording:true,chase:true})
   try{await audio();events.forEach(e=>trigger(i,e,ctx.currentTime,S.params(p,scene,i,n),false))}catch(err){message(err.message)}
 }
 $('voice').onchange=()=>{
@@ -940,13 +988,14 @@ $('hearVoice').onclick=async()=>{
     await audio()
     if(p!==score||scene!==bar||part!==i||playing||recordPending||recorder?.active)return
     const cell=p.scenes[bar][i].steps[n],t=S.tracks[i]
-    const events=S.events(p.scenes[bar][i],i,n,n+1,{recording:true})
+    const events=S.playEvents(p,bar,i,n,n+1,{recording:true,chase:true})
     const mix=S.params(p,bar,i,n),at=ctx.currentTime+.024
     if(!events.length)events.push({note:cell.note??t.pitch,gate:24,velocity:96,offset:0})
     for(const event of events)trigger(i,event,at,mix,false)
     message((mix.sample?'Sample kit':S.sounds[mix.voice]??'Original')+' · local preview only')
   }catch(err){message(err.message)}
 }
+let chaseFlux=false
 function schedule(firstStamp){
   if(!playing||!health.check())return
   let now=ctx.currentTime
@@ -956,7 +1005,7 @@ function schedule(firstStamp){
     if(timing.observeStep(when,now)){
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
-      ports.silence(false);frames=[]
+      ports.silence(false);frames=[];chaseFlux=true
       globalThis.StudioRehearsal?.silence()
       message('Playback re-timed after a browser delay. Keep this tab active while recording.')
     }
@@ -1029,15 +1078,25 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const n=S.timeAt(p,i,c.position)
       if(n===null)return
       const mix=S.params(p,c.scene,i,n)
-      const events=S.events(l,i,n,n+remaining,{linked:p.linked,recording:write&&i===part})
+      const options={chase:chaseFlux,recording:write&&i===part}
+      const events=S.playEvents(p,c.scene,i,n,n+remaining,options)
+      // The wire has integer note numbers. Keep pitch changes in the step
+      // where they occur so a stop or seek can still cancel the unsent ones.
+      const wire=ports.notes&&p.monotribeFlux&&(i===4||i===8)
+      if(wire&&S.audible(p,i)){
+        const stampMs=t=>elapsed(t)*1000
+        for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true}))
+          ports.hit(i,hit,mix,stamp,stampMs)
+      }
       liveEdits.read(c,i,l,n,events.length,ctx.currentTime,when)
       if(edit&&events.length)edit.occupied.add(i)
       const origin=events.length&&!ports.notes?cellId(c.scene,i,n%l.length):undefined
       for(const event of events){
-        trigger(i,event,when,mix,true,elapsed,stamp,origin,timing.openingTag)
+        trigger(i,event,when,mix,!wire,elapsed,stamp,origin,timing.openingTag)
         if(ports.mode!=='follow')timing.observeVoice(when+elapsed(event.offset),ctx.currentTime)
       }
     })
+    chaseFlux=false
     frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit})
     if(c.resumeBars?.length){
       const pending=c.queued
@@ -1111,6 +1170,7 @@ function start(preview=null){
     sceneLaunch={scene:clock.queued,bar:nextSceneBar(),detail:''}
   const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview)
   const now=ctx.currentTime
+  chaseFlux=true
   playing=true;when=now+lead
   if(ports.mode==='follow'){
     message('Waiting for MIDI clock.')

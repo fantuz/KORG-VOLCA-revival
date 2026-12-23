@@ -92,6 +92,10 @@ node monotribe/test_performance_ui.cjs
 node monotribe/test_ports_ui.cjs
 node monotribe/test_live_ui.cjs
 node monotribe/test_clock_out_ui.cjs
+node monotribe/test_calibration_ui.cjs
+node monotribe/test_overdub_ui.cjs
+node --test workstation/test_native.cjs recovery/test_monotribe_drums.cjs
+node workstation/test_native_ui.cjs
 ```
 
 The CPU tests exercise skipped pads, rests, roll collisions, zero pitch, all 24 gate lengths, handoffs, the final 16-bit position and the program’s memory limits. Forty generated edits compare both interpreters with both reference models. The browser checks cover legacy and extended saves, invalid imports, mouse and keyboard recording, chained playback, fake MIDI inputs, clock loss, downloads and unwanted requests.

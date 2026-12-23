@@ -1,5 +1,9 @@
 # Monotribe · Two virtual instruments
 
+**[Play Ribbon Relay in Studio](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Original Flux and drums](../workstation/native.md) · [Overdub while playing](overdub.md) · [Calibrate each MIDI output](calibration.md)
+
+Choose **Load**, confirm, then press **Play**. Studio follows the exact gestures, including tied pitch changes, and keeps the intermediate drum hits. Try editing a row and using Undo.
+
 **[Try the motion demo](motion.md)** · [Verify the saved Flux events](../recovery/monotribe_flux.md) · [Review output latency](../recovery/monotribe_offset.md)
 
 Open **CC automation**, choose **Try motion demo** and press **Play**. Draw controller values for each unit, try a different decay on each drum and choose clock input or output. Studio can keep the exact gestures alongside the grid it plays.

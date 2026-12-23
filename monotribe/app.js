@@ -31,18 +31,14 @@
     playlist??=model.chain(set,program)
     return playlist
   }
+  function plan(chained=set.chain){
+    if(!chained)return {length,order:[0],loops:[[0,{frames:take,patch:model.patch(pattern())}]]}
+    const loops=Array.from(chain().loops,([key,{frames}])=>
+      [key,{frames,patch:model.patch(set.patterns[key])}])
+    return {length,order:set.order,loops}
+  }
   function audio(bpm,chained=set.chain){
-    if(!chained)return {samples:sound(take,pattern(),bpm),count:length}
-    const buffers=new Map()
-    for(const [i,loop] of chain().loops)
-      buffers.set(i,sound(loop.frames,set.patterns[i],bpm))
-    const count=length*set.order.length
-    const samples=new Float32Array(Math.round(rate*count*15/bpm))
-    set.order.forEach((key,i)=>{
-      const at=Math.round(rate*i*length*15/bpm)
-      samples.set(buffers.get(key).subarray(0,samples.length-at),at)
-    })
-    return {count,samples}
+    return TribeAudio.arrange(plan(chained),bpm,rate)
   }
   function show(position){
     const slot=set.chain?Math.floor(position/length):-1
@@ -54,7 +50,7 @@
     }
     readout()
   }
-  const transport=TribeTransport.create({makeAudio:audio,tempo:()=>p.bpm,show,
+  const transport=TribeTransport.create({makeAudio:audio,plan,tempo:()=>p.bpm,show,
     frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
   const motion=TribeControl.create({
@@ -113,8 +109,8 @@
   function bind(keepPlaying=false){
     p=pattern().panel
     start=pattern().start
-    playlist=null
     if(!keepPlaying){
+      playlist=null
       shown=-1
       transport.invalidate()
     }
@@ -141,12 +137,9 @@
     past.push({before,source})
     editNumber++
     bind(keepPlaying)
-    draw(refresh)
-    if(keepPlaying){
-      try{transport.revise()}
-      catch{stop();transport.invalidate();notice('Overdub saved. Restart playback to hear it.');return}
-    }
+    if(!draw(refresh,keepPlaying))return
     status()
+    if(keepPlaying)transport.revise()
   }
   function toggleActive(){
     change(()=>{selected().active=!selected().active})
@@ -296,8 +289,8 @@
     cursor=i
     readout()
   }
-  function draw(refresh=true){
-    original=JSON.stringify(model.save(set))===JSON.stringify(factory)
+  function draw(refresh=true,overdub=false){
+    original=!overdub&&JSON.stringify(model.save(set))===JSON.stringify(factory)
     $('undo').disabled=!past.length
     $('bpm').value=p.bpm
     $('pattern').replaceChildren(...set.patterns.map((_,i)=>new Option(pad2(i+1),i)))
@@ -311,21 +304,32 @@
     try{
       const result=model.checked(pattern(),program)
       take=result.frames
+      // An overdub only changes one pattern's Flux or CC data. Preserve
+      // checked traces of the other patterns and every repeated position.
+      if(overdub && playlist && set.chain){
+        playlist.loops.set(set.selected,result)
+        playlist.frames=set.order.flatMap((i,n)=>playlist.loops.get(i).frames.map(f=>({
+          ...f,index:f.index-set.patterns[i].start+length*n
+        })))
+      }
       timeline(result)
     }catch(e){
       stop()
       document.querySelector('.machine').inert=true
       $('export').disabled=true
       notice('Virtual CPU mismatch. Playback is disabled. Save your project for review.')
-      return
+      return false
     }
-    grid()
-    if(refresh) inspector()
+    if(!overdub){
+      grid()
+      if(refresh) inspector()
+      analogControls()
+      voiceControls()
+    }
     ribbon.display()
-    analogControls()
-    voiceControls()
     motion.display()
     readout()
+    return true
   }
   function visible(){
     return shown<0?set.selected:set.order[shown]

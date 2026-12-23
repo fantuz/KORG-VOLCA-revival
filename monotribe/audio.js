@@ -3,6 +3,9 @@
 ;(function () {
   'use strict'
 
+  // This single-file page embeds the whole renderer in one script. Capture
+  // the shipped source once, before any project or MIDI data is received.
+  const moduleSource = typeof document==='object' ? document.currentScript?.textContent : null
   const tau = 2 * Math.PI
   const defaults = Object.freeze({
     a: Object.freeze({wave:'saw', cutoff:1800, env:'decay'}),
@@ -476,6 +479,35 @@
     return out
   }
 
+  // Playback, worker revisions and WAV export share pattern boundaries.
+  // A plan contains only already checked frames, patches and order indices.
+  function arrange({loops,order,length},bpm,rate) {
+    const buffers = new Map()
+    for (const [key,{frames,patch}] of loops)
+      buffers.set(key,render(frames,bpm,rate,patch))
+    const count = length*order.length
+    if (order.length===1) return {count,samples:buffers.get(order[0])}
+    const samples = new Float32Array(Math.round(rate*count*15/bpm))
+    order.forEach((key,i)=>{
+      const at = Math.round(rate*i*length*15/bpm)
+      samples.set(buffers.get(key).subarray(0,samples.length-at),at)
+    })
+    return {count,samples}
+  }
+  function worker() {
+    if (!moduleSource || typeof Worker!=='function') throw Error('Background rendering unavailable')
+    // No imports, network requests, or interpolation of project data. Only
+    // the mono PCM buffer is transferred back to the window.
+    const code = new Blob([moduleSource,`
+      self.onmessage = ({data})=>{
+        const result = TribeAudio.arrange(data.plan,data.bpm,data.rate)
+        self.postMessage(result,[result.samples.buffer])
+      }`],{type:'text/javascript'})
+    const url = URL.createObjectURL(code)
+    try { return new Worker(url) }
+    finally { URL.revokeObjectURL(url) }
+  }
+
   // The preview starts the LFO on contact. A short control buffer clocks
   // it on the audio thread, even between pointer moves.
   function modulation(ctx, p, bpm, osc, filter, node) {
@@ -662,6 +694,7 @@
     return bytes
   }
 
-  globalThis.TribeAudio = Object.freeze({render, wav, defaults, analogDefaults, holds, live, hit, modulated, gain})
+  globalThis.TribeAudio = Object.freeze({render, wav, arrange, worker, defaults, analogDefaults, holds,
+    live, hit, modulated, gain})
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
 })()

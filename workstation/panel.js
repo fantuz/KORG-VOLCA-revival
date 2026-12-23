@@ -4,6 +4,31 @@ const racks={melody:[0,1],drums:[4,5],tribes:[2,3],all:[0,1,2,3,4,5]}
 function showRack(){
   for(const section of document.querySelectorAll('#grid section'))section.hidden=!racks[rack].includes(+section.dataset.group)
   for(const b of document.querySelectorAll('[data-rack]'))pressed(b,b.dataset.rack===rack)
+  const status=$('tribeNow')
+  const state=tribeState(scene)
+  status.hidden=!racks[rack].includes(2)||!state.total
+  if(!status.hidden){
+    status.textContent=''
+    add(status,'strong',null,'MONOTRIBE Live · '+state.text)
+    status.append('  ·  Traces show original timing. Editing a row switches it to the grid. Undo restores the take.')
+  }
+}
+function tribeState(current){
+  let flux=0,drums=0,total=0
+  for(const t of p.monotribeFlux??[]){
+    if(current!=null&&current!==t.scene)continue
+    total++
+    if(S.fluxTake(p,t.scene,t.unit==='a'?4:8))flux++
+  }
+  for(const t of p.monotribeDrums??[]){
+    if(current!=null&&current!==t.scene)continue
+    total++
+    if(S.drumMatches(p.scenes[t.scene][(t.unit==='a'?5:9)+['kick','snare','hat'].indexOf(t.part)],t))drums++
+  }
+  const grid=total-flux-drums
+  const text=[flux&&flux+' native Flux '+(flux===1?'take':'takes'),drums&&drums+' native drum '+(drums===1?'row':'rows'),
+    grid&&grid+' on grid'].filter(Boolean).join(' · ')
+  return {text,total}
 }
 for(const b of document.querySelectorAll('[data-rack]'))b.onclick=()=>{
   rack=b.dataset.rack
@@ -15,11 +40,12 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 $('details').onclick=()=>{
   $('artist').value=p.meta.artist;$('notes').value=p.meta.notes
   const takes=p.monotribeFlux||[]
-  $('fluxInfo').hidden=!takes.length
-  if(takes.length){
+  const state=tribeState()
+  $('fluxInfo').hidden=!state.total
+  if(state.total){
     const count=takes.reduce((n,t)=>n+t.events.length,0)
     $('fluxInfo').textContent='Monotribe Live · '+takes.length+' stored Flux takes · '+count+
-      ' events. Studio plays the step grid. Save the project to keep exact gestures for Live, including disabled takes.'
+      ' events. '+state.text+'. Edited or disabled rows play the grid. Studio audio follows the original pitch. MIDI notes round to semitones.'
   }
   $('info').showModal()
 }

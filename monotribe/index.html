@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Monotribe · Dual sequencer | Volca Revival</title>
 <style>__style.css__</style>
 </head>
@@ -165,10 +165,43 @@
     </div>
     <div class="connection">
       <label><input type="checkbox" id="outClock" disabled> Send clock</label>
-      <label>Output offset <input id="outOffset" type="number" min="-50" max="100" step="1" value="0"> ms</label>
+      <label>Output offset <input id="outOffset" type="number" min="-50" max="100" step="1" value="0" disabled> ms</label>
       <output id="clockOutState"></output>
     </div>
     <p>Negative values send earlier. Positive values delay output. The offset applies to notes, automation and clock. With external sync, past events send immediately. CC output sends only recorded values for controllers 1, 7, 11 and 74.</p>
+    <details id="calibration">
+      <summary>Output calibration <span id="trimState">Choose an output</span></summary>
+      <div class="trimPanels">
+        <section aria-labelledby="profilesHeading">
+          <h3 id="profilesHeading">Device profiles</h3>
+          <p>Each connected output keeps its own offset for this session. Save an alias and offset in this browser to reuse them after reconnecting.</p>
+          <div class="trimRow">
+            <select id="trimList" aria-label="Saved output profiles"></select>
+            <button id="trimUse" disabled>Use profile</button>
+            <button id="trimDelete" disabled>Delete</button>
+          </div>
+          <div class="trimRow">
+            <input id="trimAlias" type="text" aria-label="Profile alias" placeholder="Alias, e.g. Blue synth" maxlength="32" autocomplete="off">
+            <button id="trimSave" disabled>Save profile</button>
+          </div>
+          <output id="trimMessage" role="status">Profiles never select a device. Avoid personal details in aliases.</output>
+        </section>
+        <section aria-labelledby="reportHeading">
+          <h3 id="reportHeading">Timing report</h3>
+          <p>Compare two existing MIDI captures on one clock. Open the resulting JSON for a local review. Live sends no test messages.</p>
+          <div class="trimRow">
+            <input id="trimFile" type="file" accept=".json,application/json" hidden>
+            <button id="trimReview">Open report</button>
+            <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/calibration.md" target="_blank" rel="noopener">Calibration guide ↗</a>
+          </div>
+          <output id="trimReport" role="status">Use a monotribe-offset/1 report.</output>
+          <div id="trimConfirm" hidden>
+            <label><input id="trimVerified" type="checkbox"> This report is for the selected output at 0 ms on a shared timebase.</label>
+            <button id="trimApply" disabled>Apply offset</button>
+          </div>
+        </section>
+      </div>
+    </details>
     <p>Choose separate input and output destinations. Playback sends notes and pitch bends to the selected output. Input plays locally. Optional Studio drum lanes use kick, snare and hat on channels 6, 7, 8 for A and 11, 12, 13 for B.</p>
   </details>
   <details id="studio">
@@ -179,7 +212,7 @@
       <button id="mergeStudio" disabled>Update a copy</button>
       <a href="https://fantuz.github.io/KORG-VOLCA-revival/" target="_blank" rel="noopener">Open Studio ↗</a>
     </div>
-    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux takes for updated Studio. Uncheck for older desktop builds.</label>
+    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux and drum takes. Uncheck for older desktop builds.</label>
     <p>Move A and B between the simulator and Studio. Review the conversion before importing or downloading. Keep the original files for full fidelity.</p>
   </details>
   <section class="timeline" aria-label="Playback trace">
@@ -212,7 +245,7 @@
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Motion.</b> Open CC automation and choose Try motion demo. Play the filter sweep on A. Draw a new shape or move to a tick, adjust Value and press Set point. Record CC replaces one lane over the next complete turn. In Analog sound, choose a drum to adjust its level, tuning and decay.</p>
   <p><b>Send clock.</b> With the internal clock active, select a note output and check Send clock. Disable both synth channels and drum output for clock alone. Stop clears queued events. MIDI devices can respond differently to a given controller, so check your receiver’s mapping first.</p>
-  <p><b>Studio.</b> Keep exact Flux takes stores original pitch, gate and timing alongside the Studio grid. Studio plays the grid. If it changes, the simulator restores the take switched off. Uncheck the option for older Studio builds.</p>
+  <p><b>Studio.</b> Keep exact Flux and drum takes to play original pitch, gate, half hits and rolls in Studio. Editing a row switches it to the grid. Uncheck the option for older Studio builds.</p>
   <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>

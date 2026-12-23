@@ -2,7 +2,7 @@
 'use strict'
 const {test}=require('node:test')
 const {deepStrictEqual:eq,ok,throws}=require('node:assert/strict')
-const {routes,monitor,sequence,player}=require('./ports.js')
+const {routes,monitor,sequence,player,readReport,profiles}=require('./ports.js')
 const {device}=require('./clock.js')
 
 const frame=(index,notes=[],hits=[],unit='a',volume=127)=>({index,notes,hits,unit,volume})
@@ -309,4 +309,61 @@ test('steady master clock filters block jitter without drifting away from the pl
     ok(Math.abs((pulses[i][0]-5)*1.00008-i*2500/120)<.3)
   }
   ok(pulses.length>=480)
+})
+
+test('a revised loop preserves matching held keys, with or without outbound clock',()=>{
+  for(const clock of [false,true]){
+    const take=pitch=>sequence([frame(0,[note(0,pitch,24,false,true)])],all)
+    const {advance,revise,sent,port}=fake(take(60.25),{clock,offset:25})
+    advance(0)
+    revise(take(60))
+    advance(.1)
+    eq(sent.filter(row=>[132,148].includes(row[1])).map(row=>row.slice(1)),[[148,60,96]])
+    eq(sent.filter(row=>row[1]===228).at(-1).slice(1),[228,0,64])
+    revise(take(62))
+    advance(.2)
+    eq(sent.filter(row=>[132,148].includes(row[1])).map(row=>row.slice(1)),
+      [[148,60,96],[132,60,0],[148,62,96]])
+    eq(port.clears,0)
+  }
+})
+
+const report={
+  format:'monotribe-offset/1',physical_restore:'unverified',synthetic:null,same_timebase:true,
+  reference_port:'OUT',observed_port:'IN',reference_events:16,observed_events:16,matched_events:16,
+  median_us:4000,jitter_mad_us:100,p95_abs_deviation_us:100,max_abs_deviation_us:100,
+  drift_us:0,outliers:0,reasons:[],suggested_offset_ms:-4
+}
+
+test('the timing report uses the Python sign, half-away rounding and inclusive stability bounds',()=>{
+  for(const [median_us,suggested_offset_ms] of [[-100000,100],[-3500,4],[-499.5,0],[0,0],[500,-1],[50000,-50]]){
+    const result=readReport({...report,median_us,suggested_offset_ms,jitter_mad_us:1000,
+      p95_abs_deviation_us:2000,max_abs_deviation_us:3000,drift_us:-1500})
+    eq(result.offset,suggested_offset_ms)
+    eq(result.synthetic,false)
+  }
+  eq(readReport({...report,synthetic:true}).synthetic,true)
+})
+
+test('incomplete, inconsistent and unstable reports cannot pass as usable calibration',()=>{
+  for(const invalid of [
+    {format:'monotribe-offset/2'},{synthetic:false},{synthetic:undefined},{physical_restore:'confirmed'},
+    {observed_port:'UNKNOWN'},{same_timebase:1},{same_timebase:false},{reasons:['passage_too_short']},
+    {reference_events:15},{matched_events:14,reference_events:14,observed_events:14},
+    {matched_events:17,reference_events:17,observed_events:17},{observed_events:18},
+    {outliers:1},{drift_us:1501},{drift_us:-1501},{jitter_mad_us:null},{jitter_mad_us:-100},
+    {jitter_mad_us:1001,p95_abs_deviation_us:1010,max_abs_deviation_us:1100},
+    {p95_abs_deviation_us:2100,max_abs_deviation_us:2300},{max_abs_deviation_us:3000.5},
+    {p95_abs_deviation_us:99},{max_abs_deviation_us:99},{median_us:'4000'},
+    {median_us:50001,suggested_offset_ms:-50},{median_us:-100001,suggested_offset_ms:100},
+    {suggested_offset_ms:4},{suggested_offset_ms:null}
+  ])throws(()=>readReport({...report,...invalid}))
+  throws(()=>readReport(null))
+})
+
+test('a profile stores only a bounded user alias and one whole millisecond correction',()=>{
+  eq([...profiles([['Left',-50],['Right',100]])],[['Left',-50],['Right',100]])
+  for(const rows of [null,{},[['',1]],[[' Left',1]],[['Right',101]],[['Room',-51]],[['Room','1']],
+    [['Room',.5]],[['Room',5,'unexpected id']],[['Room',1],['Room',2]],[['x'.repeat(33),1]],
+    [['line\nbreak',0]],Array.from({length:33},(_,i)=>['Pair '+i,1])])throws(()=>profiles(rows))
 })

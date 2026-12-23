@@ -235,7 +235,7 @@ globalThis.TribeClock = (() => {
       list()
     }
     return {
-      enable,select,close,
+      enable,select,close,present,
       get port(){return active},
       get pending(){return active||opening},
       get selected(){return active?.id||''},

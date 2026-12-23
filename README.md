@@ -21,7 +21,9 @@
 
 Open **CC automation → Try motion demo** and press **Play**. Hear A sweep the filter and B change modulation depth over twelve seconds. Draw a curve, record one turn or shorten just the hat. [Measure a consistent output delay](recovery/monotribe_offset.md) from existing recordings before applying an offset.
 
-[Studio on Pages](https://fantuz.github.io/KORG-VOLCA-revival/) plays the eight-step grid and retains the exact Flux takes for Live. [Verify a round trip](recovery/monotribe_flux.md) after saving in Studio. Keep the [simulator save](recovery/monotribe_performance.md) for controller curves, drum settings and underlying pads. For the existing desktop installers, export a separate copy with **Keep exact Flux takes** cleared.
+**[Hear Ribbon Relay in Studio](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Choose **Load**, confirm, then **Play**. Studio plays [original Flux gestures and intermediate drum hits](workstation/native.md). The marks beneath the pads show exact note and strike timing. Editing one row switches that row to the grid.
+
+Live now [prepares overdubs during playback](monotribe/overdub.md) and [remembers offsets separately for each connected output](monotribe/calibration.md). Compare [Flux](recovery/monotribe_flux.md) and [drums](recovery/monotribe_drums.md) after a Studio save. Keep the [simulator set](recovery/monotribe_performance.md) for controller curves, sound settings and underlying pads. For existing desktop installers, export another copy with **Keep exact Flux and drum takes** cleared.
 
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 

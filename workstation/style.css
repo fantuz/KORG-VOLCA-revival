@@ -104,6 +104,11 @@ header{min-height:70px;gap:24px}
 .gridline .cells button.beat{filter:brightness(1.28)}
 .cells .blank{background:#1b1e24;border-radius:4px}
 .gridline.silent .cells{opacity:.46}
+#tribeNow{font:12px/1.5 system-ui;color:#d5dae2;margin:0;padding:7px 16px;background:#181c23;border-top:1px solid var(--line)}
+#tribeNow strong{color:var(--mint)}
+.gridline .cells button:has(.takeTicks){padding-bottom:8px}
+.takeTicks{position:absolute;pointer-events:none;bottom:2px;left:6%;width:88%;height:7px;color:var(--tone)}
+.lit .takeTicks{color:var(--ink)}
 .loopLabel{grid-column:9/span 8;display:flex;gap:10px;justify-content:flex-start;color:#89929e;font:11px var(--mono);padding-left:16px}
 .loopLabel b{color:#bcc6d1;font-weight:500}
 .phase{display:flex;gap:4px;flex:1;max-width:180px;margin-left:auto;padding:0 10px}

@@ -2,12 +2,14 @@
 // The display follows the buffer or the selected MIDI input, never a JS timer.
 'use strict'
 globalThis.TribeTransport=(()=>{
-  function create({makeAudio,frames,tempo,show,connected,resetView,notice}){
+  function create({makeAudio,plan,frames,tempo,show,connected,resetView,notice}){
     const $=id=>document.getElementById(id)
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
     let origin, base, speed, running=false, follows=0, candidate
     let io,timer,pulseStep,pulseTime,pulseTempo
+    let job,changed=false,fadeEnd=0
+    const outputs=new Map()
     function unlock(){
       context??=new AudioContext()
       if(context.state==='suspended')context.resume().catch(()=>notice('Audio could not resume.'))
@@ -20,16 +22,37 @@ globalThis.TribeTransport=(()=>{
       $('syncLabel').textContent=midi.selected?'External':'Internal'
       $('listen').disabled=!!midi.selected
     }
+    function release(node){
+      const output=outputs.get(node)
+      if(!output)return
+      node.onended=null
+      node.disconnect()
+      output.disconnect()
+      outputs.delete(node)
+      if(node===source)source=null
+    }
     function drop(){
-      if(source){
-        source.onended=null
-        source.stop()
-        source.disconnect()
-        source=null
+      for(const node of outputs.keys()){
+        node.stop()
+        release(node)
       }
+      fadeEnd=0
+    }
+    function cancelJob(){
+      if(!job)return
+      const old=job
+      job=null
+      clearTimeout(old.timeout)
+      old.worker?.terminate()
     }
     function halt(){
       serial++
+      cancelJob()
+      if(changed){
+        cache=null
+        changed=false
+        notice('Overdub kept. Play to hear the latest take.')
+      }
       cancelAnimationFrame(animation)
       clearInterval(timer)
       io?.stop()
@@ -55,12 +78,21 @@ globalThis.TribeTransport=(()=>{
       }
       return cache
     }
-    function launch(buffer,position,count,loop,lead=0){
-      drop()
+    function connect(buffer,loop,level){
       const node=context.createBufferSource()
+      const output=context.createGain()
       node.buffer=buffer
       node.loop=loop
-      node.connect(context.destination)
+      output.gain.value=level
+      node.connect(output)
+      output.connect(context.destination)
+      outputs.set(node,output)
+      node.onended=()=>release(node)
+      return node
+    }
+    function launch(buffer,position,count,loop,lead=0){
+      drop()
+      const node=connect(buffer,loop,1)
       base=position
       origin=context.currentTime+.005+lead
       speed=1
@@ -68,10 +100,41 @@ globalThis.TribeTransport=(()=>{
       source=node
       running=loop
       paint()
-      if(!loop)node.onended=()=>{node.disconnect();if(source===node)source=null}
     }
-    function current(){
-      return base+Math.max(0,context.currentTime-origin)*speed*cache.count/cache.buffer.duration
+    function current(time=context.currentTime){
+      return base+Math.max(0,time-origin)*speed*cache.count/cache.buffer.duration
+    }
+    // Schedule both sides of the handoff on the same audio clock. A new
+    // buffer can have a different duration after a stable MIDI tempo change.
+    // Preserve the running phase and the number of musical steps per second.
+    function handoff(next){
+      const {count,buffer}=next
+      const old=source, incoming=connect(buffer,true,0)
+      const when=Math.max(context.currentTime+.012,fadeEnd,origin)
+      const end=when+.008
+      const position=current(when)
+      const newSpeed=speed*(buffer.duration/cache.buffer.duration)
+      try{
+        incoming.playbackRate.value=newSpeed
+        incoming.start(when,buffer.duration*(position%count)/count)
+        const up=outputs.get(incoming).gain, down=outputs.get(old).gain
+        up.setValueAtTime(0,when)
+        up.linearRampToValueAtTime(1,end)
+        down.setValueAtTime(1,when)
+        down.linearRampToValueAtTime(0,end)
+        old.stop(end+.002)
+      }catch(error){
+        try{incoming.stop()}catch{}
+        release(incoming)
+        const down=outputs.get(old).gain
+        down.cancelScheduledValues(when)
+        down.setValueAtTime(1,when)
+        throw error
+      }
+      source=incoming
+      cache=next
+      speed=newSpeed
+      fadeEnd=end
     }
     // A touch between external pulses may advance at most one pulse. Stalled
     // clocks cannot silently write a recording from the free-running audio.
@@ -86,16 +149,49 @@ globalThis.TribeTransport=(()=>{
       io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime))
       ribbon.sync(at)
     }
+    function background(bpm){
+      cancelJob()
+      const task=job={bpm,token:serial}
+      const active=()=>job===task && running && task.token===serial
+      function fail(){
+        if(!active())return
+        cancelJob()
+        if(changed)notice('Overdub kept. The previous backing is playing. Stop and play to hear the edit.')
+      }
+      try{
+        const worker=task.worker=TribeAudio.worker()
+        task.timeout=setTimeout(fail,15000)
+        worker.onerror=e=>{e.preventDefault();fail()}
+        worker.onmessageerror=fail
+        worker.onmessage=({data})=>{
+          if(!active())return
+          try{
+            const {samples,count}=data
+            if(count!==cache.count || !(samples instanceof Float32Array) ||
+                samples.length!==Math.round(rate*count*15/bpm))throw Error('Invalid backing')
+            handoff({bpm,count,buffer:make(samples)})
+          }catch{fail();return}
+          cancelJob()
+          if(changed){
+            changed=false
+            try{
+              io.start(frames(),{revise:true})
+              io.advance(position(),midi.selected?pulseTempo:bpm)
+              if(running)notice('Overdub playing. Save project to keep this take.')
+            }catch{
+              io.stop()
+              notice('Overdub playing locally. Check MIDI output before restarting.')
+            }
+          }
+        }
+        worker.postMessage({plan:plan(),bpm,rate})
+      }catch{fail()}
+    }
     function revise(){
       if(!running){cache=null;return}
-      const {bpm,count}=cache, oldSpeed=speed
-      const pcm=makeAudio(bpm), buffer=make(pcm.samples)
-      const pos=current()
-      cache={buffer,bpm,count}
-      launch(buffer,pos,count,true)
-      source.playbackRate.value=speed=oldSpeed
-      io.start(frames(),{revise:true})
-      io.advance(position(),pulseTempo&&midi.selected?pulseTempo:bpm)
+      changed=true
+      notice('Overdub kept. Updating the backing during playback.')
+      background(job?.bpm??cache.bpm)
     }
     async function play(position,solo,overdub=false){
       if(midi.selected)return
@@ -129,21 +225,28 @@ globalThis.TribeTransport=(()=>{
       // Wait for agreement instead of rebuilding in response to clock jitter.
       if(candidate!==rounded){candidate=rounded;follows=0}
       follows++
-      let refresh=!running || !cache
-      if(refresh || follows===8 && Math.abs(rounded-cache.bpm)>=1){
-        if(prepare(rounded).bpm===rounded)refresh=true
+      const refresh=!running || !cache
+      if(refresh)prepare(rounded)
+      else if(follows===8 && job?.bpm!==rounded){
+        if(rounded!==cache.bpm || job && changed)background(rounded)
+        else cancelJob()
       }
       const {count,buffer,bpm}=cache
       const pos=e.position
       if(!running)io.start(frames())
-      if(refresh || Math.abs(pos-current())>.7)launch(buffer,pos,count,true)
+      if(refresh)launch(buffer,pos,count,true)
       else {
         base=current()
         origin=context.currentTime
+        if(Math.abs(pos-base)>.7 && origin>=fadeEnd){
+          base=pos
+          handoff(cache)
+        }
       }
       const error=Math.max(-.035,Math.min(.035,(pos-base)*.1))
       speed=(target/bpm)*(1+error)
-      source.playbackRate.value=speed
+      for(const node of outputs.keys())
+        node.playbackRate.value=speed*(node.buffer.duration/cache.buffer.duration)
       pulseStep=pos
       pulseTime=performance.now()
       pulseTempo=target
@@ -218,7 +321,8 @@ globalThis.TribeTransport=(()=>{
     io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e),
       cc:e=>ribbon?.cc(e),reset:()=>ribbon?.reset(),external:()=>!!midi.selected})
     window.addEventListener('pagehide',()=>{close();io.close()})
-    return {play,stop,unlock,position,revise,attach(view){ribbon=view},invalidate(){cache=null},
+    return {play,stop,unlock,position,revise,attach(view){ribbon=view},
+      invalidate(){cancelJob();cache=null;changed=false},
       get external(){return !!midi.selected},get running(){return running}}
   }
   return {create}

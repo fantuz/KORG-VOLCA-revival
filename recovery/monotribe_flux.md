@@ -1,5 +1,7 @@
 # Verify Flux after a Studio round trip
 
+The check also expands one full turn of [native Studio playback](../workstation/native.md) for each enabled, matching take. It compares attacks, silence, duration and pitch in cents with the source on every tick. A disabled or mismatched take shows `playbackTicks` of zero. Otherwise all 192 ticks are checked and `firstPlaybackDifference` is null for a match or a zero-based tick for the first difference. An exact disabled take can still pass storage verification. This test covers the local musical events before mixing. It cannot establish audible latency, the sound of a patch or physical recovery. Check [half-step hits and rolls](monotribe_drums.md) separately.
+
 Keep a simulator set with at least one ribbon take. Export a [Studio project](../monotribe/studio.md) with Flux preservation enabled. Reopen the project in Studio and save another copy. Compare that copy with your original simulator file from the repository root.
 
 ```sh

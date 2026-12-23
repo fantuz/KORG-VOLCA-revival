@@ -152,7 +152,7 @@ globalThis.TribePorts=(()=>{
       started=false
       lastStamp=0
     }
-    function seek(position,time){
+    function seek(position,time,revise=false){
       cycle=Math.floor(position/length)*length
       next=0
       // Chase a gate already open at a locate or after a stall. Never replay
@@ -176,10 +176,17 @@ globalThis.TribePorts=(()=>{
         if(status>>4===8)notes.delete(status&15)
         if(status>>4===11)settings.delete(key(events[i].data))
       }
+      // A revised backing track can keep its unchanged gates. Only release
+      // keys whose replacement has no matching sustain across this tick.
+      if(revise){
+        for(const [id,end] of releases)if(end===Infinity&&notes.get(id>>7)?.[1]!==(id&127))
+          send([128+(id>>7),id&127,0],time)
+        for(const ch of wheels)if(!notes.has(ch)||!bends.has(ch))send([224+ch,0,64],time)
+      }
       for(const data of settings.values())send(data,time)
       for(const [ch,data] of notes){
         if(bends.has(ch))send(bends.get(ch),time)
-        send(data,time)
+        if(releases.get(128*ch+data[1])!==Infinity)send(data,time)
       }
     }
     function advance(position,bpm,time=now()){
@@ -239,11 +246,8 @@ globalThis.TribePorts=(()=>{
           at=Math.max(tick,Math.floor(through)+1)
           until=Math.max(until,at)
           pulses(at)
-          for(const [id,end] of releases)if(end===Infinity)
-            send([128+(id>>7),id&127,0],when(at))
-          for(const ch of wheels)send([224+ch,0,64],when(at))
         }
-        seek(at,when(at))
+        seek(at,when(at),previous!==undefined)
       }
       previous=tick
       through=until
@@ -258,6 +262,159 @@ globalThis.TribePorts=(()=>{
       pulses(until)
     }
     return {advance,stop,clock,revise(plan){pending=plan}}
+  }
+
+  const signed=ms=>(ms>0?'+':'')+ms+' ms'
+
+  // Recheck the report's summary against recovery.monotribe_offset. The
+  // capture origin, passage duration and route cannot be proven by a JSON file.
+  function readReport(r){
+    const fail=reason=>{throw Error(reason)}
+    if(r?.format!=='monotribe-offset/1'||r.physical_restore!=='unverified'||
+       ![null,true].includes(r.synthetic)||!Array.isArray(r.reasons)||
+       ![r.reference_port,r.observed_port].every(p=>p==='IN'||p==='OUT'))
+      fail('Expected a monotribe-offset/1 timing report.')
+    if(r.same_timebase!==true)fail('Confirm a shared clock and time origin before comparing the logs.')
+    if(r.reasons.length)fail('No correction. Check the comparison report for rejected or unstable captures.')
+    const n=r.matched_events, median=r.median_us
+    const mad=r.jitter_mad_us, p95=r.p95_abs_deviation_us, max=r.max_abs_deviation_us
+    if(!Number.isSafeInteger(n)||n<16||n%2||n!==r.reference_events||n!==r.observed_events)
+      fail('Expected at least eight matched note pairs.')
+    if(![median,mad,p95,max,r.drift_us].every(Number.isFinite)||mad<0||mad>1000||
+       mad>p95||p95>2000||p95>max||max>3000||r.outliers!==0||Math.abs(r.drift_us)>1500)
+      fail('Timing variation exceeds the calibration limits or the statistics are incomplete.')
+    const offset=-Math.sign(median)*Math.floor((Math.abs(median)+500)/1000)||0
+    if(median< -100000||median>50000||offset!==r.suggested_offset_ms)
+      fail('Correction is inconsistent with the median or outside the output range.')
+    return {offset,synthetic:r.synthetic===true,summary:n+' events · Median '+(median/1000).toFixed(1)+
+      ' ms · 95th percentile deviation '+(p95/1000).toFixed(1)+' ms · Offset '+signed(offset)}
+  }
+
+  const validAlias=name=>typeof name==='string'&&name.trim()===name&&name.length>0&&name.length<=32&&
+    !/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(name)
+  function profiles(rows){
+    if(!Array.isArray(rows)||rows.length>32||!rows.every(row=>Array.isArray(row)&&row.length===2&&
+       validAlias(row[0])&&Number.isInteger(row[1])&&offsetMs(row[1])===row[1])||
+       new Map(rows).size!==rows.length)throw Error('Invalid output profiles')
+    return new Map(rows)
+  }
+
+  function calibrate(browser,change){
+    const $=id=>browser.document.getElementById(id)
+    const delay=$('outOffset'), list=$('trimList'), alias=$('trimAlias'), save=$('trimSave')
+    const verify=$('trimVerified'), apply=$('trimApply'), file=$('trimFile'), report=$('trimReport')
+    const message=text=>{$('trimMessage').textContent=text}
+    const key='monotribe.output-offsets.v1', session=new Map()
+    let port=null, candidate=null, generation=0, saved=new Map(), storage
+    function read(){return profiles(JSON.parse(storage.getItem(key)??'[]'))}
+    try{storage=browser.localStorage;saved=read()}catch{
+      storage=null
+      message('Profiles unavailable. Offsets still work for this session.')
+    }
+    function paint(){
+      $('trimState').textContent=port?signed(+delay.value):'Choose an output'
+      $('trimUse').disabled=!port||!list.value
+      $('trimDelete').disabled=!list.value
+      save.textContent=list.value&&list.value===alias.value.trim()?'Update profile':'Save profile'
+      save.disabled=!storage||!port||!validAlias(alias.value.trim())
+      $('trimConfirm').hidden=candidate===null||!port
+      apply.disabled=candidate===null||!port||!verify.checked
+    }
+    function options(selected=''){
+      list.replaceChildren(new browser.Option('Saved profiles',''),
+        ...Array.from(saved,([name,ms])=>new browser.Option(name+' · '+signed(ms),name)))
+      list.value=alias.value=selected
+      paint()
+    }
+    function store(remove){
+      const name=remove?list.value:alias.value.trim()
+      if(!storage||!validAlias(name)||!remove&&!port)return
+      if(!remove&&saved.has(name)&&list.value!==name)
+        return message('Choose the existing profile before updating it.')
+      if(!remove&&!saved.has(name)&&saved.size>=32)return message('Delete a profile to make room for another.')
+      try{
+        const latest=read()
+        if(latest.get(name)!==saved.get(name)){
+          saved=latest
+          options()
+          return message('Profiles changed in another tab. Review the list and try again.')
+        }
+        if(remove)latest.delete(name)
+        else latest.set(name,offsetMs(delay.value))
+        if(latest.size)storage.setItem(key,JSON.stringify([...latest]))
+        else storage.removeItem(key)
+        saved=latest
+        options(remove?'':name)
+        message(remove?'Deleted the saved profile. Current offset unchanged.':'Saved alias and offset in this browser.')
+      }catch{message('Browser storage unavailable. The profile change was not saved.')}
+    }
+    list.onchange=()=>{alias.value=list.value;paint()}
+    alias.oninput=paint
+    save.onclick=()=>store(false)
+    $('trimDelete').onclick=()=>store(true)
+    $('trimUse').onclick=()=>{
+      if(!port||!saved.has(list.value))return
+      change(saved.get(list.value))
+      message('Applied '+signed(+delay.value)+' to the selected output.')
+    }
+    function clearReport(){
+      ++generation
+      candidate=null
+      verify.checked=false
+      report.textContent='Use a monotribe-offset/1 report.'
+      paint()
+    }
+    $('trimReview').onclick=()=>file.click()
+    file.onchange=async()=>{
+      const input=file.files[0]
+      file.value=''
+      if(!input)return
+      clearReport()
+      const ticket=generation
+      if(input.size>16384){report.textContent='Expected a small timing report (up to 16 KiB).';return}
+      let parsed
+      try{parsed=JSON.parse(await input.text())}catch{
+        if(ticket===generation)report.textContent='Could not read a UTF-8 JSON report.'
+        return
+      }
+      if(ticket!==generation)return
+      try{
+        const review=readReport(parsed)
+        report.textContent=(review.synthetic?'Synthetic example · Preview only. ':'')+review.summary
+        if(!review.synthetic){
+          candidate=review.offset
+          apply.textContent='Apply '+signed(candidate)
+        }
+      }catch(error){report.textContent=error.message}
+      paint()
+    }
+    verify.onchange=paint
+    apply.onclick=()=>{
+      if(!port||candidate===null||!verify.checked)return
+      change(candidate)
+      clearReport()
+      report.textContent='Applied '+signed(+delay.value)+'. Check a second passage before saving a profile.'
+    }
+    function remember(){
+      if(port)session.set(port,offsetMs(delay.value))
+      verify.checked=false
+      paint()
+    }
+    function select(next,lost=false){
+      if(port===next)return
+      if(lost)session.delete(port)
+      if(port)clearReport()
+      port=next
+      delay.disabled=!port
+      delay.value=session.get(port)??0
+      verify.checked=false
+      if(storage)message(port?'Use a saved profile or adjust Output offset above.':'Choose an output to apply a profile.')
+      options()
+    }
+    options()
+    return {remember,select,refresh(present){
+      for(const p of session.keys())if(!present(p))session.delete(p)
+    }}
   }
 
   function create({unlock,stop,note,cc,reset,external=()=>false},browser=globalThis) {
@@ -292,7 +449,7 @@ globalThis.TribePorts=(()=>{
         field.replaceChildren(...Array.from({length:17},(_,i)=>new browser.Option(i||'Off',i)))
         field.value=channel
       }
-      let lanes=[], requesting=false
+      let lanes=[], requesting=false, names=new Map()
       function configure(){
         lanes=[]
         try{lanes=routes(+a.value,+b.value,kit.checked)}
@@ -308,8 +465,16 @@ globalThis.TribePorts=(()=>{
       }
       const link=device(type,{
         ports(list){
+          if(type==='output')calibration.refresh(link.present)
+          names=new Map(list.map(p=>[p.id,p.name]))
+          const totals=new Map(), seen=new Map()
+          for(const p of list)totals.set(p.name,(totals.get(p.name)||0)+1)
           select.replaceChildren(new browser.Option('No '+type,''),
-            ...list.map(p=>new browser.Option(p.name,p.id)))
+            ...list.map(p=>{
+              const n=(seen.get(p.name)||0)+1
+              seen.set(p.name,n)
+              return new browser.Option(p.name+(totals.get(p.name)>1?' ('+n+')':''),p.id)
+            }))
           select.value=link.pending?.id||''
           select.disabled=!link.enabled
         },
@@ -321,6 +486,7 @@ globalThis.TribePorts=(()=>{
             reset?.()
           }else{
             outCC.checked=false
+            calibration.select(null,lost)
             clockChanged()
           }
           if(lost){
@@ -352,7 +518,7 @@ globalThis.TribePorts=(()=>{
         }catch(error){close();status(error.message)}
       }
       select.onchange=async()=>{
-        const id=select.value, name=select.selectedOptions[0]?.textContent.trim().toLowerCase()
+        const id=select.value, name=names.get(id)?.trim().toLowerCase()
         stop()
         silence()
         try{
@@ -368,18 +534,24 @@ globalThis.TribePorts=(()=>{
           }
         }catch(error){status(error.message)}
         select.value=link.selected
+        if(type==='output')calibration.select(link.port)
         clockChanged()
       }
       return {link,close,get lanes(){return lanes}}
     }
     const incoming=bind('input','in','notesConnect','notesInput')
     const out=bind('output','out','outConnect','notesOutput')
+    const calibration=calibrate(browser,value=>{
+      delay.value=value
+      delay.onchange()
+    })
     status('No note devices selected.')
     clockChanged()
     for(const field of [clock,delay,inCC,outCC])field.onchange=()=>{
       stop()
       silence()
       delay.value=offsetMs(delay.value)
+      if(field===delay)calibration.remember()
       if(field===inCC&&!inCC.checked)reset?.()
       clockChanged()
     }
@@ -401,7 +573,7 @@ globalThis.TribePorts=(()=>{
       const port=out.link.port, emitClock=clock.checked&&!clock.disabled
       const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
         sequence(frames,out.lanes,outCC.checked):null
-      if(revise&&playback?.clock&&emitClock&&plan){
+      if(revise&&playback&&playback.clock===emitClock&&plan){
         playback.revise(plan)
         return
       }
@@ -426,6 +598,6 @@ globalThis.TribePorts=(()=>{
     }
     return {start,advance,stop:silence,close,clockChanged,preroll}
   }
-  return {create,routes,monitor,sequence,player}
+  return {create,routes,monitor,sequence,player,readReport,profiles}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribePorts

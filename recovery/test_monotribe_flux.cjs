@@ -27,6 +27,7 @@ test('exact events include disabled takes on unused scenes and reveal no music o
   eq(report.status,'verified')
   eq(report.physicalRecovery,'unverified')
   eq(report.counts.exact,2)
+  eq(report.lanes.map(l=>[l.playbackTicks,l.firstPlaybackDifference]),[[192,null],[0,null]])
   eq(report.lanes.map(l=>[l.scene,l.unit,l.storedEvents]),[['A','A',2],['H','B',1]])
   ok(!/9555|6123|Private performance/.test(JSON.stringify(report)))
   eq(project,before)
@@ -41,11 +42,21 @@ test('a pitch change below Studio grid resolution differs from a saved switch ch
   eq(counts.changed,1)
   eq(lanes[0].firstChange,{event:1,fields:['pitch']})
   eq(lanes[0].stale,false)
+  eq(lanes[0].firstPlaybackDifference,1)
   eq(lanes[0].flagChanged,false)
   eq(lanes[1].data,'equal')
   eq(lanes[1].flagChanged,true)
   eq(lanes[1].stale,true)
   eq(lanes[1].reopenedFlagChanged,false)
+})
+
+test('a change in tied pitch is detectable even if the saved grid cannot express it',()=>{
+  const {set,project}=example()
+  project.monotribeFlux[0].events[1].pitch++
+  const result=compare(set,project)
+  eq(result.lanes[0].firstPlaybackDifference,8)
+  eq(result.lanes[0].playbackTicks,192)
+  eq(result.status,'differences')
 })
 
 test('edited Studio rows remain distinct from altered or deleted event data',()=>{

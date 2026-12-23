@@ -61,7 +61,7 @@ globalThis.StudioPreflight=(()=>{
     for(let i=0;i<parts.length;i++){
       const n=Score.timeAt(project,i,step.position)
       if(n===null)continue
-      for(const event of Score.events(parts[i],i,n,Infinity,options)){
+      for(const event of Score.playEvents(project,step.scene,i,n,Infinity,{...options,midi:true,chase:tick===0})){
         bank[i].counts[event.note]++
         bank[i].attacks++
         if(bank[i].first===null)bank[i].first=(tick+event.offset)*1000
