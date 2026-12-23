@@ -61,7 +61,7 @@ async function run(){
   const pair=process.env.PAIR||'2.28 2.29'
   assert.ok(['2.28 2.29','2.29 2.30'].includes(pair))
   const [a,b]=pair.split(' ')
-  const versions=[a,b,b,a]
+  const versions=process.env.NEWER_FIRST==='yes'?[b,a,a,b]:[a,b,b,a]
   let complete=0
   for(const [pass,v] of versions.entries()){
     for(let i=0;i<4;i++){

@@ -6,6 +6,10 @@ on:
         description: Compare the 2.30 Intel DMG to 2.29 instead of 2.28 to 2.29
         type: boolean
         default: false
+      reverse:
+        description: Launch the newer version first and last
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -14,6 +18,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 24
     env:
+      NEWER_FIRST: ${{ inputs.reverse && 'yes' || 'no' }}
       PAIR: ${{ inputs.compare_230 && '2.29 2.30' || '2.28 2.29' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
