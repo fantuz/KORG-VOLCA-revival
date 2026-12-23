@@ -17,7 +17,7 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Studio 2.27 · Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Load the set, then choose **Monotribes → Live original** while stopped. Hear the original synth patches and drum kit, export the WAV or [recover the full set](recovery/monotribe_original.md). Compare [Mac scheduling](workstation/mac-timing-2.27.md) with the earlier tests.
+**[Studio 2.27 · Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Load the set, then choose **Monotribes → Live original** while stopped. Hear the original synth patches and drum kit, export the WAV or [recover the full set](recovery/monotribe_original.md). Follow the [illustrated walkthrough](workstation/guide-2.27.md) or compare [Mac scheduling](workstation/mac-timing-2.27.md) with the earlier tests.
 
 In MONOTRIBE Live, choose **Try Flux demo**, press **Play** and [queue a chain slot](monotribe/scenes.md) on the next turn. Under **MIDI notes & clock out**, open **Input calibration** to [measure timing jitter](monotribe/calibration.md#measure-input-jitter) or try a synthetic example.
 

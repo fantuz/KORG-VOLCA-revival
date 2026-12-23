@@ -1,5 +1,20 @@
 # Independent firmware research
 
+## 23 December 2026 · Why an exact sequence can still sound different
+
+[Studio 2.27 checks the complete musical source](monotribe_original.md) and independently replays its events using the virtual sequencer. The audio comparison uses one shared renderer. A match supports software preservation. A mismatch in an existing recording of either physical MONOTRIBE needs more context.
+
+The [owner’s manual, page 8](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=8) places external audio in the signal path before the filter and amplifier. It also describes an external step clock and selectable sync polarity. [KORG’s version notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) describe noise-driven sample and hold, linked playback and Half Tempo. These are different sources of variation.
+
+| Question for each unit and each existing take | Preserve when available | Leave open when missing |
+| --- | --- | --- |
+| Was AUDIO IN in use? | The original dry source, its level, the output recording and the routing note | The filtered mix alone cannot establish the oscillator patch. |
+| Which clock drove the steps? | Clock source, polarity, Half Tempo, linked role and the original timestamps for each direction | A [MIDI summary](../monotribe/calibration.md#measure-input-jitter) has neither raw edges nor a hardware time origin. |
+| Was the LFO using sample and hold? | Control positions and timing across repeated holds, with the unedited takes | Physical noise need not repeat the simulator’s seeded values. |
+| Which performance was recalled? | The startup setting, saved sequence notes and subsequent live edits separately | The first audible pattern need not identify the saved pattern. See [page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16). |
+
+In the synthetic counterexample, the stored kit on the silent unit and the filter on an unused pattern change. The chain still renders identically. The [test](test_monotribe_original.cjs) flags both differences. Keep the live source, [private paired observations](tribe_sync.md) and [retrofit-specific MIDI evidence](monotribe_log.md) together. No hardware image, memory contents or recovery path can be inferred from this exercise.
+
 ## 20 December 2026 · Which history produced a disputed interval?
 
 The [Library of Congress PREMIS Data Dictionary 3.0, §2.1](https://www.loc.gov/standards/premis/v3/premis-3-0-final.pdf#page=148)
