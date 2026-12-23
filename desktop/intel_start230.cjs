@@ -9,7 +9,7 @@ const root=path.resolve('build/start')
 const round=v=>+v.toFixed(3)
 
 async function measure(pass,version,ordinal,engine){
-  const dir=path.join(root,version,'Studio.app/Contents')
+  const dir=path.join(root,version,'Volca Revival Studio.app/Contents')
   const editor=path.join(dir,'Resources/app/studio.html')
   const app=engine==='desktop'
   const profile=fs.mkdtempSync(path.join(root,'profile-'))

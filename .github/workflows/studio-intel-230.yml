@@ -36,14 +36,14 @@ jobs:
             mkdir -p "$mount"
             hdiutil attach -readonly -nobrowse -mountpoint "$mount" "Volca-Revival-Studio-$v.0-macos-x64.dmg"
             trap 'hdiutil detach "$mount"' EXIT
-            ditto "$mount/Volca Revival Studio.app" "$v/Studio.app"
+            ditto "$mount/Volca Revival Studio.app" "$PWD/$v/Volca Revival Studio.app"
             hdiutil detach "$mount"
             trap - EXIT
-            codesign --verify --deep --strict "$v/Studio.app"
+            codesign --verify --deep --strict "$PWD/$v/Volca Revival Studio.app"
           done
           shasum -a 256 -c <<'EDITORS'
-          cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f  2.28/Studio.app/Contents/Resources/app/studio.html
-          a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02  2.29/Studio.app/Contents/Resources/app/studio.html
+          cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f  2.28/Volca Revival Studio.app/Contents/Resources/app/studio.html
+          a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02  2.29/Volca Revival Studio.app/Contents/Resources/app/studio.html
           EDITORS
       - name: Alternate fresh desktop and browser launches in both release orders
         run: |
