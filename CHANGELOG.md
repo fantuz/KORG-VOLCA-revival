@@ -1,6 +1,8 @@
 # Release notes
 
-## [Studio 2.26 · Synth motion](https://github.com/fantuz/KORG-VOLCA-revival/issues/269)
+## [Studio 2.26 · Synth motion](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0) · 23 December 2026
+
+[Timing results and platform checks](workstation/results-2.26.md) · [Issue #269](https://github.com/fantuz/KORG-VOLCA-revival/issues/269)
 
 | Try it | What changed |
 | --- | --- |

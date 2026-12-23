@@ -70,9 +70,11 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Ribbon Relay](workstation/native.md) demonstrates original Flux and [intermediate drum timing](recovery/monotribe_drums.md) in Studio. Live [renders overdubs in the background](monotribe/overdub.md) and supports separate [output calibration](monotribe/calibration.md). Automated checks use synthetic clocks, timing logs and sustained notes under CPU load.
 
-[Studio 2.26](https://github.com/fantuz/KORG-VOLCA-revival/issues/269) preserves [synth volume pads and controller curves](recovery/monotribe_motion.md), adds per-input [timing adjustments](monotribe/calibration.md) and bundles MONOTRIBE Live with Studio. [Clock rehearsals](monotribe/rehearsal.md) cover 320 linked turns across two extended runs. Aligned recordings from each input are still needed.
+[Studio 2.26](https://github.com/fantuz/KORG-VOLCA-revival/issues/269) preserves [synth volume pads and controller curves](recovery/monotribe_motion.md), adds per-input [timing adjustments](monotribe/calibration.md) and bundles MONOTRIBE Live with Studio. [Clock rehearsals and installation checks](workstation/results-2.26.md) cover 480 linked turns across three extended runs and six native packages. Aligned recordings from each input are still needed.
 
-Next, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
+Next, isolate pulse delivery jitter from the player response, extend linked runs through scene changes and compare desktop and browser MIDI capture with the same timestamped input. Reproduce the [Intel and Apple silicon scheduling gaps](https://github.com/fantuz/KORG-VOLCA-revival/issues/57#issuecomment-7983214580) with controlled interruptions.
+
+For physical evidence, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 
 **Proposed Studio 2.26**
 

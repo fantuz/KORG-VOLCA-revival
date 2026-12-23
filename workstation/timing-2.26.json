@@ -1,0 +1,3884 @@
+{
+  "run": 51270128727,
+  "commit": "02ca7b37d406f9946ebf263dbc25e851bb24462f",
+  "jobs": [
+    {
+      "job": 158372675072,
+      "short": [
+        {
+          "host": "Apple silicon",
+          "runtime": "electron",
+          "mode": "live",
+          "n": 7,
+          "status": {
+            "ok": 7
+          },
+          "attacks": 56,
+          "ref": 56,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 213.45,
+          "gap": 44.6
+        },
+        {
+          "host": "Apple silicon",
+          "runtime": "electron",
+          "mode": "balanced",
+          "n": 9,
+          "status": {
+            "ok": 9
+          },
+          "attacks": 68,
+          "ref": 68,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.289,
+          "first": 598.14,
+          "gap": 118
+        },
+        {
+          "host": "Apple silicon",
+          "runtime": "electron",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.266,
+          "first": 680.09,
+          "gap": 70.3
+        },
+        {
+          "host": "Apple silicon",
+          "runtime": "chromium",
+          "mode": "live",
+          "n": 7,
+          "status": {
+            "ok": 7
+          },
+          "attacks": 56,
+          "ref": 56,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 204.41,
+          "gap": 63.2
+        },
+        {
+          "host": "Apple silicon",
+          "runtime": "chromium",
+          "mode": "balanced",
+          "n": 9,
+          "status": {
+            "ok": 9
+          },
+          "attacks": 68,
+          "ref": 68,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.289,
+          "first": 573.34,
+          "gap": 118
+        },
+        {
+          "host": "Apple silicon",
+          "runtime": "chromium",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.266,
+          "first": 638.19,
+          "gap": 129.3
+        }
+      ]
+    },
+    {
+      "job": 158372675498,
+      "short": [
+        {
+          "host": "Intel Mac",
+          "runtime": "electron",
+          "mode": "live",
+          "n": 10,
+          "status": {
+            "ok": 10
+          },
+          "attacks": 116,
+          "ref": 116,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.295,
+          "first": 178.01,
+          "gap": 83.9
+        },
+        {
+          "host": "Intel Mac",
+          "runtime": "electron",
+          "mode": "balanced",
+          "n": 12,
+          "status": {
+            "ok": 12
+          },
+          "attacks": 128,
+          "ref": 128,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 506.07,
+          "gap": 89.9
+        },
+        {
+          "host": "Intel Mac",
+          "runtime": "electron",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 634.18,
+          "gap": 61.4
+        },
+        {
+          "host": "Intel Mac",
+          "runtime": "chromium",
+          "mode": "live",
+          "n": 10,
+          "status": {
+            "ok": 10
+          },
+          "attacks": 116,
+          "ref": 116,
+          "late": 19,
+          "restarts": 1,
+          "residue": 160.907,
+          "first": 165.2,
+          "gap": 571.8
+        },
+        {
+          "host": "Intel Mac",
+          "runtime": "chromium",
+          "mode": "balanced",
+          "n": 12,
+          "status": {
+            "ok": 12
+          },
+          "attacks": 128,
+          "ref": 128,
+          "late": 1,
+          "restarts": 0,
+          "residue": 74.909,
+          "first": 598.3,
+          "gap": 496
+        },
+        {
+          "host": "Intel Mac",
+          "runtime": "chromium",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 717.32,
+          "gap": 96.4
+        }
+      ]
+    },
+    {
+      "job": 158372675486,
+      "short": [
+        {
+          "host": "Windows",
+          "runtime": "electron",
+          "mode": "live",
+          "n": 14,
+          "status": {
+            "ok": 14
+          },
+          "attacks": 112,
+          "ref": 112,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.295,
+          "first": 69.45,
+          "gap": 11.7
+        },
+        {
+          "host": "Windows",
+          "runtime": "electron",
+          "mode": "balanced",
+          "n": 18,
+          "status": {
+            "ok": 18
+          },
+          "attacks": 136,
+          "ref": 136,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 221.42,
+          "gap": 25.9
+        },
+        {
+          "host": "Windows",
+          "runtime": "electron",
+          "mode": "stage",
+          "n": 4,
+          "status": {
+            "ok": 4
+          },
+          "attacks": 24,
+          "ref": 24,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 489.27,
+          "gap": 26.2
+        },
+        {
+          "host": "Windows",
+          "runtime": "chromium",
+          "mode": "live",
+          "n": 7,
+          "status": {
+            "ok": 7
+          },
+          "attacks": 56,
+          "ref": 56,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.295,
+          "first": 72.05,
+          "gap": 10.1
+        },
+        {
+          "host": "Windows",
+          "runtime": "chromium",
+          "mode": "balanced",
+          "n": 9,
+          "status": {
+            "ok": 9
+          },
+          "attacks": 68,
+          "ref": 68,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 225.22,
+          "gap": 21.9
+        },
+        {
+          "host": "Windows",
+          "runtime": "chromium",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 492.68,
+          "gap": 21.4
+        }
+      ]
+    },
+    {
+      "job": 158372675698,
+      "short": [
+        {
+          "host": "Linux",
+          "runtime": "electron",
+          "mode": "live",
+          "n": 14,
+          "status": {
+            "ok": 14
+          },
+          "attacks": 112,
+          "ref": 112,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.295,
+          "first": 67.1,
+          "gap": 20.4
+        },
+        {
+          "host": "Linux",
+          "runtime": "electron",
+          "mode": "balanced",
+          "n": 18,
+          "status": {
+            "ok": 18
+          },
+          "attacks": 136,
+          "ref": 136,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 218.67,
+          "gap": 40.6
+        },
+        {
+          "host": "Linux",
+          "runtime": "electron",
+          "mode": "stage",
+          "n": 4,
+          "status": {
+            "ok": 4
+          },
+          "attacks": 24,
+          "ref": 24,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 492.77,
+          "gap": 20.2
+        },
+        {
+          "host": "Linux",
+          "runtime": "chromium",
+          "mode": "live",
+          "n": 7,
+          "status": {
+            "ok": 7
+          },
+          "attacks": 56,
+          "ref": 56,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.295,
+          "first": 68.05,
+          "gap": 10.6
+        },
+        {
+          "host": "Linux",
+          "runtime": "chromium",
+          "mode": "balanced",
+          "n": 9,
+          "status": {
+            "ok": 9
+          },
+          "attacks": 68,
+          "ref": 68,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.283,
+          "first": 219.72,
+          "gap": 20.2
+        },
+        {
+          "host": "Linux",
+          "runtime": "chromium",
+          "mode": "stage",
+          "n": 2,
+          "status": {
+            "ok": 2
+          },
+          "attacks": 12,
+          "ref": 12,
+          "late": 0,
+          "restarts": 0,
+          "residue": 0.272,
+          "first": 495.32,
+          "gap": 20.1
+        }
+      ]
+    }
+  ],
+  "minutes": [
+    {
+      "host": "Apple silicon",
+      "source": "Electron",
+      "job": 158372675072,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 48000,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.285,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 112.2,
+        "sustainedGuards": 182,
+        "minMarginMs": 37.833,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 72.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 49.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 37.833,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 87.167,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 62.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 59.167,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 58.167,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          }
+        ],
+        "late": [],
+        "playbackMs": 60743.6,
+        "audioClockMs": 60218.667,
+        "clocks": [
+          {
+            "maxGapMs": 85.4,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7649.7,
+            "audioClockMs": 7648
+          },
+          {
+            "maxGapMs": 79.7,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7477.3,
+            "audioClockMs": 7482.667
+          },
+          {
+            "maxGapMs": 112.2,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7527.8,
+            "audioClockMs": 7525.333
+          },
+          {
+            "maxGapMs": 104.4,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7497.2,
+            "audioClockMs": 7498.667
+          },
+          {
+            "maxGapMs": 80.3,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7491,
+            "audioClockMs": 7488
+          },
+          {
+            "maxGapMs": 86.4,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7978.8,
+            "audioClockMs": 7498.667
+          },
+          {
+            "maxGapMs": 70.2,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7498.4,
+            "audioClockMs": 7496
+          },
+          {
+            "maxGapMs": 65.2,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7623.4,
+            "audioClockMs": 7581.333
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1014.2,
+            1013.333
+          ],
+          [
+            1029.1,
+            1029.333
+          ],
+          [
+            1025,
+            1026.667
+          ],
+          [
+            1006.7,
+            1005.333
+          ],
+          [
+            1009.4,
+            1013.333
+          ],
+          [
+            1017.7,
+            1013.333
+          ],
+          [
+            1024.4,
+            1029.333
+          ],
+          [
+            1002.3,
+            997.333
+          ],
+          [
+            1040.4,
+            1040
+          ],
+          [
+            1002.8,
+            1002.667
+          ],
+          [
+            1008.3,
+            1008
+          ],
+          [
+            1002.4,
+            1005.333
+          ],
+          [
+            1003.2,
+            1005.333
+          ],
+          [
+            1015.7,
+            1013.333
+          ],
+          [
+            1069.6,
+            1072
+          ],
+          [
+            1023.7,
+            1024
+          ],
+          [
+            1101.3,
+            1098.667
+          ],
+          [
+            1026.2,
+            1026.667
+          ],
+          [
+            1003.6,
+            1002.667
+          ],
+          [
+            1034.1,
+            1037.333
+          ],
+          [
+            1001.8,
+            997.333
+          ],
+          [
+            1010.5,
+            1013.333
+          ],
+          [
+            1016,
+            1013.333
+          ],
+          [
+            1014.9,
+            1013.333
+          ],
+          [
+            1018.5,
+            1018.667
+          ],
+          [
+            1009.2,
+            1013.333
+          ],
+          [
+            1027.5,
+            1029.333
+          ],
+          [
+            1004,
+            1002.667
+          ],
+          [
+            1001.1,
+            1000
+          ],
+          [
+            1004.5,
+            1000
+          ],
+          [
+            1021.8,
+            1024
+          ],
+          [
+            1029.8,
+            1032
+          ],
+          [
+            1009.1,
+            1005.333
+          ],
+          [
+            1012.8,
+            1018.667
+          ],
+          [
+            1002,
+            997.333
+          ],
+          [
+            1030.4,
+            1029.333
+          ]
+        ],
+        "after20": [
+          [
+            1018.2,
+            773.333
+          ],
+          [
+            1005.6,
+            1008
+          ],
+          [
+            1012.9,
+            1008
+          ],
+          [
+            1007.2,
+            1010.667
+          ],
+          [
+            1013.5,
+            770.667
+          ],
+          [
+            1000.7,
+            1002.667
+          ],
+          [
+            1006.5,
+            1008
+          ],
+          [
+            1026,
+            1026.667
+          ],
+          [
+            1033.6,
+            1032
+          ],
+          [
+            1004.8,
+            1002.667
+          ],
+          [
+            1009,
+            1013.333
+          ],
+          [
+            1000,
+            997.333
+          ],
+          [
+            1003.5,
+            1002.667
+          ],
+          [
+            1002.7,
+            1005.333
+          ],
+          [
+            1013.2,
+            1013.333
+          ],
+          [
+            1003.4,
+            957.333
+          ],
+          [
+            1013.1,
+            1013.333
+          ],
+          [
+            1004.7,
+            1005.333
+          ],
+          [
+            1012.6,
+            1016
+          ],
+          [
+            1010.2,
+            1008
+          ],
+          [
+            1040.5,
+            1040
+          ],
+          [
+            1003.7,
+            1002.667
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2890496,
+          "wavFrames": 2890496,
+          "jumps": 373
+        }
+      }
+    },
+    {
+      "host": "Apple silicon",
+      "source": "Chromium",
+      "job": 158372675072,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 48000,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.285,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 106.3,
+        "sustainedGuards": 254,
+        "minMarginMs": 51.5,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 67.833,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 143.167,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 98.833,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 97.833,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 101.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 55.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 172.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.285
+          }
+        ],
+        "late": [],
+        "playbackMs": 60581.6,
+        "audioClockMs": 60210.667,
+        "clocks": [
+          {
+            "maxGapMs": 90.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7641.4,
+            "audioClockMs": 7642.667
+          },
+          {
+            "maxGapMs": 88.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7487.8,
+            "audioClockMs": 7485.333
+          },
+          {
+            "maxGapMs": 106.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7672.3,
+            "audioClockMs": 7509.333
+          },
+          {
+            "maxGapMs": 89.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7513.3,
+            "audioClockMs": 7512
+          },
+          {
+            "maxGapMs": 78,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7651.9,
+            "audioClockMs": 7544
+          },
+          {
+            "maxGapMs": 74.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7434.6,
+            "audioClockMs": 7434.667
+          },
+          {
+            "maxGapMs": 78.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7600.5,
+            "audioClockMs": 7522.667
+          },
+          {
+            "maxGapMs": 86.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7579.8,
+            "audioClockMs": 7560
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1000.6,
+            1002.667
+          ],
+          [
+            1001.1,
+            1000
+          ],
+          [
+            1002.4,
+            1000
+          ],
+          [
+            1003.1,
+            1008
+          ],
+          [
+            1008.1,
+            1002.667
+          ],
+          [
+            1023.5,
+            1024
+          ],
+          [
+            1013.4,
+            1013.333
+          ],
+          [
+            1033.4,
+            1034.667
+          ],
+          [
+            1004.6,
+            1002.667
+          ],
+          [
+            1003.7,
+            1008
+          ],
+          [
+            1006.8,
+            1005.333
+          ],
+          [
+            1016.3,
+            1016
+          ],
+          [
+            1004.3,
+            1002.667
+          ],
+          [
+            1019.8,
+            1018.667
+          ],
+          [
+            1008.4,
+            1008
+          ],
+          [
+            1019.8,
+            1024
+          ],
+          [
+            1054.2,
+            1050.667
+          ],
+          [
+            1004.3,
+            1005.333
+          ],
+          [
+            1012.7,
+            1013.333
+          ],
+          [
+            1013.2,
+            1016
+          ],
+          [
+            1007.5,
+            1002.667
+          ],
+          [
+            1001.3,
+            842.667
+          ],
+          [
+            1012.4,
+            1008
+          ],
+          [
+            1005.7,
+            1005.333
+          ],
+          [
+            1020.1,
+            1026.667
+          ],
+          [
+            1003,
+            997.333
+          ],
+          [
+            1011.7,
+            1010.667
+          ],
+          [
+            1008.8,
+            1010.667
+          ],
+          [
+            1021.3,
+            1024
+          ],
+          [
+            1012.2,
+            1008
+          ],
+          [
+            1007.1,
+            1010.667
+          ],
+          [
+            1036.2,
+            925.333
+          ],
+          [
+            1000.3,
+            1000
+          ],
+          [
+            1001.5,
+            1000
+          ],
+          [
+            1004,
+            1002.667
+          ],
+          [
+            1039.6,
+            1045.333
+          ],
+          [
+            1014.7,
+            1010.667
+          ]
+        ],
+        "after20": [
+          [
+            1004.5,
+            1005.333
+          ],
+          [
+            1026.3,
+            1024
+          ],
+          [
+            1004.4,
+            1005.333
+          ],
+          [
+            1002,
+            1000
+          ],
+          [
+            1019.2,
+            1024
+          ],
+          [
+            1001.3,
+            997.333
+          ],
+          [
+            1041,
+            1042.667
+          ],
+          [
+            1002.8,
+            1002.667
+          ],
+          [
+            1013.7,
+            1010.667
+          ],
+          [
+            1001,
+            1002.667
+          ],
+          [
+            1000.1,
+            1000
+          ],
+          [
+            1006.8,
+            941.333
+          ],
+          [
+            1006.4,
+            1002.667
+          ],
+          [
+            1004.2,
+            1008
+          ],
+          [
+            1071.2,
+            1061.333
+          ],
+          [
+            1002,
+            997.333
+          ],
+          [
+            1006.9,
+            1008
+          ],
+          [
+            1056.9,
+            1050.667
+          ],
+          [
+            1004.2,
+            1005.333
+          ],
+          [
+            1046.8,
+            1034.667
+          ],
+          [
+            1012.2,
+            1013.333
+          ],
+          [
+            1004.3,
+            1000
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2890240,
+          "wavFrames": 2890240,
+          "jumps": 333
+        }
+      }
+    },
+    {
+      "host": "Apple silicon",
+      "source": "Chromium",
+      "job": 158372675072,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 160,
+        "loadVoices": 0,
+        "probes": 160,
+        "rate": 48000,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 157.515,
+        "lateSteps": 2,
+        "lateVoices": 1,
+        "restarts": 0,
+        "maxGapMs": 242.4,
+        "sustainedGuards": 0,
+        "minMarginMs": -157.667,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 35,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 1,
+            "minMarginMs": -157.667,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 157.515
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 59.333,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 22.667,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 23.833,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 33,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 64.333,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 55,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.293
+          }
+        ],
+        "late": [
+          {
+            "step": 107,
+            "voice": 1,
+            "source": "probe",
+            "track": 1,
+            "note": 51,
+            "offsetTicks": 0,
+            "dueMs": 14250,
+            "readyMs": 14407.667,
+            "marginMs": -157.667,
+            "shiftMs": 147,
+            "stepMs": -3,
+            "wakeMs": 242.4
+          }
+        ],
+        "playbackMs": 61600.6,
+        "audioClockMs": 60141.333,
+        "clocks": [
+          {
+            "maxGapMs": 121.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 8021.1,
+            "audioClockMs": 7594.667
+          },
+          {
+            "maxGapMs": 242.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7898.9,
+            "audioClockMs": 7488
+          },
+          {
+            "maxGapMs": 94.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7517.1,
+            "audioClockMs": 7520
+          },
+          {
+            "maxGapMs": 93.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7539.9,
+            "audioClockMs": 7434.667
+          },
+          {
+            "maxGapMs": 92.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7570.7,
+            "audioClockMs": 7509.333
+          },
+          {
+            "maxGapMs": 91.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7511.2,
+            "audioClockMs": 7509.333
+          },
+          {
+            "maxGapMs": 114,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7732.4,
+            "audioClockMs": 7509.333
+          },
+          {
+            "maxGapMs": 111,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7809.3,
+            "audioClockMs": 7576
+          }
+        ],
+        "workload": "reference",
+        "before20": [
+          [
+            1001.6,
+            997.333
+          ],
+          [
+            1004.5,
+            858.667
+          ],
+          [
+            1047.2,
+            1045.333
+          ],
+          [
+            1008.5,
+            1008
+          ],
+          [
+            1001.4,
+            997.333
+          ],
+          [
+            1026,
+            1029.333
+          ],
+          [
+            1031.5,
+            890.667
+          ],
+          [
+            1072.7,
+            938.667
+          ],
+          [
+            1023.6,
+            1024
+          ],
+          [
+            1024.3,
+            1024
+          ],
+          [
+            1000.4,
+            997.333
+          ],
+          [
+            1045.9,
+            1050.667
+          ],
+          [
+            1082.7,
+            922.667
+          ],
+          [
+            1046.3,
+            1037.333
+          ],
+          [
+            1044.8,
+            802.667
+          ],
+          [
+            1020.3,
+            1021.333
+          ],
+          [
+            1000.4,
+            1000
+          ],
+          [
+            1017.9,
+            1018.667
+          ],
+          [
+            1000.3,
+            1000
+          ],
+          [
+            1045.7,
+            1045.333
+          ],
+          [
+            1019,
+            1016
+          ],
+          [
+            1019.6,
+            1024
+          ],
+          [
+            1013.2,
+            1008
+          ],
+          [
+            1008.8,
+            1013.333
+          ],
+          [
+            1017.8,
+            1013.333
+          ],
+          [
+            1031.3,
+            1034.667
+          ],
+          [
+            1007.6,
+            1008
+          ],
+          [
+            1024.5,
+            1024
+          ],
+          [
+            1021.9,
+            960
+          ],
+          [
+            1011.9,
+            970.667
+          ],
+          [
+            1023.3,
+            1024
+          ],
+          [
+            1001.6,
+            938.667
+          ],
+          [
+            1023.5,
+            1024
+          ],
+          [
+            1007.1,
+            1002.667
+          ],
+          [
+            1041.1,
+            1040
+          ],
+          [
+            1017.7,
+            1018.667
+          ],
+          [
+            1007.1,
+            1008
+          ]
+        ],
+        "after20": [
+          [
+            1020.7,
+            1018.667
+          ],
+          [
+            1001.4,
+            1000
+          ],
+          [
+            1013.3,
+            1010.667
+          ],
+          [
+            1049.4,
+            1050.667
+          ],
+          [
+            1005,
+            1002.667
+          ],
+          [
+            1054.9,
+            1061.333
+          ],
+          [
+            1023.5,
+            1024
+          ],
+          [
+            1024.5,
+            1024
+          ],
+          [
+            1023.5,
+            794.667
+          ],
+          [
+            1078,
+            1082.667
+          ],
+          [
+            1024.2,
+            1024
+          ],
+          [
+            1024.4,
+            1024
+          ],
+          [
+            1026.2,
+            1024
+          ],
+          [
+            1021.2,
+            1024
+          ],
+          [
+            1007.9,
+            1002.667
+          ],
+          [
+            1009.7,
+            1013.333
+          ],
+          [
+            1030.6,
+            800
+          ],
+          [
+            1012.8,
+            1008
+          ],
+          [
+            1013.1,
+            1013.333
+          ],
+          [
+            1014.6,
+            1013.333
+          ],
+          [
+            1042.3,
+            1045.333
+          ],
+          [
+            1036.1,
+            1040
+          ]
+        ],
+        "stall": {
+          "step": 107,
+          "wakeMs": 242.4,
+          "entryMs": -3,
+          "late": 1,
+          "marginMs": -157.667,
+          "phaseMs": 0,
+          "next": {
+            "step": 110,
+            "entryMs": 36,
+            "marginMs": 30.667,
+            "phaseMs": 0
+          }
+        },
+        "status": "ok",
+        "recorder": {
+          "frames": 2886912,
+          "wavFrames": 2886912,
+          "jumps": 52
+        }
+      }
+    },
+    {
+      "host": "Intel Mac",
+      "source": "Electron",
+      "job": 158372675498,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 317,
+        "sustainedGuards": 240,
+        "minMarginMs": 62.325,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 62.325,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 145.5,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 159.978,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.931,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 71.872,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 158.703,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.185,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 94.944,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 62021.7,
+        "audioClockMs": 60215.147,
+        "clocks": [
+          {
+            "maxGapMs": 83.7,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7760.7,
+            "audioClockMs": 7633.56
+          },
+          {
+            "maxGapMs": 317,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7882.2,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 159.9,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7674.9,
+            "audioClockMs": 7529.07
+          },
+          {
+            "maxGapMs": 186.1,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7763.8,
+            "audioClockMs": 7471.02
+          },
+          {
+            "maxGapMs": 185.1,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7922.4,
+            "audioClockMs": 7558.095
+          },
+          {
+            "maxGapMs": 105.1,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7622.8,
+            "audioClockMs": 7476.825
+          },
+          {
+            "maxGapMs": 124.1,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7674.6,
+            "audioClockMs": 7471.02
+          },
+          {
+            "maxGapMs": 130,
+            "visible": true,
+            "focused": false,
+            "playbackMs": 7720.3,
+            "audioClockMs": 7575.51
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1017.7,
+            934.603
+          ],
+          [
+            1004.2,
+            1021.678
+          ],
+          [
+            1000.7,
+            1001.361
+          ],
+          [
+            1026.7,
+            1030.385
+          ],
+          [
+            1002.6,
+            998.458
+          ],
+          [
+            1012.9,
+            1015.873
+          ],
+          [
+            1001.6,
+            998.458
+          ],
+          [
+            1003.5,
+            922.993
+          ],
+          [
+            1017,
+            896.871
+          ],
+          [
+            1009.7,
+            922.993
+          ],
+          [
+            1003.7,
+            949.116
+          ],
+          [
+            1001.4,
+            957.823
+          ],
+          [
+            1021.9,
+            963.628
+          ],
+          [
+            1007.9,
+            1010.068
+          ],
+          [
+            1007.3,
+            1004.263
+          ],
+          [
+            1002.5,
+            1004.263
+          ],
+          [
+            1005.2,
+            1004.263
+          ],
+          [
+            1017.2,
+            1018.776
+          ],
+          [
+            1011.2,
+            1012.971
+          ],
+          [
+            1001.9,
+            940.408
+          ],
+          [
+            1004.9,
+            914.286
+          ],
+          [
+            1010,
+            1010.068
+          ],
+          [
+            1008.5,
+            1007.166
+          ],
+          [
+            1003.9,
+            986.848
+          ],
+          [
+            1016.7,
+            983.946
+          ],
+          [
+            1021,
+            995.556
+          ],
+          [
+            1001.6,
+            1004.263
+          ],
+          [
+            1002.7,
+            946.213
+          ],
+          [
+            1016.9,
+            1021.678
+          ],
+          [
+            1010.5,
+            911.383
+          ],
+          [
+            1014.9,
+            952.018
+          ],
+          [
+            1054.7,
+            957.823
+          ],
+          [
+            1039,
+            922.993
+          ],
+          [
+            1008.3,
+            1004.263
+          ],
+          [
+            1010.6,
+            1012.971
+          ],
+          [
+            1041.3,
+            896.871
+          ],
+          [
+            1042.3,
+            1085.533
+          ],
+          [
+            1003.5,
+            937.506
+          ]
+        ],
+        "after20": [
+          [
+            1017.9,
+            1001.361
+          ],
+          [
+            1027.4,
+            1030.385
+          ],
+          [
+            1014.5,
+            1010.068
+          ],
+          [
+            1087.3,
+            1079.728
+          ],
+          [
+            1018.8,
+            957.823
+          ],
+          [
+            1017.6,
+            1012.971
+          ],
+          [
+            1017,
+            960.726
+          ],
+          [
+            1016.8,
+            1015.873
+          ],
+          [
+            1016.9,
+            841.723
+          ],
+          [
+            1028.6,
+            1015.873
+          ],
+          [
+            1009.5,
+            1010.068
+          ],
+          [
+            1023.8,
+            1027.483
+          ],
+          [
+            1001.7,
+            998.458
+          ],
+          [
+            1027.9,
+            1027.483
+          ],
+          [
+            1024.7,
+            1010.068
+          ],
+          [
+            1009.5,
+            1010.068
+          ],
+          [
+            1017.5,
+            1018.776
+          ],
+          [
+            1030.7,
+            1024.58
+          ],
+          [
+            1010.2,
+            981.043
+          ],
+          [
+            1058.8,
+            1024.58
+          ],
+          [
+            1028.1,
+            983.946
+          ],
+          [
+            1012.2,
+            981.043
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655744,
+          "wavFrames": 2655744,
+          "jumps": 490
+        }
+      }
+    },
+    {
+      "host": "Intel Mac",
+      "source": "Chromium",
+      "job": 158372675498,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 611.8,
+        "sustainedGuards": 198,
+        "minMarginMs": 10.54,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 10.54,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 151.316,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.378,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 95.149,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 71.872,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 54.412,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.185,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.749,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 61941.8,
+        "audioClockMs": 60215.147,
+        "clocks": [
+          {
+            "maxGapMs": 611.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 8280.9,
+            "audioClockMs": 7636.463
+          },
+          {
+            "maxGapMs": 138.5,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7821.1,
+            "audioClockMs": 7526.168
+          },
+          {
+            "maxGapMs": 149.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7551.9,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 113.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7778.2,
+            "audioClockMs": 7479.728
+          },
+          {
+            "maxGapMs": 168.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7548.8,
+            "audioClockMs": 7494.24
+          },
+          {
+            "maxGapMs": 138.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7579.6,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 127.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7781.4,
+            "audioClockMs": 7497.143
+          },
+          {
+            "maxGapMs": 116.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7599.9,
+            "audioClockMs": 7581.315
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1413,
+            1143.583
+          ],
+          [
+            1045.7,
+            786.576
+          ],
+          [
+            1005.1,
+            949.116
+          ],
+          [
+            1018.4,
+            1010.068
+          ],
+          [
+            1001.6,
+            992.653
+          ],
+          [
+            1032.7,
+            1015.873
+          ],
+          [
+            1037.4,
+            1027.483
+          ],
+          [
+            1010.3,
+            992.653
+          ],
+          [
+            1001.3,
+            986.848
+          ],
+          [
+            1032.4,
+            989.751
+          ],
+          [
+            1004.6,
+            937.506
+          ],
+          [
+            1019.3,
+            1007.166
+          ],
+          [
+            1001.4,
+            972.336
+          ],
+          [
+            1003.2,
+            940.408
+          ],
+          [
+            1014.4,
+            1015.873
+          ],
+          [
+            1001.4,
+            934.603
+          ],
+          [
+            1002.4,
+            1001.361
+          ],
+          [
+            1009.3,
+            1007.166
+          ],
+          [
+            1010.8,
+            1010.068
+          ],
+          [
+            1017.7,
+            1021.678
+          ],
+          [
+            1014.1,
+            1010.068
+          ],
+          [
+            1004.1,
+            1007.166
+          ],
+          [
+            1005.2,
+            949.116
+          ],
+          [
+            1013.9,
+            975.238
+          ],
+          [
+            1014.9,
+            946.213
+          ],
+          [
+            1018.2,
+            986.848
+          ],
+          [
+            1008.3,
+            1004.263
+          ],
+          [
+            1021.6,
+            981.043
+          ],
+          [
+            1019.2,
+            1021.678
+          ],
+          [
+            1021.5,
+            969.433
+          ],
+          [
+            1003.4,
+            969.433
+          ],
+          [
+            1014.2,
+            1015.873
+          ],
+          [
+            1020.5,
+            1021.678
+          ],
+          [
+            1003.7,
+            1001.361
+          ],
+          [
+            1021.9,
+            1021.678
+          ],
+          [
+            1014.3,
+            1012.971
+          ],
+          [
+            1001.5,
+            992.653
+          ],
+          [
+            1026.8,
+            975.238
+          ]
+        ],
+        "after20": [
+          [
+            1030.8,
+            1056.508
+          ],
+          [
+            1124.1,
+            1027.483
+          ],
+          [
+            1005.6,
+            995.556
+          ],
+          [
+            1022.3,
+            1021.678
+          ],
+          [
+            1016.7,
+            1015.873
+          ],
+          [
+            1002.7,
+            1004.263
+          ],
+          [
+            1034.9,
+            1033.288
+          ],
+          [
+            1004.3,
+            1004.263
+          ],
+          [
+            1009.8,
+            1010.068
+          ],
+          [
+            1010.7,
+            1012.971
+          ],
+          [
+            1020.4,
+            1018.776
+          ],
+          [
+            1017.2,
+            1018.776
+          ],
+          [
+            1039.5,
+            1041.995
+          ],
+          [
+            1003.8,
+            702.404
+          ],
+          [
+            1003.7,
+            1015.873
+          ],
+          [
+            1015,
+            1015.873
+          ],
+          [
+            1064.9,
+            1062.313
+          ],
+          [
+            1016.8,
+            1015.873
+          ],
+          [
+            1016.1,
+            1018.776
+          ],
+          [
+            1012.7,
+            1001.361
+          ],
+          [
+            1008.2,
+            1004.263
+          ],
+          [
+            1004.1,
+            1004.263
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655744,
+          "wavFrames": 2655744,
+          "jumps": 528
+        }
+      }
+    },
+    {
+      "host": "Intel Mac",
+      "source": "Chromium",
+      "job": 158372675498,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 160,
+        "loadVoices": 0,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.249,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 365.7,
+        "sustainedGuards": 0,
+        "minMarginMs": 8.872,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 35,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 46.542,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 32.137,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 8.872,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.091
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 46.684,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.045
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 42.88,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.136
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 40.499,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 52.364,
+            "signal": false,
+            "restarts": 0,
+            "peakMs": 0.249
+          }
+        ],
+        "late": [],
+        "playbackMs": 61669.8,
+        "audioClockMs": 60186.122,
+        "clocks": [
+          {
+            "maxGapMs": 93.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7640.1,
+            "audioClockMs": 7604.535
+          },
+          {
+            "maxGapMs": 102.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7488,
+            "audioClockMs": 7441.995
+          },
+          {
+            "maxGapMs": 365.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 8513,
+            "audioClockMs": 7505.85
+          },
+          {
+            "maxGapMs": 100.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7724.1,
+            "audioClockMs": 7488.435
+          },
+          {
+            "maxGapMs": 99.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7552.2,
+            "audioClockMs": 7517.46
+          },
+          {
+            "maxGapMs": 99.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7539.9,
+            "audioClockMs": 7488.435
+          },
+          {
+            "maxGapMs": 99.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7523.6,
+            "audioClockMs": 7523.265
+          },
+          {
+            "maxGapMs": 93.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7688.9,
+            "audioClockMs": 7616.145
+          }
+        ],
+        "workload": "reference",
+        "before20": [
+          [
+            1041,
+            1021.678
+          ],
+          [
+            1031,
+            1021.678
+          ],
+          [
+            1021.7,
+            1021.678
+          ],
+          [
+            1022.2,
+            1021.678
+          ],
+          [
+            1021.3,
+            1021.678
+          ],
+          [
+            1021.5,
+            1021.678
+          ],
+          [
+            1021,
+            1015.873
+          ],
+          [
+            1001.6,
+            998.458
+          ],
+          [
+            1020.1,
+            1018.776
+          ],
+          [
+            1050.7,
+            1053.605
+          ],
+          [
+            1022,
+            1021.678
+          ],
+          [
+            1007.4,
+            1004.263
+          ],
+          [
+            1001.4,
+            1004.263
+          ],
+          [
+            1028.9,
+            1027.483
+          ],
+          [
+            1076.7,
+            917.188
+          ],
+          [
+            1012.6,
+            754.649
+          ],
+          [
+            1087.6,
+            818.503
+          ],
+          [
+            1075,
+            737.234
+          ],
+          [
+            1027.8,
+            1027.483
+          ],
+          [
+            1045.9,
+            1039.093
+          ],
+          [
+            1035.8,
+            1039.093
+          ],
+          [
+            1016.8,
+            992.653
+          ],
+          [
+            1015.6,
+            1015.873
+          ],
+          [
+            1021.8,
+            1021.678
+          ],
+          [
+            1013.8,
+            1004.263
+          ],
+          [
+            1018.7,
+            1015.873
+          ],
+          [
+            1015.2,
+            1015.873
+          ],
+          [
+            1049.4,
+            922.993
+          ],
+          [
+            1005.6,
+            911.383
+          ],
+          [
+            1025,
+            1027.483
+          ],
+          [
+            1003.3,
+            998.458
+          ],
+          [
+            1048,
+            1044.898
+          ],
+          [
+            1021.7,
+            1021.678
+          ],
+          [
+            1018.1,
+            986.848
+          ],
+          [
+            1005.6,
+            1010.068
+          ],
+          [
+            1027.2,
+            1027.483
+          ],
+          [
+            1043.8,
+            1039.093
+          ]
+        ],
+        "after20": [
+          [
+            1021.4,
+            1021.678
+          ],
+          [
+            1023,
+            1027.483
+          ],
+          [
+            1003.2,
+            998.458
+          ],
+          [
+            1026.6,
+            1027.483
+          ],
+          [
+            1018.7,
+            1021.678
+          ],
+          [
+            1006.9,
+            975.238
+          ],
+          [
+            1004.3,
+            975.238
+          ],
+          [
+            1030.5,
+            1033.288
+          ],
+          [
+            1077.3,
+            1079.728
+          ],
+          [
+            1003.9,
+            1004.263
+          ],
+          [
+            1000.9,
+            998.458
+          ],
+          [
+            1011.4,
+            1010.068
+          ],
+          [
+            1033.6,
+            1033.288
+          ],
+          [
+            1012.7,
+            1015.873
+          ],
+          [
+            1012.3,
+            1010.068
+          ],
+          [
+            1008.8,
+            934.603
+          ],
+          [
+            1014,
+            1015.873
+          ],
+          [
+            1011.3,
+            1010.068
+          ],
+          [
+            1008.1,
+            1010.068
+          ],
+          [
+            1008.5,
+            1010.068
+          ],
+          [
+            1013.4,
+            1010.068
+          ],
+          [
+            1011.3,
+            1010.068
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2654208,
+          "wavFrames": 2654208,
+          "jumps": 61
+        }
+      }
+    },
+    {
+      "host": "Windows",
+      "source": "Chromium",
+      "job": 158372675486,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 41.1,
+        "sustainedGuards": 0,
+        "minMarginMs": 51.407,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.724,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.679,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.634,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.588,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.273,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.498,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.183,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 51.407,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 60220.6,
+        "audioClockMs": 60212.245,
+        "clocks": [
+          {
+            "maxGapMs": 21.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7641.1,
+            "audioClockMs": 7639.365
+          },
+          {
+            "maxGapMs": 21.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7499,
+            "audioClockMs": 7491.338
+          },
+          {
+            "maxGapMs": 22,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7501,
+            "audioClockMs": 7508.753
+          },
+          {
+            "maxGapMs": 22,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7499.2,
+            "audioClockMs": 7497.143
+          },
+          {
+            "maxGapMs": 36.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 26.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7501.3,
+            "audioClockMs": 7502.948
+          },
+          {
+            "maxGapMs": 41.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7498.6,
+            "audioClockMs": 7494.24
+          },
+          {
+            "maxGapMs": 23.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7580.4,
+            "audioClockMs": 7578.413
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1000.6,
+            995.556
+          ],
+          [
+            1019.8,
+            1024.58
+          ],
+          [
+            1001.3,
+            998.458
+          ],
+          [
+            1019.2,
+            1021.678
+          ],
+          [
+            1020.4,
+            1018.776
+          ],
+          [
+            1020.4,
+            1021.678
+          ],
+          [
+            1018.8,
+            1018.776
+          ],
+          [
+            1000.8,
+            1001.361
+          ],
+          [
+            1019.3,
+            1018.776
+          ],
+          [
+            1000.5,
+            998.458
+          ],
+          [
+            1019.4,
+            1018.776
+          ],
+          [
+            1021.4,
+            1021.678
+          ],
+          [
+            1019.1,
+            1015.873
+          ],
+          [
+            1000.2,
+            1004.263
+          ],
+          [
+            1000.8,
+            1001.361
+          ],
+          [
+            1019.2,
+            1018.776
+          ],
+          [
+            1019.4,
+            1021.678
+          ],
+          [
+            1019.6,
+            1012.971
+          ],
+          [
+            1019.9,
+            1021.678
+          ],
+          [
+            1000.4,
+            1004.263
+          ],
+          [
+            1020.1,
+            1018.776
+          ],
+          [
+            1000.1,
+            1001.361
+          ],
+          [
+            1020.7,
+            1018.776
+          ],
+          [
+            1018.7,
+            1015.873
+          ],
+          [
+            1000.4,
+            998.458
+          ],
+          [
+            1000.2,
+            998.458
+          ],
+          [
+            1000.3,
+            998.458
+          ],
+          [
+            1000.1,
+            1010.068
+          ],
+          [
+            1000.1,
+            998.458
+          ],
+          [
+            1000.1,
+            1001.361
+          ],
+          [
+            1019.5,
+            1015.873
+          ],
+          [
+            1000.2,
+            1004.263
+          ],
+          [
+            1020.4,
+            1018.776
+          ],
+          [
+            1000.3,
+            1001.361
+          ],
+          [
+            1019,
+            1018.776
+          ],
+          [
+            1020,
+            1018.776
+          ],
+          [
+            1000,
+            998.458
+          ]
+        ],
+        "after20": [
+          [
+            1000.2,
+            992.653
+          ],
+          [
+            1000.7,
+            1007.166
+          ],
+          [
+            1020.5,
+            1021.678
+          ],
+          [
+            1019.2,
+            1021.678
+          ],
+          [
+            1000.4,
+            998.458
+          ],
+          [
+            1000.5,
+            1001.361
+          ],
+          [
+            1019.3,
+            1018.776
+          ],
+          [
+            1019.9,
+            1012.971
+          ],
+          [
+            1019.8,
+            1027.483
+          ],
+          [
+            1020.6,
+            1021.678
+          ],
+          [
+            1000.3,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1019.3,
+            1018.776
+          ],
+          [
+            1019.2,
+            1021.678
+          ],
+          [
+            1000.6,
+            998.458
+          ],
+          [
+            1020.7,
+            1021.678
+          ],
+          [
+            1018.8,
+            1015.873
+          ],
+          [
+            1000,
+            992.653
+          ],
+          [
+            1000.2,
+            1010.068
+          ],
+          [
+            1000.6,
+            998.458
+          ],
+          [
+            1019.2,
+            1018.776
+          ],
+          [
+            1000.3,
+            992.653
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655744,
+          "wavFrames": 2655744,
+          "jumps": 189
+        }
+      }
+    },
+    {
+      "host": "Linux",
+      "source": "Chromium",
+      "job": 158372675698,
+      "report": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 39.2,
+        "sustainedGuards": 0,
+        "minMarginMs": 60.137,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.455,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.409,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.364,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.319,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.273,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.228,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.183,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.137,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 60220.3,
+        "audioClockMs": 60220.952,
+        "clocks": [
+          {
+            "maxGapMs": 21.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7640.2,
+            "audioClockMs": 7642.268
+          },
+          {
+            "maxGapMs": 36.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 27.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 39.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 35.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 34.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 36.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 20.5,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7580.1,
+            "audioClockMs": 7578.413
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1000.2,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000.1,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1019.9,
+            1018.776
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1020,
+            1021.678
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000.1,
+            998.458
+          ],
+          [
+            1019.9,
+            1021.678
+          ]
+        ],
+        "after20": [
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000.3,
+            998.458
+          ],
+          [
+            1019.7,
+            1021.678
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1000,
+            1001.361
+          ],
+          [
+            1000,
+            998.458
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655744,
+          "wavFrames": 2655744,
+          "jumps": 137
+        }
+      }
+    }
+  ],
+  "monotribePages": {
+    "long": true,
+    "syntheticMidi": true,
+    "results": [
+      {
+        "mode": "master",
+        "tempos": [
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192
+        ],
+        "turns": 64,
+        "wrongTurns": 0,
+        "sampleRate": 48000,
+        "samples": 1921920,
+        "missedSamples": 0,
+        "peak": 0.207,
+        "maxSilenceMs": 0.042,
+        "pcmPhase": {
+          "count": 63,
+          "p95Ms": 0.417,
+          "maxMs": 0.792
+        },
+        "clockPulses": 3075,
+        "midiAttackPhase": {
+          "count": 63,
+          "p95Ms": 5.029,
+          "maxMs": 5.22
+        },
+        "firstPcmMs": 0.021,
+        "firstMidiMs": 0.7,
+        "sourceStarts": 2,
+        "initialBufferBpm": 192,
+        "finalBufferBpm": 192,
+        "loadBursts": 114,
+        "transport": [
+          250,
+          252
+        ],
+        "clockEchoes": 0,
+        "maxTroughRms": 0.01,
+        "clockInterval": {
+          "count": 3074,
+          "p95Ms": 0.34,
+          "maxMs": 0.672
+        },
+        "clockPhase": {
+          "count": 64,
+          "p95Ms": 5.029,
+          "maxMs": 5.22
+        }
+      },
+      {
+        "mode": "follower",
+        "tempos": [
+          192,
+          156,
+          216,
+          180,
+          192,
+          156,
+          216,
+          180,
+          192,
+          156,
+          216,
+          180,
+          192,
+          156,
+          216,
+          180
+        ],
+        "turns": 64,
+        "wrongTurns": 0,
+        "sampleRate": 48000,
+        "samples": 2025088,
+        "missedSamples": 0,
+        "peak": 0.207,
+        "maxSilenceMs": 0.042,
+        "pcmPhase": {
+          "count": 63,
+          "p95Ms": 12.833,
+          "maxMs": 14.063
+        },
+        "clockPulses": 3096,
+        "midiAttackPhase": {
+          "count": 63,
+          "p95Ms": 8.792,
+          "maxMs": 10.167
+        },
+        "firstPcmMs": 12.125,
+        "firstMidiMs": 7,
+        "sourceStarts": 17,
+        "initialBufferBpm": 192,
+        "finalBufferBpm": 180,
+        "loadBursts": 120,
+        "transport": [],
+        "clockEchoes": 0,
+        "maxTroughRms": 0.012,
+        "inputDelivery": {
+          "count": 3096,
+          "p95Ms": 4.658,
+          "maxMs": 14.097
+        }
+      },
+      {
+        "mode": "continue",
+        "tempos": [
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192,
+          192
+        ],
+        "turns": 32,
+        "wrongTurns": 0,
+        "sampleRate": 48000,
+        "samples": 959488,
+        "missedSamples": 0,
+        "peak": 0.207,
+        "maxSilenceMs": 0.042,
+        "pcmPhase": {
+          "count": 31,
+          "p95Ms": 6.229,
+          "maxMs": 7.021
+        },
+        "clockPulses": 1536,
+        "midiAttackPhase": {
+          "count": 31,
+          "p95Ms": 7.521,
+          "maxMs": 9.054
+        },
+        "firstPcmMs": 9.417,
+        "firstMidiMs": 4.3,
+        "sourceStarts": 2,
+        "initialBufferBpm": 180,
+        "finalBufferBpm": 192,
+        "loadBursts": 57,
+        "transport": [],
+        "clockEchoes": 0,
+        "maxTroughRms": 0.009,
+        "inputDelivery": {
+          "count": 1536,
+          "p95Ms": 4.567,
+          "maxMs": 11.446
+        }
+      }
+    ],
+    "flux": {
+      "at": 50,
+      "gate": 46
+    },
+    "controller": [
+      {
+        "at": 48,
+        "cc": 11,
+        "value": 88
+      },
+      {
+        "at": 96,
+        "cc": 11,
+        "value": 112
+      }
+    ],
+    "partialBeforeLoss": true,
+    "errors": []
+  }
+}
