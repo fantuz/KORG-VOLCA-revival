@@ -143,7 +143,7 @@ The table includes the observer start delay and ends when all three files have b
 
 ## Release checks
 
-All five release installation checks passed, including [Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51428723612/job/158954349635). An additional Apple silicon recheck is pending hosted Mac availability. The independent Windows recheck passed.
+All five release installation checks passed, including [Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51428723612/job/158954349635). The [independent Windows recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51436972473/job/158944294929) also passed. GitHub cancelled all six attempts at an [additional Apple silicon recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51436972473/job/158994222156) before a hosted Mac was assigned. We have one verified Apple silicon installation and no second result.
 
 - [Tested source](https://github.com/fantuz/KORG-VOLCA-revival/tree/3d90f6461a9704249aeaa8d8b248c4cecd7c2587) · [Web and deployed routes](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51428730771) · [Recovery and replay](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51428718102)
 - [Release builds and five installation checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51428723612) · [Second Apple silicon and Windows checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51436972473) · [Windows diagnostics](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51430028312)
