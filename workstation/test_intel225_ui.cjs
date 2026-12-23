@@ -97,6 +97,8 @@ async function inspect(page){
 }
 async function main(){
   const files=process.argv.slice(2)
+  const candidate=files.at(-1)==='--studio226'?'2.26':'2.25'
+  if(candidate==='2.26')files.pop()
   assert.ok(files.length===1||files.length===2)
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
@@ -112,7 +114,7 @@ async function main(){
       for(const protect of [false,true]){
         const result=await page.evaluate(replay,{take:intel.live,protect})
         console.log('Intel replay '+JSON.stringify(result))
-        assert.equal(result.editor,'Volca Revival Studio '+(current?'2.25':'2.24'))
+        assert.equal(result.editor,'Volca Revival Studio '+(current?candidate:'2.24'))
         assert.deepEqual([result.rate,result.aligned,result.attacks],[44100,'aligned',6])
         assert.deepEqual([result.targetMs,result.leadMs,result.marginMs,result.shiftMs,result.late],
           protect?[40,44,9.17,0,0]:[60,24,-10.83,10.83,1])

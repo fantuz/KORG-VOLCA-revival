@@ -7,6 +7,7 @@ const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright')
 for(const module of ['project','benchmark','long_rehearsal'])require('./'+module)
 const order=process.env.CONTROL_ORDER||'forward'
+const edition=process.argv.includes('--studio226')?'2.26':'2.25'
 const smoke=process.argv.includes('--smoke')
 const file=process.argv[2]
 const sha256=createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -63,7 +64,7 @@ async function trial(browser,[buffer,intervention],round){
   page.on('pageerror',e=>errors.push(e.message))
   try{
     await page.goto(pathToFileURL(file).href)
-    assert.equal(await page.title(),'Volca Revival Studio 2.25')
+    assert.equal(await page.title(),'Volca Revival Studio '+edition)
     await page.evaluate(observe,smoke)
     const snapshot=()=>page.evaluate(()=>JSON.stringify([p,localStorage,ports.access,playing,!!ctx]))
     const before=await snapshot()
@@ -114,7 +115,7 @@ async function trial(browser,[buffer,intervention],round){
     const early=StudioLongRehearsal.earlySlowdown(take)
     const slowdown=StudioLongRehearsal.lateSlowdown(take)
     const recovery=StudioLongRehearsal.clockRecovery(take)
-    console.log('Mac clocks '+JSON.stringify({round,order,edition:'2.25',buffer,intervention,
+    console.log('Mac clocks '+JSON.stringify({round,order,edition,buffer,intervention,
       host:process.env.RUNNER_IMAGE||process.platform,arch:process.arch,browser:browser.version(),
       sha256,gapMs,history,early,slowdown,recovery,stall,[partial?'partial':'report']:take}))
   }finally{await page.close()}

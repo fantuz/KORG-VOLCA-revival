@@ -15,7 +15,8 @@ function orders(seed,pairs=20){
   }
   return a.flatMap(k=>k?['fixed','bounded']:['bounded','fixed'])
 }
-function validate(rows,smoke=false){
+function validate(rows,smoke=false,edition='2.25'){
+  assert.ok(['2.25','2.26'].includes(edition))
   const {seed,block}=rows[0],plan=orders(seed,smoke?2:20)
   assert.ok(Number.isInteger(block)&&block>=0&&block<4)
   assert.equal(rows.length,plan.length)
@@ -24,7 +25,7 @@ function validate(rows,smoke=false){
     const {schedule,measurement:m}=row
     assert.deepEqual([row.index,row.seed,row.block,schedule],[i,seed,block,plan[i]])
     assert.deepEqual([m.edition,m.button,m.chord,m.mode,m.context,m.clock.targetMs,m.leadMs,m.opening.voices],
-      ['Volca Revival Studio 2.25','Record','dense','live','cold',40,44,12])
+      ['Volca Revival Studio '+edition,'Record','dense','live','cold',40,44,12])
     assert.ok(m.clock.clockAgeMs>=40&&m.wav.writer.duringSetup&&m.wav.frames>m.wav.first)
     assert.ok(m.delays.every(v=>v===8||v===4&&schedule==='bounded'))
     assert.ok(m.delays.filter(v=>v===4).length<=3)

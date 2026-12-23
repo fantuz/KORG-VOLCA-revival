@@ -70,6 +70,29 @@ test('Studio edits, missing and unexpected attachments never verify as exact',()
   eq(compare(plain,Score.make()).status,'no-motion')
 })
 
+test('Project MIDI retains the last point on every unit and detects one changed point at full capacity',()=>{
+  require('../workstation/midi.js')
+  const set=model.modern(fromStudio(Score.make()).set)
+  for(const [scene,p] of set.patterns.entries())for(const unit of ['a','b']){
+    for(let at=0;at<192;at++)for(const cc of [1,7,11,74]){
+      p.automation[unit].push({at,cc,value:(cc+at+scene+(unit==='a'?0:8))%128})
+    }
+  }
+  const {project,counts}=toStudio(set)
+  eq([counts.motionRows,counts.motionPoints],[16,12288])
+  const copy=MidiFile.decode(MidiFile.encode(project)).project
+  const intact=compare(set,copy)
+  eq([intact.status,intact.exact],['verified',16])
+  eq(fromStudio(copy).set,set)
+  const last=copy.monotribeMotion.at(-1).points.at(-1)
+  eq([last.at,last.cc],[191,74])
+  last.value=(last.value+1)%128
+  const changed=compare(set,MidiFile.decode(MidiFile.encode(copy)).project)
+  const hit=changed.lanes.at(-1)
+  eq([changed.status,changed.exact],['differences',15])
+  eq([hit.scene,hit.unit,hit.changedControllers,hit.controllerStep],['H','B',[74],8])
+})
+
 test('CLI rejects ambiguous JSON, duplicate lanes and malformed files without writing',()=>{
   const dir=mkdtempSync(join(tmpdir(),'motion-audit-'))
   const a=join(dir,'source.json'),b=join(dir,'copy.json')
