@@ -58,7 +58,10 @@ async function measure(pass,version,ordinal,engine){
 async function run(){
   assert.equal(process.platform+'-'+process.arch,'darwin-x64')
   assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
-  const versions=['2.28','2.29','2.29','2.28']
+  const pair=process.env.PAIR||'2.28 2.29'
+  assert.ok(['2.28 2.29','2.29 2.30'].includes(pair))
+  const [a,b]=pair.split(' ')
+  const versions=[a,b,b,a]
   let complete=0
   for(const [pass,v] of versions.entries()){
     for(let i=0;i<4;i++){

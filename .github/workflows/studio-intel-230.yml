@@ -1,11 +1,20 @@
 name: Studio 2.30 Intel startup comparison
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      compare_230:
+        description: Compare the 2.30 Intel DMG to 2.29 instead of 2.28 to 2.29
+        type: boolean
+        default: false
 permissions:
   contents: read
+  actions: read
 jobs:
   startup:
     runs-on: macos-15-intel
     timeout-minutes: 24
+    env:
+      PAIR: ${{ inputs.compare_230 && '2.29 2.30' || '2.28 2.29' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -14,7 +23,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Verify the two published Intel disk images and embedded editors
+      - name: Verify both Intel disk images and embedded editors
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -23,15 +32,24 @@ jobs:
           test "$(uname -m)" = x86_64
           mkdir -p build/start
           cd build/start
-          for v in 2.28 2.29; do
+          for v in $PAIR; do
             image="Volca-Revival-Studio-$v.0-macos-x64.dmg"
-            gh release download "studio-v$v.0" --repo "$GITHUB_REPOSITORY" --pattern "$image"
-          done
-          shasum -a 256 -c <<'DIGESTS'
-          7439b0d83aa28ef72720d8d81f8e9385f48aca2a5a182f18d2ff825837a6c433  Volca-Revival-Studio-2.28.0-macos-x64.dmg
-          156da0d31520a5d14416abe9afbafa2fdeb1910349e4372b19086656b8aa89b6  Volca-Revival-Studio-2.29.0-macos-x64.dmg
-          DIGESTS
-          for v in 2.28 2.29; do
+            if ! gh release download "studio-v$v.0" --repo "$GITHUB_REPOSITORY" --pattern "$image"; then
+              test "$v" = 2.30
+              # Before publication only. Verify the exact package digest below.
+              gh run download 51460638985 --repo "$GITHUB_REPOSITORY" -n studio-macOS-X64 -D staged
+              cp "staged/desktop/dist/$image" .
+            fi
+            case "$v" in
+              2.28) hash=7439b0d83aa28ef72720d8d81f8e9385f48aca2a5a182f18d2ff825837a6c433
+                    editor=cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f ;;
+              2.29) hash=156da0d31520a5d14416abe9afbafa2fdeb1910349e4372b19086656b8aa89b6
+                    editor=a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02 ;;
+              2.30) hash=1e2cd9a0ca26d5de42646d2cd1077fa82fd9e0749f001dd0d4db26e28cf5ea24
+                    editor=4537d791d3fd7167a4b2d02e3297ad0750d3a713cf5ac1e13bccba4477d7e25b ;;
+              *) exit 1 ;;
+            esac
+            echo "$hash  $image" | shasum -a 256 -c -
             mount="$PWD/$v/disk"
             mkdir -p "$mount"
             hdiutil attach -readonly -nobrowse -mountpoint "$mount" "Volca-Revival-Studio-$v.0-macos-x64.dmg"
@@ -40,11 +58,8 @@ jobs:
             hdiutil detach "$mount"
             trap - EXIT
             codesign --verify --deep --strict "$PWD/$v/Volca Revival Studio.app"
+            echo "$editor  $v/Volca Revival Studio.app/Contents/Resources/app/studio.html" | shasum -a 256 -c -
           done
-          shasum -a 256 -c <<'EDITORS'
-          cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f  2.28/Volca Revival Studio.app/Contents/Resources/app/studio.html
-          a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02  2.29/Volca Revival Studio.app/Contents/Resources/app/studio.html
-          EDITORS
       - name: Alternate fresh desktop and browser launches in both release orders
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
