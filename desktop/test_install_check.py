@@ -220,7 +220,7 @@ class InstallTests(unittest.TestCase):
         (source / "docs/Prism-Circuit.mid").write_bytes(b"prism")
         (source / "desktop").mkdir()
         (source / "desktop/package.json").write_text(json.dumps(dict(version=pack.VERSION)))
-        for resource in ["studio.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+        for resource in ["studio.html", "docs/monotribe.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
             (source / resource).write_text(resource)
         self.enterContext(patch.object(pack, "ROOT", source))
         self.enterContext(patch.object(checks, "check_runner", return_value=upgrade.WINDOWS))
@@ -284,7 +284,7 @@ class InstallTests(unittest.TestCase):
             (target / checks.WIN_EXE).touch()
             (target / "unins000.exe").touch()
             (app / "package.json").write_text(json.dumps(dict(version=self.registration)))
-            for item in ["studio.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
+            for item in ["studio.html", "docs/monotribe.html", "desktop/main.cjs", "LICENSE", "NOTICE.md"]:
                 (app / Path(item).name).write_text(item)
             if path.name == old:
                 (app / "studio.html").write_text("NOTICE.md")
@@ -1191,7 +1191,7 @@ class InstallTests(unittest.TestCase):
         for changed in (False, True):
             with ZipFile(path, "w") as z:
                 z.writestr("Studio/" + checks.WIN_EXE, b"placeholder")
-                for src in ("studio.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
+                for src in ("studio.html", "docs/monotribe.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
                     data = (pack.ROOT / src).read_bytes()
                     if changed and src == "desktop/main.cjs":
                         data += b"!"

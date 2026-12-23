@@ -2,20 +2,20 @@
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-The [Studio 2.25 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0) has one checksum list for all seven downloads. For 1.3 through 2.6, each web release and matching desktop preview has its own list. See [older downloads and synthetic tests](history-2.7.md).
+The [Studio 2.26 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0) has one checksum list for all seven downloads. For 1.3 through 2.6, each web release and matching desktop preview has its own list. See [older downloads and synthetic tests](history-2.7.md).
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/volca-revival-studio_2.25.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/Volca-Revival-Studio-2.25.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/volca-revival-studio_2.26.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/Volca-Revival-Studio-2.26.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.25.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.25.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.26.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.26.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 **Desktop builds lack publisher signatures.** Windows and Linux builds are unsigned. macOS uses local ad hoc signatures without Developer ID signing or notarization. If your system blocks a desktop build, keep its protections enabled and use the browser edition. [Issue #13](https://github.com/fantuz/KORG-VOLCA-revival/issues/13) tracks signing.
@@ -24,17 +24,17 @@ The [Studio 2.25 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 1. Get **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
-3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 181 entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
+3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 187 entries, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-2.25-portable.zip` | Run the block below |
-| macOS | `shasum -a 256 Volca-Revival-Studio-2.25-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
-| Linux | `sha256sum Volca-Revival-Studio-2.25-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath .\Volca-Revival-Studio-2.26-portable.zip` | Run the block below |
+| macOS | `shasum -a 256 Volca-Revival-Studio-2.26-portable.zip` | `shasum -a 256 -c SHA256SUMS.txt` |
+| Linux | `sha256sum Volca-Revival-Studio-2.26-portable.zip` | `sha256sum -c SHA256SUMS.txt` |
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if ($entries.Count -ne 181) { throw "Expected 181 checksums" }
+if ($entries.Count -ne 187) { throw "Expected 187 checksums" }
 foreach ($entry in $entries) {
     $expected, $name = $entry -split '  ', 2
     $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256 -ErrorAction Stop).Hash
@@ -43,13 +43,13 @@ foreach ($entry in $entries) {
 }
 ```
 
-The browser ZIP includes [Librarian](../recovery/librarian.md), [slot coverage](../recovery/coverage_map.md) and [FM inventories](../recovery/fm_slots.md) in addition to the Studio controls. For offline comparisons, open **restore.html**, **keys.html**, **fm.html** or **replay.html** in the extracted folder. The native apps include Librarian inside Studio. These four companion pages are separate browser tools.
+The browser ZIP includes [Librarian](../recovery/librarian.md), [slot coverage](../recovery/coverage_map.md) and [FM inventories](../recovery/fm_slots.md) in addition to the Studio controls. For offline comparisons, open **restore.html**, **keys.html**, **fm.html** or **replay.html** in the extracted folder. The native apps include Librarian and a local **MONOTRIBE Live** window. In the browser ZIP, open **monotribe.html** to use Live. Use files to exchange projects between the editors. The other four companion pages are separate browser tools.
 
 The extracted guides include [A/B rehearsal and metronome](rehearsal.md), [set lists](setlist.md) and [XY pad](pad.md), each with a screenshot.
 
 ## Browser support and upgrades
 
-**Stable Web 2.25** covers the Pages and offline editors, project and set files, MIDI file exchange, rehearsal and software audio in current desktop browsers with the required capabilities. Use current desktop Chrome or Edge over HTTPS for [live MIDI](live.md). Firefox is also suitable for file playback. A browser can open MIDI files without access to a MIDI device.
+**Stable Web 2.26** covers the Pages and offline editors, project and set files, MIDI file exchange, rehearsal and software audio in current desktop browsers with the required capabilities. Use current desktop Chrome or Edge over HTTPS for [live MIDI](live.md). Firefox is also suitable for file playback. A browser can open MIDI files without access to a MIDI device.
 
 | Workflow | What to check |
 | --- | --- |
@@ -58,7 +58,7 @@ The extracted guides include [A/B rehearsal and metronome](rehearsal.md), [set l
 | Playback and WAV | Web Audio powers playback. OfflineAudioContext powers WAV renders and A/B loops. Chrome, Edge, Chromium and Firefox rendered a non-silent mixed-meter WAV in Windows tests. The Windows Playwright WebKit runtime passed file checks and showed the missing-audio notice. This does not certify Safari or mobile devices. |
 | Recording and external equipment | AudioWorklet is required for live takes. Keep the tab active. Save exported audio if you need the exact samples again. Physical MIDI timing, modified outputs and the full range of DAW importers remain unverified. |
 
-**Before upgrading**, use Save project and Save set in the old version, then download any takes. Keep the original files. The Pages site, offline files and desktop app may use separate storage. Open a copy of each saved file in 2.25 and verify its name, bar count, tempo changes and set order. Version 2.25 opens older songs and sets. Sample clips and edited patches require 1.7 or later. Timing preferences are session-only. See [draft protection](README.md#keep-your-work).
+**Before upgrading**, use Save project and Save set in the old version, then download any takes. Keep the original files. The Pages site, offline files and desktop app may use separate storage. Open a copy of each saved file in 2.26 and verify its name, bar count, tempo changes and set order. Version 2.26 opens older songs and sets. Sample clips and edited patches require 1.7 or later. Timing preferences are session-only. See [draft protection](README.md#keep-your-work).
 
 For the Windows portable ZIP, extract to a fresh directory. Quit all Studio windows before moving either folder. If a file is still in use, leave the previous copy intact and retry once the app has exited.
 
@@ -72,11 +72,11 @@ The desktop app runs the same bundled editor with background timer throttling di
 
 The [upgrade rehearsal](../desktop/install_check.md) uses the previous public 2.24 package. After a clean installation check, a disposable user profile is saved with the application closed. A controlled interruption after the new app first closes is followed by a return to 2.24, verification of the restored draft, three samples, checkpoint and separate Project MIDI, and a fresh upgrade. No process kills the installer mid-write. Power failure, interactive prompts and migration of personal profiles remain untested. Each package is downloaded onto a separate runner from the build machine. Windows checks the default per-user installer and Start menu entry. Both Mac jobs launch the copy in Applications after ejecting the DMG. Ubuntu registers the Debian package and checks the launcher. Windows and Linux also test their portable archives. Each test compares the installed editor to source and rechecks a saved Project MIDI file after removal. These hosted checks do not reproduce an end user's first download, browser quarantine, publisher reputation or automatic discovery of an existing personal profile.
 
-The 2.25 launch check opens Librarian on a clean profile and checks seven instruments. It creates a temporary in-memory backup, checks the digest and three comparison sections, then runs all 13 virtual trials and ten interruption and rollback tests. It checks the FM performance panel, controller editor, 16 restore choices and a separate authenticated round trip. It also verifies passphrase migration, a controller-only MIDI import, six instrument comparisons, encrypted inspection, offline file histories, controller presets, take comparison controls and timing matches. Intel Mac runs four sustained timing pairs in each application, alternating Live and Balanced first. Reversing a generated FM bank must flag the 16 changed voice links. The draft must stay unchanged and MIDI access disabled. The editor also aborts one generated checkpoint transaction, verifies its earlier state and checks a clean retry.
+The 2.26 launch check opens Librarian on a clean profile and checks seven instruments. It creates a temporary in-memory backup, checks the digest and three comparison sections, then runs all 13 virtual trials and ten interruption and rollback tests. It checks the FM performance panel, controller editor, 16 restore choices and a separate authenticated round trip. It also verifies passphrase migration, a controller-only MIDI import, six instrument comparisons, encrypted inspection, offline file histories, controller presets, take comparison controls and timing matches. Intel Mac runs four sustained timing pairs in each application, alternating Live and Balanced first. Reversing a generated FM bank must flag the 16 changed voice links. The draft must stay unchanged and MIDI access disabled. The editor also aborts one generated checkpoint transaction, verifies its earlier state and checks a clean retry.
 
 The launch check also verifies all thirteen output profiles are present and renders Prism Circuit after a Project MIDI round trip. Each launch compares Live and Balanced with four reference pairs and two dense pairs, plus two dense Balanced and Stage pairs and one [sustained](load.md) Live and Balanced pair. It runs an FM2 note pair, a Bridge pitch message and the Live and Balanced timing modes against simulated ports. It also renders a four-step loop across 3/4 and 7/8 twice. It requires an audible signal in 26,460 stereo frames at full speed and 52,920 at half speed. It checks the beat crossing into bar 2, opens Evening set through the main file handler, checks its CSV including the *Cloud Atlas* row, reopens a set with four bar cues and checks an XY pad pitch.
 
-From the repository root, run `python -m desktop.release` to check the download tables. With the checked-in companion pages, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-2.25/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
+From the repository root, run `python -m desktop.release` to check the download tables. With the checked-in companion pages, run `python -m workstation.bundle` then `python -m workstation.package`. The [portable builder](package.py) writes the ZIP and a single-archive checksum under `build/releases/studio-2.26/<ZIP SHA-256>/`. It uses a fixed file list and checks the generated page before packaging.
 
 The [manual workflow](../.github/workflows/studio.yml) targets Windows 2025 x64, macOS 15 Intel, macOS 26 or 15 on Apple Silicon and Ubuntu 22.04 x64. The [desktop builder](../desktop/pack.py) checks Electron 45.7.0 against pinned SHA-256 digests. It launches the extracted Windows ZIP, mounted macOS image and both extracted Linux packages. On the disposable GitHub Windows runner it also installs, launches and removes a per-user copy. The optional [draft step](../desktop/stage.py) requires matching browser ZIP digests from all four runners and checks the desktop asset list before preparing one checksum list and a linked table for all platforms.
 

@@ -1,7 +1,7 @@
 // Optional MIDI monitoring, sequencer and clock output. No MIDI thru.
 'use strict'
 globalThis.TribePorts=(()=>{
-  const {device}=globalThis.TribeClock??require('./clock.js')
+  const {device,inputTime}=globalThis.TribeClock??require('./clock.js')
   const drums=[['kick',36],['snare',38],['hat',42]]
   const controls=[1,7,11,74]
   const offsetMs=value=>Math.max(-50,Math.min(100,Math.round(Number(value)||0)))
@@ -268,12 +268,14 @@ globalThis.TribePorts=(()=>{
 
   // Recheck the report's summary against recovery.monotribe_offset. The
   // capture origin, passage duration and route cannot be proven by a JSON file.
-  function readReport(r){
+  function readReport(r,type='output'){
     const fail=reason=>{throw Error(reason)}
     if(r?.format!=='monotribe-offset/1'||r.physical_restore!=='unverified'||
        ![null,true].includes(r.synthetic)||!Array.isArray(r.reasons)||
        ![r.reference_port,r.observed_port].every(p=>p==='IN'||p==='OUT'))
       fail('Expected a monotribe-offset/1 timing report.')
+    if(type==='input'&&r.synthetic!==true&&r.observed_port!=='IN')
+      fail('Input calibration requires an IN observation. Check the capture direction.')
     if(r.same_timebase!==true)fail('Confirm a shared clock and time origin before comparing the logs.')
     if(r.reasons.length)fail('No correction. Check the comparison report for rejected or unstable captures.')
     const n=r.matched_events, median=r.median_us
@@ -295,16 +297,20 @@ globalThis.TribePorts=(()=>{
   function profiles(rows){
     if(!Array.isArray(rows)||rows.length>32||!rows.every(row=>Array.isArray(row)&&row.length===2&&
        validAlias(row[0])&&Number.isInteger(row[1])&&offsetMs(row[1])===row[1])||
-       new Map(rows).size!==rows.length)throw Error('Invalid output profiles')
+       new Map(rows).size!==rows.length)throw Error('Invalid calibration profiles')
     return new Map(rows)
   }
 
-  function calibrate(browser,change){
-    const $=id=>browser.document.getElementById(id)
-    const delay=$('outOffset'), list=$('trimList'), alias=$('trimAlias'), save=$('trimSave')
-    const verify=$('trimVerified'), apply=$('trimApply'), file=$('trimFile'), report=$('trimReport')
-    const message=text=>{$('trimMessage').textContent=text}
-    const key='monotribe.output-offsets.v1', session=new Map()
+  function calibrate(browser,type,delay){
+    const $=name=>browser.document.getElementById((type==='input'?'inputTrim':'trim')+name)
+    const list=$('List'), alias=$('Alias'), save=$('Save')
+    const verify=$('Verified'), apply=$('Apply'), file=$('File'), report=$('Report')
+    const message=text=>{$('Message').textContent=text}
+    const key='monotribe.'+type+'-offsets.v1', session=new Map()
+    function change(value){
+      delay.value=value
+      delay.onchange()
+    }
     let port=null, candidate=null, generation=0, saved=new Map(), storage
     function read(){return profiles(JSON.parse(storage.getItem(key)??'[]'))}
     try{storage=browser.localStorage;saved=read()}catch{
@@ -312,12 +318,12 @@ globalThis.TribePorts=(()=>{
       message('Profiles unavailable. Offsets still work for this session.')
     }
     function paint(){
-      $('trimState').textContent=port?signed(+delay.value):'Choose an output'
-      $('trimUse').disabled=!port||!list.value
-      $('trimDelete').disabled=!list.value
+      $('State').textContent=port?signed(+delay.value):'Choose an '+type
+      $('Use').disabled=!port||!list.value
+      $('Delete').disabled=!list.value
       save.textContent=list.value&&list.value===alias.value.trim()?'Update profile':'Save profile'
       save.disabled=!storage||!port||!validAlias(alias.value.trim())
-      $('trimConfirm').hidden=candidate===null||!port
+      $('Confirm').hidden=candidate===null||!port
       apply.disabled=candidate===null||!port||!verify.checked
     }
     function options(selected=''){
@@ -351,11 +357,11 @@ globalThis.TribePorts=(()=>{
     list.onchange=()=>{alias.value=list.value;paint()}
     alias.oninput=paint
     save.onclick=()=>store(false)
-    $('trimDelete').onclick=()=>store(true)
-    $('trimUse').onclick=()=>{
+    $('Delete').onclick=()=>store(true)
+    $('Use').onclick=()=>{
       if(!port||!saved.has(list.value))return
       change(saved.get(list.value))
-      message('Applied '+signed(+delay.value)+' to the selected output.')
+      message('Applied '+signed(+delay.value)+' to the selected '+type+'.')
     }
     function clearReport(){
       ++generation
@@ -364,7 +370,7 @@ globalThis.TribePorts=(()=>{
       report.textContent='Use a monotribe-offset/1 report.'
       paint()
     }
-    $('trimReview').onclick=()=>file.click()
+    $('Review').onclick=()=>file.click()
     file.onchange=async()=>{
       const input=file.files[0]
       file.value=''
@@ -379,7 +385,7 @@ globalThis.TribePorts=(()=>{
       }
       if(ticket!==generation)return
       try{
-        const review=readReport(parsed)
+        const review=readReport(parsed,type)
         report.textContent=(review.synthetic?'Synthetic example · Preview only. ':'')+review.summary
         if(!review.synthetic){
           candidate=review.offset
@@ -408,11 +414,11 @@ globalThis.TribePorts=(()=>{
       delay.disabled=!port
       delay.value=session.get(port)??0
       verify.checked=false
-      if(storage)message(port?'Use a saved profile or adjust Output offset above.':'Choose an output to apply a profile.')
+      if(storage)message(port?'Use a saved profile or adjust the '+type+' offset above.':'Choose an '+type+' to apply a profile.')
       options()
     }
     options()
-    return {remember,select,refresh(present){
+    return {remember,select,get value(){return session.get(port)??0},refresh(present){
       for(const p of session.keys())if(!present(p))session.delete(p)
     }}
   }
@@ -423,7 +429,9 @@ globalThis.TribePorts=(()=>{
     const status=text=>{$('portState').textContent=text}
     const clock=$('outClock'), delay=$('outOffset'), inCC=$('inCC'), outCC=$('outCC')
     clock.checked=inCC.checked=outCC.checked=false
-    const input=monitor(note,now,e=>{if(inCC.checked)cc?.(e)})
+    const trim=$('inOffset')
+    const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
+    const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
     let playback
     function silence(){
       input.release()
@@ -443,6 +451,7 @@ globalThis.TribePorts=(()=>{
         clock.checked?'Clock out armed · 24 PPQN · Start or Continue on Play.':'Clock out off.'
     }
     function bind(type,prefix,buttonId,selectId){
+      const calibration=calibrate(browser,type,type==='input'?trim:delay)
       const button=$(buttonId), select=$(selectId), initial=button.textContent
       const a=$(prefix+'A'), b=$(prefix+'B'), kit=$(prefix+'Drums')
       for(const [field,channel] of [[a,5],[b,9]]){
@@ -465,7 +474,7 @@ globalThis.TribePorts=(()=>{
       }
       const link=device(type,{
         ports(list){
-          if(type==='output')calibration.refresh(link.present)
+          calibration.refresh(link.present)
           names=new Map(list.map(p=>[p.id,p.name]))
           const totals=new Map(), seen=new Map()
           for(const p of list)totals.set(p.name,(totals.get(p.name)||0)+1)
@@ -481,12 +490,12 @@ globalThis.TribePorts=(()=>{
         receive:type==='input'?e=>input.receive(e,lanes):null,
         detach(lost){
           silence()
+          calibration.select(null,lost)
           if(type==='input'){
             inCC.checked=false
             reset?.()
           }else{
             outCC.checked=false
-            calibration.select(null,lost)
             clockChanged()
           }
           if(lost){
@@ -534,24 +543,24 @@ globalThis.TribePorts=(()=>{
           }
         }catch(error){status(error.message)}
         select.value=link.selected
-        if(type==='output')calibration.select(link.port)
+        calibration.select(link.port)
         clockChanged()
       }
-      return {link,close,get lanes(){return lanes}}
+      return {link,close,calibration,get lanes(){return lanes}}
     }
     const incoming=bind('input','in','notesConnect','notesInput')
     const out=bind('output','out','outConnect','notesOutput')
-    const calibration=calibrate(browser,value=>{
-      delay.value=value
-      delay.onchange()
-    })
+    trim.onchange=()=>{
+      trim.value=offsetMs(trim.value)
+      incoming.calibration.remember()
+    }
     status('No note devices selected.')
     clockChanged()
     for(const field of [clock,delay,inCC,outCC])field.onchange=()=>{
       stop()
       silence()
       delay.value=offsetMs(delay.value)
-      if(field===delay)calibration.remember()
+      if(field===delay)out.calibration.remember()
       if(field===inCC&&!inCC.checked)reset?.()
       clockChanged()
     }

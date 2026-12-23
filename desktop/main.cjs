@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.25.0'
+const releaseVersion = '2.26.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -31,7 +31,42 @@ if (smoke) {
 }
 app.setName('Volca Revival Studio')
 app.enableSandbox()
-let window
+let window, companion
+const liveURL = pathToFileURL(join(__dirname, 'monotribe.html')).href
+async function openLive() {
+  if (companion && !companion.isDestroyed()) {
+    companion.show()
+    companion.focus()
+    return
+  }
+  const secondary = companion = new BrowserWindow({
+    show: false, width: 1200, height: 940, minWidth: 680, minHeight: 530,
+    backgroundColor: '#191c22', autoHideMenuBar: true,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false,
+      webSecurity: true, webviewTag: false, devTools: false, navigateOnDragDrop: false,
+      backgroundThrottling: false }
+  })
+  const web = secondary.webContents
+  function focusStudio(url) {
+    if (!smoke && window && !window.isDestroyed() &&
+        (url === page || url === 'https://fantuz.github.io/KORG-VOLCA-revival/')) {
+      window.show()
+      window.focus()
+    }
+  }
+  web.setWindowOpenHandler(({url}) => {
+    focusStudio(url)
+    return {action:'deny'}
+  })
+  web.on('will-navigate', (event, url) => {
+    event.preventDefault()
+    focusStudio(url)
+  })
+  web.on('will-attach-webview', event => event.preventDefault())
+  secondary.on('closed', () => { if (companion === secondary) companion = null })
+  await secondary.loadURL(liveURL)
+  if (!smoke && !secondary.isDestroyed()) secondary.show()
+}
 // macOS can reduce the priority of background work while a DAW is in front.
 // Only hold an application assertion during audible output or a measured
 // smoke run. The screen may still sleep and a real system suspend disarms us.
@@ -60,7 +95,11 @@ function openStudio() {
     web.on('render-process-gone', () => holdAudio(false))
     web.once('destroyed', () => holdAudio(false))
   }
-  web.setWindowOpenHandler(() => ({ action: 'deny' }))
+  web.setWindowOpenHandler(({url}) => {
+    if (!smoke && url === liveURL && web.getURL() === page)
+      openLive().catch(() => dialog.showErrorBox('MONOTRIBE Live', 'Could not open the packaged simulator.'))
+    return { action: 'deny' }
+  })
   web.on('will-navigate', event => event.preventDefault())
   web.on('will-attach-webview', event => event.preventDefault())
   web.on('will-prevent-unload', event => {
@@ -84,17 +123,21 @@ app.whenReady().then(async () => {
   const local = session.defaultSession
   // MIDI access requires Enable or Refresh in the editor. No SysEx or device discovery in CI.
   const allow = (web, permission) => !smoke && permission === 'midi' &&
-    web === window?.webContents && web.getURL() === page
+    !!web && ((web === window?.webContents && web.getURL() === page) ||
+      (web === companion?.webContents && web.getURL() === liveURL))
   local.setPermissionCheckHandler(allow)
   local.setPermissionRequestHandler((web, permission, callback) => callback(allow(web, permission)))
   local.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url
-    callback({cancel: url !== page && !url.startsWith('blob:') && !url.startsWith('data:')})
+    callback({cancel: url !== page && url !== liveURL && !url.startsWith('blob:') && !url.startsWith('data:')})
   })
   await openStudio()
   if (!smoke) {
     const disarm = wake => {
       holdAudio(false)
+      const live = companion?.webContents
+      if (live && !live.isDestroyed() && live.getURL() === liveURL)
+        live.executeJavaScript("window.dispatchEvent(new Event('pagehide'))").catch(() => {})
       const web = window?.webContents
       if (web && !web.isDestroyed() && web.getURL() === page)
         web.executeJavaScript(wake
@@ -108,6 +151,13 @@ app.whenReady().then(async () => {
     powerMonitor.on('resume', () => disarm(true))
   }
   if (!smoke) return
+  if (process.env.STUDIO_SMOKE_RECEIPT) {
+    await openLive()
+    const ready = await companion.webContents.executeJavaScript(
+      "typeof require==='undefined' && !!document.getElementById('inputCalibration') && typeof TribeStudio==='object' && typeof TribeAudio.worker==='function'")
+    companion.destroy()
+    if (!ready) throw Error('Missing offline Monotribe editor')
+  }
   if (await window.webContents.executeJavaScript("!document.getElementById('edition').textContent.includes('Desktop " + edition + "')"))
     throw Error('Missing desktop edition label')
   const result = await window.webContents.executeJavaScript(`(async () => {
@@ -115,6 +165,10 @@ app.whenReady().then(async () => {
         !isSecureContext || lines.length !== 23 || ports.access) throw Error('Invalid startup')
     // Exercise the actual packaged dialog, including file integrity and
     // failure detection. No dialogs requiring a person, downloads or device I/O.
+    const relay = Score.ribbonRelay()
+    if (Score.motionTake(relay,0,4)?.points.length!==24 ||
+        JSON.stringify(MidiFile.decode(MidiFile.encode(relay)).project)!==JSON.stringify(relay) ||
+        (await StudioMix.render(relay,2,1,1)).size<=44)throw Error('Native Monotribe motion failed')
     const beforeLibrary = JSON.stringify(p)
     const control = id => document.getElementById(id)
     const libraryAction = async id => {
@@ -192,7 +246,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.25 synthetic rehearsal failed')
+      throw Error('Studio 2.26 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -207,7 +261,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.25 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.26 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

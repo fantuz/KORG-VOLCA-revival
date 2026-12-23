@@ -361,6 +361,12 @@ test('incomplete, inconsistent and unstable reports cannot pass as usable calibr
   throws(()=>readReport(null))
 })
 
+test('input calibration requires a confirmed IN observation and preserves synthetic preview flags',()=>{
+  eq(readReport(report,'input').offset,-4)
+  throws(()=>readReport({...report,observed_port:'OUT'},'input'),/IN observation/)
+  eq(readReport({...report,observed_port:'OUT',synthetic:true},'input').synthetic,true)
+})
+
 test('a profile stores only a bounded user alias and one whole millisecond correction',()=>{
   eq([...profiles([['Left',-50],['Right',100]])],[['Left',-50],['Right',100]])
   for(const rows of [null,{},[['',1]],[[' Left',1]],[['Right',101]],[['Room',-51]],[['Room','1']],

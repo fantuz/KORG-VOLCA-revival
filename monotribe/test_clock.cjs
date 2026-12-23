@@ -2,13 +2,22 @@
 'use strict'
 const {test}=require('node:test')
 const {deepStrictEqual:eq,ok,rejects}=require('node:assert/strict')
-const {create,device}=require('./clock.js')
+const {create,device,inputStep,inputTime}=require('./clock.js')
 
 function deferred() {
   let resolve,reject
   const promise=new Promise((yes,no)=>{resolve=yes;reject=no})
   return {promise,resolve,reject}
 }
+
+test('capture timestamps respect the page clock and signed compensation can cross pulses',()=>{
+  eq(inputTime(812,1000),812)
+  for(const bad of [null,NaN,-1,Infinity,500,1500,1750000000000])eq(inputTime(bad,1000),1000)
+  eq(inputStep(2,1000,120,1000,-50),1.6)
+  eq(inputStep(2,1000,120,975,50),2.2)
+  eq(inputStep(2,1000,120,1050,0),2+1/6)
+  eq(inputStep(2,1000,120,1050,100),2+1/6+.8)
+})
 function port(id,name) {
   return {
     id,name,state:'connected',connection:'closed',opens:0,closes:0,

@@ -154,6 +154,43 @@
       <label><input type="checkbox" id="inDrums"> Drum input</label>
       <label><input type="checkbox" id="inCC"> CC input</label>
     </div>
+    <details id="inputCalibration">
+      <summary>Input calibration <span id="inputTrimState">Choose an input</span></summary>
+      <div class="connection">
+        <label>Input offset <input id="inOffset" type="number" min="-50" max="100" step="1" value="0" disabled> ms</label>
+        <span>Negative values place MIDI notes, bends and CC earlier in a take. Monitoring and clock stay unchanged.</span>
+      </div>
+      <div class="trimPanels">
+        <section aria-labelledby="inputProfilesHeading">
+          <h3 id="inputProfilesHeading">Input profiles</h3>
+          <p>Each connected input keeps its own offset. Save an alias and offset in this browser to reuse them later. Use a nonpersonal alias.</p>
+          <div class="trimRow">
+            <select id="inputTrimList" aria-label="Saved input profiles"></select>
+            <button id="inputTrimUse" disabled>Use profile</button>
+            <button id="inputTrimDelete" disabled>Delete</button>
+          </div>
+          <div class="trimRow">
+            <input id="inputTrimAlias" type="text" aria-label="Input profile alias" placeholder="Alias, e.g. Keys" maxlength="32" autocomplete="off">
+            <button id="inputTrimSave" disabled>Save profile</button>
+          </div>
+          <output id="inputTrimMessage" role="status">The first MIDI event fixes the offset for that take.</output>
+        </section>
+        <section aria-labelledby="inputReportHeading">
+          <h3 id="inputReportHeading">Input timing report</h3>
+          <p>Compare a reference and a one-way MIDI input capture on one clock. A round trip includes both directions. Live sends no test messages.</p>
+          <div class="trimRow">
+            <input id="inputTrimFile" type="file" accept=".json,application/json" hidden>
+            <button id="inputTrimReview">Open report</button>
+            <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/calibration.md" target="_blank" rel="noopener">Calibration guide ↗</a>
+          </div>
+          <output id="inputTrimReport" role="status">Use a monotribe-offset/1 report with observed port IN.</output>
+          <div id="inputTrimConfirm" hidden>
+            <label><input id="inputTrimVerified" type="checkbox"> I measured this input alone at 0 ms on a shared timebase.</label>
+            <button id="inputTrimApply" disabled>Apply offset</button>
+          </div>
+        </section>
+      </div>
+    </details>
     <div class="connection">
       <button id="outConnect">Enable note output</button>
       <select id="notesOutput" aria-label="MIDI note output" disabled><option value="">No output</option></select>
@@ -212,7 +249,7 @@
       <button id="mergeStudio" disabled>Update a copy</button>
       <a href="https://fantuz.github.io/KORG-VOLCA-revival/" target="_blank" rel="noopener">Open Studio ↗</a>
     </div>
-    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux and drum takes. Uncheck for older desktop builds.</label>
+    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux, drums and synth motion. Uncheck for older desktop builds.</label>
     <p>Move A and B between the simulator and Studio. Review the conversion before importing or downloading. Keep the original files for full fidelity.</p>
   </details>
   <section class="timeline" aria-label="Playback trace">
@@ -245,7 +282,7 @@
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Motion.</b> Open CC automation and choose Try motion demo. Play the filter sweep on A. Draw a new shape or move to a tick, adjust Value and press Set point. Record CC replaces one lane over the next complete turn. In Analog sound, choose a drum to adjust its level, tuning and decay.</p>
   <p><b>Send clock.</b> With the internal clock active, select a note output and check Send clock. Disable both synth channels and drum output for clock alone. Stop clears queued events. MIDI devices can respond differently to a given controller, so check your receiver’s mapping first.</p>
-  <p><b>Studio.</b> Keep exact Flux and drum takes to play original pitch, gate, half hits and rolls in Studio. Editing a row switches it to the grid. Uncheck the option for older Studio builds.</p>
+  <p><b>Studio.</b> Keep exact Flux, drums and synth motion to play original pitch, gate, pad levels, CC curves, half hits and rolls in Studio. Editing a row switches it to the grid. Uncheck the option for older Studio builds.</p>
   <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>

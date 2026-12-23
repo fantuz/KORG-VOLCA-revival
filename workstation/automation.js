@@ -476,7 +476,7 @@ globalThis.CCAutomation=(()=>{
   class Playback {
     active=new Set()
     owns(wire,cc){return this.active.has((wire-1)*128+cc)}
-    step(p,ports,tick,stamp,elapsed,ticks){
+    step(p,ports,tick,stamp,elapsed,ticks,cursor){
       if(!ports.controls||!ports.output||ports.device)return
       const previous=this.active
       this.active=new Set()
@@ -491,6 +491,36 @@ globalThis.CCAutomation=(()=>{
           const t=stamp+elapsed(Math.max(0,at-start)/1000)*1000
           if(!ports.send([0xb0|ch,cc,value],t))return
           ports.cc.set(id,value)
+        }
+      }
+      if(cursor&&p.monotribeMotion){
+        this.native??=new Map()
+        for(const i of [4,8]){
+          if(!Score.audible(p,i))continue
+          const n=Score.timeAt(p,i,cursor.position)
+          if(n===null)continue
+          const take=Score.motionTake(p,cursor.scene,i)
+          const ch=ports.channels[i]-1,old=this.native.get(i)
+          const chase=old!==take||this.next!==tick||!cursor.position
+          const events=Score.motionMidi(take,n,chase)
+          const owned=new Set(this.active)
+          if(old&&old!==take){
+            const keep=new Set(events.map(e=>e.cc))
+            for(const e of Score.motionMidi(old,0,true)){
+              if(e.tick||keep.has(e.cc)||![1,11].includes(e.cc))continue
+              events.unshift({cc:e.cc,tick:0,value:e.cc===1?0:127})
+            }
+          }
+          this.native.set(i,take)
+          for(const cc of [1,7,11,74]){
+            if(take?.points.some(e=>e.cc===cc))this.active.add(ch*128+cc)
+          }
+          for(const {tick:at,cc,value} of events){
+            const id=ch*128+cc
+            if(owned.has(id))continue
+            if(!ports.send([0xb0|ch,cc,value],stamp+elapsed(at)*1000))return
+            ports.cc.set(id,value)
+          }
         }
       }
       this.next=tick+24

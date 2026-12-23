@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.25.0"
+VERSION = "2.26.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -57,7 +57,7 @@ def install_app(resources, runtime):
     app = resources / "app"
     app.mkdir()
     for path in (ROOT / "desktop/main.cjs", ROOT / "desktop/package.json",
-                 ROOT / "studio.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
+                 ROOT / "studio.html", ROOT / "docs/monotribe.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
         shutil.copyfile(path, app / path.name)
     shutil.copyfile(runtime / "LICENSE", resources / "ELECTRON-LICENSE.txt")
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")

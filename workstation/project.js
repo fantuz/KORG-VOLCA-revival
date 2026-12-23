@@ -246,8 +246,25 @@ globalThis.Score = (() => {
     const automated=!legacy && p && Object.hasOwn(p,'automation')
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
+    const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
-      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{})})
+      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(motion?{monotribeMotion:[]}:{})})
+    function synthPads(pads,physical=false){
+      array(pads,8)
+      const fields=physical?{...cell(4),active:false,volume:0}:cell(4)
+      for(const pad of pads){
+        shape(pad,fields)
+        if(pad.note!==null)int(pad.note,0,127)
+        if(pad.half!==null)int(pad.half,0,127)
+        int(pad.gate,1,24)
+        bool(pad.tie)
+        if(physical){
+          bool(pad.active)
+          int(pad.volume,0,127)
+        }
+      }
+    }
     // Studio edits its normal eight cells. Keep an independent snapshot of
     // that projection so Live can detect an edit before re-enabling a take.
     if(flux){
@@ -262,14 +279,7 @@ globalThis.Score = (() => {
         seen.add(id)
         bool(take.on)
         int(take.length,1,8)
-        array(take.steps,8)
-        for(const pad of take.steps){
-          shape(pad,cell(4))
-          if(pad.note!==null)int(pad.note,0,127)
-          if(pad.half!==null)int(pad.half,0,127)
-          int(pad.gate,1,24)
-          bool(pad.tie)
-        }
+        synthPads(take.steps)
         check(Array.isArray(take.events)&&take.events.length>0&&take.events.length<=192)
         let end=-1
         for(const event of take.events){
@@ -303,6 +313,34 @@ globalThis.Score = (() => {
           int(pad.roll,1,4)
         }
         int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+      }
+    }
+    if(motion){
+      const saved=p.monotribeMotion,seen=new Set()
+      check(Array.isArray(saved)&&saved.length>0&&saved.length<=16)
+      for(const take of saved){
+        shape(take,{scene:0,unit:'',flux:false,length:0,steps:[],rotation:0,pads:[],points:[]})
+        int(take.scene,0,7)
+        check(take.unit==='a'||take.unit==='b')
+        const id=take.scene+take.unit
+        check(!seen.has(id))
+        seen.add(id)
+        bool(take.flux)
+        int(take.length,1,8)
+        synthPads(take.steps)
+        synthPads(take.pads,true)
+        int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+        check(Array.isArray(take.points)&&take.points.length<=192*4)
+        let last=-1
+        for(const point of take.points){
+          shape(point,{at:0,cc:0,value:0})
+          int(point.at,0,191)
+          check([1,7,11,74].includes(point.cc))
+          int(point.value,0,127)
+          const key=point.at*128+point.cc
+          check(key>last)
+          last=key
+        }
       }
     }
     if(timed)checkTiming(p.timing,check)
@@ -468,6 +506,48 @@ globalThis.Score = (() => {
     const active=pads.filter(s=>s.active)
     return [...active.slice(rotation),...active.slice(0,rotation),...pads.filter(s=>!s.active)]
   }
+  // A Flux grid can have eight cells even if the original volume cycle is
+  // shorter. Outside Flux, the packed synth pads must recreate the same grid.
+  function motionTake(p,scene,i){
+    if(!p.monotribeMotion || i!==4 && i!==8)return null
+    const unit=i===4?'a':'b'
+    const take=p.monotribeMotion.find(t=>t.scene===scene && t.unit===unit)
+    if(!take || !sameSynth(p.scenes[scene][i],take) || take.flux!==!!fluxTake(p,scene,i))return null
+    if(!take.flux && !sameSynth(take,{
+      length:take.pads.filter(s=>s.active).length,steps:drumPads(take)
+    }))return null
+    return take
+  }
+  // Both the independent active-pad cycle and CC turn run on local time.
+  // The last point on each lane wraps until its first point in the next turn.
+  function motionAt(take,n,tick=0){
+    const controls={}
+    if(!take||n===null)return {volume:100,controls}
+    const pads=take.pads.filter(s=>s.active), pos=n*24+tick
+    const volume=pads[(take.rotation+Math.floor(pos/24))%pads.length].volume
+    const at=pos%192
+    for(const e of take.points)if(e.at<=at)controls[e.cc]=e.value
+    for(let j=take.points.length-1;j>=0 && take.points[j].at>at;j--){
+      const e=take.points[j]
+      controls[e.cc]??=e.value
+    }
+    return {volume,controls}
+  }
+  function motionEvents(take,n,{chase=false}={}){
+    if(!take||n===null)return []
+    const start=n%8*24, events=[]
+    for(const {at,cc,value} of take.points){
+      if(at>=start+24)break
+      if(at>=start)events.push({tick:at-start,cc,value})
+    }
+    if(chase||start===0){
+      const {controls}=motionAt(take,n)
+      for(const cc of [1,7,11,74])if(controls[cc]!==undefined&&!events.some(e=>e.tick===0&&e.cc===cc))
+        events.push({tick:0,cc,value:controls[cc]})
+      events.sort((a,b)=>a.tick-b.tick||a.cc-b.cc)
+    }
+    return events
+  }
   function drumMatches(row,take){
     return drumPads(take).every((s,j)=>s.active===(j<row.length) && s.level===row.steps[j].velocity)
   }
@@ -617,6 +697,12 @@ globalThis.Score = (() => {
           [101,1200,21],[122,1160,4,1],[126,1000,12,1],[151,700,6],[159,300,10],[181,0,8]]
       const events=phrase.map(([at,pitch,gate,tie])=>({at,pitch:pitch+base,gate,tie:!!tie}))
       row.steps=fluxGrid(events)
+      p.monotribeMotion??=[]
+      const levels=unit==='a'?[124,90,109,75,127,94,112,84]:[92,112,74,117,90,99,70,96]
+      const pads=row.steps.map((s,j)=>({...s,active:true,volume:levels[j]}))
+      const points=Array.from({length:24},(_,j)=>({at:j*8,
+        cc:unit==='a'?74:1,value:unit==='a'?Math.round(68+40*Math.sin(j*Math.PI/12)):Math.round((scene?30:15)*(1-Math.cos(j*Math.PI/6)))}))
+      p.monotribeMotion.push({scene,unit,length:8,steps:clone(row.steps),flux:true,rotation:0,pads,points})
       p.monotribeFlux.push({scene,unit,events,on:true,length:8,steps:clone(row.steps)})
       Object.assign(p.mix[first],{pan:first===4?-18:18,send:first===4?20:50,level:62,cutoff:first===4?55:78})
       for(const [index,part] of ['kick','snare','hat'].entries()){
@@ -636,6 +722,44 @@ globalThis.Score = (() => {
     }
     return validate(p)
   }
+  // One synth gate can span several pads or controller turns. Keep musical
+  // times until the transport converts them with the song's actual tempo map.
+  function envelope(take,n,hit){
+    const {controls}=motionAt(take,n,hit.offset)
+    const points=[], pads=take.pads.filter(s=>s.active)
+    const start=n*24+hit.offset,end=start+hit.gate
+    function push(at){
+      const volume=pads[(take.rotation+Math.floor(at/24))%pads.length].volume
+      const point={tick:at-start,level:volume/127*((controls[7]??127)/127)*((controls[11]??127)/127)}
+      if(controls[74]!=null)point.cutoff=100*100**(controls[74]/127)
+      if(controls[1]!=null)point.depth=controls[1]/127
+      if(points.at(-1)?.tick===point.tick)points.pop()
+      points.push(point)
+    }
+    push(start)
+    for(let step=n;step*24<end;step++){
+      if(step>n)push(step*24)
+      for(const event of motionEvents(take,step)){
+        const at=step*24+event.tick
+        if(at<=start||at>=end)continue
+        controls[event.cc]=event.value
+        push(at)
+      }
+    }
+    return points
+  }
+  // Keep explicit expression points intact. If the user has not written
+  // CC11, send active pad changes as expression, including under a tied gate.
+  function motionMidi(take,n,chase=false){
+    if(!take||n===null)return []
+    const events=motionEvents(take,n,{chase})
+    if(!take.points.some(e=>e.cc===11)&&take.pads.some(s=>s.active&&s.volume!==100)){
+      const level=motionAt(take,n).volume
+      if(chase||n%8===0||level!==motionAt(take,n-1).volume)
+        events.push({tick:0,cc:11,value:level})
+    }
+    return events
+  }
   // Use the preserved material only while its own editable row still matches.
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
@@ -643,7 +767,22 @@ globalThis.Score = (() => {
     if(i>=4&&i<12){
       if(i===4||i===8){
         const take=fluxTake(p,scene,i)
-        if(take)return ribbonEvents(take,n,limit,options)
+        const motion=motionTake(p,scene,i)
+        const hits=take?ribbonEvents(take,n,limit,options):
+          events(p.scenes[scene][i],i,n,limit,{linked:p.linked})
+        // Metadata can exist only to retain hidden pads. Keep the old
+        // voice unchanged unless the row has audible motion.
+        if(!motion||!motion.points.length&&!motion.pads.some(s=>s.active&&s.volume!==100))return hits
+        if(options.midi){
+          // With explicit CC11 there is no spare expression lane. Carry
+          // pad dynamics in attack velocity, leaving source CCs untouched.
+          if(motion.points.some(e=>e.cc===11)||options.notesOnly){
+            const volume=motionAt(motion,n).volume
+            if(!volume)return []
+            for(const hit of hits)hit.velocity=Math.max(1,Math.round(hit.velocity*volume/127))
+          }
+        }else for(const hit of hits)hit.motion=envelope(motion,n,hit)
+        return hits
       }else{
         const hits=drumEvents(p,scene,i,n)
         if(hits)return hits
@@ -793,6 +932,7 @@ globalThis.Score = (() => {
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     fluxGrid,fluxMatches,fluxTake,sameSynth,drumPads,drumMatches,drumTake,drumEvents,
+    motionTake,motionAt,motionEvents,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay}
+    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay,motionMidi}
 })()

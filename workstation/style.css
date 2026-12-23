@@ -107,6 +107,17 @@ header{min-height:70px;gap:24px}
 #tribeNow{font:12px/1.5 system-ui;color:#d5dae2;margin:0;padding:7px 16px;background:#181c23;border-top:1px solid var(--line)}
 #tribeNow strong{color:var(--mint)}
 .gridline .cells button:has(.takeTicks){padding-bottom:8px}
+#tribeMotion{width:min(690px,94vw);max-height:92vh;overflow:auto}
+#tribeMotion .actions{gap:10px;flex-wrap:wrap;margin:10px 0}
+#tribeMotion input[type=number]{width:68px}
+#motionEdit{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+#motionLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 15px;margin:6px 0 20px}
+#motionLevels label{font:12px var(--mono);display:grid;gap:6px;min-width:0}
+#motionLevels label.missed{opacity:.58}
+#motionLevels input{width:100%;accent-color:var(--mint);margin:0;min-width:0}
+#motionPlot{display:block;width:100%;height:150px;background:#171b22;color:var(--mint);touch-action:none;cursor:crosshair;border-radius:5px}
+#motionEdit:disabled #motionPlot{cursor:default;opacity:.55}
+@media(max-width:510px){#motionLevels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .takeTicks{position:absolute;pointer-events:none;bottom:2px;left:6%;width:88%;height:7px;color:var(--tone)}
 .lit .takeTicks{color:var(--ink)}
 .loopLabel{grid-column:9/span 8;display:flex;gap:10px;justify-content:flex-start;color:#89929e;font:11px var(--mono);padding-left:16px}

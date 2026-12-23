@@ -414,6 +414,32 @@ globalThis.Voices = class Voices {
       return this.hit(destination, when, seconds, midi, velocity, timbre, options, false)
 
     // One output per hit keeps a transport stop separate from the track gain.
+    // Native motion follows a gate, including pitch ties. Never bake the
+    // pad into velocity here: a silent opening pad may rise later.
+    if (options.motion?.length && timbre === 'synth') {
+      const curve = options.motion
+      let target = destination
+      if (curve[0].cutoff != null) {
+        const brightness = ctx.createBiquadFilter()
+        brightness.type = 'lowpass'
+        brightness.Q.value = .7
+        brightness.connect(target)
+        target = brightness
+        for (const point of curve)
+          brightness.frequency.setValueAtTime(hz(point.cutoff), t + point.time)
+      }
+      if (curve[0].depth != null) {
+        const lfo = tone('sine', 5), amount = makeGain()
+        lfo.connect(amount)
+        for (const osc of sources) if (osc.detune) amount.connect(osc.detune)
+        for (const point of curve) amount.gain.setValueAtTime(point.depth * 100, t + point.time)
+        sources.push(lfo)
+      }
+      const expression = makeGain()
+      expression.connect(target)
+      for (const point of curve) expression.gain.setValueAtTime(point.level, t + point.time)
+      destination = expression
+    }
     bus.connect(destination)
     const note = {t, end, sources, bus, level:bus.gain.value, origin:options.origin}
     // Tag the actual shifted source, including a successful build retry.

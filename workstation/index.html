@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.25</title>
+<title>Volca Revival Studio 2.26</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -82,6 +82,7 @@
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button hidden id="openMotion">Synth motion</button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
  </nav>
  <p id="tribeNow" hidden></p>
@@ -166,7 +167,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.25</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.26</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -175,7 +176,7 @@
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -452,6 +453,35 @@
  <label><input id="layer" type="checkbox">Keep existing hits between pulses</label>
  <p id="patternNote"></p>
  <div class="actions"><button id="listenPattern">Preview</button><button class="light" id="usePattern">Apply rhythm</button></div>
+</dialog>
+<dialog id="tribeMotion" aria-labelledby="motionTitle">
+ <button data-close class="close">Close</button><h2 id="motionTitle">Synth motion</h2>
+ <div class="actions">
+  <label>Instrument <select id="motionUnit"><option value="4">Monotribe A</option><option value="8">Monotribe B</option></select></label>
+  <strong id="motionScene"></strong><button id="motionUndo">Undo</button>
+ </div>
+ <p id="motionState" role="status"></p>
+ <fieldset id="motionEdit">
+  <legend>Volume · original pads</legend>
+  <div id="motionLevels"></div>
+  <div class="actions">
+   <label>Curve <select id="motionCC"><option value="74">74 · Brightness</option><option value="1">1 · Vibrato</option><option value="7">7 · Volume</option><option value="11">11 · Expression</option></select></label>
+   <span id="motionCount"></span>
+  </div>
+  <svg viewBox="0 0 960 152" preserveAspectRatio="none" id="motionPlot" role="img" aria-label="Controller values over eight local steps. Draw here or use Tick and Value below.">
+    <path d="M120 0v152M240 0v152M360 0v152M480 0v152M600 0v152M720 0v152M840 0v152" stroke="#424b56"/>
+    <path id="motionFill" fill="currentColor" opacity=".16"></path>
+    <path id="motionCurve" stroke="currentColor" stroke-width="2.5" fill="none"></path>
+    <path id="motionCursor" stroke="#ff986b" stroke-width="3"></path>
+  </svg>
+  <div class="actions">
+   <label>Tick <input id="motionTick" type="number" min="0" max="191" value="0"></label>
+   <label>Value <input id="motionValue" type="number" min="0" max="127" value="64"></label>
+   <button id="motionSet">Set point</button><button id="motionDelete">Delete point</button><button id="motionClear">Clear curve</button>
+  </div>
+ </fieldset>
+ <p>Draw across the graph or set a point. Each value holds until the next point. Changes repeat every eight local steps. Skipped pads retain their volume. Closing keeps edits in this project.</p>
+ <p>MIDI CC output requires Studio CCs and Send in Automation. An arrangement lane with the same channel and controller takes priority.</p>
 </dialog>
 <dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
  <label>Artist<input id="artist" maxlength="96"></label>
@@ -735,6 +765,7 @@
 <script src="long_rehearsal.js"></script>
 <script src="app.js"></script>
 <script src="panel.js"></script>
+<script src="tribe_motion.js"></script>
 <script src="live.js"></script>
 <script src="maps.js"></script>
 <script src="automation_ui.js"></script>

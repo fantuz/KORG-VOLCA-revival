@@ -7,7 +7,7 @@ globalThis.TribeTransport=(()=>{
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
     let origin, base, speed, running=false, follows=0, candidate
-    let io,timer,pulseStep,pulseTime,pulseTempo
+    let io,timer,pulseStep,pulseTime,pulseTempo,pulseStamp
     let job,changed=false,fadeEnd=0
     const outputs=new Map()
     function unlock(){
@@ -138,8 +138,15 @@ globalThis.TribeTransport=(()=>{
     }
     // A touch between external pulses may advance at most one pulse. Stalled
     // clocks cannot silently write a recording from the free-running audio.
-    function position(){
+    function position(eventTime,offset=0){
       if(!running)return null
+      // Event capture is separate from current() and the outgoing queue.
+      // Translate performance timestamps to the playing audio buffer, or
+      // measure them against the most recent external pulse's own stamp.
+      if(Number.isFinite(eventTime)){
+        if(midi.selected)return TribeClock.inputStep(pulseStep,pulseStamp,pulseTempo,eventTime,offset)
+        return current(context.currentTime+(eventTime+offset-performance.now())/1000)
+      }
       if(!midi.selected)return current()
       return pulseStep+Math.min(1/6,Math.max(0,performance.now()-pulseTime)*pulseTempo/15000)
     }
@@ -226,7 +233,9 @@ globalThis.TribeTransport=(()=>{
       if(candidate!==rounded){candidate=rounded;follows=0}
       follows++
       const refresh=!running || !cache
-      if(refresh)prepare(rounded)
+      // A warm Continue can use the old buffer at the incoming rate now.
+      // Only a genuinely cold cache needs synchronous rendering here.
+      if(!cache)prepare(rounded)
       else if(follows===8 && job?.bpm!==rounded){
         if(rounded!==cache.bpm || job && changed)background(rounded)
         else cancelJob()
@@ -249,6 +258,7 @@ globalThis.TribeTransport=(()=>{
         node.playbackRate.value=speed*(node.buffer.duration/cache.buffer.duration)
       pulseStep=pos
       pulseTime=performance.now()
+      pulseStamp=TribeClock.inputTime(e.time,pulseTime)
       pulseTempo=target
       io.advance(pos,target,pulseTime)
       if(!running)return

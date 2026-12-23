@@ -59,6 +59,7 @@ globalThis.StudioMix = class StudioMix {
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin,
+        motion:event.motion?.map(point=>({...point,time:elapsed(event.offset+point.tick)-offset})),
         retune:event.retune?.map(r=>({time:elapsed(event.offset+r.tick)-offset,note:r.note})),
         opening:event.offset===0?opening:undefined})
   }
@@ -196,7 +197,8 @@ globalThis.StudioMix = class StudioMix {
           const last=start+Math.ceil((gate+1)*rate)
           length=Math.max(length,Math.min(last,stop??Infinity))
           const retune=e.retune?.map(r=>({time:secondsAt(t+r.tick)-secondsAt(t),note:r.note}))
-          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n),retune})
+          const motion=e.motion?.map(point=>({...point,time:secondsAt(t+point.tick)-secondsAt(t)}))
+          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n),retune,motion})
         }
       }
     }
@@ -204,7 +206,7 @@ globalThis.StudioMix = class StudioMix {
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
-    for(const [k,{i,e,start,stop,gate,mix,retune}] of pending.entries()){
+    for(const [k,{i,e,start,stop,gate,mix,retune,motion}] of pending.entries()){
       if(k && k%64===0){
         // Let transport timers and the Cancel control run during dense fills.
         await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
@@ -219,7 +221,7 @@ globalThis.StudioMix = class StudioMix {
       }
       // Keep floating division from rounding an exact attack up by one sample.
       voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
-        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune})
+        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune,motion})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
     }
     const audio=await ctx.startRendering()

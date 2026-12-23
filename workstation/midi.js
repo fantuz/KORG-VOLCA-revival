@@ -86,6 +86,7 @@ globalThis.MidiFile = (() => {
       const bucket=buckets[tick]??=[]
       bucket.push(((status|ch)<<16)|(a<<8)|b)
     }
+    let priorMotion=null
     for (let k=0; k<song.length; k++) {
       const {scene,position,end}=song[k]
       const n=S.timeAt(p,i,position)
@@ -93,7 +94,20 @@ globalThis.MidiFile = (() => {
       const hits=S.playEvents(p,scene,i,n,Infinity,{midi:true,chase:k===0})
       const mix=S.params(p,scene,i,n)
       if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
+      const motion=S.motionTake(p,scene,i)
+      const points=S.motionMidi(motion,n,!k||!position||motion!==priorMotion)
+      if(priorMotion&&motion!==priorMotion){
+        for(const e of S.motionMidi(priorMotion,0,true))
+          if(!e.tick&&[1,11].includes(e.cc)&&!points.some(point=>point.cc===e.cc))
+            points.unshift({tick:0,cc:e.cc,value:e.cc===1?0:127})
+      }
+      priorMotion=motion
+      for(const {tick,cc,value} of points)if(!owned.has(cc)){
+        add(k*STEP+tick,0xb0,cc,value)
+        last.set(cc,value)
+      }
       for (const [cc,value] of controls(i,mix)) {
+        if(motion?.points.some(e=>e.cc===cc))continue
         if (owned.has(cc)||last.get(cc)===value) continue
         add(k*STEP,0xb0,cc,value)
         last.set(cc,value)

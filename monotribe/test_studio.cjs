@@ -316,7 +316,11 @@ test('v3 controller and drum settings stay out of the Studio grid and its automa
   const {project,warnings,counts}=toStudio(set,base)
   eq(counts.automation,3)
   ok(warnings.some(s=>s.includes('3 simulator CC events')))
-  eq(project,toStudio(takes(),base).project)
+  const plain=toStudio(takes(),base).project
+  eq(project.scenes,plain.scenes)
+  eq(project.automation,plain.automation)
+  eq(project.monotribeDrums,plain.monotribeDrums)
+  eq(fromStudio(project).set.patterns[0].automation,set.patterns[0].automation)
   eq(fromStudio(project).set.patterns[0].flux.a,set.patterns[0].flux.a)
 })
 
@@ -387,7 +391,7 @@ test('incompatible linked window keeps the playing order and an untouched overla
   // The new 24-step cycle has no room for a second 32-step window.
   project.linked=false
   const loaded=fromStudio(project)
-  ok(loaded.warnings.some(s=>s.includes('no common drum start')))
+  ok(loaded.warnings.some(s=>s.includes('no common pad start')))
   eq(loaded.set.patterns[0].panel.a.kick.slice(0,3).map(s=>s.half),[33,35,31])
   eq(toStudio(loaded.set,project).project,project)
   loaded.set.patterns[0].panel.a.kick[0].half=60
@@ -458,6 +462,143 @@ test('all 48 drum lanes survive JSON and malformed or duplicate attachments fail
   ]){
     const p=json(project)
     edit(p.monotribeDrums)
+    throws(()=>Score.validate(p))
+    throws(()=>fromStudio(p))
+  }
+})
+
+function motionSet(linked=true){
+  const set=model.modern(drumPattern(linked))
+  const p=set.patterns[0]
+  const synth=p.panel.a.synth
+  synth[1].active=false
+  synth[6].active=true
+  synth.forEach((s,j)=>s.volume=j*16)
+  p.panel.b.synth[4].volume=0
+  p.flux.a={on:true,events:[{at:0,pitch:6077,gate:187,tie:false}]}
+  p.automation.a=[
+    {at:0,cc:1,value:0},{at:3,cc:74,value:99},
+    {at:24,cc:7,value:64},{at:25,cc:1,value:81},
+    {at:32,cc:11,value:19},{at:191,cc:1,value:127},{at:191,cc:7,value:0}
+  ]
+  p.automation.b=[{at:120,cc:1,value:3}]
+  return set
+}
+
+test('physical volumes use the original cycle even under an eight-cell Flux grid',()=>{
+  for(const linked of [true,false]){
+    const set=motionSet(linked),p=set.patterns[0]
+    const {project,counts}=toStudio(set)
+    const take=Score.motionTake(project,0,4)
+    eq(take.length,8)
+    eq(take.pads,p.panel.a.synth)
+    eq(take.rotation,(linked?16:32)%5)
+    eq([counts.motionRows,counts.motionPoints,counts.volumePads],[2,8,9])
+    const restored=fromStudio(json(project)).set
+    eq(restored,set)
+    eq(toStudio(restored,project).project,project)
+    const frames=model.full(p).filter(f=>f.index>=p.start&&f.index<p.start+128)
+    eq(frames.length,linked?128:256)
+    for(const f of frames){
+      const i=f.unit==='a'?4:8, n=Score.timeAt(project,i,f.index-p.start)
+      const t=Score.motionTake(project,0,i)
+      eq(Score.motionAt(t,n).volume,f.volume)
+      eq(Score.motionEvents(t,n),f.controls??[])
+    }
+    restored.patterns[0].automation.a[0].value=69
+    restored.patterns[0].panel.a.synth[0].volume=12
+    eq(take.points[0].value,0)
+    eq(take.pads[0].volume,0)
+  }
+})
+
+test('controls wrap across silence, chase a partial measure and keep zero exactly',()=>{
+  const {project}=toStudio(motionSet())
+  const take=Score.motionTake(project,0,4)
+  eq(Score.motionAt(take,0).controls,{1:0,7:0,11:19,74:99})
+  eq(Score.motionAt(take,1,0).controls,{1:0,7:64,11:19,74:99})
+  eq(Score.motionAt(take,1,1).controls,{1:81,7:64,11:19,74:99})
+  eq(Score.motionAt(take,7,24),Score.motionAt(take,8))
+  eq(Score.motionEvents(take,1,{chase:true}),[
+    {tick:0,cc:1,value:0},{tick:0,cc:7,value:64},{tick:0,cc:11,value:19},
+    {tick:0,cc:74,value:99},{tick:1,cc:1,value:81},{tick:8,cc:11,value:19}
+  ])
+  eq(Score.motionEvents(take,8),Score.motionEvents(take,0))
+  eq(Score.motionEvents(null,2),[])
+  eq(Score.motionEvents(take,null),[])
+  eq(Score.motionAt(null,1),{volume:100,controls:{}})
+  eq(Score.motionTake(project,0,5),null)
+  eq(Score.motionTake(project,0,12),null)
+})
+
+test('edited synth rows disarm only their own CC and pad data, and old sets cannot overwrite newer grids',()=>{
+  const set=motionSet(), original=toStudio(set).project
+  for(const change of [
+    row=>row.length=3, row=>row.steps[0].note=122, row=>row.steps[5].half=0,
+    row=>row.steps[0].tie=true, row=>row.steps[0].gate=2
+  ]){
+    const p=json(original), row=p.scenes[0][8]
+    change(row)
+    eq(Score.motionTake(p,0,8),null)
+    ok(Score.motionTake(p,0,4))
+    ok(Score.drumTake(p,0,11))
+    const {set:loaded,counts}=fromStudio(p)
+    eq(counts.staleMotion,1)
+    eq(loaded.patterns[0].automation.b,[])
+    ok(loaded.patterns[0].panel.b.synth.every(s=>s.volume===100))
+    eq(toStudio(loaded,p).project,p)
+    eq(toStudio(set,p).project.scenes[0][8],row)
+    eq(toStudio(set,p,{preserveFlux:false}).project.scenes[0][8],row)
+  }
+  original.monotribeFlux[0].on=false
+  eq(Score.motionTake(original,0,4),null)
+  eq(fromStudio(original).counts.staleMotion,1)
+  eq(toStudio(fromStudio(original).set,original).project,original)
+})
+
+test('plain grids stay plain, only necessary rows transfer and compatibility copies lose the optional data',()=>{
+  const {set}=fromStudio(Score.make())
+  ok(!Object.hasOwn(toStudio(set).project,'monotribeMotion'))
+  set.patterns[0].panel.b.synth[7].volume=14
+  const {project}=toStudio(set)
+  eq(project.monotribeMotion.length,1)
+  eq(project.monotribeMotion[0].unit,'b')
+  eq(fromStudio(project).set,set)
+  set.patterns[0].panel.b.synth[7].volume=100
+  ok(!Object.hasOwn(toStudio(set,project).project,'monotribeMotion'))
+  const active=motionSet()
+  const rich=toStudio(active).project
+  for(const source of [undefined,rich]){
+    const {project:grid,counts}=toStudio(active,source,{preserveFlux:false})
+    eq(grid.scenes,rich.scenes)
+    eq(counts.motionPoints,0)
+    for(const key of ['monotribeMotion','monotribeFlux','monotribeDrums'])ok(!Object.hasOwn(grid,key))
+  }
+})
+
+test('full 12,288-point controller set survives a native Studio JSON save',()=>{
+  const set=model.modern(fromStudio(Score.make()).set)
+  for(const p of set.patterns)for(const unit of ['a','b'])for(let at=0;at<192;at++)
+    for(const cc of [1,7,11,74])p.automation[unit].push({at,cc,value:(cc+at)%128})
+  const {project,counts}=toStudio(set)
+  eq([counts.motionRows,counts.motionPoints],[16,12288])
+  const reopened=fromStudio(json(Score.snapshot(project))).set
+  eq(reopened,set)
+  eq(toStudio(reopened,project).project,project)
+})
+
+test('malformed snapshots, skipped pads, point order and duplicates fail full validation',()=>{
+  const original=toStudio(motionSet()).project
+  for(const edit of [
+    list=>list.push(list[0]),list=>list.length=0,list=>list[0].flux=1,
+    list=>list[0].steps[0].gate=25,list=>list[0].rotation=5,
+    list=>list[0].pads[1].volume=128,list=>list[0].pads[1].note=128,
+    list=>list[0].pads.forEach(p=>p.active=false),list=>list[0].points[0].cc=120,
+    list=>list[0].points[0].value=-1,list=>list[0].points.at(-1).at=192,
+    list=>list[0].points.reverse(),list=>list[0].points.push(list[0].points.at(-1))
+  ]){
+    const p=json(original)
+    edit(p.monotribeMotion)
     throws(()=>Score.validate(p))
     throws(()=>fromStudio(p))
   }

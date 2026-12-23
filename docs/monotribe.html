@@ -325,6 +325,14 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
 #trimList,#trimAlias{flex:1 1 160px;min-width:0;background:#121618;border:1px solid #484f50;border-radius:5px;min-height:35px;margin:0;padding:6px 10px}
 #trimConfirm label{flex:1 1 230px}
 @media(max-width:820px){.trimPanels{grid-template-columns:minmax(0,1fr)}}
+#inputCalibration{margin:8px 0 4px;border-bottom:1px solid var(--line);padding:4px 0 10px}
+#inputTrimState{color:var(--mint);margin-left:8px;font:12px var(--mono)}
+#inOffset{width:74px;background:#16191b;color:var(--mint);border:1px solid #474d50;border-radius:5px;padding:5px 6px;font:14px var(--mono)}
+#inputCalibration .connection span{color:var(--muted);flex:1 1 290px}
+#inputTrimConfirm:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+#inputTrimApply{font-size:13px;padding:6px 10px}
+#inputTrimList,#inputTrimAlias{flex:1 1 160px;min-width:0;background:#121618;border:1px solid #484f50;border-radius:5px;min-height:35px;margin:0;padding:6px 10px}
+#inputTrimConfirm label{flex:1 1 230px}
 </style>
 </head>
 <body>
@@ -473,6 +481,43 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <label><input type="checkbox" id="inDrums"> Drum input</label>
       <label><input type="checkbox" id="inCC"> CC input</label>
     </div>
+    <details id="inputCalibration">
+      <summary>Input calibration <span id="inputTrimState">Choose an input</span></summary>
+      <div class="connection">
+        <label>Input offset <input id="inOffset" type="number" min="-50" max="100" step="1" value="0" disabled> ms</label>
+        <span>Negative values place MIDI notes, bends and CC earlier in a take. Monitoring and clock stay unchanged.</span>
+      </div>
+      <div class="trimPanels">
+        <section aria-labelledby="inputProfilesHeading">
+          <h3 id="inputProfilesHeading">Input profiles</h3>
+          <p>Each connected input keeps its own offset. Save an alias and offset in this browser to reuse them later. Use a nonpersonal alias.</p>
+          <div class="trimRow">
+            <select id="inputTrimList" aria-label="Saved input profiles"></select>
+            <button id="inputTrimUse" disabled>Use profile</button>
+            <button id="inputTrimDelete" disabled>Delete</button>
+          </div>
+          <div class="trimRow">
+            <input id="inputTrimAlias" type="text" aria-label="Input profile alias" placeholder="Alias, e.g. Keys" maxlength="32" autocomplete="off">
+            <button id="inputTrimSave" disabled>Save profile</button>
+          </div>
+          <output id="inputTrimMessage" role="status">The first MIDI event fixes the offset for that take.</output>
+        </section>
+        <section aria-labelledby="inputReportHeading">
+          <h3 id="inputReportHeading">Input timing report</h3>
+          <p>Compare a reference and a one-way MIDI input capture on one clock. A round trip includes both directions. Live sends no test messages.</p>
+          <div class="trimRow">
+            <input id="inputTrimFile" type="file" accept=".json,application/json" hidden>
+            <button id="inputTrimReview">Open report</button>
+            <a href="https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/calibration.md" target="_blank" rel="noopener">Calibration guide ↗</a>
+          </div>
+          <output id="inputTrimReport" role="status">Use a monotribe-offset/1 report with observed port IN.</output>
+          <div id="inputTrimConfirm" hidden>
+            <label><input id="inputTrimVerified" type="checkbox"> I measured this input alone at 0 ms on a shared timebase.</label>
+            <button id="inputTrimApply" disabled>Apply offset</button>
+          </div>
+        </section>
+      </div>
+    </details>
     <div class="connection">
       <button id="outConnect">Enable note output</button>
       <select id="notesOutput" aria-label="MIDI note output" disabled><option value="">No output</option></select>
@@ -531,7 +576,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <button id="mergeStudio" disabled>Update a copy</button>
       <a href="https://fantuz.github.io/KORG-VOLCA-revival/" target="_blank" rel="noopener">Open Studio ↗</a>
     </div>
-    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux and drum takes. Uncheck for older desktop builds.</label>
+    <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux, drums and synth motion. Uncheck for older desktop builds.</label>
     <p>Move A and B between the simulator and Studio. Review the conversion before importing or downloading. Keep the original files for full fidelity.</p>
   </details>
   <section class="timeline" aria-label="Playback trace">
@@ -564,7 +609,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Motion.</b> Open CC automation and choose Try motion demo. Play the filter sweep on A. Draw a new shape or move to a tick, adjust Value and press Set point. Record CC replaces one lane over the next complete turn. In Analog sound, choose a drum to adjust its level, tuning and decay.</p>
   <p><b>Send clock.</b> With the internal clock active, select a note output and check Send clock. Disable both synth channels and drum output for clock alone. Stop clears queued events. MIDI devices can respond differently to a given controller, so check your receiver’s mapping first.</p>
-  <p><b>Studio.</b> Keep exact Flux and drum takes to play original pitch, gate, half hits and rolls in Studio. Editing a row switches it to the grid. Uncheck the option for older Studio builds.</p>
+  <p><b>Studio.</b> Keep exact Flux, drums and synth motion to play original pitch, gate, pad levels, CC curves, half hits and rolls in Studio. Editing a row switches it to the grid. Uncheck the option for older Studio builds.</p>
   <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>
@@ -2105,11 +2150,16 @@ globalThis.TribeControl=(()=>{
         status.textContent='Recording '+(1+Math.floor(t/24))+' / 8 · Move Value or send CC '+cc()+'.'
       }
     }
-    function write(v){
+    function write(v,event){
       const pos=position()
       if(!recording||pos===null||recording.turn===null)return
-      const t=Math.floor((pos-recording.turn)*24)
-      if(t<0||t>=192)return
+      if(pos<recording.turn||pos>=recording.turn+8)return
+      let source=pos
+      if(event){
+        recording.offset??=event.offset
+        source=position(event.time,recording.offset)
+      }
+      const t=Math.max(0,Math.min(191,Math.floor((source-recording.turn)*24+1e-8)))
       tick.value=t
       recording.points.set(t,v)
       paint(recording.points)
@@ -2118,7 +2168,7 @@ globalThis.TribeControl=(()=>{
       seen[e.unit].set(e.cc,e.value)
       if(e.unit!==state().unit||e.cc!==cc())return
       value.value=e.value
-      if(recording)write(e.value)
+      if(recording)write(e.value,e)
       else if(!stroke){
         paint(saved(),false)
         status.textContent='Input · CC '+e.cc+' = '+e.value+' · Set point to keep, or arm Record CC.'
@@ -3162,8 +3212,25 @@ globalThis.Score = (() => {
     const automated=!legacy && p && Object.hasOwn(p,'automation')
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
+    const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
-      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{})})
+      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(motion?{monotribeMotion:[]}:{})})
+    function synthPads(pads,physical=false){
+      array(pads,8)
+      const fields=physical?{...cell(4),active:false,volume:0}:cell(4)
+      for(const pad of pads){
+        shape(pad,fields)
+        if(pad.note!==null)int(pad.note,0,127)
+        if(pad.half!==null)int(pad.half,0,127)
+        int(pad.gate,1,24)
+        bool(pad.tie)
+        if(physical){
+          bool(pad.active)
+          int(pad.volume,0,127)
+        }
+      }
+    }
     // Studio edits its normal eight cells. Keep an independent snapshot of
     // that projection so Live can detect an edit before re-enabling a take.
     if(flux){
@@ -3178,14 +3245,7 @@ globalThis.Score = (() => {
         seen.add(id)
         bool(take.on)
         int(take.length,1,8)
-        array(take.steps,8)
-        for(const pad of take.steps){
-          shape(pad,cell(4))
-          if(pad.note!==null)int(pad.note,0,127)
-          if(pad.half!==null)int(pad.half,0,127)
-          int(pad.gate,1,24)
-          bool(pad.tie)
-        }
+        synthPads(take.steps)
         check(Array.isArray(take.events)&&take.events.length>0&&take.events.length<=192)
         let end=-1
         for(const event of take.events){
@@ -3219,6 +3279,34 @@ globalThis.Score = (() => {
           int(pad.roll,1,4)
         }
         int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+      }
+    }
+    if(motion){
+      const saved=p.monotribeMotion,seen=new Set()
+      check(Array.isArray(saved)&&saved.length>0&&saved.length<=16)
+      for(const take of saved){
+        shape(take,{scene:0,unit:'',flux:false,length:0,steps:[],rotation:0,pads:[],points:[]})
+        int(take.scene,0,7)
+        check(take.unit==='a'||take.unit==='b')
+        const id=take.scene+take.unit
+        check(!seen.has(id))
+        seen.add(id)
+        bool(take.flux)
+        int(take.length,1,8)
+        synthPads(take.steps)
+        synthPads(take.pads,true)
+        int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+        check(Array.isArray(take.points)&&take.points.length<=192*4)
+        let last=-1
+        for(const point of take.points){
+          shape(point,{at:0,cc:0,value:0})
+          int(point.at,0,191)
+          check([1,7,11,74].includes(point.cc))
+          int(point.value,0,127)
+          const key=point.at*128+point.cc
+          check(key>last)
+          last=key
+        }
       }
     }
     if(timed)checkTiming(p.timing,check)
@@ -3384,6 +3472,48 @@ globalThis.Score = (() => {
     const active=pads.filter(s=>s.active)
     return [...active.slice(rotation),...active.slice(0,rotation),...pads.filter(s=>!s.active)]
   }
+  // A Flux grid can have eight cells even if the original volume cycle is
+  // shorter. Outside Flux, the packed synth pads must recreate the same grid.
+  function motionTake(p,scene,i){
+    if(!p.monotribeMotion || i!==4 && i!==8)return null
+    const unit=i===4?'a':'b'
+    const take=p.monotribeMotion.find(t=>t.scene===scene && t.unit===unit)
+    if(!take || !sameSynth(p.scenes[scene][i],take) || take.flux!==!!fluxTake(p,scene,i))return null
+    if(!take.flux && !sameSynth(take,{
+      length:take.pads.filter(s=>s.active).length,steps:drumPads(take)
+    }))return null
+    return take
+  }
+  // Both the independent active-pad cycle and CC turn run on local time.
+  // The last point on each lane wraps until its first point in the next turn.
+  function motionAt(take,n,tick=0){
+    const controls={}
+    if(!take||n===null)return {volume:100,controls}
+    const pads=take.pads.filter(s=>s.active), pos=n*24+tick
+    const volume=pads[(take.rotation+Math.floor(pos/24))%pads.length].volume
+    const at=pos%192
+    for(const e of take.points)if(e.at<=at)controls[e.cc]=e.value
+    for(let j=take.points.length-1;j>=0 && take.points[j].at>at;j--){
+      const e=take.points[j]
+      controls[e.cc]??=e.value
+    }
+    return {volume,controls}
+  }
+  function motionEvents(take,n,{chase=false}={}){
+    if(!take||n===null)return []
+    const start=n%8*24, events=[]
+    for(const {at,cc,value} of take.points){
+      if(at>=start+24)break
+      if(at>=start)events.push({tick:at-start,cc,value})
+    }
+    if(chase||start===0){
+      const {controls}=motionAt(take,n)
+      for(const cc of [1,7,11,74])if(controls[cc]!==undefined&&!events.some(e=>e.tick===0&&e.cc===cc))
+        events.push({tick:0,cc,value:controls[cc]})
+      events.sort((a,b)=>a.tick-b.tick||a.cc-b.cc)
+    }
+    return events
+  }
   function drumMatches(row,take){
     return drumPads(take).every((s,j)=>s.active===(j<row.length) && s.level===row.steps[j].velocity)
   }
@@ -3533,6 +3663,12 @@ globalThis.Score = (() => {
           [101,1200,21],[122,1160,4,1],[126,1000,12,1],[151,700,6],[159,300,10],[181,0,8]]
       const events=phrase.map(([at,pitch,gate,tie])=>({at,pitch:pitch+base,gate,tie:!!tie}))
       row.steps=fluxGrid(events)
+      p.monotribeMotion??=[]
+      const levels=unit==='a'?[124,90,109,75,127,94,112,84]:[92,112,74,117,90,99,70,96]
+      const pads=row.steps.map((s,j)=>({...s,active:true,volume:levels[j]}))
+      const points=Array.from({length:24},(_,j)=>({at:j*8,
+        cc:unit==='a'?74:1,value:unit==='a'?Math.round(68+40*Math.sin(j*Math.PI/12)):Math.round((scene?30:15)*(1-Math.cos(j*Math.PI/6)))}))
+      p.monotribeMotion.push({scene,unit,length:8,steps:clone(row.steps),flux:true,rotation:0,pads,points})
       p.monotribeFlux.push({scene,unit,events,on:true,length:8,steps:clone(row.steps)})
       Object.assign(p.mix[first],{pan:first===4?-18:18,send:first===4?20:50,level:62,cutoff:first===4?55:78})
       for(const [index,part] of ['kick','snare','hat'].entries()){
@@ -3552,6 +3688,44 @@ globalThis.Score = (() => {
     }
     return validate(p)
   }
+  // One synth gate can span several pads or controller turns. Keep musical
+  // times until the transport converts them with the song's actual tempo map.
+  function envelope(take,n,hit){
+    const {controls}=motionAt(take,n,hit.offset)
+    const points=[], pads=take.pads.filter(s=>s.active)
+    const start=n*24+hit.offset,end=start+hit.gate
+    function push(at){
+      const volume=pads[(take.rotation+Math.floor(at/24))%pads.length].volume
+      const point={tick:at-start,level:volume/127*((controls[7]??127)/127)*((controls[11]??127)/127)}
+      if(controls[74]!=null)point.cutoff=100*100**(controls[74]/127)
+      if(controls[1]!=null)point.depth=controls[1]/127
+      if(points.at(-1)?.tick===point.tick)points.pop()
+      points.push(point)
+    }
+    push(start)
+    for(let step=n;step*24<end;step++){
+      if(step>n)push(step*24)
+      for(const event of motionEvents(take,step)){
+        const at=step*24+event.tick
+        if(at<=start||at>=end)continue
+        controls[event.cc]=event.value
+        push(at)
+      }
+    }
+    return points
+  }
+  // Keep explicit expression points intact. If the user has not written
+  // CC11, send active pad changes as expression, including under a tied gate.
+  function motionMidi(take,n,chase=false){
+    if(!take||n===null)return []
+    const events=motionEvents(take,n,{chase})
+    if(!take.points.some(e=>e.cc===11)&&take.pads.some(s=>s.active&&s.volume!==100)){
+      const level=motionAt(take,n).volume
+      if(chase||n%8===0||level!==motionAt(take,n-1).volume)
+        events.push({tick:0,cc:11,value:level})
+    }
+    return events
+  }
   // Use the preserved material only while its own editable row still matches.
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
@@ -3559,7 +3733,22 @@ globalThis.Score = (() => {
     if(i>=4&&i<12){
       if(i===4||i===8){
         const take=fluxTake(p,scene,i)
-        if(take)return ribbonEvents(take,n,limit,options)
+        const motion=motionTake(p,scene,i)
+        const hits=take?ribbonEvents(take,n,limit,options):
+          events(p.scenes[scene][i],i,n,limit,{linked:p.linked})
+        // Metadata can exist only to retain hidden pads. Keep the old
+        // voice unchanged unless the row has audible motion.
+        if(!motion||!motion.points.length&&!motion.pads.some(s=>s.active&&s.volume!==100))return hits
+        if(options.midi){
+          // With explicit CC11 there is no spare expression lane. Carry
+          // pad dynamics in attack velocity, leaving source CCs untouched.
+          if(motion.points.some(e=>e.cc===11)||options.notesOnly){
+            const volume=motionAt(motion,n).volume
+            if(!volume)return []
+            for(const hit of hits)hit.velocity=Math.max(1,Math.round(hit.velocity*volume/127))
+          }
+        }else for(const hit of hits)hit.motion=envelope(motion,n,hit)
+        return hits
       }else{
         const hits=drumEvents(p,scene,i,n)
         if(hits)return hits
@@ -3709,8 +3898,9 @@ globalThis.Score = (() => {
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     fluxGrid,fluxMatches,fluxTake,sameSynth,drumPads,drumMatches,drumTake,drumEvents,
+    motionTake,motionAt,motionEvents,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay}
+    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay,motionMidi}
 })()
 
 })()</script>
@@ -3734,13 +3924,20 @@ globalThis.TribeStudio=(()=>{
   const extraHits=pads=>pads.reduce((n,s)=>s.active?
     n+(s.level?s.roll-1:0)+(s.half?s.roll:0):n,0)
   const drumCounts=()=>({drumRows:0,drumHits:0,staleDrums:0})
+  const motionCounts=()=>({motionRows:0,motionPoints:0,volumePads:0,staleMotion:0})
+  const synthIndex=t=>t.unit==='a'?4:8
+  function addMotion(counts,t){
+    counts.motionRows++
+    counts.motionPoints+=t.points.length
+    counts.volumePads+=t.pads.filter(s=>s.volume!==100).length
+  }
   const drumName=t=>rowName(t.scene,t.unit)+' '+t.part
   const drumIndex=t=>(t.unit==='a'?4:8)+panel.parts.indexOf(t.part)
 
   // Recover a shared 32-step window when possible. Other Studio rows are
   // already packed from that window, so undo their rotation exactly once.
-  function restoreDrums(project,patterns,counts,warnings){
-    const stale=[]
+  function restorePads(project,patterns,counts,warnings){
+    const stale=[],staleMotion=[],motions=[]
     for(const [scene,pattern] of patterns.entries()){
       const takes=[]
       for(const t of project.monotribeDrums??[]){
@@ -3753,27 +3950,45 @@ globalThis.TribeStudio=(()=>{
         counts.drumRows++
         counts.drumHits+=extraHits(t.pads)
       }
+      for(const t of project.monotribeMotion??[]){
+        if(t.scene!==scene)continue
+        if(!score.motionTake(project,scene,synthIndex(t))){
+          staleMotion.push(rowName(scene,t.unit))
+          continue
+        }
+        takes.push({...t,part:'synth'})
+        motions.push(t)
+        addMotion(counts,t)
+      }
       if(!takes.length)continue
-      const p=pattern.panel, cycle=panel.cycle(p)
+      const p=pattern.panel
+      // An eight-cell Flux grid can cover a shorter physical synth cycle.
+      // Determine the loop period from the original pads before searching.
+      for(const t of takes)p[t.unit][t.part]=score.clone(t.pads)
+      const cycle=panel.cycle(p)
       let start=0
       while(start<cycle && !takes.every(t=>local(p,start)%activeCount(t.pads)===t.rotation))start+=32
       if(start>=cycle){
         // Studio can change the common link mode or shorten unrelated rows,
         // leaving no compatible window. Keep the audible order in this case.
-        warnings.push('Scene '+score.letters[scene]+' has no common drum start. Kept playback order with packed pads.')
+        warnings.push('Scene '+score.letters[scene]+' has no common pad start. Kept playback order with packed pads.')
         for(const t of takes)p[t.unit][t.part]=score.clone(score.drumPads(t))
         continue
       }
       pattern.start=start
       if(start)for(const [unit] of units)for(const part of panel.parts){
+        if(takes.some(t=>t.unit===unit&&t.part===part))continue
         const row=p[unit][part], n=activeCount(row), shift=local(p,start)%n
         p[unit][part]=row.map((s,j)=>j<n?row[(n+j-shift)%n]:s)
       }
-      for(const t of takes)p[t.unit][t.part]=score.clone(t.pads)
     }
     counts.staleDrums=stale.length
     if(counts.drumRows)warnings.push(`Recovered ${counts.drumRows} drum rows with ${counts.drumHits} extra strikes per pass.`)
     if(stale.length)warnings.push('Kept the edited Studio grid for '+stale.join(', ')+'. Its earlier drum settings stay in the source project.')
+    counts.staleMotion=staleMotion.length
+    if(motions.length)warnings.push(`Recovered ${counts.motionRows} synth rows with ${counts.volumePads} volume changes and ${counts.motionPoints} simulator CC events.`)
+    if(staleMotion.length)warnings.push('Kept the Studio synth grid for '+staleMotion.join(', ')+'. Earlier pad volumes and CC events remain inactive in the source project.')
+    return motions
   }
 
   function restoreTakes(project,patterns,counts,warnings){
@@ -3788,7 +4003,7 @@ globalThis.TribeStudio=(()=>{
       counts.preserved+=events.length
     }
     counts.stale=stale.length
-    if(counts.takes) warnings.push(`Recovered ${counts.preserved} exact Flux events across ${counts.takes} takes. Switching Flux off plays the Studio grid.`)
+    if(counts.takes) warnings.push(`Recovered ${counts.preserved} exact Flux events across ${counts.takes} takes. Switching Flux off plays the underlying synth pads.`)
     if(stale.length) warnings.push('Studio notes differ from the saved Flux projection in '+stale.join(', ')+'. Kept the Studio notes and loaded these takes switched off.')
   }
   // Count occupied slots over one pass of each active lane, before tie expansion.
@@ -3802,7 +4017,7 @@ globalThis.TribeStudio=(()=>{
     const project=score.upgrade(data)
     const counts={patterns:project.scenes.length,notes:0,hits:0,otherCells:0,locks:0,
       muted:0,timing:project.timing?.length??0,automation:project.automation?.length??0,
-      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts()}
+      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts(),...motionCounts()}
     const warnings=['Simulator playback uses its own sounds and levels. Keep the Studio file for its mix, effects, metadata and other instruments.']
     const patterns=project.scenes.map(scene=>{
       const p={format:'monotribe-panel/1',mode:project.linked?'link':'both',bpm:project.bpm}
@@ -3822,7 +4037,7 @@ globalThis.TribeStudio=(()=>{
       return model.read(p).patterns[0]
     })
     for(let i=4;i<12;i++) if(!score.audible(project,i)||!project.mix[i].level||!project.master) counts.muted++
-    restoreDrums(project,patterns,counts,warnings)
+    const motions=restorePads(project,patterns,counts,warnings)
     if(!counts.notes && !counts.hits && !counts.drumHits) warnings.push('All Monotribe lanes are empty. This import will play silence.')
     if(counts.muted) warnings.push(`${counts.muted} muted or silent Studio lanes can sound here.`)
     if(counts.otherCells) warnings.push(`${counts.otherCells} occupied cells on other instruments stay in Studio.`)
@@ -3831,8 +4046,13 @@ globalThis.TribeStudio=(()=>{
     if(counts.timing) warnings.push(`${counts.timing} timing changes stay in Studio. Playback uses ${project.bpm} BPM.`)
     if(project.chaining) warnings.push('Each chain entry restarts for 32 steps here. Studio uses its own bar lengths and continues repeated scenes.')
     restoreTakes(project,patterns,counts,warnings)
-    const set=model.upgrade({format:'monotribe-set/1',patterns,selected:project.scene,
+    let set=model.upgrade({format:'monotribe-set/1',patterns,selected:project.scene,
       chain:project.chaining,order:order(project).slice(0,16)})
+    if(counts.motionPoints){
+      set=model.modern(set)
+      for(const t of motions)set.patterns[t.scene].automation[t.unit]=score.clone(t.points)
+      model.validate(set)
+    }
     return {set,warnings,counts}
   }
 
@@ -3888,9 +4108,38 @@ globalThis.TribeStudio=(()=>{
     row.steps=packed.map(s=>({note:s.note,gate:s.gate,tie:s.tie,half:s.half}))
   }
 
-  function writeSynth(row,pattern,scene,unit,takes,counts,protectedRows,skip){
+  function writeMotion(row,before,pattern,scene,unit,context,index,stale){
+    const {motions,merge}=context, old=motions[index]
+    const pads=pattern.panel[unit].synth, length=activeCount(pads)
+    const rotation=local(pattern.panel,pattern.start)%length
+    const flux=pattern.flux[unit].on, points=pattern.automation?.[unit]??[]
+    const packed=score.drumPads({pads,rotation})
+    const changed=!sameRow(before,row)
+    const detail=points.length || pads.some((s,j)=>s.volume!==100 || s.active!==(j<length)) ||
+      !sameRow(row,{length,steps:packed})
+    // Keep dormant source data through a no-op update, including layouts
+    // that could only be shown as packed pads in the simulator.
+    if(stale && !changed && !detail)return
+    if(old && !stale && !changed && !rotation && !pads.some((s,j)=>s.active!==(j<length)) &&
+      old.flux===flux && score.drumPads(old).every((s,j)=>s.volume===pads[j].volume &&
+        ['active','note','gate','tie','half'].every(k=>s[k]===pads[j][k])) &&
+      old.points.length===points.length && old.points.every((p,j)=>
+        p.at===points[j].at && p.cc===points[j].cc && p.value===points[j].value))return
+    if(!detail && !(rotation && (old||!merge||changed))){
+      if(old)motions.splice(index,1)
+      return
+    }
+    const entry={scene,unit,flux,length:row.length,steps:score.clone(row.steps),rotation,pads,points}
+    if(old)motions[index]=entry
+    else motions.push(entry)
+  }
+
+  function writeSynth(row,pattern,scene,unit,context,skip){
+    const {takes,motions,project,counts,protectedRows}=context
     const flux=pattern.flux[unit], events=flux.events
     const i=takes.findIndex(t=>t.scene===scene && t.unit===unit)
+    const m=motions.findIndex(t=>t.scene===scene && t.unit===unit)
+    const motion=motions[m], staleMotion=motion && !score.motionTake(project,scene,synthIndex(motion))
     const old=takes[i], before={length:row.length,steps:row.steps}
     const stale=old && !matches(row,old) && sameEvents(old.events,events)
     // An earlier simulator set may be supplied alongside a newer Studio
@@ -3900,14 +4149,14 @@ globalThis.TribeStudio=(()=>{
       return
     }
     if(!skip) writeSynthGrid(row,unit,pattern,counts)
-    if(stale){
-      if(sameRow(row,before)) return
-      if(sameRow(row,old)){
-        Object.assign(row,before)
-        protectedRows.push(rowName(scene,unit))
-        return
-      }
+    if((stale && sameRow(row,old) && !sameRow(row,before)) ||
+      (staleMotion && sameRow(row,motion) && (!sameRow(row,before)||flux.on!==!!score.fluxTake(project,scene,synthIndex(motion))))){
+      Object.assign(row,before)
+      protectedRows.push(rowName(scene,unit))
+      return
     }
+    if(!skip)writeMotion(row,before,pattern,scene,unit,context,m,staleMotion)
+    if(stale && sameRow(row,before))return
     if(!events.length){
       if(old) takes.splice(i,1)
       return
@@ -3921,11 +4170,12 @@ globalThis.TribeStudio=(()=>{
   function toStudio(data,source,{preserveFlux=true,preserveDrums=preserveFlux}={}){
     const set=model.read(data), merge=source!=null
     const project=merge?score.clone(score.upgrade(source)):score.make()
-    const takes=project.monotribeFlux??[], protectedRows=[]
+    const takes=project.monotribeFlux??[], motions=project.monotribeMotion??[], protectedRows=[]
     const drums=project.monotribeDrums??[], protectedDrums=[]
     const counts={patterns:set.patterns.length,notes:0,hits:0,packed:0,droppedHits:0,expression:0,
       skippedUnits:0,linkChanges:0,flux:0,storedFlux:0,...losses(),
-      takes:0,preserved:0,suppressed:0,protected:0,automation:0,...drumCounts()}
+      takes:0,preserved:0,suppressed:0,protected:0,automation:0,...drumCounts(),...motionCounts()}
+    const context={takes,motions,project,merge,counts,protectedRows}
     const warnings=[]
     if(merge){
       warnings.push('Replaces Monotribe sequences by scene number. Keeps original Studio tempo, timing, scene order, link mode, locks by position, mix, samples, metadata and all other instruments.')
@@ -3944,23 +4194,22 @@ globalThis.TribeStudio=(()=>{
         const skip=(mode==='a'||mode==='b') && unit!==mode
         if(skip){
           counts.skippedUnits++
-          if(!merge) writeSynth(project.scenes[index][first],pattern,index,unit,takes,counts,protectedRows,true)
+          if(!merge) writeSynth(project.scenes[index][first],pattern,index,unit,context,true)
           continue
         }
         for(const [i,part] of panel.parts.entries()){
           const row=project.scenes[index][first+i]
-          if(part==='synth') writeSynth(row,pattern,index,unit,takes,counts,protectedRows,false)
+          if(part==='synth') writeSynth(row,pattern,index,unit,context,false)
           else writeDrum(row,part,unit,pattern,index,drums,counts,protectedDrums)
           count(row,part,counts)
         }
       }
     }
-    warnings.push('Studio uses its own sounds. Keep the simulator set for the original synth pads, tone, modulation, drum controls and expression.')
-    if(set.format==='monotribe-set/3') warnings.push('Individual drum settings stay in the simulator. Studio does not apply the '+counts.automation+' simulator CC events.')
+    warnings.push('Studio uses its own sounds. Keep the simulator set for tone, modulation and individual drum controls.')
     if(counts.linkChanges) warnings.push(`Studio uses one link mode (${project.linked?'alternating':'simultaneous'}). ${counts.linkChanges} patterns change timing.`)
-    if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}.`)
+    if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}. Their simulator pad volumes and CC events stay in the set.`)
     if(counts.packed) warnings.push(`${counts.packed} lanes reordered for skips or starting position.`)
-    if(counts.expression) warnings.push(`${counts.expression} synth pads lose volume changes. Quiet pads may sound.`)
+    if(!preserveFlux && counts.expression) warnings.push(`${counts.expression} synth pads lose volume changes. Quiet pads may sound.`)
     counts.protectedDrums=protectedDrums.length
     if(protectedDrums.length)warnings.push('Kept newer Studio drum edits in '+protectedDrums.join(', ')+'.')
     if(preserveDrums && drums.length){
@@ -3994,6 +4243,18 @@ globalThis.TribeStudio=(()=>{
       delete project.monotribeFlux
       if(takes.length) warnings.push(`Compatibility export omits all ${takes.length} saved Flux takes, including disabled takes. Keep your original projects.`)
     }
+    if(preserveFlux && motions.length){
+      project.monotribeMotion=motions
+      for(const t of motions){
+        if(score.motionTake(project,t.scene,synthIndex(t)))addMotion(counts,t)
+        else counts.staleMotion++
+      }
+      warnings.push(`Saved ${counts.motionRows} active synth rows with ${counts.volumePads} volume changes and ${counts.motionPoints} simulator CC events. Older Studio versions may reject this project.`)
+      if(counts.staleMotion)warnings.push(`${counts.staleMotion} earlier synth rows remain inactive because the Studio grid or Flux state changed.`)
+    }else{
+      delete project.monotribeMotion
+      if(motions.length)warnings.push(`Compatibility export omits original synth pad settings and ${motions.reduce((n,t)=>n+t.points.length,0)} simulator CC events.`)
+    }
     return {project:score.validate(project),warnings,counts}
   }
   return {fromStudio,toStudio}
@@ -4009,11 +4270,25 @@ globalThis.TribeRibbon=(()=>{
     let armed=false, capture=null, t0, duration, animation, contact=null, voice, cents=6000
     const dub=$('dub'), monitored=new Map()
     let synced=false,turn=null,last=0,heldPitch
+    let written=0, offset=null, heldTime=null
     function bounds(){return $('range').value==='wide'?[24,96]:[48,72]}
     function tick(pos=position()){
-      if(!synced)return Math.min(192,Math.floor(192*(performance.now()-t0)/duration))
+      if(!synced)return Math.max(0,Math.min(192,Math.floor(192*(performance.now()-t0)/duration)))
       if(pos!==null && turn!==null)last=Math.min(192,Math.max(last,Math.floor(24*(pos-turn))))
       return last
+    }
+    // Progress follows the transport. Only the captured gesture uses the
+    // input timestamp, and can legitimately lag a displayed progress tick.
+    function inputTick(time,end=false){
+      if(!Number.isFinite(time))return tick()
+      const t=synced?24*(position(time,offset)-turn):192*(time+offset-t0)/duration
+      return Math.max(0,Math.min(end?192:191,Math.floor(t+1e-8)))
+    }
+    function write(value,at){
+      // Mixed pointer/MIDI moves and reordered deliveries cannot rewind a
+      // monophonic gesture. Last value wins within a tick.
+      written=Math.max(written,at)
+      capture.write(written,value)
     }
     function plot(track){
       // Horizontal axis is time. Vertical position shows pitch, including bends.
@@ -4047,10 +4322,11 @@ globalThis.TribeRibbon=(()=>{
         'Drag to play. Press Record to capture eight positions.'
       plot(track)
     }
-    function release(){
+    function release(time){
       if(contact===null)return
       contact=null
-      if(capture)capture.write(tick(),null)
+      heldTime=null
+      if(capture)write(null,inputTick(time,true))
       voice?.stop()
       voice=null
       strip.classList.remove('held')
@@ -4067,10 +4343,12 @@ globalThis.TribeRibbon=(()=>{
       synced=false
       turn=null
       last=0
+      written=0
+      offset=null
       display()
     }
     function finish(){
-      const result=capture?.finish(tick())
+      const result=capture?.finish(Math.max(written,tick()))
       capture=null
       cancel()
       if(result?.length)commit({on:true,events:result})
@@ -4092,7 +4370,7 @@ globalThis.TribeRibbon=(()=>{
       }
       if(!capture){
         capture=TribePerformance.record()
-        if(contact!==null)capture.write(0,heldPitch)
+        if(contact!==null)write(heldPitch,heldTime===null?0:inputTick(heldTime))
       }
       const t=tick(pos)
       if(t===192){
@@ -4130,7 +4408,7 @@ globalThis.TribeRibbon=(()=>{
       if(contact===null)return
       heldPitch=cents
       $('ribbonPitch').textContent=(cents/100).toFixed(2)
-      if(capture)capture.write(at??tick(),cents)
+      if(capture)write(cents,at??tick())
       try {
         const volume=level(state().unit,100)
         if(first)voice?.start(cents/100,volume)
@@ -4162,33 +4440,36 @@ globalThis.TribeRibbon=(()=>{
     }
     // Notes are local monitors only. A synth on the armed unit can write to
     // the same take as the ribbon without forwarding the input to a port.
-    function note({unit,part,pitch,velocity,bend=0,move=false}){
+    function note({unit,part,pitch,velocity,bend=0,move=false,time=performance.now(),offset:trim=0}){
       const key=unit+part, old=monitored.get(key)
       const {patches,bpm,unit:editing}=state()
       const actual=Math.max(0,Math.min(12700,pitch*100+bend)), volume=level(unit,velocity)
       if(move){
         if(contact==='midi'+pitch&&editing===unit){
           heldPitch=actual
-          if(capture)capture.write(tick(),actual)
+          heldTime=time
+          if(capture)write(actual,inputTick(time))
           $('ribbonPitch').textContent='MIDI '+actual/100
           voice?.move(actual/100,volume)
         }else if(old?.pitch===pitch)old.voice.move(actual/100,volume)
         return
       }
       if(part==='synth'&&armed&&editing===unit){
-        if(!velocity){if(contact==='midi'+pitch)release();return}
+        if(!velocity){if(contact==='midi'+pitch)release(time);return}
         if(contact!==null && !String(contact).startsWith('midi'))return
-        release()
+        offset??=trim
+        release(time)
         contact='midi'+pitch
+        heldTime=time
         heldPitch=actual
         if(!synced&&!capture){
-          t0=performance.now()
+          t0=time
           duration=8*15000/bpm*Number($('speed').value)
           capture=TribePerformance.record()
           display()
           follow()
         }
-        if(capture)capture.write(tick(),heldPitch)
+        if(capture)write(heldPitch,inputTick(time))
         $('ribbonPitch').textContent='MIDI '+actual/100
         try{voice=TribeAudio.live(unlock(),patches[unit],bpm);voice.start(actual/100,volume)}
         catch{msg.textContent='Live preview unavailable.'}
@@ -4253,6 +4534,20 @@ globalThis.TribeRibbon=(()=>{
 'use strict'
 globalThis.TribeClock = (() => {
   const timeout = 250
+
+  // Only capture reads these times. Never move a clock, monitor or send
+  // because an incoming message has a calibration offset. A timestamp must
+  // be on the page's monotonic clock and within the clock-loss window.
+  function inputTime(stamp,received){
+    return Number.isFinite(stamp)&&stamp>=0&&stamp<=received+1&&received-stamp<timeout?
+      stamp:received
+  }
+  function inputStep(step,pulseStamp,bpm,time,offset){
+    // Raw receipt can advance at most one external pulse. The signed edit
+    // belongs to the recording and may cover more than one pulse.
+    const rate=bpm/15000
+    return step+Math.min(1/6,(time-pulseStamp)*rate)+offset*rate
+  }
 
   // Median slope over a short rolling history. The longer spans reduce
   // timestamp quantization. One jittery arrival affects only a few slopes.
@@ -4493,14 +4788,14 @@ globalThis.TribeClock = (() => {
       get enabled(){return !!access},
     }
   }
-  return {create,device}
+  return {create,device,inputTime,inputStep}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock
 </script>
 <script>// Optional MIDI monitoring, sequencer and clock output. No MIDI thru.
 'use strict'
 globalThis.TribePorts=(()=>{
-  const {device}=globalThis.TribeClock??require('./clock.js')
+  const {device,inputTime}=globalThis.TribeClock??require('./clock.js')
   const drums=[['kick',36],['snare',38],['hat',42]]
   const controls=[1,7,11,74]
   const offsetMs=value=>Math.max(-50,Math.min(100,Math.round(Number(value)||0)))
@@ -4767,12 +5062,14 @@ globalThis.TribePorts=(()=>{
 
   // Recheck the report's summary against recovery.monotribe_offset. The
   // capture origin, passage duration and route cannot be proven by a JSON file.
-  function readReport(r){
+  function readReport(r,type='output'){
     const fail=reason=>{throw Error(reason)}
     if(r?.format!=='monotribe-offset/1'||r.physical_restore!=='unverified'||
        ![null,true].includes(r.synthetic)||!Array.isArray(r.reasons)||
        ![r.reference_port,r.observed_port].every(p=>p==='IN'||p==='OUT'))
       fail('Expected a monotribe-offset/1 timing report.')
+    if(type==='input'&&r.synthetic!==true&&r.observed_port!=='IN')
+      fail('Input calibration requires an IN observation. Check the capture direction.')
     if(r.same_timebase!==true)fail('Confirm a shared clock and time origin before comparing the logs.')
     if(r.reasons.length)fail('No correction. Check the comparison report for rejected or unstable captures.')
     const n=r.matched_events, median=r.median_us
@@ -4794,16 +5091,20 @@ globalThis.TribePorts=(()=>{
   function profiles(rows){
     if(!Array.isArray(rows)||rows.length>32||!rows.every(row=>Array.isArray(row)&&row.length===2&&
        validAlias(row[0])&&Number.isInteger(row[1])&&offsetMs(row[1])===row[1])||
-       new Map(rows).size!==rows.length)throw Error('Invalid output profiles')
+       new Map(rows).size!==rows.length)throw Error('Invalid calibration profiles')
     return new Map(rows)
   }
 
-  function calibrate(browser,change){
-    const $=id=>browser.document.getElementById(id)
-    const delay=$('outOffset'), list=$('trimList'), alias=$('trimAlias'), save=$('trimSave')
-    const verify=$('trimVerified'), apply=$('trimApply'), file=$('trimFile'), report=$('trimReport')
-    const message=text=>{$('trimMessage').textContent=text}
-    const key='monotribe.output-offsets.v1', session=new Map()
+  function calibrate(browser,type,delay){
+    const $=name=>browser.document.getElementById((type==='input'?'inputTrim':'trim')+name)
+    const list=$('List'), alias=$('Alias'), save=$('Save')
+    const verify=$('Verified'), apply=$('Apply'), file=$('File'), report=$('Report')
+    const message=text=>{$('Message').textContent=text}
+    const key='monotribe.'+type+'-offsets.v1', session=new Map()
+    function change(value){
+      delay.value=value
+      delay.onchange()
+    }
     let port=null, candidate=null, generation=0, saved=new Map(), storage
     function read(){return profiles(JSON.parse(storage.getItem(key)??'[]'))}
     try{storage=browser.localStorage;saved=read()}catch{
@@ -4811,12 +5112,12 @@ globalThis.TribePorts=(()=>{
       message('Profiles unavailable. Offsets still work for this session.')
     }
     function paint(){
-      $('trimState').textContent=port?signed(+delay.value):'Choose an output'
-      $('trimUse').disabled=!port||!list.value
-      $('trimDelete').disabled=!list.value
+      $('State').textContent=port?signed(+delay.value):'Choose an '+type
+      $('Use').disabled=!port||!list.value
+      $('Delete').disabled=!list.value
       save.textContent=list.value&&list.value===alias.value.trim()?'Update profile':'Save profile'
       save.disabled=!storage||!port||!validAlias(alias.value.trim())
-      $('trimConfirm').hidden=candidate===null||!port
+      $('Confirm').hidden=candidate===null||!port
       apply.disabled=candidate===null||!port||!verify.checked
     }
     function options(selected=''){
@@ -4850,11 +5151,11 @@ globalThis.TribePorts=(()=>{
     list.onchange=()=>{alias.value=list.value;paint()}
     alias.oninput=paint
     save.onclick=()=>store(false)
-    $('trimDelete').onclick=()=>store(true)
-    $('trimUse').onclick=()=>{
+    $('Delete').onclick=()=>store(true)
+    $('Use').onclick=()=>{
       if(!port||!saved.has(list.value))return
       change(saved.get(list.value))
-      message('Applied '+signed(+delay.value)+' to the selected output.')
+      message('Applied '+signed(+delay.value)+' to the selected '+type+'.')
     }
     function clearReport(){
       ++generation
@@ -4863,7 +5164,7 @@ globalThis.TribePorts=(()=>{
       report.textContent='Use a monotribe-offset/1 report.'
       paint()
     }
-    $('trimReview').onclick=()=>file.click()
+    $('Review').onclick=()=>file.click()
     file.onchange=async()=>{
       const input=file.files[0]
       file.value=''
@@ -4878,7 +5179,7 @@ globalThis.TribePorts=(()=>{
       }
       if(ticket!==generation)return
       try{
-        const review=readReport(parsed)
+        const review=readReport(parsed,type)
         report.textContent=(review.synthetic?'Synthetic example · Preview only. ':'')+review.summary
         if(!review.synthetic){
           candidate=review.offset
@@ -4907,11 +5208,11 @@ globalThis.TribePorts=(()=>{
       delay.disabled=!port
       delay.value=session.get(port)??0
       verify.checked=false
-      if(storage)message(port?'Use a saved profile or adjust Output offset above.':'Choose an output to apply a profile.')
+      if(storage)message(port?'Use a saved profile or adjust the '+type+' offset above.':'Choose an '+type+' to apply a profile.')
       options()
     }
     options()
-    return {remember,select,refresh(present){
+    return {remember,select,get value(){return session.get(port)??0},refresh(present){
       for(const p of session.keys())if(!present(p))session.delete(p)
     }}
   }
@@ -4922,7 +5223,9 @@ globalThis.TribePorts=(()=>{
     const status=text=>{$('portState').textContent=text}
     const clock=$('outClock'), delay=$('outOffset'), inCC=$('inCC'), outCC=$('outCC')
     clock.checked=inCC.checked=outCC.checked=false
-    const input=monitor(note,now,e=>{if(inCC.checked)cc?.(e)})
+    const trim=$('inOffset')
+    const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
+    const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
     let playback
     function silence(){
       input.release()
@@ -4942,6 +5245,7 @@ globalThis.TribePorts=(()=>{
         clock.checked?'Clock out armed · 24 PPQN · Start or Continue on Play.':'Clock out off.'
     }
     function bind(type,prefix,buttonId,selectId){
+      const calibration=calibrate(browser,type,type==='input'?trim:delay)
       const button=$(buttonId), select=$(selectId), initial=button.textContent
       const a=$(prefix+'A'), b=$(prefix+'B'), kit=$(prefix+'Drums')
       for(const [field,channel] of [[a,5],[b,9]]){
@@ -4964,7 +5268,7 @@ globalThis.TribePorts=(()=>{
       }
       const link=device(type,{
         ports(list){
-          if(type==='output')calibration.refresh(link.present)
+          calibration.refresh(link.present)
           names=new Map(list.map(p=>[p.id,p.name]))
           const totals=new Map(), seen=new Map()
           for(const p of list)totals.set(p.name,(totals.get(p.name)||0)+1)
@@ -4980,12 +5284,12 @@ globalThis.TribePorts=(()=>{
         receive:type==='input'?e=>input.receive(e,lanes):null,
         detach(lost){
           silence()
+          calibration.select(null,lost)
           if(type==='input'){
             inCC.checked=false
             reset?.()
           }else{
             outCC.checked=false
-            calibration.select(null,lost)
             clockChanged()
           }
           if(lost){
@@ -5033,24 +5337,24 @@ globalThis.TribePorts=(()=>{
           }
         }catch(error){status(error.message)}
         select.value=link.selected
-        if(type==='output')calibration.select(link.port)
+        calibration.select(link.port)
         clockChanged()
       }
-      return {link,close,get lanes(){return lanes}}
+      return {link,close,calibration,get lanes(){return lanes}}
     }
     const incoming=bind('input','in','notesConnect','notesInput')
     const out=bind('output','out','outConnect','notesOutput')
-    const calibration=calibrate(browser,value=>{
-      delay.value=value
-      delay.onchange()
-    })
+    trim.onchange=()=>{
+      trim.value=offsetMs(trim.value)
+      incoming.calibration.remember()
+    }
     status('No note devices selected.')
     clockChanged()
     for(const field of [clock,delay,inCC,outCC])field.onchange=()=>{
       stop()
       silence()
       delay.value=offsetMs(delay.value)
-      if(field===delay)calibration.remember()
+      if(field===delay)out.calibration.remember()
       if(field===inCC&&!inCC.checked)reset?.()
       clockChanged()
     }
@@ -5110,7 +5414,7 @@ globalThis.TribeTransport=(()=>{
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
     let origin, base, speed, running=false, follows=0, candidate
-    let io,timer,pulseStep,pulseTime,pulseTempo
+    let io,timer,pulseStep,pulseTime,pulseTempo,pulseStamp
     let job,changed=false,fadeEnd=0
     const outputs=new Map()
     function unlock(){
@@ -5241,8 +5545,15 @@ globalThis.TribeTransport=(()=>{
     }
     // A touch between external pulses may advance at most one pulse. Stalled
     // clocks cannot silently write a recording from the free-running audio.
-    function position(){
+    function position(eventTime,offset=0){
       if(!running)return null
+      // Event capture is separate from current() and the outgoing queue.
+      // Translate performance timestamps to the playing audio buffer, or
+      // measure them against the most recent external pulse's own stamp.
+      if(Number.isFinite(eventTime)){
+        if(midi.selected)return TribeClock.inputStep(pulseStep,pulseStamp,pulseTempo,eventTime,offset)
+        return current(context.currentTime+(eventTime+offset-performance.now())/1000)
+      }
       if(!midi.selected)return current()
       return pulseStep+Math.min(1/6,Math.max(0,performance.now()-pulseTime)*pulseTempo/15000)
     }
@@ -5329,7 +5640,9 @@ globalThis.TribeTransport=(()=>{
       if(candidate!==rounded){candidate=rounded;follows=0}
       follows++
       const refresh=!running || !cache
-      if(refresh)prepare(rounded)
+      // A warm Continue can use the old buffer at the incoming rate now.
+      // Only a genuinely cold cache needs synchronous rendering here.
+      if(!cache)prepare(rounded)
       else if(follows===8 && job?.bpm!==rounded){
         if(rounded!==cache.bpm || job && changed)background(rounded)
         else cancelJob()
@@ -5352,6 +5665,7 @@ globalThis.TribeTransport=(()=>{
         node.playbackRate.value=speed*(node.buffer.duration/cache.buffer.duration)
       pulseStep=pos
       pulseTime=performance.now()
+      pulseStamp=TribeClock.inputTime(e.time,pulseTime)
       pulseTempo=target
       io.advance(pos,target,pulseTime)
       if(!running)return

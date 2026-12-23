@@ -7,11 +7,25 @@ globalThis.TribeRibbon=(()=>{
     let armed=false, capture=null, t0, duration, animation, contact=null, voice, cents=6000
     const dub=$('dub'), monitored=new Map()
     let synced=false,turn=null,last=0,heldPitch
+    let written=0, offset=null, heldTime=null
     function bounds(){return $('range').value==='wide'?[24,96]:[48,72]}
     function tick(pos=position()){
-      if(!synced)return Math.min(192,Math.floor(192*(performance.now()-t0)/duration))
+      if(!synced)return Math.max(0,Math.min(192,Math.floor(192*(performance.now()-t0)/duration)))
       if(pos!==null && turn!==null)last=Math.min(192,Math.max(last,Math.floor(24*(pos-turn))))
       return last
+    }
+    // Progress follows the transport. Only the captured gesture uses the
+    // input timestamp, and can legitimately lag a displayed progress tick.
+    function inputTick(time,end=false){
+      if(!Number.isFinite(time))return tick()
+      const t=synced?24*(position(time,offset)-turn):192*(time+offset-t0)/duration
+      return Math.max(0,Math.min(end?192:191,Math.floor(t+1e-8)))
+    }
+    function write(value,at){
+      // Mixed pointer/MIDI moves and reordered deliveries cannot rewind a
+      // monophonic gesture. Last value wins within a tick.
+      written=Math.max(written,at)
+      capture.write(written,value)
     }
     function plot(track){
       // Horizontal axis is time. Vertical position shows pitch, including bends.
@@ -45,10 +59,11 @@ globalThis.TribeRibbon=(()=>{
         'Drag to play. Press Record to capture eight positions.'
       plot(track)
     }
-    function release(){
+    function release(time){
       if(contact===null)return
       contact=null
-      if(capture)capture.write(tick(),null)
+      heldTime=null
+      if(capture)write(null,inputTick(time,true))
       voice?.stop()
       voice=null
       strip.classList.remove('held')
@@ -65,10 +80,12 @@ globalThis.TribeRibbon=(()=>{
       synced=false
       turn=null
       last=0
+      written=0
+      offset=null
       display()
     }
     function finish(){
-      const result=capture?.finish(tick())
+      const result=capture?.finish(Math.max(written,tick()))
       capture=null
       cancel()
       if(result?.length)commit({on:true,events:result})
@@ -90,7 +107,7 @@ globalThis.TribeRibbon=(()=>{
       }
       if(!capture){
         capture=TribePerformance.record()
-        if(contact!==null)capture.write(0,heldPitch)
+        if(contact!==null)write(heldPitch,heldTime===null?0:inputTick(heldTime))
       }
       const t=tick(pos)
       if(t===192){
@@ -128,7 +145,7 @@ globalThis.TribeRibbon=(()=>{
       if(contact===null)return
       heldPitch=cents
       $('ribbonPitch').textContent=(cents/100).toFixed(2)
-      if(capture)capture.write(at??tick(),cents)
+      if(capture)write(cents,at??tick())
       try {
         const volume=level(state().unit,100)
         if(first)voice?.start(cents/100,volume)
@@ -160,33 +177,36 @@ globalThis.TribeRibbon=(()=>{
     }
     // Notes are local monitors only. A synth on the armed unit can write to
     // the same take as the ribbon without forwarding the input to a port.
-    function note({unit,part,pitch,velocity,bend=0,move=false}){
+    function note({unit,part,pitch,velocity,bend=0,move=false,time=performance.now(),offset:trim=0}){
       const key=unit+part, old=monitored.get(key)
       const {patches,bpm,unit:editing}=state()
       const actual=Math.max(0,Math.min(12700,pitch*100+bend)), volume=level(unit,velocity)
       if(move){
         if(contact==='midi'+pitch&&editing===unit){
           heldPitch=actual
-          if(capture)capture.write(tick(),actual)
+          heldTime=time
+          if(capture)write(actual,inputTick(time))
           $('ribbonPitch').textContent='MIDI '+actual/100
           voice?.move(actual/100,volume)
         }else if(old?.pitch===pitch)old.voice.move(actual/100,volume)
         return
       }
       if(part==='synth'&&armed&&editing===unit){
-        if(!velocity){if(contact==='midi'+pitch)release();return}
+        if(!velocity){if(contact==='midi'+pitch)release(time);return}
         if(contact!==null && !String(contact).startsWith('midi'))return
-        release()
+        offset??=trim
+        release(time)
         contact='midi'+pitch
+        heldTime=time
         heldPitch=actual
         if(!synced&&!capture){
-          t0=performance.now()
+          t0=time
           duration=8*15000/bpm*Number($('speed').value)
           capture=TribePerformance.record()
           display()
           follow()
         }
-        if(capture)capture.write(tick(),heldPitch)
+        if(capture)write(heldPitch,inputTick(time))
         $('ribbonPitch').textContent='MIDI '+actual/100
         try{voice=TribeAudio.live(unlock(),patches[unit],bpm);voice.start(actual/100,volume)}
         catch{msg.textContent='Live preview unavailable.'}

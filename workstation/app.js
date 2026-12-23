@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.25'
-  document.title='Volca Revival Studio 2.25 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.26'
+  document.title='Volca Revival Studio 2.26 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -183,7 +183,7 @@ function project(next,warnings=[],checkLoaded){
   p=next
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
-  if(p.monotribeFlux||p.monotribeDrums){
+  if(p.monotribeFlux||p.monotribeDrums||p.monotribeMotion){
     rack='tribes';part=4;octave=6
     document.querySelector('[data-view="early"]').click()
   }
@@ -1049,7 +1049,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:timing.stepTime(t=>map.loopTime(tick+t)-base,ports,write)
     ports.tick(stamp,t=>elapsed(t)*1000)
-    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks)
+    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks,c)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
@@ -1082,10 +1082,10 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const events=S.playEvents(p,c.scene,i,n,n+remaining,options)
       // The wire has integer note numbers. Keep pitch changes in the step
       // where they occur so a stop or seek can still cancel the unsent ones.
-      const wire=ports.notes&&p.monotribeFlux&&(i===4||i===8)
+      const wire=ports.notes&&(p.monotribeFlux||p.monotribeMotion)&&(i===4||i===8)
       if(wire&&S.audible(p,i)){
         const stampMs=t=>elapsed(t)*1000
-        for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true}))
+        for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true,notesOnly:!globalThis.StudioAutomation?.sending}))
           ports.hit(i,hit,mix,stamp,stampMs)
       }
       liveEdits.read(c,i,l,n,events.length,ctx.currentTime,when)

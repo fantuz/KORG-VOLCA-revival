@@ -1,5 +1,16 @@
 # Release notes
 
+## [Studio 2.26 · Synth motion](https://github.com/fantuz/KORG-VOLCA-revival/issues/269)
+
+| Try it | What changed |
+| --- | --- |
+| [Play Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) | Stop playback and open Synth motion to shape the level of a held note or draw a controller curve. Save in Studio or Project MIDI. |
+| [Calibrate MIDI input](monotribe/calibration.md) | Adjust captured notes, pitch and controllers independently of the output offset. |
+| [Repeat a rehearsal](monotribe/rehearsal.md) | Continue at a changed tempo after losing the external clock. Check A/B handoffs and audio continuity under load. |
+| [Verify a round trip](recovery/monotribe_motion.md) | Compare active and skipped pads and controller points in a Studio copy. |
+| [Use Studio offline](workstation/distribution.md) | Windows, both Mac architectures and Linux include MONOTRIBE Live. |
+
+
 ## [MONOTRIBE Live · Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) · 23 December 2026
 
 | Try it | What changed |

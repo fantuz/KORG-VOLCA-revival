@@ -3,6 +3,20 @@
 globalThis.TribeClock = (() => {
   const timeout = 250
 
+  // Only capture reads these times. Never move a clock, monitor or send
+  // because an incoming message has a calibration offset. A timestamp must
+  // be on the page's monotonic clock and within the clock-loss window.
+  function inputTime(stamp,received){
+    return Number.isFinite(stamp)&&stamp>=0&&stamp<=received+1&&received-stamp<timeout?
+      stamp:received
+  }
+  function inputStep(step,pulseStamp,bpm,time,offset){
+    // Raw receipt can advance at most one external pulse. The signed edit
+    // belongs to the recording and may cover more than one pulse.
+    const rate=bpm/15000
+    return step+Math.min(1/6,(time-pulseStamp)*rate)+offset*rate
+  }
+
   // Median slope over a short rolling history. The longer spans reduce
   // timestamp quantization. One jittery arrival affects only a few slopes.
   function estimate(times, previous) {
@@ -242,6 +256,6 @@ globalThis.TribeClock = (() => {
       get enabled(){return !!access},
     }
   }
-  return {create,device}
+  return {create,device,inputTime,inputStep}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock

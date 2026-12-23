@@ -2,6 +2,10 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.26 and MONOTRIBE Live
+
+After rebuilding the pages, run `node --test workstation/test_tribe_motion.cjs recovery/test_monotribe_motion.cjs`, then `node workstation/test_tribe_motion_ui.cjs` and `node monotribe/test_input_calibration_ui.cjs` with Playwright Chromium. The [rehearsal protocol](monotribe/rehearsal.md) includes short and extended runs. Use [the motion verifier](recovery/monotribe_motion.md) on disposable copies. No physical MIDI port is required.
+
 ## Firmware checks and replay
 
 The [live Monotribe tests](monotribe/simulator.md#verify-your-own-loop) use disposable browser profiles and synthetic MIDI ports. After changing `workstation/project.js`, `workstation/samples.js` or `workstation/synth.js`, run `python -m workstation.bundle`, `python -m recovery.restore_page` and `python -m monotribe.page`. [Studio exchange](monotribe/studio.md) embeds the shared validators in their DOM-free mode. The browser test plays three exports in Studio and checks their contents after saving. [Verify Flux events](recovery/monotribe_flux.md) and [review timing logs](recovery/monotribe_offset.md) separately.

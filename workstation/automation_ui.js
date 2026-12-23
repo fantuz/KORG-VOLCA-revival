@@ -975,7 +975,7 @@ globalThis.StudioAutomation=(()=>{
     $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
     $('ccClear').disabled=locked()||!data.length
     $('ccArm').disabled=!!pair||playing||!!playback||!!audition||!input
-    $('ccSend').disabled=!!pair||playing||!!capture||!!audition||!send||!p.automation?.length
+    $('ccSend').disabled=!!pair||playing||!!capture||!!audition||!send||!(p.automation?.length||p.monotribeMotion?.length)
     $('ccArm').textContent=capture?'Record armed':'Record lane'
     $('ccSend').textContent=playback?'Send armed':'Send all lanes'
     pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
@@ -1178,10 +1178,10 @@ globalThis.StudioAutomation=(()=>{
     }catch(error){stop();info(error.message)}
     return true
   }
-  function step(tick,stamp,elapsed,ticks){
+  function step(tick,stamp,elapsed,ticks,cursor){
     capture?.step(tick,stamp,elapsed)
-    playback?.step(p,ports,tick,stamp,elapsed,ticks)
+    playback?.step(p,ports,tick,stamp,elapsed,ticks,cursor)
   }
-  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},
+  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},get sending(){return !!playback},
     owns:(wire,n)=>playback?.owns(wire,n)}
 })()

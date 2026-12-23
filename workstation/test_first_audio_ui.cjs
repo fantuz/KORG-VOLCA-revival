@@ -377,7 +377,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25'].includes(result.edition.slice(-4)):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25','2.26'].includes(result.edition.slice(-4)):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }

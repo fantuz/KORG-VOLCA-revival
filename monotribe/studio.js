@@ -18,13 +18,20 @@ globalThis.TribeStudio=(()=>{
   const extraHits=pads=>pads.reduce((n,s)=>s.active?
     n+(s.level?s.roll-1:0)+(s.half?s.roll:0):n,0)
   const drumCounts=()=>({drumRows:0,drumHits:0,staleDrums:0})
+  const motionCounts=()=>({motionRows:0,motionPoints:0,volumePads:0,staleMotion:0})
+  const synthIndex=t=>t.unit==='a'?4:8
+  function addMotion(counts,t){
+    counts.motionRows++
+    counts.motionPoints+=t.points.length
+    counts.volumePads+=t.pads.filter(s=>s.volume!==100).length
+  }
   const drumName=t=>rowName(t.scene,t.unit)+' '+t.part
   const drumIndex=t=>(t.unit==='a'?4:8)+panel.parts.indexOf(t.part)
 
   // Recover a shared 32-step window when possible. Other Studio rows are
   // already packed from that window, so undo their rotation exactly once.
-  function restoreDrums(project,patterns,counts,warnings){
-    const stale=[]
+  function restorePads(project,patterns,counts,warnings){
+    const stale=[],staleMotion=[],motions=[]
     for(const [scene,pattern] of patterns.entries()){
       const takes=[]
       for(const t of project.monotribeDrums??[]){
@@ -37,27 +44,45 @@ globalThis.TribeStudio=(()=>{
         counts.drumRows++
         counts.drumHits+=extraHits(t.pads)
       }
+      for(const t of project.monotribeMotion??[]){
+        if(t.scene!==scene)continue
+        if(!score.motionTake(project,scene,synthIndex(t))){
+          staleMotion.push(rowName(scene,t.unit))
+          continue
+        }
+        takes.push({...t,part:'synth'})
+        motions.push(t)
+        addMotion(counts,t)
+      }
       if(!takes.length)continue
-      const p=pattern.panel, cycle=panel.cycle(p)
+      const p=pattern.panel
+      // An eight-cell Flux grid can cover a shorter physical synth cycle.
+      // Determine the loop period from the original pads before searching.
+      for(const t of takes)p[t.unit][t.part]=score.clone(t.pads)
+      const cycle=panel.cycle(p)
       let start=0
       while(start<cycle && !takes.every(t=>local(p,start)%activeCount(t.pads)===t.rotation))start+=32
       if(start>=cycle){
         // Studio can change the common link mode or shorten unrelated rows,
         // leaving no compatible window. Keep the audible order in this case.
-        warnings.push('Scene '+score.letters[scene]+' has no common drum start. Kept playback order with packed pads.')
+        warnings.push('Scene '+score.letters[scene]+' has no common pad start. Kept playback order with packed pads.')
         for(const t of takes)p[t.unit][t.part]=score.clone(score.drumPads(t))
         continue
       }
       pattern.start=start
       if(start)for(const [unit] of units)for(const part of panel.parts){
+        if(takes.some(t=>t.unit===unit&&t.part===part))continue
         const row=p[unit][part], n=activeCount(row), shift=local(p,start)%n
         p[unit][part]=row.map((s,j)=>j<n?row[(n+j-shift)%n]:s)
       }
-      for(const t of takes)p[t.unit][t.part]=score.clone(t.pads)
     }
     counts.staleDrums=stale.length
     if(counts.drumRows)warnings.push(`Recovered ${counts.drumRows} drum rows with ${counts.drumHits} extra strikes per pass.`)
     if(stale.length)warnings.push('Kept the edited Studio grid for '+stale.join(', ')+'. Its earlier drum settings stay in the source project.')
+    counts.staleMotion=staleMotion.length
+    if(motions.length)warnings.push(`Recovered ${counts.motionRows} synth rows with ${counts.volumePads} volume changes and ${counts.motionPoints} simulator CC events.`)
+    if(staleMotion.length)warnings.push('Kept the Studio synth grid for '+staleMotion.join(', ')+'. Earlier pad volumes and CC events remain inactive in the source project.')
+    return motions
   }
 
   function restoreTakes(project,patterns,counts,warnings){
@@ -72,7 +97,7 @@ globalThis.TribeStudio=(()=>{
       counts.preserved+=events.length
     }
     counts.stale=stale.length
-    if(counts.takes) warnings.push(`Recovered ${counts.preserved} exact Flux events across ${counts.takes} takes. Switching Flux off plays the Studio grid.`)
+    if(counts.takes) warnings.push(`Recovered ${counts.preserved} exact Flux events across ${counts.takes} takes. Switching Flux off plays the underlying synth pads.`)
     if(stale.length) warnings.push('Studio notes differ from the saved Flux projection in '+stale.join(', ')+'. Kept the Studio notes and loaded these takes switched off.')
   }
   // Count occupied slots over one pass of each active lane, before tie expansion.
@@ -86,7 +111,7 @@ globalThis.TribeStudio=(()=>{
     const project=score.upgrade(data)
     const counts={patterns:project.scenes.length,notes:0,hits:0,otherCells:0,locks:0,
       muted:0,timing:project.timing?.length??0,automation:project.automation?.length??0,
-      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts()}
+      truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts(),...motionCounts()}
     const warnings=['Simulator playback uses its own sounds and levels. Keep the Studio file for its mix, effects, metadata and other instruments.']
     const patterns=project.scenes.map(scene=>{
       const p={format:'monotribe-panel/1',mode:project.linked?'link':'both',bpm:project.bpm}
@@ -106,7 +131,7 @@ globalThis.TribeStudio=(()=>{
       return model.read(p).patterns[0]
     })
     for(let i=4;i<12;i++) if(!score.audible(project,i)||!project.mix[i].level||!project.master) counts.muted++
-    restoreDrums(project,patterns,counts,warnings)
+    const motions=restorePads(project,patterns,counts,warnings)
     if(!counts.notes && !counts.hits && !counts.drumHits) warnings.push('All Monotribe lanes are empty. This import will play silence.')
     if(counts.muted) warnings.push(`${counts.muted} muted or silent Studio lanes can sound here.`)
     if(counts.otherCells) warnings.push(`${counts.otherCells} occupied cells on other instruments stay in Studio.`)
@@ -115,8 +140,13 @@ globalThis.TribeStudio=(()=>{
     if(counts.timing) warnings.push(`${counts.timing} timing changes stay in Studio. Playback uses ${project.bpm} BPM.`)
     if(project.chaining) warnings.push('Each chain entry restarts for 32 steps here. Studio uses its own bar lengths and continues repeated scenes.')
     restoreTakes(project,patterns,counts,warnings)
-    const set=model.upgrade({format:'monotribe-set/1',patterns,selected:project.scene,
+    let set=model.upgrade({format:'monotribe-set/1',patterns,selected:project.scene,
       chain:project.chaining,order:order(project).slice(0,16)})
+    if(counts.motionPoints){
+      set=model.modern(set)
+      for(const t of motions)set.patterns[t.scene].automation[t.unit]=score.clone(t.points)
+      model.validate(set)
+    }
     return {set,warnings,counts}
   }
 
@@ -172,9 +202,38 @@ globalThis.TribeStudio=(()=>{
     row.steps=packed.map(s=>({note:s.note,gate:s.gate,tie:s.tie,half:s.half}))
   }
 
-  function writeSynth(row,pattern,scene,unit,takes,counts,protectedRows,skip){
+  function writeMotion(row,before,pattern,scene,unit,context,index,stale){
+    const {motions,merge}=context, old=motions[index]
+    const pads=pattern.panel[unit].synth, length=activeCount(pads)
+    const rotation=local(pattern.panel,pattern.start)%length
+    const flux=pattern.flux[unit].on, points=pattern.automation?.[unit]??[]
+    const packed=score.drumPads({pads,rotation})
+    const changed=!sameRow(before,row)
+    const detail=points.length || pads.some((s,j)=>s.volume!==100 || s.active!==(j<length)) ||
+      !sameRow(row,{length,steps:packed})
+    // Keep dormant source data through a no-op update, including layouts
+    // that could only be shown as packed pads in the simulator.
+    if(stale && !changed && !detail)return
+    if(old && !stale && !changed && !rotation && !pads.some((s,j)=>s.active!==(j<length)) &&
+      old.flux===flux && score.drumPads(old).every((s,j)=>s.volume===pads[j].volume &&
+        ['active','note','gate','tie','half'].every(k=>s[k]===pads[j][k])) &&
+      old.points.length===points.length && old.points.every((p,j)=>
+        p.at===points[j].at && p.cc===points[j].cc && p.value===points[j].value))return
+    if(!detail && !(rotation && (old||!merge||changed))){
+      if(old)motions.splice(index,1)
+      return
+    }
+    const entry={scene,unit,flux,length:row.length,steps:score.clone(row.steps),rotation,pads,points}
+    if(old)motions[index]=entry
+    else motions.push(entry)
+  }
+
+  function writeSynth(row,pattern,scene,unit,context,skip){
+    const {takes,motions,project,counts,protectedRows}=context
     const flux=pattern.flux[unit], events=flux.events
     const i=takes.findIndex(t=>t.scene===scene && t.unit===unit)
+    const m=motions.findIndex(t=>t.scene===scene && t.unit===unit)
+    const motion=motions[m], staleMotion=motion && !score.motionTake(project,scene,synthIndex(motion))
     const old=takes[i], before={length:row.length,steps:row.steps}
     const stale=old && !matches(row,old) && sameEvents(old.events,events)
     // An earlier simulator set may be supplied alongside a newer Studio
@@ -184,14 +243,14 @@ globalThis.TribeStudio=(()=>{
       return
     }
     if(!skip) writeSynthGrid(row,unit,pattern,counts)
-    if(stale){
-      if(sameRow(row,before)) return
-      if(sameRow(row,old)){
-        Object.assign(row,before)
-        protectedRows.push(rowName(scene,unit))
-        return
-      }
+    if((stale && sameRow(row,old) && !sameRow(row,before)) ||
+      (staleMotion && sameRow(row,motion) && (!sameRow(row,before)||flux.on!==!!score.fluxTake(project,scene,synthIndex(motion))))){
+      Object.assign(row,before)
+      protectedRows.push(rowName(scene,unit))
+      return
     }
+    if(!skip)writeMotion(row,before,pattern,scene,unit,context,m,staleMotion)
+    if(stale && sameRow(row,before))return
     if(!events.length){
       if(old) takes.splice(i,1)
       return
@@ -205,11 +264,12 @@ globalThis.TribeStudio=(()=>{
   function toStudio(data,source,{preserveFlux=true,preserveDrums=preserveFlux}={}){
     const set=model.read(data), merge=source!=null
     const project=merge?score.clone(score.upgrade(source)):score.make()
-    const takes=project.monotribeFlux??[], protectedRows=[]
+    const takes=project.monotribeFlux??[], motions=project.monotribeMotion??[], protectedRows=[]
     const drums=project.monotribeDrums??[], protectedDrums=[]
     const counts={patterns:set.patterns.length,notes:0,hits:0,packed:0,droppedHits:0,expression:0,
       skippedUnits:0,linkChanges:0,flux:0,storedFlux:0,...losses(),
-      takes:0,preserved:0,suppressed:0,protected:0,automation:0,...drumCounts()}
+      takes:0,preserved:0,suppressed:0,protected:0,automation:0,...drumCounts(),...motionCounts()}
+    const context={takes,motions,project,merge,counts,protectedRows}
     const warnings=[]
     if(merge){
       warnings.push('Replaces Monotribe sequences by scene number. Keeps original Studio tempo, timing, scene order, link mode, locks by position, mix, samples, metadata and all other instruments.')
@@ -228,23 +288,22 @@ globalThis.TribeStudio=(()=>{
         const skip=(mode==='a'||mode==='b') && unit!==mode
         if(skip){
           counts.skippedUnits++
-          if(!merge) writeSynth(project.scenes[index][first],pattern,index,unit,takes,counts,protectedRows,true)
+          if(!merge) writeSynth(project.scenes[index][first],pattern,index,unit,context,true)
           continue
         }
         for(const [i,part] of panel.parts.entries()){
           const row=project.scenes[index][first+i]
-          if(part==='synth') writeSynth(row,pattern,index,unit,takes,counts,protectedRows,false)
+          if(part==='synth') writeSynth(row,pattern,index,unit,context,false)
           else writeDrum(row,part,unit,pattern,index,drums,counts,protectedDrums)
           count(row,part,counts)
         }
       }
     }
-    warnings.push('Studio uses its own sounds. Keep the simulator set for the original synth pads, tone, modulation, drum controls and expression.')
-    if(set.format==='monotribe-set/3') warnings.push('Individual drum settings stay in the simulator. Studio does not apply the '+counts.automation+' simulator CC events.')
+    warnings.push('Studio uses its own sounds. Keep the simulator set for tone, modulation and individual drum controls.')
     if(counts.linkChanges) warnings.push(`Studio uses one link mode (${project.linked?'alternating':'simultaneous'}). ${counts.linkChanges} patterns change timing.`)
-    if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}.`)
+    if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}. Their simulator pad volumes and CC events stay in the set.`)
     if(counts.packed) warnings.push(`${counts.packed} lanes reordered for skips or starting position.`)
-    if(counts.expression) warnings.push(`${counts.expression} synth pads lose volume changes. Quiet pads may sound.`)
+    if(!preserveFlux && counts.expression) warnings.push(`${counts.expression} synth pads lose volume changes. Quiet pads may sound.`)
     counts.protectedDrums=protectedDrums.length
     if(protectedDrums.length)warnings.push('Kept newer Studio drum edits in '+protectedDrums.join(', ')+'.')
     if(preserveDrums && drums.length){
@@ -277,6 +336,18 @@ globalThis.TribeStudio=(()=>{
     }else{
       delete project.monotribeFlux
       if(takes.length) warnings.push(`Compatibility export omits all ${takes.length} saved Flux takes, including disabled takes. Keep your original projects.`)
+    }
+    if(preserveFlux && motions.length){
+      project.monotribeMotion=motions
+      for(const t of motions){
+        if(score.motionTake(project,t.scene,synthIndex(t)))addMotion(counts,t)
+        else counts.staleMotion++
+      }
+      warnings.push(`Saved ${counts.motionRows} active synth rows with ${counts.volumePads} volume changes and ${counts.motionPoints} simulator CC events. Older Studio versions may reject this project.`)
+      if(counts.staleMotion)warnings.push(`${counts.staleMotion} earlier synth rows remain inactive because the Studio grid or Flux state changed.`)
+    }else{
+      delete project.monotribeMotion
+      if(motions.length)warnings.push(`Compatibility export omits original synth pad settings and ${motions.reduce((n,t)=>n+t.points.length,0)} simulator CC events.`)
     }
     return {project:score.validate(project),warnings,counts}
   }

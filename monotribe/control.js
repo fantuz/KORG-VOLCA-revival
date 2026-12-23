@@ -74,11 +74,16 @@ globalThis.TribeControl=(()=>{
         status.textContent='Recording '+(1+Math.floor(t/24))+' / 8 · Move Value or send CC '+cc()+'.'
       }
     }
-    function write(v){
+    function write(v,event){
       const pos=position()
       if(!recording||pos===null||recording.turn===null)return
-      const t=Math.floor((pos-recording.turn)*24)
-      if(t<0||t>=192)return
+      if(pos<recording.turn||pos>=recording.turn+8)return
+      let source=pos
+      if(event){
+        recording.offset??=event.offset
+        source=position(event.time,recording.offset)
+      }
+      const t=Math.max(0,Math.min(191,Math.floor((source-recording.turn)*24+1e-8)))
       tick.value=t
       recording.points.set(t,v)
       paint(recording.points)
@@ -87,7 +92,7 @@ globalThis.TribeControl=(()=>{
       seen[e.unit].set(e.cc,e.value)
       if(e.unit!==state().unit||e.cc!==cc())return
       value.value=e.value
-      if(recording)write(e.value)
+      if(recording)write(e.value,e)
       else if(!stroke){
         paint(saved(),false)
         status.textContent='Input · CC '+e.cc+' = '+e.value+' · Set point to keep, or arm Record CC.'

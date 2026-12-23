@@ -12,15 +12,20 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.25.0"
+VERSION = "2.26.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
 SOURCE = f"https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v{VERSION}/"
 SITE = "https://fantuz.github.io/KORG-VOLCA-revival/"
-COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html")
+COMPANIONS = ("restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html")
 DOCS = {
     **{"docs/" + name: name for name in COMPANIONS},
+    "workstation/native.md": "native.md",
+    "workstation/ribbon-relay.png": "ribbon-relay.png",
+    "monotribe/calibration.md": "calibration.md",
+    "monotribe/studio.md": "monotribe-studio.md",
+    "monotribe/overdub.md": "monotribe-overdub.md",
     "recovery/migration.md": "migration.md",
     "recovery/inspection.md": "inspection.md",
     "recovery/archive_history.md": "archive_history.md",
@@ -238,6 +243,8 @@ See crash.md to keep two optional recovery points in this profile.
 See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.
 
+Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
+then Monotribes and Synth motion to edit the volume pads and controller curves.
 Open restore.html for a virtual rehearsal, fm.html to check stock file
 identities, keys.html to compare motion and replay.html to inspect timing.
 These separate examples work offline. No instrument is accessed.

@@ -87,7 +87,7 @@ def launch(executable, resources, version, trial):
     if trial and version == upgrade.PREVIOUS:
         return trial.visit(executable, resources, version)
     # A different version could launch successfully too. Match the release inputs.
-    for src in ("studio.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
+    for src in ("studio.html", "docs/monotribe.html", "desktop/main.cjs", "desktop/package.json", "LICENSE", "NOTICE.md"):
         file = resources / "app" / Path(src).name
         if file.is_symlink() or pack.checksum(file) != pack.checksum(pack.ROOT / src):
             raise ValueError(f"Installed {src} differs from checkout")

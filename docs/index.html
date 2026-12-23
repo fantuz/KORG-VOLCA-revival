@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.25</title>
+<title>Volca Revival Studio 2.26</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -115,6 +115,17 @@ header{min-height:70px;gap:24px}
 #tribeNow{font:12px/1.5 system-ui;color:#d5dae2;margin:0;padding:7px 16px;background:#181c23;border-top:1px solid var(--line)}
 #tribeNow strong{color:var(--mint)}
 .gridline .cells button:has(.takeTicks){padding-bottom:8px}
+#tribeMotion{width:min(690px,94vw);max-height:92vh;overflow:auto}
+#tribeMotion .actions{gap:10px;flex-wrap:wrap;margin:10px 0}
+#tribeMotion input[type=number]{width:68px}
+#motionEdit{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+#motionLevels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 15px;margin:6px 0 20px}
+#motionLevels label{font:12px var(--mono);display:grid;gap:6px;min-width:0}
+#motionLevels label.missed{opacity:.58}
+#motionLevels input{width:100%;accent-color:var(--mint);margin:0;min-width:0}
+#motionPlot{display:block;width:100%;height:150px;background:#171b22;color:var(--mint);touch-action:none;cursor:crosshair;border-radius:5px}
+#motionEdit:disabled #motionPlot{cursor:default;opacity:.55}
+@media(max-width:510px){#motionLevels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .takeTicks{position:absolute;pointer-events:none;bottom:2px;left:6%;width:88%;height:7px;color:var(--tone)}
 .lit .takeTicks{color:var(--ink)}
 .loopLabel{grid-column:9/span 8;display:flex;gap:10px;justify-content:flex-start;color:#89929e;font:11px var(--mono);padding-left:16px}
@@ -1246,6 +1257,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button hidden id="openMotion">Synth motion</button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
  </nav>
  <p id="tribeNow" hidden></p>
@@ -1330,7 +1342,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.25</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.26</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1339,7 +1351,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -1616,6 +1628,35 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <label><input id="layer" type="checkbox">Keep existing hits between pulses</label>
  <p id="patternNote"></p>
  <div class="actions"><button id="listenPattern">Preview</button><button class="light" id="usePattern">Apply rhythm</button></div>
+</dialog>
+<dialog id="tribeMotion" aria-labelledby="motionTitle">
+ <button data-close class="close">Close</button><h2 id="motionTitle">Synth motion</h2>
+ <div class="actions">
+  <label>Instrument <select id="motionUnit"><option value="4">Monotribe A</option><option value="8">Monotribe B</option></select></label>
+  <strong id="motionScene"></strong><button id="motionUndo">Undo</button>
+ </div>
+ <p id="motionState" role="status"></p>
+ <fieldset id="motionEdit">
+  <legend>Volume · original pads</legend>
+  <div id="motionLevels"></div>
+  <div class="actions">
+   <label>Curve <select id="motionCC"><option value="74">74 · Brightness</option><option value="1">1 · Vibrato</option><option value="7">7 · Volume</option><option value="11">11 · Expression</option></select></label>
+   <span id="motionCount"></span>
+  </div>
+  <svg viewBox="0 0 960 152" preserveAspectRatio="none" id="motionPlot" role="img" aria-label="Controller values over eight local steps. Draw here or use Tick and Value below.">
+    <path d="M120 0v152M240 0v152M360 0v152M480 0v152M600 0v152M720 0v152M840 0v152" stroke="#424b56"/>
+    <path id="motionFill" fill="currentColor" opacity=".16"></path>
+    <path id="motionCurve" stroke="currentColor" stroke-width="2.5" fill="none"></path>
+    <path id="motionCursor" stroke="#ff986b" stroke-width="3"></path>
+  </svg>
+  <div class="actions">
+   <label>Tick <input id="motionTick" type="number" min="0" max="191" value="0"></label>
+   <label>Value <input id="motionValue" type="number" min="0" max="127" value="64"></label>
+   <button id="motionSet">Set point</button><button id="motionDelete">Delete point</button><button id="motionClear">Clear curve</button>
+  </div>
+ </fieldset>
+ <p>Draw across the graph or set a point. Each value holds until the next point. Changes repeat every eight local steps. Skipped pads retain their volume. Closing keeps edits in this project.</p>
+ <p>MIDI CC output requires Studio CCs and Send in Automation. An arrangement lane with the same channel and controller takes priority.</p>
 </dialog>
 <dialog id="info"><button data-close class="close">Close</button><h2>Project details</h2>
  <label>Artist<input id="artist" maxlength="96"></label>
@@ -3075,7 +3116,7 @@ globalThis.CCAutomation=(()=>{
   class Playback {
     active=new Set()
     owns(wire,cc){return this.active.has((wire-1)*128+cc)}
-    step(p,ports,tick,stamp,elapsed,ticks){
+    step(p,ports,tick,stamp,elapsed,ticks,cursor){
       if(!ports.controls||!ports.output||ports.device)return
       const previous=this.active
       this.active=new Set()
@@ -3090,6 +3131,36 @@ globalThis.CCAutomation=(()=>{
           const t=stamp+elapsed(Math.max(0,at-start)/1000)*1000
           if(!ports.send([0xb0|ch,cc,value],t))return
           ports.cc.set(id,value)
+        }
+      }
+      if(cursor&&p.monotribeMotion){
+        this.native??=new Map()
+        for(const i of [4,8]){
+          if(!Score.audible(p,i))continue
+          const n=Score.timeAt(p,i,cursor.position)
+          if(n===null)continue
+          const take=Score.motionTake(p,cursor.scene,i)
+          const ch=ports.channels[i]-1,old=this.native.get(i)
+          const chase=old!==take||this.next!==tick||!cursor.position
+          const events=Score.motionMidi(take,n,chase)
+          const owned=new Set(this.active)
+          if(old&&old!==take){
+            const keep=new Set(events.map(e=>e.cc))
+            for(const e of Score.motionMidi(old,0,true)){
+              if(e.tick||keep.has(e.cc)||![1,11].includes(e.cc))continue
+              events.unshift({cc:e.cc,tick:0,value:e.cc===1?0:127})
+            }
+          }
+          this.native.set(i,take)
+          for(const cc of [1,7,11,74]){
+            if(take?.points.some(e=>e.cc===cc))this.active.add(ch*128+cc)
+          }
+          for(const {tick:at,cc,value} of events){
+            const id=ch*128+cc
+            if(owned.has(id))continue
+            if(!ports.send([0xb0|ch,cc,value],stamp+elapsed(at)*1000))return
+            ports.cc.set(id,value)
+          }
         }
       }
       this.next=tick+24
@@ -3347,8 +3418,25 @@ globalThis.Score = (() => {
     const automated=!legacy && p && Object.hasOwn(p,'automation')
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
+    const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
-      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{})})
+      ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(motion?{monotribeMotion:[]}:{})})
+    function synthPads(pads,physical=false){
+      array(pads,8)
+      const fields=physical?{...cell(4),active:false,volume:0}:cell(4)
+      for(const pad of pads){
+        shape(pad,fields)
+        if(pad.note!==null)int(pad.note,0,127)
+        if(pad.half!==null)int(pad.half,0,127)
+        int(pad.gate,1,24)
+        bool(pad.tie)
+        if(physical){
+          bool(pad.active)
+          int(pad.volume,0,127)
+        }
+      }
+    }
     // Studio edits its normal eight cells. Keep an independent snapshot of
     // that projection so Live can detect an edit before re-enabling a take.
     if(flux){
@@ -3363,14 +3451,7 @@ globalThis.Score = (() => {
         seen.add(id)
         bool(take.on)
         int(take.length,1,8)
-        array(take.steps,8)
-        for(const pad of take.steps){
-          shape(pad,cell(4))
-          if(pad.note!==null)int(pad.note,0,127)
-          if(pad.half!==null)int(pad.half,0,127)
-          int(pad.gate,1,24)
-          bool(pad.tie)
-        }
+        synthPads(take.steps)
         check(Array.isArray(take.events)&&take.events.length>0&&take.events.length<=192)
         let end=-1
         for(const event of take.events){
@@ -3404,6 +3485,34 @@ globalThis.Score = (() => {
           int(pad.roll,1,4)
         }
         int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+      }
+    }
+    if(motion){
+      const saved=p.monotribeMotion,seen=new Set()
+      check(Array.isArray(saved)&&saved.length>0&&saved.length<=16)
+      for(const take of saved){
+        shape(take,{scene:0,unit:'',flux:false,length:0,steps:[],rotation:0,pads:[],points:[]})
+        int(take.scene,0,7)
+        check(take.unit==='a'||take.unit==='b')
+        const id=take.scene+take.unit
+        check(!seen.has(id))
+        seen.add(id)
+        bool(take.flux)
+        int(take.length,1,8)
+        synthPads(take.steps)
+        synthPads(take.pads,true)
+        int(take.rotation,0,take.pads.filter(s=>s.active).length-1)
+        check(Array.isArray(take.points)&&take.points.length<=192*4)
+        let last=-1
+        for(const point of take.points){
+          shape(point,{at:0,cc:0,value:0})
+          int(point.at,0,191)
+          check([1,7,11,74].includes(point.cc))
+          int(point.value,0,127)
+          const key=point.at*128+point.cc
+          check(key>last)
+          last=key
+        }
       }
     }
     if(timed)checkTiming(p.timing,check)
@@ -3569,6 +3678,48 @@ globalThis.Score = (() => {
     const active=pads.filter(s=>s.active)
     return [...active.slice(rotation),...active.slice(0,rotation),...pads.filter(s=>!s.active)]
   }
+  // A Flux grid can have eight cells even if the original volume cycle is
+  // shorter. Outside Flux, the packed synth pads must recreate the same grid.
+  function motionTake(p,scene,i){
+    if(!p.monotribeMotion || i!==4 && i!==8)return null
+    const unit=i===4?'a':'b'
+    const take=p.monotribeMotion.find(t=>t.scene===scene && t.unit===unit)
+    if(!take || !sameSynth(p.scenes[scene][i],take) || take.flux!==!!fluxTake(p,scene,i))return null
+    if(!take.flux && !sameSynth(take,{
+      length:take.pads.filter(s=>s.active).length,steps:drumPads(take)
+    }))return null
+    return take
+  }
+  // Both the independent active-pad cycle and CC turn run on local time.
+  // The last point on each lane wraps until its first point in the next turn.
+  function motionAt(take,n,tick=0){
+    const controls={}
+    if(!take||n===null)return {volume:100,controls}
+    const pads=take.pads.filter(s=>s.active), pos=n*24+tick
+    const volume=pads[(take.rotation+Math.floor(pos/24))%pads.length].volume
+    const at=pos%192
+    for(const e of take.points)if(e.at<=at)controls[e.cc]=e.value
+    for(let j=take.points.length-1;j>=0 && take.points[j].at>at;j--){
+      const e=take.points[j]
+      controls[e.cc]??=e.value
+    }
+    return {volume,controls}
+  }
+  function motionEvents(take,n,{chase=false}={}){
+    if(!take||n===null)return []
+    const start=n%8*24, events=[]
+    for(const {at,cc,value} of take.points){
+      if(at>=start+24)break
+      if(at>=start)events.push({tick:at-start,cc,value})
+    }
+    if(chase||start===0){
+      const {controls}=motionAt(take,n)
+      for(const cc of [1,7,11,74])if(controls[cc]!==undefined&&!events.some(e=>e.tick===0&&e.cc===cc))
+        events.push({tick:0,cc,value:controls[cc]})
+      events.sort((a,b)=>a.tick-b.tick||a.cc-b.cc)
+    }
+    return events
+  }
   function drumMatches(row,take){
     return drumPads(take).every((s,j)=>s.active===(j<row.length) && s.level===row.steps[j].velocity)
   }
@@ -3718,6 +3869,12 @@ globalThis.Score = (() => {
           [101,1200,21],[122,1160,4,1],[126,1000,12,1],[151,700,6],[159,300,10],[181,0,8]]
       const events=phrase.map(([at,pitch,gate,tie])=>({at,pitch:pitch+base,gate,tie:!!tie}))
       row.steps=fluxGrid(events)
+      p.monotribeMotion??=[]
+      const levels=unit==='a'?[124,90,109,75,127,94,112,84]:[92,112,74,117,90,99,70,96]
+      const pads=row.steps.map((s,j)=>({...s,active:true,volume:levels[j]}))
+      const points=Array.from({length:24},(_,j)=>({at:j*8,
+        cc:unit==='a'?74:1,value:unit==='a'?Math.round(68+40*Math.sin(j*Math.PI/12)):Math.round((scene?30:15)*(1-Math.cos(j*Math.PI/6)))}))
+      p.monotribeMotion.push({scene,unit,length:8,steps:clone(row.steps),flux:true,rotation:0,pads,points})
       p.monotribeFlux.push({scene,unit,events,on:true,length:8,steps:clone(row.steps)})
       Object.assign(p.mix[first],{pan:first===4?-18:18,send:first===4?20:50,level:62,cutoff:first===4?55:78})
       for(const [index,part] of ['kick','snare','hat'].entries()){
@@ -3737,6 +3894,44 @@ globalThis.Score = (() => {
     }
     return validate(p)
   }
+  // One synth gate can span several pads or controller turns. Keep musical
+  // times until the transport converts them with the song's actual tempo map.
+  function envelope(take,n,hit){
+    const {controls}=motionAt(take,n,hit.offset)
+    const points=[], pads=take.pads.filter(s=>s.active)
+    const start=n*24+hit.offset,end=start+hit.gate
+    function push(at){
+      const volume=pads[(take.rotation+Math.floor(at/24))%pads.length].volume
+      const point={tick:at-start,level:volume/127*((controls[7]??127)/127)*((controls[11]??127)/127)}
+      if(controls[74]!=null)point.cutoff=100*100**(controls[74]/127)
+      if(controls[1]!=null)point.depth=controls[1]/127
+      if(points.at(-1)?.tick===point.tick)points.pop()
+      points.push(point)
+    }
+    push(start)
+    for(let step=n;step*24<end;step++){
+      if(step>n)push(step*24)
+      for(const event of motionEvents(take,step)){
+        const at=step*24+event.tick
+        if(at<=start||at>=end)continue
+        controls[event.cc]=event.value
+        push(at)
+      }
+    }
+    return points
+  }
+  // Keep explicit expression points intact. If the user has not written
+  // CC11, send active pad changes as expression, including under a tied gate.
+  function motionMidi(take,n,chase=false){
+    if(!take||n===null)return []
+    const events=motionEvents(take,n,{chase})
+    if(!take.points.some(e=>e.cc===11)&&take.pads.some(s=>s.active&&s.volume!==100)){
+      const level=motionAt(take,n).volume
+      if(chase||n%8===0||level!==motionAt(take,n-1).volume)
+        events.push({tick:0,cc:11,value:level})
+    }
+    return events
+  }
   // Use the preserved material only while its own editable row still matches.
   // Bare events() remains available for the grid editor and legacy readers.
   function playEvents(p,scene,i,n,limit=Infinity,options={}){
@@ -3744,7 +3939,22 @@ globalThis.Score = (() => {
     if(i>=4&&i<12){
       if(i===4||i===8){
         const take=fluxTake(p,scene,i)
-        if(take)return ribbonEvents(take,n,limit,options)
+        const motion=motionTake(p,scene,i)
+        const hits=take?ribbonEvents(take,n,limit,options):
+          events(p.scenes[scene][i],i,n,limit,{linked:p.linked})
+        // Metadata can exist only to retain hidden pads. Keep the old
+        // voice unchanged unless the row has audible motion.
+        if(!motion||!motion.points.length&&!motion.pads.some(s=>s.active&&s.volume!==100))return hits
+        if(options.midi){
+          // With explicit CC11 there is no spare expression lane. Carry
+          // pad dynamics in attack velocity, leaving source CCs untouched.
+          if(motion.points.some(e=>e.cc===11)||options.notesOnly){
+            const volume=motionAt(motion,n).volume
+            if(!volume)return []
+            for(const hit of hits)hit.velocity=Math.max(1,Math.round(hit.velocity*volume/127))
+          }
+        }else for(const hit of hits)hit.motion=envelope(motion,n,hit)
+        return hits
       }else{
         const hits=drumEvents(p,scene,i,n)
         if(hits)return hits
@@ -3894,8 +4104,9 @@ globalThis.Score = (() => {
   }
   return {version,groups,tracks,chords,letters,conditions,rolls,note,clone,cell,empty,active,rhythm,
     fluxGrid,fluxMatches,fluxTake,sameSynth,drumPads,drumMatches,drumTake,drumEvents,
+    motionTake,motionAt,motionEvents,
     make,glass,prism,sounds,voices,sampleCount,withoutSamples,snapshot,validate,upgrade,duration,timeAt,params,pitches,events,audible,cursor,advance,cue,attacks,tapTempo,
-    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay}
+    meterSteps,barSteps,timeline,automation,playEvents,ribbonRelay,motionMidi}
 })()
 </script>
 <script>
@@ -4295,6 +4506,7 @@ globalThis.MidiFile = (() => {
       const bucket=buckets[tick]??=[]
       bucket.push(((status|ch)<<16)|(a<<8)|b)
     }
+    let priorMotion=null
     for (let k=0; k<song.length; k++) {
       const {scene,position,end}=song[k]
       const n=S.timeAt(p,i,position)
@@ -4302,7 +4514,20 @@ globalThis.MidiFile = (() => {
       const hits=S.playEvents(p,scene,i,n,Infinity,{midi:true,chase:k===0})
       const mix=S.params(p,scene,i,n)
       if (hits[0]?.cutoff!=null) mix.cutoff=hits[0].cutoff
+      const motion=S.motionTake(p,scene,i)
+      const points=S.motionMidi(motion,n,!k||!position||motion!==priorMotion)
+      if(priorMotion&&motion!==priorMotion){
+        for(const e of S.motionMidi(priorMotion,0,true))
+          if(!e.tick&&[1,11].includes(e.cc)&&!points.some(point=>point.cc===e.cc))
+            points.unshift({tick:0,cc:e.cc,value:e.cc===1?0:127})
+      }
+      priorMotion=motion
+      for(const {tick,cc,value} of points)if(!owned.has(cc)){
+        add(k*STEP+tick,0xb0,cc,value)
+        last.set(cc,value)
+      }
       for (const [cc,value] of controls(i,mix)) {
+        if(motion?.points.some(e=>e.cc===cc))continue
         if (owned.has(cc)||last.get(cc)===value) continue
         add(k*STEP,0xb0,cc,value)
         last.set(cc,value)
@@ -6627,6 +6852,32 @@ globalThis.Voices = class Voices {
       return this.hit(destination, when, seconds, midi, velocity, timbre, options, false)
 
     // One output per hit keeps a transport stop separate from the track gain.
+    // Native motion follows a gate, including pitch ties. Never bake the
+    // pad into velocity here: a silent opening pad may rise later.
+    if (options.motion?.length && timbre === 'synth') {
+      const curve = options.motion
+      let target = destination
+      if (curve[0].cutoff != null) {
+        const brightness = ctx.createBiquadFilter()
+        brightness.type = 'lowpass'
+        brightness.Q.value = .7
+        brightness.connect(target)
+        target = brightness
+        for (const point of curve)
+          brightness.frequency.setValueAtTime(hz(point.cutoff), t + point.time)
+      }
+      if (curve[0].depth != null) {
+        const lfo = tone('sine', 5), amount = makeGain()
+        lfo.connect(amount)
+        for (const osc of sources) if (osc.detune) amount.connect(osc.detune)
+        for (const point of curve) amount.gain.setValueAtTime(point.depth * 100, t + point.time)
+        sources.push(lfo)
+      }
+      const expression = makeGain()
+      expression.connect(target)
+      for (const point of curve) expression.gain.setValueAtTime(point.level, t + point.time)
+      destination = expression
+    }
     bus.connect(destination)
     const note = {t, end, sources, bus, level:bus.gain.value, origin:options.origin}
     // Tag the actual shifted source, including a successful build retry.
@@ -6982,6 +7233,7 @@ globalThis.StudioMix = class StudioMix {
     const offset=elapsed(event.offset)
     return this.voices.hit(this.parts[i].input,start+offset,elapsed(event.offset+event.gate)-offset,event.note,
       event.velocity,Score.tracks[i].type,{...mix,cutoff:event.cutoff??mix.cutoff,slideFrom:event.slideFrom??undefined,origin,
+        motion:event.motion?.map(point=>({...point,time:elapsed(event.offset+point.tick)-offset})),
         retune:event.retune?.map(r=>({time:elapsed(event.offset+r.tick)-offset,note:r.note})),
         opening:event.offset===0?opening:undefined})
   }
@@ -7119,7 +7371,8 @@ globalThis.StudioMix = class StudioMix {
           const last=start+Math.ceil((gate+1)*rate)
           length=Math.max(length,Math.min(last,stop??Infinity))
           const retune=e.retune?.map(r=>({time:secondsAt(t+r.tick)-secondsAt(t),note:r.note}))
-          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n),retune})
+          const motion=e.motion?.map(point=>({...point,time:secondsAt(t+point.tick)-secondsAt(t)}))
+          pending.push({i,e,start,stop,gate,mix:Score.params(p,scene,i,n),retune,motion})
         }
       }
     }
@@ -7127,7 +7380,7 @@ globalThis.StudioMix = class StudioMix {
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
-    for(const [k,{i,e,start,stop,gate,mix,retune}] of pending.entries()){
+    for(const [k,{i,e,start,stop,gate,mix,retune,motion}] of pending.entries()){
       if(k && k%64===0){
         // Let transport timers and the Cancel control run during dense fills.
         await (globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0)))
@@ -7142,7 +7395,7 @@ globalThis.StudioMix = class StudioMix {
       }
       // Keep floating division from rounding an exact attack up by one sample.
       voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
-        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune})
+        {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune,motion})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
     }
     const audio=await ctx.startRendering()
@@ -10154,8 +10407,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.25'
-  document.title='Volca Revival Studio 2.25 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.26'
+  document.title='Volca Revival Studio 2.26 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -10275,7 +10528,7 @@ function project(next,warnings=[],checkLoaded){
   p=next
   try{checkLoaded?.()}catch(error){p=prior;throw error}
   scene=p.scene;part=0;selected=0;octave=3;write=false
-  if(p.monotribeFlux||p.monotribeDrums){
+  if(p.monotribeFlux||p.monotribeDrums||p.monotribeMotion){
     rack='tribes';part=4;octave=6
     document.querySelector('[data-view="early"]').click()
   }
@@ -11141,7 +11394,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     const us=following?60000000/(externalTempo||p.bpm):map.tempoAt(tick)
     const elapsed=following?t=>t*us/96000000:timing.stepTime(t=>map.loopTime(tick+t)-base,ports,write)
     ports.tick(stamp,t=>elapsed(t)*1000)
-    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks)
+    globalThis.StudioAutomation?.step(tick,stamp,elapsed,map.ticks,c)
     globalThis.StudioRehearsal?.click(c.step,activeBar.meter,when)
     if(!following){
       graph.delay.delayTime.setValueAtTime(us*3/4000000,when)
@@ -11174,10 +11427,10 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       const events=S.playEvents(p,c.scene,i,n,n+remaining,options)
       // The wire has integer note numbers. Keep pitch changes in the step
       // where they occur so a stop or seek can still cancel the unsent ones.
-      const wire=ports.notes&&p.monotribeFlux&&(i===4||i===8)
+      const wire=ports.notes&&(p.monotribeFlux||p.monotribeMotion)&&(i===4||i===8)
       if(wire&&S.audible(p,i)){
         const stampMs=t=>elapsed(t)*1000
-        for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true}))
+        for(const hit of S.playEvents(p,c.scene,i,n,n+remaining,{...options,midi:true,notesOnly:!globalThis.StudioAutomation?.sending}))
           ports.hit(i,hit,mix,stamp,stampMs)
       }
       liveEdits.read(c,i,l,n,events.length,ctx.currentTime,when)
@@ -11509,6 +11762,7 @@ const racks={melody:[0,1],drums:[4,5],tribes:[2,3],all:[0,1,2,3,4,5]}
 function showRack(){
   for(const section of document.querySelectorAll('#grid section'))section.hidden=!racks[rack].includes(+section.dataset.group)
   for(const b of document.querySelectorAll('[data-rack]'))pressed(b,b.dataset.rack===rack)
+  $('openMotion').hidden=!racks[rack].includes(2)
   const status=$('tribeNow')
   const state=tribeState(scene)
   status.hidden=!racks[rack].includes(2)||!state.total
@@ -11530,9 +11784,16 @@ function tribeState(current){
     total++
     if(S.drumMatches(p.scenes[t.scene][(t.unit==='a'?5:9)+['kick','snare','hat'].indexOf(t.part)],t))drums++
   }
-  const grid=total-flux-drums
+  let grid=total-flux-drums
+  let motion=0
+  for(const take of p.monotribeMotion??[]){
+    if(current!=null&&current!==take.scene)continue
+    if(S.motionTake(p,take.scene,take.unit==='a'?4:8))motion++
+    else if(!p.monotribeFlux?.some(t=>t.scene===take.scene&&t.unit===take.unit))grid++
+    total++
+  }
   const text=[flux&&flux+' native Flux '+(flux===1?'take':'takes'),drums&&drums+' native drum '+(drums===1?'row':'rows'),
-    grid&&grid+' on grid'].filter(Boolean).join(' · ')
+    motion&&motion+' motion',grid&&grid+' on grid'].filter(Boolean).join(' · ')
   return {text,total}
 }
 for(const b of document.querySelectorAll('[data-rack]'))b.onclick=()=>{
@@ -11981,6 +12242,10 @@ $('grant').onclick=async()=>{
   finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
+if(location.protocol==='https:'||location.search==='?desktop'){
+  $('openLive').hidden=false
+  $('openLive').onclick=()=>window.open('monotribe.html','_blank','noopener,noreferrer')
+}
 if(location.protocol==='https:'){
   const projectURL='https://github.com/fantuz/KORG-VOLCA-revival'
   $('projectHub').href=projectURL
@@ -11989,16 +12254,152 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.25.html'
+    a.download='Volca-Revival-Studio-2.26.html'
     a.click()
   }
 }
 render();paintMeter(0)
+</script>
+<script>
+// A local Monotribe turn is independent of the arrangement automation editor.
+'use strict'
+;(()=>{
+  const dialog=$('tribeMotion'),bank=$('motionUnit'),plot=$('motionPlot')
+  const tick=$('motionTick'),value=$('motionValue'),cc=()=>+$('motionCC').value
+  let stroke,edits=0
+  const busy=()=>playing||recordPending||recorder?.active
+  const unit=()=>+bank.value===4?'a':'b'
+  function read(){
+    const i=+bank.value,row=p.scenes[scene][i]
+    const original=p.monotribeMotion?.find(t=>t.scene===scene&&t.unit===unit())
+    if(original)return S.motionTake(p,scene,i)
+    return {scene,unit:unit(),length:row.length,steps:S.clone(row.steps),rotation:0,
+      flux:!!S.fluxTake(p,scene,i),points:[],
+      pads:row.steps.map((s,n)=>({...s,active:n<row.length,volume:100}))}
+  }
+  function lane(){
+    return new Map((read()?.points??[]).filter(e=>e.cc===cc()).map(e=>[e.at,e.value]))
+  }
+  function paint(map=lane()){
+    const points=[...map].sort((a,b)=>a[0]-b[0]),x=+tick.value
+    const last=points.at(-1)?.[1]??64
+    value.value=points.findLast(([t])=>t<=x)?.[1]??last
+    const y=v=>148-144*v/127
+    const line=points.length?'M0 '+y(last)+points.map(([t,v])=>'H'+t*5+'V'+y(v)).join('')+'H960':''
+    $('motionCurve').setAttribute('d',line)
+    $('motionFill').setAttribute('d',line?line+'V152H0Z':'')
+    $('motionCursor').setAttribute('d','M'+(5*x+2.5)+' 0v152')
+    $('motionCount').textContent=map.size+(map.size===1?' point':' points')
+    $('motionDelete').disabled=!map.has(x)
+    $('motionClear').disabled=!map.size
+  }
+  function edit(fn){
+    const before=read()
+    if(!before||busy())return display()
+    const next=S.clone(before)
+    fn(next)
+    if(JSON.stringify(next)===JSON.stringify(before))return display()
+    change(()=>{
+      const takes=p.monotribeMotion??=[]
+      const j=takes.findIndex(t=>t.scene===scene&&t.unit===unit())
+      if(j<0)takes.push(next)
+      else takes[j]=next
+    })
+    edits++
+    display()
+  }
+  function commit(points){
+    edit(t=>{
+      t.points=t.points.filter(e=>e.cc!==cc())
+      for(const [at,v] of points)t.points.push({at,value:v,cc:cc()})
+      t.points.sort((a,b)=>a.at-b.at||a.cc-b.cc)
+    })
+  }
+  const levels=Array.from({length:8},(_,j)=>{
+    const label=add($('motionLevels'),'label'),text=add(label,'span'),slider=add(label,'input')
+    slider.type='range'
+    slider.min=0
+    slider.max=127
+    slider.setAttribute('aria-label','Volume pad '+(j+1))
+    slider.oninput=()=>text.textContent='Pad '+(j+1)+' · '+slider.value
+    slider.onchange=()=>edit(t=>t.pads[j].volume=+slider.value)
+    return {label,text,slider}
+  })
+  function display(){
+    const take=read()
+    stroke=null
+    $('motionScene').textContent='Scene '+S.letters[scene]
+    $('motionEdit').disabled=!take||busy()
+    $('motionUndo').disabled=!edits||!undo.length||busy()
+    $('motionState').textContent=busy()?'Stop playback before editing.':!take?
+      'This grid changed. Undo the row edit in Studio to use the saved motion.':
+      (take.flux?'Flux':'Grid')+' · '+take.pads.filter(s=>s.active).length+' active pads · '+take.points.length+' controller points'
+    levels.forEach(({label,text,slider},j)=>{
+      const pad=take?.pads[j]
+      label.classList.toggle('missed',!pad?.active)
+      slider.value=pad?.volume??0
+      slider.oninput()
+      if(pad&&!pad.active)text.textContent+=' · off'
+    })
+    paint()
+  }
+  $('openMotion').onclick=()=>{
+    bank.value=part>=8&&part<=11?'8':'4'
+    tick.value=0
+    edits=0
+    display()
+    dialog.showModal()
+  }
+  $('motionUndo').onclick=()=>{
+    if(!edits||busy())return
+    historyMove(undo,redo)
+    edits--
+    display()
+  }
+  bank.onchange=$('motionCC').onchange=display
+  tick.oninput=()=>{if(tick.validity.valid&&tick.value!=='')paint()}
+  $('motionSet').onclick=()=>{
+    if([tick,value].every(e=>e.value!==''&&e.reportValidity()))commit(lane().set(+tick.value,+value.value))
+  }
+  $('motionDelete').onclick=()=>{const map=lane();map.delete(+tick.value);commit(map)}
+  $('motionClear').onclick=()=>commit(new Map())
+  function draw(e){
+    if(!stroke||stroke.id!==e.pointerId)return
+    const r=plot.getBoundingClientRect()
+    const at=Math.max(0,Math.min(191,Math.floor((e.clientX-r.left)*192/r.width)))
+    const v=Math.max(0,Math.min(127,Math.round(127*(1-(e.clientY-r.top)/r.height))))
+    const {points,previous,prior}=stroke
+    if(previous!=null&&previous!==at){
+      const dir=Math.sign(at-previous)
+      for(let n=previous+dir;n!==at;n+=dir)
+        points.set(n,Math.round(prior+(v-prior)*(n-previous)/(at-previous)))
+    }
+    points.set(at,v)
+    stroke.previous=at
+    stroke.prior=v
+    tick.value=at
+    paint(points)
+  }
+  plot.onpointerdown=e=>{
+    if(e.button!==0||stroke||$('motionEdit').disabled)return
+    plot.setPointerCapture(e.pointerId)
+    stroke={id:e.pointerId,points:lane()}
+    draw(e)
+  }
+  plot.onpointermove=draw
+  plot.onpointerup=e=>{
+    if(stroke?.id!==e.pointerId)return
+    draw(e)
+    commit(stroke.points)
+  }
+  plot.onpointercancel=plot.onlostpointercapture=e=>{if(e.pointerId===stroke?.id)display()}
+  dialog.onclose=()=>{stroke=null}
+})()
 </script>
 <script>
 // MIDI dialog and routing. Choices live here, outside the project and all exports.
@@ -13498,7 +13899,7 @@ globalThis.StudioAutomation=(()=>{
     $('ccDelete').disabled=$('ccMove').disabled=locked()||!chosen
     $('ccClear').disabled=locked()||!data.length
     $('ccArm').disabled=!!pair||playing||!!playback||!!audition||!input
-    $('ccSend').disabled=!!pair||playing||!!capture||!!audition||!send||!p.automation?.length
+    $('ccSend').disabled=!!pair||playing||!!capture||!!audition||!send||!(p.automation?.length||p.monotribeMotion?.length)
     $('ccArm').textContent=capture?'Record armed':'Record lane'
     $('ccSend').textContent=playback?'Send armed':'Send all lanes'
     pressed($('ccArm'),!!capture);pressed($('ccSend'),!!playback)
@@ -13701,11 +14102,11 @@ globalThis.StudioAutomation=(()=>{
     }catch(error){stop();info(error.message)}
     return true
   }
-  function step(tick,stamp,elapsed,ticks){
+  function step(tick,stamp,elapsed,ticks,cursor){
     capture?.step(tick,stamp,elapsed)
-    playback?.step(p,ports,tick,stamp,elapsed,ticks)
+    playback?.step(p,ports,tick,stamp,elapsed,ticks,cursor)
   }
-  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},
+  return {refresh,stop,step,transport,playhead,receive,get armed(){return armed()},get sending(){return !!playback},
     owns:(wire,n)=>playback?.owns(wire,n)}
 })()
 </script>

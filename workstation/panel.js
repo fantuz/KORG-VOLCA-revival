@@ -4,6 +4,7 @@ const racks={melody:[0,1],drums:[4,5],tribes:[2,3],all:[0,1,2,3,4,5]}
 function showRack(){
   for(const section of document.querySelectorAll('#grid section'))section.hidden=!racks[rack].includes(+section.dataset.group)
   for(const b of document.querySelectorAll('[data-rack]'))pressed(b,b.dataset.rack===rack)
+  $('openMotion').hidden=!racks[rack].includes(2)
   const status=$('tribeNow')
   const state=tribeState(scene)
   status.hidden=!racks[rack].includes(2)||!state.total
@@ -25,9 +26,16 @@ function tribeState(current){
     total++
     if(S.drumMatches(p.scenes[t.scene][(t.unit==='a'?5:9)+['kick','snare','hat'].indexOf(t.part)],t))drums++
   }
-  const grid=total-flux-drums
+  let grid=total-flux-drums
+  let motion=0
+  for(const take of p.monotribeMotion??[]){
+    if(current!=null&&current!==take.scene)continue
+    if(S.motionTake(p,take.scene,take.unit==='a'?4:8))motion++
+    else if(!p.monotribeFlux?.some(t=>t.scene===take.scene&&t.unit===take.unit))grid++
+    total++
+  }
   const text=[flux&&flux+' native Flux '+(flux===1?'take':'takes'),drums&&drums+' native drum '+(drums===1?'row':'rows'),
-    grid&&grid+' on grid'].filter(Boolean).join(' · ')
+    motion&&motion+' motion',grid&&grid+' on grid'].filter(Boolean).join(' · ')
   return {text,total}
 }
 for(const b of document.querySelectorAll('[data-rack]'))b.onclick=()=>{
@@ -476,6 +484,10 @@ $('grant').onclick=async()=>{
   finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
+if(location.protocol==='https:'||location.search==='?desktop'){
+  $('openLive').hidden=false
+  $('openLive').onclick=()=>window.open('monotribe.html','_blank','noopener,noreferrer')
+}
 if(location.protocol==='https:'){
   const projectURL='https://github.com/fantuz/KORG-VOLCA-revival'
   $('projectHub').href=projectURL
@@ -484,12 +496,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.25.html'
+    a.download='Volca-Revival-Studio-2.26.html'
     a.click()
   }
 }
