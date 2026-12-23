@@ -1,0 +1,59 @@
+name: Studio 2.30 Intel startup comparison
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: macos-15-intel
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the two published Intel disk images and embedded editors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          mkdir -p build/start
+          cd build/start
+          for v in 2.28 2.29; do
+            image="Volca-Revival-Studio-$v.0-macos-x64.dmg"
+            gh release download "studio-v$v.0" --repo "$GITHUB_REPOSITORY" --pattern "$image"
+          done
+          shasum -a 256 -c <<'DIGESTS'
+          7439b0d83aa28ef72720d8d81f8e9385f48aca2a5a182f18d2ff825837a6c433  Volca-Revival-Studio-2.28.0-macos-x64.dmg
+          156da0d31520a5d14416abe9afbafa2fdeb1910349e4372b19086656b8aa89b6  Volca-Revival-Studio-2.29.0-macos-x64.dmg
+          DIGESTS
+          for v in 2.28 2.29; do
+            mount="$PWD/$v/disk"
+            mkdir -p "$mount"
+            hdiutil attach -readonly -nobrowse -mountpoint "$mount" "Volca-Revival-Studio-$v.0-macos-x64.dmg"
+            trap 'hdiutil detach "$mount"' EXIT
+            ditto "$mount/Volca Revival Studio.app" "$v/Studio.app"
+            hdiutil detach "$mount"
+            trap - EXIT
+            codesign --verify --deep --strict "$v/Studio.app"
+          done
+          shasum -a 256 -c <<'EDITORS'
+          cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f  2.28/Studio.app/Contents/Resources/app/studio.html
+          a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02  2.29/Studio.app/Contents/Resources/app/studio.html
+          EDITORS
+      - name: Alternate fresh desktop and browser launches in both release orders
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+          node desktop/intel_start230.cjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: intel-startup-230
+          path: build/start/results.jsonl
+          retention-days: 14
+          if-no-files-found: warn
