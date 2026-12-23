@@ -1,4 +1,8 @@
-# Monotribe · Drum loops and a five-step synth
+# Monotribe · Two virtual instruments
+
+**[Open the firmware simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Panel and export guide](simulator.md) · [Original Thumb program](../firmware/tribe.s) · [Run the same project in Python](simulator.md#verify-your-own-loop)
+
+Choose **Link** to alternate eight positions per unit or **Both** to hear them play together. Inspect position 16, where B plays six snare strikes, then position 17, where A resumes on synth pad 4. All eight pads per part survive edits, including skipped material. The earlier musical studies below remain independently reproducible.
 
 **[Play the browser workstation](../studio.html)** to edit two synth phrases, their drums and independent lengths. In *Night Transit*, Monotribe A plays the five-position example below. Each unit has separate synth, kick, snare and hat rows. The example plays both at once. See the [performance guide](../workstation/README.md).
 

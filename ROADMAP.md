@@ -62,6 +62,10 @@ The milestones below describe an order of work. Their numbers refer to project m
 
 ## Design priorities
 
+**Monotribe firmware experiment**
+
+The [dual simulator](monotribe/simulator.md) now runs an original Thumb sequencer for the visible loop. Next, compare fixed eight-position handoffs against observations from both units, investigate continuous Flux gestures and check whether volume changes reach a tied note. Preserve the [separate SYNC records](recovery/tribe_sync.md) and label unmeasured behavior in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
+
 **Proposed Studio 2.26**
 
 - Investigate the [Intel sample-128 jump](workstation/intel-deadlines-2.25.md) by recording the first writer block and the next block in the app and browser. Preserve the uncorrected WAV and show the offset separately from a missed first note. Follow [Intel alignment](https://github.com/fantuz/KORG-VOLCA-revival/issues/118).

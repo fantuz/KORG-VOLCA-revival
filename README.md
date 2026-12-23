@@ -17,6 +17,8 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
+**[Play the dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Edit two panels and export a performance](monotribe/simulator.md) · [Run the virtual firmware](monotribe/simulator.md#verify-your-own-loop)
+
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 
 **[Listen to Replay Lab](https://fantuz.github.io/KORG-VOLCA-revival/replay.html)** · [Replay a private MIDI capture](firmware/replay.md) · [Rehearse Bass and Keys archive recovery](recovery/drill.md) · [Check firmware research and sources](recovery/research.md)
@@ -262,6 +264,7 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Browser workstation](workstation/README.md) | Sequence, overdub, automate, exchange MIDI, render stems and record live sets | [Launch Studio](https://fantuz.github.io/KORG-VOLCA-revival/) |
 | [Service proposals](recovery/offers.md) | Separate main and panel coverage by provider and revision | `python -m recovery.offers demo` |
 | [Linked Monotribes](monotribe/README.md) | Alternate eight-step turns and resume each instrument's own phase | `python -m monotribe.linked` |
+| [Monotribe virtual firmware](monotribe/simulator.md) | Compare all eight pads per part, ties, drum rolls and volume changes in two CPU interpreters | `python -m firmware.tribe --count 32` |
 | [Independent recovery assessment](recovery/assessment.md) | Check Bass and Keys evidence for one unit at a time | `python -m recovery.assessment demo` |
 | [Bass Groove 0.2](bass/README.md) | Fifth rhythm, octave ending and MIDI accents. Same MEMORY gesture. [Classic 0.1](bass/docs/panel.png) remains available. | `python -m bass.groove` |
 | [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |
@@ -322,7 +325,7 @@ Inspired by [Pajen's Sample bar filtering](https://synthanatomy.com/2020/03/korg
 | Bass | Compare unison behavior across three parts | Check how a shared gate and modified MIDI OUT would treat two VCOs holding the same pitch when one is muted. |
 | Keys | Compare [Flux and motion](firmware/performance.md) against recordings | Measure the actual smoothing curve and whether a seek restores motion before the next attack. |
 | Kick and Beats | Refine [repeat timing](rhythm/README.md) | Compare the assumed sub-step intervals and decay with observed settings. |
-| Monotribe A + B | Compare independent playback with a linked handoff | Check the [five-step synth](monotribe/README.md#five-step-synth) over 280 positions before investigating which unit would play each eight-step segment. |
+| Monotribe A + B | Compare recorded handoffs with the [virtual panel](monotribe/simulator.md) | Check whether a five-pad phrase resumes at pad 4 after eight active positions. Keep drum rolls and volume evidence separate for each unit. |
 
 ## What to measure first
 

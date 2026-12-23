@@ -1,5 +1,11 @@
 # Release notes
 
+## [Dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
+
+- Compare two editable panels in solo, simultaneous or linked playback. Active Step retains skipped pads. Each part supports midpoint events. Add drum rolls, synth gates, ties and volume changes.
+- Run an [original virtual sequencer](firmware/tribe.s) in the browser and inspect individual ticks. [Recheck the loop in Unicorn](monotribe/simulator.md#verify-your-own-loop).
+- Save both units in a local project or export musical MIDI, WAV and trace files. This standalone experiment leaves the Studio 2.25 release and all physical instruments unchanged.
+
 ## [Studio 2.25 · Scheduling stalls and recovery across drives](https://github.com/fantuz/KORG-VOLCA-revival/milestone/46) · 21 December 2026
 
 [Seven downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.25.0) · [Interactive guide](https://fantuz.github.io/KORG-VOLCA-revival/studio-2.25/) · [Results and limitations](workstation/results-2.25.md)

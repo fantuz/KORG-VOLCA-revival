@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Monotribe · Dual sequencer | Volca Revival</title>
+<style>__style.css__</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL <span> / &nbsp; Firmware lab</span></div>
+  <nav aria-label="Project">
+    <input id="file" type="file" accept=".json" hidden>
+    <button id="open">Open</button>
+    <button id="save">Save project</button>
+    <button id="export" aria-haspopup="dialog">Export <span>↗</span></button>
+  </nav>
+</header>
+<section class="machine" aria-label="Monotribe simulator">
+  <div class="transport">
+    <div><h1>monotribe</h1><div class="caption">Dual sequencer simulator</div></div>
+    <div class="transportGroup">
+      <div><span class="cap" id="playMode">Playback</span><div class="switch" id="mode" role="group" aria-labelledby="playMode">
+        <button data-mode="a">A</button><button data-mode="link">Link</button><button data-mode="b">B</button><button data-mode="both">Both</button>
+      </div></div>
+      <label><span class="cap">Tempo</span><span class="tempo"><input id="bpm" type="number" min="40" max="240" aria-label="Tempo in BPM"><small>BPM</small></span></label>
+      <div><span class="cap" id="transportLabel">Transport</span><div id="playControls" role="group" aria-labelledby="transportLabel">
+        <button id="rewind" title="Return to start of loop" aria-label="Return to start of loop"><svg width="15" height="14" viewBox="0 0 15 14"><path fill="currentColor" d="M0 1H2V13H0ZM4 7 14 1V13Z"/></svg></button>
+        <button id="step" title="Advance one position" aria-label="Advance one position"><svg width="15" height="14" viewBox="0 0 15 14"><path fill="currentColor" d="M13 1H15V13H13ZM11 7 1 1V13Z"/></svg></button>
+        <button id="play"><i></i><span>Play</span></button>
+      </div></div>
+    </div>
+  </div>
+  <div class="work">
+    <section class="sequencer" aria-label="Pad editor">
+      <div class="strip">
+        <div class="switch" role="group" aria-label="Unit to edit" id="bank">
+          <button data-bank="a">Unit A</button><button data-bank="b">Unit B</button>
+        </div>
+        <div class="tools">
+          <button id="undo" title="Undo last edit">Undo</button>
+          <button id="mask" aria-pressed="false">Active Step</button>
+        </div>
+      </div>
+      <div id="grid"></div>
+      <p id="hint">Select a pad to edit its two halves. Use Active Step to skip pads without erasing them.</p>
+      <div id="tone">
+        <label>Wave<select id="wave"><option value="saw">Saw</option><option value="triangle">Triangle</option><option value="square">Square</option></select></label>
+        <label>Envelope<select id="env"><option value="decay">Decay</option><option value="gate">Gate</option><option value="attack">Attack</option></select></label>
+        <label>Filter cutoff <output for="cutoff" id="hz"></output><input id="cutoff" type="range" min="100" max="10000"></label>
+      </div>
+    </section>
+    <section id="edit" class="synth" aria-labelledby="selection">
+      <div class="strip"><h2 id="selection"></h2><button id="active" aria-pressed="true">Active</button></div>
+      <div id="parameters"></div>
+      <div class="example" id="padDetail"></div>
+      <div class="actions"><button id="clear">Clear pad</button><button id="listen">Audition</button></div>
+    </section>
+  </div>
+  <section class="timeline" aria-label="Playback trace">
+    <div class="strip">
+      <div><h2>Sequence trace</h2><span id="period"></span></div>
+      <div class="steps"><button id="prev" aria-label="Previous 32 positions">‹</button><output id="window"></output><button id="next" aria-label="Next 32 positions">›</button></div>
+    </div>
+    <div id="turns" aria-label="32-position listening loop"></div>
+    <div class="readout"><strong id="position"></strong><div id="values"></div></div>
+    <details id="diagnostics">
+      <summary><span id="cpu"></span> · Show tick events</summary>
+      <div id="events"></div>
+    </details>
+  </section>
+</section>
+<div class="foot">
+  <span id="status" role="status"></span>
+  <button id="reset">Load demo</button>
+</div>
+<details>
+<summary>How to play and check the virtual firmware</summary>
+<div class="notes">
+  <p><b>Try the handoff.</b> Press Play. In Link, A plays eight positions and B takes the next eight. Select position 16 to inspect B’s snare roll. A resumes at synth pad 4 on position 17. Both plays the units together. A and B play solo. The Unit buttons select which panel you edit.</p>
+  <p><b>Try a skipped pad.</b> Choose Unit B, then hat 8. Activate it to hear the stored hits. A silent active pad takes time. A skipped pad keeps its contents but consumes no time. Each part needs one active pad. An edit stops playback so you can review the new trace.</p>
+  <p><b>Timing.</b> Each position is a sixteenth note with 24 ticks. The second hit starts at tick 12. A roll repeats within each half. A tie needs the same pitch sounding up to the boundary. Volume applies to both halves. A new listening window starts with no held notes. Play loops the displayed 32 positions. The arrows move to another window within the phase cycle.</p>
+  <p><b>Save project</b> keeps the two units, including skipped pads and tone controls. WAV and MIDI export musical performances. Project files stay on this computer. No device, SYNC or MIDI port is opened. This experiment uses a listening model of the sound.</p>
+  <p id="proof"></p>
+  <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>
+</div></details>
+</main>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+  <div class="strip"><h2 id="downloadTitle">Export performance</h2><button id="close" aria-label="Close">×</button></div>
+  <p id="take"></p>
+  <button id="wav">Loop audio <small>WAV</small></button>
+  <button id="mid">Loop sequence <small>MIDI</small></button>
+  <button id="full">Full cycle from position 1 <small>MIDI</small></button>
+  <button id="json">Loop event trace <small>JSON</small></button>
+  <p>Use Save project to reopen all pad and tone settings. MIDI contains notes and expression. The WAV includes the simulated sound.</p>
+</dialog>
+<script id="reference" type="application/json">__demo__</script>
+<script>__panel.js__</script>
+<script>__cpu.js__</script>
+<script>__audio.js__</script>
+<script>__midi.js__</script>
+<script>__app.js__</script>
+</body>
+</html>
