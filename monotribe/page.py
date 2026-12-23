@@ -22,12 +22,18 @@ def page():
                 digest=sha256(program).hexdigest())
     src = (HERE / "index.html").read_text(encoding="utf-8")
     for name in ("panel.js", "cpu.js", "audio.js", "midi.js", "performance.js",
-                 "ribbon.js", "clock.js", "transport.js", "app.js", "style.css", "demo"):
+                 "dub.js", "samples.js", "synth.js", "project.js", "studio.js",
+                 "ribbon.js", "clock.js", "ports.js", "transport.js", "app.js", "style.css", "demo"):
         token = "__" + name + "__"
         if src.count(token) != 1:
             raise ValueError("Missing or repeated page token " + token)
+        root = HERE.parent / "workstation" if name in ("samples.js", "synth.js", "project.js") else HERE
         content = (json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
-                   if name == "demo" else (HERE / name).read_text(encoding="utf-8"))
+                   if name == "demo" else (root / name).read_text(encoding="utf-8"))
+        if root != HERE:
+            # Use the same data validators as Studio in their DOM-free mode.
+            # Its sample and patch editors belong only to the workstation.
+            content = "(function(document, module, require){\n" + content + "\n})()"
         src = src.replace(token, content)
     return src
 

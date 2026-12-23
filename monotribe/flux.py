@@ -57,7 +57,7 @@ def check(events):
     return ticks
 
 
-def loop(pattern):
+def loop(pattern, extended=False):
     """Verify the pad trace and both stored ribbons. Return the audible frame events."""
     panel._keys(pattern, ("panel", "start", "analog", "flux"), "Pattern")
     p, start = pattern["panel"], pattern["start"]
@@ -76,7 +76,16 @@ def loop(pattern):
     ticks = {}
     for bank in ("a", "b"):
         patch = pattern["analog"][bank]
-        panel._keys(patch, ("resonance", "drive", "depth", "hold", "target", "seed"), "Tone")
+        fields = ("resonance", "drive", "depth", "hold", "target", "seed")
+        if extended:
+            fields += ("lfo", "drumModel", "drumTune", "drumDecay")
+        panel._keys(patch, fields, "Tone")
+        if extended:
+            panel._integer(patch["drumTune"], -12, 12, "Drum tuning")
+            panel._integer(patch["drumDecay"], 25, 200, "Drum decay")
+            if (patch["drumModel"] not in ("classic", "analog") or
+                    patch["lfo"] not in ("hold", "triangle", "saw", "square", "sine")):
+                raise ValueError("Invalid drum or LFO choice")
         for name in ("resonance", "drive", "depth"):
             panel._integer(patch[name], 0, 100, name)
         panel._integer(patch["seed"], 1, 65535, "Seed")
@@ -105,7 +114,7 @@ def loop(pattern):
 
 def verify(data, chain=False):
     panel._keys(data, ("format", "patterns", "order", "chain", "selected"), "Set")
-    if data["format"] != "monotribe-set/1" or type(data["chain"]) is not bool:
+    if data["format"] not in ("monotribe-set/1", "monotribe-set/2") or type(data["chain"]) is not bool:
         raise ValueError("Expected a saved Monotribe set")
     patterns, selected = data["patterns"], data["selected"]
     order = data["order"]
@@ -114,7 +123,7 @@ def verify(data, chain=False):
             not isinstance(order, list) or not 1 <= len(order) <= 16 or
             any(type(i) is not int or not 0 <= i < len(patterns) for i in order)):
         raise ValueError("Invalid pattern or chain")
-    checked = [loop(pattern) for pattern in patterns]
+    checked = [loop(pattern, data["format"] == "monotribe-set/2") for pattern in patterns]
     if len({pattern["panel"]["bpm"] for pattern in patterns}) != 1:
         raise ValueError("A set needs a shared tempo")
     if not chain:

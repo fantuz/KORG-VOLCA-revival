@@ -46,7 +46,7 @@
       <input id="order" type="text" maxlength="63" aria-label="Pattern order" title="Enter up to 16 pattern numbers separated by spaces">
       <output id="chainStep"></output>
     </div>
-    <button id="tryFlux">Try Flux demo</button>
+    <div class="cluster demos"><button id="tryFlux">Try Flux demo</button><button id="tryLive">Live demo</button></div>
   </div>
   <section class="ribbonPanel" aria-label="Ribbon performance">
     <div class="ribbonHead">
@@ -58,6 +58,7 @@
         <button id="flux" aria-pressed="false">Flux</button>
         <select id="speed" aria-label="Recording speed"><option value="1">1×</option><option value="2">½×</option><option value="4" selected>¼×</option></select>
         <button id="record" aria-pressed="false">Record</button>
+        <button id="dub" aria-pressed="false" title="Layer one eight-position turn on the playing clock">Overdub</button>
         <button id="erase">Erase</button>
       </div>
     </div>
@@ -86,14 +87,18 @@
         <label>Filter cutoff <output for="cutoff" id="hz"></output><input id="cutoff" type="range" min="100" max="10000"></label>
       </div>
       <details id="analog">
-        <summary>Analog &amp; sample-and-hold <span id="analogSummary"></span></summary>
+        <summary>Analog sound · LFO &amp; drums <span id="analogSummary"></span></summary>
         <div class="modulation">
           <label>Resonance <output id="resonanceOut"></output><input type="range" min="0" max="100" id="resonance"></label>
           <label>Drive <output id="driveOut"></output><input type="range" min="0" max="100" id="drive"></label>
-          <label>S&amp;H depth <output id="depthOut"></output><input type="range" min="0" max="100" id="depth"></label>
+          <label>LFO depth <output id="depthOut"></output><input type="range" min="0" max="100" id="depth"></label>
+          <label>Waveform<select id="lfo"><option value="hold">Sample &amp; hold</option><option value="triangle">Triangle</option><option value="sine">Sine</option><option value="saw">Sawtooth</option><option value="square">Square</option></select></label>
           <label>Target<select id="target"><option value="filter">Filter</option><option value="pitch">Pitch</option><option value="both">Both</option></select></label>
-          <label>Hold in ticks<select id="hold"></select></label>
+          <label><span id="periodLabel">Hold in ticks</span><select id="hold"></select></label>
           <label>Random seed<input id="seed" type="number" min="1" max="65535"></label>
+          <label>Drum kit<select id="drumModel"><option value="classic">Classic</option><option value="analog">Analog</option></select></label>
+          <label>Drum tuning <output id="drumTuneOut"></output><input type="range" min="-12" max="12" id="drumTune"></label>
+          <label>Drum decay <output id="drumDecayOut"></output><input type="range" min="25" max="200" id="drumDecay"></label>
         </div>
       </details>
     </section>
@@ -109,8 +114,37 @@
     <div class="connection">
       <button id="midiConnect">Enable MIDI input</button>
       <select id="midiInput" aria-label="MIDI clock input" disabled><option value="">Internal clock</option></select>
-      <output id="midiState">Optional clock input only. No MIDI is sent.</output>
+      <output id="midiState">Choose a clock source to follow external transport.</output>
     </div>
+  </details>
+  <details id="ports">
+    <summary>MIDI notes <span id="portState" role="status">Input and output off</span></summary>
+    <div class="connection">
+      <button id="notesConnect">Enable note input</button>
+      <select id="notesInput" aria-label="MIDI note input" disabled><option value="">No input</option></select>
+      <label>A <select id="inA" aria-label="Unit A input channel"></select></label>
+      <label>B <select id="inB" aria-label="Unit B input channel"></select></label>
+      <label><input type="checkbox" id="inDrums"> Drum input</label>
+    </div>
+    <div class="connection">
+      <button id="outConnect">Enable note output</button>
+      <select id="notesOutput" aria-label="MIDI note output" disabled><option value="">No output</option></select>
+      <label>A <select id="outA" aria-label="Unit A output channel"></select></label>
+      <label>B <select id="outB" aria-label="Unit B output channel"></select></label>
+      <label><input type="checkbox" id="outDrums"> Drum output</label>
+      <button id="panic">Panic</button>
+    </div>
+    <p>Choose separate input and output destinations. Playback sends notes and pitch bends to the selected output. Input plays locally. Optional Studio drum lanes use kick, snare and hat on channels 6, 7, 8 for A and 11, 12, 13 for B.</p>
+  </details>
+  <details id="studio">
+    <summary>VOLCA Studio <span>Project exchange</span></summary>
+    <div class="connection">
+      <button id="importStudio">Import Studio</button>
+      <button id="exportStudio">New Studio project</button>
+      <button id="mergeStudio" disabled>Update a copy</button>
+      <a href="https://fantuz.github.io/KORG-VOLCA-revival/" target="_blank" rel="noopener">Open Studio ↗</a>
+    </div>
+    <p>Move A and B between the simulator and Studio. Review the conversion before importing or downloading. Keep the original files for full fidelity.</p>
   </details>
   <section class="timeline" aria-label="Playback trace">
     <div class="strip">
@@ -137,12 +171,21 @@
   <p><b>Timing.</b> Each position is a sixteenth note with 24 ticks. The second hit starts at tick 12. A roll repeats within each half. A tie needs the same pitch sounding up to the boundary. Volume applies to both halves. A new listening window starts with no held notes. Play loops the displayed 32 positions. The arrows move to another window within the phase cycle.</p>
   <p><b>Ribbon.</b> Drag across the strip or use Left and Right while holding Space on the focused ribbon. Narrow spans two octaves, Wide spans six and Key rounds to semitones. Touch Record, then start playing. The first contact starts eight positions at the chosen practice speed. Lift to leave a gap. Press Finish to keep a shorter gesture or Escape to cancel. Flux replaces only the selected unit’s synth line and repeats every eight local positions. Turn it off to hear the pads again.</p>
   <p><b>Patterns.</b> Copy the current panel, edit the copy and enter an order such as 1 2 2 1. Switch Chain on to repeat that order in 32-position loops at a shared tempo. Click Try Flux demo for a complete example. Undo restores the previous set.</p>
-  <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Select Internal clock for local recording. No MIDI is sent.</p>
+  <p><b>Overdub.</b> Select a unit and pattern in the playback order. Overdub follows the next eight-position turn for that unit. Use a ribbon, Space and arrows, or notes on its input channel. Your held notes replace only the ticks you play. Lift to keep the backing. Stop or cancel to discard.</p>
+  <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Record uses the internal clock. Overdub follows either clock. Note input and sequencer output have separate switches.</p>
+  <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>
 </div></details>
 </main>
+<dialog id="exchange" aria-labelledby="exchangeTitle">
+  <h2 id="exchangeTitle"></h2>
+  <p id="exchangeStats"></p>
+  <ul id="losses"></ul>
+  <button id="acceptStudio"></button>
+  <button id="cancelStudio">Cancel</button>
+</dialog>
 <dialog id="downloads" aria-labelledby="downloadTitle">
   <div class="strip"><h2 id="downloadTitle">Export performance</h2><button id="close" aria-label="Close">×</button></div>
   <p id="take"></p>
@@ -161,8 +204,14 @@
 <script>__audio.js__</script>
 <script>__midi.js__</script>
 <script>__performance.js__</script>
+<script>__dub.js__</script>
+<script>__samples.js__</script>
+<script>__synth.js__</script>
+<script>__project.js__</script>
+<script>__studio.js__</script>
 <script>__ribbon.js__</script>
 <script>__clock.js__</script>
+<script>__ports.js__</script>
 <script>__transport.js__</script>
 <script>__app.js__</script>
 </body>

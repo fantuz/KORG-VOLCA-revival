@@ -11,7 +11,7 @@
   const pad2=n=>String(n).padStart(2,'0')
   const copy=obj=>JSON.parse(JSON.stringify(obj))
   const past=[], rate=44100, length=32
-  let set=model.read(factory), bank='a', lane='synth', slot=0, mask=false
+  let set=model.read(factory), bank='a', lane='synth', slot=0, mask=false, studioSource=null
   const pattern=()=>set.patterns[set.selected]
   let p=pattern().panel, start=0, cursor=0, take, original, editNumber=0, playlist, shown=-1
   const selected=()=>p[bank][lane][slot]
@@ -55,11 +55,16 @@
     readout()
   }
   const transport=TribeTransport.create({makeAudio:audio,tempo:()=>p.bpm,show,
+    frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
   const ribbon=TribeRibbon.create({
     state:()=>({unit:bank,track:pattern().flux[bank],patch:model.patch(pattern())[bank],
-               bpm:p.bpm,external:transport.external}),
-    unlock:transport.unlock, stop, commit:track=>change(()=>{pattern().flux[bank]=track})
+               bpm:p.bpm,external:transport.external,patches:model.patch(pattern())}),
+    position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
+    backing:pos=>TribeDub.phrase(pattern(),take,bank,pos),
+    start:pos=>transport.play(pos,null,true),
+    unlock:transport.unlock, stop,
+    commit:(track,dub)=>change(()=>{pattern().flux[bank]=track},true,dub)
   })
   transport.attach(ribbon)
   function stop(){
@@ -86,33 +91,42 @@
     notice(original?'Demo loaded · Use Link to hear the two units alternate.':
                     'Edited locally · Save project to keep all patterns.')
   }
-  function bind(){
+  function bind(keepPlaying=false){
     p=pattern().panel
     start=pattern().start
     playlist=null
-    shown=-1
-    transport.invalidate()
+    if(!keepPlaying){
+      shown=-1
+      transport.invalidate()
+    }
+    $('mergeStudio').disabled=!studioSource
   }
-  function change(fn,refresh=true){
-    stop()
-    const before=copy(set)
+  function change(fn,refresh=true,keepPlaying=false){
+    if(!keepPlaying)stop()
+    const before=copy(set), source=studioSource
     try{
       fn()
       if(pattern().start>=cycle(pattern().panel))pattern().start=0
       model.validate(set)
     }catch(e){
+      stop()
       set=before
+      studioSource=source
       bind()
       draw()
       notice(e.message)
       return
     }
-    if(JSON.stringify(before)===JSON.stringify(set))return
+    if(source===studioSource && JSON.stringify(before)===JSON.stringify(set))return
     if(past.length===32)past.shift()
-    past.push(before)
+    past.push({before,source})
     editNumber++
-    bind()
+    bind(keepPlaying)
     draw(refresh)
+    if(keepPlaying){
+      try{transport.revise()}
+      catch{stop();transport.invalidate();notice('Overdub saved. Restart playback to hear it.');return}
+    }
     status()
   }
   function toggleActive(){
@@ -317,20 +331,27 @@
       el.setAttribute('aria-label',title)
     }
   }
-  const analogKeys=['depth','hold','target','resonance','drive','seed']
+  const analogKeys=['depth','hold','target','resonance','drive','seed',...Object.keys(model.colors)]
   $('hold').replaceChildren(...TribeAudio.holds.map(k=>new Option(k,k)))
   function analogControls(){
-    const a=pattern().analog[bank]
+    const a={...model.colors,...pattern().analog[bank]}
     for(const key of analogKeys){
       $(key).value=a[key]
       if($(key).type==='range') $(key).oninput()
     }
-    $('analogSummary').textContent=a.depth?a.target+' · '+a.depth+'%':'S&H off'
+    $('seed').disabled=a.lfo!=='hold'
+    $('periodLabel').textContent=a.lfo==='hold'?'Hold in ticks':'¼ cycle in ticks'
+    $('drumTune').disabled=$('drumDecay').disabled=a.drumModel!=='analog'
+    const label=a.lfo==='hold'?'S&H':a.lfo
+    $('analogSummary').textContent=(a.depth?label+' · '+a.depth+'%':'LFO off')+' · '+a.drumModel
   }
   for(const key of analogKeys){
     const el=$(key)
-    if(el.type==='range')el.oninput=()=>{fill(el);$(key+'Out').textContent=el.value+'%'}
-    el.onchange=()=>change(()=>{pattern().analog[bank][key]=key==='target'?el.value:Number(el.value)},false)
+    if(el.type==='range')el.oninput=()=>{fill(el);$(key+'Out').textContent=el.value+(key==='drumTune'?' st':'%')}
+    el.onchange=()=>change(()=>{
+      if(Object.hasOwn(model.colors,key)&&!Object.hasOwn(pattern().analog[bank],key))set=model.upgrade(set)
+      pattern().analog[bank][key]=['target','lfo','drumModel'].includes(key)?el.value:Number(el.value)
+    },false)
   }
   $('pattern').onchange=()=>{
     stop()
@@ -362,6 +383,11 @@
     $('analog').open=true
     notice('Press Play for 1 → 2 → 1. Pattern 2 brings both units together.')
   }
+  $('tryLive').onclick=()=>{
+    load(model.liveDemo(factory))
+    $('analog').open=true
+    notice('Press Play for analog drums and a moving filter. Try Overdub on the next turn.')
+  }
   $('bank').onclick=e=>{
     if(!e.target.dataset.bank) return
     ribbon.cancel()
@@ -376,7 +402,9 @@
   $('undo').onclick=()=>{
     if(!past.length) return
     stop()
-    set=past.pop()
+    const entry=past.pop()
+    set=entry.before
+    studioSource=entry.source
     bind()
     editNumber++
     draw()
@@ -411,27 +439,72 @@
       $('play').click()
     }
   })
-  function load(project){
+  function load(project,source=null){
     const next=model.read(project)
     stop()
     cursor=slot=0
     bank=next.patterns[next.selected].panel.mode==='b'?'b':'a'
     lane='synth'
     mask=false
-    change(()=>{set=next})
+    change(()=>{set=next;studioSource=source})
     bind()
     draw()
   }
   $('reset').onclick=()=>{load(copy(factory));status()}
   $('open').onclick=()=>$('file').click()
+  $('importStudio').onclick=()=>$('file').click()
+  const exchange=$('exchange')
+  $('cancelStudio').onclick=()=>exchange.close()
+  exchange.onclose=()=>{$('acceptStudio').onclick=null}
+  function preview({counts,warnings},title,action,accept){
+    const version=editNumber
+    $('exchangeTitle').textContent=title
+    $('exchangeStats').textContent=counts.patterns+' patterns · '+counts.notes+' synth slots · '+counts.hits+' drum steps'
+    $('losses').replaceChildren(...warnings.map(message=>{
+      const li=document.createElement('li')
+      li.textContent=message
+      return li
+    }))
+    $('acceptStudio').textContent=action
+    $('acceptStudio').onclick=()=>{
+      exchange.close()
+      if(version!==editNumber){notice('Project changed. Review the conversion again.');return}
+      accept()
+    }
+    exchange.showModal()
+  }
+  function studioExport(merge){
+    try{
+      const source=merge?studioSource:null
+      const result=TribeStudio.toStudio(set,source)
+      const samples=Score.sampleCount(result.project)
+      if(samples)result.warnings.push('This copy includes embedded sample audio from '+samples+' parts, even if muted.')
+      const json=JSON.stringify(result.project)+'\n'
+      if(new Blob([json]).size>4194304){notice('Studio projects must fit in 4 MiB. Keep the original and save the simulator set.');return}
+      preview(result,merge?'Update a copy of '+source.name:'New Studio project','Download project',()=>{
+        download(merge?'update.volca.json':'.volca.json',json,'application/json')
+      })
+    }catch{notice('Studio cannot represent this set. Save it as a simulator project.')}
+  }
+  $('exportStudio').onclick=()=>studioExport(false)
+  $('mergeStudio').onclick=()=>studioExport(true)
   $('file').onchange=async()=>{
     const file=$('file').files[0], version=editNumber
     if(!file) return
     $('file').value=''
     try {
-      if(file.size>2097152) throw Error()
+      if(file.size>4194304) throw Error()
       const incoming=JSON.parse(await file.text())
       if(version!==editNumber) {notice('Project edited during import. Please open the file again.');return}
+      if([Score.version,'volca-revival/project-1'].includes(incoming?.format)){
+        const result=TribeStudio.fromStudio(incoming)
+        preview(result,'Import from '+incoming.name,'Import both units',()=>{
+          load(result.set,incoming)
+          $('studio').open=true
+          notice('Studio parts loaded. Use Update a copy to keep the other instruments.')
+        })
+        return
+      }
       load(incoming)
       notice('Project opened. Both units and all pad settings are available.')
     } catch {
@@ -441,7 +514,7 @@
   function download(name,data,type){
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([data],{type}))
-    link.download='Monotribe-'+name
+    link.download='Monotribe'+(name.startsWith('.')?'':'-')+name
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     $('downloads').close()

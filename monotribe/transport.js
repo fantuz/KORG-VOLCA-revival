@@ -2,11 +2,12 @@
 // The display follows the buffer or the selected MIDI input, never a JS timer.
 'use strict'
 globalThis.TribeTransport=(()=>{
-  function create({makeAudio,tempo,show,connected,resetView,notice}){
+  function create({makeAudio,frames,tempo,show,connected,resetView,notice}){
     const $=id=>document.getElementById(id)
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
     let origin, base, speed, running=false, follows=0, candidate
+    let io,timer,pulseStep,pulseTime,pulseTempo
     function unlock(){
       context??=new AudioContext()
       if(context.state==='suspended')context.resume().catch(()=>notice('Audio could not resume.'))
@@ -30,6 +31,8 @@ globalThis.TribeTransport=(()=>{
     function halt(){
       serial++
       cancelAnimationFrame(animation)
+      clearInterval(timer)
+      io?.stop()
       drop()
       running=false
       follows=0
@@ -70,9 +73,35 @@ globalThis.TribeTransport=(()=>{
     function current(){
       return base+Math.max(0,context.currentTime-origin)*speed*cache.count/cache.buffer.duration
     }
-    async function play(position,solo){
+    // A touch between external pulses may advance at most one pulse. Stalled
+    // clocks cannot silently write a recording from the free-running audio.
+    function position(){
+      if(!running)return null
+      if(!midi.selected)return current()
+      return pulseStep+Math.min(1/6,Math.max(0,performance.now()-pulseTime)*pulseTempo/15000)
+    }
+    function service(){
+      if(!running || midi.selected)return
+      const at=current()
+      io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime))
+      ribbon.sync(at)
+    }
+    function revise(){
+      if(!running){cache=null;return}
+      const {bpm,count}=cache, oldSpeed=speed
+      const pcm=makeAudio(bpm), buffer=make(pcm.samples)
+      const pos=current()
+      cache={buffer,bpm,count}
+      io.stop()
+      launch(buffer,pos,count,true)
+      source.playbackRate.value=speed=oldSpeed
+      io.start(frames())
+      io.advance(position(),pulseTempo&&midi.selected?pulseTempo:bpm)
+    }
+    async function play(position,solo,overdub=false){
       if(midi.selected)return
-      stop()
+      if(overdub)halt()
+      else stop()
       const token=serial
       try{
         const ctx=unlock()
@@ -81,6 +110,10 @@ globalThis.TribeTransport=(()=>{
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
         launch(buffer,position,count,true)
+        io.start(frames())
+        service()
+        if(!running || token!==serial)return
+        timer=setInterval(service,12)
         function follow(){
           if(token!==serial || !running)return
           show(Math.floor(current())%count)
@@ -88,7 +121,7 @@ globalThis.TribeTransport=(()=>{
         }
         follow()
       }catch{
-        if(token===serial){halt();notice('Audio unavailable. You can still inspect the trace and export.')}
+        if(token===serial){stop();notice('Audio unavailable. You can still inspect the trace and export.')}
       }
     }
     function pulse(e){
@@ -103,6 +136,7 @@ globalThis.TribeTransport=(()=>{
       }
       const {count,buffer,bpm}=cache
       const pos=e.position
+      if(!running)io.start(frames())
       if(refresh || Math.abs(pos-current())>.7)launch(buffer,pos,count,true)
       else {
         base=current()
@@ -111,6 +145,12 @@ globalThis.TribeTransport=(()=>{
       const error=Math.max(-.035,Math.min(.035,(pos-base)*.1))
       speed=(target/bpm)*(1+error)
       source.playbackRate.value=speed
+      pulseStep=pos
+      pulseTime=performance.now()
+      pulseTempo=target
+      io.advance(pos,target,pulseTime)
+      if(!running)return
+      ribbon.sync(pos)
       show(Math.floor(pos)%count)
       $('midiState').textContent=(e.bpm===null?'Finding tempo':e.bpm+' BPM')+' · Position '+(Math.floor(pos)+1)
     }
@@ -128,6 +168,7 @@ globalThis.TribeTransport=(()=>{
           return
         }
         halt()
+        if(['stop','pause','disconnect','loss'].includes(e.type))ribbon?.cancel()
         resetView()
         const labels={start:'Waiting for first clock',continue:'Waiting to continue',
           stop:'Stopped',pause:'Paused locally',loss:'Clock lost',disconnect:'Disconnected',
@@ -142,7 +183,7 @@ globalThis.TribeTransport=(()=>{
       midi.close()
       cache=null
       $('midiConnect').textContent='Enable MIDI input'
-      $('midiState').textContent='Internal clock · No MIDI is sent.'
+      $('midiState').textContent='Internal clock'
       connected()
     }
     $('midiConnect').onclick=async()=>{
@@ -173,8 +214,9 @@ globalThis.TribeTransport=(()=>{
       paint()
       connected()
     }
-    window.addEventListener('pagehide',close)
-    return {play,stop,unlock,attach(view){ribbon=view},invalidate(){cache=null},
+    io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e)})
+    window.addEventListener('pagehide',()=>{close();io.close()})
+    return {play,stop,unlock,position,revise,attach(view){ribbon=view},invalidate(){cache=null},
       get external(){return !!midi.selected},get running(){return running}}
   }
   return {create}

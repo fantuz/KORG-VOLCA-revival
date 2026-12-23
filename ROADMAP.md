@@ -64,7 +64,9 @@ The milestones below describe an order of work. Their numbers refer to project m
 
 **Monotribe firmware experiment**
 
-The [dual simulator](monotribe/simulator.md) runs original Thumb programs for the sequencer and Flux gates. [Performance controls](monotribe/performance.md) add ribbon recording, sample and hold, MIDI clock and ordered loops. [Compare the complete saves](recovery/monotribe_performance.md) before comparing audio.
+The [dual simulator](monotribe/simulator.md) runs original Thumb programs for the sequencer and Flux gates. [Live performance](monotribe/live.md) includes incoming and outgoing notes, overdubbing on either clock, LFO waveforms and analog-style drums. [Exchange native Studio projects](monotribe/studio.md), [compare complete saves](recovery/monotribe_performance.md) and [inspect previously captured MIDI](recovery/monotribe_log.md).
+
+Next software checks cover dense overdub buffer changes under CPU load, long clock-following sessions, and different input and output latency offsets. Preserve exact ribbon events and intermediate drum hits alongside the Studio projection. Check a long arrangement for phase changes on repeated scenes and explore independent level and decay controls per drum.
 
 Next, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 

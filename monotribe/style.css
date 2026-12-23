@@ -139,7 +139,20 @@ summary{cursor:pointer;width:fit-content}
 .notes p,dialog p{margin:10px 0}
 .patterns,.cluster,.ribbonHead,.ribbonFoot,.connection{display:flex;align-items:center;gap:8px}
 .patterns,.ribbonHead,.ribbonFoot{justify-content:space-between}
-.patterns,#sync{padding:11px 26px;background:#202325;border-block:1px solid #161819}
+.patterns,#sync,#ports,#studio{padding:11px 26px;background:#202325;border-block:1px solid #161819}
+#ports,#studio{border-top:0}
+#ports p,#studio p{color:var(--muted);margin:10px 0 3px;line-height:1.5}
+#portState,#studio summary span{color:var(--mint);font:12px/1.5 var(--mono);margin-left:10px;overflow-wrap:anywhere}
+#ports .connection>label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+#ports .connection>label select{width:68px}
+#ports .connection>button:not(#panic){min-width:148px}
+#ports .connection>select{min-width:0;max-width:100%}
+#exchange{max-height:90vh;overflow:auto}
+#exchange ul{padding-left:18px;color:#e2e3dd;font-size:14px;line-height:1.5}
+#exchange li+li{margin-top:6px}
+#acceptStudio,#tryLive{background:var(--mint);color:#152120;border:1px solid #86d9bd}
+#panic,#dub{color:var(--orange)}
+#dub[aria-pressed=true]{background:var(--orange);color:#171b1c}
 .patterns,.ribbonHead,.connection{flex-wrap:wrap}
 .cluster{min-width:0}
 .cluster .cap{margin:0 4px 0 0}
@@ -176,7 +189,7 @@ summary{cursor:pointer;width:fit-content}
 .connection select{width:min(270px,100%);text-overflow:ellipsis}
 #midiState{color:var(--muted)}
 @media(max-width:760px){
- .patterns,.ribbonPanel,#sync{padding:10px 12px}
+ .patterns,.ribbonPanel,#sync,#ports,#studio{padding:10px 12px}
  .patterns .cluster:nth-child(2){order:3;width:100%}
  #order{flex:1}
  .cluster{gap:5px}
@@ -186,6 +199,16 @@ summary{cursor:pointer;width:fit-content}
  .modulation{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:500px){
+ .demos{width:100%}
+ .demos button{flex:1}
+ .ribbonHead .cluster:last-child{flex-wrap:wrap}
+ #record,#dub{min-width:76px}
+ #ports .connection>select{width:100%}
+ #ports .connection label{font-size:12px}
+ #ports .connection{gap:6px}
+ #ports .connection>label select{width:59px}
+ #portState,#studio summary span{display:block;margin:4px 0 0}
+ #analogSummary{overflow-wrap:anywhere}
  .ribbonHead .cluster{width:100%;justify-content:space-between}
  .ribbonHead .cluster:last-child>*{flex:1}
  #ribbonPitch{min-width:42px}
@@ -252,6 +275,8 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
  #hint,.foot{font-size:12px}
 }
 @media(max-width:390px){
+ .ribbonHead .cluster:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ribbonHead #speed{max-width:none;width:100%}
  .brand{font-size:0}
  .brand svg{width:27px}
  #grid{grid-template-columns:34px repeat(8,minmax(0,1fr))}

@@ -2,7 +2,7 @@
 
 **[Play in a browser](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Standalone HTML](../docs/monotribe.html) · [Flux, sound, patterns and MIDI sync](performance.md) · [Compare two saves](../recovery/monotribe_performance.md)
 
-This experiment runs a new sequencer for two virtual instruments. Open the page, choose **Link** and press **Play**. The first loop takes four seconds at 120 BPM. For offline use, download the HTML file and open it locally. The page needs no external libraries or samples. Only **Enable MIDI input** requests MIDI access. Save your work before closing the tab.
+This experiment runs a new sequencer for two virtual instruments. Open the page, choose **Link** and press **Play**. The first loop takes four seconds at 120 BPM. For offline use, download the HTML file and open it locally. The page needs no external libraries or samples. [Note input, output and clock](live.md) each require an explicit selection. Save your work before closing the tab.
 
 ## Hear what a skipped pad changes
 
@@ -28,7 +28,7 @@ The two marks on a pad show its opening and midpoint. The white strips mark the 
 
 ## Keep a project or take it to a DAW
 
-**Save project** stores both units, including disabled material, tone controls, tempo and playback mode. **Open** validates both legacy `monotribe-panel/1` files and [extended `monotribe-set/1` projects](performance.md#arrange-and-export) before replacing the project. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
+**Save project** stores both units, including disabled material, tone controls, tempo and playback mode. **Open** validates legacy `monotribe-panel/1` files and both [set versions](live.md#save-the-performance) before replacing the project. [Studio projects](studio.md) open with a conversion preview. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
 
 | Export | Contents |
 | --- | --- |
@@ -84,9 +84,13 @@ To regenerate the self-contained page and repeat the automated comparisons, use 
 python -m monotribe.page
 python -m unittest monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
 node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
+node --test monotribe/test_dub.cjs monotribe/test_ports.cjs monotribe/test_studio.cjs
+python -m unittest recovery.test_midilog recovery.test_monotribe_log
 node monotribe/test_panel_ui.cjs
 node monotribe/test_clock_ui.cjs
 node monotribe/test_performance_ui.cjs
+node monotribe/test_ports_ui.cjs
+node monotribe/test_live_ui.cjs
 ```
 
 The CPU tests exercise skipped pads, rests, roll collisions, zero pitch, all 24 gate lengths, handoffs, the final 16-bit position and the program’s memory limits. Forty generated edits compare both interpreters with both reference models. The browser checks cover legacy and extended saves, invalid imports, mouse and keyboard recording, chained playback, fake MIDI inputs, clock loss, downloads and unwanted requests.

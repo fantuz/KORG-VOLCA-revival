@@ -2,7 +2,7 @@
 'use strict'
 const {test}=require('node:test')
 const {deepStrictEqual:eq,ok,rejects}=require('node:assert/strict')
-const {create}=require('./clock.js')
+const {create,device}=require('./clock.js')
 
 function deferred() {
   let resolve,reject
@@ -246,4 +246,30 @@ test('notes, CC, unrelated real-time and malformed messages cannot move the play
   for (const data of [[144,60,90],[176,1,20],[0xf2,0x80,0],[0xf2,0,0x80],[0xf2,100],
     [0xf0,1,0xf7],[0xfe],[0xfa,0xf8],[0xf2],[]]) send(data)
   eq(events,[])
+})
+
+test('clock and note listeners share one input until both have released it',async()=>{
+  const {midi,browser,a,access,connect,events,send}=fixture()
+  const notes=[]
+  const link=device('input',{ports(){},receive:e=>notes.push(e.data[0]),detach(){}},browser)
+  await connect()
+  await link.enable()
+  await link.select(a.id)
+  send([144,60,127])
+  send(0xfa)
+  eq(notes,[144,0xfa])
+  eq(events.at(-1).type,'start')
+  link.close()
+  send(0xf8)
+  eq([a.closes,notes.length,events.at(-1).type],[0,2,'tick'])
+  await link.enable()
+  await link.select(a.id)
+  midi.close()
+  send(0xf8)
+  eq([a.closes,notes.length,events.at(-1).type],[0,3,'pause'])
+  a.state='disconnected'
+  access.onstatechange()
+  eq([link.selected,a.closes,a.onmidimessage],['',1,null])
+  link.close()
+  eq(access.onstatechange,null)
 })

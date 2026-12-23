@@ -64,7 +64,7 @@ function worksheets(a,b){
 }
 
 function compare(before,after,sheetA,sheetB){
-  const a=performance.read(before),b=performance.read(after)
+  const a=performance.upgrade(before),b=performance.upgrade(after)
   if((sheetA===undefined)!==(sheetB===undefined))throw Error('Supply both worksheets or neither.')
   return {formats:[before.format,after.format],sameProject:same(a,b),
     chainChanged:a.chain!==b.chain,selectionChanged:a.selected!==b.selected,

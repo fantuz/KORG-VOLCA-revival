@@ -17,9 +17,9 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Play the dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Record Flux, chain patterns and use MIDI clock](monotribe/performance.md) · [Edit two panels](monotribe/simulator.md) · [Check a saved performance](recovery/monotribe_performance.md)
+**[Play the dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [MIDI in/out and overdubbing](monotribe/live.md) · [Exchange Studio projects](monotribe/studio.md) · [Check a saved performance](recovery/monotribe_performance.md)
 
-Choose **Try Flux demo** and **Play**. Hear the ribbon glide over alternating eight-step turns, then hear both instruments together. Change the sample-and-hold seed on just one unit and export the 12-second chain.
+Choose **Live demo** and **Play**. Follow A and B through alternating turns and a duet. Change a drum kit, try five LFO shapes and overdub a slide. Export the 12-second chain or preview the changes before updating a copy of a Studio project. [Inspect an existing MIDI log](recovery/monotribe_log.md) separately.
 
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 

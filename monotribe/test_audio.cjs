@@ -1,7 +1,7 @@
 'use strict'
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {render, wav, live, analogDefaults, holds} = require('./audio.js')
+const {render, wav, live, hit:monitorHit, analogDefaults, holds} = require('./audio.js')
 
 const frame = (index, data={}) => ({index, unit:'a', volume:127, hits:[], notes:[], ...data})
 const tone = (data={}) => ({pitch:69, tick:0, gate:24, tie:false, ...data})
@@ -192,7 +192,77 @@ test('resonance boosts the cutoff region and drive shapes the signal without alt
   }
 })
 
-test('preview releases before stopping the oscillator, then disconnects the control and sound graph', () => {
+test('periodic pitch and filter sweeps repeat in four quarters and survive seeking and ties', () => {
+  const rows=Array.from({length:8},(_,i)=>frame(i,{notes:[tone()]}))
+  const play=(lfo,target='pitch',opts={},frames=rows,bpm=120)=>
+    render(frames,bpm,48000,{a:{...patch.a,cutoff:1350,lfo,target,depth:100,...opts}})
+  // Rising zero crossings in the middle 100 ms of the four A4 gates.
+  // One held quarter per gate at 120 BPM. Filter sweeps preserve pitch.
+  const expected={triangle:[32,63,63,32],saw:[26,37,52,74],sine:[71,71,28,28],square:[88,88,22,22]}
+  for(const [lfo,pitches] of Object.entries(expected)){
+    const pitch=play(lfo), filter=play(lfo,'filter'), both=play(lfo,'both')
+    assert.notDeepEqual(pitch,both)
+    assert.notDeepEqual(filter,both)
+    for(const pcm of [pitch,filter,both]){
+      assert.deepEqual(pcm.slice(0,24000),pcm.slice(24000))
+      for(const [i,count] of pitches.entries()){
+        const start=i*6000+600
+        const crossings=pcm.slice(start,start+4800).filter((x,j)=>x>=0 && pcm[start+j-1]<0)
+        assert.ok(Math.abs(crossings.length-(pcm===filter?44:count))<=1,lfo+' quarter '+i)
+      }
+    }
+    assert.deepEqual(pitch,play(lfo,'pitch',{seed:909}))
+    assert.deepEqual(both.slice(12000,18000),play(lfo,'both',{},[rows[2]]))
+    assert.deepEqual(play(lfo,'both',{depth:0}),play('hold','pitch',{depth:0}))
+    const tied=rows.map((_,i)=>frame(i,{notes:[tone({tie:i!==0})]}))
+    assert.deepEqual(play(lfo,'both',{},tied),play(lfo,'both',{hold:12},tied.slice(0,4),60))
+    const extreme=play(lfo,'both',{hold:1,resonance:100,cutoff:10000},rows,240)
+    assert.ok(extreme.every(x=>Math.abs(x)<.901))
+  }
+})
+
+test('the optional kit retunes, changes tail length and separates kick, snare and metal', () => {
+  const roughness=[]
+  for(const part of ['kick','snare','hat']){
+    const pad=frame(0,{hits:[hit(part)]})
+    const rows=[pad,frame(1),frame(2)]
+    const play=(drumTune=0,drumDecay=100,drumModel='analog')=>
+      render(rows,120,48000,{a:{drumTune,drumDecay,drumModel}})
+    const dry=render(rows,120,48000)
+    assert.deepEqual(dry,play(12,25,'classic'))
+    const solo=play(), up=play(12), down=play(-12)
+    assert.notDeepEqual(solo,dry)
+    assert.deepEqual(solo,play())
+    assert.equal(solo[0],0)
+    assert.equal(solo.at(-1),0)
+    assert.ok(rms(play(0,200).slice(2400))>rms(play(0,25).slice(2400))*4)
+    const rough=x=>rms(x.map((v,i)=>v-(x[i-1]??0)))/rms(x)
+    assert.ok(rough(down)<rough(solo) && rough(solo)<rough(up))
+    roughness.push(rough(solo))
+    if(part==='kick'){
+      const rises=(pcm,at)=>pcm.slice(at,at+4800).filter((v,i)=>v>=0&&pcm[at+i-1]<0).length
+      assert.ok(rises(solo,0)>rises(solo,4800))
+      for(const [pcm,hz] of [[down,24.5],[solo,49],[up,98]])
+        assert.ok(Math.abs(rises(pcm,4800)-hz/10)<=1)
+    }
+    const setting={a:{drumModel:'analog',drumDecay:200}}
+    const linked=render([pad,frame(1,{unit:'b'})],120,48000,setting)
+    assert.ok(!silent(linked.slice(4800,5400)))
+    assert.ok(silent(linked.slice(5999)))
+    const roll=render([frame(0,{hits:[hit(part),hit(part,12)]})],120,48000,setting)
+    assert.deepEqual(roll.slice(0,3000),roll.slice(3000))
+  }
+  assert.ok(roughness[0]<.1 && roughness[1]>.4 && roughness[2]>roughness[1])
+  const hits=['kick','snare','hat'].map(part=>hit(part))
+  const rows=['a','b'].map(unit=>frame(0,{unit,hits}))
+  const p={drumModel:'analog',drumDecay:200}
+  for(const rate of [8000,192000]){
+    const pcm=render(rows,240,rate,{a:{...p,drumTune:-12},b:{...p,drumTune:12}})
+    assert.ok(pcm.every(x=>Math.abs(x)<.901))
+  }
+})
+
+function mockContext(){
   const nodes=[],automated=[]
   const param=()=>({
     value:1,
@@ -211,7 +281,15 @@ test('preview releases before stopping the oscillator, then disconnects the cont
   }
   const ctx={currentTime:1,state:'running',sampleRate:48000,destination:{},
     createOscillator:make,createGain:make,createBiquadFilter:make,createWaveShaper:make,
-    createBufferSource:make,createBuffer:(_,size)=>({getChannelData:()=>new Float32Array(size)})}
+    createBufferSource:make,createBuffer:(_,size)=>{
+      const data=new Float32Array(size)
+      return {getChannelData:()=>data}
+    }}
+  return {ctx,nodes,automated}
+}
+
+test('preview releases before stopping the oscillator, then disconnects the control and sound graph', () => {
+  const {ctx,nodes,automated}=mockContext()
   const v=live(ctx,{depth:90,target:'both',hold:12,resonance:75,drive:55},120)
   v.start(69.5)
   const osc=nodes[0],mod=nodes.find(n=>n.loop)
@@ -234,12 +312,61 @@ test('preview releases before stopping the oscillator, then disconnects the cont
   assert.equal(automated.length,count)
 })
 
+test('spectral controls share a four-quarter live clock at the selected depth', () => {
+  for(const [lfo,values] of Object.entries({
+    triangle:[-.5,0,.5,0], saw:[-.5,-.25,0,.25], sine:[0,.5,0,-.5], square:[.5,.5,-.5,-.5]
+  })){
+    const {ctx,nodes}=mockContext()
+    const v=live(ctx,{depth:50,lfo,hold:24,target:'both'},120)
+    v.start(69)
+    const source=nodes.find(n=>n.loop), samples=source.buffer.getChannelData(0)
+    assert.equal(samples.length/source.playbackRate.value/ctx.sampleRate,.5)
+    values.forEach((value,i)=>assert.ok(Math.abs(samples[i*samples.length/4]-value)<1e-6))
+    v.stop()
+    nodes[0].onended()
+    assert.ok(nodes.every(n=>n.removed))
+  }
+})
+
+test('one-shot MIDI hits share rendered drum samples, velocity and cleanup', () => {
+  for(const drumModel of ['classic','analog']) for(const part of ['kick','snare','hat']){
+    const {ctx,nodes,automated}=mockContext()
+    const settings={drumModel,drumTune:4,drumDecay:50}
+    monitorHit(ctx,settings,part,0).stop()
+    assert.equal(nodes.length,0)
+    const first=monitorHit(ctx,settings,part,63)
+    const [source,gain]=nodes
+    assert.equal(source.began,ctx.currentTime)
+    assert.equal(gain.gain.value,.9*63/127)
+    const samples=source.buffer.getChannelData(0)
+    const pcm=render([frame(0,{hits:[hit(part,0,63)]})],120,48000,{a:settings})
+    assert.ok(pcm.slice(0,1200).every((v,i)=>Math.abs(v-.9*Math.tanh(samples[i]*63/127))<1e-6))
+    assert.ok(samples.at(-1)===0)
+    ctx.currentTime=2
+    first.stop()
+    assert.deepEqual(automated.at(-1),['linear',0,2.003])
+    assert.equal(source.ended,2.004)
+    source.onended()
+    first.stop()
+    const second=monitorHit(ctx,settings,part)
+    assert.equal(nodes[2].buffer,source.buffer)
+    nodes[2].onended()
+    second.stop()
+    assert.ok(nodes.every(n=>n.removed))
+  }
+})
+
 test('invalid controls and malformed Flux strokes cannot reach either voice', () => {
   for(const p of [{depth:101},{hold:0},{hold:17},{seed:0},{seed:65536},{target:'invalid'},
+                  {lfo:'noise'},{drumModel:'bad'},{drumTune:-13},{drumTune:13},{drumTune:1.5},
+                  {drumDecay:24},{drumDecay:201},{drumDecay:50.5},
                   {drive:-1},{resonance:NaN},{depth:3.5}]) {
     assert.throws(()=>render([frame(0)],120,44100,{a:p}),RangeError)
     assert.throws(()=>live({},p),RangeError)
+    assert.throws(()=>monitorHit({},p,'kick'),RangeError)
   }
+  for(const [part,level] of [['tom',100],['kick',-1],['snare',128],['hat',1.5]])
+    assert.throws(()=>monitorHit({},{},part,level),RangeError)
   for(const bad of [{pitch:60.3},{pitch:NaN,flux:true},{pitch:-.5,flux:true},
                     {tick:24,gate:1,flux:true},{tick:10.5,gate:1,flux:true},
                     {flux:true,tie:true},{flux:1}])

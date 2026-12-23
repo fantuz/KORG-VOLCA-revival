@@ -4,6 +4,8 @@
 
 Choose **Try Flux demo** and **Play**. At 120 BPM you hear four seconds of A and B alternating, four seconds of both instruments playing together, then the opening pattern again. Watch the order indicator and the trace as pattern 2 starts. Stop, switch **Flux** off for A, then listen again to hear its underlying pad phrase. Save your own work before switching demos.
 
+For synchronized recording, incoming notes, output routing, LFO shapes and the drum kit, use the [live guide](live.md). For native project sharing, see [Studio exchange](studio.md).
+
 ## Record a ribbon take
 
 1. Select **Unit A** or **Unit B**. Check the playback mode includes that unit. Drag on the ribbon to preview sound. The editor and the playback mode are independent.
@@ -16,7 +18,7 @@ The gesture repeats every eight **local** positions of that unit. In Link, each 
 
 ## Shape the sound
 
-Expand **Analog & sample-and-hold** for the selected instrument. Start with Filter, depth 30%, a hold of 12 ticks and seed 309. Play twice, then change only the seed. Try a short hold on Pitch at low depth for a subtler effect.
+Expand **Analog sound · LFO & drums** for the selected instrument. Start with Filter, depth 30%, a hold of 12 ticks and seed 309. Play twice, then change only the seed. Try a short hold on Pitch at low depth for a subtler effect.
 
 | Control | Simulator behavior |
 | --- | --- |
@@ -32,7 +34,7 @@ The live preview uses Web Audio nodes and starts a new modulation cycle on conta
 
 **+ Copy** duplicates both panels, their ribbons, tone settings and the loop position. Edit the copy and enter an order such as `1 2 2 1`. Press Enter and turn **Chain** on. Each entry plays the saved 32-position window of its pattern. Each window starts fresh, with no carried notes or drum tails. Up to eight patterns share one tempo between 40 and 240 BPM. An order holds up to 16 entries. Deleting a pattern removes its occurrences and renumbers higher slots. Up to 32 edits can be undone in the tab.
 
-**Save project** keeps the complete editable set, even patterns outside the order. **Open** accepts the original `monotribe-panel/1` and the extended `monotribe-set/1` format. A basic single pattern can still save as the original format. A set stores the selected slot, chain switch, zero-based order and each pattern’s start, panel, analog settings and Flux events for A and B. Practice speed, ribbon range, MIDI port, undo history and playhead are session controls. Keep project files private and separate from Studio projects.
+**Save project** keeps the complete editable set, even patterns outside the order. **Open** accepts the original `monotribe-panel/1` and both `monotribe-set/1` and [`monotribe-set/2`](live.md#save-the-performance). A basic single pattern can still save as the original format. A set stores the selected slot, chain switch, zero-based order and each pattern’s start, panel, analog settings and Flux events for A and B. Practice speed, ribbon range, MIDI port, undo history and playhead are session controls. Keep project files private and separate from Studio projects.
 
 | Export | Use |
 | --- | --- |
@@ -46,9 +48,9 @@ WAV preserves the rendered mono sound. MIDI preserves attacks, gates, drum rolls
 
 Use the [HTTPS page](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) in a browser with [Web MIDI](https://developer.mozilla.org/en-US/docs/Web/API/Web_MIDI_API), preferably current desktop Chrome or Edge. Internal playback, recording and file export work without MIDI permission.
 
-1. Expand **MIDI sync** and choose **Enable MIDI input**. Grant access, then select the clock source. The simulator listens to one input. It requests no SysEx, ignores notes and sends no MIDI.
+1. Expand **MIDI sync** and choose **Enable MIDI input**. Grant access, then select the clock source. The clock listener follows one input. Note monitoring and sequencer output are separate [opt-in controls](live.md#connect-a-keyboard-and-a-daw).
 2. Send MIDI Clock at 24 pulses per quarter note. **Start** resets to the beginning. **Continue** resumes the retained position. The first clock pulse after either command starts playback. While stopped, Song Position Pointer selects a sixteenth within the repeating loop or chain. Six pulses advance one position.
-3. Send **Stop** or stop locally. A 250 ms clock gap or a disconnected input stops playback. Clock pulses alone cannot restart it. Reselect a disconnected port and send Start or Continue. Choose **Internal clock** to record Flux again.
+3. Send **Stop** or stop locally. A 250 ms clock gap or a disconnected input stops playback. Clock pulses alone cannot restart it. Reselect a disconnected port and send Start or Continue. Choose **Internal clock** for a replacement take or **Overdub** to record on external clock.
 
 Set the project tempo near the master tempo before starting. The clock follower estimates 40–240 BPM from recent timestamps. It corrects phase using playback rate and seeks again for large errors. Tempo changes can briefly affect pitch or introduce a gap while a new buffer renders. Exports always use the project tempo. Tests use simulated ports. Real device latency and analog SYNC behavior remain unmeasured.
 

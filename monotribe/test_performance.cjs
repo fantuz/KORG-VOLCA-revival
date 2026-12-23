@@ -68,7 +68,7 @@ test('project saves retain inactive events, slots and order without changing an 
 })
 
 test('chain, edited loop and densest two-unit ribbon agree with Unicorn tick for tick',()=>{
-  const cases=[demo(),demo(),demo()]
+  const cases=[demo(),demo(),model.liveDemo(program.project)]
   cases[1].patterns[0].start=64
   const dense=cases[2].patterns[1]
   dense.start=32

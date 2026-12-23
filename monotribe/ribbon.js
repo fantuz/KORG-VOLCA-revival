@@ -1,12 +1,18 @@
 // Local monophonic ribbon. No microphone or device API is used.
 'use strict'
 globalThis.TribeRibbon=(()=>{
-  function create({state,unlock,stop,commit}){
+  function create({state,unlock,stop,commit,position,next,backing,start}){
     const $=id=>document.getElementById(id)
     const strip=$('ribbon'),rec=$('record'), msg=$('recordStatus')
     let armed=false, capture=null, t0, duration, animation, contact=null, voice, cents=6000
+    const dub=$('dub'), monitored=new Map()
+    let synced=false,turn=null,last=0,heldPitch
     function bounds(){return $('range').value==='wide'?[24,96]:[48,72]}
-    function tick(){return Math.min(192,Math.floor(192*(performance.now()-t0)/duration))}
+    function tick(pos=position()){
+      if(!synced)return Math.min(192,Math.floor(192*(performance.now()-t0)/duration))
+      if(pos!==null && turn!==null)last=Math.min(192,Math.max(last,Math.floor(24*(pos-turn))))
+      return last
+    }
     function plot(track){
       // Horizontal axis is time. Vertical position shows pitch, including bends.
       const [lo,hi]=bounds()
@@ -27,11 +33,14 @@ globalThis.TribeRibbon=(()=>{
       strip.setAttribute('aria-valuenow',cents/100)
       $('flux').setAttribute('aria-pressed',String(track.on))
       $('flux').disabled=$('erase').disabled=!track.events.length||armed
-      rec.disabled=external
-      rec.textContent=capture?'Finish':armed?'Cancel':'Record'
-      rec.setAttribute('aria-pressed',String(armed))
+      rec.disabled=external||synced
+      rec.textContent=synced?'Record':capture?'Finish':armed?'Cancel':'Record'
+      rec.setAttribute('aria-pressed',String(armed&&!synced))
+      dub.disabled=armed&&!synced
+      dub.textContent=synced?'Cancel':'Overdub'
+      dub.setAttribute('aria-pressed',String(synced))
       $('range').disabled=$('speed').disabled=armed
-      if (!armed) msg.textContent=external?'Switch to Internal clock to record.':
+      if (!armed) msg.textContent=external?'Overdub follows MIDI clock. Record needs Internal clock.':
         track.events.length?track.events.length+' pitch events · '+(track.on?'Flux playing':'Pads playing'):
         'Drag to play. Press Record to capture eight positions.'
       plot(track)
@@ -47,10 +56,15 @@ globalThis.TribeRibbon=(()=>{
     }
     function cancel(){
       release()
+      for(const item of monitored.values())item.voice.stop()
+      monitored.clear()
       cancelAnimationFrame(animation)
       $('progress').style.width='0'
       armed=false
       capture=null
+      synced=false
+      turn=null
+      last=0
       display()
     }
     function finish(){
@@ -67,6 +81,44 @@ globalThis.TribeRibbon=(()=>{
       msg.textContent='Recording '+(1+Math.floor(t/24))+' / 8 · Lift for a rest. Esc cancels.'
       animation=requestAnimationFrame(follow)
     }
+    function sync(pos){
+      if(!synced)return
+      turn??=next(pos)
+      if(pos<turn){
+        msg.textContent='Armed · '+Math.ceil(turn-pos)+' steps until the next turn. Hold to start on beat.'
+        return
+      }
+      if(!capture){
+        capture=TribePerformance.record()
+        if(contact!==null)capture.write(0,heldPitch)
+      }
+      const t=tick(pos)
+      if(t===192){
+        const events=capture.finish(192), from=turn
+        capture=null
+        cancel()
+        if(events.length)commit({on:true,events:TribeDub.merge(backing(from),events)},true)
+        else msg.textContent='No notes played. Original phrase kept.'
+        return
+      }
+      $('progress').style.width=t/192*100+'%'
+      msg.textContent='Overdub '+(1+Math.floor(t/24))+' / 8 · Lift to keep the original.'
+    }
+    dub.onclick=()=>{
+      if(synced){cancel();return}
+      const pos=position()
+      if(next(0)===null){msg.textContent='Select a unit and pattern in the playback order.';return}
+      cancel()
+      synced=armed=true
+      display()
+      if(pos===null && state().external){
+        msg.textContent='Armed · Send Start or Continue and MIDI clock.'
+      }else{
+        turn=next(pos??0)
+        if(pos===null)start(turn)
+        else sync(pos)
+      }
+    }
     function move(value,first=false,at=null){
       const [lo,hi]=bounds()
       value=Math.max(lo,Math.min(hi,value))
@@ -74,6 +126,7 @@ globalThis.TribeRibbon=(()=>{
       strip.setAttribute('aria-valuenow',cents/100)
       strip.style.setProperty('--touch',(cents/100-lo)*100/(hi-lo)+'%')
       if(contact===null)return
+      heldPitch=cents
       $('ribbonPitch').textContent=(cents/100).toFixed(2)
       if(capture)capture.write(at??tick(),cents)
       try {
@@ -93,7 +146,7 @@ globalThis.TribeRibbon=(()=>{
       // Mark the contact before allocating the preview voice. Even a slow
       // first AudioContext must leave tick zero on the downbeat.
       const at=capture?tick():0
-      if(armed && !capture){
+      if(armed && !capture && !synced){
         t0=performance.now()
         duration=8*15000/bpm*Number($('speed').value)
         capture=TribePerformance.record()
@@ -103,6 +156,51 @@ globalThis.TribeRibbon=(()=>{
       try {voice=TribeAudio.live(unlock(),patch,bpm)}
       catch {msg.textContent='Live audio unavailable. Gesture capture is still available.'}
       move(value,true,at)
+    }
+    // Notes are local monitors only. A synth on the armed unit can write to
+    // the same take as the ribbon without forwarding the input to a port.
+    function note({unit,part,pitch,velocity,bend=0,move=false}){
+      const key=unit+part, old=monitored.get(key)
+      const {patches,bpm,unit:editing}=state()
+      const actual=Math.max(0,Math.min(12700,pitch*100+bend))
+      if(move){
+        if(contact==='midi'+pitch&&editing===unit){
+          heldPitch=actual
+          if(capture)capture.write(tick(),actual)
+          $('ribbonPitch').textContent='MIDI '+actual/100
+          voice?.move(actual/100,velocity)
+        }else if(old?.pitch===pitch)old.voice.move(actual/100,velocity)
+        return
+      }
+      if(part==='synth'&&armed&&editing===unit){
+        if(!velocity){if(contact==='midi'+pitch)release();return}
+        if(contact!==null && !String(contact).startsWith('midi'))return
+        release()
+        contact='midi'+pitch
+        heldPitch=actual
+        if(!synced&&!capture){
+          t0=performance.now()
+          duration=8*15000/bpm*Number($('speed').value)
+          capture=TribePerformance.record()
+          display()
+          follow()
+        }
+        if(capture)capture.write(tick(),heldPitch)
+        $('ribbonPitch').textContent='MIDI '+actual/100
+        try{voice=TribeAudio.live(unlock(),patches[unit],bpm);voice.start(actual/100,velocity)}
+        catch{msg.textContent='Live preview unavailable.'}
+        return
+      }
+      if(!velocity && (part!=='synth'||old?.pitch!==pitch))return
+      old?.voice.stop()
+      monitored.delete(key)
+      if(!velocity)return
+      try{
+        const instrument=part==='synth'?TribeAudio.live(unlock(),patches[unit],bpm)
+          :TribeAudio.hit(unlock(),patches[unit],part,velocity)
+        if(part==='synth')instrument.start(actual/100,velocity)
+        monitored.set(key,{voice:instrument,pitch})
+      }catch{msg.textContent='MIDI preview unavailable.'}
     }
     function pointer(e){
       const rect=strip.getBoundingClientRect(), [lo,hi]=bounds()
@@ -143,7 +241,7 @@ globalThis.TribeRibbon=(()=>{
     window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
     display()
-    return {display,cancel}
+    return {display,cancel,sync,note}
   }
   return {create}
 })()

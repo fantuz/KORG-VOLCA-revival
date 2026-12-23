@@ -1,5 +1,17 @@
 # Release notes
 
+## [Monotribe live simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
+
+| Try it | What changed |
+| --- | --- |
+| [Play a keyboard or run a synth](monotribe/live.md#connect-a-keyboard-and-a-daw) | Separate note input, sequencer output and clock, adjustable synth channels, pitch bends, optional Studio drum lanes and Panic |
+| [Overdub a turn](monotribe/live.md#record-or-overdub) | Punch in a gesture on local or external time. Untouched notes and the other instrument survive. |
+| [Live demo](monotribe/live.md#design-a-sound) | Choose five modulation shapes and compare the Classic and Analog drum kits with tuning and decay. |
+| [Exchange Studio projects](monotribe/studio.md) | Review a conversion, create a project or update the two Monotribes in a copy while keeping the rest of the arrangement. |
+| [Inspect an existing MIDI capture](recovery/monotribe_log.md) | Review observed notes, controllers, pitch wheel and clock gaps separately for both directions. |
+
+The standalone page uses the existing Studio 2.25 project format. Timing, the two MIDI retrofits and hardware recovery still need physical evidence.
+
 ## [Monotribe performance simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
 
 | Try it | What changed |

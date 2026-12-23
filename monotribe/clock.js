@@ -21,7 +21,6 @@ globalThis.TribeClock = (() => {
   }
 
   function create({event,ports}, browser=globalThis) {
-    let access=null, input=null, opening=null, version=0
     let running=false, pulse=0, bpm=null, watchdog=null
     let lastReceipt, lastStamp
     const times=[]
@@ -96,34 +95,81 @@ globalThis.TribeClock = (() => {
       }
     }
 
-    function list() {
-      const choices=[]
-      if (access) for (const port of access.inputs.values()) {
-        if (port.state!=='disconnected')
-          choices.push({id:port.id,name:port.name||'Input '+(choices.length+1)})
-      }
-      ports(choices)
-    }
-    function release(port) {
-      port.onmidimessage=null
-      // A driver may already be gone. The listener is detached either way.
-      try { port.close()?.catch(()=>{}) } catch {}
-    }
-    function detach(lost=false) {
-      const port=input||opening
-      input=opening=null
-      if (port) release(port)
+    const link=device('input',{ports,receive,detach(lost) {
       if (lost) halt('disconnect')
       else pause()
       pulse=0
       resetTempo()
+    }},browser)
+    return {
+      enable:link.enable,select:link.select,pause,close:link.close,
+      get selected(){return link.selected},
+      get enabled(){return link.enabled},
+      get running(){return running}
+    }
+  }
+
+  // Clock and notes may refer to the same MIDIAccess or input. Don't replace
+  // another subscriber, or close its port when leaving one mode.
+  const owners=new WeakMap(), listeners=new WeakMap()
+  function listen(target,type,fn) {
+    if (target.addEventListener) {
+      target.addEventListener(type,fn)
+      return ()=>target.removeEventListener(type,fn)
+    }
+    // Minimal MIDI shims may only implement onstatechange/onmidimessage.
+    const key='on'+type
+    if (!listeners.has(target)) {
+      const handlers=new Set()
+      listeners.set(target,handlers)
+      target[key]=message=>{for (const handler of handlers) handler(message)}
+    }
+    const handlers=listeners.get(target)
+    handlers.add(fn)
+    return ()=>{
+      handlers.delete(fn)
+      if (!handlers.size) {
+        target[key]=null
+        listeners.delete(target)
+      }
+    }
+  }
+  function device(type,{ports,receive,detach:notify},browser=globalThis) {
+    let access=null, active=null, opening=null, version=0, unwatch, unsubscribe
+    const collection=()=>type==='input'?access?.inputs:access?.outputs
+    function list() {
+      const choices=[]
+      if (access) for (const port of collection().values()) {
+        if (port.state!=='disconnected')
+          choices.push({id:port.id,name:port.name||(type==='input'?'Input ':'Output ')+(choices.length+1)})
+      }
+      ports(choices)
+    }
+    function release(port) {
+      if (owners.has(port)) return
+      if (type==='input' && !port.addEventListener) port.onmidimessage=null
+      try { port.close()?.catch(()=>{}) } catch {}
+    }
+    function detach(lost=false) {
+      const port=active||opening
+      active=opening=null
+      unsubscribe?.()
+      unsubscribe=null
+      if (!port) return
+      notify(lost,port)
+      const remaining=owners.get(port)-1
+      if (remaining) owners.set(port,remaining)
+      else {
+        owners.delete(port)
+        release(port)
+      }
     }
     function present(port) {
-      return port.state!=='disconnected' && access?.inputs.get(port.id)===port
+      return port.state!=='disconnected' && collection()?.get(port.id)===port
     }
     function refresh() {
-      const port=input||opening
-      if (port && (!present(port) || input?.connection==='closed')) {
+      const port=active||opening
+      if (port && (!present(port) || active?.connection==='closed')) {
         ++version
         detach(true)
       }
@@ -139,11 +185,11 @@ globalThis.TribeClock = (() => {
         grant=await browser.navigator.requestMIDIAccess({sysex:false,software:true})
       } catch {
         if (ticket!==version) return false
-        throw Error('MIDI input permission is unavailable. Check browser permissions.')
+        throw Error('MIDI '+type+' permission is unavailable. Check browser permissions.')
       }
       if (ticket!==version) return false
       access=grant
-      grant.onstatechange=()=>{if(access===grant) refresh()}
+      unwatch=listen(grant,'statechange',()=>{if(access===grant) refresh()})
       list()
       return true
     }
@@ -151,48 +197,51 @@ globalThis.TribeClock = (() => {
       const ticket=++version
       detach()
       if (id==='') return true
-      const port=access?.inputs.get(id)
-      if (!port || !present(port)) throw Error('Choose an available MIDI input.')
+      const port=collection()?.get(id)
+      if (!port || !present(port)) throw Error('Choose an available MIDI '+type+'.')
       opening=port
+      owners.set(port,(owners.get(port)||0)+1)
       try {
         await port.open()
       } catch {
         if (ticket!==version) return false
         detach()
-        throw Error('Could not open this MIDI input.')
+        throw Error('Could not open this MIDI '+type+'.')
       }
       // Permission and port opening can outlive a cancelled selection.
       if (ticket!==version) {
-        if (port!==input && port!==opening) release(port)
+        release(port)
         return false
       }
       if (!present(port) || port.connection==='closed') {
         detach()
-        throw Error('MIDI input disconnected. Please select it again.')
+        throw Error('MIDI '+type+' disconnected. Please select it again.')
       }
-      input=port
+      active=port
       opening=null
-      port.onmidimessage=message=>{
-        if (ticket!==version || input!==port) return
+      if (receive) unsubscribe=listen(port,'midimessage',message=>{
+        if (ticket!==version || active!==port) return
         if (!present(port) || port.connection==='closed') return refresh()
         receive(message)
-      }
+      })
       return true
     }
     function close() {
       ++version
-      if (access) access.onstatechange=null
+      unwatch?.()
+      unwatch=null
       access=null
       detach()
       list()
     }
     return {
-      enable,select,pause,close,
-      get selected(){return input?.id||''},
+      enable,select,close,
+      get port(){return active},
+      get pending(){return active||opening},
+      get selected(){return active?.id||''},
       get enabled(){return !!access},
-      get running(){return running}
     }
   }
-  return {create}
+  return {create,device}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock

@@ -1,5 +1,9 @@
 # Monotribe · Two virtual instruments
 
+**[Live demo and performance controls](live.md)** · [Exchange Studio projects](studio.md) · [Inspect existing MIDI observations](../recovery/monotribe_log.md)
+
+Choose **Live demo** and **Play**. Switch the drum kit or change the LFO, then overdub just the notes you want. MIDI clock, note input and note output are separate choices. You can use the ribbon and internal clock without connecting anything.
+
 **[Open the firmware simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Panel and export guide](simulator.md) · [Original Thumb program](../firmware/tribe.s) · [Run the same project in Python](simulator.md#verify-your-own-loop)
 
 Choose **Try Flux demo** and press **Play**. The [performance guide](performance.md) covers the ribbon, recording, sample and hold, pattern order, MIDI clock and the [second virtual program](../firmware/ribbon.s). [Compare two saves](../recovery/monotribe_performance.md) to catch missing material even on unused patterns.
