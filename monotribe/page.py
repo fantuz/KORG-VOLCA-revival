@@ -23,7 +23,7 @@ def page():
     src = (HERE / "index.html").read_text(encoding="utf-8")
     for name in ("panel.js", "cpu.js", "audio.js", "midi.js", "performance.js",
                  "dub.js", "control.js", "samples.js", "synth.js", "project.js", "studio.js",
-                 "ribbon.js", "clock.js", "ports.js", "transport.js", "app.js", "style.css", "demo"):
+                 "ribbon.js", "clock.js", "jitter.js", "ports.js", "transport.js", "app.js", "style.css", "demo"):
         token = "__" + name + "__"
         if src.count(token) != 1:
             raise ValueError("Missing or repeated page token " + token)

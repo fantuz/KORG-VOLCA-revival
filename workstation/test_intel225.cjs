@@ -69,7 +69,7 @@ if(require.main===module){
     const ports={mode:'internal',buses:[],input:null,output:null}
     const voices={prepareBass:()=>calls.push('bass')}
     const choose=(settings=ports,write=false,s=score)=>t.bassStock(voices,clock,s,first,settings,write)
-    assert.equal(choose(),undefined)
+    assert.equal(typeof choose().prepareOpening,'function','Balanced shares the isolated Bass reserve from 2.27')
     t.select('stage')
     assert.equal(choose(),undefined)
     t.select('live')

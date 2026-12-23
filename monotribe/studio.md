@@ -1,5 +1,7 @@
 # Exchange Monotribe patterns with VOLCA Studio
 
+**New in 2.27** · [Keep a complete Live original](../recovery/monotribe_original.md), including synth and drum patches and unused patterns. On import, **Open original Live set** recovers the archived performance. **Import both units** follows the editable grids and takes as described below. New exports include the original by default. Updating a copy preserves the existing original while editing the active tracks. For a new export to 2.26, clear **Include a full Live original**.
+
 Use **VOLCA Studio → Import Studio** in the [simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) to open a single Studio project (`.volca.json`). Review the conversion before accepting it. The simulator reads the project locally and uses Studio's own [project validator](../workstation/project.js), including its migration for older four-scene projects. A preservation archive, Studio library or MIDI file needs a different reader.
 
 [Hear the native player](../workstation/native.md) or open [Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon) directly. Choose **Load**, confirm and press **Play**.

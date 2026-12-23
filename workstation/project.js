@@ -4,6 +4,7 @@
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
   require('./samples.js')
   require('./synth.js')
+  require('../monotribe/performance.js')
 }
 globalThis.Score = (() => {
   const version = 'volca-revival/project-2'
@@ -246,10 +247,15 @@ globalThis.Score = (() => {
     const automated=!legacy && p && Object.hasOwn(p,'automation')
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
+    const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(motion?{monotribeMotion:[]}:{})})
+      ...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
+    if(original){
+      try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
+      catch{check(false)}
+    }
     function synthPads(pads,physical=false){
       array(pads,8)
       const fields=physical?{...cell(4),active:false,volume:0}:cell(4)

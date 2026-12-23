@@ -46,15 +46,51 @@
     cursor=position%length
     if(shown!==slot){
       shown=slot
+      sceneHighlight()
       timeline()
     }
     readout()
   }
-  const transport=TribeTransport.create({makeAudio:audio,plan,tempo:()=>p.bpm,show,
+  let queuedScene=null
+  function sceneHighlight(){
+    for(const [index,el] of [...$('sceneSlots').children].entries()){
+      el.setAttribute('aria-current',String(index===shown))
+    }
+  }
+  function sceneState(running,cue){
+    queuedScene=cue
+    if($('scenes').hidden)return
+    $('sceneGrid').disabled=!!cue
+    $('cancelScene').hidden=!cue
+    $('cancelScene').disabled=!!cue?.locked
+    for(const [index,el] of [...$('sceneSlots').children].entries()){
+      el.disabled=!running||!!cue?.locked
+      el.classList.toggle('queued',index===cue?.slot)
+    }
+    $('sceneStatus').textContent=cue?
+      (cue.locked?'Launching':'Queued')+' · '+pad2(cue.slot+1)+' at step '+(cue.at+1):
+      running?'Tap a slot to cue':'Play to cue a slot'
+    if(!running)for(const el of $('sceneSlots').children)el.removeAttribute('aria-current')
+  }
+  function sceneButtons(){
+    $('scenes').hidden=!set.chain||set.order.length<2
+    $('sceneSlots').replaceChildren(...set.order.map((pattern,index)=>{
+      const el=document.createElement('button')
+      el.innerHTML='<small>'+pad2(index+1)+'</small>P'+(pattern+1)
+      el.title='Launch slot '+(index+1)+' · Pattern '+(pattern+1)
+      el.setAttribute('aria-label',el.title)
+      el.onclick=()=>transport.queue(index,+$('sceneGrid').value)
+      return el
+    }))
+    sceneState(transport.running,queuedScene)
+    sceneHighlight()
+  }
+  $('cancelScene').onclick=()=>transport.queue(null)
+  const transport=TribeTransport.create({makeAudio:audio,plan,tempo:()=>p.bpm,show,sceneState,
     frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
   const motion=TribeControl.create({
-    state:()=>({unit:bank,pattern:pattern(),external:transport.external}),
+    state:()=>({unit:bank,pattern:pattern(),external:transport.external,launching:transport.queued}),
     position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
     start:pos=>transport.play(pos,null,true),cancelRibbon:()=>ribbon.cancel(),
     commit:(cc,points,playing=false)=>change(()=>{
@@ -67,7 +103,7 @@
     return TribeAudio.modulated(model.patch(pattern())[unit],controls)
   }
   const ribbon=TribeRibbon.create({
-    state:()=>({unit:bank,track:pattern().flux[bank],patch:monitored(bank),
+    state:()=>({unit:bank,track:pattern().flux[bank],patch:monitored(bank),launching:transport.queued,
                bpm:p.bpm,external:transport.external,patches:{a:monitored('a'),b:monitored('b')}}),
     level:(unit,v)=>Math.round(v*TribeAudio.gain(motion.monitor(unit))),
     position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
@@ -78,6 +114,7 @@
   })
   let drumPreview
   transport.attach({
+    recordingEnd:()=>Math.max(ribbon.recordingEnd,motion.recordingEnd),
     sync(pos){ribbon.sync(pos);motion.sync(pos)},
     cancel(){drumPreview?.stop();drumPreview=null;ribbon.cancel();motion.cancel()},
     note:ribbon.note,cc:motion.incoming,reset:motion.reset
@@ -299,6 +336,7 @@
     $('remove').disabled=set.patterns.length===1
     $('order').value=set.order.map(i=>i+1).join(' ')
     button($('chain'),set.chain)
+    if(!overdub)sceneButtons()
     $('prev').disabled=start===0
     $('next').disabled=start+length>=cycle(p)
     try{
@@ -515,7 +553,8 @@
   $('importStudio').onclick=()=>$('file').click()
   const exchange=$('exchange')
   $('cancelStudio').onclick=()=>exchange.close()
-  exchange.onclose=()=>{$('acceptStudio').onclick=null}
+  exchange.onclose=()=>{$('acceptStudio').onclick=$('openSource').onclick=null}
+  $('keepFlux').onchange=()=>{$('keepSource').disabled=!$('keepFlux').checked}
   function preview({counts,warnings},title,action,accept){
     const version=editNumber
     $('exchangeTitle').textContent=title
@@ -525,6 +564,7 @@
       li.textContent=message
       return li
     }))
+    $('openSource').hidden=true
     $('acceptStudio').textContent=action
     $('acceptStudio').onclick=()=>{
       exchange.close()
@@ -536,7 +576,7 @@
   function studioExport(merge){
     try{
       const source=merge?studioSource:null
-      const result=TribeStudio.toStudio(set,source,{preserveFlux:$('keepFlux').checked})
+      const result=TribeStudio.toStudio(set,source,{preserveFlux:$('keepFlux').checked,includeOriginal:$('keepSource').checked})
       const samples=Score.sampleCount(result.project)
       if(samples)result.warnings.push('This copy includes embedded sample audio from '+samples+' parts, even if muted.')
       const json=JSON.stringify(result.project)+'\n'
@@ -563,6 +603,15 @@
           $('studio').open=true
           notice('Studio parts loaded. Use Update a copy to keep the other instruments.')
         })
+        if(incoming.monotribeOriginal){
+          $('openSource').hidden=false
+          $('openSource').onclick=()=>{
+            exchange.close()
+            if(version!==editNumber){notice('Project changed. Review the conversion again.');return}
+            load(model.read(incoming.monotribeOriginal))
+            notice('Original Live set opened. Studio edits remain in the Studio file.')
+          }
+        }
         return
       }
       load(incoming)

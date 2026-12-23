@@ -149,7 +149,10 @@ test('advance notice protects first roll setups under modeled Intel Mac pressure
         // Track the extra early reads on the sustained paired-roll score.
         // A 154 ms setup warning already covers some of these later chords.
         assert.deepEqual(roll,[0,0,0,668,earlyAfter])
-        assert.deepEqual(candidate,[0,0,0,668,earlyAfter])
+        // At 92 ms repeated setup cost, Live 2.27 protects one additional
+        // step before the 112 ms threshold. Quiet runs stay unchanged.
+        const earlier=mode==='live'&&cost===.092?1:0
+        assert.deepEqual(candidate,[0,0,0,668,earlyAfter+earlier])
       }
     }
   }

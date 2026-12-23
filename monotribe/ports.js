@@ -92,7 +92,9 @@ globalThis.TribePorts=(()=>{
         if(!frame.volume)continue
         for(const {tick,pitch,gate,tie,flux} of frame.notes){
           const at=start+tick, end=at+gate
-          if(tie&&off?.at===at&&Math.abs(pitch-off.data[1])<=2){
+          // Each 32-position chain slot is an independently rendered clip.
+          // A launch needs its own attack, even after the same tied pitch.
+          if(tie&&at%(32*24)!==0&&off?.at===at&&Math.abs(pitch-off.data[1])<=2){
             off.at=end
             if(center)center.at=end
           }else{
@@ -119,9 +121,11 @@ globalThis.TribePorts=(()=>{
   }
 
   const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'
-  function player(port,{events,length},now,{clock=false,offset=0,resume=false}={}) {
+  function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0}={}) {
     const shift=offsetMs(offset)
     let cycle=0, next=0, previous, lastStamp=0, through, pending
+    // Pulses use transport time throughout. Only the event cursor moves.
+    let rotation=phase*24, jump
     let nextPulse, started=false, anchor, tempo
     const releases=new Map(), wheels=new Set()
     function send(data,time){
@@ -152,9 +156,26 @@ globalThis.TribePorts=(()=>{
       started=false
       lastStamp=0
     }
-    function seek(position,time,revise=false){
-      cycle=Math.floor(position/length)*length
+    function seek(position,time,revise=false,launch=false){
+      cycle=Math.floor((position+rotation)/length)*length-rotation
       next=0
+      if(launch){
+        // Do not chase settings or notes from skipped slots. Release held
+        // keys and bends before the new clip's own CCs and attacks.
+        for(const [id,end] of releases)if(end===Infinity)
+          send([128+(id>>7),id&127,0],time)
+        for(const ch of wheels)send([224+ch,0,64],time)
+        wheels.clear()
+        let hi=events.length
+        while(next<hi){
+          const mid=(next+hi)>>1
+          if(cycle+events[mid].at<position)next=mid+1
+          else hi=mid
+        }
+        // Note-offs and neutral bends at this tick belong to the preceding slot.
+        while(next<events.length&&cycle+events[next].at===position&&events[next].data[0]>>4===8)next++
+        return
+      }
       // Chase a gate already open at a locate or after a stall. Never replay
       // the intervening attacks or the previous loop's ending note-offs.
       const notes=new Map(), bends=new Map(), settings=new Map()
@@ -247,21 +268,37 @@ globalThis.TribePorts=(()=>{
           until=Math.max(until,at)
           pulses(at)
         }
-        seek(at,when(at),previous!==undefined)
+        if(jump&&jump.at<=at){
+          rotation=jump.rotation
+          const onTime=jump.at===at
+          jump=null
+          seek(at,when(at),previous!==undefined,onTime)
+        }else seek(at,when(at),previous!==undefined)
       }
       previous=tick
       through=until
-      while(events.length){
-        if(next===events.length){next=0;cycle+=length}
-        const {at,data}=events[next], absolute=cycle+at
-        if(absolute>until)break
-        pulses(absolute)
-        send(data,when(absolute))
-        next++
+      function schedule(limit){
+        while(events.length){
+          if(next===events.length){next=0;cycle+=length}
+          const {at,data}=events[next], absolute=cycle+at
+          if(absolute>limit)break
+          pulses(absolute)
+          send(data,when(absolute))
+          next++
+        }
       }
+      if(jump&&jump.at<=until){
+        schedule(jump.at-1)
+        pulses(jump.at)
+        rotation=jump.rotation
+        seek(jump.at,when(jump.at),true,true)
+        jump=null
+      }
+      schedule(until)
       pulses(until)
     }
-    return {advance,stop,clock,revise(plan){pending=plan}}
+    return {advance,stop,clock,revise(plan){pending=plan},
+      scene(step,phase){jump={at:step*24,rotation:phase*24}}}
   }
 
   const signed=ms=>(ms>0?'+':'')+ms+' ms'
@@ -459,6 +496,7 @@ globalThis.TribePorts=(()=>{
         field.value=channel
       }
       let lanes=[], requesting=false, names=new Map()
+      const jitter=type==='input'?TribeJitter.panel(browser):null
       function configure(){
         lanes=[]
         try{lanes=routes(+a.value,+b.value,kit.checked)}
@@ -471,6 +509,7 @@ globalThis.TribePorts=(()=>{
         silence()
         if(type==='input')reset?.()
         configure()
+        jitter?.select(connected(link.port),lanes)
       }
       const link=device(type,{
         ports(list){
@@ -487,8 +526,12 @@ globalThis.TribePorts=(()=>{
           select.value=link.pending?.id||''
           select.disabled=!link.enabled
         },
-        receive:type==='input'?e=>input.receive(e,lanes):null,
+        receive:type==='input'?e=>{
+          if(jitter.active)jitter.receive(e,now())
+          input.receive(e,lanes)
+        }:null,
         detach(lost){
+          jitter?.select(false,[])
           silence()
           calibration.select(null,lost)
           if(type==='input'){
@@ -544,6 +587,7 @@ globalThis.TribePorts=(()=>{
         }catch(error){status(error.message)}
         select.value=link.selected
         calibration.select(link.port)
+        jitter?.select(connected(link.port),lanes)
         clockChanged()
       }
       return {link,close,calibration,get lanes(){return lanes}}
@@ -577,7 +621,7 @@ globalThis.TribePorts=(()=>{
       if(!connected(out.link.port)||external()||!clock.checked&&!out.lanes.length)return 0
       return Math.max(0,-offsetMs(delay.value))/1000
     }
-    function start(frames,{resume=false,revise=false}={}){
+    function start(frames,{resume=false,revise=false,phase=0}={}){
       clockChanged()
       const port=out.link.port, emitClock=clock.checked&&!clock.disabled
       const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
@@ -587,7 +631,7 @@ globalThis.TribePorts=(()=>{
         return
       }
       playback?.stop()
-      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value}):null
+      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase}):null
     }
     function advance(position,bpm,time){
       if(playback?.clock&&external())clockChanged()
@@ -605,7 +649,8 @@ globalThis.TribePorts=(()=>{
       out.close()
       status('No note devices selected.')
     }
-    return {start,advance,stop:silence,close,clockChanged,preroll}
+    return {start,advance,stop:silence,close,clockChanged,preroll,
+      scene:(step,phase)=>playback?.scene(step,phase)}
   }
   return {create,routes,monitor,sequence,player,readReport,profiles}
 })()

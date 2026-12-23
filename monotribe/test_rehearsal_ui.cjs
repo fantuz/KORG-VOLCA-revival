@@ -26,7 +26,7 @@ function instrument(){
         else run.echoes++
       }
       else if(data[0]>=240)run.transport.push(data[0])
-      else if(data[0]>>4===9&&data[2])run.attacks.push({channel:1+(data[0]&15),time})
+      else if(data[0]>>4===9&&data[2])run.attacks.push({channel:1+(data[0]&15),time,note:data[1]})
     }
   })
   const input=port('rehearsal-in','input')
@@ -87,7 +87,8 @@ function instrument(){
       transport:[],clock:[],attacks:[],clears:0,echoes:0,partial:false,done:false,loadBursts:0}
     const steps=tempos.length*192, duration=tempos.length*480/tempos[0]
     let marker=0, next=performance.now(), n=0, stress=next+350
-    if(master)$('dub').click()
+    const scene=window.sceneProbe
+    if(master)$(scene?'play':'dub').click()
     else{
       if(resume)send(next,242,8,0)
       send(next,resume?251:250)
@@ -104,17 +105,21 @@ function instrument(){
         if(!run.starts.length)return
         const elapsed=ctx.currentTime-run.starts[0].at
         const beat=60/tempos[0]
-        if(!marker && elapsed>=beat/2){send(now,148,60,100);marker++}
-        if(marker===1 && elapsed>=beat){send(now,132,60,0);marker++}
+        if(scene)scene(run,Math.floor(elapsed*24/beat),send,now)
+        else{
+          if(!marker && elapsed>=beat/2){send(now,148,60,100);marker++}
+          if(marker===1 && elapsed>=beat){send(now,132,60,0);marker++}
+        }
         if(elapsed<duration)return
       }else{
-        const limit=steps+(resume?0:24)
+        const limit=steps+(resume||scene?0:24)
         while(next<=now && n<limit){
           const bpm=tempos[Math.min(tempos.length-1,Math.floor(n/192))]
           const late=performance.now()-next
           run.clock.push({when:next,time:ctx.currentTime-late/1000,late})
           send(next,248)
-          if(!resume){
+          if(scene)scene(run,n,send,next)
+          else if(!resume){
             if(n===60)send(next,184,11,88)
             if(n===72)send(next,184,11,112)
             // Begin a pass on A, then remove the clock halfway through it.
@@ -139,7 +144,7 @@ function instrument(){
   function finish(){
     capture()
     const data=run
-    if(data.mode==='continue')send(performance.now(),252)
+    if(data.mode==='continue'||window.sceneProbe&&data.mode==='follower')send(performance.now(),252)
     if(data.mode==='master')$('play').click()
     run=null
     const {rate,base,blocks,clock,mode,tempos,starts}=data
@@ -305,7 +310,8 @@ async function check(browser,url,long){
   }
 }
 
-;(async()=>{
+module.exports={instrument,stats}
+if(require.main===module)(async()=>{
   const browser=await chromium.launch({args:['--mute-audio']})
   const args=process.argv.slice(2)
   try{await check(browser,args.find(s=>s!=='--long'),args.includes('--long'))}

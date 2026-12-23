@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.26</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Volca Revival Studio 2.27</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -82,6 +82,7 @@
   <button data-rack="tribes">Monotribes</button>
   <button data-rack="all">All 23</button>
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
+  <button hidden id="openOriginal">Live original</button>
   <button hidden id="openMotion">Synth motion</button>
   <button id="linked" aria-pressed="false" title="Alternate eight positions between the Monotribes">Link tribes</button>
  </nav>
@@ -167,7 +168,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.26</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.27</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -453,6 +454,22 @@
  <label><input id="layer" type="checkbox">Keep existing hits between pulses</label>
  <p id="patternNote"></p>
  <div class="actions"><button id="listenPattern">Preview</button><button class="light" id="usePattern">Apply rhythm</button></div>
+</dialog>
+<dialog id="tribeOriginal" aria-labelledby="originalHeading">
+ <button data-close class="close">Close</button>
+ <h2 id="originalHeading">Live original</h2>
+ <p id="originalInfo"></p>
+ <p>Play the saved Live sound before Studio edits. This preview uses the original tempo, synth patches, drum controls and CC curves. It sends no MIDI.</p>
+ <label>Listen to <select id="originalOrder"></select></label>
+ <div id="originalVoices"></div>
+ <audio id="originalAudio" controls preload="none" aria-label="Original Live performance"></audio>
+ <p id="originalStatus" aria-live="polite"></p>
+ <div class="actions">
+  <button id="originalSave" class="hot">Save Live set</button>
+  <button id="originalWav" disabled>Save WAV</button>
+  <button id="originalRemove">Remove original</button>
+ </div>
+ <p>Saving a Studio project or Project MIDI includes the complete set, even hidden parts. Remove it before sharing to keep only the editable Studio tracks and takes.</p>
 </dialog>
 <dialog id="tribeMotion" aria-labelledby="motionTitle">
  <button data-close class="close">Close</button><h2 id="motionTitle">Synth motion</h2>
@@ -743,7 +760,11 @@
 <script src="samples.js"></script>
 <script src="synth.js"></script>
 <script src="automation.js"></script>
+<script src="../monotribe/panel.js"></script>
+<script src="../monotribe/performance.js"></script>
+<script src="../monotribe/audio.js"></script>
 <script src="project.js"></script>
+<script src="../monotribe/studio.js"></script>
 <script src="library.js"></script>
 <script src="import.js"></script>
 <script src="midi.js"></script>
@@ -766,6 +787,7 @@
 <script src="app.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>
+<script src="tribe_original.js"></script>
 <script src="live.js"></script>
 <script src="maps.js"></script>
 <script src="automation_ui.js"></script>

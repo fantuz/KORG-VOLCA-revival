@@ -104,6 +104,7 @@ globalThis.TribeControl=(()=>{
     function reset(){seen.a.clear();seen.b.clear()}
     arm.onclick=()=>{
       if(recording){cancel();return}
+      if(state().launching){status.textContent='Wait for the queued scene or cancel its launch first.';return}
       if(next(0)===null){status.textContent='Choose a pattern and unit in the active order.';return}
       cancelRibbon()
       const pos=position()
@@ -158,7 +159,8 @@ globalThis.TribeControl=(()=>{
     svg.onlostpointercapture=svg.onpointercancel=e=>{if(stroke?.id===e.pointerId)cancel()}
     window.addEventListener('blur',cancel)
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
-    return {display,cancel,sync,incoming,monitor,reset}
+    return {display,cancel,sync,incoming,monitor,reset,
+      get recordingEnd(){return recording&&recording.turn!==null?recording.turn+8:0}}
   }
   return {create}
 })()

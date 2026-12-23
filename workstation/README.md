@@ -1,10 +1,12 @@
-# Volca Revival Studio 2.26
+# Volca Revival Studio 2.27
+
+**[Play Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Stop and choose **Monotribes → Live original** to hear the full simulator patches and export the saved set. [Check all saved sounds](../recovery/monotribe_original.md), [launch a scene on the beat](../monotribe/scenes.md) or [compare incoming notes and clock](../monotribe/calibration.md#measure-input-jitter). The [Mac timing study](mac-timing-2.27.md) explains how early playback reads can affect edits.
 
 Open **Monotribes → Synth motion** to edit the original pad volumes and four CC curves. Choose **MONOTRIBE Live** in the desktop app or open **monotribe.html** in the browser ZIP to record on the simulator. [Set input and output delays separately](../monotribe/calibration.md).
 
 **[Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** on Pages or in the current [standalone HTML](../studio.html). Choose **Load**, confirm and press **Play**. [Native MONOTRIBE Live playback](native.md) follows exact Flux gestures and extra drum hits until you edit the corresponding grid row. For previously packaged builds, clear **Keep exact Flux, drums and synth motion** in Live and export a separate grid copy.
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.26 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.27 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
 **New in 2.25** · Check the [one-minute rehearsal](long-rehearsal.md) for isolated late callbacks. Review [Record waits](live-start.md#cold-record-checks-in-225) and [Intel deadlines](phase-recovery.md). On Windows, [check a partial copy](../desktop/install_check.md#review-an-interrupted-restore-across-drives) before retrying on another drive.
 

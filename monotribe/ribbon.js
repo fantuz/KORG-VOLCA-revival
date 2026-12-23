@@ -123,6 +123,7 @@ globalThis.TribeRibbon=(()=>{
     }
     dub.onclick=()=>{
       if(synced){cancel();return}
+      if(state().launching){msg.textContent='Wait for the queued scene or cancel its launch first.';return}
       const pos=position()
       if(next(0)===null){msg.textContent='Select a unit and pattern in the playback order.';return}
       cancel()
@@ -262,7 +263,7 @@ globalThis.TribeRibbon=(()=>{
     window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
     display()
-    return {display,cancel,sync,note}
+    return {display,cancel,sync,note,get recordingEnd(){return synced&&turn!==null?turn+8:0}}
   }
   return {create}
 })()

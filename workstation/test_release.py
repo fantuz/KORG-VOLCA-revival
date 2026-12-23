@@ -103,6 +103,18 @@ class ReleaseTests(unittest.TestCase):
                 # substitutes small bytes for the six native files only.
                 with patch.object(stage, "MIN_NATIVE_SIZE", 16):
                     stage.stage(build)
+            # Re-run the local handoff with a cache of the independent receipts.
+            from desktop import handoff
+            handoff_dir = build / "checks" / ("verified-" + release.TAG)
+            (handoff_dir / "review").mkdir(parents=True)
+            for name in ("manifest.json", "RELEASE.md", "review/SHA256SUMS.txt"):
+                (handoff_dir / name).write_bytes((build / name).read_bytes())
+            with patch.object(stage, "MIN_NATIVE_SIZE", 16):
+                manifest = handoff.verify(build, "a"*40)
+                self.assertEqual(len(manifest["files"]), 8)
+                (handoff_dir / "RELEASE.md").write_text("altered")
+                with self.assertRaisesRegex(ValueError, "workflow evidence"):
+                    handoff.verify(build, "a"*40)
             folder = build / "review"
             paths = [folder / d.name for d in release.downloads(release.VERSION)]
             expected = [sha256(f.read_bytes()).hexdigest() + "  " + f.name for f in sorted(paths)]

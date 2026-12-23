@@ -48,6 +48,19 @@
     </div>
     <div class="cluster demos"><button id="tryFlux">Try Flux demo</button><button id="tryLive">Live demo</button></div>
   </div>
+  <section id="scenes" aria-label="Scene launch" hidden>
+    <label class="cluster"><span class="cap">Launch on</span>
+      <select id="sceneGrid" aria-label="Launch on">
+        <option value="8">Turn · 8 steps</option>
+        <option value="32">Pattern · 32 steps</option>
+      </select>
+    </label>
+    <div id="sceneSlots" role="group" aria-label="Launch a chain slot"></div>
+    <div class="cluster">
+      <output id="sceneStatus"></output>
+      <button id="cancelScene" hidden>Cancel</button>
+    </div>
+  </section>
   <section class="ribbonPanel" aria-label="Ribbon performance">
     <div class="ribbonHead">
       <div class="cluster"><h2 id="ribbonTitle">Ribbon A</h2>
@@ -160,6 +173,42 @@
         <label>Input offset <input id="inOffset" type="number" min="-50" max="100" step="1" value="0" disabled> ms</label>
         <span>Negative values place MIDI notes, bends and CC earlier in a take. Monitoring and clock stay unchanged.</span>
       </div>
+      <details id="inputJitter">
+        <summary>Measure input jitter <span>8 beats</span></summary>
+        <div class="trimRow">
+          <select id="jitterMode" aria-label="Timing reference">
+            <option value="clock">Clock pulses</option>
+            <option value="notes">Even notes</option>
+            <option value="paired">Notes against clock</option>
+          </select>
+          <select id="jitterUnit" aria-label="Synth input for timing" hidden>
+            <option value="a">A notes</option>
+            <option value="b">B notes</option>
+          </select>
+          <button id="jitterStart" disabled>Measure</button>
+          <button id="jitterDemo">Try example</button>
+          <button id="jitterSave" disabled>Save summary</button>
+          <button id="jitterClear" disabled>Clear</button>
+        </div>
+        <p id="jitterInstructions"></p>
+        <progress id="jitterProgress" hidden value="0" max="192" aria-label="Input timing sample"></progress>
+        <p id="jitterState" role="status"></p>
+        <div id="jitterResult" hidden>
+          <div id="jitterStats">
+            <div>Interval · median<strong id="jitterPeriod"></strong></div>
+            <div>Jitter · p95<strong id="jitterSpread"></strong></div>
+            <div>Largest deviation<strong id="jitterPeak"></strong></div>
+            <div>Dispatch · p95<strong id="jitterDispatch"></strong></div>
+          </div>
+          <svg viewBox="0 0 768 88" preserveAspectRatio="none" aria-hidden="true">
+            <path stroke="#667274" d="M0 44H768"/>
+            <path id="jitterBars" stroke="currentColor"/>
+          </svg>
+          <p id="jitterCaption"></p>
+          <p id="jitterAdvice"></p>
+        </div>
+        <p>Uses the selected note input. No test messages sent. A fixed offset cannot correct jitter. Only summary statistics are downloaded.</p>
+      </details>
       <div class="trimPanels">
         <section aria-labelledby="inputProfilesHeading">
           <h3 id="inputProfilesHeading">Input profiles</h3>
@@ -250,6 +299,7 @@
       <a href="https://fantuz.github.io/KORG-VOLCA-revival/" target="_blank" rel="noopener">Open Studio ↗</a>
     </div>
     <label class="fluxOption"><input id="keepFlux" type="checkbox" checked> Keep exact Flux, drums and synth motion. Uncheck for older desktop builds.</label>
+    <label class="fluxOption"><input id="keepSource" type="checkbox" checked> Include a full Live original in new projects, including unused patterns. Clear for Studio 2.26.</label>
     <p>Move A and B between the simulator and Studio. Review the conversion before importing or downloading. Keep the original files for full fidelity.</p>
   </details>
   <section class="timeline" aria-label="Playback trace">
@@ -277,6 +327,7 @@
   <p><b>Timing.</b> Each position is a sixteenth note with 24 ticks. The second hit starts at tick 12. A roll repeats within each half. A tie needs the same pitch sounding up to the boundary. Volume applies to both halves. A new listening window starts with no held notes. Play loops the displayed 32 positions. The arrows move to another window within the phase cycle.</p>
   <p><b>Ribbon.</b> Drag across the strip or use Left and Right while holding Space on the focused ribbon. Narrow spans two octaves, Wide spans six and Key rounds to semitones. Touch Record, then start playing. The first contact starts eight positions at the chosen practice speed. Lift to leave a gap. Press Finish to keep a shorter gesture or Escape to cancel. Flux replaces only the selected unit’s synth line and repeats every eight local positions. Turn it off to hear the pads again.</p>
   <p><b>Patterns.</b> Copy the current panel, edit the copy and enter an order such as 1 2 2 1. Switch Chain on to repeat that order in 32-position loops at a shared tempo. Click Try Flux demo for a complete example. Undo restores the previous set.</p>
+  <p><b>Scene launch.</b> With Chain playing, tap a slot to start that pattern on the next turn or pattern boundary. The order continues from that slot. Tap another slot to replace a cue, or Cancel while it is queued. A late tap waits for the next boundary. A recording in progress finishes first. The pattern editor and saved order stay unchanged.</p>
   <p><b>Overdub.</b> Select a unit and pattern in the playback order. Overdub follows the next eight-position turn for that unit. Use a ribbon, Space and arrows, or notes on its input channel. Your held notes replace only the ticks you play. Lift to keep the backing. Stop or cancel to discard.</p>
   <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Record uses the internal clock. Overdub follows either clock. Note input and sequencer output have separate switches.</p>
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
@@ -292,6 +343,7 @@
   <h2 id="exchangeTitle"></h2>
   <p id="exchangeStats"></p>
   <ul id="losses"></ul>
+  <button id="openSource" hidden>Open original Live set</button>
   <button id="acceptStudio"></button>
   <button id="cancelStudio">Cancel</button>
 </dialog>
@@ -321,6 +373,7 @@
 <script>__studio.js__</script>
 <script>__ribbon.js__</script>
 <script>__clock.js__</script>
+<script>__jitter.js__</script>
 <script>__ports.js__</script>
 <script>__transport.js__</script>
 <script>__app.js__</script>

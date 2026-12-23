@@ -39,7 +39,9 @@ The 192 short trials recorded all 1,600 expected attacks. They compare the packa
 | [Linux · Desktop](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51270128727/job/158372675698) | 36 | 272 / 272 | 0 | 0 | 0.295 | 67.1 |
 | [Linux · Chromium](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51270128727/job/158372675698) | 18 | 136 / 136 | 0 | 0 | 0.295 | 68.05 |
 
-**Intel Mac** had one late Balanced voice in a reference trial. A sustained Live trial had a 571.8 ms scheduling gap, 19 late voices and a restart in Chromium. The packaged desktop app met the voice deadlines in its short trials. A single hosted comparison cannot predict performance on a physical Mac.
+**Intel Mac** had one late Balanced voice in a reference trial. A sustained Live trial had 19 late voices and a restart in Chromium. The packaged desktop app met the voice deadlines in its short trials. A single hosted comparison cannot predict performance on a physical Mac.
+
+**Correction after reviewing the original job log.** The longest Live callback gap (571.8 ms) came after the overrun and still left 207.208 ms for step 44. Step 41 had already lost at least 414.025 ms during voice setup and step 42 entered late. The Balanced miss was the first Bass attack. See the [source readings](mac-stalls-2.26.json) and [2.27 replay](mac-timing-2.27.md).
 
 ### One-minute runs
 

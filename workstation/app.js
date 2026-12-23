@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.26'
-  document.title='Volca Revival Studio 2.26 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.27'
+  document.title='Volca Revival Studio 2.27 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -197,7 +197,7 @@ $('new').onclick=()=>project(S.make())
 $('demo').onclick=()=>project(S.make(true))
 $('glass').onclick=()=>project(S.glass())
 $('prism').onclick=()=>project(S.prism())
-$('relay').onclick=()=>project(S.ribbonRelay())
+$('relay').onclick=()=>project(TribeStudio.ribbonDemo())
 $('open').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
   const file=e.target.files[0]

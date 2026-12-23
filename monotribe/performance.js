@@ -203,6 +203,22 @@ globalThis.TribePerformance=(()=>{
     automation(res.frames,pattern)
     return res
   }
+  // Independent, data-only version of Live's 32-position playback plan.
+  // Only the selected pattern or the saved chain is rendered at a time.
+  function sourcePlan(set,selection=null){
+    validate(set)
+    const order=selection===null?(set.chain?[...set.order]:[set.selected]):[selection]
+    const loops=[]
+    for(const key of new Set(order)){
+      expect(int(key,0,set.patterns.length-1),'source pattern')
+      const p=set.patterns[key]
+      const frames=panel.render(p.panel,32,p.start)
+      for(const unit of ['a','b'])if(p.flux[unit].on)
+        overlay(frames,unit,expand(p.flux[unit].events))
+      loops.push([key,{frames:automation(frames,p),patch:patch(p)}])
+    }
+    return {plan:{length:32,loops,order},bpm:set.patterns[0].panel.bpm,rate:44100}
+  }
   function cycleLength(pattern){
     const p=pattern.panel, n=panel.cycle(p)
     if(p.mode==='link' || !['a','b'].some(u=>(pattern.flux[u].on||pattern.automation?.[u].length) && (p.mode==='both'||p.mode===u)))return n
@@ -277,6 +293,6 @@ globalThis.TribePerformance=(()=>{
     }
     return s
   }
-  return {validate,read,save,upgrade,modern,colors,kit,controllers,lane,record,expand,checked,chain,patch,order,cycleLength,full,demo,liveDemo,motionDemo}
+  return {validate,read,save,upgrade,modern,colors,kit,controllers,lane,record,expand,checked,sourcePlan,chain,patch,order,cycleLength,full,demo,liveDemo,motionDemo}
 })()
 if(typeof module==='object' && module.exports) module.exports=globalThis.TribePerformance

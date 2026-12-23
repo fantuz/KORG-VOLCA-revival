@@ -1,0 +1,196 @@
+{
+  "job": 158372675498,
+  "browser": "chromium",
+  "version": "151.0.7922.34",
+  "platform": "darwin",
+  "arch": "x64",
+  "balanced": {
+    "workload": "reference",
+    "run": 4,
+    "maxGapMs": 116.2,
+    "longestWake": {
+      "windowMs": 112,
+      "nextStep": 3,
+      "marginMs": 206.4
+    },
+    "minMarginMs": -75.295,
+    "leadMs": 35,
+    "lateVoices": 1,
+    "attacks": 6,
+    "maxResidualMs": 74.909,
+    "markers": [
+      {
+        "step": 1,
+        "stepMs": 35,
+        "entryMs": 35,
+        "readyMs": -75.295,
+        "wakeMs": null
+      },
+      {
+        "step": 3,
+        "stepMs": 43.861,
+        "entryMs": 43.861,
+        "readyMs": 43.861,
+        "wakeMs": 93
+      },
+      {
+        "step": 6,
+        "stepMs": 104.926,
+        "entryMs": 104.926,
+        "readyMs": 99.121,
+        "wakeMs": 17.4
+      },
+      {
+        "step": 9,
+        "stepMs": 196.372,
+        "entryMs": 196.372,
+        "readyMs": 190.567,
+        "wakeMs": 29.1
+      },
+      {
+        "step": 12,
+        "stepMs": 170.828,
+        "entryMs": 170.828,
+        "readyMs": 167.925,
+        "wakeMs": 68.9
+      },
+      {
+        "step": 14,
+        "stepMs": 49.308,
+        "entryMs": 49.308,
+        "readyMs": 43.503,
+        "wakeMs": 68.9
+      }
+    ]
+  },
+  "live": {
+    "workload": "sustained",
+    "run": 2,
+    "maxGapMs": 571.8,
+    "longestWake": {
+      "windowMs": 208,
+      "nextStep": 44,
+      "marginMs": 207.208
+    },
+    "minMarginMs": -231.125,
+    "leadMs": 44,
+    "lateVoices": 19,
+    "attacks": 20,
+    "maxResidualMs": 160.907,
+    "restartLog": {
+      "events": [
+        {
+          "step": 42,
+          "gapMs": 54.4,
+          "originalMs": 5500,
+          "dueMs": 5500,
+          "lateMs": 150.694,
+          "shiftMs": 162.694,
+          "queuedMs": 5662.694,
+          "recover": true
+        }
+      ],
+      "endOffsetMs": 136.131
+    },
+    "markers": [
+      {
+        "step": 29,
+        "stepMs": 281.982,
+        "entryMs": 250.054,
+        "readyMs": 250.054,
+        "wakeMs": 25.2
+      },
+      {
+        "step": 31,
+        "stepMs": 180.548,
+        "entryMs": 174.743,
+        "readyMs": 174.743,
+        "wakeMs": 28.6
+      },
+      {
+        "step": 34,
+        "stepMs": 398.348,
+        "entryMs": 334.493,
+        "readyMs": 334.493,
+        "wakeMs": 27.1
+      },
+      {
+        "step": 37,
+        "stepMs": 286.619,
+        "entryMs": 286.619,
+        "readyMs": 286.619,
+        "wakeMs": 21.7
+      },
+      {
+        "step": 40,
+        "stepMs": 144.975,
+        "entryMs": 139.17,
+        "readyMs": 139.17,
+        "wakeMs": 121.7
+      },
+      {
+        "step": 43,
+        "stepMs": 94.803,
+        "entryMs": 77.388,
+        "readyMs": 77.388,
+        "wakeMs": 54.4
+      }
+    ],
+    "rolls": [
+      {
+        "step": 27,
+        "stepMs": 107.447,
+        "preview": false,
+        "restarted": false,
+        "voices": 20,
+        "lateVoices": 0,
+        "minMarginMs": 101.642
+      },
+      {
+        "step": 28,
+        "stepMs": 226.642,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 174.397
+      },
+      {
+        "step": 34,
+        "stepMs": 398.348,
+        "preview": true,
+        "restarted": false,
+        "voices": 20,
+        "lateVoices": 0,
+        "minMarginMs": 334.493
+      },
+      {
+        "step": 35,
+        "stepMs": 274.624,
+        "preview": true,
+        "restarted": false,
+        "voices": 23,
+        "lateVoices": 0,
+        "minMarginMs": 257.209
+      },
+      {
+        "step": 41,
+        "stepMs": 182.9,
+        "preview": false,
+        "restarted": false,
+        "voices": 20,
+        "lateVoices": 8,
+        "minMarginMs": -231.125
+      },
+      {
+        "step": 42,
+        "stepMs": -150.694,
+        "preview": true,
+        "restarted": true,
+        "voices": 23,
+        "lateVoices": 11,
+        "minMarginMs": -28.635
+      }
+    ]
+  }
+}

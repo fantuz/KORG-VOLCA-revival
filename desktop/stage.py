@@ -13,6 +13,11 @@ from . import release, setup_steps, upgrade
 MIN_NATIVE_SIZE = 20_000_000
 
 
+def digest(path):
+    with path.open("rb") as f:
+        return file_digest(f, sha256).hexdigest()
+
+
 def prepare(review):
     checks = []
     for path in sorted(review.iterdir()):
@@ -71,14 +76,18 @@ def verify_receipts(checks, runner, commit, digests, *, split_windows=False):
         raise ValueError("Incomplete Windows installation coverage")
 
 
-def stage(build=Path("build")):
+def stage(build=Path("build"), *, commit=None, split_windows=None, checks=None):
+    checks = checks or build / "checks"
+    commit = commit or os.getenv("GITHUB_SHA")
+    if split_windows is None:
+        split_windows = os.getenv("STUDIO_SPLIT_WINDOWS") == "1"
     review = build / "review"
     review.mkdir(parents=True, exist_ok=False)
     raw = package.archive(package.payload())
     portable = package.NAME + ".zip"
     (review / portable).write_bytes(raw)
     for runner, names in release.native_files().items():
-        source = build / "checks" / ("studio-" + runner)
+        source = checks / ("studio-" + runner)
         sums, = source.glob(f"releases/{package.DEST.name}/*/SHA256SUMS.txt")
         if sums.read_bytes() != package.checksums({portable: raw}):
             raise ValueError("Portable ZIP differs on " + runner)
@@ -93,9 +102,16 @@ def stage(build=Path("build")):
             with asset.open("rb") as handle:
                 digests[name] = file_digest(handle, sha256).hexdigest()
             copyfile(asset, review / name)
-        verify_receipts(build / "checks", runner, os.getenv("GITHUB_SHA"), digests,
-                        split_windows=os.getenv("STUDIO_SPLIT_WINDOWS") == "1")
+        verify_receipts(checks, runner, commit, digests, split_windows=split_windows)
     title = prepare(review)
+    inventory = {
+        "format": "studio-handoff/1", "commit": commit, "title": title, "tag": release.TAG,
+        "notes": sha256((build / "RELEASE.md").read_bytes()).hexdigest(),
+        "files": {p.name: {"sha256": digest(p), "bytes": p.stat().st_size}
+                  for p in sorted(review.iterdir())},
+    }
+    (build / "manifest.json").write_text(json.dumps(inventory, indent=2) + "\n",
+                                         encoding="utf8", newline="\n")
     if output := os.environ.get("GITHUB_OUTPUT"):
         with open(output, "a", encoding="utf-8") as handle:
             handle.write(f"tag={release.TAG}\ntitle={title}\n")

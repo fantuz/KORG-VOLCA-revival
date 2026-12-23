@@ -12,8 +12,8 @@ const paired=process.argv.includes('--cold-record')
 const rotation=process.env.STUDIO_COLD_ROTATION
 const factors=process.argv.includes('--factors')
 const cueSeries=process.argv.includes('--cue-series')
-const candidate=process.argv.includes('--studio226')?'2.26':'2.25'
-const studio225=candidate==='2.26'||process.argv.includes('--studio225')
+const candidate=process.argv.includes('--studio227')?'2.27':process.argv.includes('--studio226')?'2.26':'2.25'
+const studio225=candidate!=='2.25'||process.argv.includes('--studio225')
 const studio224=process.argv.includes('--studio224')
 const studio223=process.argv.includes('--studio223')
 const prepSeries=process.argv.includes('--prepared')
@@ -284,7 +284,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
     if(prepSeries&&warm)result.prepMs=prepMs
     if(paired){
-      if(/ 2\.2[456]$/.test(result.edition)){
+      if(/ 2\.2[4567]$/.test(result.edition)){
         result.gateTrace=await page.evaluate(()=>timing.gateTrace)
         const {firstMs,afterFirstMs,maxPollMs,flatMs}=result.gateTrace
         assert.equal(firstMs,result.clock.firstProgressMs)
@@ -299,7 +299,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
       }
       result.polls=await page.evaluate(()=>window.clockPolls)
       result.cue=await page.evaluate(()=>window.cue??null)
-      if(result.cue)assert.ok(/ 2\.2[23456]$/.test(result.edition)&&record&&result.cue.targetMs===40)
+      if(result.cue)assert.ok(/ 2\.2[234567]$/.test(result.edition)&&record&&result.cue.targetMs===40)
       if(cueSeries){
         result.schedule=await page.evaluate(()=>window.cueTimers)
         assert.equal(result.schedule.length,result.polls.length-1)
@@ -378,7 +378,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25','2.26'].includes(result.edition.slice(-4)):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25','2.26','2.27'].includes(result.edition.slice(-4)):!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }
@@ -392,7 +392,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
   }finally{await page.close()}
 }
 async function main(){
-  const files=process.argv.slice(2).filter(f=>!['--prepared','--studio226','--studio225','--polls','--studio224','--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
+  const files=process.argv.slice(2).filter(f=>!['--prepared','--studio227','--studio226','--studio225','--polls','--studio224','--studio223','--cue-series','--studio222','--factors','--cold-record','--smoke','--study219','--study220','--live','--warm-series','--cold-series','--sounding'].includes(f))
   assert.ok(!(warmSeries&&coldSeries),'Choose one series')
   if(sounding)assert.ok(warmSeries,'--sounding requires --warm-series')
   const browser=await chromium.launch({args:['--mute-audio']})

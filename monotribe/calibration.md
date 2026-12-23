@@ -4,6 +4,39 @@
 
 Open **MIDI notes & clock out**. Use **Input calibration** if a recorded gesture lands early or late on the grid. Use **Output calibration** if an external receiver plays early or late. A fixed correction cannot fix jitter, missing events or clock drift. The panel sends no test sequence. You can review a report without enabling MIDI or connecting any equipment.
 
+## Measure input jitter
+
+Expand **Input calibration → Measure input jitter**. Choose **Try example** first. No MIDI permission is needed. The example simulates a 120 BPM clock with slight variation and 32 straight notes about 4 ms late. The displayed **−4 ms** is an example. No setting changes.
+
+To measure an existing source, choose **Enable note input** and select its port. The meter listens to this input, even if a different port controls playback under **MIDI sync**. Keep the transport on Internal if you want to inspect an external clock without following it. The meter sends no MIDI. Ordinary note monitoring and any armed recording still operate.
+
+Choose a mode and press **Measure**.
+
+| Mode | Send from the selected input | What the graph uses |
+| --- | --- | --- |
+| Clock pulses | A steady clock for eight beats. Start is optional. | 192 timing pulses at 24 per quarter note |
+| Even notes | 32 programmed sixteenth notes on the selected A or B channel. Turn off swing and humanization. | Positive note-ons only |
+| Notes against clock | Start or Continue followed by clock and one programmed note on each sixteenth, beginning on the first pulse. Both signals must arrive on this input. | 192 timing pulses. Note timing is compared separately with every sixth pulse. |
+
+**Finish** ends early. Stop, Reset, another transport start or a 30-second timeout also end a capture. A partial passage can show spacing with at least two events. Changing the timing mode, input route or device discards the measurement. **Clear** cancels a pass or removes the result. No port is reopened automatically.
+
+### Read the result
+
+The bars run from oldest to newest. Above the line means a longer interval than the median. Check the vertical scale before comparing graphs. At 120 BPM, expect a pulse about every 20.83 ms and a sixteenth note every 125 ms.
+
+| Reading | Interpretation |
+| --- | --- |
+| Jitter · p95 | The 95th percentile of absolute interval deviations from the median. A rare large outlier may appear only under **Largest deviation**. |
+| Dispatch · p95 | Delay between a usable browser event timestamp and the note input callback. Compare this with spacing under the same load. Steady timestamps with slow dispatch suggest a delay after timestamping. |
+| Short or long interval | Under half, or over one and a half times, the median. Nonpositive spans also count as short and suppress tempo estimation. Batching, missing events and intentional tempo changes can look similar. |
+| Notes minus clock | Median signed note offset from the corresponding clock pulse. Positive means late. Drift compares the median of the last 16 offsets with the first 16. |
+
+**Only a complete, stable Notes against clock test can suggest a relative trim.** Live reads raw timestamps before any input correction. It requires all 32 notes and 192 pulses, 40–240 BPM, no substituted timestamps, no short or long intervals and each note within half a sixteenth of its reference. For clock intervals and note offsets, median absolute deviation must be at most 1 ms, p95 deviation at most 2 ms and peak deviation at most 3 ms. Absolute drift must stay within 1.5 ms. A candidate reverses the median signed offset and rounds to whole milliseconds within the input range.
+
+Verify the pattern really sends one note exactly on each grid line. A misplaced source note, intentional groove or serial message ordering can bias the result. The comparison cannot reveal a delay shared by notes and clock, measure one-way hardware latency or calibrate audio. Confirm a repeatable result with a second run. To try it, enter the suggested value manually as the entire input offset, then compare a recording against the grid. The raw meter should still show the original difference. For a one-way reference, use the [independent log comparison](#review-an-existing-measurement).
+
+**Save summary** downloads a `monotribe-jitter/1` JSON file with aggregate statistics, sample counts, end condition and example flag. It excludes device names and IDs, channels, keys, raw timestamps and the graph. Live keeps this analysis outside the project and saved profiles. This file cannot be applied as a `monotribe-offset/1` calibration report.
+
 ## Set a manual offset
 
 1. Choose **Enable note input** or **Enable note output**, then select a port. Numbers in parentheses distinguish duplicate names in the current list. Check the route each time you reconnect. Keep note input and output on separate devices to avoid echoes.
@@ -71,6 +104,8 @@ With the simulator page built and Playwright Chromium available, run the followi
 ```console
 python -m unittest recovery.test_monotribe_offset
 node --test monotribe/test_ports.cjs monotribe/test_clock.cjs
+node --test monotribe/test_jitter.cjs
+node monotribe/test_jitter_ui.cjs
 node monotribe/test_calibration_ui.cjs
 node monotribe/test_input_calibration_ui.cjs
 ```

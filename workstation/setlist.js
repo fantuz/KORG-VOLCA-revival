@@ -321,5 +321,5 @@ if(typeof document!=='undefined'){
   if(location.hash==='#evening')list.open(list.evening())
   if(location.hash==='#glass')list.open({format:list.format,title:'Glass Arcade',projects:[Score.glass()]})
   if(location.hash==='#prism')list.open({format:list.format,title:'Prism Circuit',projects:[Score.prism()]})
-  if(location.hash==='#ribbon')list.open({format:list.format,title:'Ribbon Relay',projects:[Score.ribbonRelay()]})
+  if(location.hash==='#ribbon')list.open({format:list.format,title:'Ribbon Relay',projects:[TribeStudio.ribbonDemo()]})
 }

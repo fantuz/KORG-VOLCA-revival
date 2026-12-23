@@ -5,6 +5,7 @@ function showRack(){
   for(const section of document.querySelectorAll('#grid section'))section.hidden=!racks[rack].includes(+section.dataset.group)
   for(const b of document.querySelectorAll('[data-rack]'))pressed(b,b.dataset.rack===rack)
   $('openMotion').hidden=!racks[rack].includes(2)
+  $('openOriginal').hidden=!racks[rack].includes(2)||!p.monotribeOriginal
   const status=$('tribeNow')
   const state=tribeState(scene)
   status.hidden=!racks[rack].includes(2)||!state.total
@@ -496,12 +497,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.26.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.26.html'
+    a.download='Volca-Revival-Studio-2.27.html'
     a.click()
   }
 }

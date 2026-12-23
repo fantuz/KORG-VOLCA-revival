@@ -4,6 +4,7 @@
 globalThis.StudioTiming=class StudioTiming {
   constructor(){
     this.startedClocks=new WeakSet()
+    this.bassClocks=new WeakSet()
     this.select('balanced')
   }
   select(mode){
@@ -60,6 +61,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockRun=0
     this.clockGuards=0
     this.clockPreview=false
+    this.clockLossAt=this.clockCoverUntil=null
+    this.clockCoverSteps=this.rollCoverSteps=0
   }
   local(ports,writing){
     return !writing&&(!ports||ports.mode==='internal'&&!ports.input&&!ports.output&&!ports.buses.length)
@@ -103,7 +106,7 @@ globalThis.StudioTiming=class StudioTiming {
   // Spend the existing first wait on the six nodes of an isolated Bass
   // attack. The tag restricts their use to the first local sequenced step.
   bassStock(voices,ctx,score,next,ports=null,writing=false){
-    if(!voices?.prepareBass||!ctx||!next||this.mode!=='live'||this.startedClocks.has(ctx)||
+    if(!voices?.prepareBass||!ctx||!next||this.mode==='stage'||this.startedClocks.has(ctx)||
        !this.local(ports,writing)||ports?.notes||!score?.master||score.mix[0]?.voice)return
     let bass=false
     for(const [i,part] of score.scenes[next.scene].entries()){
@@ -115,7 +118,10 @@ globalThis.StudioTiming=class StudioTiming {
       if(i!==0||events.length!==1||events[0].offset!==0)return
       bass=true
     }
-    if(bass)return {prepareOpening:()=>voices.prepareBass()}
+    if(bass)return {prepareOpening:()=>{
+      voices.prepareBass()
+      if(this.mode==='balanced')this.bassClocks.add(ctx)
+    }}
   }
   // Start the existing poll first. A disconnected node reserve can use
   // that wait without postponing the next clock check by a full poll.
@@ -194,6 +200,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.sinceRestart=0
     this.openingStep=null
     this.openingScene=null
+    this.bassAtOpen=false
     this.guard=0
     this.pressure=0
     this.dense=0
@@ -211,11 +218,15 @@ globalThis.StudioTiming=class StudioTiming {
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
+    // Reserve nodes during the initial wait in Balanced too. Its first
+    // attack keeps the ordinary lead and never opts into Live restart rules.
+    this.bassAtOpen=this.bassClocks.delete(ctx)&&this.mode==='balanced'&&
+      this.local(ports,writing)&&!ports?.notes
     this.startedClocks.add(ctx)
     return this.startLead
   }
   get openingTag(){
-    if(this.openingScene!=null&&this.steps===this.openingStep?.step)return this.openingStep
+    if((this.openingScene!=null||this.bassAtOpen)&&this.steps===this.openingStep?.step)return this.openingStep
   }
   // A severe stall can shift the opening attack onto the exact clock
   // reading used to cancel pending sources before the second step. Allow
@@ -288,6 +299,10 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
       this.cancelRollPair()
+    if(this.recentRoll&&(now>=this.recentRoll.until||!this.local(ports,writing)||ports?.notes)){
+      this.recentRoll=null
+      this.rollCover=false
+    }
     if(!this.local(ports,writing)){
       this.busyLive=false
       this.setupPreview=false
@@ -350,17 +365,21 @@ globalThis.StudioTiming=class StudioTiming {
   // the audio clock advances normally is already covered by the wake guards.
   sampleClock(now,audio,ports,writing){
     const a=this.clockAnchor
+    if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=null
     if(!Number.isFinite(audio)||audio<0||!this.local(ports,writing)){
       this.clockAnchor=this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
+      this.clockLossAt=this.clockCoverUntil=null
       return
     }
+    if(ports?.notes)this.clockLossAt=this.clockCoverUntil=null
     if(!a||audio<a.audio||now<a.now||now-a.now>3000){
       this.clockAnchor={now,audio}
       this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
+      this.clockLossAt=this.clockCoverUntil=null
       return
     }
     if(now-a.now<1000)return
@@ -371,6 +390,17 @@ globalThis.StudioTiming=class StudioTiming {
     const direction=speed>0&&speed<.8?-1:speed>1.2?1:0
     this.clockRun=direction===Math.sign(this.clockRun)?this.clockRun+direction:direction
     if(Math.abs(this.clockRun)<2)this.clockPreview=false
+    // A Mac can lose a sixteenth of audio at 120 BPM, then run at full
+    // speed for several seconds. Keep short losses distinct from sustained
+    // drift. A second loss within eight seconds covers local Balanced
+    // attacks for two seconds, including isolated notes between rests.
+    if(this.mode!=='balanced'||ports?.notes||this.sinceRestart<=16)return
+    if(speed<=0||speed>1.2||Math.abs(this.clockRun)>=2){
+      this.clockLossAt=this.clockCoverUntil=null
+    }else if(now-a.now-(audio-a.audio)*1000>=125){
+      if(this.clockLossAt!==null&&now-this.clockLossAt<=8000)this.clockCoverUntil=now+2000
+      this.clockLossAt=now
+    }
   }
   protect(){
     if(this.mode==='stage')return
@@ -385,9 +415,13 @@ globalThis.StudioTiming=class StudioTiming {
     this.pairTail=0
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
+    this.recentRoll=null
+    this.rollCover=false
+    this.clockLossAt=this.clockCoverUntil=null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null}
   get horizon(){
+    if(this.clockCoverUntil!==null||this.rollCover)return .400
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
@@ -401,6 +435,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
+    if(this.clockCoverUntil!==null)this.clockCoverSteps++
+    if(this.rollCover)this.rollCoverSteps++
+    this.rollCover=false
+    if(this.recentRoll&&--this.recentRoll.steps===0)this.recentRoll=null
     if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
     if(this.followOpening&&this.horizon===.075)this.followGuards++
     if(this.chordPreview&&this.horizon===.208)this.chordGuards++
@@ -443,6 +481,7 @@ globalThis.StudioTiming=class StudioTiming {
   previewNext(score,next,ports=null,writing=false){
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
+    this.rollCover=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
@@ -460,6 +499,12 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
+    // In the Intel trace the expensive voice setup came back one short
+    // pattern later, before a long wake could tell us about the overrun.
+    // Remember only confirmed large local rolls. Do not widen intervening
+    // sparse steps or reserve more than the existing 400 ms ceiling.
+    if(paired&&watch&&this.previousWake!==null&&this.stepVoices>=16&&this.setupSeconds>=.050)
+      this.recentRoll={until:this.previousWake+1600,steps:8}
     const checkPair=paired&&this.stepVoices>=16
     const checkChord=this.pairTail>0&&this.pairTail<3&&!this.dense
     // A slow chord can consume another step's preparation budget inside
@@ -506,6 +551,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.rollPreview=ordinary&&count>=16&&!this.setupPreview
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
+    this.rollCover=!!this.recentRoll&&this.busyLive&&this.horizon>=.208&&this.horizon<.4
     if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
   // A step can be on time even if building a voice runs past its start.
@@ -590,6 +636,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.burstGuards)rows.push(this.burstGuards+' repeated-gap extensions to 208 ms')
     if(this.sustainedGuards)rows.push(this.sustainedGuards+' busy steps protected up to 400 ms')
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
+    if(this.rollCoverSteps)rows.push(this.rollCoverSteps+' busy steps protected after costly rolls')
+    if(this.clockCoverSteps)rows.push(this.clockCoverSteps+' steps protected after repeated audio clock losses')
     if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
       (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')

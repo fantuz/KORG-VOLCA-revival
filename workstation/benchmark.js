@@ -586,7 +586,8 @@ globalThis.StudioBenchmark=(()=>{
       const continuity=recorder.continuity
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
-      return {wav,trace,...(!session?{snapshot:progress()}:{}),...(!session&&!band&&mode==='live'?{preparedBass}:{}),
+      return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+        clockCoverSteps:timing.clockCoverSteps}:{}),...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
         firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
         steps:timing.steps,late:timing.late,restarts:timing.restarts,
         ...(timing.restarts?{restartLog:timing.restartLog()}:{}),

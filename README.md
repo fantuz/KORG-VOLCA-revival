@@ -17,13 +17,17 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
+**[Studio 2.27 · Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Load the set, then choose **Monotribes → Live original** while stopped. Hear the original synth patches and drum kit, export the WAV or [recover the full set](recovery/monotribe_original.md). Compare [Mac scheduling](workstation/mac-timing-2.27.md) with the earlier tests.
+
+In MONOTRIBE Live, choose **Try Flux demo**, press **Play** and [queue a chain slot](monotribe/scenes.md) on the next turn. Under **MIDI notes & clock out**, open **Input calibration** to [measure timing jitter](monotribe/calibration.md#measure-input-jitter) or try a synthetic example.
+
 **[Play MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Automation, drums and clock](monotribe/motion.md) · [MIDI and overdubbing](monotribe/live.md) · [Exchange Studio projects](monotribe/studio.md)
 
 Open **CC automation → Try motion demo** and press **Play**. Hear A sweep the filter and B change modulation depth over twelve seconds. Draw a curve, record one turn or shorten just the hat. [Measure a consistent output delay](recovery/monotribe_offset.md) from existing recordings before applying an offset.
 
 **[Hear Ribbon Relay in Studio](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Choose **Load**, confirm, then **Play**. Studio plays [original Flux gestures and intermediate drum hits](workstation/native.md). The marks beneath the pads show exact note and strike timing. Editing one row switches that row to the grid.
 
-Stop playback and open **Synth motion** on a Monotribe track. Edit the eight pad levels, draw controller curves and hear them across held notes. Live [prepares overdubs during playback](monotribe/overdub.md) and [remembers separate input and output offsets](monotribe/calibration.md). Compare [Flux](recovery/monotribe_flux.md), [drums](recovery/monotribe_drums.md) and [synth motion](recovery/monotribe_motion.md) after saving in Studio. Keep the [simulator set](recovery/monotribe_performance.md) for sound settings and the original performance. When exporting to Studio 2.25 or earlier, clear **Keep exact Flux, drums and synth motion**.
+Stop playback and open **Synth motion** on a Monotribe track. Edit the eight pad levels, draw controller curves and hear them across held notes. Live [prepares overdubs during playback](monotribe/overdub.md) and [remembers separate input and output offsets](monotribe/calibration.md). Compare [Flux](recovery/monotribe_flux.md), [drums](recovery/monotribe_drums.md) and [synth motion](recovery/monotribe_motion.md) after saving in Studio. Keep the [simulator set](recovery/monotribe_performance.md) as an independent copy. For Studio 2.26, clear **Include a full Live original**. When exporting to Studio 2.25 or earlier, clear **Keep exact Flux, drums and synth motion**.
 
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 

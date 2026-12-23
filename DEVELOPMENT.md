@@ -2,6 +2,10 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.27
+
+Run `python -m workstation.bundle`, `python -m recovery.restore_page` and `python -m monotribe.page` after changing their shared project validators. Check `node --test workstation/test_mac227.cjs recovery/test_monotribe_original.cjs monotribe/test_jitter.cjs monotribe/test_scenes.cjs`. Use Playwright Chromium with `node workstation/test_tribe_original_ui.cjs`, `node monotribe/test_jitter_ui.cjs` and `node monotribe/test_scenes_ui.cjs --long`. See the [release procedure](desktop/RELEASE.md) for the read-only workflow and maintainer checks.
+
 ## Studio 2.26 and MONOTRIBE Live
 
 After rebuilding the pages, run `node --test workstation/test_tribe_motion.cjs recovery/test_monotribe_motion.cjs`, then `node workstation/test_tribe_motion_ui.cjs` and `node monotribe/test_input_calibration_ui.cjs` with Playwright Chromium. The [rehearsal protocol](monotribe/rehearsal.md) includes short and extended runs. Use [the motion verifier](recovery/monotribe_motion.md) on disposable copies. No physical MIDI port is required.

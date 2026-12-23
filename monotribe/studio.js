@@ -113,6 +113,7 @@ globalThis.TribeStudio=(()=>{
       muted:0,timing:project.timing?.length??0,automation:project.automation?.length??0,
       truncated:Math.max(0,project.chain.length-16),takes:0,preserved:0,stale:0,...drumCounts(),...motionCounts()}
     const warnings=['Simulator playback uses its own sounds and levels. Keep the Studio file for its mix, effects, metadata and other instruments.']
+    if(project.monotribeOriginal)warnings.unshift('Open original Live set restores the stored performance, including hidden parts. Import both units uses the current Studio grids and takes instead.')
     const patterns=project.scenes.map(scene=>{
       const p={format:'monotribe-panel/1',mode:project.linked?'link':'both',bpm:project.bpm}
       for(const [index,row] of scene.entries()) if(index<4 || index>=12)
@@ -261,7 +262,7 @@ globalThis.TribeStudio=(()=>{
     else takes.push(entry)
   }
 
-  function toStudio(data,source,{preserveFlux=true,preserveDrums=preserveFlux}={}){
+  function toStudio(data,source,{preserveFlux=true,preserveDrums=preserveFlux,includeOriginal=false}={}){
     const set=model.read(data), merge=source!=null
     const project=merge?score.clone(score.upgrade(source)):score.make()
     const takes=project.monotribeFlux??[], motions=project.monotribeMotion??[], protectedRows=[]
@@ -299,7 +300,12 @@ globalThis.TribeStudio=(()=>{
         }
       }
     }
-    warnings.push('Studio uses its own sounds. Keep the simulator set for tone, modulation and individual drum controls.')
+    if(!preserveFlux)delete project.monotribeOriginal
+    else if(!merge&&includeOriginal)project.monotribeOriginal=score.clone(set)
+    if(project.monotribeOriginal)warnings.unshift(merge?
+      'Keeps the earlier Live original unchanged. Use New Studio project to store this performance separately.':
+      'Includes the complete Live original for audition and recovery, including both units, hidden pads, sounds and unused patterns. Studio tracks use the Studio mix.')
+    else warnings.push('Studio uses its own sounds. Keep the simulator set for tone, modulation and individual drum controls.')
     if(counts.linkChanges) warnings.push(`Studio uses one link mode (${project.linked?'alternating':'simultaneous'}). ${counts.linkChanges} patterns change timing.`)
     if(counts.skippedUnits) warnings.push(`${counts.skippedUnits} unselected units ${merge?'keep their original Studio parts':'are left blank'}. Their simulator pad volumes and CC events stay in the set.`)
     if(counts.packed) warnings.push(`${counts.packed} lanes reordered for skips or starting position.`)
@@ -351,6 +357,18 @@ globalThis.TribeStudio=(()=>{
     }
     return {project:score.validate(project),warnings,counts}
   }
-  return {fromStudio,toStudio}
+  function ribbonDemo(){
+    const p=score.ribbonRelay()
+    const s=model.modern(fromStudio(p).set)
+    s.patterns.length=2
+    for(const [i,pat] of s.patterns.entries()){
+      Object.assign(pat.analog.a,{lfo:'sine',depth:24,target:'filter',resonance:35,drive:22,drumModel:'analog'})
+      Object.assign(pat.analog.b,{lfo:'triangle',target:'pitch',hold:48,drumModel:'analog',drumTune:i?2:0})
+      Object.assign(pat.analog.b.drums.hat,{decay:72,level:75})
+    }
+    p.monotribeOriginal=model.validate(s)
+    return score.validate(p)
+  }
+  return {fromStudio,toStudio,ribbonDemo}
 })()
 if(typeof module==='object' && module.exports) module.exports=globalThis.TribeStudio

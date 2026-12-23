@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.26.0"
+VERSION = "2.27.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -25,6 +25,9 @@ DOCS = {
     "workstation/ribbon-relay.png": "ribbon-relay.png",
     "monotribe/calibration.md": "calibration.md",
     "monotribe/studio.md": "monotribe-studio.md",
+    "monotribe/scenes.md": "monotribe-scenes.md",
+    "recovery/monotribe_original.md": "monotribe-original.md",
+    "workstation/mac-timing-2.27.md": "mac-timing-2.27.md",
     "monotribe/overdub.md": "monotribe-overdub.md",
     "recovery/migration.md": "migration.md",
     "recovery/inspection.md": "inspection.md",
@@ -244,7 +247,8 @@ See instrument_records.md for Kick, Beats and each Monotribe.
 Compare performance under sustained load with load.md.
 
 Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
-then Monotribes and Synth motion to edit the volume pads and controller curves.
+then Monotribes and Live original to audition the source or export its WAV.
+Measure input timing in Live and queue chain changes. See monotribe-scenes.md.
 Open restore.html for a virtual rehearsal, fm.html to check stock file
 identities, keys.html to compare motion and replay.html to inspect timing.
 These separate examples work offline. No instrument is accessed.
