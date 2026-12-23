@@ -6,21 +6,69 @@ globalThis.TribeSync=(()=>{
     syncOut:['Rising','Falling'],startup:['Saved','Initial','Demo'],half:['On','Off']}
   const empty=()=>({last:null,next:null,expected:null})
   const repeated='revival-monotribe-sync/2',maxCycles=32
+  const observed='revival-monotribe-sync/3'
+  const parts=['synth','bd','sd','hh'],names=['Synth','Kick','Snare','Hat']
+  const lamps=['Unknown','Lit','Blinking','Dark']
+  // Global ACTIVE STEP shows agreement across four parts. Never turn a
+  // compatible assignment into a recorded observation or infer a handoff.
+  function possibilities(values,lamp){
+    check(lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
+    const matches=[]
+    for(let bits=0;bits<16;bits++){
+      const assignment=parts.map((_,i)=>!!(bits&(1<<i)))
+      const state=bits===0?'Dark':bits===15?'Lit':'Blinking'
+      if(lamp!=='Unknown'&&lamp!==state)continue
+      if(assignment.every((v,i)=>values[i]===null||values[i]===v))matches.push(assignment)
+    }
+    const implied=[]
+    if(matches.length)for(const [i,value] of values.entries()){
+      if(value===null&&matches.every(row=>row[i]===matches[0][i]))
+        implied.push({part:names[i],active:matches[0][i]})
+    }
+    return {count:matches.length,implied}
+  }
+  function snapshot(w,records){
+    const result={}
+    for(const side of sides){
+      const key='monotribe-'+side.toLowerCase()+'/'+w.units[side].position
+      const masks=records?.[key]?.masks
+      result[side]={lights:Array(8).fill('Unknown'),
+        lanes:parts.map(k=>masks?[...masks[k]]:Array(8).fill(null))}
+    }
+    return result
+  }
+  function withLights(w,saved){
+    validate(w)
+    check(w.format!==observed)
+    const next=structuredClone(w)
+    next.format=observed
+    next.cycles??=[]
+    next.panel=structuredClone(saved)
+    if(w.example){
+      next.panel=snapshot(w)
+      next.panel.A.lights=['Lit','Blinking','Blinking','Dark','Unknown','Lit','Dark','Blinking']
+      next.panel.A.lanes=[[true,true,true,false,null,true,false,true],
+        [true,null,true,false,null,true,false,false],[true,null,true,false,null,true,null,true],
+        [true,null,null,false,null,null,false,null]]
+      next.panel.B.lights=['Blinking','Dark','Lit','Unknown','Lit','Blinking','Unknown','Lit']
+    }
+    return validate(next)
+  }
   const cycles=w=>[w.transitions,...(w.cycles||[])]
   function append(w){
     validate(w)
     check(cycles(w).length<maxCycles)
-    return {...structuredClone(w),format:repeated,cycles:[...structuredClone(w.cycles||[]),
+    return {...structuredClone(w),format:w.format===observed?observed:repeated,cycles:[...structuredClone(w.cycles||[]),
       {AB:{last:null,next:null},BA:{last:null,next:null}}]}
   }
   function remove(w,index){
     validate(w)
-    check(w.format===repeated&&Number.isInteger(index)&&index>=0&&index<w.cycles.length+1)
+    check(w.cycles?.length&&Number.isInteger(index)&&index>=0&&index<w.cycles.length+1)
     const next=structuredClone(w),rows=cycles(next)
     rows.splice(index,1)
     for(const key of links)Object.assign(next.transitions[key],rows[0][key])
     next.cycles=rows.slice(1)
-    if(!next.cycles.length){delete next.cycles;next.format=format}
+    if(!next.cycles.length&&next.format!==observed){delete next.cycles;next.format=format}
     return validate(next)
   }
   function series(w){
@@ -84,8 +132,8 @@ globalThis.TribeSync=(()=>{
     check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)))
   }
   function validate(w){
-    const multi=w?.format===repeated
-    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[])])
+    const panel=w?.format===observed,multi=panel||w?.format===repeated
+    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[])])
     check((multi||w.format===format)&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
       w.reference.length<=160&&!/[\x00-\x1f\x7f\ud800-\udfff]/u.test(w.reference))
     fields(w.units,sides);fields(w.transitions,links)
@@ -96,7 +144,18 @@ globalThis.TribeSync=(()=>{
       for(const [key,values] of Object.entries(choices))
         check(unit[key]===null||(unit.present||key==='half')&&values.includes(unit[key]))
     }
-    if(multi)check(Array.isArray(w.cycles)&&w.cycles.length>0&&w.cycles.length<maxCycles)
+    if(panel){
+      fields(w.panel,sides)
+      for(const side of sides){
+        const item=w.panel[side]
+        fields(item,['lights','lanes'])
+        check(Array.isArray(item.lights)&&item.lights.length===8&&[...item.lights].every(v=>lamps.includes(v)))
+        check(Array.isArray(item.lanes)&&item.lanes.length===4)
+        for(const row of item.lanes)check(Array.isArray(row)&&row.length===8&&
+          [...row].every(v=>v===null||w.units[side].present&&typeof v==='boolean'))
+      }
+    }
+    if(multi)check(Array.isArray(w.cycles)&&(panel||w.cycles.length>0)&&w.cycles.length<maxCycles)
     else check(!w.cycles)
     for(const row of cycles(w)){
       fields(row,links)
@@ -132,7 +191,7 @@ globalThis.TribeSync=(()=>{
   }
   function mount(records){
     const dialog=$('tribeSync'),note=$('tsStatus')
-    let w,selected=0,edited=false,loading=false,validInput=true
+    let w,selected=0,edited=false,loading=false,validInput=true,saved,side='A',pad=0
     const msg=(s,bad=false)=>{note.textContent=s;note.classList.toggle('tsBad',bad)}
     const replace=()=>!edited||confirm('Discard this unsaved worksheet? The instrument records stay unchanged.')
     const active=()=>cycles(w)[selected]
@@ -165,7 +224,7 @@ globalThis.TribeSync=(()=>{
         if(r.difference!==null)items.push('Mean difference '+(r.difference>0?'+':'')+r.difference+' ms','Largest absolute difference '+r.worst+' ms')
         add(root,'p','',items.join(' · '))
       }
-      if(w.format!==repeated)return
+      if(!w.cycles?.length)return
       const summaries=changes(w)
       const signed=v=>v===null?'Unknown':(v>0?'+':'')+v+' ms'
       const label=r=>r.key[0]+' → '+r.key[1]
@@ -227,8 +286,65 @@ globalThis.TribeSync=(()=>{
           ' · Difference '+(offset>0?'+':'')+offset+' ms'))
       }
     }
-    function use(next){
+    function showLights(){
+      const visible=w.format===observed
+      $('tsStartLights').hidden=visible
+      $('tsLampPanel').hidden=!visible
+      $('tsStartLights').textContent=w.example?'Load sample lights':'Add light observations'
+      const grid=$('tsLampGrid')
+      grid.replaceChildren()
+      if(!visible)return
+      const unit=w.units[side],{lights,lanes}=w.panel[side]
+      const source=unit.position==='live'?'Live':'Saved'
+      for(const k of sides)$('tsLamp'+k).setAttribute('aria-pressed',String(k===side))
+      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v))
+      const conflicts=results.flatMap((r,i)=>r.count?[]:[i+1])
+      $('tsLampSource').textContent=(w.example?'Example · ':'')+side+' · '+source+' · '+
+        lights.filter(l=>l!=='Unknown').length+'/8 lights observed'+(conflicts.length?' · Check '+conflicts.join(', '):'')
+      add(grid,'b','','Step')
+      for(const [i,lamp] of lights.entries()){
+        const b=add(grid,'button','',String(i+1))
+        b.type='button'
+        b.id='tsLampStep'+(i+1)
+        b.dataset.lamp=lamp
+        b.setAttribute('aria-pressed',String(i===pad))
+        b.setAttribute('aria-label',side+' step '+(i+1)+' · '+lamp+(results[i].count?'':' · conflict'))
+        b.classList.toggle('tsClash',results[i].count===0)
+        b.onclick=()=>{pad=i;showLights();$(b.id).focus({preventScroll:true})}
+      }
+      for(const [n,row] of lanes.entries()){
+        add(grid,'b','',names[n])
+        for(const [i,v] of row.entries()){
+          const cell=add(grid,'span',i===pad?'tsPicked':'',v===null?'?':v?'On':'Off')
+          cell.dataset.value=String(v)
+        }
+      }
+      $('tsLampStep').textContent='Step '+(pad+1)
+      for(const lamp of lamps)$('tsSet'+lamp).setAttribute('aria-pressed',String(lights[pad]===lamp))
+      const {count,implied}=results[pad]
+      const hint=implied.map(v=>v.part+(v.active?' on':' off')).join(', ')
+      const result=$('tsLampResult')
+      result.classList.toggle('tsBad',!count)
+      result.textContent=!count?'Conflict. Recheck the light and part notes from the same performance.':
+        count>1?count+' possible combinations. '+(hint?'All imply '+hint+'.':'The missing parts remain uncertain.'):
+        hint?'One possibility implies '+hint+'. The original notes stay unchanged.':'All four parts recorded. No conflict.'
+    }
+    $('tsStartLights').onclick=()=>{
+      w=withLights(w,saved);edited=true;showLights()
+      msg('Lights and part notes will be saved only in this private worksheet. Reopen with Studio 2.29 or later.')
+    }
+    for(const k of sides)$('tsLamp'+k).onclick=()=>{side=k;showLights()}
+    for(const lamp of lamps){
+      const button=add($('tsLampChoices'),'button','',lamp)
+      button.id='tsSet'+lamp
+      button.onclick=()=>{w.panel[side].lights[pad]=lamp;edited=true;showLights()}
+    }
+    function use(next,source){
       w=validate(next);edited=false;selected=0
+      saved=snapshot(w,source)
+      side='A';pad=0
+      $('tsLights').open=w.format===observed
+      showLights()
       $('tsRef').value=w.reference
       for(const k of sides){
         $('tsPosition'+k).value=w.units[k].position
@@ -238,7 +354,8 @@ globalThis.TribeSync=(()=>{
     }
     function refresh(){
       if(!replace())return
-      use(sheet(records(),$('tsPositionA').value,$('tsPositionB').value))
+      const source=records()
+      use(sheet(source,$('tsPositionA').value,$('tsPositionB').value),source)
       msg('Copied the selected observations. Unrecorded values stay unknown.')
     }
     function edit(){
@@ -314,10 +431,11 @@ globalThis.TribeSync=(()=>{
       use(sheet());w=null;msg('')
     }
     $('prTribeOpen').onclick=()=>{
-      use(sheet(records()))
+      const source=records()
+      use(sheet(source),source)
       msg('The two saved positions were copied from My notes. Select Live and choose Read records for a different snapshot.')
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities}
 })()

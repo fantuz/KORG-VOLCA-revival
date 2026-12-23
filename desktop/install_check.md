@@ -121,10 +121,11 @@ The receipt's `busyDestination` record compares SHA-256 measurements from each s
 
 ### Reopening a project during an upgrade
 
-Starting with 2.28 the [driver](upgrade.cjs) opens the prior edition twice on a disposable Windows host. Both visits start from separate verified copies of the same saved profile. Each verifies the original draft and checkpoint, imports the three-sample Project MIDI and verifies the exported bytes.
+The 2.29 [driver](upgrade.cjs) opens the prior edition three times on a disposable Windows host. Each visit starts from a separate verified copy of the same saved profile. Each verifies the original draft and checkpoint, imports the three-sample Project MIDI and verifies the exported bytes. The same ready and finish signals keep the imported song open through each comparison.
 
-1. **Reopen alone** (`reopen-only`) closes normally. The installed files, registration, Start menu shortcut and original profile must be intact before the second visit.
-2. **Reopen during Setup** (`reopen`) keeps the app running while a controlled reader holds the executable and Setup attempts an upgrade. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). A running copy of Studio alone does not establish a sharing conflict.
+1. **Reopen alone** (`reopen-only`) waits 1.2 seconds with no controlled reader. This matches the eight 150 ms waits in the Setup sharing check.
+2. **Reopen with a reader** (`reopen-reader`) holds the executable open for the same interval. An exclusive read must return sharing code 32 while it is held. The reader closes before Studio exits. Setup never runs during this control. The receipt retains `busyDestination.readerControlCode`. The installed files, registration, Start menu shortcut and original profile must be intact after each of the first two visits.
+3. **Reopen during Setup** (`reopen`) keeps the app running while a controlled reader holds the executable and Setup attempts an upgrade. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). A running copy of Studio alone does not establish a sharing conflict.
 
 After Setup exits, the same open page must still have the identical score, checkpoint and autosaved draft. It must export the original Project MIDI bytes. The test checks the saved file and untouched profile separately and records `busyDestination.projectReopened`. Only then can a normal upgrade start. This tests a project open through a refusal. Close Studio before upgrading on your own computer.
 
@@ -132,7 +133,7 @@ After Setup exits, the same open page must still have the identical score, check
 
 The observer starts before each launch. When Node sees a successful [Electron child exit](https://nodejs.org/api/child_process.html#event-exit), it publishes a timestamp to the test driver. The driver samples the executable, editor and metadata in one pass and repeats only pending sharing or lock conflicts. A persistent conflict, missing file or access error stops this test before the next visit. The journal keeps the `exit-read` readings even on a refusal.
 
-The Windows Setup receipt contains eight `exitReads` entries in order, `seed`, `reopen-only`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The two extra visits use the previous release. The six standard visits are unchanged. Each entry includes the following measurements.
+The Windows Setup receipt contains nine `exitReads` entries in order, `seed`, `reopen-only`, `reopen-reader`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The three extra visits use the previous release. The six standard visits are unchanged. Each entry includes the following measurements.
 
 | Field | Interpretation |
 | --- | --- |
@@ -150,16 +151,27 @@ After an unresolved sharing violation (32), the runner samples just that file ev
 
 When a file remains busy at the gate, an `exit-processes` journal entry records the number of visible Studio processes matching the exact installed executable and the start and end of that check in milliseconds from the start of sampling. It runs concurrently with follow-up reads. Only the count and timings are retained. An unavailable count is marked `unknown`. A zero count cannot rule out another reader. Even a matching process cannot establish who holds a file.
 
-### Compare two reopens
+### Check for other file users
+
+If sharing code 32 or lock code 33 persists, [the diagnostic](file_users.py) asks Windows Restart Manager which applications or services are using that particular installed file. It starts after the two-second check and runs alongside the follow-up samples. The `exit-resources` journal records the file role, observation interval and counts by category. It omits paths, process IDs, application and service names and session data. The observer never requests shutdown or restart.
+
+An empty result means Windows listed no users at query time. A category such as `service` is a lead. It cannot prove who denied exclusive access. A failed or incomplete query is `unknown`, with a numeric Windows error when available. All three outcomes leave the failed exit check unchanged. See Microsoft's [resource registration](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmregisterresources), [affected application list](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/nf-restartmanager-rmgetlist) and [application types](https://learn.microsoft.com/en-us/windows/win32/api/restartmanager/ne-restartmanager-rm_app_type).
+
+The [Windows preflight](../.github/workflows/studio-guard.yml) checks visibility on a temporary text file. A separate process holds it open, then closes it. Look for `resource-reader` in the logs. A positive calibration reports `fixture` during the hold and an empty category list after release. Exclusive reads must independently return code 32 and then zero. This experiment uses a known process only on the disposable file.
+
+### Compare the three reopens
 
 [Studio 2.27’s first Setup run](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/windows-lock-2.27.json) recorded sharing code 32 on the executable through 5,000 ms. The next read succeeded at 5,250 ms. The editor and metadata were readable immediately. The [release retry and independent check](https://github.com/fantuz/KORG-VOLCA-revival/issues/171#issuecomment-7995471946) had all three files available within 18 ms and 8 ms of exit respectively.
 
-In the new checks, compare `reopen-only` and `reopen` first on the same host, then on a second host using the [independent recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-install-recheck.yml) with identical package digests. Compare the last conflict, first successful read and observer delay for each file. The second visit runs later, keeps the app open longer and adds both Setup and a deliberate reader. Differences alone cannot isolate the cause.
+[Studio 2.28’s independent run](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/installations-2.28.json) found a conflict on the first launch of the previous edition, before either reopen. The executable was still busy at 4,765 ms. The first successful follow-up was at 5,015 ms. The other two files were readable at 31 ms. The process check saw zero matching Studio processes. The owner remains unknown.
+
+Compare `seed` and all three reopen rows first on the same host, then on a second host using the [independent recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-install-recheck.yml) with identical package digests. Compare the last conflict, first successful read, observer delay and `reopen-control` duration. Setup adds startup and teardown time to the third visit. The order is fixed, and an unrelated reader can arrive at any point. A difference alone cannot identify the cause.
 
 Replay the original failed sequence without launching Studio or running an installer.
 
 ```console
 python -m unittest desktop.test_install_check.InstallTests.test_replay_227_refused_reopen_and_late_release_with_unknown_process_count
+python -m unittest desktop.test_install_check.InstallTests.test_replay_228_seed_lock_keeps_a_resource_hint_separate_from_the_failure
 ```
 
 ### What the installer checks

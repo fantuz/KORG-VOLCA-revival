@@ -32,7 +32,7 @@ class PackageTests(unittest.TestCase):
                     "Intel-2.10-vs-2.11.json", "Intel-repeat-2.10-vs-2.11.json", "Repeat-2.10-vs-2.11.json", "Hosted-2.10-vs-2.11.json", "Windows-2.10-vs-2.11.json", "Rehearsal-2.11.json", "late-additions.md", "clock-stability.md", "reconnect.md", "coverage_review.md",
                     "Intel-2.7-vs-2.8.json", "Windows-2.7-vs-2.8.json", "Hosted-2.7-vs-2.8.json", "Repeat-2.7-vs-2.8.json", "first-audio.md", "stalls-2.9.md", "service_history.md", "install_check.md", "README.md", "distribution.md",
                     "restore.html", "keys.html", "fm.html", "replay.html", "monotribe.html",
-                    "native.md", "ribbon-relay.png", "monotribe-scenes.md", "monotribe-original.md", "mac-timing-2.27.md", "mac-timing-2.28.md",
+                    "native.md", "ribbon-relay.png", "monotribe-scenes.md", "monotribe-original.md", "mac-timing-2.27.md", "mac-timing-2.28.md", "mac-timing-2.29.md", "guide-2.29.md", "active-step-2.29.png",
                     "monotribe-recovery.md", "guide-2.28.md", "scene-take-2.28.png", "calibration.md", "monotribe-studio.md", "monotribe-overdub.md",
                     "migration.md", "inspection.md", "archive_history.md", "record_compare.md", "timing_compare.md", "Controller-study.mid",
                     "archive_compare.md", "tribe_sync.md", "routing_checks.md", "Studio-2.5-rolls.json",

@@ -12,7 +12,7 @@ from threading import Timer
 import time
 from unittest.mock import patch
 
-from . import guard, install_check, upgrade
+from . import file_users, guard, install_check, upgrade
 from .progress import recording
 
 
@@ -133,6 +133,34 @@ def staggered(root):
             or rows[2]["samplesMs"][-1] >= rows[0]["samplesMs"][-1]
             or any(p.read_bytes() != b"old" for p in paths.values())):
         raise ValueError("Role release observations incomplete")
+
+
+def resource_reader(root):
+    """Compare Restart Manager with a known reader in a separate process."""
+    path = root / "resource-reader.txt"
+    path.write_bytes(b"old")
+    helper = """import sys
+with open("resource-reader.txt", "rb") as reader:
+    print("ready", flush=True)
+    sys.stdin.buffer.read(1)
+"""
+    with subprocess.Popen([sys.executable, "-I", "-c", helper], cwd=root,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        try:
+            if reader.stdout.readline().strip() != b"ready":
+                raise ValueError("Resource reader failed to start")
+            code = guard.exclusive_error(path)
+            during = file_users.snapshot(path, fixture_pid=reader.pid)
+        finally:
+            reader.stdin.close()
+        if reader.wait(timeout=10) != 0:
+            raise ValueError("Resource reader failed to close")
+    after = file_users.snapshot(path)
+    released = guard.observe(path, "editor")
+    print(json.dumps(dict(fixture="resource-reader", readerCode=code, during=during,
+                          after=after, recheck=released)), flush=True)
+    if code != 32 or not guard.released(released, "editor") or path.read_bytes() != b"old":
+        raise ValueError("Unexpected file access during resource observation")
 
 
 def long_reader(root):
@@ -718,6 +746,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         trial(root, "editor-opened-during-setup", 1, reopen=True)
         staggered(root)
         long_reader(root)
+        resource_reader(root)
         transition_probes(compiler, include, root)
         earlier_roles(root)
         portable_handoff(root)

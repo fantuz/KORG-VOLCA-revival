@@ -19,20 +19,23 @@ globalThis.TribeTransport=(()=>{
     let io,timer,pulseStep,pulseTime,pulseTempo,pulseStamp
     let job,changed=false,fadeEnd=0
     let phase=0,cue=null
-    let armed=null,record=null,replay=null,nextLaunch=0
+    let armed=null,record=null,replay=null,nextLaunch=0,prepared=0
+    let followerGain
     function sceneView(){
       sceneState(running,cue,{armed:!!armed,recording:!!record||armed==='record',
         replaying:!!replay||!!armed&&armed!=='record',count:record?.count??nextLaunch})
     }
+    function replayCue(event){
+      const {at,slot}=event, n=cache.count
+      return {...event,phase:(slot*32+n-at%n)%n,locked:false}
+    }
     function nextCue(){
       const event=replay?.launches[nextLaunch]
-      if(!event)return
-      const {at,slot}=event, n=cache.count
-      cue={...event,phase:(slot*32+n-at%n)%n,locked:false}
+      cue=event?replayCue(event):null
     }
     function beginTake(request){
       armed=null
-      nextLaunch=0
+      prepared=nextLaunch=0
       if(request==='record')record=TribeScenes.recording(midi.selected?'midi':'internal')
       else if(request){
         replay=request
@@ -56,6 +59,9 @@ globalThis.TribeTransport=(()=>{
     const endStep=()=>replay?.steps??(record?TribeScenes.limit:Infinity)
     function ended(at){
       if(at<endStep())return false
+      // A positive output trim can place the queued release and Stop
+      // slightly after the audio end. Don't clear them on natural finish.
+      if(replay&&!midi.selected&&io.finishing)return true
       if(midi.selected)pulseStep=at
       stop()
       resetView()
@@ -119,6 +125,8 @@ globalThis.TribeTransport=(()=>{
       clearInterval(timer)
       io?.stop()
       drop()
+      followerGain?.disconnect()
+      followerGain=null
       running=false
       cue=null
       follows=0
@@ -149,7 +157,7 @@ globalThis.TribeTransport=(()=>{
       node.loop=loop
       output.gain.value=level
       node.connect(output)
-      output.connect(context.destination)
+      output.connect(followerGain??context.destination)
       outputs.set(node,output)
       node.onended=()=>release(node)
       return node
@@ -233,7 +241,8 @@ globalThis.TribeTransport=(()=>{
     // Start the target slot on the existing audio clock. The zero attack
     // and short release prevent the skipped slot's first transient leaking.
     // Worker revisions scheduled after this use the new phase as well.
-    function switchAudio(at){
+    function switchAudio(event){
+      const {at}=event
       const {buffer,count}=cache
       const step=buffer.duration/count/speed
       const now=context.currentTime
@@ -242,7 +251,7 @@ globalThis.TribeTransport=(()=>{
       const node=connect(buffer,true,1), down=outputs.get(source).gain
       try{
         node.playbackRate.value=speed
-        node.start(when,((from+cue.phase)%count)*buffer.duration/count)
+        node.start(when,((from+event.phase)%count)*buffer.duration/count)
         down.setValueAtTime(1,Math.max(now,when-.002))
         down.linearRampToValueAtTime(0,when)
         source.stop(when)
@@ -257,20 +266,45 @@ globalThis.TribeTransport=(()=>{
       source=node
       trim(node)
       fadeEnd=when
-      cue.prepared=true
+      event.prepared=true
+    }
+    function replayAudio(at){
+      const launches=replay.launches
+      const horizon=at+TribePorts.replayLeadMs*cache.count/(1000*cache.buffer.duration)
+      // Advance the display only for landed jumps. Audio can prepare two
+      // adjacent eight-step launches at high tempos in the same callback.
+      let repaint=false
+      while(cue&&cue.at<=at){
+        phase=cue.phase
+        nextLaunch++
+        nextCue()
+        repaint=true
+      }
+      // A pause longer than the reserve can span several unprepared
+      // launches. Seek the currently sounding slot, skipping missed ones.
+      prepared=Math.max(prepared,nextLaunch-1)
+      while(launches[prepared]?.at<=horizon){
+        switchAudio(replayCue(launches[prepared++]))
+      }
+      if(cue&&!cue.locked&&nextLaunch<prepared){
+        cue.prepared=cue.locked=true
+        repaint=true
+      }
+      if(repaint)sceneView()
     }
     function scenes(at,bpm){
+      if(replay&&!midi.selected)return replayAudio(at)
       if(!cue)return
       if(!cue.locked&&cue.at-at<=guard(bpm)){
         cue.locked=true
         io.scene(cue.at,cue.phase)
         // The internal deadline is known. An external pulse can move or
         // stop, so the follower waits for the actual boundary before audio.
-        if(!midi.selected)switchAudio(cue.at)
+        if(!midi.selected)switchAudio(cue)
         sceneView()
       }
       if(at<cue.at)return
-      if(midi.selected)switchAudio(cue.at)
+      if(midi.selected)switchAudio(cue)
       // Flush the old turn before the recording cursor changes slots.
       if(ribbon.recordingEnd())ribbon.sync(cue.at+phase)
       phase=cue.phase
@@ -350,8 +384,8 @@ globalThis.TribeTransport=(()=>{
         if(token!==serial || midi.selected)return
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
-        io.start(frames())
         beginTake(request)
+        io.start(frames(),{replay})
         launch(buffer,position,count,true,io.preroll())
         service(position)
         if(!running || token!==serial)return
@@ -360,7 +394,8 @@ globalThis.TribeTransport=(()=>{
           if(token!==serial || !running)return
           const at=current()
           if(ended(at))return
-          show(Math.floor(at+(cue?.prepared&&at>=cue.at?cue.phase:phase))%count)
+          show(replay?TribeScenes.cursor(replay,Math.floor(at)):
+            Math.floor(at+(cue?.prepared&&at>=cue.at?cue.phase:phase))%count)
           animation=requestAnimationFrame(follow)
         }
         follow()
@@ -386,8 +421,12 @@ globalThis.TribeTransport=(()=>{
       const pos=e.position
       if(ended(pos))return
       if(!running){
-        io.start(frames(),{phase})
         beginTake(armed)
+        io.start(frames(),{phase,follower:replay})
+        if(replay){
+          followerGain=context.createGain()
+          followerGain.connect(context.destination)
+        }
       }
       if(refresh)launch(buffer,pos,count,true)
       else {
@@ -407,7 +446,21 @@ globalThis.TribeTransport=(()=>{
       pulseStamp=TribeClock.inputTime(e.time,pulseTime)
       pulseTempo=target
       scenes(pos,target)
-      io.advance(pos,target,pulseTime,endStep())
+      if(replay){
+        // A blocked page cannot service the clock watchdog. Bound the
+        // free-running audio on the rendering thread as well. Renew this
+        // gate on every real pulse without predicting a scene launch.
+        const now=context.currentTime
+        const remaining=(endStep()-pos)*15/target
+        const cutoff=now+Math.min(TribeClock.timeout/1000,remaining)
+        const gate=followerGain.gain
+        gate.cancelScheduledValues(now)
+        gate.setValueAtTime(1,now)
+        gate.setValueAtTime(1,Math.max(now,cutoff-.002))
+        gate.linearRampToValueAtTime(0,cutoff)
+      }
+      if(!replay||pulseTime-pulseStamp<2500/target)
+        io.advance(pos,target,pulseTime,endStep())
       if(!running)return
       ribbon.sync(pos+phase)
       show(Math.floor(pos+phase)%count)

@@ -1,6 +1,7 @@
 """Synthetic checks only. Never execute an installer or launch an app."""
 
 from contextlib import redirect_stdout
+import ctypes
 from io import StringIO
 import json
 import os
@@ -9,11 +10,11 @@ import subprocess
 import time
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zipfile import ZipFile
 
 from . import install_check as checks
-from . import guard, pack, progress, release, setup_steps, stage, upgrade
+from . import file_users, guard, pack, progress, release, setup_steps, stage, upgrade
 
 
 def probe_log(role, *codes):
@@ -43,6 +44,7 @@ class InstallTests(unittest.TestCase):
         self.enterContext(patch("subprocess.Popen", side_effect=AssertionError("Real command attempted")))
         self.read_probe = self.enterContext(patch.object(guard, "exclusive_error", return_value=0))
         self.process_count = self.enterContext(patch.object(checks, "running_copy", return_value=0))
+        self.manager = self.enterContext(patch.object(file_users, "_manager", side_effect=OSError("PRIVATE")))
         self.enterContext(redirect_stdout(StringIO()))  # Keep synthetic receipts out of job logs.
         self.enterContext(patch.object(pack, "BUILD", self.build / "desktop"))
         self.enterContext(patch.object(checks, "PACKAGE_DIR", self.dist))
@@ -160,9 +162,11 @@ class InstallTests(unittest.TestCase):
                 stage.verify_receipts(checks_dir, runner, commit, full, split_windows=True)
         original = dict(treeSha256="1"*64, profileSha256="b"*64, shortcutSha256="2"*64)
         recheck = dict(fileRole="executable", codes=[32, 0], samplesMs=[0, 104], result="available")
-        busy = dict(exitCode=7, guard=setup_steps.GUARD, projectReopened=True, before=original, after=original,
+        busy = dict(exitCode=7, guard=setup_steps.GUARD, projectReopened=True, readerControlCode=32,
+                    before=original, after=original,
                     probe=guard.decision("executable", "refused", [32]*9), recheck=recheck)
         for wrong in [None, dict(busy, exitCode=0), dict(busy, guard="other"), dict(busy, after={}),
+                      dict(busy, readerControlCode=0), dict(busy, readerControlCode=32.0),
                       dict(busy, probe=None), dict(busy, probe=guard.decision("metadata", "refused", [32]*9)),
                       dict(busy, probe=guard.decision("executable", "refused", [32]*5)),
                       dict(busy, projectReopened=False), dict(busy, recheck=None),
@@ -253,6 +257,14 @@ class InstallTests(unittest.TestCase):
         self.busy_result = 7
         self.busy_message = probe_log("executable", *([32] * 9)) + setup_steps.GUARD
         self.busy_mutation = None
+        self.enterContext(patch.object(setup_steps, "CONTROL_SECONDS", 0))
+        def held(path):
+            work = pack.BUILD / "setup-test"
+            if (work / "reopen-reader-ready").exists() and not (work / "reopen-reader-finished").exists():
+                self.assertEqual(path, target / checks.WIN_EXE)
+                return 32
+            return 0
+        self.read_probe.side_effect = held
         self.enterContext(patch.object(checks, "windows_registration", side_effect=lambda: self.registration))
 
         def fake_uninstall(path, *flags, timeout):
@@ -269,8 +281,9 @@ class InstallTests(unittest.TestCase):
             if timeout == 60:
                 self.assertEqual(path, setup)
                 self.assertEqual(self.registration, upgrade.PREVIOUS)
-                self.assertTrue((pack.BUILD / "setup-test/project-open").is_file())
-                self.assertFalse((pack.BUILD / "setup-test/setup-ended").exists())
+                self.assertTrue((pack.BUILD / "setup-test/reopen-reader-finished").is_file())
+                self.assertTrue((pack.BUILD / "setup-test/reopen-ready").is_file())
+                self.assertFalse((pack.BUILD / "setup-test/reopen-finished").exists())
                 if self.busy_mutation:
                     self.busy_mutation(target)
                 log.write_text(self.busy_message, encoding="utf-16")
@@ -298,17 +311,16 @@ class InstallTests(unittest.TestCase):
 
         def fake_driver(trial, phase, version):
             work = trial.work
-            if phase == "reopen-only":
+            if phase in setup_steps.REOPENS:
                 self.assertEqual(version, upgrade.PREVIOUS)
-                self.assertEqual((work / "reopened-only/song").read_bytes(), b"earlier")
-                self.assertFalse((work / "reopened").exists())
-                self.assertFalse((work / "project-open").exists())
-                (work / "reopened-only/song").write_bytes(b"modified reference copy")
-            if phase == "reopen":
-                self.assertEqual((work / "reopened/song").read_bytes(), b"earlier")
-                (work / "project-open").touch()
+                song = work / setup_steps.REOPENS[phase] / "song"
+                self.assertEqual(song.read_bytes(), b"earlier")
+                if phase != "reopen":
+                    self.assertFalse((work / "reopened").exists())
+                song.write_bytes(b"modified copy")
+                (work / (phase + "-ready")).touch(exist_ok=False)
                 deadline = time.monotonic() + 5
-                while not (work / "setup-ended").exists():
+                while not (work / (phase + "-finished")).exists():
                     self.assertLess(time.monotonic(), deadline)
                     time.sleep(.005)
             stamp = work / (phase + "-exit-ms")
@@ -441,9 +453,19 @@ class InstallTests(unittest.TestCase):
 
     def test_busy_control_with_no_confirmed_release_fails(self):
         self.through_setup_step("seed")
-        self.read_probe.side_effect = [0]*6 + [2]
+        self.read_probe.side_effect = [0]*3 + [32] + [0]*6 + [2]
         with self.assertRaisesRegex(ValueError, "busy Windows destination"):
             self.run_setup_step("busy")
+        self.assertFalse(self.receipt.exists())
+
+    def test_reader_control_must_observe_a_real_sharing_violation_before_setup(self):
+        self.through_setup_step("seed")
+        self.read_probe.side_effect = None
+        with patch.object(checks.WindowsInstall, "invoke") as invoke, self.assertRaisesRegex(
+                ValueError, "Reader did not prevent"):
+            self.run_setup_step("busy")
+        invoke.assert_not_called()
+        self.assertFalse((pack.BUILD / "setup-test/step-busy.json").exists())
         self.assertFalse(self.receipt.exists())
 
     def test_reference_reopen_conflict_stops_before_running_setup(self):
@@ -517,12 +539,12 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(later["samplesMs"][-2:], [5000, 5250])
         self.through_setup_step("seed")
         self.process_count.side_effect = subprocess.TimeoutExpired("PRIVATE", 8)
-        # First reopen succeeds without a competing installer. Replay all
+        # Both controls succeed without a competing installer. Replay all
         # recorded read results in order on the subsequent busy control.
         executable, editor, metadata = gate
-        self.read_probe.side_effect = ([0]*3 + [r["codes"][0] for r in gate]
+        self.read_probe.side_effect = ([0]*3 + [32] + [0]*3 + [r["codes"][0] for r in gate]
                                        + executable["codes"][1:] + later["codes"])
-        times = ([0]*3 + [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:])
+        times = ([0]*6 + [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:])
         for previous, current in zip([times[-1], *later["samplesMs"][:-1]], later["samplesMs"], strict=True):
             times.extend([previous, current])
         with (patch.object(guard, "time") as clock,
@@ -539,8 +561,85 @@ class InstallTests(unittest.TestCase):
             for field in ("phase", "stage", "fileRole", "state", "codes", "samplesMs"):
                 self.assertEqual(actual[field], expected[field])
         self.assertIn("Process count unavailable", progress.summary(journal))
+        self.assertIn("Restart Manager unavailable", progress.summary(journal))
         self.assertNotIn("PRIVATE", journal.read_text())
         self.assertFalse((pack.BUILD / "setup-test/step-busy.json").exists())
+        self.assertFalse(self.receipt.exists())
+
+    def test_resource_query_keeps_only_categories_and_discards_process_details(self):
+        self.assertEqual(ctypes.sizeof(file_users._Entry), 668)
+        self.assertEqual(file_users._Entry.app_type.offset, 652)
+        api = Mock()
+        self.manager.side_effect = None
+        self.manager.return_value = api
+        api.RmStartSession.return_value = api.RmEndSession.return_value = api.RmRegisterResources.return_value = 0
+
+        def users(handle, needed, count, entries, reasons):
+            self.assertEqual(count._obj.value, len(entries))
+            count._obj.value = 5
+            for i, kind in enumerate([1, 2, 3, 5, 123456]):
+                entries[i].app_type = kind
+                entries[i].pid = 70200 + i
+                entries[i].app[0] = ord("X")
+                entries[i].session = 11111
+            return 0
+
+        api.RmGetList.side_effect = users
+        lookup = file_users.snapshot(self.root / "PRIVATE", fixture_pid=70203)
+        self.assertEqual(lookup, dict(state="observed", categories=dict(window=2, service=1, fixture=1, other=1)))
+        api.RmEndSession.assert_called_once()
+        api.RmShutdown.assert_not_called()
+        api.RmRestart.assert_not_called()
+
+    def test_unavailable_resource_query_closes_only_started_sessions(self):
+        self.manager.side_effect = None
+        for method, error in (("RmStartSession", 353), ("RmRegisterResources", 5),
+                              ("RmGetList", 234), ("RmEndSession", 6)):
+            api = Mock()
+            self.manager.return_value = api
+            for name in ("RmStartSession", "RmRegisterResources", "RmGetList", "RmEndSession"):
+                getattr(api, name).return_value = error if method == name else 0
+            self.assertEqual(file_users.snapshot(self.root / "PRIVATE"), dict(state="unknown", winerror=error))
+            self.assertEqual(api.RmEndSession.call_count, int(method != "RmStartSession"))
+        api.RmGetList.side_effect = OSError("PRIVATE")
+        self.assertEqual(file_users.snapshot(self.root / "PRIVATE"), dict(state="unknown"))
+        self.assertEqual(api.RmEndSession.call_count, 2)
+
+    def test_replay_228_seed_lock_keeps_a_resource_hint_separate_from_the_failure(self):
+        archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.28.json"
+        events = json.loads(archive.read_bytes())["interruptedAttempts"][0]["exitReads"]
+        gate = [r for r in events if r["phase"] == "exit-read"]
+        later, = [r for r in events if r["phase"] == "exit-followup"]
+        self.assertEqual(later["samplesMs"][-2:], [4765, 5015])
+        self.through_setup_step("clean")
+        executable = gate[0]
+        self.read_probe.side_effect = ([r["codes"][0] for r in gate]
+                                       + executable["codes"][1:] + later["codes"])
+        times = [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:]
+        for previous, current in zip([times[-1], *later["samplesMs"][:-1]], later["samplesMs"], strict=True):
+            times.extend([previous, current])
+        # Synthetic category for the replay only. The original lock owner is unknown.
+        synthetic = dict(state="observed", categories={"service": 2})
+        with (patch.object(file_users, "snapshot", return_value=synthetic) as lookup,
+              patch.object(file_users, "time") as watch,
+              patch.object(guard, "time") as clock, patch.object(setup_steps, "time", wraps=time) as driver_clock,
+              self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):
+            watch.monotonic.side_effect = [11.984, 12.110]
+            driver_clock.monotonic.return_value = 10
+            clock.monotonic.side_effect = [10 + ms/1000 for ms in times]
+            self.run_setup_step("seed")
+        lookup.assert_called_once_with(checks.WindowsInstall().executable)
+        journal = self.build / "install-progress.jsonl"
+        records = [json.loads(line) for line in journal.read_text().splitlines()]
+        observed = [r for r in records if r["phase"] in ("exit-read", "exit-followup")]
+        for actual, expected in zip(observed, [*gate, later], strict=True):
+            for field in ("phase", "stage", "fileRole", "state", "codes", "samplesMs"):
+                self.assertEqual(actual[field], expected[field])
+        report = progress.summary(journal)
+        self.assertIn("1984–2110 ms", report)
+        self.assertIn("Restart Manager · service 2 · ownership unconfirmed", report)
+        self.assertNotIn(str(self.root), journal.read_text())
+        self.assertFalse((pack.BUILD / "setup-test/step-seed.json").exists())
         self.assertFalse(self.receipt.exists())
 
     def test_followup_only_for_unresolved_sharing_and_stops_on_changed_reason(self):
@@ -751,7 +850,9 @@ class InstallTests(unittest.TestCase):
         data = json.loads(self.receipt.read_bytes())
         self.assertEqual(data["setupSteps"], setup_steps.STEPS)
         self.process_count.assert_not_called()
-        self.assertEqual([x["stage"] for x in data["exitReads"][:3]], ["seed", "reopen-only", "reopen"])
+        self.assertEqual([x["stage"] for x in data["exitReads"][:4]],
+                         ["seed", "reopen-only", "reopen-reader", "reopen"])
+        self.assertEqual(data["busyDestination"]["readerControlCode"], 32)
         self.assertEqual(data["busyDestination"]["before"], data["busyDestination"]["after"])
         self.assertTrue(data["busyDestination"]["projectReopened"])
         self.assertEqual([x["stage"] for x in data["exitReads"]], setup_steps.EXIT_ORDER)

@@ -44,6 +44,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.futureSteps=[]
     this.recentWakes=[]
     this.restartWakes=[]
+    this.lateHistory=[]
+    this.restCoverSteps=this.earlyChordSteps=0
+    this.earlyScene=null
+    this.earlyChord=false
     this.gridOffset=0
     this.maxGapMs=null
     this.longestWake=null
@@ -144,12 +148,19 @@ globalThis.StudioTiming=class StudioTiming {
     voices?.prepareOpening()
     return waiting
   }
-  // Near the first dense local Record threshold, check a little sooner.
+  // Near the first local Live threshold, check a little sooner.
   // At most three shorter waits, even if the audio device stops advancing.
-  recordPoll(ctx,remaining){
+  recordPoll(ctx,remaining,target=.040){
     const age=ctx.currentTime
     return remaining>0&&this.mode==='live'&&ctx.state==='running'&&
-      age>=.028&&age<.040 ? 4 : this.settings.poll
+      age>=(target===.060 ? .048 : .028)&&age<target ? 4 : this.settings.poll
+  }
+  // A single silent source wakes a cold local Play at its existing audio
+  // threshold even if the normal timer is delayed. The gate still decides
+  // whether to proceed. Never create a recorder worklet to play a song.
+  playTarget(ctx,ports=null,writing=false,dense=false){
+    return this.mode==='live'&&ctx?.state==='running'&&!this.startedClocks.has(ctx)&&
+      this.local(ports,writing)&&!ports?.notes ? (dense ? .040 : .060) : null
   }
   startupGate(ctx,score,next,ports=null,writing=false,preview=null){
     const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
@@ -220,6 +231,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
+    this.earlyScene=this.mode==='balanced'&&this.openingWindow&&!ports?.notes?next.scene:null
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
@@ -332,6 +344,7 @@ globalThis.StudioTiming=class StudioTiming {
     }
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
+    if(this.earlyScene!=null&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
       this.cancelRollPair()
     if(this.recentRoll&&(now>=this.recentRoll.until||!this.local(ports,writing)||ports?.notes)){
@@ -452,6 +465,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.earlyScene=null
+    this.earlyChord=false
     this.pairTail=0
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
@@ -460,7 +475,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
+  get preview(){return this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
     if(this.extraRoll)return .432
@@ -471,6 +486,22 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.pressure)return .112
     return this.guard||this.followOpening?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
+  // One silent step shifted an otherwise playable Intel phrase. After a
+  // Live warning, look through a rest only when it is about to be read.
+  // Recheck every lane here so a last-moment addition keeps its own lead.
+  canRead(due,now,score,next,ports=null,writing=false,blocked=false){
+    const window=this.horizon
+    if(due<now+window)return true
+    if(!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
+        !this.local(ports,writing)||ports?.notes||!next?.position||next.step===0||
+        next.queued!=null||next.resumeBars?.length||this.recovery?.remaining)return false
+    for(let i=0;i<score.mix.length;i++){
+      const n=Score.timeAt(score,i,next.position)
+      if(n!==null&&Score.playEvents(score,next.scene,i,n,n+1).length)return false
+    }
+    this.restCoverSteps++
+    return true
+  }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
@@ -479,6 +510,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
+    if(this.earlyChord&&this.horizon===.208)this.earlyChordSteps++
+    this.earlyChord=false
     if(this.clockCoverUntil!==null)this.clockCoverSteps++
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)this.fastLossSteps++
     if(this.gapCoverUntil!==null)this.gapCoverSteps++
@@ -526,6 +559,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.earlyChord=false
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
     this.rollCover=this.extraRoll=false
@@ -546,6 +580,11 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
+    // Step four of a cold Balanced opening had eight late backing voices
+    // before any roll or repeat-stall warning. Keep the sparse intervening
+    // steps editable. Never carry the opening reserve into another bar.
+    if(this.earlyScene!=null&&(this.earlyScene!==next.scene||next.step===0||
+        this.steps-this.openingStep.step>=4))this.earlyScene=null
     // In the Intel trace the expensive voice setup came back one short
     // pattern later, before a long wake could tell us about the overrun.
     // Two expensive local rolls in this short interval can leave a third
@@ -558,7 +597,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord
+    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -595,6 +634,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
+    this.earlyChord=this.earlyScene!=null&&ordinary&&audible>=8&&count<16
     this.rollPreview=ordinary&&count>=16&&!this.setupPreview
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
@@ -626,7 +666,19 @@ globalThis.StudioTiming=class StudioTiming {
     }
     // A chord or a retrigger can use up the budget without a slow timer.
     if(margin<6)this.protect()
-    if(margin<0)this.lateVoices++
+    if(margin<0){
+      this.lateVoices++
+      // A backing chord can miss its deadline while every marker is on
+      // time. Group by step and retain no pitches, events or device data.
+      const entry=this.lateHistory.at(-1)
+      const ms=Math.round(margin*1000)/1000
+      if(entry?.step===this.steps){
+        entry.voices++
+        entry.minimumMs=Math.min(entry.minimumMs,ms)
+      }else if(this.lateHistory.length<8){
+        this.lateHistory.push({step:this.steps,voices:1,minimumMs:ms,wakes:this.recentWakes.slice()})
+      }
+    }
     this.firstMarginMs??=margin
     this.minMarginMs=Math.min(this.minMarginMs??margin,margin)
   }
@@ -665,6 +717,10 @@ globalThis.StudioTiming=class StudioTiming {
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
+    const miss=this.lateHistory[0]
+    if(miss)rows.push('First late voices at step '+miss.step+' · '+miss.voices+' late · '+miss.minimumMs+' ms minimum margin')
+    if(this.earlyChordSteps)rows.push(this.earlyChordSteps+' opening chords protected at 208 ms')
+    if(this.restCoverSteps)rows.push(this.restCoverSteps+' rests read early after a Live warning')
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')

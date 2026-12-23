@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.29 · Backing notes and scene playback](https://github.com/fantuz/KORG-VOLCA-revival/issues/275)
+
+| Try it | What changed |
+| --- | --- |
+| [Dense openings and Live starts](workstation/mac-timing-2.29.md) | Prepare early chords, read guarded silent steps sooner and inspect missed voice deadlines. |
+| [Replay a recorded take](monotribe/scenes.md) | Prepare known launches ahead of a browser pause. End playback on the audio clock and limit sound when incoming clock stops. |
+| [Check two MONOTRIBEs](workstation/guide-2.29.md) | Compare global ACTIVE STEP lights against observed part masks without filling in unknown notes. |
+| [Windows file access](desktop/install_check.md) | Separate a reader from the effect of Setup. Record aggregate file-user diagnostics without changing the deadline. |
+
 ## [Studio 2.28 · Synchronized scene recording](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.28.0) · 23 December 2026
 
 | Try it | What changed |

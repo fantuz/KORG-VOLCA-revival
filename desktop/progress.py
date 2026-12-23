@@ -136,6 +136,17 @@ def summary(path):
             count = row["matchingProcesses"]
             detail = ("Process count unavailable" if count is None else f"Matching app processes {count}")
             detail += " · interval from first observation · lock owner unknown"
+        if row["phase"] == "exit-resources":
+            label = row["stage"] + " · " + row["fileRole"]
+            duration = f"{row['startedMs']}–{row['endedMs']} ms"
+            if row["state"] == "observed":
+                counts = ", ".join(f"{k} {n}" for k, n in sorted(row["categories"].items()))
+                detail = "Restart Manager · " + (counts or "no users reported")
+            else:
+                detail = "Restart Manager unavailable"
+                if "winerror" in row:
+                    detail += f" · Windows code {row['winerror']}"
+            detail += " · ownership unconfirmed"
         if row["phase"] in ("setup-recheck", "exit-read", "exit-followup"):
             label = row["fileRole"]
             duration = f"{row['samplesMs'][-1]} ms"

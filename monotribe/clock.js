@@ -256,6 +256,6 @@ globalThis.TribeClock = (() => {
       get enabled(){return !!access},
     }
   }
-  return {create,device,inputTime,inputStep}
+  return {create,device,inputTime,inputStep,timeout}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock

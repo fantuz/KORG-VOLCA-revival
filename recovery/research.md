@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## 23 December 2026 · How much can one ACTIVE STEP light prove?
+
+KORG’s [OS 2 addendum, page 1](https://www.hexawe.net/mess/bleHOLe/monotribe_OS%20v20_EFGSJ1.pdf#page=1) describes two distinct displays. With a part held, ACTIVE STEP refers to that part. With no part selected, each LED summarizes all four. KORG also describes [independent parts and linked playback](https://www.korg.com/us/products/dj/monotribe/page_1.php). A linked handoff says when the next unit begins. It cannot identify the active parts or tell us which drum hits were recorded.
+
+The [2.29 worksheet](../workstation/guide-2.29.md) treats a global light as a constraint on four binary values. Each of the 16 combinations is checked against the light and the observed active or skipped positions for one unit. Of these, just one has all four active and one has all four skipped. The remaining 14 give the same mixed indication. Prior observations can narrow the count. Three known active parts plus a blinking light leave one possible fourth value, provided the observations describe the same state.
+
+| Source | What to retain | What remains unresolved |
+| --- | --- | --- |
+| Existing video of the global display | Unit, position, visible state and source time range | A freeze-frame can hide a blink. Leave it unknown unless confirmed. |
+| Existing part-specific notes | Saved or Live position, part and active mask | A skipped position can contain musical data. An active position can be quiet. |
+| A pair of existing recordings | Keep the reference, roles, expected interval and both directions of the handoff | Half Tempo and independent parts can change how a phrase sounds. Do not infer a missing pulse from silence. |
+
+The [test](../workstation/test_tribe_sync.cjs) enumerates 324 combinations of partial notes and LED observations, including unknowns. It checks the implications without writing them into a record. These are synthetic comparisons. Neither physical unit has been accessed. A complete pattern, calibration, firmware backup and independent device restore remain unverified.
+
 ## 23 December 2026 · The same note can come from a different slot
 
 Studio 2.28 keeps a performance route and the original order in the same scene take. The [new comparison](monotribe_scenes.md) checks the route independently from the virtual sequencer events. Two identical-sounding copies can disagree at a repeated slot. A second test changes the saved sound without changing any sequencer events. Keep the source set too.

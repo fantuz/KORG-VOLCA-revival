@@ -2,6 +2,12 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.29
+
+Regenerate the checked-in editors with `python -m workstation.bundle`, `python -m monotribe.page` and `python -m recovery.restore_page`. Run `node --test workstation/test_mac229.cjs workstation/test_tribe_sync.cjs monotribe/test_scene_take.cjs`, then `node workstation/test_comparisons_ui.cjs studio.html` and `node monotribe/test_scene_stalls_ui.cjs` with Playwright and Chromium. Use the [timing procedure](workstation/mac-timing-2.29.md) and the [Intel workflow](.github/workflows/studio-intel-229.yml) for matched comparisons. The Intel workflow verifies the digest of each editor before measurement.
+
+Run `python -m unittest desktop.test_guard_transitions desktop.test_install_check desktop.test_handoff desktop.test_recover_windows workstation.test_package workstation.test_release` before [release](desktop/RELEASE.md). Windows tests include three controls for the prior version. Keep [failed exit observations](desktop/install_check.md#measuring-access-after-an-exit) separate from successful receipts.
+
 ## Studio 2.28
 
 Rebuild the three pages as in 2.27. Run `node --test workstation/test_mac228.cjs monotribe/test_scene_take.cjs recovery/test_monotribe_scenes.cjs` and `node monotribe/test_scene_take_ui.cjs`. The [scene take guide](workstation/guide-2.28.md) has a short manual check. Run `python -m unittest desktop.test_guard_transitions desktop.test_install_check desktop.test_handoff workstation.test_package` before the [release and independent recheck](desktop/RELEASE.md). Hosted checks use the actual 2.27 installers. Never submit personal projects or hardware images as fixtures.

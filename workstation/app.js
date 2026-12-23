@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.28'
-  document.title='Volca Revival Studio 2.28 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.29'
+  document.title='Volca Revival Studio 2.29 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1001,7 +1001,8 @@ function schedule(firstStamp){
   let now=ctx.currentTime
   timing.wake(performance.now(),when,now,ports,write)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
-  for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
+  for(let queued=0;queued<4&&playing&&timing.canRead(when,now,p,clock,ports,write,
+      chaseFlux||globalThis.StudioRehearsal?.clickEnabled||sceneLaunch&&sceneLaunch.state!=='Reached');queued++){
     if(timing.observeStep(when,now)){
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
@@ -1134,9 +1135,10 @@ async function readyToPlay(generation,record=false,preview=null){
   let startup=gate()
   if(!startup){
     let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
-    const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
-      ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
-    let quick=coldRecord&&stock&&timing.mode==='live'&&!ports.notes?3:0
+    const target=coldPlay?timing.playTarget(ctx,ports,write,!!stock):
+      coldRecord&&stock&&timing.mode==='live'&&!ports.notes?timing.warmup(ctx,p,clock??S.cursor(p),ports,write):null
+    const cue=target?recorder.openingCue(target):null
+    let quick=target?3:0
     if(!stock&&(coldPlay||coldRecord))stock=timing.bassStock(voices,ctx,p,clock??S.cursor(p),ports,write)
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -1144,7 +1146,7 @@ async function readyToPlay(generation,record=false,preview=null){
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        const delay=quick?timing.recordPoll(ctx,quick):timing.settings.poll
+        const delay=quick?timing.recordPoll(ctx,quick,target):timing.settings.poll
         if(delay<timing.settings.poll)quick--
         await timing.startupPoll(stock,cue,delay)
         stock=null

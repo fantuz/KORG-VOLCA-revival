@@ -12,7 +12,7 @@ from threading import Event
 import time
 
 from . import install_check as checks
-from . import guard, pack, release, upgrade
+from . import file_users, guard, pack, release, upgrade
 from .progress import event, phase, recording
 
 # Each deadline covers a bounded visit, excluding the separate upload.
@@ -21,8 +21,10 @@ DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 160, "update": 3
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
 GUARD = guard.BUSY
-EXIT_ORDER = ["seed", "reopen-only", "reopen", *upgrade.STAGES[1:]]
-EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 3, 5, 5, 6, 7, 8, 8], strict=True))
+REOPENS = {"reopen-only": "reopened-only", "reopen-reader": "reopened-reader", "reopen": "reopened"}
+CONTROL_SECONDS = (guard.SHARING_ATTEMPTS - 1) * .150  # Setup's eight waits
+EXIT_ORDER = ["seed", *REOPENS, *upgrade.STAGES[1:]]
+EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 4, 6, 6, 7, 8, 9, 9], strict=True))
 
 
 def read_exit_stamp(stamp):
@@ -39,7 +41,7 @@ def read_exit_stamp(stamp):
 
 
 def exit_version(stage):
-    return upgrade.PREVIOUS if stage in ("seed", "reopen-only", "reopen", "rollback") else pack.VERSION
+    return upgrade.PREVIOUS if stage in REOPENS or stage in ("seed", "rollback") else pack.VERSION
 
 
 def valid_exit_times(item):
@@ -110,16 +112,21 @@ class ObservedUpgrade(upgrade.Upgrade):
         return dict(matchingProcesses=count, startedMs=round((start - origin) * 1000),
                     endedMs=round((time.monotonic() - origin) * 1000))
 
+    def users_after_conflict(self, watch):
+        _, _, origin, rows = watch.result()
+        return file_users.after_conflict(self.app.probe_paths(), rows, origin)
+
     def drive(self, phase, version):
         stamp = self.work / (phase + "-exit-ms")
         closed = self.work / (phase + "-close-ms")
         checks.absent(stamp, closed)
         done = Event()
         failure = None
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
             watch = pool.submit(self.observe_exit, stamp, done)
             follow = pool.submit(self.follow_exit, watch)
             process = pool.submit(self.count_after_conflict, watch)
+            users = pool.submit(self.users_after_conflict, watch)
             try:
                 super().drive(phase, version)
             except Exception as exc:
@@ -139,6 +146,8 @@ class ObservedUpgrade(upgrade.Upgrade):
                           appClosedMs=offset, driverDoneMs=returned - observed)
             for row in rows:
                 event("exit-read", row["result"], **timing, **row)
+            for sample in users.result():
+                event("exit-resources", **timing, **sample)
             for row in follow.result():
                 event("exit-followup", row["result"], **timing, **row)
             sample = process.result()
@@ -160,6 +169,7 @@ def verify_busy(record, snapshot):
             or record.get("probe") != guard.decision("executable", "refused", [32] * guard.SHARING_ATTEMPTS)
             or not guard.released(record.get("recheck"))
             or record.get("projectReopened") is not True
+            or type(record.get("readerControlCode")) is not int or record["readerControlCode"] != 32
             or record.get("guard") != GUARD or not isinstance(record.get("before"), dict)
             or record["before"] != record.get("after") or record["before"].get("profileSha256") != snapshot
             or any(not isinstance(record["before"].get(key), str)
@@ -175,41 +185,56 @@ def capture_original(app, work):
                 shortcutSha256=pack.checksum(app.shortcut))
 
 
+def reopen_control(stage, app, setup, work, trial):
+    """Keep the imported project open while varying only the work after readiness."""
+    ready, finished = (work / (stage + suffix) for suffix in ("-ready", "-finished"))
+    checks.absent(ready, finished)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        visit = pool.submit(trial.drive, stage, upgrade.PREVIOUS)
+        result = None
+        try:
+            while not ready.is_file():
+                if visit.done():
+                    visit.result()
+                    raise ValueError("Project did not reopen before control")
+                time.sleep(.025)
+            started = time.monotonic()
+            if stage == "reopen-only":
+                time.sleep(CONTROL_SECONDS)
+            else:
+                with app.executable.open("rb"):
+                    if stage == "reopen-reader":
+                        result = guard.exclusive_error(app.executable)
+                        if result != 32:
+                            raise ValueError("Reader did not prevent exclusive access")
+                        time.sleep(CONTROL_SECONDS)
+                    else:
+                        app.flags = (*app.flags, "/NOCLOSEAPPLICATIONS")
+                        result = app.setup(setup, pack.VERSION, busy=True)
+            elapsed = round((time.monotonic() - started) * 1000)
+        finally:
+            finished.touch(exist_ok=False)
+        visit.result()
+    if (json.loads((work / (stage + ".json")).read_bytes()) != dict(trial.before, samples=3)
+            or pack.checksum(work / "Performance.mid") != trial.before["project"]):
+        raise ValueError("Reopened project changed during control")
+    event("reopen-control", "verified", stage=stage, elapsedMs=elapsed)
+    return result
+
+
 def busy_destination(app, setup, work, snapshot, trial):
     """Exercise the actual installer while a reader prevents exclusive access."""
     with phase("busy-destination", package=setup.name):
         before = capture_original(app, work)
-        # Compare two independent copies of the same profile on this host.
-        # Only the second import exercises Setup and the held reader.
-        upgrade.copy_profile(work / "snapshot", work / "reopened-only", snapshot)
-        trial.drive("reopen-only", upgrade.PREVIOUS)
-        if (json.loads((work / "reopen-only.json").read_bytes()) != dict(trial.before, samples=3)
-                or pack.checksum(work / "Performance.mid") != trial.before["project"]
-                or capture_original(app, work) != before):
-            raise ValueError("Previous version or saved project changed during reference reopen")
-        upgrade.copy_profile(work / "snapshot", work / "reopened", snapshot)
-        checks.absent(work / "project-open", work / "setup-ended")
-        # Keep the real application open. A separate reader gives us a
-        # deterministic sharing violation regardless of Windows image caching.
-        app.flags = (*app.flags, "/NOCLOSEAPPLICATIONS")
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            visit = pool.submit(trial.drive, "reopen", upgrade.PREVIOUS)
-            try:
-                while not (work / "project-open").is_file():
-                    if visit.done():
-                        visit.result()
-                        raise ValueError("Project did not reopen before Setup")
-                    time.sleep(.025)
-                with app.executable.open("rb"):
-                    probe = app.setup(setup, pack.VERSION, busy=True)
-            finally:
-                (work / "setup-ended").touch(exist_ok=False)
-            visit.result()
-        if (json.loads((work / "reopen.json").read_bytes()) != dict(trial.before, samples=3)
-                or pack.checksum(work / "Performance.mid") != trial.before["project"]):
-            raise ValueError("Reopened project changed during Setup")
+        controls = {}
+        for stage, copy in REOPENS.items():
+            upgrade.copy_profile(work / "snapshot", work / copy, snapshot)
+            controls[stage] = reopen_control(stage, app, setup, work, trial)
+            if stage != "reopen" and capture_original(app, work) != before:
+                raise ValueError("Previous version or saved project changed during control")
         recheck = app.recheck(setup, "executable")
-        record = dict(exitCode=7, guard=GUARD, probe=probe, recheck=recheck, projectReopened=True,
+        record = dict(exitCode=7, guard=GUARD, probe=controls["reopen"], recheck=recheck, projectReopened=True,
+                      readerControlCode=controls["reopen-reader"],
                       before=before, after=capture_original(app, work))
         verify_busy(record, snapshot)
         event("busy-destination", "refused", exitCode=7, originalIntact=True)

@@ -1,7 +1,7 @@
 // Optional MIDI monitoring, sequencer and clock output. No MIDI thru.
 'use strict'
 globalThis.TribePorts=(()=>{
-  const {device,inputTime}=globalThis.TribeClock??require('./clock.js')
+  const {device,inputTime,timeout}=globalThis.TribeClock??require('./clock.js')
   const drums=[['kick',36],['snare',38],['hat',42]]
   const controls=[1,7,11,74]
   const offsetMs=value=>Math.max(-50,Math.min(100,Math.round(Number(value)||0)))
@@ -121,13 +121,22 @@ globalThis.TribePorts=(()=>{
   }
 
   const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'
-  function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0}={}) {
+  // Only an immutable, internally clocked replay knows the next slots and
+  // deadlines. Keep the ordinary short queue for edits and incoming clock.
+  const replayLeadMs=750
+  function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0,replay,follower}={}) {
     const shift=offsetMs(offset)
     let cycle=0, next=0, previous, lastStamp=0, through, pending
+    const lookahead=replay&&typeof port.clear==='function'?replayLeadMs:25
+    let launchIndex=0, finishTime
+    function nextJump(){
+      const item=replay.launches[launchIndex++]
+      jump=item?{at:item.at*24,rotation:(item.slot*32-item.at)*24}:null
+    }
     // Pulses use transport time throughout. Only the event cursor moves.
     let rotation=phase*24, jump
     let nextPulse, started=false, anchor, tempo
-    const releases=new Map(), wheels=new Set()
+    const releases=new Map(), wheels=new Set(), resets=new Set()
     function send(data,time){
       const [status,key]=data, ch=status&15, id=128*ch+key
       if(status>>4===8&&!releases.has(id))return
@@ -136,7 +145,7 @@ globalThis.TribePorts=(()=>{
       port.send(data,lastStamp)
       if(status>>4===9)releases.set(id,Infinity)
       if(status>>4===8)releases.set(id,lastStamp)
-      if(status>>4===14)wheels.add(ch)
+      if(status>>4===14){wheels.add(ch);resets.add(ch)}
     }
     function stop(){
       // Clearing the queue can remove a pending note-off. Release every key
@@ -144,19 +153,23 @@ globalThis.TribePorts=(()=>{
       if(connected(port)){
         const time=now()
         try{port.clear()}catch{}
-        if(started)try{port.send([0xfc])}catch{}
+        if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
         for(const [id,end] of releases)if(end>=time){
           try{port.send([128+(id>>7),id&127,0])}catch{}
         }
-        for(const ch of wheels)try{port.send([224+ch,0,64])}catch{}
+        // A future scene can already have queued a neutral bend. Clearing
+        // that future must not strand the wheel of the still-playing slot.
+        for(const ch of resets)try{port.send([224+ch,0,64])}catch{}
       }
       releases.clear()
       wheels.clear()
+      resets.clear()
       previous=undefined
+      finishTime=undefined
       started=false
       lastStamp=0
     }
-    function seek(position,time,revise=false,launch=false){
+    function seek(position,time,revise=false,launch=false,since=-Infinity){
       cycle=Math.floor((position+rotation)/length)*length-rotation
       next=0
       if(launch){
@@ -182,9 +195,11 @@ globalThis.TribePorts=(()=>{
       const key=data=>data[0]*128+data[1]
       // Preserve automation from the preceding turn if this turn has no
       // earlier value yet. A fresh start at zero does not inherit the tail.
-      if(cycle)for(const {data} of events)if(data[0]>>4===11)settings.set(key(data),data)
+      if(cycle)for(const {data,at} of events)
+        if(data[0]>>4===11&&cycle-length+at>=since)settings.set(key(data),data)
       while(next<events.length&&cycle+events[next].at<position){
-        const {data}=events[next++], kind=data[0]>>4, ch=data[0]&15
+        const {data,at}=events[next++], kind=data[0]>>4, ch=data[0]&15
+        if(cycle+at<since)continue
         if(kind===9)notes.set(ch,data)
         if(kind===8)notes.delete(ch)
         if(kind===14)bends.set(ch,data)
@@ -211,7 +226,8 @@ globalThis.TribePorts=(()=>{
       }
     }
     function advance(position,bpm,time=now(),endStep=Infinity){
-      if(!connected(port))return
+      if(!connected(port)||finishTime!==undefined)return
+      if(replay)endStep=replay.steps
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
       const tick=position*24, ms=625/bpm, wall=now()
       const observed=time+shift-tick*ms
@@ -225,7 +241,8 @@ globalThis.TribePorts=(()=>{
       const when=at=>Math.max(wall,due(at))
       // Never compress a backlog of missed clocks into a burst. After a
       // stall or locate, rejoin on a complete sixteenth (SPP resolution).
-      if(tick<previous||tick-previous>24||started&&wall-due(nextPulse)>=4*ms)stop()
+      const exhausted=replay?tick>through:tick-previous>24
+      if(tick<previous||exhausted||started&&wall-due(nextPulse)>=4*ms)stop()
       function pulses(until){
         if(!clock)return
         while(nextPulse<=until){
@@ -252,15 +269,29 @@ globalThis.TribePorts=(()=>{
       // delays audio by that amount. External timestamps clamp to now.
       // A finite scene replay must never queue an attack or F8 beyond
       // its last tick, even with a negative MIDI output offset.
-      let until=Math.min(endStep*24-1,tick+Math.max(4,25/ms)+Math.max(0,-shift/ms))
-      if(previous===undefined||pending){
+      const horizon=tick+Math.max(4,lookahead/ms)+Math.max(0,-shift/ms)
+      let until=Math.min(endStep*24-1,horizon)
+      // A late pulse can skip the tiny follower window without invalidating
+      // held gates. Chase the current sustain only if events were missed.
+      // Clearing on every such gap would interrupt a healthy incoming clock.
+      const missed=follower&&previous!==undefined&&tick>through&&
+        (jump?.at<tick||events.length&&cycle+events[next].at<tick)
+      if(previous===undefined||pending||missed){
         if(pending){
           events=pending.events
           length=pending.length
           pending=null
         }
-        let at=tick
+        let at=tick,since
         if(previous===undefined){
+          if(replay){
+            // On a gap longer than the queue, rejoin the last landed
+            // slot directly. Never play back the missed scene changes.
+            launchIndex=0
+            rotation=0
+            nextJump()
+            while(jump&&jump.at<at){rotation=jump.rotation;since=jump.at;nextJump()}
+          }
           nextPulse=Math.ceil(tick/24)*24
           pulses(at)
         }else{
@@ -273,9 +304,10 @@ globalThis.TribePorts=(()=>{
         if(jump&&jump.at<=at){
           rotation=jump.rotation
           const onTime=jump.at===at
-          jump=null
+          if(replay)nextJump()
+          else jump=null
           seek(at,when(at),previous!==undefined,onTime)
-        }else seek(at,when(at),previous!==undefined)
+        }else seek(at,when(at),previous!==undefined,false,since)
       }
       previous=tick
       through=until
@@ -289,17 +321,34 @@ globalThis.TribePorts=(()=>{
           next++
         }
       }
-      if(jump&&jump.at<=until){
+      while(jump&&jump.at<=until){
         schedule(jump.at-1)
         pulses(jump.at)
         rotation=jump.rotation
         seek(jump.at,when(jump.at),true,true)
-        jump=null
+        if(replay)nextJump()
+        else jump=null
       }
       schedule(until)
       pulses(until)
+      // A follower cannot anticipate the next incoming launch. It can
+      // release the last held gate once no further event or jump is due.
+      // Bound that prediction to the clock watchdog, even at low BPM.
+      const remaining=endStep*24-tick
+      const finalGate=follower&&position>=(follower.launches.at(-1)?.at??0)&&!jump&&
+        remaining*ms<=timeout&&(!events.length||
+          cycle+events[next].at>=endStep*24)
+      if(replay&&horizon>=endStep*24-1||finalGate){
+        // A held gate can extend beyond the final step. The end itself is
+        // a release boundary, never a new attack or a seventh pulse.
+        finishTime=when(endStep*24)
+        for(const [id,end] of releases)if(end===Infinity)
+          send([128+(id>>7),id&127,0],finishTime)
+        for(const ch of wheels)send([224+ch,0,64],finishTime)
+        if(started)send([0xfc],finishTime)
+      }
     }
-    return {advance,stop,clock,revise(plan){pending=plan},
+    return {advance,stop,clock,get finishing(){return finishTime>now()},revise(plan){pending=plan},
       scene(step,phase){jump={at:step*24,rotation:phase*24}}}
   }
 
@@ -623,7 +672,7 @@ globalThis.TribePorts=(()=>{
       if(!connected(out.link.port)||external()||!clock.checked&&!out.lanes.length)return 0
       return Math.max(0,-offsetMs(delay.value))/1000
     }
-    function start(frames,{resume=false,revise=false,phase=0}={}){
+    function start(frames,{resume=false,revise=false,phase=0,replay,follower}={}){
       clockChanged()
       const port=out.link.port, emitClock=clock.checked&&!clock.disabled
       const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
@@ -633,7 +682,7 @@ globalThis.TribePorts=(()=>{
         return
       }
       playback?.stop()
-      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase}):null
+      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase,replay,follower}):null
     }
     function advance(position,bpm,time,endStep){
       if(playback?.clock&&external())clockChanged()
@@ -652,8 +701,9 @@ globalThis.TribePorts=(()=>{
       status('No note devices selected.')
     }
     return {start,advance,stop:silence,close,clockChanged,preroll,
+      get finishing(){return playback?.finishing},
       scene:(step,phase)=>playback?.scene(step,phase)}
   }
-  return {create,routes,monitor,sequence,player,readReport,profiles}
+  return {create,routes,monitor,sequence,player,readReport,profiles,replayLeadMs}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribePorts

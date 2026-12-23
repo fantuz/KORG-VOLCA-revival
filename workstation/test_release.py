@@ -88,6 +88,7 @@ class ReleaseTests(unittest.TestCase):
                                         for r in setup_steps.guard.ROLES]) for s in setup_steps.EXIT_ORDER]
                         original = dict(treeSha256="1"*64, profileSha256="d"*64, shortcutSha256="2"*64)
                         record["busyDestination"] = dict(exitCode=7, guard=setup_steps.GUARD, projectReopened=True,
+                                                         readerControlCode=32,
                                                          probe=setup_steps.guard.decision("executable", "refused", [32]*9),
                                                          recheck=dict(fileRole="executable", codes=[0], samplesMs=[0], result="available"),
                                                          before=original, after=original)

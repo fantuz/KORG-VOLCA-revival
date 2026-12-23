@@ -2,6 +2,10 @@
 
 Open [Studio Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) and select **Inventory → Monotribe SYNC**. No MIDI permission, instrument, recording or cable is needed. The worksheet sends no pulses. It documents a possible two-unit Link Sequence, separately from playback in the Studio song.
 
+## Compare active parts in Studio 2.29
+
+See the [illustrated ACTIVE STEP guide](../workstation/guide-2.29.md). When you add light observations the worksheet stores a separate version 3 snapshot of both units, including part masks. It keeps unknowns even if only one interpretation fits. Parts and the order of handoffs are evaluated independently. The version 1 and 2 descriptions below apply to worksheets without lights.
+
 ## Try the example
 
 Choose **Try example**. Two strips of eight positions show A first, B following, then the return to A. These are the main positions even if a pattern has notes between them. All times below are synthetic.

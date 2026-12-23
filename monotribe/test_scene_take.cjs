@@ -83,3 +83,129 @@ test('finite MIDI lookahead leaves the next turn silent even with early output t
     ok(messages.some(x=>x[0]===252))
   }
 })
+
+function simulator({clock=true,offset=0,replay,follower,clearable=true}={}){
+  let time=0
+  const queued=[], sent=[]
+  function flush(){
+    while(queued.length&&queued[0][0]<=time)sent.push(queued.shift())
+  }
+  const port={send(data,when=time){queued.push([when,...data]);flush()}}
+  if(clearable)port.clear=()=>{flush();queued.length=0}
+  const plan={length:96*24,events:[]}
+  for(let i=0;i<3;i++){
+    const at=i*32*24
+    if(!i)plan.events.push({at,data:[224,0,72]})
+    plan.events.push({at,data:[144,50+i,100]},{at:at+32*24,data:[128,50+i,0]})
+  }
+  const midi=player(port,plan,()=>time,{clock,offset,replay,follower})
+  return {midi,sent,queued,at(now){
+    time=now
+    flush()
+    midi.advance(now/62.5,240,now+50,replay?.steps??follower.steps)
+  }}
+}
+
+test('immutable take queues adjacent launches, releases and the final Stop across half-second pauses',()=>{
+  const replay={steps:17,launches:[{at:8,slot:2},{at:16,slot:1}]}
+  for(const offset of [-50,0,100]){
+    const {at,midi,sent}=simulator({replay,offset})
+    at(0)
+    at(375)
+    at(875)
+    at(1063)
+    eq(midi.finishing,offset>=0)
+    at(1500)
+    eq(midi.finishing,false)
+    midi.stop()
+    const zero=50+offset
+    eq(sent.filter(m=>m[1]===144).map(m=>m.slice(0,3)),
+      [[Math.max(1,zero),144,50],[zero+500,144,52],[zero+1000,144,51]])
+    eq(sent.filter(m=>m[1]===128).map(m=>m.slice(0,3)),
+      [[zero+500,128,50],[zero+1000,128,52],[zero+1062.5,128,51]])
+    eq(sent.filter(m=>m[1]===248).length,102)
+    eq(sent.filter(m=>m[1]>=250).map(m=>m[1]),[250,252])
+    eq(sent.find(m=>m[1]===252)[0],zero+1062.5)
+  }
+})
+
+test('Stop before a prepared launch clears its attacks and releases the currently held pitch and wheel',()=>{
+  const replay={steps:10,launches:[{at:8,slot:1}]}
+  const {at,midi,sent,queued}=simulator({replay})
+  at(0)
+  at(100)
+  ok(queued.some(m=>m[1]===252))
+  midi.stop()
+  eq(queued,[])
+  eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50])
+  ok(sent.some(m=>m[1]===128&&m[2]===50))
+  eq(sent.at(-1),[100,224,0,64])
+  eq(sent.filter(m=>m[1]===252).length,1)
+  const short=simulator({replay,clearable:false})
+  short.at(0)
+  ok(short.queued.every(m=>m[0]<=75))
+})
+
+test('beyond the replay reserve only the current slot is chased after multiple missed jumps',()=>{
+  const replay={steps:40,launches:[{at:8,slot:1},{at:16,slot:2},{at:24,slot:1}]}
+  const {at,queued,sent}=simulator({replay})
+  at(0)
+  at(1830)
+  at(2200)
+  eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,51,51])
+  ok(!sent.some(m=>m[1]===248&&m[0]>=1812.5&&m[0]<1925))
+  ok(queued.every(m=>m[0]>=2200))
+})
+
+test('rejoining a replay cannot chase automation from a slot the take skipped',()=>{
+  const replay={steps:64,launches:[{at:16,slot:2}]}
+  const sent=[]
+  let now=0
+  const output={send(data){sent.push(data)},clear(){}}
+  const plan={length:96*24,events:[
+    {at:32*24,data:[176,74,42]},
+    {at:64*24,data:[176,11,96]},
+    {at:64*24,data:[144,60,110]},
+    {at:72*24,data:[128,60,0]}
+  ]}
+  const midi=player(output,plan,()=>now,{replay})
+  midi.advance(0,120)
+  now=2250
+  midi.advance(18,120)
+  eq(sent,[[176,11,96],[144,60,110],[128,60,0]])
+})
+
+test('a follower cannot predict the final jump or skip a pending attack near the release boundary',()=>{
+  const follower={steps:9,launches:[{at:8,slot:1}]}
+  const {at,queued,midi}=simulator({follower,clock:false})
+  at(0)
+  for(let t=25;t<=450;t+=25)at(t)
+  eq(midi.finishing,false)
+  midi.scene(8,24)
+  at(475)
+  eq(midi.finishing,false)
+  at(500)
+  eq(midi.finishing,true)
+  eq(queued.filter(m=>m[1]===144).map(m=>m[2]),[51])
+  eq(queued.at(-1),[612.5,128,51,0])
+})
+
+test('a late incoming pulse joins the current gate without clearing or bursting overdue rolls',()=>{
+  const plan={length:32*24,events:[
+    {at:0,data:[144,60,99]},
+    {at:13,data:[145,41,100]},{at:14,data:[129,41,0]},
+    {at:15,data:[145,41,100]},{at:16,data:[129,41,0]},
+    {at:17,data:[145,42,100]},{at:24,data:[129,42,0]},
+    {at:26,data:[128,60,0]}
+  ]}
+  const sent=[]
+  let now=0,clears=0
+  const midi=player({send(data){sent.push(data)},clear(){clears++}},
+    plan,()=>now,{follower:{launches:[]}})
+  for(const tick of [0,8,20]){
+    now=tick*625/120
+    midi.advance(tick/24,120,now,32)
+  }
+  eq(clears,0)
+  eq(sent,[[144,60,99],[145,42,100],[129,42,0]])
+})

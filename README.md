@@ -17,6 +17,8 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
+**[Studio 2.29 · Compare ACTIVE STEP lights](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** · Choose **Inventory → Monotribe SYNC → Try example**, expand the light comparison and load the sample. [Illustrated guide](workstation/guide-2.29.md) · [Mac startup and backing notes](workstation/mac-timing-2.29.md) · [Scene playback](monotribe/scenes.md) · [Windows file checks](desktop/install_check.md)
+
 **[Studio 2.28 · Replay a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · Press **Replay take** to follow four live launches in 12 seconds. **Play** follows the saved chain. [Illustrated walkthrough](workstation/guide-2.28.md) · [Compare or extract a take](recovery/monotribe_scenes.md) · [Mac timing study](workstation/mac-timing-2.28.md)
 
 **[Studio 2.27 · Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · Load the set, then choose **Monotribes → Live original** while stopped. Hear the original synth patches and drum kit, export the WAV or [recover the full set](recovery/monotribe_original.md). Follow the [illustrated walkthrough](workstation/guide-2.27.md) or compare [Mac scheduling](workstation/mac-timing-2.27.md) with the earlier tests.

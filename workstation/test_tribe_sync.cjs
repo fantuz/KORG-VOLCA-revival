@@ -6,6 +6,45 @@ require('../recovery/preservation.js')
 require('../recovery/rig.js')
 require('./tribe_sync.js')
 const T=TribeSync,P=Preservation
+test('Every ternary note mask and aggregate light preserve exactly the compatible combinations',()=>{
+  const states=[null,false,true]
+  for(let n=0;n<81;n++)for(const lamp of ['Unknown','Lit','Blinking','Dark']){
+    const values=Array.from({length:4},(_,i)=>states[Math.floor(n/3**i)%3])
+    const {count,implied}=T.possibilities(values,lamp)
+    const on=values.includes(true),off=values.includes(false),unknown=values.filter(v=>v===null).length
+    const all=2**unknown
+    assert.equal(count,{Unknown:all,Lit:+!off,Dark:+!on,Blinking:all-!off-!on}[lamp])
+    assert.equal(implied.length,count===1?unknown:0)
+    if(lamp==='Blinking'&&implied.length)assert.equal(implied[0].active,!on)
+  }
+})
+test('Unit and source snapshots survive repeated cycles without exposing record notes',()=>{
+  const a=P.instrumentRecord('monotribe-a','Secret')
+  a.masks.hh[4]=true
+  const records={'monotribe-a/live':a}
+  const before=T.sheet(records,'live','1'),bytes=JSON.stringify(before)
+  const panel=T.snapshot(before,records),w=T.withLights(before,panel)
+  panel.A.lanes[3][4]=false
+  assert.equal(w.panel.A.lanes[3][4],true)
+  assert.equal(w.panel.B.lanes[3][4],null)
+  assert.equal(JSON.stringify(before),bytes)
+  w.panel.B.lights[4]='Blinking'
+  const saved=JSON.stringify(T.append(w))
+  assert.ok(!saved.includes('Secret'))
+  const copy=T.parse(saved)
+  assert.deepEqual(T.remove(copy,1),w)
+  assert.equal(T.series(copy)[0].total,2)
+  assert.equal(T.parse(JSON.stringify(w)).format,'revival-monotribe-sync/3')
+  const noHistory=T.withLights(T.parse(bytes),T.snapshot(before))
+  assert.equal(noHistory.panel.A.lanes[3][4],null)
+  for(const bad of [
+    s=>s.panel.B.lanes[1][3]=true,s=>s.panel.A.lanes[2].pop(),
+    s=>s.panel.A.lights[1]='Maybe',s=>s.panel.A.lanes[0][1]=0,
+    s=>s.panel.B.notes='Secret',s=>s.cycles=null,s=>s.format='revival-monotribe-sync/2'
+  ]){
+    const v=structuredClone(w);bad(v);assert.throws(()=>T.parse(JSON.stringify(v)))
+  }
+})
 test('A and B retain distinct identities even with identical aliases and mixed sources',()=>{
   const records={}
   for(const side of ['a','b']){

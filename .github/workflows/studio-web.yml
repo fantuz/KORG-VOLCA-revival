@@ -85,25 +85,25 @@ jobs:
           node workstation/test_tribe_motion_ui.cjs
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio228
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio228 --step172
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio229
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio229 --step172
           node workstation/test_scene_transition220_ui.cjs build/baseline/studio.html studio.html
           node workstation/test_onset220_ui.cjs studio.html
           node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
           node workstation/test_record221_ui.cjs studio.html
           node workstation/test_intel221_ui.cjs build/editor220/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio228 build/editor224/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared --studio228 studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --polls --studio228 studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio229 build/editor224/studio.html studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared --studio229 studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --polls --studio229 studio.html
           node workstation/test_clock_restarts222.cjs build/editor222/studio.html --smoke
           node workstation/test_clock_restarts223.cjs build/editor223/studio.html --smoke
           node workstation/test_clock_restarts224.cjs build/editor224/studio.html --smoke
-          node workstation/test_clock_restarts225.cjs studio.html --smoke --studio228
+          node workstation/test_clock_restarts225.cjs studio.html --smoke --studio229
           node workstation/test_clock225_ui.cjs studio.html
           node workstation/test_intel223_ui.cjs build/editor222/studio.html build/editor223/studio.html
           node workstation/test_intel224_ui.cjs build/editor223/studio.html build/editor224/studio.html
-          node workstation/test_intel225_ui.cjs build/editor224/studio.html studio.html --studio228
+          node workstation/test_intel225_ui.cjs build/editor224/studio.html studio.html --studio229
           node workstation/test_reset224_ui.cjs studio.html
           node workstation/test_intel222_ui.cjs build/editor221/studio.html build/editor222/studio.html
           node workstation/test_guide221_ui.cjs

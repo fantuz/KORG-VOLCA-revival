@@ -433,7 +433,7 @@ globalThis.StudioBenchmark=(()=>{
     const buffer=globalThis.StudioOutput?.current??'interactive'
     const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
-    let interval,recorder,monitor,closed=false,phase='resume'
+    let interval,recorder,monitor,cue,closed=false,phase='resume'
     const markers=[]
     const progress=()=>({phase,elapsedMs:round(performance.now()-started),clockMs:round(ctx.currentTime*1000),
       steps:timing.steps,probes:markers.length,voices:timing.voices,lateVoices:timing.lateVoices,
@@ -501,6 +501,8 @@ globalThis.StudioBenchmark=(()=>{
       let preparedBass=false
       const gate=timing.startupGate(ctx,...opening)
       const restart=session&&interrupted?StudioLongRehearsal.restartGate(ctx,running):null
+      const target=!session&&timing.playTarget(ctx,null,false,!!band&&!!stock)
+      let quick=target?3:0
       let startup
       while(!closed){
         const stamp=performance.now()
@@ -510,10 +512,14 @@ globalThis.StudioBenchmark=(()=>{
           if(restart)onRestart?.(progress)
           break
         }
-        await timing.startupPoll(stock)
+        if(target&&cue===undefined)cue=recorder.openingCue?.(target)??null
+        const delay=quick?timing.recordPoll(ctx,quick,target):poll
+        if(delay<poll)quick--
+        await timing.startupPoll(stock,cue,delay)
         if(!band&&stock)preparedBass=!!graph.voices.bassReserve
         stock=null
       }
+      if(cue){cue.onended=null;cue.disconnect();cue=null}
       if(closed)return
       const ready=performance.now()
       phase='arm'
@@ -538,7 +544,7 @@ globalThis.StudioBenchmark=(()=>{
             if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
-            while(j<steps.length&&budget--&&when<now+timing.horizon){
+            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
               stepMs=round((when-now)*1000)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
@@ -587,6 +593,8 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+        earlyChordSteps:timing.earlyChordSteps,restCoverSteps:timing.restCoverSteps,
+        ...(timing.lateHistory.length?{lateHistory:timing.lateHistory}:{}),
         clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
         gapCoverSteps:timing.gapCoverSteps,fastLossSteps:timing.fastLossSteps}:{}),
         ...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
@@ -611,6 +619,7 @@ globalThis.StudioBenchmark=(()=>{
     finally{
       closed=true
       clearInterval(interval)
+      if(cue){cue.onended=null;cue.disconnect()}
       // Stop listening before close. A cancelled take has no use for an
       // asynchronous stop acknowledgement, final PCM chunks or a WAV.
       try{recorder?.discardProbe?.()}catch{} // already disconnected
@@ -725,6 +734,9 @@ globalThis.StudioBenchmark=(()=>{
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
         (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
+        (r.earlyChordSteps?r.earlyChordSteps+' opening chords protected · ':'')+
+        (r.restCoverSteps?r.restCoverSteps+' rests read early · ':'')+
+        (r.lateHistory?.length?'First late voice at step '+r.lateHistory[0].step+' · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+

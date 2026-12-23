@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.28</title>
+<title>Volca Revival Studio 2.29</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -815,6 +815,24 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #tsTimeline>div span{text-align:center;background:#1c393a;color:var(--mint);border-radius:5px;padding:6px 0;font-weight:bold}
 #tsTimeline>div:last-child span{background:#3c3127;color:#ffcc85}
 #tsSave{background:var(--mint);color:#13272a}
+#tsLights summary{cursor:pointer;font-size:14px;font-weight:700}
+#tsLights [hidden]{display:none}
+#tsLampPanel .actions{gap:5px}
+#tsLampPanel button{padding:6px 10px;font-size:13px;min-height:34px}
+#tsLampPanel .actions button[aria-pressed=true]{background:var(--mint);color:#102221}
+#tsLampPanel b{font-size:12px}
+#tsLampGrid{display:grid;grid-template-columns:42px repeat(8,minmax(0,1fr));gap:3px;align-items:center;margin:8px 0 13px}
+#tsLampGrid button{padding:5px 0;min-width:0;display:grid;justify-items:center;gap:5px;background:#262e37;border:1px solid var(--line)}
+#tsLampGrid button:after{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#0c1016;box-shadow:0 0 0 1px #87939c}
+#tsLampGrid button[data-lamp=Lit]:after{background:var(--mint);box-shadow:0 0 6px #5cffce70}
+#tsLampGrid button[data-lamp=Blinking]:after{background:linear-gradient(90deg,#ffc27b 50%,#0c1016 50%)}
+#tsLampGrid button[data-lamp=Unknown]:after{background:transparent;box-shadow:none;border:1px dashed #a6b2bb}
+#tsLampGrid button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#tsLampGrid button.tsClash{background:#542d21;border-color:#ffb582}
+#tsLampGrid span{padding:4px 0;border-radius:3px;font-size:12px;text-align:center;background:#202730}
+#tsLampGrid span[data-value=true]{color:var(--mint);background:#1b3838}
+#tsLampGrid .tsPicked{box-shadow:inset 0 0 0 1px var(--mint)}
+@media(max-width:440px){#tsLampGrid{grid-template-columns:34px repeat(8,minmax(0,1fr));gap:2px}#tsLampGrid span,#tsLampGrid b{font-size:10px}#tsLampPanel button{padding:5px 6px}#tsLampStep{width:100%}}
 @media(max-width:480px){#tribeSync{padding:12px}#tsTimeline>div{gap:2px}}
 .prPairGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px;padding:8px 0}
 .prPairCard{display:grid;gap:7px;background:#14191f;padding:13px;border-radius:8px;grid-template-columns:minmax(0,1fr)}
@@ -1353,7 +1371,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.28</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.29</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1531,6 +1549,19 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
  <h3 id="tsOrder"></h3>
  <div id="tsTimeline"></div>
  <p>Each turn shows eight full positions. Skipped pads, rolls and Half Tempo can affect what you hear. Matching edges alone cannot confirm a handoff.</p>
+ <details id="tsLights" class="tsCard">
+  <summary>Compare ACTIVE STEP lights</summary>
+  <p>Use an existing OS 2 recording of ACTIVE STEP with no part selected. A blinking light means the four parts disagree. Leave uncertain lights unknown.</p>
+  <button id="tsStartLights">Add light observations</button>
+  <div id="tsLampPanel" hidden>
+   <div class="actions"><button id="tsLampA">Unit A</button><button id="tsLampB">Unit B</button><span id="tsLampSource"></span></div>
+   <p>Pick a step, then its light. The four rows show the original part notes. A question mark means unknown.</p>
+   <div id="tsLampGrid"></div>
+   <div id="tsLampChoices" role="group" aria-label="Observed light" class="actions"><b id="tsLampStep"></b></div>
+   <output id="tsLampResult" aria-live="polite"></output>
+   <p>Save worksheet keeps both units’ lights and part notes. Use Studio 2.29 or later to reopen it. No changes are made to My notes or the handoff times.</p>
+  </div>
+ </details>
  <h3>Handoff observations</h3>
  <p>For each direction, read the last step start and the next unit’s first step start from one timebase. Enter an expected interval only if known. Half Tempo is recorded separately.</p>
  <div class="actions"><label>Observation<select id="tsCycle"></select></label>
@@ -9433,6 +9464,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.futureSteps=[]
     this.recentWakes=[]
     this.restartWakes=[]
+    this.lateHistory=[]
+    this.restCoverSteps=this.earlyChordSteps=0
+    this.earlyScene=null
+    this.earlyChord=false
     this.gridOffset=0
     this.maxGapMs=null
     this.longestWake=null
@@ -9533,12 +9568,19 @@ globalThis.StudioTiming=class StudioTiming {
     voices?.prepareOpening()
     return waiting
   }
-  // Near the first dense local Record threshold, check a little sooner.
+  // Near the first local Live threshold, check a little sooner.
   // At most three shorter waits, even if the audio device stops advancing.
-  recordPoll(ctx,remaining){
+  recordPoll(ctx,remaining,target=.040){
     const age=ctx.currentTime
     return remaining>0&&this.mode==='live'&&ctx.state==='running'&&
-      age>=.028&&age<.040 ? 4 : this.settings.poll
+      age>=(target===.060 ? .048 : .028)&&age<target ? 4 : this.settings.poll
+  }
+  // A single silent source wakes a cold local Play at its existing audio
+  // threshold even if the normal timer is delayed. The gate still decides
+  // whether to proceed. Never create a recorder worklet to play a song.
+  playTarget(ctx,ports=null,writing=false,dense=false){
+    return this.mode==='live'&&ctx?.state==='running'&&!this.startedClocks.has(ctx)&&
+      this.local(ports,writing)&&!ports?.notes ? (dense ? .040 : .060) : null
   }
   startupGate(ctx,score,next,ports=null,writing=false,preview=null){
     const localLimit=this.mode==='balanced'&&this.startedClocks.has(ctx)&&this.local(ports,writing)
@@ -9609,6 +9651,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
+    this.earlyScene=this.mode==='balanced'&&this.openingWindow&&!ports?.notes?next.scene:null
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
@@ -9721,6 +9764,7 @@ globalThis.StudioTiming=class StudioTiming {
     }
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
+    if(this.earlyScene!=null&&(!this.local(ports,writing)||ports?.notes))this.cancelRollPair()
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
       this.cancelRollPair()
     if(this.recentRoll&&(now>=this.recentRoll.until||!this.local(ports,writing)||ports?.notes)){
@@ -9841,6 +9885,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.earlyScene=null
+    this.earlyChord=false
     this.pairTail=0
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
@@ -9849,7 +9895,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
+  get preview(){return this.earlyChord||this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
     if(this.extraRoll)return .432
@@ -9860,6 +9906,22 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.pressure)return .112
     return this.guard||this.followOpening?Math.max(.075,this.settings.ahead):this.settings.ahead
   }
+  // One silent step shifted an otherwise playable Intel phrase. After a
+  // Live warning, look through a rest only when it is about to be read.
+  // Recheck every lane here so a last-moment addition keeps its own lead.
+  canRead(due,now,score,next,ports=null,writing=false,blocked=false){
+    const window=this.horizon
+    if(due<now+window)return true
+    if(!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
+        !this.local(ports,writing)||ports?.notes||!next?.position||next.step===0||
+        next.queued!=null||next.resumeBars?.length||this.recovery?.remaining)return false
+    for(let i=0;i<score.mix.length;i++){
+      const n=Score.timeAt(score,i,next.position)
+      if(n!==null&&Score.playEvents(score,next.scene,i,n,n+1).length)return false
+    }
+    this.restCoverSteps++
+    return true
+  }
   // A late callback temporarily trades some edit responsiveness for extra
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
@@ -9868,6 +9930,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
+    if(this.earlyChord&&this.horizon===.208)this.earlyChordSteps++
+    this.earlyChord=false
     if(this.clockCoverUntil!==null)this.clockCoverSteps++
     if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)this.fastLossSteps++
     if(this.gapCoverUntil!==null)this.gapCoverSteps++
@@ -9915,6 +9979,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.earlyChord=false
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
     this.rollCover=this.extraRoll=false
@@ -9935,6 +10000,11 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
+    // Step four of a cold Balanced opening had eight late backing voices
+    // before any roll or repeat-stall warning. Keep the sparse intervening
+    // steps editable. Never carry the opening reserve into another bar.
+    if(this.earlyScene!=null&&(this.earlyScene!==next.scene||next.step===0||
+        this.steps-this.openingStep.step>=4))this.earlyScene=null
     // In the Intel trace the expensive voice setup came back one short
     // pattern later, before a long wake could tell us about the overrun.
     // Two expensive local rolls in this short interval can leave a third
@@ -9947,7 +10017,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord
+    const checkAudible=uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -9984,6 +10054,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
+    this.earlyChord=this.earlyScene!=null&&ordinary&&audible>=8&&count<16
     this.rollPreview=ordinary&&count>=16&&!this.setupPreview
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
@@ -10015,7 +10086,19 @@ globalThis.StudioTiming=class StudioTiming {
     }
     // A chord or a retrigger can use up the budget without a slow timer.
     if(margin<6)this.protect()
-    if(margin<0)this.lateVoices++
+    if(margin<0){
+      this.lateVoices++
+      // A backing chord can miss its deadline while every marker is on
+      // time. Group by step and retain no pitches, events or device data.
+      const entry=this.lateHistory.at(-1)
+      const ms=Math.round(margin*1000)/1000
+      if(entry?.step===this.steps){
+        entry.voices++
+        entry.minimumMs=Math.min(entry.minimumMs,ms)
+      }else if(this.lateHistory.length<8){
+        this.lateHistory.push({step:this.steps,voices:1,minimumMs:ms,wakes:this.recentWakes.slice()})
+      }
+    }
     this.firstMarginMs??=margin
     this.minMarginMs=Math.min(this.minMarginMs??margin,margin)
   }
@@ -10054,6 +10137,10 @@ globalThis.StudioTiming=class StudioTiming {
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
+    const miss=this.lateHistory[0]
+    if(miss)rows.push('First late voices at step '+miss.step+' · '+miss.voices+' late · '+miss.minimumMs+' ms minimum margin')
+    if(this.earlyChordSteps)rows.push(this.earlyChordSteps+' opening chords protected at 208 ms')
+    if(this.restCoverSteps)rows.push(this.restCoverSteps+' rests read early after a Live warning')
     const opening=this.openingStep
     if(opening?.voices)rows.push('Opening step',opening.late+'/'+opening.voices+' late',
       'minimum '+opening.minimumMs.toFixed(1)+' ms')
@@ -10670,7 +10757,7 @@ globalThis.StudioBenchmark=(()=>{
     const buffer=globalThis.StudioOutput?.current??'interactive'
     const ctx=new AudioContext({latencyHint:buffer})
     const created=performance.now()
-    let interval,recorder,monitor,closed=false,phase='resume'
+    let interval,recorder,monitor,cue,closed=false,phase='resume'
     const markers=[]
     const progress=()=>({phase,elapsedMs:round(performance.now()-started),clockMs:round(ctx.currentTime*1000),
       steps:timing.steps,probes:markers.length,voices:timing.voices,lateVoices:timing.lateVoices,
@@ -10738,6 +10825,8 @@ globalThis.StudioBenchmark=(()=>{
       let preparedBass=false
       const gate=timing.startupGate(ctx,...opening)
       const restart=session&&interrupted?StudioLongRehearsal.restartGate(ctx,running):null
+      const target=!session&&timing.playTarget(ctx,null,false,!!band&&!!stock)
+      let quick=target?3:0
       let startup
       while(!closed){
         const stamp=performance.now()
@@ -10747,10 +10836,14 @@ globalThis.StudioBenchmark=(()=>{
           if(restart)onRestart?.(progress)
           break
         }
-        await timing.startupPoll(stock)
+        if(target&&cue===undefined)cue=recorder.openingCue?.(target)??null
+        const delay=quick?timing.recordPoll(ctx,quick,target):poll
+        if(delay<poll)quick--
+        await timing.startupPoll(stock,cue,delay)
         if(!band&&stock)preparedBass=!!graph.voices.bassReserve
         stock=null
       }
+      if(cue){cue.onended=null;cue.disconnect();cue=null}
       if(closed)return
       const ready=performance.now()
       phase='arm'
@@ -10775,7 +10868,7 @@ globalThis.StudioBenchmark=(()=>{
             if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
-            while(j<steps.length&&budget--&&when<now+timing.horizon){
+            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
               stepMs=round((when-now)*1000)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
               if(restarted){
@@ -10824,6 +10917,8 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
+        earlyChordSteps:timing.earlyChordSteps,restCoverSteps:timing.restCoverSteps,
+        ...(timing.lateHistory.length?{lateHistory:timing.lateHistory}:{}),
         clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
         gapCoverSteps:timing.gapCoverSteps,fastLossSteps:timing.fastLossSteps}:{}),
         ...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
@@ -10848,6 +10943,7 @@ globalThis.StudioBenchmark=(()=>{
     finally{
       closed=true
       clearInterval(interval)
+      if(cue){cue.onended=null;cue.disconnect()}
       // Stop listening before close. A cancelled take has no use for an
       // asynchronous stop acknowledgement, final PCM chunks or a WAV.
       try{recorder?.discardProbe?.()}catch{} // already disconnected
@@ -10962,6 +11058,9 @@ globalThis.StudioBenchmark=(()=>{
         (r.loadVoices?r.loadVoices+' extra voices · ':'')+
         (r.denseGuards?r.denseGuards+' dense extensions · ':'')+
         (r.burstGuards?r.burstGuards+' repeated-gap extensions · ':'')+
+        (r.earlyChordSteps?r.earlyChordSteps+' opening chords protected · ':'')+
+        (r.restCoverSteps?r.restCoverSteps+' rests read early · ':'')+
+        (r.lateHistory?.length?'First late voice at step '+r.lateHistory[0].step+' · ':'')+
         r.leadMs+' ms start lead · '+
         r.medianOffsetMs+' ms median offset · '+r.maxResidualMs+' ms worst residual · '+
         r.lateVoices+'/'+r.voices+' late voice setups · '+r.minMarginMs+' ms minimum margin · '+
@@ -12058,8 +12157,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.28'
-  document.title='Volca Revival Studio 2.28 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.29'
+  document.title='Volca Revival Studio 2.29 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -12997,7 +13096,8 @@ function schedule(firstStamp){
   let now=ctx.currentTime
   timing.wake(performance.now(),when,now,ports,write)
   // Account for voice setup time. Yield to Stop and input even under sustained load.
-  for(let queued=0;queued<4&&playing&&when<now+timing.horizon;queued++){
+  for(let queued=0;queued<4&&playing&&timing.canRead(when,now,p,clock,ports,write,
+      chaseFlux||globalThis.StudioRehearsal?.clickEnabled||sceneLaunch&&sceneLaunch.state!=='Reached');queued++){
     if(timing.observeStep(when,now)){
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
@@ -13130,9 +13230,10 @@ async function readyToPlay(generation,record=false,preview=null){
   let startup=gate()
   if(!startup){
     let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
-    const cue=coldRecord&&stock&&timing.mode==='live'&&!ports.notes
-      ? recorder.openingCue(timing.warmup(ctx,p,clock??S.cursor(p),ports,write)) : null
-    let quick=coldRecord&&stock&&timing.mode==='live'&&!ports.notes?3:0
+    const target=coldPlay?timing.playTarget(ctx,ports,write,!!stock):
+      coldRecord&&stock&&timing.mode==='live'&&!ports.notes?timing.warmup(ctx,p,clock??S.cursor(p),ports,write):null
+    const cue=target?recorder.openingCue(target):null
+    let quick=target?3:0
     if(!stock&&(coldPlay||coldRecord))stock=timing.bassStock(voices,ctx,p,clock??S.cursor(p),ports,write)
     const deadline=performance.now()+3000
     const notice='Preparing audio…',previous=$('status').textContent
@@ -13140,7 +13241,7 @@ async function readyToPlay(generation,record=false,preview=null){
     try{
       while(!startup&&generation===transportGeneration){
         if(performance.now()>deadline)throw Error('Audio has not started. Return to this tab and try again.')
-        const delay=quick?timing.recordPoll(ctx,quick):timing.settings.poll
+        const delay=quick?timing.recordPoll(ctx,quick,target):timing.settings.poll
         if(delay<timing.settings.poll)quick--
         await timing.startupPoll(stock,cue,delay)
         stock=null
@@ -18310,7 +18411,7 @@ globalThis.StudioRehearsal=(()=>{
     clickBus?.disconnect()
     clickBus=sounds=null
   }
-  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio}
+  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio,get clickEnabled(){return enabled}}
 })()
 </script>
 <script>
@@ -21224,21 +21325,69 @@ globalThis.TribeSync=(()=>{
     syncOut:['Rising','Falling'],startup:['Saved','Initial','Demo'],half:['On','Off']}
   const empty=()=>({last:null,next:null,expected:null})
   const repeated='revival-monotribe-sync/2',maxCycles=32
+  const observed='revival-monotribe-sync/3'
+  const parts=['synth','bd','sd','hh'],names=['Synth','Kick','Snare','Hat']
+  const lamps=['Unknown','Lit','Blinking','Dark']
+  // Global ACTIVE STEP shows agreement across four parts. Never turn a
+  // compatible assignment into a recorded observation or infer a handoff.
+  function possibilities(values,lamp){
+    check(lamps.includes(lamp)&&Array.isArray(values)&&values.length===4)
+    const matches=[]
+    for(let bits=0;bits<16;bits++){
+      const assignment=parts.map((_,i)=>!!(bits&(1<<i)))
+      const state=bits===0?'Dark':bits===15?'Lit':'Blinking'
+      if(lamp!=='Unknown'&&lamp!==state)continue
+      if(assignment.every((v,i)=>values[i]===null||values[i]===v))matches.push(assignment)
+    }
+    const implied=[]
+    if(matches.length)for(const [i,value] of values.entries()){
+      if(value===null&&matches.every(row=>row[i]===matches[0][i]))
+        implied.push({part:names[i],active:matches[0][i]})
+    }
+    return {count:matches.length,implied}
+  }
+  function snapshot(w,records){
+    const result={}
+    for(const side of sides){
+      const key='monotribe-'+side.toLowerCase()+'/'+w.units[side].position
+      const masks=records?.[key]?.masks
+      result[side]={lights:Array(8).fill('Unknown'),
+        lanes:parts.map(k=>masks?[...masks[k]]:Array(8).fill(null))}
+    }
+    return result
+  }
+  function withLights(w,saved){
+    validate(w)
+    check(w.format!==observed)
+    const next=structuredClone(w)
+    next.format=observed
+    next.cycles??=[]
+    next.panel=structuredClone(saved)
+    if(w.example){
+      next.panel=snapshot(w)
+      next.panel.A.lights=['Lit','Blinking','Blinking','Dark','Unknown','Lit','Dark','Blinking']
+      next.panel.A.lanes=[[true,true,true,false,null,true,false,true],
+        [true,null,true,false,null,true,false,false],[true,null,true,false,null,true,null,true],
+        [true,null,null,false,null,null,false,null]]
+      next.panel.B.lights=['Blinking','Dark','Lit','Unknown','Lit','Blinking','Unknown','Lit']
+    }
+    return validate(next)
+  }
   const cycles=w=>[w.transitions,...(w.cycles||[])]
   function append(w){
     validate(w)
     check(cycles(w).length<maxCycles)
-    return {...structuredClone(w),format:repeated,cycles:[...structuredClone(w.cycles||[]),
+    return {...structuredClone(w),format:w.format===observed?observed:repeated,cycles:[...structuredClone(w.cycles||[]),
       {AB:{last:null,next:null},BA:{last:null,next:null}}]}
   }
   function remove(w,index){
     validate(w)
-    check(w.format===repeated&&Number.isInteger(index)&&index>=0&&index<w.cycles.length+1)
+    check(w.cycles?.length&&Number.isInteger(index)&&index>=0&&index<w.cycles.length+1)
     const next=structuredClone(w),rows=cycles(next)
     rows.splice(index,1)
     for(const key of links)Object.assign(next.transitions[key],rows[0][key])
     next.cycles=rows.slice(1)
-    if(!next.cycles.length){delete next.cycles;next.format=format}
+    if(!next.cycles.length&&next.format!==observed){delete next.cycles;next.format=format}
     return validate(next)
   }
   function series(w){
@@ -21302,8 +21451,8 @@ globalThis.TribeSync=(()=>{
     check(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k)))
   }
   function validate(w){
-    const multi=w?.format===repeated
-    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[])])
+    const panel=w?.format===observed,multi=panel||w?.format===repeated
+    fields(w,['format','example','reference','units','transitions',...(multi?['cycles']:[]),...(panel?['panel']:[])])
     check((multi||w.format===format)&&typeof w.example==='boolean'&&typeof w.reference==='string'&&
       w.reference.length<=160&&!/[\x00-\x1f\x7f\ud800-\udfff]/u.test(w.reference))
     fields(w.units,sides);fields(w.transitions,links)
@@ -21314,7 +21463,18 @@ globalThis.TribeSync=(()=>{
       for(const [key,values] of Object.entries(choices))
         check(unit[key]===null||(unit.present||key==='half')&&values.includes(unit[key]))
     }
-    if(multi)check(Array.isArray(w.cycles)&&w.cycles.length>0&&w.cycles.length<maxCycles)
+    if(panel){
+      fields(w.panel,sides)
+      for(const side of sides){
+        const item=w.panel[side]
+        fields(item,['lights','lanes'])
+        check(Array.isArray(item.lights)&&item.lights.length===8&&[...item.lights].every(v=>lamps.includes(v)))
+        check(Array.isArray(item.lanes)&&item.lanes.length===4)
+        for(const row of item.lanes)check(Array.isArray(row)&&row.length===8&&
+          [...row].every(v=>v===null||w.units[side].present&&typeof v==='boolean'))
+      }
+    }
+    if(multi)check(Array.isArray(w.cycles)&&(panel||w.cycles.length>0)&&w.cycles.length<maxCycles)
     else check(!w.cycles)
     for(const row of cycles(w)){
       fields(row,links)
@@ -21350,7 +21510,7 @@ globalThis.TribeSync=(()=>{
   }
   function mount(records){
     const dialog=$('tribeSync'),note=$('tsStatus')
-    let w,selected=0,edited=false,loading=false,validInput=true
+    let w,selected=0,edited=false,loading=false,validInput=true,saved,side='A',pad=0
     const msg=(s,bad=false)=>{note.textContent=s;note.classList.toggle('tsBad',bad)}
     const replace=()=>!edited||confirm('Discard this unsaved worksheet? The instrument records stay unchanged.')
     const active=()=>cycles(w)[selected]
@@ -21383,7 +21543,7 @@ globalThis.TribeSync=(()=>{
         if(r.difference!==null)items.push('Mean difference '+(r.difference>0?'+':'')+r.difference+' ms','Largest absolute difference '+r.worst+' ms')
         add(root,'p','',items.join(' · '))
       }
-      if(w.format!==repeated)return
+      if(!w.cycles?.length)return
       const summaries=changes(w)
       const signed=v=>v===null?'Unknown':(v>0?'+':'')+v+' ms'
       const label=r=>r.key[0]+' → '+r.key[1]
@@ -21445,8 +21605,65 @@ globalThis.TribeSync=(()=>{
           ' · Difference '+(offset>0?'+':'')+offset+' ms'))
       }
     }
-    function use(next){
+    function showLights(){
+      const visible=w.format===observed
+      $('tsStartLights').hidden=visible
+      $('tsLampPanel').hidden=!visible
+      $('tsStartLights').textContent=w.example?'Load sample lights':'Add light observations'
+      const grid=$('tsLampGrid')
+      grid.replaceChildren()
+      if(!visible)return
+      const unit=w.units[side],{lights,lanes}=w.panel[side]
+      const source=unit.position==='live'?'Live':'Saved'
+      for(const k of sides)$('tsLamp'+k).setAttribute('aria-pressed',String(k===side))
+      const results=lights.map((v,i)=>possibilities(lanes.map(r=>r[i]),v))
+      const conflicts=results.flatMap((r,i)=>r.count?[]:[i+1])
+      $('tsLampSource').textContent=(w.example?'Example · ':'')+side+' · '+source+' · '+
+        lights.filter(l=>l!=='Unknown').length+'/8 lights observed'+(conflicts.length?' · Check '+conflicts.join(', '):'')
+      add(grid,'b','','Step')
+      for(const [i,lamp] of lights.entries()){
+        const b=add(grid,'button','',String(i+1))
+        b.type='button'
+        b.id='tsLampStep'+(i+1)
+        b.dataset.lamp=lamp
+        b.setAttribute('aria-pressed',String(i===pad))
+        b.setAttribute('aria-label',side+' step '+(i+1)+' · '+lamp+(results[i].count?'':' · conflict'))
+        b.classList.toggle('tsClash',results[i].count===0)
+        b.onclick=()=>{pad=i;showLights();$(b.id).focus({preventScroll:true})}
+      }
+      for(const [n,row] of lanes.entries()){
+        add(grid,'b','',names[n])
+        for(const [i,v] of row.entries()){
+          const cell=add(grid,'span',i===pad?'tsPicked':'',v===null?'?':v?'On':'Off')
+          cell.dataset.value=String(v)
+        }
+      }
+      $('tsLampStep').textContent='Step '+(pad+1)
+      for(const lamp of lamps)$('tsSet'+lamp).setAttribute('aria-pressed',String(lights[pad]===lamp))
+      const {count,implied}=results[pad]
+      const hint=implied.map(v=>v.part+(v.active?' on':' off')).join(', ')
+      const result=$('tsLampResult')
+      result.classList.toggle('tsBad',!count)
+      result.textContent=!count?'Conflict. Recheck the light and part notes from the same performance.':
+        count>1?count+' possible combinations. '+(hint?'All imply '+hint+'.':'The missing parts remain uncertain.'):
+        hint?'One possibility implies '+hint+'. The original notes stay unchanged.':'All four parts recorded. No conflict.'
+    }
+    $('tsStartLights').onclick=()=>{
+      w=withLights(w,saved);edited=true;showLights()
+      msg('Lights and part notes will be saved only in this private worksheet. Reopen with Studio 2.29 or later.')
+    }
+    for(const k of sides)$('tsLamp'+k).onclick=()=>{side=k;showLights()}
+    for(const lamp of lamps){
+      const button=add($('tsLampChoices'),'button','',lamp)
+      button.id='tsSet'+lamp
+      button.onclick=()=>{w.panel[side].lights[pad]=lamp;edited=true;showLights()}
+    }
+    function use(next,source){
       w=validate(next);edited=false;selected=0
+      saved=snapshot(w,source)
+      side='A';pad=0
+      $('tsLights').open=w.format===observed
+      showLights()
       $('tsRef').value=w.reference
       for(const k of sides){
         $('tsPosition'+k).value=w.units[k].position
@@ -21456,7 +21673,8 @@ globalThis.TribeSync=(()=>{
     }
     function refresh(){
       if(!replace())return
-      use(sheet(records(),$('tsPositionA').value,$('tsPositionB').value))
+      const source=records()
+      use(sheet(source,$('tsPositionA').value,$('tsPositionB').value),source)
       msg('Copied the selected observations. Unrecorded values stay unknown.')
     }
     function edit(){
@@ -21532,12 +21750,13 @@ globalThis.TribeSync=(()=>{
       use(sheet());w=null;msg('')
     }
     $('prTribeOpen').onclick=()=>{
-      use(sheet(records()))
+      const source=records()
+      use(sheet(source),source)
       msg('The two saved positions were copied from My notes. Select Live and choose Read records for a different snapshot.')
       dialog.showModal();dialog.scrollTop=0
     }
   }
-  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles}
+  return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities}
 })()
 </script>
 <script>

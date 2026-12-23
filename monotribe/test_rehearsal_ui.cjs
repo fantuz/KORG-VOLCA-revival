@@ -11,6 +11,7 @@ const model=require('./performance.js')
 function instrument(){
   let ctx,tap,run,previous,timer
   const ring=new Float32Array(32768)
+  const destinations=new WeakMap(),tapped=new WeakSet()
   const $=id=>document.getElementById(id)
   const grant=new EventTarget()
   const port=(id,type)=>Object.assign(new EventTarget(),{
@@ -27,6 +28,7 @@ function instrument(){
       }
       else if(data[0]>=240)run.transport.push(data[0])
       else if(data[0]>>4===9&&data[2])run.attacks.push({channel:1+(data[0]&15),time,note:data[1]})
+      else if(data[0]>>4===8)run.releases.push({channel:1+(data[0]&15),time,note:data[1]})
     }
   })
   const input=port('rehearsal-in','input')
@@ -50,6 +52,14 @@ function instrument(){
       tap.connect(mute)
       mute.connect(this.destination)
     }
+    createGain(){
+      const gain=super.createGain(), connect=gain.connect.bind(gain)
+      gain.connect=(output,...args)=>{
+        destinations.set(gain,output)
+        return connect(output,...args)
+      }
+      return gain
+    }
     createBufferSource(){
       const node=super.createBufferSource()
       const connect=node.connect.bind(node), start=node.start.bind(node)
@@ -59,7 +69,11 @@ function instrument(){
         // Monitor the post-fade backing only. Exclude ribbon, live input
         // and control oscillators so they cannot conceal a missing turn.
         if(run&&node.loop&&node.buffer.duration>=1.9){
-          target.connect(tap)
+          // A finite follower adds a common clock-loss gate after the
+          // individual fades. Count that shared output only once.
+          const bus=destinations.get(target)
+          const final=bus instanceof GainNode?bus:target
+          if(!tapped.has(final)){final.connect(tap);tapped.add(final)}
           run.starts.push({at,offset,duration:node.buffer.duration})
         }
         return start(at,offset)
@@ -84,7 +98,7 @@ function instrument(){
     const master=mode==='master', resume=mode==='continue'
     previous=frame()
     run={mode,tempos,action,base:previous,rate:ctx.sampleRate,missed:0,blocks:[],starts:[],
-      transport:[],clock:[],attacks:[],clears:0,echoes:0,partial:false,done:false,loadBursts:0}
+      transport:[],clock:[],attacks:[],releases:[],clears:0,echoes:0,partial:false,done:false,loadBursts:0}
     const steps=tempos.length*192, duration=tempos.length*480/tempos[0]
     let marker=0, next=performance.now(), n=0, stress=next+350
     const scene=window.sceneProbe
@@ -160,6 +174,8 @@ function instrument(){
     const last=anchors.at(-1)+120/tempos.at(-1)
     const end=Math.min(pcm.length,index(last-.025))
     const first=pcm.findIndex(x=>Math.abs(x)>1e-4)
+    const final=pcm.findLastIndex(x=>Math.abs(x)>1e-4)
+    const endMs=1000*(final+1-index(last))/rate
     const openingMs=1000*(first-index(anchors[0]))/rate
     for(let i=first;i<end;i++){
       const magnitude=Math.abs(pcm[i])
@@ -188,7 +204,7 @@ function instrument(){
       return rises*rate/(stop-start)
     })
     delete data.blocks
-    return {...data,hz,anchors,transitions,peak,openingMs,gapMs:1000*gap/rate,samples:pcm.length}
+    return {...data,hz,anchors,transitions,peak,openingMs,endMs,gapMs:1000*gap/rate,samples:pcm.length}
   }
   window.rehearse={begin,finish,get done(){return run?.done},
     disconnect(){input.state='disconnected';grant.dispatchEvent(new Event('statechange'))}}

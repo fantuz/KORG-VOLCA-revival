@@ -369,5 +369,5 @@ globalThis.StudioRehearsal=(()=>{
     clickBus?.disconnect()
     clickBus=sounds=null
   }
-  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio}
+  return {...helpers,click,stop,reset,silence,updateLamp,disposeAudio,get clickEnabled(){return enabled}}
 })()

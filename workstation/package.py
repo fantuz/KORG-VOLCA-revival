@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.28.0"
+VERSION = "2.29.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -27,6 +27,9 @@ DOCS = {
     "monotribe/studio.md": "monotribe-studio.md",
     "monotribe/scenes.md": "monotribe-scenes.md",
     "recovery/monotribe_original.md": "monotribe-original.md",
+    "workstation/mac-timing-2.29.md": "mac-timing-2.29.md",
+    "workstation/guide-2.29.md": "guide-2.29.md",
+    "workstation/active-step-2.29.png": "active-step-2.29.png",
     "workstation/mac-timing-2.28.md": "mac-timing-2.28.md",
     "recovery/monotribe_scenes.md": "monotribe-recovery.md",
     "workstation/scene-take-2.28.png": "scene-take-2.28.png",
@@ -254,7 +257,7 @@ Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
 then Monotribes and Live original to audition the source or export its WAV.
 Open monotribe.html and choose Try scene take, then Replay take.
 For recording and recovery, see guide-2.28.md and monotribe-recovery.md.
-See mac-timing-2.28.md for timing and restart diagnostics.
+See guide-2.29.md for ACTIVE STEP observations and mac-timing-2.29.md for timing.
 Open restore.html for a virtual rehearsal, fm.html to check stock file
 identities, keys.html to compare motion and replay.html to inspect timing.
 These separate examples work offline. No instrument is accessed.

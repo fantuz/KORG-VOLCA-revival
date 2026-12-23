@@ -23,6 +23,16 @@
 
 The take preserves musical steps and slot choices. It uses the final patterns for every pass, including any completed Flux or controller overdubs. It omits the timing of edits, live tempo changes, the sound of monitored notes, MIDI device identifiers and physical audio. To preserve the exact evolving performance, keep an audio recording alongside the take.
 
+## If the browser stalls during replay
+
+Studio 2.29 opens the same `monotribe-scenes/1` files and uses the same buttons as 2.28.
+
+**Internal clock.** On **Replay take**, Live can prepare 750 ms of the known route ahead of playback. Audio changes slots at the scheduled time even if the display freezes. MIDI outputs with a queue that can be cleared also receive advance timestamps for notes, bends, controllers, clock and the final releases and Stop. The reserve moves with playback, so a long take does not need thousands of scheduled steps at startup. **Stop** discards future events and releases held notes. At a natural end a positive MIDI offset can leave the transport active briefly while the last releases run.
+
+The extended queue applies only to a saved route. Recording, ordinary playback and MIDI ports without a clear function retain a shorter MIDI window. A pause longer than the available lead can still interrupt the music. On return the internal player seeks the current slot and sounding gates, skipping missed attacks. If output clock has fallen behind, it resumes at a sixteenth with song position and Continue.
+
+**Incoming clock.** Audio waits for the actual launch pulse. If the page stops receiving pulses, the audio renderer fades out at the earlier of the estimated take end or 250 ms after the last pulse. A late batch cannot restart a lost clock. When no future launch or MIDI event remains, Live can timestamp the last held release up to 250 ms ahead using the measured tempo. A tempo change in that interval can alter the exact alignment. If the clock drops earlier, emergency MIDI release still requires the browser thread to run. Wait for the page to respond, then arm **Replay take** again and send a fresh Start.
+
 ### File conventions
 
 `monotribe-scenes/1` stores `set`, `clock` (internal or MIDI), `steps`, `end` and `launches`. File indices start at zero. The history displays steps and slots starting at one. Each jump stores the landed step `at`, destination `slot` and grid of 8 or 32. At a jump, start at source step `slot × 32`. Between jumps, advance one step at a time and wrap at the length of the saved order. For example, slot 03 at step 33 is stored as `{"at":32,"slot":2,"grid":32}`.
@@ -56,9 +66,24 @@ node monotribe/test_scenes_ui.cjs
 node monotribe/test_scenes_ui.cjs --long
 node monotribe/test_scene_take_ui.cjs
 node monotribe/test_scene_take_ui.cjs --long
+node monotribe/test_scene_stalls_ui.cjs
+node monotribe/scene_delay_ui.cjs
 ```
 
 Append the published Live URL or a local HTML path to a browser command. The browser uses simulated MIDI ports and a muted Web Audio graph. It samples the backing after gain changes. An independent pitch check distinguishes both units of both patterns, while the visible slot distinguishes repeated occurrences. The deterministic checks also cover 40–240 BPM, output offsets from −50 to +100 ms, worker revisions, the step limit and a stalled scheduler.
+
+### Replaying through a blocked browser in 2.29
+
+The [stall test](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/test_scene_stalls_ui.cjs) uses a 64-step take at 192 BPM. It blocks the browser thread before the launch at pulse 240 or before the end at pulse 384. The test samples the muted audio after all fades and the clock-loss gate, checks the pitch at each turn midpoint and records requested MIDI timestamps. The [delay probe](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/monotribe/scene_delay_ui.cjs) reproduces the four internal cases from [2.28](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/results-2.28.md#what-happens-during-a-longer-pause).
+
+| One local Chromium pass | Applied pause | Audio launch error | MIDI launch error | Audio end error | MIDI release error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Internal, six pulses before launch | 250 ms | 0 ms | −3.318 ms | 0 ms | +2.963 ms |
+| Internal, twelve pulses before launch | 500 ms | 0 ms | −0.297 ms | 0 ms | −2.074 ms |
+| Internal, twelve pulses before end | 500 ms | 0 ms | −3.156 ms | 0 ms | −3.392 ms |
+| Incoming, twelve pulses before end | 500 ms | +4.800 ms | +4.054 ms | +10.542 ms | +10.929 ms |
+
+Each run produced the expected eight attacks and eight releases. All midpoint pitches matched and the sampler lost no frames. The internal runs each sent 384 clocks, one Start and one Stop. The incoming run echoed no clock. In a fifth test a 500 ms pause twelve pulses before an incoming launch triggered clock loss. Only the five confirmed attacks played. Local audio ended 254.95 ms after the last simulated pulse. MIDI release followed at 506.283 ms when the page resumed. These software measurements do not establish physical MIDI or speaker timing.
 
 ### Recording and replay in 2.28
 

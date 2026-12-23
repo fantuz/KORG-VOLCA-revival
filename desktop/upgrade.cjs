@@ -9,6 +9,7 @@ const {fileURLToPath}=require('node:url')
 const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
+const reopenProfiles=new Map([['reopen-only','reopened-only'],['reopen-reader','reopened-reader'],['reopen','reopened']])
 
 async function closeAndWait(app,timeout=20000,onExit=null){
   // Playwright closing the window alone is insufficient for replacing a portable folder.
@@ -85,23 +86,23 @@ async function exercise(page,work,phase,version){
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
   assert.equal(before.samples,3)
-  if(phase==='open'||phase==='rollback'||phase==='reopen'||phase==='reopen-only'){
+  if(phase==='open'||phase==='rollback'||reopenProfiles.has(phase)){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
     // Only after checking autosave, reopen the different saved song through the normal importer.
     await page.setInputFiles('#file',file)
     await page.waitForFunction(title=>p.name===title,songTitle)
   }
-  if(phase==='reopen'){
-    // Hold a real, reopened Project MIDI on a disposable profile copy while
-    // the Python driver exercises Setup. Inspect the same page after refusal.
+  if(reopenProfiles.has(phase)){
+    // Use the same ready/finish handshake for all three disposable visits.
+    // Recheck the open page before the driver allows an upgrade.
     const opened=await inspect()
     assert.equal(opened.title,songTitle)
     assert.equal(opened.pin,earlier.checkpoint)
-    fs.writeFileSync(path.join(work,'project-open'),'ready',{flag:'wx'})
+    fs.writeFileSync(path.join(work,phase+'-ready'),'ready',{flag:'wx'})
     const deadline=performance.now()+70000
-    while(!fs.existsSync(path.join(work,'setup-ended'))){
-      if(performance.now()>deadline)throw Error('Setup did not finish the busy control')
+    while(!fs.existsSync(path.join(work,phase+'-finished'))){
+      if(performance.now()>deadline)throw Error('Reopen control did not finish')
       await new Promise(resolve=>setTimeout(resolve,25))
     }
     assert.deepEqual(await inspect(),opened)
@@ -125,10 +126,10 @@ async function main(){
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
   const setup=process.platform==='win32'&&process.env.STUDIO_INSTALL_EDITION==='setup'
   assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase)||
-    (setup&&['reopen-only','reopen'].includes(phase)))
+    (setup&&reopenProfiles.has(phase)))
   assert.equal(path.dirname(fs.realpathSync(work)),fs.realpathSync(path.resolve(__dirname,'../build/desktop')))
   const restored=['rollback','retry','retry-restart'].includes(phase)
-  const control=phase==='reopen-only'?'reopened-only':phase==='reopen'?'reopened':null
+  const control=reopenProfiles.get(phase)
   const profile=path.join(work,control??(restored?'recovered':'profile'))
   if(phase==='seed')fs.mkdirSync(profile)
   else assert.ok(fs.statSync(profile).isDirectory())

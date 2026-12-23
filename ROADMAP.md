@@ -76,7 +76,9 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.28](https://github.com/fantuz/KORG-VOLCA-revival/issues/272) records and replays [synchronized scene takes](workstation/guide-2.28.md). [Compare the original order and the route](recovery/monotribe_scenes.md), [replay Mac restarts](workstation/mac-timing-2.28.md) and [compare Windows file locks](desktop/install_check.md). [Read the release measurements](workstation/results-2.28.md) and [the Intel comparison](workstation/intel-2.28.md). Keep physical evidence separate for each unit.
 
-**Proposed Studio 2.29 priorities**
+[Studio 2.29](https://github.com/fantuz/KORG-VOLCA-revival/issues/275) adds [opening protection and Live startup changes](workstation/mac-timing-2.29.md), [scene replay across stalls](monotribe/scenes.md), a [two-unit light comparison](workstation/guide-2.29.md) and a third [Windows reader control](desktop/install_check.md).
+
+**Studio 2.29 research questions**
 
 1. Protect [early backing voices](https://github.com/fantuz/KORG-VOLCA-revival/issues/274). Record the queue before a deadline miss even when playback keeps going. Test whether preparing silent steps earlier prevents [Intel restarts](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) without delaying last-moment edits.
 2. Repeat [matched Mac timing](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) in both orders, including Intel desktop startup. Track first audio, late voices and drift independently.
