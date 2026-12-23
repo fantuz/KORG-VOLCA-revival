@@ -1,0 +1,55 @@
+name: Studio 2.26 Apple silicon upgrade on macOS 15
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upgrade:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 02ca7b37d406f9946ebf263dbc25e851bb24462f
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the installed app test driver
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Verify the exact release disk image and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+          test "$(git rev-parse HEAD)" = "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51270128727" --jq .head_sha)"
+          gh run download 51270128727 --repo "$GITHUB_REPOSITORY" --name studio-macOS-ARM64 --dir build/install
+          echo '9791f2b422e87f07f2a579643db5a4d239f7ee437edc22f10650adfa33766617  build/install/desktop/dist/Volca-Revival-Studio-2.26.0-macos-arm64.dmg' | shasum -a 256 -c -
+          echo "Image source $(git rev-parse HEAD), independent workflow $GITHUB_SHA"
+          git rev-parse HEAD > build/tested-revision.txt
+      - name: Clean install, update from 2.25, rollback, retry and removal
+        timeout-minutes: 12
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+        run: python -m desktop.install_check
+      - name: Save independent evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: arm64-15-independent-upgrade
+          path: |
+            build/install-progress.jsonl
+            build/exit-progress.jsonl
+            build/install-receipt.json
+            build/tested-revision.txt
+          if-no-files-found: warn
+          retention-days: 7

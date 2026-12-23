@@ -225,7 +225,7 @@ async function checkStudio(browser,url,projects){
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{throw Error('Unexpected MIDI request')}})
   })
-  await page.goto(url?new URL('./',url).href:pathToFileURL(resolve(__dirname,'../studio.html')).href,{timeout:30000})
+  await page.goto(url?new URL(url.startsWith('file:')?'studio.html':'./',url).href:pathToFileURL(resolve(__dirname,'../studio.html')).href,{timeout:30000})
   let returned
   for(const data of projects){
     await page.locator('#file').setInputFiles({name:'test.volca.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
