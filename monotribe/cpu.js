@@ -20,7 +20,7 @@ globalThis.TribeCPU = (() => {
 
   // Only the instructions, operand forms and conditions the little program
   // uses. No peripherals, privilege levels or hardware cycle timing.
-  function execute(words,input,n) {
+  function execute(words,input,n,width=frameSize) {
     const r=new Uint32Array(16), mem=new Uint8Array(trace+8192), view=new DataView(mem.buffer)
     mem.fill(0xa5,0x5000)
     mem.set(input,score)
@@ -33,12 +33,13 @@ globalThis.TribeCPU = (() => {
     }
     function write(addr,value,width){
       if (!(addr>=0x5000 && addr+width<=0x5002 || addr>=stack-8 && addr+width<=stack ||
-            addr>=trace && addr+width<=trace+n*frameSize))
+            addr>=trace && addr+width<=limit))
         throw Error('Unexpected virtual memory write')
       if(width===4) view.setUint32(addr,value,true)
       else if(width===2) view.setUint16(addr,value,true)
       else mem[addr]=value
     }
+    const limit=trace+n*width
     while(pc!==end) {
       if (++steps>2000*n || pc<codeBase || pc>=codeBase+words.length*2)
         throw Error('Virtual sequencer did not stop')
@@ -108,7 +109,7 @@ globalThis.TribeCPU = (() => {
       } else if((h&0xf800)===0xe000) pc=next+((h<<21)>>20)
       else throw Error('Unsupported Thumb instruction at '+(next-4).toString(16))
     }
-    if(r[13]!==stack || r[6]!==trace+n*frameSize || r[7]!==input[2]+256*input[3]+input[1])
+    if(r[13]!==stack || r[6]!==limit || r[7]!==input[2]+256*input[3]+input[1])
       throw Error('Unexpected virtual stop state')
     return {mem,steps}
   }
@@ -137,6 +138,20 @@ globalThis.TribeCPU = (() => {
     const frames=Array.from({length:count*stride},(_,i)=>decode(mem,i,start+Math.floor(i/stride)))
     return {frames,steps}
   }
-  return {run}
+  // Each 4-byte input cell starts a fresh note, changes pitch, or stays
+  // empty. The program expands the gate and returns one state per tick.
+  function ribbon(words,events) {
+    const input=new Uint8Array(4+192*4)
+    input[1]=192
+    for(const {at,pitch,gate,tie} of events)
+      input.set([pitch&255,pitch>>8,gate,tie?2:1],4+4*at)
+    const {mem,steps}=execute(words,input,192,4)
+    const ticks=Array.from({length:192},(_,i)=>{
+      const at=trace+4*i
+      return [mem[at]+256*mem[at+1],mem[at+2],mem[at+3]]
+    })
+    return {ticks,steps}
+  }
+  return {run,ribbon}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeCPU

@@ -140,11 +140,69 @@ h2{font-size:17px;letter-spacing:-.2px;font-weight:650}
 }
 #values span{display:block;overflow-wrap:anywhere}
 .foot{padding:16px 1px 10px;gap:14px}
-.foot button{white-space:nowrap;min-height:32px}
+.foot button{white-space:nowrap;min-height:32px;flex-shrink:0}
 details{font-size:13px;padding:4px 2px}
 summary{cursor:pointer;width:fit-content}
 .notes{max-width:800px;line-height:1.55;margin:15px 0;overflow-wrap:anywhere}
 .notes p,dialog p{margin:10px 0}
+.patterns,.cluster,.ribbonHead,.ribbonFoot,.connection{display:flex;align-items:center;gap:8px}
+.patterns,.ribbonHead,.ribbonFoot{justify-content:space-between}
+.patterns,#sync{padding:11px 26px;background:#202325;border-block:1px solid #161819}
+.patterns,.ribbonHead,.connection{flex-wrap:wrap}
+.cluster{min-width:0}
+.cluster .cap{margin:0 4px 0 0}
+.cluster button,.cluster select,.patterns button,.connection button,.connection select,#seed,#order{min-height:32px;font-size:13px;padding:5px 10px;margin:0}
+.cluster select{width:auto}
+#pattern{color:var(--mint);font:15px var(--mono)}
+#seed,#order{background:#121618;border:1px solid #484f50;border-radius:5px;color:var(--mint);box-shadow:inset 0 1px 2px #0006;font:14px var(--mono)}
+#order{width:clamp(105px,19vw,230px);letter-spacing:1px}
+#chainStep,#ribbonPitch{color:#d7d9d9;font:12px var(--mono);min-width:67px}
+#chain[aria-pressed=true],#flux[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#141b1c}
+#tryFlux{color:var(--orange)}
+.ribbonPanel{padding:12px 26px 8px;background:#1d2022}
+#record:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#ff7347}
+#record[aria-pressed=true]{background:#ff7547;color:#161617;border-color:#ff996f}
+#record[aria-pressed=true]:before{background:#161617}
+#ribbon{cursor:crosshair;touch-action:none;user-select:none;position:relative;height:61px;margin:9px 0 5px;border:1px solid #080c0d;box-shadow:inset 0 2px 8px #050808bd,0 1px 0 #464a4d;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(to right,#93b3ac24 0 1px,transparent 1px calc(100% / 24)),linear-gradient(#151b1c 0 49%,#252e2d 49% 51%,#14191b 51%)}
+#ribbon:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,#c2c9c792 0 2px,transparent 2px calc(100% / 24));height:14%;top:auto}
+#ribbon:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,#9da8a64a 0 1px,transparent 1px 12.5%)}
+#ribbon svg{width:100%;height:100%;position:absolute;pointer-events:none}
+#gesture{stroke:var(--mint);stroke-width:2.5;fill:none;vector-effect:non-scaling-stroke}
+#finger{display:none;position:absolute;height:100%;width:3px;background:#ffdfb8;box-shadow:0 0 9px 3px var(--orange);left:var(--touch)}
+#ribbon.held #finger{display:block}
+#progress{position:absolute;inset:0 auto 0 0;background:#ff754735;border-right:2px solid var(--orange);width:0}
+.ribbonFoot{color:var(--muted);font:11px var(--mono);text-align:center}
+#recordStatus,#midiState{font:12px/1.4 "Segoe UI",Arial,sans-serif}
+#ribbonPitch{color:var(--mint)}
+#analog{margin-top:14px;border-top:1px solid var(--line);padding:12px 0 0}
+#analogSummary,#syncLabel{font:12px var(--mono);color:var(--mint);margin-left:10px}
+.modulation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;margin-top:13px}
+.modulation label{min-width:0;color:#dce0df}
+.modulation output{float:right;color:var(--mint)}
+#seed{display:block;width:100%;margin-top:6px;min-height:35px}
+.connection{margin-top:10px}
+.connection select{width:min(270px,100%);text-overflow:ellipsis}
+#midiState{color:var(--muted)}
+@media(max-width:760px){
+ .patterns,.ribbonPanel,#sync{padding:10px 12px}
+ .patterns .cluster:nth-child(2){order:3;width:100%}
+ #order{flex:1}
+ .cluster{gap:5px}
+ .cluster button,.patterns button,.cluster select{font-size:12px;padding:5px 8px}
+ .cluster .cap{display:none}
+ .ribbonHead .cluster:last-child{justify-content:end}
+ .modulation{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:500px){
+ .ribbonHead .cluster{width:100%;justify-content:space-between}
+ .ribbonHead .cluster:last-child>*{flex:1}
+ #ribbonPitch{min-width:42px}
+ #speed{max-width:53px}
+ #record{min-width:78px}
+ .modulation{gap:10px}
+ #analogSummary{display:block;margin:5px 0 0}
+ #chainStep{min-width:55px;font-size:11px}
+}
 dialog{width:min(94%,400px);border:1px solid #525658;border-radius:12px;background:#25292c;padding:22px}
 dialog::backdrop{background:#050709ac}
 dialog>button{width:100%;text-align:left;padding:12px;margin:5px 0}
@@ -238,6 +296,39 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       </div></div>
     </div>
   </div>
+  <div class="patterns">
+    <div class="cluster">
+      <label for="pattern" class="cap">Pattern</label>
+      <select id="pattern"></select>
+      <button id="copy">+ Copy</button>
+      <button id="remove" title="Delete selected pattern" aria-label="Delete selected pattern">−</button>
+    </div>
+    <div class="cluster">
+      <button id="chain" aria-pressed="false" title="Use the order on the right when playing">Chain</button>
+      <input id="order" type="text" maxlength="63" aria-label="Pattern order" title="Enter up to 16 pattern numbers separated by spaces">
+      <output id="chainStep"></output>
+    </div>
+    <button id="tryFlux">Try Flux demo</button>
+  </div>
+  <section class="ribbonPanel" aria-label="Ribbon performance">
+    <div class="ribbonHead">
+      <div class="cluster"><h2 id="ribbonTitle">Ribbon A</h2>
+        <select id="range" aria-label="Ribbon range"><option value="narrow">Narrow</option><option value="wide">Wide</option><option value="key">Key</option></select>
+        <output id="ribbonPitch"></output>
+      </div>
+      <div class="cluster">
+        <button id="flux" aria-pressed="false">Flux</button>
+        <select id="speed" aria-label="Recording speed"><option value="1">1×</option><option value="2">½×</option><option value="4" selected>¼×</option></select>
+        <button id="record" aria-pressed="false">Record</button>
+        <button id="erase">Erase</button>
+      </div>
+    </div>
+    <div id="ribbon" tabindex="0" role="slider" aria-label="Ribbon pitch" aria-valuemin="48" aria-valuemax="72" aria-valuenow="60">
+      <svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-hidden="true"><path id="gesture"/></svg>
+      <span id="progress"></span><i id="finger"></i>
+    </div>
+    <div class="ribbonFoot"><span id="low"></span><output id="recordStatus">Drag to play. Arm Record to capture eight positions.</output><span id="high"></span></div>
+  </section>
   <div class="work">
     <section class="sequencer" aria-label="Pad editor">
       <div class="strip">
@@ -256,6 +347,17 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
         <label>Envelope<select id="env"><option value="decay">Decay</option><option value="gate">Gate</option><option value="attack">Attack</option></select></label>
         <label>Filter cutoff <output for="cutoff" id="hz"></output><input id="cutoff" type="range" min="100" max="10000"></label>
       </div>
+      <details id="analog">
+        <summary>Analog &amp; sample-and-hold <span id="analogSummary"></span></summary>
+        <div class="modulation">
+          <label>Resonance <output id="resonanceOut"></output><input type="range" min="0" max="100" id="resonance"></label>
+          <label>Drive <output id="driveOut"></output><input type="range" min="0" max="100" id="drive"></label>
+          <label>S&amp;H depth <output id="depthOut"></output><input type="range" min="0" max="100" id="depth"></label>
+          <label>Target<select id="target"><option value="filter">Filter</option><option value="pitch">Pitch</option><option value="both">Both</option></select></label>
+          <label>Hold in ticks<select id="hold"></select></label>
+          <label>Random seed<input id="seed" type="number" min="1" max="65535"></label>
+        </div>
+      </details>
     </section>
     <section id="edit" class="synth" aria-labelledby="selection">
       <div class="strip"><h2 id="selection"></h2><button id="active" aria-pressed="true">Active</button></div>
@@ -264,6 +366,14 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <div class="actions"><button id="clear">Clear pad</button><button id="listen">Audition</button></div>
     </section>
   </div>
+  <details id="sync">
+    <summary>MIDI sync <span id="syncLabel">Internal</span></summary>
+    <div class="connection">
+      <button id="midiConnect">Enable MIDI input</button>
+      <select id="midiInput" aria-label="MIDI clock input" disabled><option value="">Internal clock</option></select>
+      <output id="midiState">Optional clock input only. No MIDI is sent.</output>
+    </div>
+  </details>
   <section class="timeline" aria-label="Playback trace">
     <div class="strip">
       <div><h2>Sequence trace</h2><span id="period"></span></div>
@@ -287,7 +397,10 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
   <p><b>Try the handoff.</b> Press Play. In Link, A plays eight positions and B takes the next eight. Select position 16 to inspect B’s snare roll. A resumes at synth pad 4 on position 17. Both plays the units together. A and B play solo. The Unit buttons select which panel you edit.</p>
   <p><b>Try a skipped pad.</b> Choose Unit B, then hat 8. Activate it to hear the stored hits. A silent active pad takes time. A skipped pad keeps its contents but consumes no time. Each part needs one active pad. An edit stops playback so you can review the new trace.</p>
   <p><b>Timing.</b> Each position is a sixteenth note with 24 ticks. The second hit starts at tick 12. A roll repeats within each half. A tie needs the same pitch sounding up to the boundary. Volume applies to both halves. A new listening window starts with no held notes. Play loops the displayed 32 positions. The arrows move to another window within the phase cycle.</p>
-  <p><b>Save project</b> keeps the two units, including skipped pads and tone controls. WAV and MIDI export musical performances. Project files stay on this computer. No device, SYNC or MIDI port is opened. This experiment uses a listening model of the sound.</p>
+  <p><b>Ribbon.</b> Drag across the strip or use Left and Right while holding Space on the focused ribbon. Narrow spans two octaves, Wide spans six and Key rounds to semitones. Touch Record, then start playing. The first contact starts eight positions at the chosen practice speed. Lift to leave a gap. Press Finish to keep a shorter gesture or Escape to cancel. Flux replaces only the selected unit’s synth line and repeats every eight local positions. Turn it off to hear the pads again.</p>
+  <p><b>Patterns.</b> Copy the current panel, edit the copy and enter an order such as 1 2 2 1. Switch Chain on to repeat that order in 32-position loops at a shared tempo. Click Try Flux demo for a complete example. Undo restores the previous set.</p>
+  <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Select Internal clock for local recording. No MIDI is sent.</p>
+  <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>
 </div></details>
@@ -299,9 +412,12 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
   <button id="mid">Loop sequence <small>MIDI</small></button>
   <button id="full">Full cycle from position 1 <small>MIDI</small></button>
   <button id="json">Loop event trace <small>JSON</small></button>
+  <button id="chainWav">Chain audio <small>WAV</small></button>
+  <button id="chainMidi">Chain sequence <small>MIDI</small></button>
+  <button id="chainTrace">Chain event trace <small>JSON</small></button>
   <p>Use Save project to reopen all pad and tone settings. MIDI contains notes and expression. The WAV includes the simulated sound.</p>
 </dialog>
-<script id="reference" type="application/json">{"project":{"format":"monotribe-panel/1","bpm":120,"mode":"link","a":{"kick":[{"active":true,"level":114,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":104,"half":0,"roll":1},{"active":true,"level":0,"half":82,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"snare":[{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":106,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":35,"half":0,"roll":1}],"hat":[{"active":true,"level":68,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":108,"half":0,"roll":1},{"active":true,"level":34,"half":51,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":54,"half":0,"roll":1},{"active":true,"level":94,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"synth":[{"note":72,"gate":24,"tie":false,"half":null,"active":true,"volume":108},{"note":72,"gate":8,"tie":true,"half":null,"active":true,"volume":72},{"note":null,"gate":9,"tie":false,"half":67,"active":true,"volume":94},{"note":70,"gate":8,"tie":false,"half":75,"active":true,"volume":110},{"note":null,"gate":12,"tie":false,"half":null,"active":true,"volume":88},{"note":67,"gate":12,"tie":false,"half":null,"active":false,"volume":88},{"note":63,"gate":16,"tie":false,"half":65,"active":false,"volume":100},{"note":60,"gate":20,"tie":false,"half":null,"active":false,"volume":110}],"tone":{"wave":"saw","cutoff":1800,"env":"decay"}},"b":{"kick":[{"active":true,"level":114,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":104,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":87,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"snare":[{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":106,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":68,"half":88,"roll":3}],"hat":[{"active":true,"level":68,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":108,"half":0,"roll":1},{"active":true,"level":34,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":54,"half":0,"roll":1},{"active":true,"level":94,"half":0,"roll":1},{"active":false,"level":78,"half":48,"roll":2}],"synth":[{"note":67,"gate":24,"tie":false,"half":null,"active":true,"volume":108},{"note":67,"gate":8,"tie":true,"half":null,"active":true,"volume":72},{"note":null,"gate":9,"tie":false,"half":62,"active":true,"volume":94},{"note":65,"gate":8,"tie":false,"half":70,"active":true,"volume":110},{"note":null,"gate":12,"tie":false,"half":null,"active":true,"volume":88},{"note":62,"gate":12,"tie":false,"half":null,"active":false,"volume":88},{"note":58,"gate":16,"tie":false,"half":60,"active":false,"volume":100},{"note":55,"gate":20,"tie":false,"half":null,"active":false,"volume":110}],"tone":{"wave":"square","cutoff":1100,"env":"gate"}}},"frames":[{"index":0,"unit":"a","local":0,"pads":{"synth":1,"kick":1,"snare":1,"hat":1},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":1,"unit":"a","local":1,"pads":{"synth":2,"kick":2,"snare":2,"hat":2},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[]},{"index":2,"unit":"a","local":2,"pads":{"synth":3,"kick":3,"snare":3,"hat":3},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":3,"unit":"a","local":3,"pads":{"synth":4,"kick":4,"snare":4,"hat":4},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34},{"tick":12,"part":"hat","level":51}]},{"index":4,"unit":"a","local":4,"pads":{"synth":5,"kick":5,"snare":5,"hat":5},"volume":88,"notes":[],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":5,"unit":"a","local":5,"pads":{"synth":1,"kick":6,"snare":6,"hat":6},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54},{"tick":12,"part":"kick","level":82}]},{"index":6,"unit":"a","local":6,"pads":{"synth":2,"kick":7,"snare":7,"hat":7},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":7,"unit":"a","local":7,"pads":{"synth":3,"kick":8,"snare":8,"hat":8},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"snare","level":35}]},{"index":8,"unit":"b","local":0,"pads":{"synth":1,"kick":1,"snare":1,"hat":1},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":9,"unit":"b","local":1,"pads":{"synth":2,"kick":2,"snare":2,"hat":2},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[]},{"index":10,"unit":"b","local":2,"pads":{"synth":3,"kick":3,"snare":3,"hat":3},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":11,"unit":"b","local":3,"pads":{"synth":4,"kick":4,"snare":4,"hat":4},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34}]},{"index":12,"unit":"b","local":4,"pads":{"synth":5,"kick":5,"snare":5,"hat":5},"volume":88,"notes":[],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":13,"unit":"b","local":5,"pads":{"synth":1,"kick":6,"snare":6,"hat":6},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54}]},{"index":14,"unit":"b","local":6,"pads":{"synth":2,"kick":7,"snare":7,"hat":7},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":94},{"tick":12,"part":"kick","level":87}]},{"index":15,"unit":"b","local":7,"pads":{"synth":3,"kick":8,"snare":8,"hat":1},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"snare","level":68},{"tick":0,"part":"hat","level":68},{"tick":4,"part":"snare","level":68},{"tick":8,"part":"snare","level":68},{"tick":12,"part":"snare","level":88},{"tick":16,"part":"snare","level":88},{"tick":20,"part":"snare","level":88}]},{"index":16,"unit":"a","local":8,"pads":{"synth":4,"kick":1,"snare":1,"hat":1},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":17,"unit":"a","local":9,"pads":{"synth":5,"kick":2,"snare":2,"hat":2},"volume":88,"notes":[],"hits":[]},{"index":18,"unit":"a","local":10,"pads":{"synth":1,"kick":3,"snare":3,"hat":3},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":19,"unit":"a","local":11,"pads":{"synth":2,"kick":4,"snare":4,"hat":4},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":34},{"tick":12,"part":"hat","level":51}]},{"index":20,"unit":"a","local":12,"pads":{"synth":3,"kick":5,"snare":5,"hat":5},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":21,"unit":"a","local":13,"pads":{"synth":4,"kick":6,"snare":6,"hat":6},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54},{"tick":12,"part":"kick","level":82}]},{"index":22,"unit":"a","local":14,"pads":{"synth":5,"kick":7,"snare":7,"hat":7},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":23,"unit":"a","local":15,"pads":{"synth":1,"kick":8,"snare":8,"hat":8},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"snare","level":35}]},{"index":24,"unit":"b","local":8,"pads":{"synth":4,"kick":1,"snare":1,"hat":2},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114}]},{"index":25,"unit":"b","local":9,"pads":{"synth":5,"kick":2,"snare":2,"hat":3},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":26,"unit":"b","local":10,"pads":{"synth":1,"kick":3,"snare":3,"hat":4},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34}]},{"index":27,"unit":"b","local":11,"pads":{"synth":2,"kick":4,"snare":4,"hat":5},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[]},{"index":28,"unit":"b","local":12,"pads":{"synth":3,"kick":5,"snare":5,"hat":6},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106},{"tick":0,"part":"hat","level":54}]},{"index":29,"unit":"b","local":13,"pads":{"synth":4,"kick":6,"snare":6,"hat":7},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":30,"unit":"b","local":14,"pads":{"synth":5,"kick":7,"snare":7,"hat":1},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":68},{"tick":12,"part":"kick","level":87}]},{"index":31,"unit":"b","local":15,"pads":{"synth":1,"kick":8,"snare":8,"hat":2},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"snare","level":68},{"tick":4,"part":"snare","level":68},{"tick":8,"part":"snare","level":68},{"tick":12,"part":"snare","level":88},{"tick":16,"part":"snare","level":88},{"tick":20,"part":"snare","level":88}]}],"size":314,"code":[62019,1024,62021,1280,62023,1536,34919,63636,49153,63055,28927,32808,30752,18105,18048,10242,54032,53250,8192,18048,57356,62407,2240,59983,4119,61447,263,59969,2496,10496,53506,63055,28927,32808,8192,8448,20592,12548,10584,53755,63622,32768,63654,36866,61700,2564,60170,10760,18051,8192,8448,63514,8192,6281,12296,10304,53753,64441,62193,64258,37137,8192,63514,8192,6793,54017,12296,59385,2241,12545,7474,63490,4107,17488,61883,3840,53535,31041,28785,30785,29233,63509,8200,9215,63493,12296,10751,53251,17041,53505,30978,29426,30915,30850,29298,11007,53253,11020,54023,8972,63493,8200,57347,11032,53505,63493,4104,29363,57366,8472,64267,61697,17457,14600,12289,30850,8972,64435,62450,46128,9216,30722,12289,61700,1292,21770,6372,17068,54267,11288,54261,48176,61706,2624,61707,2817,61883,3844,54181,13912,30752,10243,53509,61880,3840,53506,8193,18048,59276,14081,61884,3073,62591,44914,63041,28927,18176],"digest":"c80e2fbcadca6099711a112f011312d4a970ac64dfde2d74a5b2fdf7d088eda2"}</script>
+<script id="reference" type="application/json">{"project":{"format":"monotribe-panel/1","bpm":120,"mode":"link","a":{"kick":[{"active":true,"level":114,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":104,"half":0,"roll":1},{"active":true,"level":0,"half":82,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"snare":[{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":106,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":35,"half":0,"roll":1}],"hat":[{"active":true,"level":68,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":108,"half":0,"roll":1},{"active":true,"level":34,"half":51,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":54,"half":0,"roll":1},{"active":true,"level":94,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"synth":[{"note":72,"gate":24,"tie":false,"half":null,"active":true,"volume":108},{"note":72,"gate":8,"tie":true,"half":null,"active":true,"volume":72},{"note":null,"gate":9,"tie":false,"half":67,"active":true,"volume":94},{"note":70,"gate":8,"tie":false,"half":75,"active":true,"volume":110},{"note":null,"gate":12,"tie":false,"half":null,"active":true,"volume":88},{"note":67,"gate":12,"tie":false,"half":null,"active":false,"volume":88},{"note":63,"gate":16,"tie":false,"half":65,"active":false,"volume":100},{"note":60,"gate":20,"tie":false,"half":null,"active":false,"volume":110}],"tone":{"wave":"saw","cutoff":1800,"env":"decay"}},"b":{"kick":[{"active":true,"level":114,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":104,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":87,"roll":1},{"active":true,"level":0,"half":0,"roll":1}],"snare":[{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":106,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":68,"half":88,"roll":3}],"hat":[{"active":true,"level":68,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":108,"half":0,"roll":1},{"active":true,"level":34,"half":0,"roll":1},{"active":true,"level":0,"half":0,"roll":1},{"active":true,"level":54,"half":0,"roll":1},{"active":true,"level":94,"half":0,"roll":1},{"active":false,"level":78,"half":48,"roll":2}],"synth":[{"note":67,"gate":24,"tie":false,"half":null,"active":true,"volume":108},{"note":67,"gate":8,"tie":true,"half":null,"active":true,"volume":72},{"note":null,"gate":9,"tie":false,"half":62,"active":true,"volume":94},{"note":65,"gate":8,"tie":false,"half":70,"active":true,"volume":110},{"note":null,"gate":12,"tie":false,"half":null,"active":true,"volume":88},{"note":62,"gate":12,"tie":false,"half":null,"active":false,"volume":88},{"note":58,"gate":16,"tie":false,"half":60,"active":false,"volume":100},{"note":55,"gate":20,"tie":false,"half":null,"active":false,"volume":110}],"tone":{"wave":"square","cutoff":1100,"env":"gate"}}},"frames":[{"index":0,"unit":"a","local":0,"pads":{"synth":1,"kick":1,"snare":1,"hat":1},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":1,"unit":"a","local":1,"pads":{"synth":2,"kick":2,"snare":2,"hat":2},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[]},{"index":2,"unit":"a","local":2,"pads":{"synth":3,"kick":3,"snare":3,"hat":3},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":3,"unit":"a","local":3,"pads":{"synth":4,"kick":4,"snare":4,"hat":4},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34},{"tick":12,"part":"hat","level":51}]},{"index":4,"unit":"a","local":4,"pads":{"synth":5,"kick":5,"snare":5,"hat":5},"volume":88,"notes":[],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":5,"unit":"a","local":5,"pads":{"synth":1,"kick":6,"snare":6,"hat":6},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54},{"tick":12,"part":"kick","level":82}]},{"index":6,"unit":"a","local":6,"pads":{"synth":2,"kick":7,"snare":7,"hat":7},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":7,"unit":"a","local":7,"pads":{"synth":3,"kick":8,"snare":8,"hat":8},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"snare","level":35}]},{"index":8,"unit":"b","local":0,"pads":{"synth":1,"kick":1,"snare":1,"hat":1},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":9,"unit":"b","local":1,"pads":{"synth":2,"kick":2,"snare":2,"hat":2},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[]},{"index":10,"unit":"b","local":2,"pads":{"synth":3,"kick":3,"snare":3,"hat":3},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":11,"unit":"b","local":3,"pads":{"synth":4,"kick":4,"snare":4,"hat":4},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34}]},{"index":12,"unit":"b","local":4,"pads":{"synth":5,"kick":5,"snare":5,"hat":5},"volume":88,"notes":[],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":13,"unit":"b","local":5,"pads":{"synth":1,"kick":6,"snare":6,"hat":6},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54}]},{"index":14,"unit":"b","local":6,"pads":{"synth":2,"kick":7,"snare":7,"hat":7},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":94},{"tick":12,"part":"kick","level":87}]},{"index":15,"unit":"b","local":7,"pads":{"synth":3,"kick":8,"snare":8,"hat":1},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"snare","level":68},{"tick":0,"part":"hat","level":68},{"tick":4,"part":"snare","level":68},{"tick":8,"part":"snare","level":68},{"tick":12,"part":"snare","level":88},{"tick":16,"part":"snare","level":88},{"tick":20,"part":"snare","level":88}]},{"index":16,"unit":"a","local":8,"pads":{"synth":4,"kick":1,"snare":1,"hat":1},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114},{"tick":0,"part":"hat","level":68}]},{"index":17,"unit":"a","local":9,"pads":{"synth":5,"kick":2,"snare":2,"hat":2},"volume":88,"notes":[],"hits":[]},{"index":18,"unit":"a","local":10,"pads":{"synth":1,"kick":3,"snare":3,"hat":3},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":19,"unit":"a","local":11,"pads":{"synth":2,"kick":4,"snare":4,"hat":4},"volume":72,"notes":[{"tick":0,"pitch":72,"gate":8,"tie":true}],"hits":[{"tick":0,"part":"hat","level":34},{"tick":12,"part":"hat","level":51}]},{"index":20,"unit":"a","local":12,"pads":{"synth":3,"kick":5,"snare":5,"hat":5},"volume":94,"notes":[{"tick":12,"pitch":67,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106}]},{"index":21,"unit":"a","local":13,"pads":{"synth":4,"kick":6,"snare":6,"hat":6},"volume":110,"notes":[{"tick":0,"pitch":70,"gate":8,"tie":false},{"tick":12,"pitch":75,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":54},{"tick":12,"part":"kick","level":82}]},{"index":22,"unit":"a","local":14,"pads":{"synth":5,"kick":7,"snare":7,"hat":7},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":23,"unit":"a","local":15,"pads":{"synth":1,"kick":8,"snare":8,"hat":8},"volume":108,"notes":[{"tick":0,"pitch":72,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"snare","level":35}]},{"index":24,"unit":"b","local":8,"pads":{"synth":4,"kick":1,"snare":1,"hat":2},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"kick","level":114}]},{"index":25,"unit":"b","local":9,"pads":{"synth":5,"kick":2,"snare":2,"hat":3},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":108}]},{"index":26,"unit":"b","local":10,"pads":{"synth":1,"kick":3,"snare":3,"hat":4},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"hat","level":34}]},{"index":27,"unit":"b","local":11,"pads":{"synth":2,"kick":4,"snare":4,"hat":5},"volume":72,"notes":[{"tick":0,"pitch":67,"gate":8,"tie":true}],"hits":[]},{"index":28,"unit":"b","local":12,"pads":{"synth":3,"kick":5,"snare":5,"hat":6},"volume":94,"notes":[{"tick":12,"pitch":62,"gate":9,"tie":false}],"hits":[{"tick":0,"part":"kick","level":104},{"tick":0,"part":"snare","level":106},{"tick":0,"part":"hat","level":54}]},{"index":29,"unit":"b","local":13,"pads":{"synth":4,"kick":6,"snare":6,"hat":7},"volume":110,"notes":[{"tick":0,"pitch":65,"gate":8,"tie":false},{"tick":12,"pitch":70,"gate":8,"tie":false}],"hits":[{"tick":0,"part":"hat","level":94}]},{"index":30,"unit":"b","local":14,"pads":{"synth":5,"kick":7,"snare":7,"hat":1},"volume":88,"notes":[],"hits":[{"tick":0,"part":"hat","level":68},{"tick":12,"part":"kick","level":87}]},{"index":31,"unit":"b","local":15,"pads":{"synth":1,"kick":8,"snare":8,"hat":2},"volume":108,"notes":[{"tick":0,"pitch":67,"gate":24,"tie":false}],"hits":[{"tick":0,"part":"snare","level":68},{"tick":4,"part":"snare","level":68},{"tick":8,"part":"snare","level":68},{"tick":12,"part":"snare","level":88},{"tick":16,"part":"snare","level":88},{"tick":20,"part":"snare","level":88}]}],"size":314,"ribbon":[62019,1024,62023,1536,30821,13316,9984,8192,8448,30882,10752,53251,34848,17937,30947,57348,8963,10496,53505,8192,8960,32816,28849,28915,10496,53248,14593,13316,13828,14081,17071,54248,63041,28927,18176],"code":[62019,1024,62021,1280,62023,1536,34919,63636,49153,63055,28927,32808,30752,18105,18048,10242,54032,53250,8192,18048,57356,62407,2240,59983,4119,61447,263,59969,2496,10496,53506,63055,28927,32808,8192,8448,20592,12548,10584,53755,63622,32768,63654,36866,61700,2564,60170,10760,18051,8192,8448,63514,8192,6281,12296,10304,53753,64441,62193,64258,37137,8192,63514,8192,6793,54017,12296,59385,2241,12545,7474,63490,4107,17488,61883,3840,53535,31041,28785,30785,29233,63509,8200,9215,63493,12296,10751,53251,17041,53505,30978,29426,30915,30850,29298,11007,53253,11020,54023,8972,63493,8200,57347,11032,53505,63493,4104,29363,57366,8472,64267,61697,17457,14600,12289,30850,8972,64435,62450,46128,9216,30722,12289,61700,1292,21770,6372,17068,54267,11288,54261,48176,61706,2624,61707,2817,61883,3844,54181,13912,30752,10243,53509,61880,3840,53506,8193,18048,59276,14081,61884,3073,62591,44914,63041,28927,18176],"digest":"c80e2fbcadca6099711a112f011312d4a970ac64dfde2d74a5b2fdf7d088eda2"}</script>
 <script>// Deterministic browser counterpart to panel.py. No clock or device access.
 'use strict'
 globalThis.TribePanel = (() => {
@@ -412,7 +528,7 @@ globalThis.TribeCPU = (() => {
 
   // Only the instructions, operand forms and conditions the little program
   // uses. No peripherals, privilege levels or hardware cycle timing.
-  function execute(words,input,n) {
+  function execute(words,input,n,width=frameSize) {
     const r=new Uint32Array(16), mem=new Uint8Array(trace+8192), view=new DataView(mem.buffer)
     mem.fill(0xa5,0x5000)
     mem.set(input,score)
@@ -425,12 +541,13 @@ globalThis.TribeCPU = (() => {
     }
     function write(addr,value,width){
       if (!(addr>=0x5000 && addr+width<=0x5002 || addr>=stack-8 && addr+width<=stack ||
-            addr>=trace && addr+width<=trace+n*frameSize))
+            addr>=trace && addr+width<=limit))
         throw Error('Unexpected virtual memory write')
       if(width===4) view.setUint32(addr,value,true)
       else if(width===2) view.setUint16(addr,value,true)
       else mem[addr]=value
     }
+    const limit=trace+n*width
     while(pc!==end) {
       if (++steps>2000*n || pc<codeBase || pc>=codeBase+words.length*2)
         throw Error('Virtual sequencer did not stop')
@@ -500,7 +617,7 @@ globalThis.TribeCPU = (() => {
       } else if((h&0xf800)===0xe000) pc=next+((h<<21)>>20)
       else throw Error('Unsupported Thumb instruction at '+(next-4).toString(16))
     }
-    if(r[13]!==stack || r[6]!==trace+n*frameSize || r[7]!==input[2]+256*input[3]+input[1])
+    if(r[13]!==stack || r[6]!==limit || r[7]!==input[2]+256*input[3]+input[1])
       throw Error('Unexpected virtual stop state')
     return {mem,steps}
   }
@@ -529,12 +646,26 @@ globalThis.TribeCPU = (() => {
     const frames=Array.from({length:count*stride},(_,i)=>decode(mem,i,start+Math.floor(i/stride)))
     return {frames,steps}
   }
-  return {run}
+  // Each 4-byte input cell starts a fresh note, changes pitch, or stays
+  // empty. The program expands the gate and returns one state per tick.
+  function ribbon(words,events) {
+    const input=new Uint8Array(4+192*4)
+    input[1]=192
+    for(const {at,pitch,gate,tie} of events)
+      input.set([pitch&255,pitch>>8,gate,tie?2:1],4+4*at)
+    const {mem,steps}=execute(words,input,192,4)
+    const ticks=Array.from({length:192},(_,i)=>{
+      const at=trace+4*i
+      return [mem[at]+256*mem[at+1],mem[at+2],mem[at+3]]
+    })
+    return {ticks,steps}
+  }
+  return {run,ribbon}
 })()
 if (typeof module==='object' && module.exports) module.exports=globalThis.TribeCPU
 </script>
-<script>// A listening model for the panel sequencer. All timing comes from the rendered
-// steps. No AudioContext, wall clock, MIDI ports or external samples are needed.
+<script>// Rendered takes use only the sequencer timeline. Live ribbon monitoring
+// uses a separate, caller-provided Web Audio context.
 ;(function () {
   'use strict'
 
@@ -543,8 +674,38 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     a: Object.freeze({wave:'saw', cutoff:1800, env:'decay'}),
     b: Object.freeze({wave:'square', cutoff:1100, env:'gate'})
   })
+  const analogDefaults = Object.freeze({
+    resonance:0, drive:0, depth:0, hold:24, target:'filter', seed:1
+  })
+  const holds = Object.freeze([1,2,3,4,6,8,12,24,48,96])
   function range(n, min, max) {
     return Number.isInteger(n) && n >= min && n <= max
+  }
+  function isPitch(n) {
+    return Number.isFinite(n) && n >= 0 && n <= 127
+  }
+  function patchFor(unit, settings) {
+    const p = {...defaults[unit], ...analogDefaults, ...settings}
+    if (!['saw','triangle','square'].includes(p.wave) ||
+        !['attack','decay','gate'].includes(p.env) ||
+        !Number.isFinite(p.cutoff) || p.cutoff < 100 || p.cutoff > 10000 ||
+        !range(p.resonance,0,100) || !range(p.drive,0,100) || !range(p.depth,0,100) ||
+        !holds.includes(p.hold) || !['filter','pitch','both'].includes(p.target) ||
+        !range(p.seed,1,65535))
+      throw new RangeError('Invalid Monotribe sound settings')
+    return p
+  }
+  const frequency = pitch => 440 * 2 ** ((pitch-69)/12)
+  const quality = p => .96 * 2 ** (p.resonance/40)
+  const trim = p => (p.wave === 'square' ? .20 : .30) / (1 + p.resonance/160)
+
+  // An indexed noise source means a seek never needs to replay old samples.
+  // Seed and absolute hold number determine a bipolar value, even over rests.
+  function heldValue(seed,index) {
+    let value = Math.imul(seed,0x9e3779b1) + Math.imul(index,0x6d2b79f5)
+    value = Math.imul(value ^ value>>>16,0x7feb352d)
+    value = Math.imul(value ^ value>>>15,0x846ca68b)
+    return ((value ^ value>>>16) >>> 0) / 2147483648 - 1
   }
   function checkRate(rate) {
     if (!range(rate, 8000, 192000)) throw new RangeError('Expected 8000–192000 samples per second')
@@ -568,32 +729,46 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     return 1 - 4*Math.abs(p-.5) + 4*d/3 * (corner(p,d) - corner(q,d))
   }
 
-  function synth(out, rate, {wave, cutoff, env}, note) {
-    const delta = Math.min(.46, 440 * 2 ** ((note.pitch - 69)/12) / rate)
-    // Two-pole low-pass with a slight peak near cutoff.
-    const w = tau * Math.min(.46, cutoff/rate)
-    const c = Math.cos(w), alpha = Math.sin(w) / (2 * .96)
-    const b = .5*(1-c)/(1+alpha), a1 = -2*c/(1+alpha), a2 = (1-alpha)/(1+alpha)
+  function synth(out, rate, patch, note) {
+    const {wave,env} = patch
+    const drive = patch.drive / 20, scale = drive ? 1/Math.tanh(drive) : 1
+    const damping = 1/quality(patch)
     const length = note.end - note.start
     const attack = Math.min(length*.45, rate * (env === 'attack' ? .045 : .0015))
     const release = Math.min(length*.3, rate*.005)
     const decay = env === 'decay' ? Math.exp(-1/(rate*.115)) : 1
-    let p = 0, z1 = 0, z2 = 0, gain = wave === 'square' ? .20 : .30
+    let p = 0, z1 = 0, z2 = 0, gain = trim(patch)
     let level = note.segments[0].level
+    let delta, g
     // A tie carries oscillator phase, filter state and envelope through the
     // boundary. Slew volume independently so a quiet pad can open into a loud one.
     for (const segment of note.segments) {
+      const target = Math.min(.46, frequency(segment.pitch)/rate)
+      const cutoff = Math.tan(Math.PI * Math.min(.46, segment.cutoff/rate))
+      delta ??= target
+      g ??= cutoff
+      // Retain phase and both integrator states when a held ribbon moves.
+      const glide = Math.min(segment.end - segment.start, Math.round(rate*.0015))
+      const bend = (target - delta)/glide, sweep = (cutoff - g)/glide
       const fade = Math.min(segment.end - segment.start, Math.round(rate*.003))
       const change = (segment.level - level)/fade
       for (let i=segment.start; i<segment.end; ++i) {
-        const x = oscillator(wave, p, delta) * b
-        const y = x + z1
-        z1 = 2*x - a1*y + z2
-        z2 = x - a2*y
+        // Two-pole state-variable low-pass with trapezoidal integrators.
+        // The feedback and cutoff can move without resetting filter history.
+        const x = oscillator(wave, p, delta)
+        const band = (z1 + g*(x-z2))/(1 + g*(g+damping))
+        const low = z2 + g*band
+        z1 = 2*band - z1
+        z2 = 2*low - z2
+        const y = drive ? Math.tanh(drive * low) * scale : low
         p += delta
         if (p >= 1) --p
         const envelope = Math.min(1, (i-note.start)/attack, (note.end-1-i)/release)
         out[i] += y * gain * level * envelope
+        if (i - segment.start < glide) {
+          delta = i+1 === segment.start+glide ? target : delta+bend
+          g = i+1 === segment.start+glide ? cutoff : g+sweep
+        }
         if (i - segment.start < fade)
           level = i+1 === segment.start+fade ? segment.level : level+change
         gain *= decay
@@ -658,21 +833,36 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
         track.push({start, level:hit.level/127})
       }
       for (const n of row.notes) {
-        if (!range(n.pitch,0,127) || (n.tick !== 0 && n.tick !== 12) || !range(n.gate,1,24-n.tick) ||
+        const flux = n.flux === true
+        if (!isPitch(n.pitch) || !range(n.tick,0,23) || !range(n.gate,1,24-n.tick) ||
+            (n.flux !== undefined && typeof n.flux !== 'boolean') ||
+            (!flux && !Number.isInteger(n.pitch)) ||
             !range(row.volume,0,127) || typeof n.tie !== 'boolean')
           throw new RangeError('Invalid synth segment')
         const start = sample(row.index,n.tick), end = sample(row.index,n.tick+n.gate)
         let note = notes.at(-1)
         if (n.tie) {
-          if (n.tick || note?.end !== start || note.pitch !== n.pitch)
-            throw new RangeError('Tie requires a contiguous note of the same pitch')
+          if (note?.end !== start || note.flux !== flux || (!flux && note.pitch !== n.pitch))
+            throw new RangeError('Tie requires a contiguous pitch or ribbon stroke')
         } else {
           if (note && note.end > start) throw new RangeError('Overlapping synth notes')
-          note = {start, pitch:n.pitch, segments:[]}
+          note = {start, pitch:n.pitch, flux, segments:[]}
           notes.push(note)
         }
         note.end = end
-        note.segments.push({start, end, level:row.volume/127})
+        // A whole gate may span several holds. Split the controls at the
+        // exact tick boundaries without adding attacks or changing the gate.
+        for (let tick=n.tick; tick<n.tick+n.gate;) {
+          const at = row.index*24 + tick
+          const next = patch.depth ?
+            Math.min(n.tick+n.gate, tick+patch.hold-at%patch.hold) : n.tick+n.gate
+          const value = patch.depth*heldValue(patch.seed,Math.floor(at/patch.hold))/100
+          note.segments.push({start:sample(row.index,tick), end:sample(row.index,next),
+            pitch:n.pitch + (patch.target === 'filter' ? 0 : 12*value),
+            cutoff:patch.cutoff * (patch.target === 'pitch' ? 1 : 2 ** (3*value)),
+            level:row.volume/127})
+          tick = next
+        }
       }
     }
     for (const note of notes) synth(out, rate, patch, note)
@@ -699,9 +889,10 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     let previous = first
     const seen = {a:-1, b:-1}
     for (const f of frames) {
-      if (!Number.isSafeInteger(f.index) || f.index < 0 || f.index < previous ||
+      if (!Number.isSafeInteger(f.index) || !Number.isSafeInteger(f.index*24+23) ||
+          f.index < 0 || f.index < previous ||
           f.index-first >= 64 || !['a','b'].includes(f.unit) || seen[f.unit] === f.index ||
-          !Array.isArray(f.notes) || f.notes.length > 2 || !Array.isArray(f.hits) || f.hits.length > 24)
+          !Array.isArray(f.notes) || f.notes.length > 24 || !Array.isArray(f.hits) || f.hits.length > 24)
         throw new RangeError('Expected up to 64 ordered positions on A and B')
       previous = f.index
       seen[f.unit] = f.index
@@ -711,11 +902,7 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     const sample = (index,tick) => Math.round(((index-first)*24+tick)*15*rate/(24*bpm))
     const out = new Float32Array(sample(last,24))
     for (const unit of ['a','b']) {
-      const patch = {...defaults[unit], ...settings[unit]}
-      if (!['saw','triangle','square'].includes(patch.wave) ||
-          !['attack','decay','gate'].includes(patch.env) ||
-          !Number.isFinite(patch.cutoff) || patch.cutoff < 100 || patch.cutoff > 10000)
-        throw new RangeError('Invalid waveform, envelope or cutoff')
+      const patch = patchFor(unit,settings[unit])
       const rows = frames.filter(f => f.unit === unit)
       for (let i=0; i<rows.length;) {
         let j = i+1
@@ -726,6 +913,112 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     }
     for (let i=0; i<out.length; ++i) out[i] = .90 * Math.tanh(out[i])
     return out
+  }
+
+  // The preview starts its own sample-and-hold sequence on contact. A short
+  // control buffer clocks it on the audio thread, even between pointer moves.
+  function modulation(ctx, p, bpm, osc, filter, node) {
+    const width = 128, count = 256
+    const source = node(ctx.createBufferSource())
+    const buffer = ctx.createBuffer(1,width*count,ctx.sampleRate)
+    const samples = buffer.getChannelData(0)
+    for (let i=0; i<count; ++i)
+      samples.fill(heldValue(p.seed,i)*p.depth/100, i*width, (i+1)*width)
+    source.buffer = buffer
+    source.loop = true
+    source.playbackRate.value = width * 96 * bpm / (ctx.sampleRate * p.hold * 60)
+    function send(target,cents) {
+      const amount = node(ctx.createGain())
+      amount.gain.value = cents
+      source.connect(amount)
+      amount.connect(target)
+    }
+    if (p.target !== 'filter') send(osc.detune,1200)
+    if (p.target !== 'pitch') send(filter.detune,3600)
+    return source
+  }
+
+  // One native voice per ribbon contact. Its release stage is independent
+  // of the VCA so even a quick tap during the attack ends without a step.
+  function live(ctx, settings, bpm=120) {
+    const p = patchFor('a',settings)
+    if (!Number.isFinite(bpm) || bpm<40 || bpm>240) throw new RangeError('Invalid preview tempo')
+    const nodes = []
+    let osc, control, expression, release, done=false
+    function node(n) { nodes.push(n); return n }
+    function cleanup() {
+      for (const n of nodes) n.disconnect()
+      nodes.length = 0
+      if (osc) osc.onended = null
+      osc = control = expression = release = null
+    }
+    function check(pitch, volume) {
+      if (!isPitch(pitch) || !Number.isFinite(volume) || volume<0 || volume>127)
+        throw new RangeError('Invalid ribbon pitch or level')
+    }
+    function start(pitch,volume=100) {
+      if (done || osc) return
+      check(pitch,volume)
+      try {
+        osc = node(ctx.createOscillator())
+        const filter = node(ctx.createBiquadFilter())
+        const vca = node(ctx.createGain())
+        expression = node(ctx.createGain())
+        release = node(ctx.createGain())
+        osc.type = p.wave === 'saw' ? 'sawtooth' : p.wave
+        osc.frequency.value = frequency(pitch)
+        filter.type = 'lowpass'
+        filter.frequency.value = p.cutoff
+        filter.Q.value = 20*Math.log10(quality(p))
+        osc.connect(filter)
+        if (p.drive) {
+          // Leave headroom at the shaper input for the resonant peak.
+          const input = node(ctx.createGain()), shape = node(ctx.createWaveShaper())
+          input.gain.value = 1/6
+          const d = p.drive/20
+          shape.curve = Float32Array.from({length:2049},(_,i)=>
+            Math.tanh(6*d*(i/1024-1))/Math.tanh(d))
+          filter.connect(input)
+          input.connect(shape)
+          shape.connect(vca)
+        } else filter.connect(vca)
+        if (p.depth) control = modulation(ctx,p,bpm,osc,filter,node)
+        vca.connect(expression)
+        expression.connect(release)
+        release.connect(ctx.destination)
+        expression.gain.value = volume/127
+        const now = ctx.currentTime, peak = now + (p.env==='attack' ? .045 : .0015)
+        vca.gain.setValueAtTime(0,now)
+        vca.gain.linearRampToValueAtTime(trim(p),peak)
+        if (p.env==='decay') vca.gain.setTargetAtTime(0,peak,.115)
+        osc.onended = cleanup
+        control?.start(now)
+        osc.start(now)
+      } catch (error) {
+        done = true
+        cleanup()
+        throw error
+      }
+    }
+    function move(pitch,volume=100) {
+      if (done || !osc) return
+      check(pitch,volume)
+      const now = ctx.currentTime
+      osc.frequency.setTargetAtTime(frequency(pitch),now,.0015)
+      expression.gain.setTargetAtTime(volume/127,now,.003)
+    }
+    function stop() {
+      if (done) return
+      done = true
+      if (!osc) return
+      const now = ctx.currentTime
+      release.gain.setValueAtTime(1,now)
+      release.gain.linearRampToValueAtTime(0,now+.006)
+      control?.stop(now+.007)
+      osc.stop(now+.007)
+      if (ctx.state!=='running') cleanup()
+    }
+    return {start,move,stop}
   }
 
   function wav(samples, rate=44100) {
@@ -756,7 +1049,7 @@ if (typeof module==='object' && module.exports) module.exports=globalThis.TribeC
     return bytes
   }
 
-  globalThis.TribeAudio = Object.freeze({render, wav, defaults})
+  globalThis.TribeAudio = Object.freeze({render, wav, defaults, analogDefaults, holds, live})
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
 })()
 </script>
@@ -787,7 +1080,7 @@ globalThis.TribeMidi = (() => {
   }
 
   // Release, expression change, then reattack at an identical tick.
-  const order = {8:0,11:1,9:2}
+  const order = {8:0,11:1,14:2,9:3}
   function track(name, end, events, initial=[]) {
     const data = [...label(3,name),...initial]
     events.sort((a,b)=>a[0]-b[0] || order[a[1]>>4]-order[b[1]>>4])
@@ -807,7 +1100,13 @@ globalThis.TribeMidi = (() => {
   function unitTracks(frames, unit, end) {
     const [channel,...drumChannels] = channels[unit]
     const synth = [], drums = []
-    let volume, release
+    let volume, release, bendRange=false, lastFlux=false
+    // MIDI bend range is per synth channel. Use a wide range for continuous
+    // slides, then center the wheel before returning to the panel phrase.
+    const bend=(at,cents)=>{
+      const v=Math.max(0,Math.min(16383,8192+Math.round(8192*cents/4800)))
+      synth.push([at,224|channel,v&127,v>>7])
+    }
     for (const frame of frames) {
       if (frame.unit!==unit) continue
       const start = frame.index*step
@@ -815,20 +1114,39 @@ globalThis.TribeMidi = (() => {
         volume = integer(frame.volume,0,127)
         synth.push([start,176|channel,11,volume])
       }
-      for (const {tick,pitch,gate,tie} of frame.notes) {
-        check((tick===0 || tick===12) && typeof tie==='boolean')
-        integer(pitch,0,127)
+      for (const {tick,pitch,gate,tie,flux=false} of frame.notes) {
+        check(typeof flux==='boolean' && typeof tie==='boolean')
+        integer(tick,0,23)
+        check(Number.isFinite(pitch)&&pitch>=0&&pitch<=127)
+        if(!flux){check(tick===0 || tick===12);integer(pitch,0,127)}
         integer(gate,1,step-tick)
         const at = start+tick
-        if (tie) {
+        if (flux) {
+          if(!bendRange) {
+            for(const [cc,val] of [[101,0],[100,0],[6,48],[38,0],[101,127],[100,127]])
+              synth.push([at,176|channel,cc,val])
+            bendRange=true
+          }
+          if(tie)check(lastFlux && release[0]===at)
+          if(tie && Math.abs(pitch-release[2])<=48) release[0]+=gate
+          else {
+            check(!release || release[0]<=at)
+            const key=Math.round(pitch)
+            release=[at+gate,128|channel,key,0]
+            synth.push([at,144|channel,key,96],release)
+          }
+          bend(at,(pitch-release[2])*100)
+        } else if (tie) {
           // Keep a single held note. CC11 still follows every volume change.
-          check(tick===0 && release?.[0]===at && release[2]===pitch)
+          check(!lastFlux && tick===0 && release?.[0]===at && release[2]===pitch)
           release[0] += gate
         } else {
           check(!release || release[0]<=at)
+          if(lastFlux) bend(at,0)
           release = [at+gate,128|channel,pitch,0]
           synth.push([at,144|channel,pitch,tick===0 ? 96 : 86],release)
         }
+        lastFlux=flux
       }
       const previous = [-1,-1,-1]
       for (const {tick,part,level} of frame.hits) {
@@ -839,6 +1157,7 @@ globalThis.TribeMidi = (() => {
         drums.push([at,144|ch,keys[i],integer(level,1,127)], [at+1,128|ch,keys[i],0])
       }
     }
+    if(lastFlux) bend(release[0],0)
     const name = 'Monotribe '+unit.toUpperCase()
     return [track(name+' synth',end,synth), track(name+' drums',end,drums)]
   }
@@ -876,115 +1195,838 @@ globalThis.TribeMidi = (() => {
 })()
 if (typeof module==='object' && module.exports) module.exports = globalThis.TribeMidi
 </script>
+<script>// Project storage, deterministic gesture sampling and musical timelines.
+// Saved sets contain musical data only. Instrument or browser IDs are never saved.
+'use strict'
+globalThis.TribePerformance=(()=>{
+  const panel=globalThis.TribePanel ?? require('./panel.js')
+  const ticks=192, format='monotribe-set/1'
+  const copy=x=>JSON.parse(JSON.stringify(x))
+  const defaults={resonance:0,drive:0,depth:0,hold:24,target:'filter',seed:1}
+  function pattern(p) {
+    return {panel:copy(p),start:0,analog:{a:{...defaults},b:{...defaults}},
+            flux:{a:{on:false,events:[]},b:{on:false,events:[]}}}
+  }
+  function expect(test,label) {
+    if(!test) throw Error('Invalid '+label+'.')
+  }
+  const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max
+  function fields(x,keys){
+    expect(x && typeof x==='object' && !Array.isArray(x) &&
+        Object.keys(x).length===keys.length && keys.every(k=>Object.hasOwn(x,k)),'project fields')
+  }
+  function ribbon(track){
+    fields(track,['on','events'])
+    expect(typeof track.on==='boolean' && Array.isArray(track.events) &&
+      track.events.length<=ticks && (!track.on||track.events.length>0),'ribbon')
+    let end=-1
+    for (const e of track.events) {
+      fields(e,['at','pitch','gate','tie'])
+      expect(int(e.at,0,ticks-1) && e.at>=end && int(e.pitch,0,12700) &&
+        int(e.gate,1,ticks-e.at) && typeof e.tie==='boolean' &&
+        (!e.tie||e.at===end),'ribbon event')
+      end=e.at+e.gate
+    }
+  }
+  function validate(s) {
+    fields(s,['format','patterns','selected','chain','order'])
+    expect(s.format===format && Array.isArray(s.patterns) && int(s.patterns.length,1,8) &&
+      int(s.selected,0,s.patterns.length-1) && typeof s.chain==='boolean','set')
+    expect(Array.isArray(s.order) && int(s.order.length,1,16) &&
+      s.order.every(i=>int(i,0,s.patterns.length-1)),'chain order')
+    for(const pat of s.patterns) {
+      fields(pat,['panel','start','analog','flux'])
+      panel.validate(pat.panel)
+      expect(pat.panel.bpm===s.patterns[0].panel.bpm,'shared tempo')
+      expect(int(pat.start,0,panel.cycle(pat.panel)-1) && pat.start%32===0,'loop position')
+      fields(pat.flux,['a','b'])
+      fields(pat.analog,['a','b'])
+      for(const u of ['a','b']) {
+        ribbon(pat.flux[u])
+        const a=pat.analog[u]
+        fields(a,Object.keys(defaults))
+        expect(['filter','pitch','both'].includes(a.target) && int(a.seed,1,65535) &&
+          [1,2,3,4,6,8,12,24,48,96].includes(a.hold) &&
+          ['resonance','drive','depth'].every(k=>int(a[k],0,100)),'analog controls')
+      }
+    }
+    return s
+  }
+  function read(data) {
+    if(data?.format==='monotribe-panel/1')
+      return {format,selected:0,patterns:[pattern(panel.validate(data))],order:[0],chain:false}
+    return copy(validate(data))
+  }
+  function save(set) {
+    validate(set)
+    const p=set.patterns[0].panel
+    // Keep plain single-panel saves readable by the original simulator.
+    return JSON.stringify(set)===JSON.stringify(read(p)) ? copy(p):copy(set)
+  }
+
+  function record() {
+    // A tap lasts at least one tick. Multiple moves within one tick coalesce.
+    const events=[]
+    let held=false, last=0
+    function write(at,cents) {
+      expect(int(at,last,ticks) && (cents===null || int(cents,0,12700)),'capture point')
+      last=at
+      const e=events.at(-1)
+      if(held) e.gate=Math.max(1,at-e.at)
+      if(cents===null || at===ticks) {held=false;return}
+      if(e?.at===at){
+        e.pitch=cents
+        if(!held) e.tie=false
+      }else if(!held || e.pitch!==cents) {
+        events.push({at,gate:1,pitch:cents,tie:held})
+      }
+      held=true
+    }
+    return {write,finish(at){write(at,null);return copy(events)}}
+  }
+
+  // Independent gate expansion checks every tick, including silent ones.
+  function expand(events) {
+    const states=Array.from({length:ticks},()=>[0,0,0])
+    for(const {at,pitch,gate,tie} of events)
+      for(let i=0;i<gate;i++) states[at+i]=[pitch,gate-i,i?3:tie?2:1]
+    return states
+  }
+  function overlay(frames,bank,states) {
+    let previous=null
+    for(const f of frames){
+      if(f.unit!==bank) continue
+      const base=f.local%8*24
+      f.notes=[]
+      for(let tick=0;tick<24;tick++){
+        const [pitch,remaining,kind]=states[base+tick]
+        if(!kind || tick && kind===3) continue
+        const tie=kind!==1 && (tick>0 || previous===f.index-1)
+        f.notes.push({tick,pitch:pitch/100,gate:Math.min(remaining,24-tick),tie,flux:true})
+      }
+      previous=f.index
+    }
+  }
+  function checked(pattern,program) {
+    const {panel:p,start,flux}=pattern
+    const cpu=globalThis.TribeCPU
+    const res=cpu.run(program.code,p,32,start)
+    expect(JSON.stringify(res.frames)===JSON.stringify(panel.render(p,32,start)),'panel CPU trace')
+    for(const bank of ['a','b']){
+      const track=flux[bank]
+      ribbon(track)
+      if(!track.on)continue
+      const run=cpu.ribbon(program.ribbon,track.events)
+      expect(JSON.stringify(run.ticks)===JSON.stringify(expand(track.events)),'Flux CPU trace')
+      res.steps+=run.steps
+      overlay(res.frames,bank,run.ticks)
+    }
+    return res
+  }
+  function cycleLength(pattern){
+    const p=pattern.panel, n=panel.cycle(p)
+    if(p.mode==='link' || !['a','b'].some(u=>pattern.flux[u].on && (p.mode==='both'||p.mode===u)))return n
+    let length=n
+    while(length%8)length+=n
+    return length
+  }
+  function full(pattern){
+    const frames=panel.render(pattern.panel,cycleLength(pattern))
+    for(const u of ['a','b']) if(pattern.flux[u].on)
+      overlay(frames,u,expand(pattern.flux[u].events))
+    return frames
+  }
+  function chain(set,program) {
+    validate(set)
+    const loops=new Map()
+    for(const i of set.order) if(!loops.has(i)) loops.set(i,checked(set.patterns[i],program))
+    const frames=set.order.flatMap((i,n)=>loops.get(i).frames.map(f=>({...f,
+      index:f.index-set.patterns[i].start+32*n})))
+    return {loops,frames}
+  }
+  function patch(pattern) {
+    const tone=u=>({...pattern.panel[u].tone,...pattern.analog[u]})
+    return {a:tone('a'),b:tone('b')}
+  }
+  function order(text,n){
+    const labels=text.trim().split(/[ ,]+/)
+    if(labels.length>16 || !labels.every(k=>/^[1-8]$/.test(k) && +k<=n))
+      throw Error('Enter up to 16 pattern numbers from 1 to '+n+'.')
+    return labels.map(x=>Number(x)-1)
+  }
+  function demo(factory){
+    const s=read(factory), first=s.patterns[0]
+    first.analog.a={...defaults,drive:32,resonance:41,depth:42,hold:12,seed:309}
+    first.flux.a={on:true,events:[
+      {at:0,pitch:6000,gate:18,tie:false},{at:18,pitch:6055,gate:7,tie:true},
+      {at:25,pitch:6275,gate:6,tie:true},{at:31,pitch:6300,gate:14,tie:true},
+      {at:56,pitch:6700,gate:30,tie:false},{at:86,pitch:7032,gate:5,tie:true},
+      {at:91,pitch:7100,gate:17,tie:true},{at:125,pitch:7200,gate:15,tie:false},
+      {at:151,pitch:6700,gate:13,tie:false},{at:169,pitch:6300,gate:16,tie:false}
+    ]}
+    const next=copy(first)
+    next.panel.mode='both'
+    next.analog.a.target='both'
+    next.analog.a.depth=12
+    next.analog.b={...defaults,drive:41,resonance:31,depth:52,hold:8,seed:206}
+    next.panel.b.snare[7].roll=4
+    next.panel.a.hat[2].active=false
+    next.panel.a.tone.wave='triangle'
+    next.panel.b.tone.cutoff=750
+    s.patterns.push(next)
+    s.order=[0,1,0]
+    s.chain=true
+    return validate(s)
+  }
+  return {validate,read,save,record,expand,checked,chain,patch,order,cycleLength,full,demo}
+})()
+if(typeof module==='object' && module.exports) module.exports=globalThis.TribePerformance
+</script>
+<script>// Local monophonic ribbon. No microphone or device API is used.
+'use strict'
+globalThis.TribeRibbon=(()=>{
+  function create({state,unlock,stop,commit}){
+    const $=id=>document.getElementById(id)
+    const strip=$('ribbon'),rec=$('record'), msg=$('recordStatus')
+    let armed=false, capture=null, t0, duration, animation, contact=null, voice, cents=6000
+    function bounds(){return $('range').value==='wide'?[24,96]:[48,72]}
+    function tick(){return Math.min(192,Math.floor(192*(performance.now()-t0)/duration))}
+    function plot(track){
+      // Horizontal axis is time. Vertical position shows pitch, including bends.
+      const [lo,hi]=bounds()
+      const y=n=>Math.max(2,Math.min(58,58-56*(n/100-lo)/(hi-lo)))
+      $('gesture').setAttribute('d',track.events.map(e=>
+        (e.tie?'L':'M')+(e.at*5)+' '+y(e.pitch)+'h'+e.gate*5).join(' '))
+      $('gesture').style.opacity=track.on?1:.4
+    }
+    function display(){
+      const {unit,track,external}=state()
+      $('ribbonTitle').textContent='Ribbon '+unit.toUpperCase()
+      const [lo,hi]=bounds()
+      $('low').textContent='C'+(lo/12-1)
+      $('high').textContent='C'+(hi/12-1)
+      strip.setAttribute('aria-valuemin',lo)
+      strip.setAttribute('aria-valuemax',hi)
+      cents=Math.max(lo*100,Math.min(hi*100,cents))
+      strip.setAttribute('aria-valuenow',cents/100)
+      $('flux').setAttribute('aria-pressed',String(track.on))
+      $('flux').disabled=$('erase').disabled=!track.events.length||armed
+      rec.disabled=external
+      rec.textContent=capture?'Finish':armed?'Cancel':'Record'
+      rec.setAttribute('aria-pressed',String(armed))
+      $('range').disabled=$('speed').disabled=armed
+      if (!armed) msg.textContent=external?'Switch to Internal clock to record.':
+        track.events.length?track.events.length+' pitch events · '+(track.on?'Flux playing':'Pads playing'):
+        'Drag to play. Press Record to capture eight positions.'
+      plot(track)
+    }
+    function release(){
+      if(contact===null)return
+      contact=null
+      if(capture)capture.write(tick(),null)
+      voice?.stop()
+      voice=null
+      strip.classList.remove('held')
+      $('ribbonPitch').textContent=''
+    }
+    function cancel(){
+      release()
+      cancelAnimationFrame(animation)
+      $('progress').style.width='0'
+      armed=false
+      capture=null
+      display()
+    }
+    function finish(){
+      const result=capture?.finish(tick())
+      capture=null
+      cancel()
+      if(result?.length)commit({on:true,events:result})
+    }
+    function follow(){
+      if(!capture)return
+      const t=tick()
+      if(t>=192){finish();return}
+      $('progress').style.width=t/192*100+'%'
+      msg.textContent='Recording '+(1+Math.floor(t/24))+' / 8 · Lift for a rest. Esc cancels.'
+      animation=requestAnimationFrame(follow)
+    }
+    function move(value,first=false,at=null){
+      const [lo,hi]=bounds()
+      value=Math.max(lo,Math.min(hi,value))
+      cents=$('range').value==='key'?Math.round(value)*100:Math.round(value*100)
+      strip.setAttribute('aria-valuenow',cents/100)
+      strip.style.setProperty('--touch',(cents/100-lo)*100/(hi-lo)+'%')
+      if(contact===null)return
+      $('ribbonPitch').textContent=(cents/100).toFixed(2)
+      if(capture)capture.write(at??tick(),cents)
+      try {
+        if(first)voice?.start(cents/100)
+        else voice?.move(cents/100)
+      } catch {
+        voice?.stop()
+        voice=null
+        msg.textContent='Live audio interrupted. Gesture capture is still available.'
+      }
+    }
+    function down(id,value){
+      if(contact!==null)return
+      const {patch,bpm}=state()
+      contact=id
+      strip.classList.add('held')
+      // Mark the contact before allocating the preview voice. Even a slow
+      // first AudioContext must leave tick zero on the downbeat.
+      const at=capture?tick():0
+      if(armed && !capture){
+        t0=performance.now()
+        duration=8*15000/bpm*Number($('speed').value)
+        capture=TribePerformance.record()
+        display()
+        follow()
+      }
+      try {voice=TribeAudio.live(unlock(),patch,bpm)}
+      catch {msg.textContent='Live audio unavailable. Gesture capture is still available.'}
+      move(value,true,at)
+    }
+    function pointer(e){
+      const rect=strip.getBoundingClientRect(), [lo,hi]=bounds()
+      return lo+(hi-lo)*(e.clientX-rect.left)/rect.width
+    }
+    strip.onpointerdown=e=>{
+      if(contact!==null || e.button!==0)return
+      strip.setPointerCapture(e.pointerId)
+      down(e.pointerId,pointer(e))
+    }
+    strip.onpointermove=e=>{if(contact===e.pointerId)move(pointer(e))}
+    strip.onpointerup=strip.onlostpointercapture=e=>{if(contact===e.pointerId)release()}
+    strip.onpointercancel=e=>{if(contact===e.pointerId)cancel()}
+    strip.onkeydown=e=>{
+      if(!['Space','ArrowRight','ArrowLeft','Home','End'].includes(e.code))return
+      e.preventDefault()
+      if(e.code==='Space'){
+        if(!e.repeat)down('keyboard',cents/100)
+        return
+      }
+      const [lo,hi]=bounds(),increment=e.shiftKey?12:e.altKey ? .1 : 1
+      move(e.code==='Home'?lo:e.code==='End'?hi:cents/100+(e.code==='ArrowRight'?increment:-increment))
+    }
+    strip.onkeyup=e=>{if(e.code==='Space'&&contact==='keyboard')release()}
+    strip.onblur=()=>{if(contact==='keyboard')release()}
+    $('range').onchange=display
+    rec.onclick=()=>{
+      if(armed){finish();return}
+      stop()
+      try{unlock()}catch{}
+      armed=true
+      display()
+      msg.textContent='Armed · Touch the ribbon or hold Space on it to start.'
+    }
+    $('flux').onclick=()=>{const {track}=state();commit({...track,on:!track.on})}
+    $('erase').onclick=()=>commit({on:false,events:[]})
+    window.addEventListener('blur',cancel)
+    window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
+    display()
+    return {display,cancel}
+  }
+  return {create}
+})()
+</script>
+<script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
+'use strict'
+globalThis.TribeClock = (() => {
+  const timeout = 250
+
+  // Median slope over a short rolling history. The longer spans reduce
+  // timestamp quantization. One jittery arrival affects only a few slopes.
+  function estimate(times, previous) {
+    // A browser may stamp a batch of pulses with one time. Preserve every
+    // pulse for phase, and wait for time to advance before changing speed.
+    if (times.at(-1)===times.at(-2)) return previous
+    if (times.length<3) return null
+    const periods=[]
+    for (let i=1;i<times.length;i++)
+      for (let j=0;j<i;j++) periods.push((times[i]-times[j])/(i-j))
+    periods.sort((a,b)=>a-b)
+    const mid=periods.length>>1
+    const ms=periods.length%2 ? periods[mid] : (periods[mid-1]+periods[mid])/2
+    if (!(ms>0)) return previous
+    return Math.min(240,Math.max(40,Math.round(100*60000/(24*ms))/100))
+  }
+
+  function create({event,ports}, browser=globalThis) {
+    let access=null, input=null, opening=null, version=0
+    let running=false, pulse=0, bpm=null, watchdog=null
+    let lastReceipt, lastStamp
+    const times=[]
+    const now=()=>browser.performance.now()
+    function emit(type,time,tick=pulse) {
+      event({type,time,bpm,position:tick/6})
+    }
+    function resetTempo() {
+      times.length=0
+      bpm=null
+    }
+    function halt(type,time=now()) {
+      running=false
+      browser.clearTimeout(watchdog)
+      if (type==='loss') resetTempo()
+      emit(type,time)
+    }
+    function pause() {
+      if (running) halt('pause')
+    }
+    function watch(time) {
+      lastStamp=time
+      lastReceipt=now()
+      browser.clearTimeout(watchdog)
+      watchdog=browser.setTimeout(()=>halt('loss'),timeout)
+    }
+    function receive(message) {
+      const {data,timeStamp}=message
+      if (!data?.length) return
+      const time=Number.isFinite(timeStamp) && timeStamp>=0 ? timeStamp : now()
+      // A delayed task queue may deliver a new pulse before a due watchdog.
+      if (running && (time-lastStamp>=timeout || now()-lastReceipt>=timeout))
+        halt('loss')
+      if (data.length===3 && data[0]===0xf2 && !running) {
+        if ([data[1],data[2]].every(b=>Number.isInteger(b) && b>=0 && b<128)) {
+          pulse=6*(data[1]+128*data[2])
+          emit('locate',time)
+        }
+        return
+      }
+      if (data.length!==1) return
+      switch (data[0]) {
+        case 0xfa: // Start and Continue arm the *next* clock as the downbeat.
+        case 0xfb:
+          if (running) break
+          if (data[0]===0xfa) pulse=0
+          if (time-times.at(-1)>=timeout) resetTempo()
+          running=true
+          watch(time)
+          emit(data[0]===0xfa?'start':'continue',time)
+          break
+        case 0xfc:
+          if (running) halt('stop',time)
+          break
+        case 0xff:
+          pulse=0
+          resetTempo()
+          halt('stop',time)
+          break
+        case 0xf8:
+          // A sender may keep clocking while stopped. Follow tempo without
+          // advancing song position or restarting after a lost clock.
+          if (time-times.at(-1)>=timeout || time<times.at(-1)) resetTempo()
+          times.push(time)
+          if (times.length>13) times.shift()
+          bpm=estimate(times,bpm)
+          if (running) {
+            watch(time)
+            emit('tick',time,pulse++)
+          }
+          break
+      }
+    }
+
+    function list() {
+      const choices=[]
+      if (access) for (const port of access.inputs.values()) {
+        if (port.state!=='disconnected')
+          choices.push({id:port.id,name:port.name||'Input '+(choices.length+1)})
+      }
+      ports(choices)
+    }
+    function release(port) {
+      port.onmidimessage=null
+      // A driver may already be gone. The listener is detached either way.
+      try { port.close()?.catch(()=>{}) } catch {}
+    }
+    function detach(lost=false) {
+      const port=input||opening
+      input=opening=null
+      if (port) release(port)
+      if (lost) halt('disconnect')
+      else pause()
+      pulse=0
+      resetTempo()
+    }
+    function present(port) {
+      return port.state!=='disconnected' && access?.inputs.get(port.id)===port
+    }
+    function refresh() {
+      const port=input||opening
+      if (port && (!present(port) || input?.connection==='closed')) {
+        ++version
+        detach(true)
+      }
+      list()
+    }
+    async function enable() {
+      if (access) {list();return true}
+      if (!browser.navigator?.requestMIDIAccess)
+        throw Error('Web MIDI is unavailable. Try Chrome or Edge over HTTPS.')
+      const ticket=++version
+      let grant
+      try {
+        grant=await browser.navigator.requestMIDIAccess({sysex:false,software:true})
+      } catch {
+        if (ticket!==version) return false
+        throw Error('MIDI input permission is unavailable. Check browser permissions.')
+      }
+      if (ticket!==version) return false
+      access=grant
+      grant.onstatechange=()=>{if(access===grant) refresh()}
+      list()
+      return true
+    }
+    async function select(id) {
+      const ticket=++version
+      detach()
+      if (id==='') return true
+      const port=access?.inputs.get(id)
+      if (!port || !present(port)) throw Error('Choose an available MIDI input.')
+      opening=port
+      try {
+        await port.open()
+      } catch {
+        if (ticket!==version) return false
+        detach()
+        throw Error('Could not open this MIDI input.')
+      }
+      // Permission and port opening can outlive a cancelled selection.
+      if (ticket!==version) {
+        if (port!==input && port!==opening) release(port)
+        return false
+      }
+      if (!present(port) || port.connection==='closed') {
+        detach()
+        throw Error('MIDI input disconnected. Please select it again.')
+      }
+      input=port
+      opening=null
+      port.onmidimessage=message=>{
+        if (ticket!==version || input!==port) return
+        if (!present(port) || port.connection==='closed') return refresh()
+        receive(message)
+      }
+      return true
+    }
+    function close() {
+      ++version
+      if (access) access.onstatechange=null
+      access=null
+      detach()
+      list()
+    }
+    return {
+      enable,select,pause,close,
+      get selected(){return input?.id||''},
+      get enabled(){return !!access},
+      get running(){return running}
+    }
+  }
+  return {create}
+})()
+if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock
+</script>
+<script>// Pre-render patterns once per tempo. AudioContext owns the playing clock.
+// The display follows the buffer or the selected MIDI input, never a JS timer.
+'use strict'
+globalThis.TribeTransport=(()=>{
+  function create({makeAudio,tempo,show,connected,resetView,notice}){
+    const $=id=>document.getElementById(id)
+    const rate=44100
+    let context, source, cache, animation, serial=0, pending=false, ribbon
+    let origin, base, speed, running=false, follows=0, candidate
+    function unlock(){
+      context??=new AudioContext()
+      if(context.state==='suspended')context.resume().catch(()=>notice('Audio could not resume.'))
+      return context
+    }
+    function paint(){
+      $('play').disabled=!!midi.selected&&!running
+      $('play').classList.toggle('running',running)
+      $('play').querySelector('span').textContent=running?'Stop':'Play'
+      $('syncLabel').textContent=midi.selected?'External':'Internal'
+      $('listen').disabled=!!midi.selected
+    }
+    function drop(){
+      if(source){
+        source.onended=null
+        source.stop()
+        source.disconnect()
+        source=null
+      }
+    }
+    function halt(){
+      serial++
+      cancelAnimationFrame(animation)
+      drop()
+      running=false
+      follows=0
+      paint()
+    }
+    function stop(){
+      midi.pause()
+      halt()
+      ribbon?.cancel()
+    }
+    function make(pcm){
+      const buffer=context.createBuffer(1,pcm.length,rate)
+      buffer.copyToChannel(pcm,0)
+      return buffer
+    }
+    function prepare(bpm){
+      if(cache?.bpm!==bpm){
+        const pcm=makeAudio(bpm)
+        cache={bpm,buffer:make(pcm.samples),count:pcm.count}
+      }
+      return cache
+    }
+    function launch(buffer,position,count,loop){
+      drop()
+      const node=context.createBufferSource()
+      node.buffer=buffer
+      node.loop=loop
+      node.connect(context.destination)
+      base=position
+      origin=context.currentTime+.005
+      speed=1
+      node.start(origin,buffer.duration*(position%count)/count)
+      source=node
+      running=loop
+      paint()
+      if(!loop)node.onended=()=>{node.disconnect();if(source===node)source=null}
+    }
+    function current(){
+      return base+Math.max(0,context.currentTime-origin)*speed*cache.count/cache.buffer.duration
+    }
+    async function play(position,solo){
+      if(midi.selected)return
+      stop()
+      const token=serial
+      try{
+        const ctx=unlock()
+        if(ctx.state!=='running')await ctx.resume()
+        if(token!==serial || midi.selected)return
+        if(solo){launch(make(solo()),0,1,false);return}
+        const {count,buffer}=prepare(tempo())
+        launch(buffer,position,count,true)
+        function follow(){
+          if(token!==serial || !running)return
+          show(Math.floor(current())%count)
+          animation=requestAnimationFrame(follow)
+        }
+        follow()
+      }catch{
+        if(token===serial){halt();notice('Audio unavailable. You can still inspect the trace and export.')}
+      }
+    }
+    function pulse(e){
+      const target=e.bpm??tempo(), rounded=Math.round(target)
+      // Replace time-stretched audio at a stable new tempo to restore pitch.
+      // Wait for agreement instead of rebuilding in response to clock jitter.
+      if(candidate!==rounded){candidate=rounded;follows=0}
+      follows++
+      let refresh=!running || !cache
+      if(refresh || follows===8 && Math.abs(rounded-cache.bpm)>=1){
+        if(prepare(rounded).bpm===rounded)refresh=true
+      }
+      const {count,buffer,bpm}=cache
+      const pos=e.position
+      if(refresh || Math.abs(pos-current())>.7)launch(buffer,pos,count,true)
+      else {
+        base=current()
+        origin=context.currentTime
+      }
+      const error=Math.max(-.035,Math.min(.035,(pos-base)*.1))
+      speed=(target/bpm)*(1+error)
+      source.playbackRate.value=speed
+      show(Math.floor(pos)%count)
+      $('midiState').textContent=(e.bpm===null?'Finding tempo':e.bpm+' BPM')+' · Position '+(Math.floor(pos)+1)
+    }
+    const midi=TribeClock.create({
+      ports(list){
+        const select=$('midiInput')
+        select.replaceChildren(new Option('Internal clock',''),...list.map(p=>new Option(p.name,p.id)))
+        select.value=midi.selected
+        select.disabled=!midi.enabled
+        paint()
+      },
+      event(e){
+        if(e.type==='tick'){
+          try{pulse(e)}catch{midi.pause();$('midiState').textContent='Clock paused. Check audio access.'}
+          return
+        }
+        halt()
+        resetView()
+        const labels={start:'Waiting for first clock',continue:'Waiting to continue',
+          stop:'Stopped',pause:'Paused locally',loss:'Clock lost',disconnect:'Disconnected',
+          locate:'Located at '+(Math.floor(e.position)+1)}
+        $('midiState').textContent=labels[e.type]+(e.type==='loss'||e.type==='pause'?' · Send Start or Continue.':'')
+        if(e.type==='disconnect'){cache=null;connected()}
+      }
+    })
+    function close(){
+      pending=false
+      stop()
+      midi.close()
+      cache=null
+      $('midiConnect').textContent='Enable MIDI input'
+      $('midiState').textContent='Internal clock · No MIDI is sent.'
+      connected()
+    }
+    $('midiConnect').onclick=async()=>{
+      if(midi.enabled||pending){close();return}
+      stop()
+      pending=true
+      $('midiConnect').textContent='Cancel'
+      try{
+        unlock()
+        if(!await midi.enable())return
+        $('midiConnect').textContent='Disconnect'
+        $('midiState').textContent=$('midiInput').options.length>1?'Choose a clock input.':'No input available.'
+      }catch(e){close();$('midiState').textContent=e.message}
+      finally{pending=false}
+    }
+    $('midiInput').onchange=async()=>{
+      const id=$('midiInput').value
+      stop()
+      try{
+        if(id){
+          unlock()
+          prepare(tempo())
+        }
+        if(!await midi.select(id))return
+        $('midiState').textContent=id?'Waiting for Start or Continue.':'Internal clock'
+      }catch(e){await midi.select('');$('midiState').textContent=e.message}
+      $('midiInput').value=midi.selected
+      paint()
+      connected()
+    }
+    window.addEventListener('pagehide',close)
+    return {play,stop,unlock,attach(view){ribbon=view},invalidate(){cache=null},
+      get external(){return !!midi.selected},get running(){return running}}
+  }
+  return {create}
+})()
+</script>
 <script>'use strict'
 ;(() => {
   const $ = id=>document.getElementById(id)
-  const {render,parts,cycle,validate}=TribePanel
-  const {project:factory,frames:reference,size,digest,code}=JSON.parse($('reference').textContent)
+  const {render,parts,cycle}=TribePanel
+  const model=TribePerformance
+  const program=JSON.parse($('reference').textContent)
+  const {project:factory,frames:reference,size,digest}=program
   const names={synth:'Synth',kick:'Kick',snare:'Snare',hat:'Hat'}
   const pitches=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
-  const pitch=n=>n===null?'–':pitches[n%12]+(Math.floor(n/12)-1)
+  const pitch=n=>n===null?'–':Number.isInteger(n)?pitches[n%12]+(Math.floor(n/12)-1):n.toFixed(2)
   const pad2=n=>String(n).padStart(2,'0')
   const copy=obj=>JSON.parse(JSON.stringify(obj))
   const past=[], rate=44100, length=32
-  let p=copy(factory), bank='a', lane='synth', slot=0, mask=false
-  let start=0, cursor=0, take, original, editNumber=0
-  let context, player, animation, ticket=0
+  let set=model.read(factory), bank='a', lane='synth', slot=0, mask=false
+  const pattern=()=>set.patterns[set.selected]
+  let p=pattern().panel, start=0, cursor=0, take, original, editNumber=0, playlist, shown=-1
   const selected=()=>p[bank][lane][slot]
   function notice(text){ $('status').textContent=text }
   function button(el,on){el.setAttribute('aria-pressed',String(on))}
   function fill(input){
     input.style.setProperty('--fill',100*(input.value-input.min)/(input.max-input.min)+'%')
   }
-
-  // Check the unedited browser trace against all bytes decoded by the CPU runner.
-  const agrees=JSON.stringify(render(factory,length))===JSON.stringify(reference)
-  if (!agrees) {
+  if(JSON.stringify(render(factory,length))!==JSON.stringify(reference)){
     notice('The demo trace failed its CPU check. Please open a fresh copy of the simulator.')
     return
   }
-  $('proof').textContent='A small interpreter runs the '+size+'-byte Thumb-2 sequencer for every displayed loop, including edits. The browser checks the result against a separate step model. The original demo also matches a saved run on a virtual Cortex-M3. Counts show instructions, not elapsed hardware cycles. To repeat the comparison in Unicorn, save the project and follow the instructions below. Program SHA-256 '+digest+'.'
+  $('proof').textContent='A small interpreter runs a '+size+'-byte Thumb-2 sequencer and a '+(program.ribbon.length*2)+'-byte Flux program. Each displayed loop is checked against a separate step and gate model. The original demo matches a saved run on a virtual Cortex-M3. Counts show instructions, not hardware cycles. The guide explains how to check a saved performance in Unicorn. Sequencer SHA-256 '+digest+'.'
 
+  const sound=(frames,pat=pattern(),bpm=p.bpm)=>TribeAudio.render(frames,bpm,rate,model.patch(pat))
+  function chain(){
+    playlist??=model.chain(set,program)
+    return playlist
+  }
+  function audio(bpm,chained=set.chain){
+    if(!chained)return {samples:sound(take,pattern(),bpm),count:length}
+    const buffers=new Map()
+    for(const [i,loop] of chain().loops)
+      buffers.set(i,sound(loop.frames,set.patterns[i],bpm))
+    const count=length*set.order.length
+    const samples=new Float32Array(Math.round(rate*count*15/bpm))
+    set.order.forEach((key,i)=>{
+      const at=Math.round(rate*i*length*15/bpm)
+      samples.set(buffers.get(key).subarray(0,samples.length-at),at)
+    })
+    return {count,samples}
+  }
+  function show(position){
+    const slot=set.chain?Math.floor(position/length):-1
+    if(slot===shown && cursor===position%length)return
+    cursor=position%length
+    if(shown!==slot){
+      shown=slot
+      timeline()
+    }
+    readout()
+  }
+  const transport=TribeTransport.create({makeAudio:audio,tempo:()=>p.bpm,show,
+    connected:()=>ribbon.display(),resetView,notice})
+  const ribbon=TribeRibbon.create({
+    state:()=>({unit:bank,track:pattern().flux[bank],patch:model.patch(pattern())[bank],
+               bpm:p.bpm,external:transport.external}),
+    unlock:transport.unlock, stop, commit:track=>change(()=>{pattern().flux[bank]=track})
+  })
+  transport.attach(ribbon)
   function stop(){
-    ++ticket
-    cancelAnimationFrame(animation)
-    if (player) {
-      player.stop()
-      player.disconnect()
-      player=null
-    }
-    $('play').classList.remove('running')
-    $('play').querySelector('span').textContent='Play'
+    transport.stop()
+    resetView()
   }
-  const sound=frames=>TribeAudio.render(frames,p.bpm,rate,{a:p.a.tone,b:p.b.tone})
-  async function play(audition=false){
-    stop()
-    const id=ticket
-    try {
-      context ??=new AudioContext()
-      if (context.state!=='running') await context.resume()
-      if (id!==ticket) return
-      let frames=take
-      if (audition) {
-        // Hear one isolated stored pad, even if it was skipped in the pattern.
-        const single=copy(p)
-        single.mode=bank
-        single[bank][lane].forEach((pad,i)=>pad.active=i===slot)
-        const frame=render(single,1)[0]
-        if (lane!=='synth') frame.notes=[]
-        frame.hits=frame.hits.filter(h=>h.part===lane)
-        frames=[frame]
-      }
-      const pcm=sound(frames)
-      const buffer=context.createBuffer(1,pcm.length,rate)
-      buffer.copyToChannel(pcm,0)
-      const source=context.createBufferSource()
-      source.buffer=buffer
-      source.loop=!audition
-      source.connect(context.destination)
-      const offset=audition?0:cursor*buffer.duration/length
-      const when=context.currentTime+.015
-      source.start(when,offset)
-      player=source
-      if (audition) {
-        source.onended=()=>{source.disconnect();if(player===source)player=null}
-        return
-      }
-      $('play').classList.add('running')
-      $('play').querySelector('span').textContent='Stop'
-      function follow(){
-        if (player!==source) return
-        const now=Math.max(0,context.currentTime-when)+offset
-        const next=Math.floor(now*length/buffer.duration)%length
-        if (cursor!==next) {cursor=next; readout()}
-        animation=requestAnimationFrame(follow)
-      }
-      follow()
-    } catch {
-      if (id===ticket) {
-        stop()
-        notice('Audio unavailable. You can still step through the trace and export the loop.')
-      }
+  function resetView(){
+    if(shown!==-1){
+      shown=-1
+      timeline()
+      readout()
     }
   }
-
+  function audition(){
+    const single=copy(p)
+    single.mode=bank
+    single[bank][lane].forEach((pad,i)=>pad.active=i===slot)
+    const frame=render(single,1)[0]
+    if(lane!=='synth')frame.notes=[]
+    frame.hits=frame.hits.filter(h=>h.part===lane)
+    return sound([frame])
+  }
   function status(){
     notice(original?'Demo loaded · Use Link to hear the two units alternate.':
-                    'Edited locally · Save project to keep both units.')
+                    'Edited locally · Save project to keep all patterns.')
   }
-  function change(fn,refresh=true) {
+  function bind(){
+    p=pattern().panel
+    start=pattern().start
+    playlist=null
+    shown=-1
+    transport.invalidate()
+  }
+  function change(fn,refresh=true){
     stop()
-    const before=copy(p)
-    fn()
-    try {validate(p)} catch(e) {
-      p=before
+    const before=copy(set)
+    try{
+      fn()
+      if(pattern().start>=cycle(pattern().panel))pattern().start=0
+      model.validate(set)
+    }catch(e){
+      set=before
+      bind()
+      draw()
       notice(e.message)
       return
     }
-    if (JSON.stringify(before)===JSON.stringify(p)) return
-    if (past.length===48) past.shift()
+    if(JSON.stringify(before)===JSON.stringify(set))return
+    if(past.length===32)past.shift()
     past.push(before)
     editNumber++
+    bind()
     draw(refresh)
     status()
   }
@@ -1111,11 +2153,13 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
   function readout(){
     for (const el of $('grid').querySelectorAll('.current')) el.classList.remove('current')
     for(const [i,el] of turns.entries()) el.setAttribute('aria-current',String(i===cursor))
-    $('position').textContent='STEP '+pad2(start+cursor+1)
+    const active=visible(),base=set.patterns[active].start
+    const frames=shown<0?take:chain().loops.get(active).frames
+    $('position').textContent='STEP '+pad2(base+cursor+1)
     $('values').textContent=''
     const events=[]
-    for (const f of take.filter(f=>f.index===start+cursor)){
-      if (f.unit===bank) for (const part of parts) $(part+(f.pads[part]-1)).classList.add('current')
+    for (const f of frames.filter(f=>f.index===base+cursor)){
+      if (active===set.selected && f.unit===bank) for (const part of parts) $(part+(f.pads[part]-1)).classList.add('current')
       const row=document.createElement('span')
       const notes=f.notes.map(n=>(n.tie?'~':'')+pitch(n.pitch)+'@'+n.tick).join(' ')||'Rest'
       row.textContent=f.unit.toUpperCase()+' · Synth '+f.pads.synth+' '+notes+'   ·   Kick '+f.pads.kick+
@@ -1134,46 +2178,108 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
     readout()
   }
   function draw(refresh=true){
-    const period=cycle(p)
-    if(start>=period){start=0;cursor=0}
-    const result=TribeCPU.run(code,p,length,start)
-    if (JSON.stringify(result.frames)!==JSON.stringify(render(p,length,start))){
+    original=JSON.stringify(model.save(set))===JSON.stringify(factory)
+    $('undo').disabled=!past.length
+    $('bpm').value=p.bpm
+    $('pattern').replaceChildren(...set.patterns.map((_,i)=>new Option(pad2(i+1),i)))
+    $('pattern').value=set.selected
+    $('copy').disabled=set.patterns.length===8
+    $('remove').disabled=set.patterns.length===1
+    $('order').value=set.order.map(i=>i+1).join(' ')
+    button($('chain'),set.chain)
+    $('prev').disabled=start===0
+    $('next').disabled=start+length>=cycle(p)
+    try{
+      const result=model.checked(pattern(),program)
+      take=result.frames
+      timeline(result)
+    }catch(e){
       stop()
-      $('cpu').textContent='Trace mismatch'
       document.querySelector('.machine').inert=true
       $('export').disabled=true
       notice('Virtual CPU mismatch. Playback is disabled. Save your project for review.')
       return
     }
-    take=result.frames
-    $('cpu').textContent='CPU matched '+take.length+' frames · '+result.steps.toLocaleString('en-US')+' instructions'
-    original=JSON.stringify(p)===JSON.stringify(factory)
-    $('undo').disabled=!past.length
-    $('bpm').value=p.bpm
-    $('period').textContent='Phase repeats every '+period+' step'+(period===1?'':'s')
-    $('window').textContent=pad2(start+1)+' – '+pad2(start+length)
-    $('prev').disabled=start===0
-    $('next').disabled=start+length>=period
-    for (const [i,el] of turns.entries()){
-      const rows=take.filter(f=>f.index===start+i)
+    grid()
+    if(refresh) inspector()
+    ribbon.display()
+    analogControls()
+    readout()
+  }
+  function visible(){
+    return shown<0?set.selected:set.order[shown]
+  }
+  function timeline(ready){
+    const i=visible(), pat=set.patterns[i]
+    const result=shown<0?ready||model.checked(pat,program):chain().loops.get(i)
+    $('cpu').textContent='CPU matched '+result.frames.length+' frames · '+result.steps.toLocaleString('en-US')+' instructions'
+    $('period').textContent='Phase repeats every '+model.cycleLength(pat)+' steps'
+    $('chainStep').textContent=shown<0?(set.chain?set.order.length*32+' steps':'Loop'):
+      (shown+1)+' / '+set.order.length+' · P'+(i+1)
+    $('window').textContent=pad2(pat.start+1)+' – '+pad2(pat.start+length)
+    for (const [j,el] of turns.entries()){
+      const rows=result.frames.filter(f=>f.index===pat.start+j)
       const unit=rows.length===2?'both':rows[0].unit
       el.parentElement.className='bar '+unit
       const bins=[0,0,0,0]
       for (const row of rows){
         for (const e of [...row.notes,...row.hits]) bins[Math.floor(e.tick/6)]++
       }
-      const label=(unit==='both'?'':unit.toUpperCase())+(i%8+1)
+      const label=(unit==='both'?'':unit.toUpperCase())+(j%8+1)
       el.innerHTML='<i>'+bins.map(n=>'<b style="height:'+Math.min(12,2+n*3)+'px;opacity:'+(n?1:.25)+'"></b>').join('')+'</i>'+label
-      const title='Position '+(start+i+1)+' · '+rows.map(f=>f.unit.toUpperCase()+' local '+(f.local+1)).join(' + ')
+      const title='Position '+(pat.start+j+1)+' · '+rows.map(f=>f.unit.toUpperCase()+' local '+(f.local+1)).join(' + ')
       el.title=title
       el.setAttribute('aria-label',title)
     }
-    grid()
-    if(refresh) inspector()
-    readout()
+  }
+  const analogKeys=['depth','hold','target','resonance','drive','seed']
+  $('hold').replaceChildren(...TribeAudio.holds.map(k=>new Option(k,k)))
+  function analogControls(){
+    const a=pattern().analog[bank]
+    for(const key of analogKeys){
+      $(key).value=a[key]
+      if($(key).type==='range') $(key).oninput()
+    }
+    $('analogSummary').textContent=a.depth?a.target+' · '+a.depth+'%':'S&H off'
+  }
+  for(const key of analogKeys){
+    const el=$(key)
+    if(el.type==='range')el.oninput=()=>{fill(el);$(key+'Out').textContent=el.value+'%'}
+    el.onchange=()=>change(()=>{pattern().analog[bank][key]=key==='target'?el.value:Number(el.value)},false)
+  }
+  $('pattern').onchange=()=>{
+    stop()
+    set.selected=Number($('pattern').value)
+    cursor=0
+    editNumber++
+    bind()
+    draw()
+  }
+  $('copy').onclick=()=>change(()=>{
+    set.patterns.push(copy(pattern()))
+    set.selected=set.patterns.length-1
+    if(set.order.length<16)set.order.push(set.selected)
+    cursor=0
+  })
+  $('remove').onclick=()=>change(()=>{
+    const k=set.selected
+    set.patterns.splice(k,1)
+    set.order=set.order.filter(i=>i!==k).map(i=>i>k?i-1:i)
+    if(!set.order.length)set.order=[0]
+    set.selected=Math.min(k,set.patterns.length-1)
+    cursor=0
+  })
+  $('order').onchange=()=>change(()=>{set.order=model.order($('order').value,set.patterns.length)})
+  $('order').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+  $('chain').onclick=()=>change(()=>{set.chain=!set.chain})
+  $('tryFlux').onclick=()=>{
+    load(model.demo(factory))
+    $('analog').open=true
+    notice('Press Play for 1 → 2 → 1. Pattern 2 brings both units together.')
   }
   $('bank').onclick=e=>{
     if(!e.target.dataset.bank) return
+    ribbon.cancel()
     bank=e.target.dataset.bank
     draw()
   }
@@ -1185,7 +2291,8 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
   $('undo').onclick=()=>{
     if(!past.length) return
     stop()
-    p=past.pop()
+    set=past.pop()
+    bind()
     editNumber++
     draw()
     status()
@@ -1202,18 +2309,16 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
     if (!$('bpm').value || !$('bpm').validity.valid) {
       $('bpm').value=p.bpm
       notice('Choose a whole tempo from 40 to 240 BPM.')
-    } else change(()=>{p.bpm=Number($('bpm').value)})
+    } else change(()=>{for(const pat of set.patterns)pat.panel.bpm=Number($('bpm').value)})
   }
-  $('play').onclick=()=>player?.loop?stop():play()
-  $('listen').onclick=()=>play(true)
+  $('play').onclick=()=>transport.running?stop():transport.play(set.chain?0:cursor)
+  $('listen').onclick=()=>transport.play(0,audition)
   $('rewind').onclick=()=>seek(0)
   $('step').onclick=()=>seek((cursor+1)%length)
-  for(const id of ['prev','next']) $(id).onclick=()=>{
-    stop()
-    start+=id==='prev'?-length:length
+  for(const id of ['prev','next']) $(id).onclick=()=>change(()=>{
+    pattern().start+=id==='prev'?-length:length
     cursor=0
-    draw()
-  }
+  })
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape') stop()
     if(event.code==='Space' && event.target===document.body && !event.repeat){
@@ -1221,16 +2326,15 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
       $('play').click()
     }
   })
-  window.addEventListener('pagehide',stop)
-
   function load(project){
-    validate(project)
+    const next=model.read(project)
     stop()
-    start=cursor=slot=0
-    bank=project.mode==='b'?'b':'a'
+    cursor=slot=0
+    bank=next.patterns[next.selected].panel.mode==='b'?'b':'a'
     lane='synth'
     mask=false
-    change(()=>{p=project})
+    change(()=>{set=next})
+    bind()
     draw()
   }
   $('reset').onclick=()=>{load(copy(factory));status()}
@@ -1240,13 +2344,13 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
     if(!file) return
     $('file').value=''
     try {
-      if(file.size>65536) throw Error()
+      if(file.size>2097152) throw Error()
       const incoming=JSON.parse(await file.text())
       if(version!==editNumber) {notice('Project edited during import. Please open the file again.');return}
       load(incoming)
       notice('Project opened. Both units and all pad settings are available.')
     } catch {
-      notice('Cannot open this panel project. Your current project is unchanged.')
+      notice('Cannot open this project. Your current project is unchanged.')
     }
   }
   function download(name,data,type){
@@ -1257,16 +2361,23 @@ if (typeof module==='object' && module.exports) module.exports = globalThis.Trib
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     $('downloads').close()
   }
-  $('save').onclick=()=>download('panel.json',JSON.stringify(p,null,2)+'\n','application/json')
+  $('save').onclick=()=>{
+    const saved=model.save(set)
+    download(saved.format==='monotribe-panel/1'?'panel.json':'set.json',JSON.stringify(saved,null,2)+'\n','application/json')
+  }
   $('export').onclick=()=>{
-    $('take').textContent='Loop '+(start+1)+'–'+(start+length)+' · '+p.bpm+' BPM · '+(length*15/p.bpm).toFixed(2)+' seconds'
+    $('take').textContent='Pattern '+(set.selected+1)+' · Loop '+(start+1)+'–'+(start+length)+' · '+p.bpm+
+      ' BPM · '+(length*15/p.bpm).toFixed(2)+' s · Chain '+set.order.length*length+' steps'
     $('downloads').showModal()
   }
   $('close').onclick=()=>$('downloads').close()
   $('wav').onclick=()=>download('loop.wav',TribeAudio.wav(sound(take),rate),'audio/wav')
   $('mid').onclick=()=>download('loop.mid',TribeMidi.encode(take.map(f=>({...f,index:f.index-start})),p.bpm),'audio/midi')
-  $('full').onclick=()=>download('cycle.mid',TribeMidi.encode(render(p,cycle(p)),p.bpm),'audio/midi')
+  $('full').onclick=()=>download('cycle.mid',TribeMidi.encode(model.full(pattern()),p.bpm),'audio/midi')
   $('json').onclick=()=>download('trace.json',JSON.stringify(take,null,2)+'\n','application/json')
+  $('chainWav').onclick=()=>download('chain.wav',TribeAudio.wav(audio(p.bpm,true).samples,rate),'audio/wav')
+  $('chainMidi').onclick=()=>download('chain.mid',TribeMidi.encode(chain().frames,p.bpm),'audio/midi')
+  $('chainTrace').onclick=()=>download('chain.json',JSON.stringify(chain().frames,null,2)+'\n','application/json')
   draw()
   status()
 })()

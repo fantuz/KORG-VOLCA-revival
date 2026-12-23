@@ -64,7 +64,9 @@ The milestones below describe an order of work. Their numbers refer to project m
 
 **Monotribe firmware experiment**
 
-The [dual simulator](monotribe/simulator.md) now runs an original Thumb sequencer for the visible loop. Next, compare fixed eight-position handoffs against observations from both units, investigate continuous Flux gestures and check whether volume changes reach a tied note. Preserve the [separate SYNC records](recovery/tribe_sync.md) and label unmeasured behavior in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
+The [dual simulator](monotribe/simulator.md) runs original Thumb programs for the sequencer and Flux gates. [Performance controls](monotribe/performance.md) add ribbon recording, sample and hold, MIDI clock and ordered loops. [Compare the complete saves](recovery/monotribe_performance.md) before comparing audio.
+
+Next, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 
 **Proposed Studio 2.26**
 

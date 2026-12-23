@@ -48,7 +48,7 @@ function read(bytes) {
         }
       } else {
         const a=b[i++], value=b[i++]
-        assert.ok([8,9,11].includes(status>>4) && a<128 && value<128)
+        assert.ok([8,9,11,14].includes(status>>4) && a<128 && value<128)
         track.events.push([tick,status>>4,(status&15)+1,a,value])
       }
     }
@@ -119,6 +119,23 @@ test('unit B retains its routing in solo and all midpoint rolls have distinct re
   assert.deepEqual(tracks[2].events,hits.flatMap(({tick,level})=>[
     [tick,9,13,42,level],[tick+1,8,13,42,0]
   ]))
+})
+
+test('Flux bends a held note, recenters before pad notes and reanchors wide leaps',()=>{
+  const gesture=(...args)=>({...note(...args),flux:true})
+  const a=frame(0,'a',{notes:[gesture(60.25,8,2),gesture(61.5,14,10,true)]})
+  const b=frame(1,'a',{notes:[note(63)]})
+  const events=read(encode([a,b],120))[1].events
+  assert.deepEqual(events,[
+    [0,11,5,11,100],[2,11,5,101,0],[2,11,5,100,0],[2,11,5,6,48],
+    [2,11,5,38,0],[2,11,5,101,127],[2,11,5,100,127],
+    [2,14,5,43,64],[2,9,5,60,96],[10,14,5,0,66],
+    [24,8,5,60,0],[24,14,5,0,64],[24,9,5,63,96],[48,8,5,63,0]
+  ])
+  b.notes=[gesture(10,24,0,true)]
+  assert.deepEqual(read(encode([a,b],120))[1].events.slice(-5),[
+    [24,8,5,60,0],[24,14,5,0,64],[24,9,5,10,96],[48,8,5,10,0],[48,14,5,0,64]
+  ])
 })
 
 test('invalid data never wraps into valid but different MIDI messages',()=>{

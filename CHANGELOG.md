@@ -1,5 +1,16 @@
 # Release notes
 
+## [Monotribe performance simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
+
+| Try it | What changed |
+| --- | --- |
+| [Play the ribbon](monotribe/performance.md) | Record at normal, half or quarter speed. Toggle Flux to compare a slide with the original synth pads. |
+| [Build a set](monotribe/performance.md#arrange-and-export) | Use up to eight patterns in a 16-entry chain. Save both units, including resonance, drive and seeded sample and hold. Export MIDI with bends, audio or a trace. |
+| [Follow a MIDI clock](monotribe/performance.md#follow-a-midi-clock) | Select one input explicitly. Follow Start, Stop, Continue and Song Position Pointer. A missing clock stops playback. |
+| [Verify a save](monotribe/performance.md#verify-a-set) | Run the new ribbon program in two virtual CPUs. [Compare projects](recovery/monotribe_performance.md) including skipped pads, disabled takes and unused patterns. |
+
+Standalone simulator update. Studio 2.25 is unchanged. Physical recovery and timing remain unverified.
+
 ## [Dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
 
 - Compare two editable panels in solo, simultaneous or linked playback. Active Step retains skipped pads. Each part supports midpoint events. Add drum rolls, synth gates, ties and volume changes.

@@ -34,6 +34,39 @@
       </div></div>
     </div>
   </div>
+  <div class="patterns">
+    <div class="cluster">
+      <label for="pattern" class="cap">Pattern</label>
+      <select id="pattern"></select>
+      <button id="copy">+ Copy</button>
+      <button id="remove" title="Delete selected pattern" aria-label="Delete selected pattern">−</button>
+    </div>
+    <div class="cluster">
+      <button id="chain" aria-pressed="false" title="Use the order on the right when playing">Chain</button>
+      <input id="order" type="text" maxlength="63" aria-label="Pattern order" title="Enter up to 16 pattern numbers separated by spaces">
+      <output id="chainStep"></output>
+    </div>
+    <button id="tryFlux">Try Flux demo</button>
+  </div>
+  <section class="ribbonPanel" aria-label="Ribbon performance">
+    <div class="ribbonHead">
+      <div class="cluster"><h2 id="ribbonTitle">Ribbon A</h2>
+        <select id="range" aria-label="Ribbon range"><option value="narrow">Narrow</option><option value="wide">Wide</option><option value="key">Key</option></select>
+        <output id="ribbonPitch"></output>
+      </div>
+      <div class="cluster">
+        <button id="flux" aria-pressed="false">Flux</button>
+        <select id="speed" aria-label="Recording speed"><option value="1">1×</option><option value="2">½×</option><option value="4" selected>¼×</option></select>
+        <button id="record" aria-pressed="false">Record</button>
+        <button id="erase">Erase</button>
+      </div>
+    </div>
+    <div id="ribbon" tabindex="0" role="slider" aria-label="Ribbon pitch" aria-valuemin="48" aria-valuemax="72" aria-valuenow="60">
+      <svg viewBox="0 0 960 60" preserveAspectRatio="none" aria-hidden="true"><path id="gesture"/></svg>
+      <span id="progress"></span><i id="finger"></i>
+    </div>
+    <div class="ribbonFoot"><span id="low"></span><output id="recordStatus">Drag to play. Arm Record to capture eight positions.</output><span id="high"></span></div>
+  </section>
   <div class="work">
     <section class="sequencer" aria-label="Pad editor">
       <div class="strip">
@@ -52,6 +85,17 @@
         <label>Envelope<select id="env"><option value="decay">Decay</option><option value="gate">Gate</option><option value="attack">Attack</option></select></label>
         <label>Filter cutoff <output for="cutoff" id="hz"></output><input id="cutoff" type="range" min="100" max="10000"></label>
       </div>
+      <details id="analog">
+        <summary>Analog &amp; sample-and-hold <span id="analogSummary"></span></summary>
+        <div class="modulation">
+          <label>Resonance <output id="resonanceOut"></output><input type="range" min="0" max="100" id="resonance"></label>
+          <label>Drive <output id="driveOut"></output><input type="range" min="0" max="100" id="drive"></label>
+          <label>S&amp;H depth <output id="depthOut"></output><input type="range" min="0" max="100" id="depth"></label>
+          <label>Target<select id="target"><option value="filter">Filter</option><option value="pitch">Pitch</option><option value="both">Both</option></select></label>
+          <label>Hold in ticks<select id="hold"></select></label>
+          <label>Random seed<input id="seed" type="number" min="1" max="65535"></label>
+        </div>
+      </details>
     </section>
     <section id="edit" class="synth" aria-labelledby="selection">
       <div class="strip"><h2 id="selection"></h2><button id="active" aria-pressed="true">Active</button></div>
@@ -60,6 +104,14 @@
       <div class="actions"><button id="clear">Clear pad</button><button id="listen">Audition</button></div>
     </section>
   </div>
+  <details id="sync">
+    <summary>MIDI sync <span id="syncLabel">Internal</span></summary>
+    <div class="connection">
+      <button id="midiConnect">Enable MIDI input</button>
+      <select id="midiInput" aria-label="MIDI clock input" disabled><option value="">Internal clock</option></select>
+      <output id="midiState">Optional clock input only. No MIDI is sent.</output>
+    </div>
+  </details>
   <section class="timeline" aria-label="Playback trace">
     <div class="strip">
       <div><h2>Sequence trace</h2><span id="period"></span></div>
@@ -83,7 +135,10 @@
   <p><b>Try the handoff.</b> Press Play. In Link, A plays eight positions and B takes the next eight. Select position 16 to inspect B’s snare roll. A resumes at synth pad 4 on position 17. Both plays the units together. A and B play solo. The Unit buttons select which panel you edit.</p>
   <p><b>Try a skipped pad.</b> Choose Unit B, then hat 8. Activate it to hear the stored hits. A silent active pad takes time. A skipped pad keeps its contents but consumes no time. Each part needs one active pad. An edit stops playback so you can review the new trace.</p>
   <p><b>Timing.</b> Each position is a sixteenth note with 24 ticks. The second hit starts at tick 12. A roll repeats within each half. A tie needs the same pitch sounding up to the boundary. Volume applies to both halves. A new listening window starts with no held notes. Play loops the displayed 32 positions. The arrows move to another window within the phase cycle.</p>
-  <p><b>Save project</b> keeps the two units, including skipped pads and tone controls. WAV and MIDI export musical performances. Project files stay on this computer. No device, SYNC or MIDI port is opened. This experiment uses a listening model of the sound.</p>
+  <p><b>Ribbon.</b> Drag across the strip or use Left and Right while holding Space on the focused ribbon. Narrow spans two octaves, Wide spans six and Key rounds to semitones. Touch Record, then start playing. The first contact starts eight positions at the chosen practice speed. Lift to leave a gap. Press Finish to keep a shorter gesture or Escape to cancel. Flux replaces only the selected unit’s synth line and repeats every eight local positions. Turn it off to hear the pads again.</p>
+  <p><b>Patterns.</b> Copy the current panel, edit the copy and enter an order such as 1 2 2 1. Switch Chain on to repeat that order in 32-position loops at a shared tempo. Click Try Flux demo for a complete example. Undo restores the previous set.</p>
+  <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Select Internal clock for local recording. No MIDI is sent.</p>
+  <p><b>Save project</b> keeps both units, skipped pads, gesture data and tones. Project files stay local. No MIDI port opens automatically. The synthetic sound is an approximation.</p>
   <p id="proof"></p>
   <p><a href="https://github.com/fantuz/KORG-VOLCA-revival/tree/main/monotribe">Source, assumptions and test instructions</a> · <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Open Studio</a></p>
 </div></details>
@@ -95,6 +150,9 @@
   <button id="mid">Loop sequence <small>MIDI</small></button>
   <button id="full">Full cycle from position 1 <small>MIDI</small></button>
   <button id="json">Loop event trace <small>JSON</small></button>
+  <button id="chainWav">Chain audio <small>WAV</small></button>
+  <button id="chainMidi">Chain sequence <small>MIDI</small></button>
+  <button id="chainTrace">Chain event trace <small>JSON</small></button>
   <p>Use Save project to reopen all pad and tone settings. MIDI contains notes and expression. The WAV includes the simulated sound.</p>
 </dialog>
 <script id="reference" type="application/json">__demo__</script>
@@ -102,6 +160,10 @@
 <script>__cpu.js__</script>
 <script>__audio.js__</script>
 <script>__midi.js__</script>
+<script>__performance.js__</script>
+<script>__ribbon.js__</script>
+<script>__clock.js__</script>
+<script>__transport.js__</script>
 <script>__app.js__</script>
 </body>
 </html>

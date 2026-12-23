@@ -1,6 +1,6 @@
 # Test firmware 01 · Bass and Keys
 
-**[Dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** runs its own [Thumb sequencer](tribe.s) in the browser. Edit both units, inspect note and drum ticks, and [check the same project in Unicorn](../monotribe/simulator.md#verify-your-own-loop).
+**[Dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** runs its own [Thumb sequencer](tribe.s) and [ribbon gate program](ribbon.s) in the browser. Edit both units, inspect note and drum ticks, and check a [panel](../monotribe/simulator.md#verify-your-own-loop) or [complete Flux chain](../monotribe/performance.md#verify-a-set) in Unicorn.
 
 **[Keys motion comparison](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** compares seven passages, five virtual programs and three tempo ratios. Choose **Try Adaptive** for a steep rise where cutoff and delay take different paths. [Read the measurements](keys_variant.md#adaptive-on-a-step-boundary). Try the [offline comparison](replay.md#compare-motion-on-your-own-phrase) with your own saved phrase.
 

@@ -1,7 +1,7 @@
 'use strict'
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {render, wav} = require('./audio.js')
+const {render, wav, live, analogDefaults, holds} = require('./audio.js')
 
 const frame = (index, data={}) => ({index, unit:'a', volume:127, hits:[], notes:[], ...data})
 const tone = (data={}) => ({pitch:69, tick:0, gate:24, tie:false, ...data})
@@ -121,4 +121,128 @@ test('bad timing, orphan ties, overlapping notes and invalid PCM fail before pla
   assert.throws(() => render([frame(0)],120,Infinity),RangeError)
   assert.throws(() => render([frame(0)],120,44100,{b:{cutoff:NaN}}),RangeError)
   assert.throws(() => wav(new Float32Array([NaN])),RangeError)
+})
+
+test('a moving Flux gesture retains the gate, changes pitch, and stops at the recorded tick', () => {
+  const flux = (tick,gate,pitch,tie=false) => tone({tick,gate,pitch,tie,flux:true})
+  const rows = [
+    frame(0,{notes:[flux(3,21,69.5)]}),
+    frame(1,{notes:Array.from({length:24},(_,i)=>flux(i,1,69.5,true))}),
+    frame(2,{notes:[flux(0,24,81.5,true)]}),
+    frame(3,{notes:[flux(0,19,81.5,true)]})
+  ]
+  const held=render(rows,120,48000,patch)
+  assert.ok(silent(held.slice(0,751)))
+  assert.ok(silent(held.slice(22750)))
+  const cycles = start => held.slice(start,start+4800).filter((x,i)=>x>=0&&held[start+i-1]<0).length
+  assert.ok(Math.abs(cycles(6400) - 45.29) < 1)
+  assert.ok(Math.abs(cycles(12500) - 90.58) < 1)
+  // Splitting a constant ribbon gesture at tick boundaries is transparent.
+  rows[1].notes=[flux(0,24,69.5,true)]
+  assert.deepEqual(held,render(rows,120,48000,patch))
+  rows[2].notes[0].tie=false
+  const reset=render(rows,120,48000,patch)
+  assert.ok(rms(held.slice(11980,12020)) > 4*rms(reset.slice(11980,12020)))
+  assert.deepEqual(held.slice(0,11700),reset.slice(0,11700))
+  assert.ok(Math.abs(held[12000]-held[11999])<.03)
+})
+
+test('seeded holds follow global musical ticks through rests and positioned windows', () => {
+  const cfg = {depth:100,hold:24,target:'pitch',seed:1}
+  const row = i => frame(i,{notes:[tone()]})
+  const play = (frames,settings={}) => render(frames,120,48000,{a:{...patch.a,...cfg,...settings}})
+  const seq=Array.from({length:8},(_,i)=>row(i))
+  const first=play(seq)
+  assert.deepEqual(first,play(seq))
+  assert.notDeepEqual(first,play(seq,{seed:2}))
+  assert.deepEqual(play([row(4)]),first.slice(24000,30000))
+  assert.deepEqual(play([frame(3),row(4)]).slice(6000),first.slice(24000,30000))
+  assert.deepEqual(play([row(2)],{hold:48}),play([row(1)]))
+  assert.deepEqual(play(seq,{depth:0}),render(seq,120,48000,patch))
+  const short=play([row(0)],{hold:6})
+  assert.deepEqual(short.slice(0,1500),first.slice(0,1500))
+  assert.notDeepEqual(short,first.slice(0,6000))
+  const filtered=play(seq,{target:'filter'}), both=play(seq,{target:'both'})
+  assert.notDeepEqual(filtered,both)
+  assert.notDeepEqual(first,both)
+  const cycles = data=>seq.map((_,i)=>{
+    const at=i*6000+240
+    return data.slice(at,at+4800).filter((v,j)=>v>=0&&data[at+j-1]<0).length
+  })
+  assert.ok(cycles(filtered).every(v=>Math.abs(v-44)<=1))
+  assert.ok(new Set(cycles(first)).size>3)
+  assert.ok(cycles(both).every((v,i)=>Math.abs(v-cycles(first)[i])<=1))
+  assert.ok(new Set(seq.map((_,i)=>rms(filtered.slice(i*6000,(i+1)*6000)).toFixed(2))).size>1)
+})
+
+test('resonance boosts the cutoff region and drive shapes the signal without altering drum voices', () => {
+  const rows=[frame(0,{notes:[tone()]})]
+  const play=cfg=>render(rows,120,48000,{a:{...patch.a,cutoff:440,...cfg}})
+  assert.deepEqual(play({}),play(analogDefaults))
+  assert.ok(rms(play({resonance:85}))>2*rms(play({})))
+  assert.ok(rms(play({drive:100}))>1.2*rms(play({})))
+  const strong={depth:100,hold:1,seed:65535,target:'both',drive:100,resonance:100}
+  const drums=[frame(0,{hits:[hit('kick'),hit('hat')]})]
+  assert.deepEqual(render(drums,120),render(drums,120,44100,{a:strong}))
+  for(const hold of holds) {
+    const high=render(rows,240,8000,{a:{...strong,hold,cutoff:10000}})
+    const low=render(rows,40,44100,{a:{...strong,hold,cutoff:100}})
+    assert.ok(high.every(x=>Math.abs(x)<.901))
+    assert.ok(low.every(x=>Math.abs(x)<.901))
+  }
+})
+
+test('preview releases before stopping the oscillator, then disconnects the control and sound graph', () => {
+  const nodes=[],automated=[]
+  const param=()=>({
+    value:1,
+    setTargetAtTime(...args){automated.push(['target',...args])},
+    setValueAtTime(...args){automated.push(['value',...args])},
+    linearRampToValueAtTime(...args){automated.push(['linear',...args])}
+  })
+  const make=()=>{
+    const n={
+      frequency:param(),detune:param(),playbackRate:param(),Q:param(),gain:param(),
+      connect(){},disconnect(){this.removed=true},
+      start(t){this.began=t},stop(t){this.ended=t}
+    }
+    nodes.push(n)
+    return n
+  }
+  const ctx={currentTime:1,state:'running',sampleRate:48000,destination:{},
+    createOscillator:make,createGain:make,createBiquadFilter:make,createWaveShaper:make,
+    createBufferSource:make,createBuffer:(_,size)=>({getChannelData:()=>new Float32Array(size)})}
+  const v=live(ctx,{depth:90,target:'both',hold:12,resonance:75,drive:55},120)
+  v.start(69.5)
+  const osc=nodes[0],mod=nodes.find(n=>n.loop)
+  assert.equal(osc.type,'sawtooth')
+  assert.equal(mod.began,osc.began)
+  assert.equal(mod.playbackRate.value,128/(48000*.0625))
+  ctx.currentTime=1.1
+  v.move(81,127)
+  assert.deepEqual(automated.slice(-2),[['target',880,1.1,.0015],['target',1,1.1,.003]])
+  ctx.currentTime=2
+  v.stop()
+  assert.deepEqual(automated.at(-1),['linear',0,2.006])
+  assert.equal(osc.ended,2.007)
+  assert.equal(mod.ended,osc.ended)
+  osc.onended()
+  const count=automated.length
+  v.stop()
+  v.move(80)
+  assert.ok(nodes.every(n=>n.removed))
+  assert.equal(automated.length,count)
+})
+
+test('invalid controls and malformed Flux strokes cannot reach either voice', () => {
+  for(const p of [{depth:101},{hold:0},{hold:17},{seed:0},{seed:65536},{target:'invalid'},
+                  {drive:-1},{resonance:NaN},{depth:3.5}]) {
+    assert.throws(()=>render([frame(0)],120,44100,{a:p}),RangeError)
+    assert.throws(()=>live({},p),RangeError)
+  }
+  for(const bad of [{pitch:60.3},{pitch:NaN,flux:true},{pitch:-.5,flux:true},
+                    {tick:24,gate:1,flux:true},{tick:10.5,gate:1,flux:true},
+                    {flux:true,tie:true},{flux:1}])
+    assert.throws(()=>render([frame(0,{notes:[tone(bad)]})],120),RangeError)
+  assert.throws(()=>live({},{}).start(127.1),RangeError)
 })

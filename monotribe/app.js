@@ -1,112 +1,117 @@
 'use strict'
 ;(() => {
   const $ = id=>document.getElementById(id)
-  const {render,parts,cycle,validate}=TribePanel
-  const {project:factory,frames:reference,size,digest,code}=JSON.parse($('reference').textContent)
+  const {render,parts,cycle}=TribePanel
+  const model=TribePerformance
+  const program=JSON.parse($('reference').textContent)
+  const {project:factory,frames:reference,size,digest}=program
   const names={synth:'Synth',kick:'Kick',snare:'Snare',hat:'Hat'}
   const pitches=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
-  const pitch=n=>n===null?'–':pitches[n%12]+(Math.floor(n/12)-1)
+  const pitch=n=>n===null?'–':Number.isInteger(n)?pitches[n%12]+(Math.floor(n/12)-1):n.toFixed(2)
   const pad2=n=>String(n).padStart(2,'0')
   const copy=obj=>JSON.parse(JSON.stringify(obj))
   const past=[], rate=44100, length=32
-  let p=copy(factory), bank='a', lane='synth', slot=0, mask=false
-  let start=0, cursor=0, take, original, editNumber=0
-  let context, player, animation, ticket=0
+  let set=model.read(factory), bank='a', lane='synth', slot=0, mask=false
+  const pattern=()=>set.patterns[set.selected]
+  let p=pattern().panel, start=0, cursor=0, take, original, editNumber=0, playlist, shown=-1
   const selected=()=>p[bank][lane][slot]
   function notice(text){ $('status').textContent=text }
   function button(el,on){el.setAttribute('aria-pressed',String(on))}
   function fill(input){
     input.style.setProperty('--fill',100*(input.value-input.min)/(input.max-input.min)+'%')
   }
-
-  // Check the unedited browser trace against all bytes decoded by the CPU runner.
-  const agrees=JSON.stringify(render(factory,length))===JSON.stringify(reference)
-  if (!agrees) {
+  if(JSON.stringify(render(factory,length))!==JSON.stringify(reference)){
     notice('The demo trace failed its CPU check. Please open a fresh copy of the simulator.')
     return
   }
-  $('proof').textContent='A small interpreter runs the '+size+'-byte Thumb-2 sequencer for every displayed loop, including edits. The browser checks the result against a separate step model. The original demo also matches a saved run on a virtual Cortex-M3. Counts show instructions, not elapsed hardware cycles. To repeat the comparison in Unicorn, save the project and follow the instructions below. Program SHA-256 '+digest+'.'
+  $('proof').textContent='A small interpreter runs a '+size+'-byte Thumb-2 sequencer and a '+(program.ribbon.length*2)+'-byte Flux program. Each displayed loop is checked against a separate step and gate model. The original demo matches a saved run on a virtual Cortex-M3. Counts show instructions, not hardware cycles. The guide explains how to check a saved performance in Unicorn. Sequencer SHA-256 '+digest+'.'
 
+  const sound=(frames,pat=pattern(),bpm=p.bpm)=>TribeAudio.render(frames,bpm,rate,model.patch(pat))
+  function chain(){
+    playlist??=model.chain(set,program)
+    return playlist
+  }
+  function audio(bpm,chained=set.chain){
+    if(!chained)return {samples:sound(take,pattern(),bpm),count:length}
+    const buffers=new Map()
+    for(const [i,loop] of chain().loops)
+      buffers.set(i,sound(loop.frames,set.patterns[i],bpm))
+    const count=length*set.order.length
+    const samples=new Float32Array(Math.round(rate*count*15/bpm))
+    set.order.forEach((key,i)=>{
+      const at=Math.round(rate*i*length*15/bpm)
+      samples.set(buffers.get(key).subarray(0,samples.length-at),at)
+    })
+    return {count,samples}
+  }
+  function show(position){
+    const slot=set.chain?Math.floor(position/length):-1
+    if(slot===shown && cursor===position%length)return
+    cursor=position%length
+    if(shown!==slot){
+      shown=slot
+      timeline()
+    }
+    readout()
+  }
+  const transport=TribeTransport.create({makeAudio:audio,tempo:()=>p.bpm,show,
+    connected:()=>ribbon.display(),resetView,notice})
+  const ribbon=TribeRibbon.create({
+    state:()=>({unit:bank,track:pattern().flux[bank],patch:model.patch(pattern())[bank],
+               bpm:p.bpm,external:transport.external}),
+    unlock:transport.unlock, stop, commit:track=>change(()=>{pattern().flux[bank]=track})
+  })
+  transport.attach(ribbon)
   function stop(){
-    ++ticket
-    cancelAnimationFrame(animation)
-    if (player) {
-      player.stop()
-      player.disconnect()
-      player=null
-    }
-    $('play').classList.remove('running')
-    $('play').querySelector('span').textContent='Play'
+    transport.stop()
+    resetView()
   }
-  const sound=frames=>TribeAudio.render(frames,p.bpm,rate,{a:p.a.tone,b:p.b.tone})
-  async function play(audition=false){
-    stop()
-    const id=ticket
-    try {
-      context ??=new AudioContext()
-      if (context.state!=='running') await context.resume()
-      if (id!==ticket) return
-      let frames=take
-      if (audition) {
-        // Hear one isolated stored pad, even if it was skipped in the pattern.
-        const single=copy(p)
-        single.mode=bank
-        single[bank][lane].forEach((pad,i)=>pad.active=i===slot)
-        const frame=render(single,1)[0]
-        if (lane!=='synth') frame.notes=[]
-        frame.hits=frame.hits.filter(h=>h.part===lane)
-        frames=[frame]
-      }
-      const pcm=sound(frames)
-      const buffer=context.createBuffer(1,pcm.length,rate)
-      buffer.copyToChannel(pcm,0)
-      const source=context.createBufferSource()
-      source.buffer=buffer
-      source.loop=!audition
-      source.connect(context.destination)
-      const offset=audition?0:cursor*buffer.duration/length
-      const when=context.currentTime+.015
-      source.start(when,offset)
-      player=source
-      if (audition) {
-        source.onended=()=>{source.disconnect();if(player===source)player=null}
-        return
-      }
-      $('play').classList.add('running')
-      $('play').querySelector('span').textContent='Stop'
-      function follow(){
-        if (player!==source) return
-        const now=Math.max(0,context.currentTime-when)+offset
-        const next=Math.floor(now*length/buffer.duration)%length
-        if (cursor!==next) {cursor=next; readout()}
-        animation=requestAnimationFrame(follow)
-      }
-      follow()
-    } catch {
-      if (id===ticket) {
-        stop()
-        notice('Audio unavailable. You can still step through the trace and export the loop.')
-      }
+  function resetView(){
+    if(shown!==-1){
+      shown=-1
+      timeline()
+      readout()
     }
   }
-
+  function audition(){
+    const single=copy(p)
+    single.mode=bank
+    single[bank][lane].forEach((pad,i)=>pad.active=i===slot)
+    const frame=render(single,1)[0]
+    if(lane!=='synth')frame.notes=[]
+    frame.hits=frame.hits.filter(h=>h.part===lane)
+    return sound([frame])
+  }
   function status(){
     notice(original?'Demo loaded · Use Link to hear the two units alternate.':
-                    'Edited locally · Save project to keep both units.')
+                    'Edited locally · Save project to keep all patterns.')
   }
-  function change(fn,refresh=true) {
+  function bind(){
+    p=pattern().panel
+    start=pattern().start
+    playlist=null
+    shown=-1
+    transport.invalidate()
+  }
+  function change(fn,refresh=true){
     stop()
-    const before=copy(p)
-    fn()
-    try {validate(p)} catch(e) {
-      p=before
+    const before=copy(set)
+    try{
+      fn()
+      if(pattern().start>=cycle(pattern().panel))pattern().start=0
+      model.validate(set)
+    }catch(e){
+      set=before
+      bind()
+      draw()
       notice(e.message)
       return
     }
-    if (JSON.stringify(before)===JSON.stringify(p)) return
-    if (past.length===48) past.shift()
+    if(JSON.stringify(before)===JSON.stringify(set))return
+    if(past.length===32)past.shift()
     past.push(before)
     editNumber++
+    bind()
     draw(refresh)
     status()
   }
@@ -233,11 +238,13 @@
   function readout(){
     for (const el of $('grid').querySelectorAll('.current')) el.classList.remove('current')
     for(const [i,el] of turns.entries()) el.setAttribute('aria-current',String(i===cursor))
-    $('position').textContent='STEP '+pad2(start+cursor+1)
+    const active=visible(),base=set.patterns[active].start
+    const frames=shown<0?take:chain().loops.get(active).frames
+    $('position').textContent='STEP '+pad2(base+cursor+1)
     $('values').textContent=''
     const events=[]
-    for (const f of take.filter(f=>f.index===start+cursor)){
-      if (f.unit===bank) for (const part of parts) $(part+(f.pads[part]-1)).classList.add('current')
+    for (const f of frames.filter(f=>f.index===base+cursor)){
+      if (active===set.selected && f.unit===bank) for (const part of parts) $(part+(f.pads[part]-1)).classList.add('current')
       const row=document.createElement('span')
       const notes=f.notes.map(n=>(n.tie?'~':'')+pitch(n.pitch)+'@'+n.tick).join(' ')||'Rest'
       row.textContent=f.unit.toUpperCase()+' · Synth '+f.pads.synth+' '+notes+'   ·   Kick '+f.pads.kick+
@@ -256,46 +263,108 @@
     readout()
   }
   function draw(refresh=true){
-    const period=cycle(p)
-    if(start>=period){start=0;cursor=0}
-    const result=TribeCPU.run(code,p,length,start)
-    if (JSON.stringify(result.frames)!==JSON.stringify(render(p,length,start))){
+    original=JSON.stringify(model.save(set))===JSON.stringify(factory)
+    $('undo').disabled=!past.length
+    $('bpm').value=p.bpm
+    $('pattern').replaceChildren(...set.patterns.map((_,i)=>new Option(pad2(i+1),i)))
+    $('pattern').value=set.selected
+    $('copy').disabled=set.patterns.length===8
+    $('remove').disabled=set.patterns.length===1
+    $('order').value=set.order.map(i=>i+1).join(' ')
+    button($('chain'),set.chain)
+    $('prev').disabled=start===0
+    $('next').disabled=start+length>=cycle(p)
+    try{
+      const result=model.checked(pattern(),program)
+      take=result.frames
+      timeline(result)
+    }catch(e){
       stop()
-      $('cpu').textContent='Trace mismatch'
       document.querySelector('.machine').inert=true
       $('export').disabled=true
       notice('Virtual CPU mismatch. Playback is disabled. Save your project for review.')
       return
     }
-    take=result.frames
-    $('cpu').textContent='CPU matched '+take.length+' frames · '+result.steps.toLocaleString('en-US')+' instructions'
-    original=JSON.stringify(p)===JSON.stringify(factory)
-    $('undo').disabled=!past.length
-    $('bpm').value=p.bpm
-    $('period').textContent='Phase repeats every '+period+' step'+(period===1?'':'s')
-    $('window').textContent=pad2(start+1)+' – '+pad2(start+length)
-    $('prev').disabled=start===0
-    $('next').disabled=start+length>=period
-    for (const [i,el] of turns.entries()){
-      const rows=take.filter(f=>f.index===start+i)
+    grid()
+    if(refresh) inspector()
+    ribbon.display()
+    analogControls()
+    readout()
+  }
+  function visible(){
+    return shown<0?set.selected:set.order[shown]
+  }
+  function timeline(ready){
+    const i=visible(), pat=set.patterns[i]
+    const result=shown<0?ready||model.checked(pat,program):chain().loops.get(i)
+    $('cpu').textContent='CPU matched '+result.frames.length+' frames · '+result.steps.toLocaleString('en-US')+' instructions'
+    $('period').textContent='Phase repeats every '+model.cycleLength(pat)+' steps'
+    $('chainStep').textContent=shown<0?(set.chain?set.order.length*32+' steps':'Loop'):
+      (shown+1)+' / '+set.order.length+' · P'+(i+1)
+    $('window').textContent=pad2(pat.start+1)+' – '+pad2(pat.start+length)
+    for (const [j,el] of turns.entries()){
+      const rows=result.frames.filter(f=>f.index===pat.start+j)
       const unit=rows.length===2?'both':rows[0].unit
       el.parentElement.className='bar '+unit
       const bins=[0,0,0,0]
       for (const row of rows){
         for (const e of [...row.notes,...row.hits]) bins[Math.floor(e.tick/6)]++
       }
-      const label=(unit==='both'?'':unit.toUpperCase())+(i%8+1)
+      const label=(unit==='both'?'':unit.toUpperCase())+(j%8+1)
       el.innerHTML='<i>'+bins.map(n=>'<b style="height:'+Math.min(12,2+n*3)+'px;opacity:'+(n?1:.25)+'"></b>').join('')+'</i>'+label
-      const title='Position '+(start+i+1)+' · '+rows.map(f=>f.unit.toUpperCase()+' local '+(f.local+1)).join(' + ')
+      const title='Position '+(pat.start+j+1)+' · '+rows.map(f=>f.unit.toUpperCase()+' local '+(f.local+1)).join(' + ')
       el.title=title
       el.setAttribute('aria-label',title)
     }
-    grid()
-    if(refresh) inspector()
-    readout()
+  }
+  const analogKeys=['depth','hold','target','resonance','drive','seed']
+  $('hold').replaceChildren(...TribeAudio.holds.map(k=>new Option(k,k)))
+  function analogControls(){
+    const a=pattern().analog[bank]
+    for(const key of analogKeys){
+      $(key).value=a[key]
+      if($(key).type==='range') $(key).oninput()
+    }
+    $('analogSummary').textContent=a.depth?a.target+' · '+a.depth+'%':'S&H off'
+  }
+  for(const key of analogKeys){
+    const el=$(key)
+    if(el.type==='range')el.oninput=()=>{fill(el);$(key+'Out').textContent=el.value+'%'}
+    el.onchange=()=>change(()=>{pattern().analog[bank][key]=key==='target'?el.value:Number(el.value)},false)
+  }
+  $('pattern').onchange=()=>{
+    stop()
+    set.selected=Number($('pattern').value)
+    cursor=0
+    editNumber++
+    bind()
+    draw()
+  }
+  $('copy').onclick=()=>change(()=>{
+    set.patterns.push(copy(pattern()))
+    set.selected=set.patterns.length-1
+    if(set.order.length<16)set.order.push(set.selected)
+    cursor=0
+  })
+  $('remove').onclick=()=>change(()=>{
+    const k=set.selected
+    set.patterns.splice(k,1)
+    set.order=set.order.filter(i=>i!==k).map(i=>i>k?i-1:i)
+    if(!set.order.length)set.order=[0]
+    set.selected=Math.min(k,set.patterns.length-1)
+    cursor=0
+  })
+  $('order').onchange=()=>change(()=>{set.order=model.order($('order').value,set.patterns.length)})
+  $('order').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
+  $('chain').onclick=()=>change(()=>{set.chain=!set.chain})
+  $('tryFlux').onclick=()=>{
+    load(model.demo(factory))
+    $('analog').open=true
+    notice('Press Play for 1 → 2 → 1. Pattern 2 brings both units together.')
   }
   $('bank').onclick=e=>{
     if(!e.target.dataset.bank) return
+    ribbon.cancel()
     bank=e.target.dataset.bank
     draw()
   }
@@ -307,7 +376,8 @@
   $('undo').onclick=()=>{
     if(!past.length) return
     stop()
-    p=past.pop()
+    set=past.pop()
+    bind()
     editNumber++
     draw()
     status()
@@ -324,18 +394,16 @@
     if (!$('bpm').value || !$('bpm').validity.valid) {
       $('bpm').value=p.bpm
       notice('Choose a whole tempo from 40 to 240 BPM.')
-    } else change(()=>{p.bpm=Number($('bpm').value)})
+    } else change(()=>{for(const pat of set.patterns)pat.panel.bpm=Number($('bpm').value)})
   }
-  $('play').onclick=()=>player?.loop?stop():play()
-  $('listen').onclick=()=>play(true)
+  $('play').onclick=()=>transport.running?stop():transport.play(set.chain?0:cursor)
+  $('listen').onclick=()=>transport.play(0,audition)
   $('rewind').onclick=()=>seek(0)
   $('step').onclick=()=>seek((cursor+1)%length)
-  for(const id of ['prev','next']) $(id).onclick=()=>{
-    stop()
-    start+=id==='prev'?-length:length
+  for(const id of ['prev','next']) $(id).onclick=()=>change(()=>{
+    pattern().start+=id==='prev'?-length:length
     cursor=0
-    draw()
-  }
+  })
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape') stop()
     if(event.code==='Space' && event.target===document.body && !event.repeat){
@@ -343,16 +411,15 @@
       $('play').click()
     }
   })
-  window.addEventListener('pagehide',stop)
-
   function load(project){
-    validate(project)
+    const next=model.read(project)
     stop()
-    start=cursor=slot=0
-    bank=project.mode==='b'?'b':'a'
+    cursor=slot=0
+    bank=next.patterns[next.selected].panel.mode==='b'?'b':'a'
     lane='synth'
     mask=false
-    change(()=>{p=project})
+    change(()=>{set=next})
+    bind()
     draw()
   }
   $('reset').onclick=()=>{load(copy(factory));status()}
@@ -362,13 +429,13 @@
     if(!file) return
     $('file').value=''
     try {
-      if(file.size>65536) throw Error()
+      if(file.size>2097152) throw Error()
       const incoming=JSON.parse(await file.text())
       if(version!==editNumber) {notice('Project edited during import. Please open the file again.');return}
       load(incoming)
       notice('Project opened. Both units and all pad settings are available.')
     } catch {
-      notice('Cannot open this panel project. Your current project is unchanged.')
+      notice('Cannot open this project. Your current project is unchanged.')
     }
   }
   function download(name,data,type){
@@ -379,16 +446,23 @@
     setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     $('downloads').close()
   }
-  $('save').onclick=()=>download('panel.json',JSON.stringify(p,null,2)+'\n','application/json')
+  $('save').onclick=()=>{
+    const saved=model.save(set)
+    download(saved.format==='monotribe-panel/1'?'panel.json':'set.json',JSON.stringify(saved,null,2)+'\n','application/json')
+  }
   $('export').onclick=()=>{
-    $('take').textContent='Loop '+(start+1)+'–'+(start+length)+' · '+p.bpm+' BPM · '+(length*15/p.bpm).toFixed(2)+' seconds'
+    $('take').textContent='Pattern '+(set.selected+1)+' · Loop '+(start+1)+'–'+(start+length)+' · '+p.bpm+
+      ' BPM · '+(length*15/p.bpm).toFixed(2)+' s · Chain '+set.order.length*length+' steps'
     $('downloads').showModal()
   }
   $('close').onclick=()=>$('downloads').close()
   $('wav').onclick=()=>download('loop.wav',TribeAudio.wav(sound(take),rate),'audio/wav')
   $('mid').onclick=()=>download('loop.mid',TribeMidi.encode(take.map(f=>({...f,index:f.index-start})),p.bpm),'audio/midi')
-  $('full').onclick=()=>download('cycle.mid',TribeMidi.encode(render(p,cycle(p)),p.bpm),'audio/midi')
+  $('full').onclick=()=>download('cycle.mid',TribeMidi.encode(model.full(pattern()),p.bpm),'audio/midi')
   $('json').onclick=()=>download('trace.json',JSON.stringify(take,null,2)+'\n','application/json')
+  $('chainWav').onclick=()=>download('chain.wav',TribeAudio.wav(audio(p.bpm,true).samples,rate),'audio/wav')
+  $('chainMidi').onclick=()=>download('chain.mid',TribeMidi.encode(chain().frames,p.bpm),'audio/midi')
+  $('chainTrace').onclick=()=>download('chain.json',JSON.stringify(chain().frames,null,2)+'\n','application/json')
   draw()
   status()
 })()

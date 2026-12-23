@@ -6,6 +6,7 @@ from pathlib import Path
 from struct import iter_unpack
 
 from firmware import tribe
+from . import flux
 from .panel import example_project
 
 HERE = Path(__file__).resolve().parent
@@ -16,10 +17,12 @@ def page():
     demo = example_project()
     program = tribe.assemble()
     data = dict(project=demo, frames=tribe.check(demo, 32), size=len(program),
+                ribbon=[word for word, in iter_unpack("<H", flux.assemble())],
                 code=[word for word, in iter_unpack("<H", program)],
                 digest=sha256(program).hexdigest())
     src = (HERE / "index.html").read_text(encoding="utf-8")
-    for name in ("panel.js", "cpu.js", "audio.js", "midi.js", "app.js", "style.css", "demo"):
+    for name in ("panel.js", "cpu.js", "audio.js", "midi.js", "performance.js",
+                 "ribbon.js", "clock.js", "transport.js", "app.js", "style.css", "demo"):
         token = "__" + name + "__"
         if src.count(token) != 1:
             raise ValueError("Missing or repeated page token " + token)

@@ -17,7 +17,9 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Play the dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Edit two panels and export a performance](monotribe/simulator.md) · [Run the virtual firmware](monotribe/simulator.md#verify-your-own-loop)
+**[Play the dual Monotribe simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Record Flux, chain patterns and use MIDI clock](monotribe/performance.md) · [Edit two panels](monotribe/simulator.md) · [Check a saved performance](recovery/monotribe_performance.md)
+
+Choose **Try Flux demo** and **Play**. Hear the ribbon glide over alternating eight-step turns, then hear both instruments together. Change the sample-and-hold seed on just one unit and export the 12-second chain.
 
 **[Compare virtual Keys motion](https://fantuz.github.io/KORG-VOLCA-revival/keys.html)** · [Kick 1.05 stereo extraction](recovery/kick_reader.md) · [Public firmware hashes](recovery/fingerprints.md) · [Service evidence](recovery/field_notes.md)
 
@@ -265,6 +267,7 @@ The same four bars play twice. On the second pass the Bass adds rhythmic fifths 
 | [Service proposals](recovery/offers.md) | Separate main and panel coverage by provider and revision | `python -m recovery.offers demo` |
 | [Linked Monotribes](monotribe/README.md) | Alternate eight-step turns and resume each instrument's own phase | `python -m monotribe.linked` |
 | [Monotribe virtual firmware](monotribe/simulator.md) | Compare all eight pads per part, ties, drum rolls and volume changes in two CPU interpreters | `python -m firmware.tribe --count 32` |
+| [Monotribe Flux](monotribe/performance.md#verify-a-set) | Check both ribbons on the virtual CPU, then compare the chain with a saved event trace | `python -m monotribe.flux Monotribe-set.json --chain --compare Monotribe-chain.json` |
 | [Independent recovery assessment](recovery/assessment.md) | Check Bass and Keys evidence for one unit at a time | `python -m recovery.assessment demo` |
 | [Bass Groove 0.2](bass/README.md) | Fifth rhythm, octave ending and MIDI accents. Same MEMORY gesture. [Classic 0.1](bass/docs/panel.png) remains available. | `python -m bass.groove` |
 | [Keys chord variations](keys/README.md) | Nearest inversion, common-tone ties and momentary transpose. Standalone Thumb routine. | `python -m keys.phrase` |

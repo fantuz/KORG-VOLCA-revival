@@ -117,8 +117,8 @@ jobs:
       - name: Compare the Monotribe panel, Thumb program, event timing and exports
         if: matrix.track == 'replay'
         run: |
-          python -m unittest -v monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page firmware.test_tribe
-          node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs
+          python -m unittest -v monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
+          node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
       - name: Test the listening pages and offline restore
         if: matrix.track == 'replay'
         run: |
@@ -128,6 +128,8 @@ jobs:
           TEST_KEYS_REPLAY="$RUNNER_TEMP/keys.private.html" node firmware/test_replay_ui.cjs
           node firmware/test_keys_ui.cjs
           node monotribe/test_panel_ui.cjs
+          node monotribe/test_clock_ui.cjs
+          node monotribe/test_performance_ui.cjs
           node recovery/test_fm_ui.cjs
           node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs desktop/test_power.cjs workstation/test_long.cjs
           node recovery/test_restore_ui.cjs

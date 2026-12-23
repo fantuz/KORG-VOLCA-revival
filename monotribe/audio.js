@@ -1,5 +1,5 @@
-// A listening model for the panel sequencer. All timing comes from the rendered
-// steps. No AudioContext, wall clock, MIDI ports or external samples are needed.
+// Rendered takes use only the sequencer timeline. Live ribbon monitoring
+// uses a separate, caller-provided Web Audio context.
 ;(function () {
   'use strict'
 
@@ -8,8 +8,38 @@
     a: Object.freeze({wave:'saw', cutoff:1800, env:'decay'}),
     b: Object.freeze({wave:'square', cutoff:1100, env:'gate'})
   })
+  const analogDefaults = Object.freeze({
+    resonance:0, drive:0, depth:0, hold:24, target:'filter', seed:1
+  })
+  const holds = Object.freeze([1,2,3,4,6,8,12,24,48,96])
   function range(n, min, max) {
     return Number.isInteger(n) && n >= min && n <= max
+  }
+  function isPitch(n) {
+    return Number.isFinite(n) && n >= 0 && n <= 127
+  }
+  function patchFor(unit, settings) {
+    const p = {...defaults[unit], ...analogDefaults, ...settings}
+    if (!['saw','triangle','square'].includes(p.wave) ||
+        !['attack','decay','gate'].includes(p.env) ||
+        !Number.isFinite(p.cutoff) || p.cutoff < 100 || p.cutoff > 10000 ||
+        !range(p.resonance,0,100) || !range(p.drive,0,100) || !range(p.depth,0,100) ||
+        !holds.includes(p.hold) || !['filter','pitch','both'].includes(p.target) ||
+        !range(p.seed,1,65535))
+      throw new RangeError('Invalid Monotribe sound settings')
+    return p
+  }
+  const frequency = pitch => 440 * 2 ** ((pitch-69)/12)
+  const quality = p => .96 * 2 ** (p.resonance/40)
+  const trim = p => (p.wave === 'square' ? .20 : .30) / (1 + p.resonance/160)
+
+  // An indexed noise source means a seek never needs to replay old samples.
+  // Seed and absolute hold number determine a bipolar value, even over rests.
+  function heldValue(seed,index) {
+    let value = Math.imul(seed,0x9e3779b1) + Math.imul(index,0x6d2b79f5)
+    value = Math.imul(value ^ value>>>16,0x7feb352d)
+    value = Math.imul(value ^ value>>>15,0x846ca68b)
+    return ((value ^ value>>>16) >>> 0) / 2147483648 - 1
   }
   function checkRate(rate) {
     if (!range(rate, 8000, 192000)) throw new RangeError('Expected 8000–192000 samples per second')
@@ -33,32 +63,46 @@
     return 1 - 4*Math.abs(p-.5) + 4*d/3 * (corner(p,d) - corner(q,d))
   }
 
-  function synth(out, rate, {wave, cutoff, env}, note) {
-    const delta = Math.min(.46, 440 * 2 ** ((note.pitch - 69)/12) / rate)
-    // Two-pole low-pass with a slight peak near cutoff.
-    const w = tau * Math.min(.46, cutoff/rate)
-    const c = Math.cos(w), alpha = Math.sin(w) / (2 * .96)
-    const b = .5*(1-c)/(1+alpha), a1 = -2*c/(1+alpha), a2 = (1-alpha)/(1+alpha)
+  function synth(out, rate, patch, note) {
+    const {wave,env} = patch
+    const drive = patch.drive / 20, scale = drive ? 1/Math.tanh(drive) : 1
+    const damping = 1/quality(patch)
     const length = note.end - note.start
     const attack = Math.min(length*.45, rate * (env === 'attack' ? .045 : .0015))
     const release = Math.min(length*.3, rate*.005)
     const decay = env === 'decay' ? Math.exp(-1/(rate*.115)) : 1
-    let p = 0, z1 = 0, z2 = 0, gain = wave === 'square' ? .20 : .30
+    let p = 0, z1 = 0, z2 = 0, gain = trim(patch)
     let level = note.segments[0].level
+    let delta, g
     // A tie carries oscillator phase, filter state and envelope through the
     // boundary. Slew volume independently so a quiet pad can open into a loud one.
     for (const segment of note.segments) {
+      const target = Math.min(.46, frequency(segment.pitch)/rate)
+      const cutoff = Math.tan(Math.PI * Math.min(.46, segment.cutoff/rate))
+      delta ??= target
+      g ??= cutoff
+      // Retain phase and both integrator states when a held ribbon moves.
+      const glide = Math.min(segment.end - segment.start, Math.round(rate*.0015))
+      const bend = (target - delta)/glide, sweep = (cutoff - g)/glide
       const fade = Math.min(segment.end - segment.start, Math.round(rate*.003))
       const change = (segment.level - level)/fade
       for (let i=segment.start; i<segment.end; ++i) {
-        const x = oscillator(wave, p, delta) * b
-        const y = x + z1
-        z1 = 2*x - a1*y + z2
-        z2 = x - a2*y
+        // Two-pole state-variable low-pass with trapezoidal integrators.
+        // The feedback and cutoff can move without resetting filter history.
+        const x = oscillator(wave, p, delta)
+        const band = (z1 + g*(x-z2))/(1 + g*(g+damping))
+        const low = z2 + g*band
+        z1 = 2*band - z1
+        z2 = 2*low - z2
+        const y = drive ? Math.tanh(drive * low) * scale : low
         p += delta
         if (p >= 1) --p
         const envelope = Math.min(1, (i-note.start)/attack, (note.end-1-i)/release)
         out[i] += y * gain * level * envelope
+        if (i - segment.start < glide) {
+          delta = i+1 === segment.start+glide ? target : delta+bend
+          g = i+1 === segment.start+glide ? cutoff : g+sweep
+        }
         if (i - segment.start < fade)
           level = i+1 === segment.start+fade ? segment.level : level+change
         gain *= decay
@@ -123,21 +167,36 @@
         track.push({start, level:hit.level/127})
       }
       for (const n of row.notes) {
-        if (!range(n.pitch,0,127) || (n.tick !== 0 && n.tick !== 12) || !range(n.gate,1,24-n.tick) ||
+        const flux = n.flux === true
+        if (!isPitch(n.pitch) || !range(n.tick,0,23) || !range(n.gate,1,24-n.tick) ||
+            (n.flux !== undefined && typeof n.flux !== 'boolean') ||
+            (!flux && !Number.isInteger(n.pitch)) ||
             !range(row.volume,0,127) || typeof n.tie !== 'boolean')
           throw new RangeError('Invalid synth segment')
         const start = sample(row.index,n.tick), end = sample(row.index,n.tick+n.gate)
         let note = notes.at(-1)
         if (n.tie) {
-          if (n.tick || note?.end !== start || note.pitch !== n.pitch)
-            throw new RangeError('Tie requires a contiguous note of the same pitch')
+          if (note?.end !== start || note.flux !== flux || (!flux && note.pitch !== n.pitch))
+            throw new RangeError('Tie requires a contiguous pitch or ribbon stroke')
         } else {
           if (note && note.end > start) throw new RangeError('Overlapping synth notes')
-          note = {start, pitch:n.pitch, segments:[]}
+          note = {start, pitch:n.pitch, flux, segments:[]}
           notes.push(note)
         }
         note.end = end
-        note.segments.push({start, end, level:row.volume/127})
+        // A whole gate may span several holds. Split the controls at the
+        // exact tick boundaries without adding attacks or changing the gate.
+        for (let tick=n.tick; tick<n.tick+n.gate;) {
+          const at = row.index*24 + tick
+          const next = patch.depth ?
+            Math.min(n.tick+n.gate, tick+patch.hold-at%patch.hold) : n.tick+n.gate
+          const value = patch.depth*heldValue(patch.seed,Math.floor(at/patch.hold))/100
+          note.segments.push({start:sample(row.index,tick), end:sample(row.index,next),
+            pitch:n.pitch + (patch.target === 'filter' ? 0 : 12*value),
+            cutoff:patch.cutoff * (patch.target === 'pitch' ? 1 : 2 ** (3*value)),
+            level:row.volume/127})
+          tick = next
+        }
       }
     }
     for (const note of notes) synth(out, rate, patch, note)
@@ -164,9 +223,10 @@
     let previous = first
     const seen = {a:-1, b:-1}
     for (const f of frames) {
-      if (!Number.isSafeInteger(f.index) || f.index < 0 || f.index < previous ||
+      if (!Number.isSafeInteger(f.index) || !Number.isSafeInteger(f.index*24+23) ||
+          f.index < 0 || f.index < previous ||
           f.index-first >= 64 || !['a','b'].includes(f.unit) || seen[f.unit] === f.index ||
-          !Array.isArray(f.notes) || f.notes.length > 2 || !Array.isArray(f.hits) || f.hits.length > 24)
+          !Array.isArray(f.notes) || f.notes.length > 24 || !Array.isArray(f.hits) || f.hits.length > 24)
         throw new RangeError('Expected up to 64 ordered positions on A and B')
       previous = f.index
       seen[f.unit] = f.index
@@ -176,11 +236,7 @@
     const sample = (index,tick) => Math.round(((index-first)*24+tick)*15*rate/(24*bpm))
     const out = new Float32Array(sample(last,24))
     for (const unit of ['a','b']) {
-      const patch = {...defaults[unit], ...settings[unit]}
-      if (!['saw','triangle','square'].includes(patch.wave) ||
-          !['attack','decay','gate'].includes(patch.env) ||
-          !Number.isFinite(patch.cutoff) || patch.cutoff < 100 || patch.cutoff > 10000)
-        throw new RangeError('Invalid waveform, envelope or cutoff')
+      const patch = patchFor(unit,settings[unit])
       const rows = frames.filter(f => f.unit === unit)
       for (let i=0; i<rows.length;) {
         let j = i+1
@@ -191,6 +247,112 @@
     }
     for (let i=0; i<out.length; ++i) out[i] = .90 * Math.tanh(out[i])
     return out
+  }
+
+  // The preview starts its own sample-and-hold sequence on contact. A short
+  // control buffer clocks it on the audio thread, even between pointer moves.
+  function modulation(ctx, p, bpm, osc, filter, node) {
+    const width = 128, count = 256
+    const source = node(ctx.createBufferSource())
+    const buffer = ctx.createBuffer(1,width*count,ctx.sampleRate)
+    const samples = buffer.getChannelData(0)
+    for (let i=0; i<count; ++i)
+      samples.fill(heldValue(p.seed,i)*p.depth/100, i*width, (i+1)*width)
+    source.buffer = buffer
+    source.loop = true
+    source.playbackRate.value = width * 96 * bpm / (ctx.sampleRate * p.hold * 60)
+    function send(target,cents) {
+      const amount = node(ctx.createGain())
+      amount.gain.value = cents
+      source.connect(amount)
+      amount.connect(target)
+    }
+    if (p.target !== 'filter') send(osc.detune,1200)
+    if (p.target !== 'pitch') send(filter.detune,3600)
+    return source
+  }
+
+  // One native voice per ribbon contact. Its release stage is independent
+  // of the VCA so even a quick tap during the attack ends without a step.
+  function live(ctx, settings, bpm=120) {
+    const p = patchFor('a',settings)
+    if (!Number.isFinite(bpm) || bpm<40 || bpm>240) throw new RangeError('Invalid preview tempo')
+    const nodes = []
+    let osc, control, expression, release, done=false
+    function node(n) { nodes.push(n); return n }
+    function cleanup() {
+      for (const n of nodes) n.disconnect()
+      nodes.length = 0
+      if (osc) osc.onended = null
+      osc = control = expression = release = null
+    }
+    function check(pitch, volume) {
+      if (!isPitch(pitch) || !Number.isFinite(volume) || volume<0 || volume>127)
+        throw new RangeError('Invalid ribbon pitch or level')
+    }
+    function start(pitch,volume=100) {
+      if (done || osc) return
+      check(pitch,volume)
+      try {
+        osc = node(ctx.createOscillator())
+        const filter = node(ctx.createBiquadFilter())
+        const vca = node(ctx.createGain())
+        expression = node(ctx.createGain())
+        release = node(ctx.createGain())
+        osc.type = p.wave === 'saw' ? 'sawtooth' : p.wave
+        osc.frequency.value = frequency(pitch)
+        filter.type = 'lowpass'
+        filter.frequency.value = p.cutoff
+        filter.Q.value = 20*Math.log10(quality(p))
+        osc.connect(filter)
+        if (p.drive) {
+          // Leave headroom at the shaper input for the resonant peak.
+          const input = node(ctx.createGain()), shape = node(ctx.createWaveShaper())
+          input.gain.value = 1/6
+          const d = p.drive/20
+          shape.curve = Float32Array.from({length:2049},(_,i)=>
+            Math.tanh(6*d*(i/1024-1))/Math.tanh(d))
+          filter.connect(input)
+          input.connect(shape)
+          shape.connect(vca)
+        } else filter.connect(vca)
+        if (p.depth) control = modulation(ctx,p,bpm,osc,filter,node)
+        vca.connect(expression)
+        expression.connect(release)
+        release.connect(ctx.destination)
+        expression.gain.value = volume/127
+        const now = ctx.currentTime, peak = now + (p.env==='attack' ? .045 : .0015)
+        vca.gain.setValueAtTime(0,now)
+        vca.gain.linearRampToValueAtTime(trim(p),peak)
+        if (p.env==='decay') vca.gain.setTargetAtTime(0,peak,.115)
+        osc.onended = cleanup
+        control?.start(now)
+        osc.start(now)
+      } catch (error) {
+        done = true
+        cleanup()
+        throw error
+      }
+    }
+    function move(pitch,volume=100) {
+      if (done || !osc) return
+      check(pitch,volume)
+      const now = ctx.currentTime
+      osc.frequency.setTargetAtTime(frequency(pitch),now,.0015)
+      expression.gain.setTargetAtTime(volume/127,now,.003)
+    }
+    function stop() {
+      if (done) return
+      done = true
+      if (!osc) return
+      const now = ctx.currentTime
+      release.gain.setValueAtTime(1,now)
+      release.gain.linearRampToValueAtTime(0,now+.006)
+      control?.stop(now+.007)
+      osc.stop(now+.007)
+      if (ctx.state!=='running') cleanup()
+    }
+    return {start,move,stop}
   }
 
   function wav(samples, rate=44100) {
@@ -221,6 +383,6 @@
     return bytes
   }
 
-  globalThis.TribeAudio = Object.freeze({render, wav, defaults})
+  globalThis.TribeAudio = Object.freeze({render, wav, defaults, analogDefaults, holds, live})
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
 })()

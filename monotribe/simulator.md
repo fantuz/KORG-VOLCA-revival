@@ -1,8 +1,8 @@
 # Dual Monotribe firmware simulator
 
-**[Play in a browser](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Standalone HTML](../docs/monotribe.html) · [Project source](../firmware/tribe.s) · [Validation issue](https://github.com/fantuz/KORG-VOLCA-revival/issues/264)
+**[Play in a browser](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)** · [Standalone HTML](../docs/monotribe.html) · [Flux, sound, patterns and MIDI sync](performance.md) · [Compare two saves](../recovery/monotribe_performance.md)
 
-This experiment runs a new sequencer for two virtual instruments. Open the page, choose **Link** and press **Play**. The first loop takes four seconds at 120 BPM. For offline use, download the HTML file and open it locally. There are no external libraries, samples, MIDI requests or hardware connections. Save your work before closing the tab.
+This experiment runs a new sequencer for two virtual instruments. Open the page, choose **Link** and press **Play**. The first loop takes four seconds at 120 BPM. For offline use, download the HTML file and open it locally. The page needs no external libraries or samples. Only **Enable MIDI input** requests MIDI access. Save your work before closing the tab.
 
 ## Hear what a skipped pad changes
 
@@ -24,11 +24,11 @@ This experiment runs a new sequencer for two virtual instruments. Open the page,
 
 The two marks on a pad show its opening and midpoint. The white strips mark the current physical pad of each part on the selected unit. The miniature bars below the panel show event density in four six-tick intervals. Expand the trace for exact tick positions, pitches and levels. Tildes mark continued notes. Pitch zero is a playable note.
 
-**Playback loops the displayed 32 positions.** It does not advance to the next window by itself. An edit stops playback. The transport’s return button moves to the first position of the window. The left and right arrows beside its range select earlier or later windows. A new window starts without any previously held sound. The last window can extend into the following cycle. For a performance spanning all 560 demo positions, export the full cycle as MIDI.
+**With Chain off, playback loops the displayed 32 positions.** It does not advance to the next window by itself. An edit stops playback. The transport’s return button moves to the first position of the window. The left and right arrows beside its range select earlier or later windows. A new window starts without any previously held sound. The last window can extend into the following cycle. For a performance spanning all 560 demo positions, export the full cycle as MIDI.
 
 ## Keep a project or take it to a DAW
 
-**Save project** stores both units as `monotribe-panel/1` JSON, including disabled material, tone controls, tempo and playback mode. **Open** accepts this format and validates both units before replacing the project. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
+**Save project** stores both units, including disabled material, tone controls, tempo and playback mode. **Open** validates both legacy `monotribe-panel/1` files and [extended `monotribe-set/1` projects](performance.md#arrange-and-export) before replacing the project. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
 
 | Export | Contents |
 | --- | --- |
@@ -37,7 +37,7 @@ The two marks on a pad show its opening and midpoint. The white strips mark the 
 | Full cycle | One complete phase cycle from position 1, including silent turns |
 | Loop event trace | Absolute zero-based frame indices and local positions, one-based physical pad numbers, gates, ties, drum strikes and synth levels |
 
-Both MIDI exports use Standard MIDI File format 1 with 96 ticks per quarter, tempo, 4/4 time, named tracks and CC11 for synth expression. Consecutive tied segments form one held MIDI note. The synth uses velocity 96 for a main attack and 86 for a midpoint. Drum notes last one tick. Assign each drum track to a kit listening across its channels. Channel 10 remains available to Studio’s Beats lane.
+[Chain exports](performance.md#arrange-and-export) follow the saved order and include separate audio, MIDI and trace options. All MIDI exports use Standard MIDI File format 1 with 96 ticks per quarter, tempo, 4/4 time, named tracks and CC11 for synth expression. Consecutive tied pad segments form one held MIDI note. Flux slides use pitch bends and can reattack on very large jumps. The synth uses velocity 96 for a main attack and 86 for a midpoint. Drum notes last one tick. Assign each drum track to a kit listening across its channels. Channel 10 remains available to Studio’s Beats lane.
 
 | Unit | Synth | Kick (36) | Snare (38) | Hat (42) |
 | --- | ---: | ---: | ---: | ---: |
@@ -52,7 +52,9 @@ The [314-byte Thumb-2 program](../firmware/tribe.s) reads a four-byte header and
 
 The browser’s [small instruction interpreter](cpu.js) runs the bundled program for each visible loop. It checks every decoded frame against the [browser sequencer](panel.js). The page builder also embeds the unedited demo trace from [Unicorn](../firmware/tribe.py), checked against the [Python model](panel.py). The 32-step demo takes 16,584 interpreted instructions. This number describes the virtual program’s work, not the device’s clock speed. Audio synthesis, solo pad audition and full-cycle MIDI rendering are separate software functions.
 
-The code SHA-256 is `c80e2fbcadca6099711a112f011312d4a970ac64dfde2d74a5b2fdf7d088eda2`. The instruction interpreter supports only forms used in this program. No project can supply executable code.
+A second [ribbon program](../firmware/ribbon.s) produces tick-level pitch and gate traces for Flux. [Verify a set or chain](performance.md#verify-a-set) using the same dependencies below.
+
+The pad code SHA-256 is `c80e2fbcadca6099711a112f011312d4a970ac64dfde2d74a5b2fdf7d088eda2`. The instruction interpreter supports only forms used in the two programs. No project can supply executable code.
 
 ## Verify your own loop
 
@@ -80,12 +82,14 @@ To regenerate the self-contained page and repeat the automated comparisons, use 
 
 ```console
 python -m monotribe.page
-python -m unittest monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page firmware.test_tribe
-node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs
+python -m unittest monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
+node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
 node monotribe/test_panel_ui.cjs
+node monotribe/test_clock_ui.cjs
+node monotribe/test_performance_ui.cjs
 ```
 
-The CPU tests exercise skipped pads, rests, roll collisions, zero pitch, all 24 gate lengths, handoffs, the final 16-bit position and the program’s memory limits. Forty generated edits compare both interpreters with both reference models. The browser test reopens a saved edit, rejects invalid projects, examines MIDI and WAV output and checks for unwanted network and device requests.
+The CPU tests exercise skipped pads, rests, roll collisions, zero pitch, all 24 gate lengths, handoffs, the final 16-bit position and the program’s memory limits. Forty generated edits compare both interpreters with both reference models. The browser checks cover legacy and extended saves, invalid imports, mouse and keyboard recording, chained playback, fake MIDI inputs, clock loss, downloads and unwanted requests.
 
 ## Evidence and assumptions
 
@@ -93,4 +97,4 @@ KORG’s [sequencer overview](https://www.korg.com/us/products/dj/monotribe/page
 
 This project chooses a sixteenth-note grid of 24 ticks per pad, 12 ticks per half, 1–4 evenly spaced strikes per nonzero half and one synth volume value per pad. The audio model keeps the oscillator and envelope going on a valid tie and smooths level changes. A linked handoff cuts the outgoing unit’s tails. Eight-position turns and local phase retention with different part lengths remain hypotheses for the physical instruments.
 
-The experiment uses original code. It does not run KORG firmware or emulate the original electronics, analog circuitry, continuous Flux gestures, ribbon sampling, interrupts, SYNC pulses or modified MIDI ports. It cannot back up, recover or update a device. Keep any eventual observations for A and B separate in the [SYNC worksheet](../recovery/tribe_sync.md). The [physical validation tracker](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) remains open.
+The experiment uses original code. Its ribbon sampling, analog sound, pattern chaining and MIDI clock follower are software models. KORG firmware, chip interrupts, physical SYNC signals and retrofit circuitry are outside the simulation. It cannot back up, recover or update a device. Keep any eventual observations for A and B separate in the [SYNC worksheet](../recovery/tribe_sync.md). The [physical validation tracker](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) remains open.
