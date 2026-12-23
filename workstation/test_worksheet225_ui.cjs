@@ -60,7 +60,7 @@ const validateSource=(source,b)=>{
   ].join('\n')
   return [long,pairs,piece(b,'  // A short trial can expire','  // Bound pending permissions')]
 }
-const validators=validateSource(read('workstation/long_rehearsal.js'),read('workstation/benchmark.js'))
+const validators=validateSource(require('./pre230_worksheet.cjs')(read('workstation/long_rehearsal.js')),read('workstation/benchmark.js'))
 const tests=async page=>{
  const requests=[],errors=[],blocked=[]
  await page.addInitScript(()=>{
