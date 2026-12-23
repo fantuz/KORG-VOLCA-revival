@@ -1,0 +1,2793 @@
+{
+  "run": 51428737281,
+  "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+  "jobs": {
+    "158915774213": [
+      {
+        "fixture": "held-executable",
+        "exitCode": 7,
+        "readerMs": null,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "recheck": {
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        }
+      },
+      {
+        "fixture": "held-editor",
+        "exitCode": 7,
+        "readerMs": null,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "recheck": {
+          "fileRole": "editor",
+          "codes": [
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            0,
+            94,
+            203,
+            297
+          ],
+          "result": "available"
+        }
+      },
+      {
+        "fixture": "held-metadata",
+        "exitCode": 7,
+        "readerMs": null,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "recheck": {
+          "fileRole": "metadata",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            93,
+            203,
+            297,
+            406,
+            500,
+            593,
+            703,
+            797,
+            906,
+            1000,
+            1109,
+            1203,
+            1297,
+            1406,
+            1500,
+            1609,
+            1703,
+            1812,
+            1906,
+            1984
+          ],
+          "result": "still-busy"
+        }
+      },
+      {
+        "fixture": "denied-metadata",
+        "exitCode": 7,
+        "readerMs": null,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "access-denied",
+            "winerror": 5,
+            "attempts": 5,
+            "codes": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "reader-80",
+        "exitCode": 0,
+        "readerMs": 78,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 2,
+            "codes": [
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "reader-300",
+        "exitCode": 0,
+        "readerMs": 297,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 3,
+            "codes": [
+              32,
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "reader-900",
+        "exitCode": 0,
+        "readerMs": 891,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 7,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "unlocked",
+        "exitCode": 0,
+        "readerMs": null,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "editor-opened-during-setup",
+        "exitCode": 7,
+        "readerMs": 78,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 2,
+            "codes": [
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "recheck": null
+      },
+      {
+        "fixture": "staggered-releases",
+        "observations": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ],
+            "samplesMs": [
+              0,
+              94,
+              188,
+              297,
+              391,
+              500
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              32,
+              32,
+              32,
+              0
+            ],
+            "samplesMs": [
+              0,
+              94,
+              188,
+              297
+            ],
+            "result": "available"
+          }
+        ]
+      },
+      {
+        "fixture": "long-reader",
+        "releaseTargetMs": 3000,
+        "gate": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ],
+            "samplesMs": [
+              0,
+              94,
+              203,
+              297,
+              407,
+              500,
+              594,
+              703,
+              797,
+              907,
+              1000,
+              1110,
+              1203,
+              1297,
+              1407,
+              1500,
+              1610,
+              1703,
+              1813,
+              1907,
+              1985
+            ],
+            "result": "still-busy"
+          }
+        ],
+        "followup": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              0
+            ],
+            "samplesMs": [
+              2250,
+              2500,
+              2750,
+              3000,
+              3250
+            ],
+            "result": "available"
+          }
+        ]
+      },
+      {
+        "fixture": "resource-reader",
+        "readerCode": 32,
+        "during": {
+          "state": "observed",
+          "categories": {
+            "fixture": 1
+          }
+        },
+        "after": {
+          "state": "observed",
+          "categories": {}
+        },
+        "recheck": {
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        }
+      },
+      {
+        "fixture": "transition",
+        "sequence": 0,
+        "stage": "upgrade",
+        "fileRole": "executable",
+        "targetMs": 120,
+        "readerMs": 125,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 2,
+            "codes": [
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 0,
+        "stage": "rollback",
+        "fileRole": "editor",
+        "targetMs": null,
+        "readerMs": null,
+        "exitCode": 7,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "retryAfterRefusal": true,
+        "projectPreserved": true,
+        "before": "next",
+        "after": "prior"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 0,
+        "stage": "retry",
+        "fileRole": "metadata",
+        "targetMs": 780,
+        "readerMs": 781,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 7,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 1,
+        "stage": "upgrade",
+        "fileRole": "editor",
+        "targetMs": 780,
+        "readerMs": 781,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 7,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 1,
+        "stage": "rollback",
+        "fileRole": "metadata",
+        "targetMs": 120,
+        "readerMs": 125,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 2,
+            "codes": [
+              32,
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "next",
+        "after": "prior"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 1,
+        "stage": "retry",
+        "fileRole": "executable",
+        "targetMs": null,
+        "readerMs": null,
+        "exitCode": 7,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "retryAfterRefusal": true,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 2,
+        "stage": "upgrade",
+        "fileRole": "metadata",
+        "targetMs": null,
+        "readerMs": null,
+        "exitCode": 7,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "retryAfterRefusal": true,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 2,
+        "stage": "rollback",
+        "fileRole": "executable",
+        "targetMs": 780,
+        "readerMs": 782,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 7,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "next",
+        "after": "prior"
+      },
+      {
+        "fixture": "transition",
+        "sequence": 2,
+        "stage": "retry",
+        "fileRole": "editor",
+        "targetMs": 120,
+        "readerMs": 125,
+        "exitCode": 0,
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 2,
+            "codes": [
+              32,
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "retryAfterRefusal": false,
+        "projectPreserved": true,
+        "before": "prior",
+        "after": "next"
+      },
+      {
+        "fixture": "reserved-during-metadata",
+        "exitCode": 7,
+        "during": {
+          "executable": 32,
+          "editor": 32
+        },
+        "after": {
+          "executable": 0,
+          "editor": 0,
+          "metadata": 0
+        },
+        "decisions": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ],
+        "originalIntact": true
+      },
+      {
+        "fixture": "portable-handoff",
+        "releaseTargetMs": 4250,
+        "gate": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ],
+            "samplesMs": [
+              0,
+              94,
+              203,
+              297,
+              390,
+              500,
+              594,
+              703,
+              797,
+              906,
+              1000,
+              1094,
+              1203,
+              1297,
+              1406,
+              1500,
+              1609,
+              1703,
+              1812,
+              1906,
+              1984
+            ],
+            "result": "still-busy"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "followup": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              0
+            ],
+            "samplesMs": [
+              2250,
+              2500,
+              2750,
+              3000,
+              3250,
+              3500,
+              3750,
+              4000,
+              4250
+            ],
+            "result": "available"
+          }
+        ],
+        "secondReaderCodes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "refusal": "refused",
+        "originalIntact": true,
+        "snapshotSha256": "f982eec1e5e598e66f03f64409ee257aaa327a7b31f67ed11f4fefed599955fd",
+        "restoredSha256": "f982eec1e5e598e66f03f64409ee257aaa327a7b31f67ed11f4fefed599955fd",
+        "workingProfilePreserved": true,
+        "retryAfterRefusal": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 0,
+        "stage": "upgrade",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 0,
+        "stage": "rollback",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 0,
+        "stage": "retry",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 1,
+        "stage": "upgrade",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 1,
+        "stage": "rollback",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 1,
+        "stage": "retry",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 2,
+        "stage": "upgrade",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 2,
+        "stage": "rollback",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "setup",
+        "sequence": 2,
+        "stage": "retry",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "exitCode": 3,
+        "initial": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "metadata",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          }
+        ],
+        "final": [
+          {
+            "fileRole": "executable",
+            "decision": "ready",
+            "reason": "available",
+            "winerror": 0,
+            "attempts": 1,
+            "codes": [
+              0
+            ]
+          },
+          {
+            "fileRole": "editor",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          }
+        ]
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 0,
+        "stage": "upgrade",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "retire",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "restoredAfterRetire": false
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 0,
+        "stage": "rollback",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 0,
+        "stage": "retry",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 1,
+        "stage": "upgrade",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 1,
+        "stage": "rollback",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "retire",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "restoredAfterRetire": false
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 1,
+        "stage": "retry",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 2,
+        "stage": "upgrade",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 2,
+        "stage": "rollback",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "promote",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "restoredAfterRetire": true
+      },
+      {
+        "fixture": "late-reader",
+        "package": "portable",
+        "sequence": 2,
+        "stage": "retry",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "projectPreserved": true,
+        "workingProfilePreserved": true,
+        "snapshotSha256": "fa62ab6f7df2b96fd2c781d49b0878ab043504a4e21dc8e5cac0972b1ab25680",
+        "retryAfterRefusal": true,
+        "blocked": {
+          "action": "retire",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "restoredAfterRetire": false
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "editor",
+        "originalIntact": false,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "metadata",
+        "originalIntact": false,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "complete",
+          "metadata": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "occupied-promotion",
+        "package": "portable",
+        "destinationPreserved": true,
+        "candidatePreserved": true,
+        "retiredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "stage": "upgrade",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5"
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "editor",
+        "originalIntact": false,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "metadata",
+        "originalIntact": false,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "complete",
+          "metadata": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "restoredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "retryAfterRefusal": true,
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "occupied-promotion",
+        "package": "portable",
+        "destinationPreserved": true,
+        "candidatePreserved": true,
+        "retiredSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "stage": "rollback",
+        "rollbackSha256": "e0faa9ec256660c3a5bc02c5ad959a46da4cffc38e5700b5f9a6fde740128cd8",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5"
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "editor",
+        "originalIntact": false,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "setup",
+        "fileRole": "metadata",
+        "originalIntact": false,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "exitCode": 5,
+        "initialReady": true,
+        "finalReady": true,
+        "placement": {
+          "executable": "complete",
+          "editor": "complete",
+          "metadata": "interrupted"
+        },
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "executable",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "executable",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "editor",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "editor",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "promotion-reader",
+        "package": "portable",
+        "fileRole": "metadata",
+        "originalIntact": true,
+        "restoredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "retryAfterRefusal": true,
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5",
+        "placement": {
+          "action": "blocked",
+          "fileRole": "metadata",
+          "winerror": 32
+        },
+        "finalReady": true,
+        "readerCode": 32
+      },
+      {
+        "fixture": "occupied-promotion",
+        "package": "portable",
+        "destinationPreserved": true,
+        "candidatePreserved": true,
+        "retiredSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "stage": "retry",
+        "rollbackSha256": "662572547d8d88beb88cbb39c04eabe3e5113a75a92bd216a10130d6348fea0b",
+        "workingProfilePreserved": true,
+        "projectPreserved": true,
+        "snapshotSha256": "fe741808df31562f512e52e2eab78b42c048c41d9dba18004fcf55bd2ce9bce5"
+      }
+    ],
+    "158915773834": [
+      {
+        "fixture": "independent-recovery",
+        "fileRole": "editor",
+        "version": "2.28.0",
+        "edition": "portable",
+        "registeredPathChecked": false,
+        "projectValidated": true,
+        "interruptedProjectBytes": 32,
+        "partialSha256": "bdd1f7b3b47f7f0c3eb4917cddd8da266ed7a354b928f8a76cd07054179a636d",
+        "partialPreserved": true,
+        "reuseRefused": true,
+        "profileInterruption": {
+          "store": "Local Storage",
+          "sourceBytes": 187493,
+          "copiedBytes": 32,
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "sha256": "be738ca8b58dd1d83b9e2c502972460c4a8f52ac001e381f1cc09b757a548664",
+          "verificationRefused": true,
+          "reuseRefused": true,
+          "review": {
+            "format": "studio-windows-partial/1",
+            "action": "preserve-and-retry",
+            "application": "missing",
+            "profile": "different",
+            "project": "match"
+          }
+        },
+        "seed": {
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+          "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970"
+        },
+        "exitReads": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "observed": [
+          {
+            "stage": "seed",
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "matchingProcesses": null,
+            "follow": []
+          },
+          {
+            "stage": "rollback",
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "matchingProcesses": null,
+            "follow": []
+          }
+        ],
+        "drives": {
+          "application": "D:",
+          "working": "D:",
+          "snapshot": "C:",
+          "interrupted": "D:",
+          "restored": "D:",
+          "distinctVolumes": true
+        },
+        "packageSha256": "adb8d3b5807674f38492be38c9b338ad04b21f552a91156c60df7234fbb3119c",
+        "launcherAbsent": true,
+        "refusal": "reader",
+        "readerCode": 32,
+        "refusedSha256": "ebddced1587badb874b129427fa44af1f64983c89f1fee810e767130d2812750",
+        "snapshot": {
+          "format": "studio-windows-copy/1",
+          "version": "2.28.0",
+          "application": "171a20f5ced6d0d2424b45269960dc8296a22ee2f8f1244727d6b06ec3c67571",
+          "profile": "6fb29754f127f599d63575feb02cc2a89708d410a62e1aa6b6fd4730ded6aa8b",
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "sha256": "ebddced1587badb874b129427fa44af1f64983c89f1fee810e767130d2812750"
+        },
+        "restoredSha256": "ebddced1587badb874b129427fa44af1f64983c89f1fee810e767130d2812750",
+        "workingPreserved": true,
+        "snapshotPreserved": true,
+        "reopened": {
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+          "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+          "samples": 3
+        }
+      },
+      {
+        "fixture": "independent-recovery",
+        "fileRole": "metadata",
+        "version": "2.28.0",
+        "edition": "setup",
+        "registeredPathChecked": true,
+        "projectValidated": true,
+        "interruptedProjectBytes": 32,
+        "partialSha256": "bdd1f7b3b47f7f0c3eb4917cddd8da266ed7a354b928f8a76cd07054179a636d",
+        "partialPreserved": true,
+        "reuseRefused": true,
+        "profileInterruption": {
+          "store": "Local Storage",
+          "sourceBytes": 187493,
+          "copiedBytes": 32,
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "sha256": "4076e463f5708dec09ae3ac6eaf033dd705046382d1496674df3039ebfd4134f",
+          "verificationRefused": true,
+          "reuseRefused": true,
+          "review": {
+            "format": "studio-windows-partial/1",
+            "action": "preserve-and-retry",
+            "application": "missing",
+            "profile": "different",
+            "project": "match"
+          }
+        },
+        "seed": {
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+          "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970"
+        },
+        "exitReads": [
+          {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "editor",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          {
+            "fileRole": "metadata",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          }
+        ],
+        "observed": [
+          {
+            "stage": "seed",
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "matchingProcesses": null,
+            "follow": []
+          },
+          {
+            "stage": "rollback",
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "matchingProcesses": null,
+            "follow": []
+          }
+        ],
+        "drives": {
+          "application": "C:",
+          "working": "D:",
+          "snapshot": "C:",
+          "interrupted": "D:",
+          "restored": "D:",
+          "distinctVolumes": true
+        },
+        "packageSha256": "3cad39f8f64efb2fb57230f66969de4b22446ea6ab2c95484c69d1fa16453dae",
+        "launcherAbsent": true,
+        "refusal": "occupied",
+        "readerCode": null,
+        "refusedSha256": "341230b483649f3f7dfcbcafc0d2336584142c5c063c17b2fcbfd4d6d52a26ff",
+        "snapshot": {
+          "format": "studio-windows-copy/1",
+          "version": "2.28.0",
+          "application": "63ff617d5156a645980f9f61245f683bb5dbe293c04fb1c219b83c71e6e54c9e",
+          "profile": "56e339b3a2124d04e5cb917c8cce85551216a9144cd194be902658d2ab0f04c0",
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "sha256": "341230b483649f3f7dfcbcafc0d2336584142c5c063c17b2fcbfd4d6d52a26ff"
+        },
+        "restoredSha256": "341230b483649f3f7dfcbcafc0d2336584142c5c063c17b2fcbfd4d6d52a26ff",
+        "workingPreserved": true,
+        "snapshotPreserved": true,
+        "reopened": {
+          "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+          "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+          "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+          "samples": 3
+        }
+      }
+    ]
+  }
+}

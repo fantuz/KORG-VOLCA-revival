@@ -1,0 +1,2815 @@
+{
+  "release": {
+    "run": 51428723612,
+    "jobs": {
+      "158944001004": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "Linux-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-linux-amd64.tar.gz": "ba23f4ae27dd4d70fa01058a4f91f402a7dd8c0010f5246ef761ebc2a76fc1a4",
+          "volca-revival-studio_2.29.0_amd64.deb": "8e9843dd17945e831ee6a6c72069a9fc5069daabed4f11ad742b1989af9d388f"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.29.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "6912704c2349f5e7d365cd4c282b2bf471bead7bbbc1a2bd8d2b946ca6ee467c",
+            "restoredSha256": "6912704c2349f5e7d365cd4c282b2bf471bead7bbbc1a2bd8d2b946ca6ee467c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "8e6610eb79a0961951e06d3289bb6ee8d928b5daf9917319c4b7019cf041517a",
+            "toSha256": "ba23f4ae27dd4d70fa01058a4f91f402a7dd8c0010f5246ef761ebc2a76fc1a4",
+            "removed": true
+          },
+          "volca-revival-studio_2.29.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "ad1695c173aefc28eb1348c2f16ac16cd30a899cf7405e7176288bb183cdb3d1",
+            "restoredSha256": "ad1695c173aefc28eb1348c2f16ac16cd30a899cf7405e7176288bb183cdb3d1",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "111b3a17d2025059ddb70d1afea026d8b1d0eeebbbb7b21599722a2e0660b64c",
+            "toSha256": "8e9843dd17945e831ee6a6c72069a9fc5069daabed4f11ad742b1989af9d388f",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "158954349635": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "macOS-ARM64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-macos-arm64.dmg": "c3777c4ecf3a4feb5a21373852c0629845074597da4a37d1e512150098224a41"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "b12160996b8ba72ebdda1911139ba0c4e2be9cdfecd3e4bae6f97b7d28f09aa9",
+            "restoredSha256": "b12160996b8ba72ebdda1911139ba0c4e2be9cdfecd3e4bae6f97b7d28f09aa9",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "93e1f42921a3f232fb0d3bdc1d6a6314db51a4b83aa833f6375ef1145b007eec",
+            "toSha256": "c3777c4ecf3a4feb5a21373852c0629845074597da4a37d1e512150098224a41",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "158944001112": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "macOS-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-macos-x64.dmg": "156da0d31520a5d14416abe9afbafa2fdeb1910349e4372b19086656b8aa89b6"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "d5be4ee2aa766798dc4c3474f6e24f9a91addd74772284c902a7b1c71b04b3be",
+            "restoredSha256": "d5be4ee2aa766798dc4c3474f6e24f9a91addd74772284c902a7b1c71b04b3be",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "7439b0d83aa28ef72720d8d81f8e9385f48aca2a5a182f18d2ff825837a6c433",
+            "toSha256": "156da0d31520a5d14416abe9afbafa2fdeb1910349e4372b19086656b8aa89b6",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "158944001011": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "Windows-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-windows-x64.zip": "97a0fbeeff22fe9f5347e932374df8ca85df518d87cb878a207e438c9d668da4"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "aab7ef357100f81fe92610caaa491b12dfb38e6db40044611f9d64a7eb96b399",
+            "restoredSha256": "aab7ef357100f81fe92610caaa491b12dfb38e6db40044611f9d64a7eb96b399",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "adb8d3b5807674f38492be38c9b338ad04b21f552a91156c60df7234fbb3119c",
+            "toSha256": "97a0fbeeff22fe9f5347e932374df8ca85df518d87cb878a207e438c9d668da4",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "158944001156": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "Windows-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "fa9fc72e701fce764db947f234a9aafd011be5e05360453f602c2634804ee7e2",
+            "restoredSha256": "fa9fc72e701fce764db947f234a9aafd011be5e05360453f602c2634804ee7e2",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "3cad39f8f64efb2fb57230f66969de4b22446ea6ab2c95484c69d1fa16453dae",
+            "toSha256": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "6b27223e645539edecc1ee0d43bf16020ecee124ba22b6b75e8ef7cdfeb544a1",
+            "profileSha256": "fa9fc72e701fce764db947f234a9aafd011be5e05360453f602c2634804ee7e2",
+            "shortcutSha256": "8f24f954f26e74fbfd75b20763bd00c7febbd9a38bcd1903221af1c0d0178a60"
+          },
+          "after": {
+            "treeSha256": "6b27223e645539edecc1ee0d43bf16020ecee124ba22b6b75e8ef7cdfeb544a1",
+            "profileSha256": "fa9fc72e701fce764db947f234a9aafd011be5e05360453f602c2634804ee7e2",
+            "shortcutSha256": "8f24f954f26e74fbfd75b20763bd00c7febbd9a38bcd1903221af1c0d0178a60"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.28.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 1,
+            "driverDoneMs": 35,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 26
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.28.0",
+            "observerDelayMs": 2,
+            "appClosedMs": 1,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 2
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.28.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 2,
+            "driverDoneMs": 35,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "reopen",
+            "version": "2.28.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 1,
+            "driverDoneMs": 38,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          },
+          {
+            "stage": "open",
+            "version": "2.29.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "restart",
+            "version": "2.29.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 1,
+            "driverDoneMs": 35,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "rollback",
+            "version": "2.28.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 2,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "retry",
+            "version": "2.29.0",
+            "observerDelayMs": 4,
+            "appClosedMs": 1,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 4
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.29.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 1,
+            "driverDoneMs": 40,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 11
+          }
+        ],
+        "edition": "setup"
+      }
+    }
+  },
+  "windowsDiagnostic": {
+    "run": 51430028312,
+    "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+    "testedRevision": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+    "jobs": {
+      "158926317264": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "Windows-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "ffebbd54f974b0087a9404a0cdf4fb0d022bdce466b1f454c9081f8547187cbc",
+            "restoredSha256": "ffebbd54f974b0087a9404a0cdf4fb0d022bdce466b1f454c9081f8547187cbc",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "3cad39f8f64efb2fb57230f66969de4b22446ea6ab2c95484c69d1fa16453dae",
+            "toSha256": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "39f9239baa7d8eb6ed7c011465ec0d5ed088ab76527805bf395bad9d1df9a35e",
+            "profileSha256": "ffebbd54f974b0087a9404a0cdf4fb0d022bdce466b1f454c9081f8547187cbc",
+            "shortcutSha256": "3479524f2a0e3c6704ae65e991ee403ce3623f7c57acbe9355e76cd788544151"
+          },
+          "after": {
+            "treeSha256": "39f9239baa7d8eb6ed7c011465ec0d5ed088ab76527805bf395bad9d1df9a35e",
+            "profileSha256": "ffebbd54f974b0087a9404a0cdf4fb0d022bdce466b1f454c9081f8547187cbc",
+            "shortcutSha256": "3479524f2a0e3c6704ae65e991ee403ce3623f7c57acbe9355e76cd788544151"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.28.0",
+            "observerDelayMs": 18,
+            "appClosedMs": 1,
+            "driverDoneMs": 36,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 33
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.28.0",
+            "observerDelayMs": 3,
+            "appClosedMs": 2,
+            "driverDoneMs": 37,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 19
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.28.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 3,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "reopen",
+            "version": "2.28.0",
+            "observerDelayMs": 1,
+            "appClosedMs": 1,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 1
+          },
+          {
+            "stage": "open",
+            "version": "2.29.0",
+            "observerDelayMs": 25,
+            "appClosedMs": 2,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 25
+          },
+          {
+            "stage": "restart",
+            "version": "2.29.0",
+            "observerDelayMs": 2,
+            "appClosedMs": 3,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 2
+          },
+          {
+            "stage": "rollback",
+            "version": "2.28.0",
+            "observerDelayMs": 14,
+            "appClosedMs": 2,
+            "driverDoneMs": 36,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 14
+          },
+          {
+            "stage": "retry",
+            "version": "2.29.0",
+            "observerDelayMs": 13,
+            "appClosedMs": 2,
+            "driverDoneMs": 36,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 28
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.29.0",
+            "observerDelayMs": 13,
+            "appClosedMs": 2,
+            "driverDoneMs": 39,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 29
+          }
+        ],
+        "edition": "setup"
+      }
+    }
+  },
+  "interruptedAttempts": [
+    {
+      "run": 51430028312,
+      "job": 158920306615,
+      "stage": "reopen-reader",
+      "exitReads": [
+        {
+          "at": "2026-12-23T20:25:16.938+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 22,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:16.938+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 22,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:16.938+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 22,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:21.971+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 23,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:21.971+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 23,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:21.971+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 23,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:26.804+00:00",
+          "phase": "exit-read",
+          "state": "still-busy",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            94,
+            203,
+            297,
+            406,
+            500,
+            609,
+            703,
+            797,
+            906,
+            1000,
+            1109,
+            1203,
+            1312,
+            1406,
+            1500,
+            1609,
+            1703,
+            1812,
+            1906,
+            1984
+          ],
+          "result": "still-busy"
+        },
+        {
+          "at": "2026-12-23T20:25:26.805+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:26.805+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:26.830+00:00",
+          "phase": "exit-resources",
+          "state": "observed",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "startedMs": 1984,
+          "endedMs": 2016,
+          "categories": {
+            "console": 1
+          }
+        },
+        {
+          "at": "2026-12-23T20:25:27.822+00:00",
+          "phase": "exit-followup",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            2250,
+            2500,
+            2750,
+            3000
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:25:27.822+00:00",
+          "phase": "exit-processes",
+          "state": "observed",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "matchingProcesses": 0,
+          "startedMs": 1984,
+          "endedMs": 2250
+        }
+      ]
+    },
+    {
+      "run": 51430028312,
+      "job": 158921576721,
+      "stage": "reopen-only",
+      "exitReads": [
+        {
+          "at": "2026-12-23T20:27:05.658+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 26,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:05.658+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 26,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:05.658+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 26,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            16
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:12.700+00:00",
+          "phase": "exit-read",
+          "state": "still-busy",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            109,
+            203,
+            297,
+            406,
+            500,
+            609,
+            703,
+            813,
+            906,
+            1000,
+            1109,
+            1203,
+            1313,
+            1406,
+            1500,
+            1609,
+            1703,
+            1813,
+            1906,
+            1984
+          ],
+          "result": "still-busy"
+        },
+        {
+          "at": "2026-12-23T20:27:12.700+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:12.700+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:12.724+00:00",
+          "phase": "exit-resources",
+          "state": "observed",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "startedMs": 1984,
+          "endedMs": 2016,
+          "categories": {
+            "console": 1
+          }
+        },
+        {
+          "at": "2026-12-23T20:27:13.717+00:00",
+          "phase": "exit-followup",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            2250,
+            2500,
+            2750,
+            3000
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:27:13.717+00:00",
+          "phase": "exit-processes",
+          "state": "observed",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 22,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "matchingProcesses": 0,
+          "startedMs": 1984,
+          "endedMs": 2219
+        }
+      ]
+    },
+    {
+      "run": 51430028312,
+      "job": 158922918530,
+      "stage": "retry",
+      "exitReads": [
+        {
+          "at": "2026-12-23T20:29:05.898+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:05.898+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:05.898+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "seed",
+          "version": "2.28.0",
+          "observerDelayMs": 18,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:11.109+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:11.109+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:11.111+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-only",
+          "version": "2.28.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 24,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:13.879+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:13.879+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:13.879+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen-reader",
+          "version": "2.28.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:16.936+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 2,
+          "driverDoneMs": 25,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:16.936+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 2,
+          "driverDoneMs": 25,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:16.936+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "reopen",
+          "version": "2.28.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 2,
+          "driverDoneMs": 25,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:29.325+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "open",
+          "version": "2.29.0",
+          "observerDelayMs": 14,
+          "appClosedMs": 2,
+          "driverDoneMs": 24,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:29.325+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "open",
+          "version": "2.29.0",
+          "observerDelayMs": 14,
+          "appClosedMs": 2,
+          "driverDoneMs": 24,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:29.325+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "open",
+          "version": "2.29.0",
+          "observerDelayMs": 14,
+          "appClosedMs": 2,
+          "driverDoneMs": 24,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:30.484+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "restart",
+          "version": "2.29.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 26,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:30.484+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "restart",
+          "version": "2.29.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 26,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:30.484+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "restart",
+          "version": "2.29.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 26,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:44.751+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "rollback",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 25,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:44.751+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "rollback",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 25,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:44.751+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "rollback",
+          "version": "2.28.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 25,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:58.779+00:00",
+          "phase": "exit-read",
+          "state": "still-busy",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            93,
+            203,
+            296,
+            406,
+            500,
+            593,
+            703,
+            796,
+            906,
+            1000,
+            1109,
+            1203,
+            1296,
+            1406,
+            1500,
+            1609,
+            1703,
+            1812,
+            1906,
+            1984
+          ],
+          "result": "still-busy"
+        },
+        {
+          "at": "2026-12-23T20:29:58.779+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:58.779+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:29:58.834+00:00",
+          "phase": "exit-resources",
+          "state": "observed",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "startedMs": 1984,
+          "endedMs": 2046,
+          "categories": {
+            "console": 1
+          }
+        },
+        {
+          "at": "2026-12-23T20:30:01.050+00:00",
+          "phase": "exit-followup",
+          "state": "available",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            2250,
+            2500,
+            2750,
+            3000,
+            3250,
+            3500,
+            3750,
+            4000,
+            4250
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-23T20:30:01.050+00:00",
+          "phase": "exit-processes",
+          "state": "observed",
+          "stage": "retry",
+          "version": "2.29.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "matchingProcesses": 0,
+          "startedMs": 1984,
+          "endedMs": 2265
+        }
+      ]
+    }
+  ],
+  "independentRechecks": {
+    "run": 51436972473,
+    "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+    "testedRevision": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+    "jobs": {
+      "158944294929": {
+        "format": "studio-install/1",
+        "version": "2.29.0",
+        "runner": "Windows-X64",
+        "commit": "3d90f6461a9704249aeaa8d8b248c4cecd7c2587",
+        "digests": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.29.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "9ebafbec90e36b9d55785bbc0642f3a8818d4e11ca3a5fd8312c1b32785e6148",
+            "restoredSha256": "9ebafbec90e36b9d55785bbc0642f3a8818d4e11ca3a5fd8312c1b32785e6148",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.28.0",
+            "fromSha256": "3cad39f8f64efb2fb57230f66969de4b22446ea6ab2c95484c69d1fa16453dae",
+            "toSha256": "925b8fbf1d915adafadb240f31122ebb9283657e7f599d70aa0957a7ea35f742",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "cce17c4414962146434c26b397167c7c019cbe52e6f80d66b3f4c3b1469eb058",
+            "profileSha256": "9ebafbec90e36b9d55785bbc0642f3a8818d4e11ca3a5fd8312c1b32785e6148",
+            "shortcutSha256": "7b22fda0d807902224bbe15146c14c1bfa02607a83a7897eb280ee656fb74b11"
+          },
+          "after": {
+            "treeSha256": "cce17c4414962146434c26b397167c7c019cbe52e6f80d66b3f4c3b1469eb058",
+            "profileSha256": "9ebafbec90e36b9d55785bbc0642f3a8818d4e11ca3a5fd8312c1b32785e6148",
+            "shortcutSha256": "7b22fda0d807902224bbe15146c14c1bfa02607a83a7897eb280ee656fb74b11"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.28.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 2,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.28.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 23
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.28.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "reopen",
+            "version": "2.28.0",
+            "observerDelayMs": 1,
+            "appClosedMs": 2,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 1
+          },
+          {
+            "stage": "open",
+            "version": "2.29.0",
+            "observerDelayMs": 4,
+            "appClosedMs": 2,
+            "driverDoneMs": 32,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 4
+          },
+          {
+            "stage": "restart",
+            "version": "2.29.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 30,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "rollback",
+            "version": "2.28.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 11
+          },
+          {
+            "stage": "retry",
+            "version": "2.29.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 2,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.29.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 1,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          }
+        ],
+        "edition": "setup"
+      }
+    }
+  }
+}

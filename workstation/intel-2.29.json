@@ -1,0 +1,4846 @@
+{
+  "run": 51428742645,
+  "job": 158936605371,
+  "results": [
+    {
+      "id": "228a",
+      "trials": [
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 94.7,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 1237.374,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 429.569,
+            "waitMs": 1168.5,
+            "firstProgressMs": 200,
+            "checks": 16,
+            "steady": 0,
+            "contextMs": 9.1,
+            "graphMs": 15.2,
+            "resumeMs": 0.1,
+            "clockMs": 1170.8,
+            "recorderMs": 0.7
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 170.5,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 11.222,
+          "actionToAudioMs": 202.331,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 75.465,
+            "waitMs": 162.5,
+            "firstProgressMs": 34.3,
+            "checks": 5,
+            "steady": 1,
+            "contextMs": 0.6,
+            "graphMs": 8.2,
+            "resumeMs": 0,
+            "clockMs": 162.8,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 40.3,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 20.893,
+          "actionToAudioMs": 222.131,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 87.075,
+            "waitMs": 169.7,
+            "firstProgressMs": 30.7,
+            "checks": 7,
+            "steady": 2,
+            "contextMs": 14.1,
+            "graphMs": 7.2,
+            "resumeMs": 0,
+            "clockMs": 170,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 73.1,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 595.874,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 417.959,
+            "waitMs": 542.9,
+            "firstProgressMs": 24.7,
+            "checks": 10,
+            "steady": 0,
+            "contextMs": 0.7,
+            "graphMs": 10.1,
+            "resumeMs": 0,
+            "clockMs": 543.2,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 92.9,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 240.374,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 400,
+            "clockAgeMs": 104.49,
+            "waitMs": 178.2,
+            "firstProgressMs": 27.7,
+            "checks": 7,
+            "steady": 3,
+            "contextMs": 13.2,
+            "graphMs": 6.6,
+            "resumeMs": 0,
+            "clockMs": 178.3,
+            "recorderMs": 0.8
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 68.5,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 180.431,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 121.905,
+            "waitMs": 113.1,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 10.8,
+            "graphMs": 23.1,
+            "resumeMs": 0,
+            "clockMs": 113.5,
+            "recorderMs": 2.6
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 35.1,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 189.954,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 152.2,
+            "firstProgressMs": 30.8,
+            "checks": 8,
+            "steady": 1,
+            "contextMs": 0.6,
+            "graphMs": 6.2,
+            "resumeMs": 0,
+            "clockMs": 152.4,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 81.7,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 635.474,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 452.789,
+            "waitMs": 584.5,
+            "firstProgressMs": 21.2,
+            "checks": 13,
+            "steady": 0,
+            "contextMs": 5.3,
+            "graphMs": 3.8,
+            "resumeMs": 0,
+            "clockMs": 584.7,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 143.5,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 73.006,
+          "actionToAudioMs": 573.722,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 307.664,
+            "waitMs": 419.5,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 3,
+            "contextMs": 0.5,
+            "graphMs": 14.6,
+            "resumeMs": 0,
+            "clockMs": 423.6,
+            "recorderMs": 0.8
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 167.7,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 137.854,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 23.9,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 1,
+            "contextMs": 7.4,
+            "graphMs": 37.6,
+            "resumeMs": 0,
+            "clockMs": 24.1,
+            "recorderMs": 18.4
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 209.6,
+          "maxResidualMs": 0.261,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 199.831,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 104.49,
+            "waitMs": 131.6,
+            "firstProgressMs": 131.6,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 0.5,
+            "graphMs": 15.3,
+            "resumeMs": 0,
+            "clockMs": 131.8,
+            "recorderMs": 1.8
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 151.1,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 79.74,
+          "actionToAudioMs": 795.722,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 365.714,
+            "waitMs": 632.7,
+            "firstProgressMs": 0,
+            "checks": 11,
+            "steady": 0,
+            "contextMs": 0.8,
+            "graphMs": 26.7,
+            "resumeMs": 0,
+            "clockMs": 632.8,
+            "recorderMs": 1.1
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 78.5,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 55.591,
+          "actionToAudioMs": 587.622,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 330.884,
+            "waitMs": 381.1,
+            "firstProgressMs": 0,
+            "checks": 7,
+            "steady": 1,
+            "contextMs": 54.7,
+            "graphMs": 14.7,
+            "resumeMs": 1.8,
+            "clockMs": 381.5,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 73.2,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 82.585,
+          "actionToAudioMs": 617.317,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 400.544,
+            "waitMs": 501,
+            "firstProgressMs": 25.6,
+            "checks": 13,
+            "steady": 1,
+            "contextMs": 0.5,
+            "graphMs": 8.9,
+            "resumeMs": 0,
+            "clockMs": 501.1,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 72.4,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 88.39,
+          "actionToAudioMs": 704.517,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 412.154,
+            "waitMs": 515.9,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 57.3,
+            "graphMs": 24.5,
+            "resumeMs": 0,
+            "clockMs": 516,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 75.5,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 73.006,
+          "actionToAudioMs": 506.422,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 290.249,
+            "waitMs": 362,
+            "firstProgressMs": 28,
+            "checks": 9,
+            "steady": 3,
+            "contextMs": 0.5,
+            "graphMs": 9,
+            "resumeMs": 0,
+            "clockMs": 362.2,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 104.4,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 693.624,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 313.469,
+            "waitMs": 461.1,
+            "firstProgressMs": 0,
+            "checks": 8,
+            "steady": 2,
+            "contextMs": 59.3,
+            "graphMs": 35.3,
+            "resumeMs": 0,
+            "clockMs": 461.4,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 59.3,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 124.654,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 42.8,
+            "firstProgressMs": 0,
+            "checks": 2,
+            "steady": 0,
+            "contextMs": 6.1,
+            "graphMs": 24.8,
+            "resumeMs": 0,
+            "clockMs": 42.9,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 289.8,
+          "maxResidualMs": 37.052,
+          "restarts": 0,
+          "lateVoices": 1,
+          "firstMarginMs": 44,
+          "minMarginMs": -43.075,
+          "actionToAudioMs": 597.855,
+          "startup": {
+            "policy": "warm",
+            "targetMs": 40,
+            "clockAgeMs": 110.295,
+            "waitMs": 0.1,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 6.5,
+            "graphMs": 368.6,
+            "resumeMs": 0,
+            "clockMs": 0.7,
+            "recorderMs": 134.5
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 164.7,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 54.638,
+          "actionToAudioMs": 666.822,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 319.274,
+            "waitMs": 414.5,
+            "firstProgressMs": 0,
+            "checks": 10,
+            "steady": 1,
+            "contextMs": 11.5,
+            "graphMs": 106,
+            "resumeMs": 0.1,
+            "clockMs": 414.6,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 77.1,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 615.822,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 359.909,
+            "waitMs": 457.9,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 5.2,
+            "graphMs": 15.4,
+            "resumeMs": 0,
+            "clockMs": 460.4,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 230.3,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 128.654,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 42.4,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 5.5,
+            "graphMs": 19.3,
+            "resumeMs": 0,
+            "clockMs": 44.4,
+            "recorderMs": 9.2
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 85,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 201.531,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 58.05,
+            "waitMs": 85.1,
+            "firstProgressMs": 0,
+            "checks": 3,
+            "steady": 0,
+            "contextMs": 29.2,
+            "graphMs": 36.3,
+            "resumeMs": 0,
+            "clockMs": 85.4,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 81.1,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 57.552,
+          "actionToAudioMs": 375.022,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 104.49,
+            "waitMs": 224.4,
+            "firstProgressMs": 27.7,
+            "checks": 10,
+            "steady": 4,
+            "contextMs": 5.7,
+            "graphMs": 10,
+            "resumeMs": 0,
+            "clockMs": 224.5,
+            "recorderMs": 0.5
+          }
+        }
+      ],
+      "minute": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 183.3,
+        "sustainedGuards": 149,
+        "minMarginMs": 45.166,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 54.65,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 54.604,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 48.731,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.965,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 45.166,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 314.718,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 327.388,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 345.132,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 61121.7,
+        "audioClockMs": 60215.147,
+        "clocks": [
+          {
+            "maxGapMs": 69.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7640.4,
+            "audioClockMs": 7639.365
+          },
+          {
+            "maxGapMs": 169.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7617.6,
+            "audioClockMs": 7523.265
+          },
+          {
+            "maxGapMs": 146.7,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7483.5,
+            "audioClockMs": 7471.02
+          },
+          {
+            "maxGapMs": 153.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7599.8,
+            "audioClockMs": 7505.85
+          },
+          {
+            "maxGapMs": 183.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7965.9,
+            "audioClockMs": 7514.558
+          },
+          {
+            "maxGapMs": 173,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7555.3,
+            "audioClockMs": 7491.338
+          },
+          {
+            "maxGapMs": 126.9,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7532.5,
+            "audioClockMs": 7517.46
+          },
+          {
+            "maxGapMs": 99.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7726.7,
+            "audioClockMs": 7552.29
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1004.4,
+            1004.263
+          ],
+          [
+            1000.5,
+            998.458
+          ],
+          [
+            1026.2,
+            1027.483
+          ],
+          [
+            1000.7,
+            1001.361
+          ],
+          [
+            1009,
+            1007.166
+          ],
+          [
+            1000.4,
+            1004.263
+          ],
+          [
+            1002.1,
+            998.458
+          ],
+          [
+            1035.3,
+            1039.093
+          ],
+          [
+            1003,
+            998.458
+          ],
+          [
+            1039.9,
+            1039.093
+          ],
+          [
+            1000.1,
+            981.043
+          ],
+          [
+            1012.9,
+            1001.361
+          ],
+          [
+            1009.4,
+            1001.361
+          ],
+          [
+            1016.8,
+            995.556
+          ],
+          [
+            1001.6,
+            966.531
+          ],
+          [
+            1018,
+            1018.776
+          ],
+          [
+            1003.3,
+            1001.361
+          ],
+          [
+            1022.8,
+            1027.483
+          ],
+          [
+            1020.4,
+            1015.873
+          ],
+          [
+            1013.9,
+            1010.068
+          ],
+          [
+            1003.1,
+            998.458
+          ],
+          [
+            1021.1,
+            1021.678
+          ],
+          [
+            1018.4,
+            914.286
+          ],
+          [
+            1012.2,
+            1018.776
+          ],
+          [
+            1033.9,
+            1033.288
+          ],
+          [
+            1012.5,
+            1012.971
+          ],
+          [
+            1022.8,
+            1024.58
+          ],
+          [
+            1083.2,
+            1033.288
+          ],
+          [
+            1012.8,
+            1062.313
+          ],
+          [
+            1005.2,
+            1004.263
+          ],
+          [
+            1010.6,
+            1010.068
+          ],
+          [
+            1018.1,
+            1018.776
+          ],
+          [
+            1005.6,
+            986.848
+          ],
+          [
+            1006.9,
+            937.506
+          ],
+          [
+            1045.3,
+            798.186
+          ],
+          [
+            1017.8,
+            957.823
+          ],
+          [
+            1015.8,
+            960.726
+          ]
+        ],
+        "after20": [
+          [
+            1039.5,
+            1039.093
+          ],
+          [
+            1021.8,
+            986.848
+          ],
+          [
+            1022.1,
+            1001.361
+          ],
+          [
+            1012.1,
+            1010.068
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1090.7,
+            1053.605
+          ],
+          [
+            1019.1,
+            1047.8
+          ],
+          [
+            1009.6,
+            1010.068
+          ],
+          [
+            1007.5,
+            1010.068
+          ],
+          [
+            1016.9,
+            998.458
+          ],
+          [
+            1015.1,
+            1015.873
+          ],
+          [
+            1000.6,
+            1001.361
+          ],
+          [
+            1067.7,
+            1071.02
+          ],
+          [
+            1006,
+            981.043
+          ],
+          [
+            1008.3,
+            1033.288
+          ],
+          [
+            1018.1,
+            998.458
+          ],
+          [
+            1070.6,
+            1073.923
+          ],
+          [
+            1022.4,
+            1021.678
+          ],
+          [
+            1010.4,
+            1010.068
+          ],
+          [
+            1017.1,
+            952.018
+          ],
+          [
+            1000,
+            998.458
+          ],
+          [
+            1022,
+            946.213
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655488,
+          "wavFrames": 2655488,
+          "jumps": 585
+        }
+      }
+    },
+    {
+      "id": "229a",
+      "trials": [
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 92.6,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 29.195,
+          "minMarginMs": 29.195,
+          "actionToAudioMs": 1013.974,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 417.959,
+            "waitMs": 591,
+            "firstProgressMs": 122.5,
+            "checks": 10,
+            "steady": 1,
+            "contextMs": 366.4,
+            "graphMs": 12,
+            "resumeMs": 0,
+            "clockMs": 593.1,
+            "recorderMs": 1.1
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 63,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 398.854,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 2,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 60.952,
+            "waitMs": 312.7,
+            "firstProgressMs": 130,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 5.7,
+            "graphMs": 42.5,
+            "resumeMs": 0,
+            "clockMs": 318.6,
+            "recorderMs": 2.1
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 67.7,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 221.754,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 1,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 127.6,
+            "firstProgressMs": 21.4,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 57.8,
+            "graphMs": 5.5,
+            "resumeMs": 0,
+            "clockMs": 127.8,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 109.7,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 680.074,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 458.594,
+            "waitMs": 631.2,
+            "firstProgressMs": 105.2,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 0.6,
+            "graphMs": 6.2,
+            "resumeMs": 0,
+            "clockMs": 631.4,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 88.4,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 752.574,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 493.424,
+            "waitMs": 697.9,
+            "firstProgressMs": 22.1,
+            "checks": 11,
+            "steady": 0,
+            "contextMs": 6,
+            "graphMs": 6.5,
+            "resumeMs": 0,
+            "clockMs": 698.1,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 57.8,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 177.454,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 3,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 139.4,
+            "firstProgressMs": 47.6,
+            "checks": 4,
+            "steady": 0,
+            "contextMs": 1.3,
+            "graphMs": 5.7,
+            "resumeMs": 0,
+            "clockMs": 139.6,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 196.9,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 206.331,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 127.71,
+            "waitMs": 112.7,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 27.6,
+            "graphMs": 33.6,
+            "resumeMs": 0,
+            "clockMs": 113,
+            "recorderMs": 1.7
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 169,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 711.874,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 400.544,
+            "waitMs": 659,
+            "firstProgressMs": 41.4,
+            "checks": 9,
+            "steady": 1,
+            "contextMs": 1,
+            "graphMs": 9.5,
+            "resumeMs": 0,
+            "clockMs": 659.3,
+            "recorderMs": 0.7
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 212,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 125.098,
+          "minMarginMs": 65.228,
+          "actionToAudioMs": 720.124,
+          "earlyChordSteps": 1,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 319.274,
+            "waitMs": 519.7,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 35.2,
+            "graphMs": 22,
+            "resumeMs": 0,
+            "clockMs": 525.3,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 96.1,
+          "maxResidualMs": 0.261,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 458.731,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 238.005,
+            "waitMs": 261.7,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 32.6,
+            "graphMs": 98,
+            "resumeMs": 0,
+            "clockMs": 261.9,
+            "recorderMs": 15.9
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 54.7,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 327.454,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 182,
+            "firstProgressMs": 0,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 79.4,
+            "graphMs": 13.3,
+            "resumeMs": 0.1,
+            "clockMs": 184,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 94.3,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 73.006,
+          "actionToAudioMs": 622.222,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 359.909,
+            "waitMs": 475.3,
+            "firstProgressMs": 22.7,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 0.6,
+            "graphMs": 10.9,
+            "resumeMs": 0,
+            "clockMs": 475.4,
+            "recorderMs": 0.9
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 75.1,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 79.74,
+          "actionToAudioMs": 509.422,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 284.444,
+            "waitMs": 357.4,
+            "firstProgressMs": 28.3,
+            "checks": 8,
+            "steady": 3,
+            "contextMs": 6.5,
+            "graphMs": 10.8,
+            "resumeMs": 0,
+            "clockMs": 357.5,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 66.6,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 97.098,
+          "minMarginMs": 85.488,
+          "actionToAudioMs": 834.117,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 476.009,
+            "waitMs": 713.3,
+            "firstProgressMs": 25.6,
+            "checks": 10,
+            "steady": 0,
+            "contextMs": 1,
+            "graphMs": 12.5,
+            "resumeMs": 0,
+            "clockMs": 713.8,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 74.3,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 88.39,
+          "actionToAudioMs": 747.917,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 487.619,
+            "waitMs": 619.7,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 6.3,
+            "graphMs": 15.1,
+            "resumeMs": 0,
+            "clockMs": 620,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 95,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 653.422,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 371.519,
+            "waitMs": 506.7,
+            "firstProgressMs": 26,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 0.6,
+            "graphMs": 11.3,
+            "resumeMs": 0,
+            "clockMs": 506.8,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 278.4,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 72.053,
+          "actionToAudioMs": 612.622,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 307.664,
+            "waitMs": 374,
+            "firstProgressMs": 0,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 72.9,
+            "graphMs": 31,
+            "resumeMs": 0,
+            "clockMs": 374.1,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 571.1,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 163.454,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 79.8,
+            "firstProgressMs": 0,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 6.7,
+            "graphMs": 25.9,
+            "resumeMs": 0,
+            "clockMs": 80.1,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 136.7,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 31.591,
+          "actionToAudioMs": 155.731,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 58.05,
+            "waitMs": 79.4,
+            "firstProgressMs": 0,
+            "checks": 2,
+            "steady": 0,
+            "contextMs": 5.8,
+            "graphMs": 19.2,
+            "resumeMs": 0,
+            "clockMs": 79.6,
+            "recorderMs": 0.7
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 381.7,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 781.322,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 348.299,
+            "waitMs": 602.9,
+            "firstProgressMs": 0,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 15,
+            "graphMs": 28.3,
+            "resumeMs": 0,
+            "clockMs": 603.3,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 138.2,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 122.195,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 790.122,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 359.909,
+            "waitMs": 611.8,
+            "firstProgressMs": 0,
+            "checks": 4,
+            "steady": 0,
+            "contextMs": 24.9,
+            "graphMs": 18.4,
+            "resumeMs": 0,
+            "clockMs": 612,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 143.8,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 249.554,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 178.7,
+            "firstProgressMs": 23,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 6,
+            "graphMs": 10.6,
+            "resumeMs": 0,
+            "clockMs": 179,
+            "recorderMs": 3.7
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 57.3,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 162.054,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 16.8,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 1,
+            "contextMs": 69.4,
+            "graphMs": 19.5,
+            "resumeMs": 0,
+            "clockMs": 17,
+            "recorderMs": 5.7
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 102.3,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 62.325,
+          "actionToAudioMs": 721.022,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 336.689,
+            "waitMs": 545.6,
+            "firstProgressMs": 0,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 13.7,
+            "graphMs": 26.8,
+            "resumeMs": 0,
+            "clockMs": 545.8,
+            "recorderMs": 0.4
+          }
+        }
+      ],
+      "minute": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 297.052,
+        "lateSteps": 1,
+        "lateVoices": 5,
+        "restarts": 1,
+        "maxGapMs": 800.8,
+        "sustainedGuards": 231,
+        "minMarginMs": -386.785,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 61.396,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 297.052
+          },
+          {
+            "ordinary": 5,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": -386.785,
+            "signal": true,
+            "restarts": 1,
+            "peakMs": 297.052
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 57.8,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 67.772,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 165.465,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 49.348,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 160.505,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 95.686,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          }
+        ],
+        "late": [
+          {
+            "step": 94,
+            "voice": 3,
+            "source": "ordinary",
+            "track": 8,
+            "note": 42,
+            "offsetTicks": 0,
+            "dueMs": 12500,
+            "readyMs": 12880.98,
+            "marginMs": -380.98,
+            "shiftMs": 380.98,
+            "stepMs": 170.494,
+            "wakeMs": 800.8
+          },
+          {
+            "step": 94,
+            "voice": 4,
+            "source": "ordinary",
+            "track": 12,
+            "note": 42,
+            "offsetTicks": 0,
+            "dueMs": 12500,
+            "readyMs": 12880.98,
+            "marginMs": -380.98,
+            "shiftMs": 380.98,
+            "stepMs": 170.494,
+            "wakeMs": 800.8
+          },
+          {
+            "step": 94,
+            "voice": 5,
+            "source": "ordinary",
+            "track": 15,
+            "note": 43,
+            "offsetTicks": 0,
+            "dueMs": 12500,
+            "readyMs": 12880.98,
+            "marginMs": -380.98,
+            "shiftMs": 380.98,
+            "stepMs": 170.494,
+            "wakeMs": 800.8
+          },
+          {
+            "step": 94,
+            "voice": 6,
+            "source": "ordinary",
+            "track": 17,
+            "note": 42,
+            "offsetTicks": 0,
+            "dueMs": 12500,
+            "readyMs": 12880.98,
+            "marginMs": -380.98,
+            "shiftMs": 380.98,
+            "stepMs": 170.494,
+            "wakeMs": 800.8
+          },
+          {
+            "step": 94,
+            "voice": 7,
+            "source": "ordinary",
+            "track": 20,
+            "note": 75,
+            "offsetTicks": 0,
+            "dueMs": 12500,
+            "readyMs": 12886.785,
+            "marginMs": -386.785,
+            "shiftMs": 380.98,
+            "stepMs": 170.494,
+            "wakeMs": 800.8
+          }
+        ],
+        "playbackMs": 63233.3,
+        "audioClockMs": 60505.397,
+        "clocks": [
+          {
+            "maxGapMs": 92.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7823.9,
+            "audioClockMs": 7636.463
+          },
+          {
+            "maxGapMs": 800.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 9065.3,
+            "audioClockMs": 7854.15
+          },
+          {
+            "maxGapMs": 208.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7911.3,
+            "audioClockMs": 7444.898
+          },
+          {
+            "maxGapMs": 374.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 8181.9,
+            "audioClockMs": 7494.24
+          },
+          {
+            "maxGapMs": 132.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7621,
+            "audioClockMs": 7511.655
+          },
+          {
+            "maxGapMs": 127.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7536,
+            "audioClockMs": 7540.68
+          },
+          {
+            "maxGapMs": 148.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7463.8,
+            "audioClockMs": 7459.41
+          },
+          {
+            "maxGapMs": 102.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7630.1,
+            "audioClockMs": 7563.9
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1011.4,
+            1010.068
+          ],
+          [
+            1009.8,
+            969.433
+          ],
+          [
+            1021.3,
+            1021.678
+          ],
+          [
+            1001.8,
+            969.433
+          ],
+          [
+            1019.7,
+            1021.678
+          ],
+          [
+            1026.5,
+            960.726
+          ],
+          [
+            1021.6,
+            972.336
+          ],
+          [
+            1008.2,
+            1010.068
+          ],
+          [
+            1002.9,
+            986.848
+          ],
+          [
+            1015.2,
+            1015.873
+          ],
+          [
+            1055.9,
+            998.458
+          ],
+          [
+            1007.6,
+            960.726
+          ],
+          [
+            1064.6,
+            536.961
+          ],
+          [
+            1018.3,
+            844.626
+          ],
+          [
+            1022.7,
+            728.526
+          ],
+          [
+            1013.6,
+            952.018
+          ],
+          [
+            1004,
+            963.628
+          ],
+          [
+            1018.6,
+            963.628
+          ],
+          [
+            1022.2,
+            1021.678
+          ],
+          [
+            1016.8,
+            870.748
+          ],
+          [
+            1017.6,
+            1021.678
+          ],
+          [
+            1002.6,
+            905.578
+          ],
+          [
+            1000.9,
+            917.188
+          ],
+          [
+            1031.6,
+            937.506
+          ],
+          [
+            1009,
+            1015.873
+          ],
+          [
+            1241.3,
+            899.773
+          ],
+          [
+            1019.2,
+            786.576
+          ],
+          [
+            1015.6,
+            914.286
+          ],
+          [
+            1001.4,
+            989.751
+          ],
+          [
+            1015.4,
+            1015.873
+          ],
+          [
+            1004.6,
+            1007.166
+          ],
+          [
+            1008.2,
+            1007.166
+          ],
+          [
+            1007.2,
+            1007.166
+          ],
+          [
+            1006.4,
+            981.043
+          ],
+          [
+            1016.5,
+            1015.873
+          ],
+          [
+            1001.4,
+            1001.361
+          ],
+          [
+            1019.1,
+            1004.263
+          ],
+          [
+            1004.3,
+            975.238
+          ],
+          [
+            1046.8,
+            1015.873
+          ]
+        ],
+        "after20": [
+          [
+            1021.3,
+            1021.678
+          ],
+          [
+            1048.5,
+            1050.703
+          ],
+          [
+            1012.9,
+            1010.068
+          ],
+          [
+            1015.3,
+            1015.873
+          ],
+          [
+            1010.5,
+            1010.068
+          ],
+          [
+            1010.4,
+            1012.971
+          ],
+          [
+            1028,
+            1027.483
+          ],
+          [
+            1010.1,
+            1010.068
+          ],
+          [
+            1002.9,
+            1001.361
+          ],
+          [
+            1004.8,
+            1004.263
+          ],
+          [
+            1012.1,
+            1015.873
+          ],
+          [
+            1000.6,
+            998.458
+          ],
+          [
+            1000.7,
+            1004.263
+          ],
+          [
+            1074.2,
+            1073.923
+          ],
+          [
+            1015.3,
+            1012.971
+          ],
+          [
+            1016.2,
+            1015.873
+          ],
+          [
+            1064.9,
+            1036.19
+          ],
+          [
+            1010.1,
+            1010.068
+          ],
+          [
+            1020.3,
+            1015.873
+          ],
+          [
+            1016.2,
+            986.848
+          ],
+          [
+            1006.3,
+            1004.263
+          ],
+          [
+            1015.7,
+            1015.873
+          ]
+        ],
+        "stall": {
+          "step": 94,
+          "wakeMs": 800.8,
+          "entryMs": 170.494,
+          "late": 5,
+          "marginMs": -386.785,
+          "phaseMs": 0,
+          "next": {
+            "step": 95,
+            "entryMs": -261.785,
+            "marginMs": 29.195,
+            "phaseMs": 296.78499999999985
+          }
+        },
+        "status": "ok",
+        "recorder": {
+          "frames": 2668544,
+          "wavFrames": 2668544,
+          "jumps": 641
+        },
+        "restartLog": {
+          "events": [
+            {
+              "step": 95,
+              "gapMs": 800.8,
+              "originalMs": 12625,
+              "dueMs": 12625,
+              "lateMs": 261.785,
+              "shiftMs": 296.785,
+              "queuedMs": 12921.785,
+              "recover": false
+            }
+          ],
+          "endOffsetMs": 296.785,
+          "wakes": [
+            [
+              {
+                "nextStep": 93,
+                "depth": 3,
+                "windowMs": 208,
+                "marginMs": 422.819,
+                "gapMs": 23.5
+              },
+              {
+                "nextStep": 93,
+                "depth": 2,
+                "windowMs": 208,
+                "marginMs": 376.379,
+                "gapMs": 64.6
+              },
+              {
+                "nextStep": 93,
+                "depth": 2,
+                "windowMs": 208,
+                "marginMs": 364.769,
+                "gapMs": 15.8
+              },
+              {
+                "nextStep": 93,
+                "depth": 0,
+                "windowMs": 208,
+                "marginMs": 68.714,
+                "gapMs": 800.8
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "229b",
+      "trials": [
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 93.5,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 29.195,
+          "minMarginMs": 29.195,
+          "actionToAudioMs": 1021.074,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 412.154,
+            "waitMs": 527.5,
+            "firstProgressMs": 128.6,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 436.3,
+            "graphMs": 12.3,
+            "resumeMs": 0,
+            "clockMs": 530.2,
+            "recorderMs": 0.8
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 69.8,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 233.554,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 4,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 191.4,
+            "firstProgressMs": 37.7,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 1,
+            "graphMs": 9.8,
+            "resumeMs": 0,
+            "clockMs": 192.1,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 70.6,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 286.154,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 5,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 125.2,
+            "firstProgressMs": 10.8,
+            "checks": 6,
+            "steady": 2,
+            "contextMs": 124.1,
+            "graphMs": 5.8,
+            "resumeMs": 0,
+            "clockMs": 125.5,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 93.9,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 454.674,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 400,
+            "clockAgeMs": 348.299,
+            "waitMs": 407.3,
+            "firstProgressMs": 25.5,
+            "checks": 8,
+            "steady": 3,
+            "contextMs": 0.5,
+            "graphMs": 4.9,
+            "resumeMs": 0.1,
+            "clockMs": 407.4,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 92.8,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 29.461,
+          "actionToAudioMs": 740.674,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 505.034,
+            "waitMs": 692.4,
+            "firstProgressMs": 26.8,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 0.7,
+            "graphMs": 5.3,
+            "resumeMs": 0,
+            "clockMs": 692.7,
+            "recorderMs": 0.5
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 62.3,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 223.354,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 180,
+            "firstProgressMs": 16.4,
+            "checks": 11,
+            "steady": 0,
+            "contextMs": 5.8,
+            "graphMs": 6.6,
+            "resumeMs": 0,
+            "clockMs": 180.3,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 68.7,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 124.654,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 4,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 63.855,
+            "waitMs": 89.3,
+            "firstProgressMs": 30.1,
+            "checks": 6,
+            "steady": 2,
+            "contextMs": 0.6,
+            "graphMs": 3.9,
+            "resumeMs": 0,
+            "clockMs": 89.5,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 93,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 528.074,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 400,
+            "clockAgeMs": 296.054,
+            "waitMs": 481.6,
+            "firstProgressMs": 21.4,
+            "checks": 7,
+            "steady": 3,
+            "contextMs": 0.5,
+            "graphMs": 3.9,
+            "resumeMs": 0,
+            "clockMs": 481.9,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 98.7,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 557.122,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 336.689,
+            "waitMs": 394.9,
+            "firstProgressMs": 0,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 6,
+            "graphMs": 17.9,
+            "resumeMs": 0,
+            "clockMs": 398.5,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 59.3,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 154.754,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 85.2,
+            "firstProgressMs": 48.9,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 0.6,
+            "graphMs": 18.1,
+            "resumeMs": 0,
+            "clockMs": 85.5,
+            "recorderMs": 0.1
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 39,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 194.554,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 133.1,
+            "firstProgressMs": 94,
+            "checks": 8,
+            "steady": 1,
+            "contextMs": 0.7,
+            "graphMs": 10,
+            "resumeMs": 0,
+            "clockMs": 133.2,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 94.6,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 122.195,
+          "minMarginMs": 73.006,
+          "actionToAudioMs": 556.622,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 336.689,
+            "waitMs": 405.4,
+            "firstProgressMs": 26.2,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 6.1,
+            "graphMs": 10.2,
+            "resumeMs": 0,
+            "clockMs": 405.6,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 82,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 664.422,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 307.664,
+            "waitMs": 516.6,
+            "firstProgressMs": 27.6,
+            "checks": 5,
+            "steady": 1,
+            "contextMs": 0.5,
+            "graphMs": 12.3,
+            "resumeMs": 0,
+            "clockMs": 516.9,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 100,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 88.39,
+          "actionToAudioMs": 604.517,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 406.349,
+            "waitMs": 483.3,
+            "firstProgressMs": 22.8,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 5.1,
+            "graphMs": 9.2,
+            "resumeMs": 0,
+            "clockMs": 483.4,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 71.9,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 88.39,
+          "actionToAudioMs": 722.917,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 429.569,
+            "waitMs": 608.6,
+            "firstProgressMs": 151,
+            "checks": 13,
+            "steady": 0,
+            "contextMs": 0.4,
+            "graphMs": 7.1,
+            "resumeMs": 0,
+            "clockMs": 608.8,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 89.8,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 522.422,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 307.664,
+            "waitMs": 373.1,
+            "firstProgressMs": 20.3,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 5,
+            "graphMs": 9.4,
+            "resumeMs": 0,
+            "clockMs": 373.2,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 294.8,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 615.522,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 394.739,
+            "waitMs": 467.6,
+            "firstProgressMs": 22.3,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 0.4,
+            "graphMs": 12.7,
+            "resumeMs": 0,
+            "clockMs": 467.7,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 104.9,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 133.354,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 46.44,
+            "waitMs": 46,
+            "firstProgressMs": 0,
+            "checks": 3,
+            "steady": 2,
+            "contextMs": 16.2,
+            "graphMs": 20.2,
+            "resumeMs": 0,
+            "clockMs": 46.1,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 135.1,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 390.854,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 267.6,
+            "firstProgressMs": 78.6,
+            "checks": 12,
+            "steady": 0,
+            "contextMs": 43.4,
+            "graphMs": 29,
+            "resumeMs": 0,
+            "clockMs": 267.8,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 197.8,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 631.622,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 359.909,
+            "waitMs": 467.9,
+            "firstProgressMs": 0,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 7.3,
+            "graphMs": 20.5,
+            "resumeMs": 0,
+            "clockMs": 468.9,
+            "recorderMs": 0.7
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 166.6,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 568.522,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 342.494,
+            "waitMs": 412.2,
+            "firstProgressMs": 0,
+            "checks": 5,
+            "steady": 0,
+            "contextMs": 6.3,
+            "graphMs": 15.1,
+            "resumeMs": 0,
+            "clockMs": 412.4,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 49.3,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 200.154,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 130.1,
+            "firstProgressMs": 26.4,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 7.1,
+            "graphMs": 11.9,
+            "resumeMs": 0,
+            "clockMs": 130.4,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 64,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 44,
+          "actionToAudioMs": 140.454,
+          "earlyChordSteps": 0,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 47.6,
+            "firstProgressMs": 0,
+            "checks": 1,
+            "steady": 0,
+            "contextMs": 12.3,
+            "graphMs": 24.9,
+            "resumeMs": 0,
+            "clockMs": 47.8,
+            "recorderMs": 5.2
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 109,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 578.022,
+          "earlyChordSteps": 2,
+          "restCoverSteps": 0,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 307.664,
+            "waitMs": 429.1,
+            "firstProgressMs": 25.3,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 5.1,
+            "graphMs": 9.1,
+            "resumeMs": 0,
+            "clockMs": 429.3,
+            "recorderMs": 0.2
+          }
+        }
+      ],
+      "minute": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 181.6,
+        "sustainedGuards": 170,
+        "minMarginMs": 27.393,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 61.396,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 95.228,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 27.393,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.319,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 66.09,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.851,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 94.99,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.761,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 60582.2,
+        "audioClockMs": 60209.342,
+        "clocks": [
+          {
+            "maxGapMs": 82.5,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7740.5,
+            "audioClockMs": 7639.365
+          },
+          {
+            "maxGapMs": 103.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7500.1,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 181.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7603.4,
+            "audioClockMs": 7511.655
+          },
+          {
+            "maxGapMs": 133.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7561,
+            "audioClockMs": 7523.265
+          },
+          {
+            "maxGapMs": 104.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7476.2,
+            "audioClockMs": 7462.313
+          },
+          {
+            "maxGapMs": 155.8,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7540.1,
+            "audioClockMs": 7500.045
+          },
+          {
+            "maxGapMs": 102.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7559.5,
+            "audioClockMs": 7497.143
+          },
+          {
+            "maxGapMs": 155.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7601.4,
+            "audioClockMs": 7575.51
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1019.9,
+            1012.971
+          ],
+          [
+            1000.7,
+            989.751
+          ],
+          [
+            1002.2,
+            1004.263
+          ],
+          [
+            1002.6,
+            928.798
+          ],
+          [
+            1021.1,
+            1007.166
+          ],
+          [
+            1014.3,
+            1012.971
+          ],
+          [
+            1004.4,
+            1004.263
+          ],
+          [
+            1040.9,
+            1024.58
+          ],
+          [
+            1003.7,
+            1018.776
+          ],
+          [
+            1015.1,
+            1015.873
+          ],
+          [
+            1019.1,
+            1021.678
+          ],
+          [
+            1000.2,
+            998.458
+          ],
+          [
+            1005.5,
+            1004.263
+          ],
+          [
+            1011.9,
+            1015.873
+          ],
+          [
+            1019.5,
+            1015.873
+          ],
+          [
+            1000.3,
+            1001.361
+          ],
+          [
+            1110.4,
+            986.848
+          ],
+          [
+            1008.6,
+            1047.8
+          ],
+          [
+            1002.8,
+            998.458
+          ],
+          [
+            1022.7,
+            1027.483
+          ],
+          [
+            1020.3,
+            1015.873
+          ],
+          [
+            1022.3,
+            1021.678
+          ],
+          [
+            1004.3,
+            1004.263
+          ],
+          [
+            1001.3,
+            963.628
+          ],
+          [
+            1010.9,
+            1012.971
+          ],
+          [
+            1026.8,
+            1024.58
+          ],
+          [
+            1010.9,
+            1012.971
+          ],
+          [
+            1020.5,
+            1018.776
+          ],
+          [
+            1017.5,
+            1018.776
+          ],
+          [
+            1002.4,
+            1001.361
+          ],
+          [
+            1006.5,
+            1010.068
+          ],
+          [
+            1014.1,
+            1010.068
+          ],
+          [
+            1017.1,
+            1018.776
+          ],
+          [
+            1002.5,
+            1001.361
+          ],
+          [
+            1000.3,
+            1004.263
+          ],
+          [
+            1021.7,
+            1021.678
+          ],
+          [
+            1020.6,
+            1015.873
+          ]
+        ],
+        "after20": [
+          [
+            1005.3,
+            1007.166
+          ],
+          [
+            1026.6,
+            1015.873
+          ],
+          [
+            1021.6,
+            1021.678
+          ],
+          [
+            1008.1,
+            1004.263
+          ],
+          [
+            1020,
+            1021.678
+          ],
+          [
+            1048.3,
+            1027.483
+          ],
+          [
+            1009.8,
+            998.458
+          ],
+          [
+            1003.3,
+            1004.263
+          ],
+          [
+            1017.9,
+            952.018
+          ],
+          [
+            1046.4,
+            1050.703
+          ],
+          [
+            1013.7,
+            1010.068
+          ],
+          [
+            1011.8,
+            1012.971
+          ],
+          [
+            1032.4,
+            1033.288
+          ],
+          [
+            1020.4,
+            1018.776
+          ],
+          [
+            1028.9,
+            1030.385
+          ],
+          [
+            1005.4,
+            989.751
+          ],
+          [
+            1002.4,
+            998.458
+          ],
+          [
+            1000.7,
+            998.458
+          ],
+          [
+            1029.3,
+            1030.385
+          ],
+          [
+            1009.3,
+            1007.166
+          ],
+          [
+            1018.3,
+            1021.678
+          ],
+          [
+            1009.9,
+            1010.068
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655488,
+          "wavFrames": 2655488,
+          "jumps": 527
+        }
+      }
+    },
+    {
+      "id": "228b",
+      "trials": [
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 92.8,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 35,
+          "actionToAudioMs": 887.974,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 400,
+            "clockAgeMs": 365.714,
+            "waitMs": 493.4,
+            "firstProgressMs": 100.7,
+            "checks": 10,
+            "steady": 3,
+            "contextMs": 327.5,
+            "graphMs": 21.6,
+            "resumeMs": 0,
+            "clockMs": 496.8,
+            "recorderMs": 0.7
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 56.5,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 137.831,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 75.465,
+            "waitMs": 101.5,
+            "firstProgressMs": 33.9,
+            "checks": 4,
+            "steady": 2,
+            "contextMs": 0.6,
+            "graphMs": 4.8,
+            "resumeMs": 0,
+            "clockMs": 101.8,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 62,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 157.231,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 75.465,
+            "waitMs": 121.2,
+            "firstProgressMs": 43.4,
+            "checks": 8,
+            "steady": 4,
+            "contextMs": 0.7,
+            "graphMs": 4.4,
+            "resumeMs": 0,
+            "clockMs": 121.5,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 93.3,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 26.088,
+          "actionToAudioMs": 628.774,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 400.544,
+            "waitMs": 576.4,
+            "firstProgressMs": 21.3,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 5.2,
+            "graphMs": 5.1,
+            "resumeMs": 0.1,
+            "clockMs": 576.7,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 93.3,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 20.283,
+          "actionToAudioMs": 579.774,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 400,
+            "clockAgeMs": 452.789,
+            "waitMs": 533,
+            "firstProgressMs": 135,
+            "checks": 6,
+            "steady": 0,
+            "contextMs": 0.5,
+            "graphMs": 4.5,
+            "resumeMs": 0,
+            "clockMs": 533.1,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 58.5,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 200.831,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 92.88,
+            "waitMs": 160.7,
+            "firstProgressMs": 18.2,
+            "checks": 13,
+            "steady": 1,
+            "contextMs": 5,
+            "graphMs": 4.3,
+            "resumeMs": 0,
+            "clockMs": 160.9,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 79,
+          "maxResidualMs": 0.249,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 24,
+          "minMarginMs": 24,
+          "actionToAudioMs": 310.531,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 60,
+            "clockAgeMs": 127.71,
+            "waitMs": 274.1,
+            "firstProgressMs": 147.4,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 0.7,
+            "graphMs": 4.9,
+            "resumeMs": 0,
+            "clockMs": 274.3,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "reference",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 96.6,
+          "maxResidualMs": 0.227,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 35,
+          "minMarginMs": 20.283,
+          "actionToAudioMs": 386.076,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 400,
+            "clockAgeMs": 278.639,
+            "waitMs": 337.5,
+            "firstProgressMs": 49.5,
+            "checks": 7,
+            "steady": 3,
+            "contextMs": 0.6,
+            "graphMs": 3.2,
+            "resumeMs": 0,
+            "clockMs": 337.7,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 72.7,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 690.822,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 377.324,
+            "waitMs": 453.2,
+            "firstProgressMs": 0,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 83.3,
+            "graphMs": 10.9,
+            "resumeMs": 0.1,
+            "clockMs": 461.8,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 35.9,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 41.098,
+          "minMarginMs": 41.098,
+          "actionToAudioMs": 191.156,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 40.635,
+            "waitMs": 127.6,
+            "firstProgressMs": 22.4,
+            "checks": 9,
+            "steady": 1,
+            "contextMs": 0.4,
+            "graphMs": 9.5,
+            "resumeMs": 0,
+            "clockMs": 127.7,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 61.2,
+          "maxResidualMs": 0.238,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 41.098,
+          "actionToAudioMs": 251.354,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 46.44,
+            "waitMs": 189.7,
+            "firstProgressMs": 168.9,
+            "checks": 10,
+            "steady": 2,
+            "contextMs": 0.5,
+            "graphMs": 10.3,
+            "resumeMs": 0,
+            "clockMs": 189.9,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 98.2,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 697.822,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 313.469,
+            "waitMs": 486.5,
+            "firstProgressMs": 0,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 23.7,
+            "graphMs": 52.7,
+            "resumeMs": 0,
+            "clockMs": 486.7,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 141.8,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 125.098,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 627.522,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 348.299,
+            "waitMs": 482.7,
+            "firstProgressMs": 227,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 0.5,
+            "graphMs": 9.4,
+            "resumeMs": 0,
+            "clockMs": 482.9,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 1,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 87.1,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 100,
+          "minMarginMs": 91.293,
+          "actionToAudioMs": 664.017,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 429.569,
+            "waitMs": 501,
+            "firstProgressMs": 21.5,
+            "checks": 8,
+            "steady": 0,
+            "contextMs": 46.9,
+            "graphMs": 9.4,
+            "resumeMs": 0,
+            "clockMs": 501.1,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "stage",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 92.8,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 94.195,
+          "minMarginMs": 88.39,
+          "actionToAudioMs": 639.617,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 400,
+            "clockAgeMs": 400.544,
+            "waitMs": 523.5,
+            "firstProgressMs": 199.1,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 0.5,
+            "graphMs": 9,
+            "resumeMs": 0,
+            "clockMs": 523.5,
+            "recorderMs": 0.2
+          }
+        },
+        {
+          "workload": "dense",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 6,
+          "referenceAttacks": 6,
+          "maxGapMs": 83.8,
+          "maxResidualMs": 0.283,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 499.522,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 197.37,
+            "waitMs": 347.6,
+            "firstProgressMs": 21.3,
+            "checks": 8,
+            "steady": 3,
+            "contextMs": 6.1,
+            "graphMs": 10.7,
+            "resumeMs": 0,
+            "clockMs": 347.9,
+            "recorderMs": 0.6
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 92.2,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 706.922,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 435.374,
+            "waitMs": 556.7,
+            "firstProgressMs": 22.2,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 0.7,
+            "graphMs": 14.6,
+            "resumeMs": 0.1,
+            "clockMs": 556.7,
+            "recorderMs": 0.4
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 1,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 61.8,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 38.195,
+          "actionToAudioMs": 184.154,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 46.44,
+            "waitMs": 102.6,
+            "firstProgressMs": 0,
+            "checks": 4,
+            "steady": 0,
+            "contextMs": 5.8,
+            "graphMs": 24.6,
+            "resumeMs": 0,
+            "clockMs": 103,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 54.8,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 38.195,
+          "actionToAudioMs": 340.831,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 63.855,
+            "waitMs": 208.4,
+            "firstProgressMs": 20.6,
+            "checks": 9,
+            "steady": 0,
+            "contextMs": 73.7,
+            "graphMs": 7.8,
+            "resumeMs": 0,
+            "clockMs": 208.6,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 2,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 179.2,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 61.396,
+          "actionToAudioMs": 654.022,
+          "startup": {
+            "policy": "fallback",
+            "targetMs": 307,
+            "clockAgeMs": 354.104,
+            "waitMs": 498.7,
+            "firstProgressMs": 31.5,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 9,
+            "graphMs": 11.3,
+            "resumeMs": 0,
+            "clockMs": 499,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 105.1,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 54.638,
+          "actionToAudioMs": 495.322,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 156.735,
+            "waitMs": 342.4,
+            "firstProgressMs": 29.5,
+            "checks": 6,
+            "steady": 3,
+            "contextMs": 6.3,
+            "graphMs": 11.6,
+            "resumeMs": 0.1,
+            "clockMs": 342.6,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 3,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 53.6,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 38.195,
+          "actionToAudioMs": 273.731,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 75.465,
+            "waitMs": 209.6,
+            "firstProgressMs": 19.1,
+            "checks": 7,
+            "steady": 0,
+            "contextMs": 5.1,
+            "graphMs": 8.3,
+            "resumeMs": 0,
+            "clockMs": 209.7,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "live",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 59.4,
+          "maxResidualMs": 0.295,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 44,
+          "minMarginMs": 38.195,
+          "actionToAudioMs": 204.554,
+          "startup": {
+            "policy": "fixed",
+            "targetMs": 40,
+            "clockAgeMs": 46.44,
+            "waitMs": 138,
+            "firstProgressMs": 22.9,
+            "checks": 9,
+            "steady": 2,
+            "contextMs": 5.6,
+            "graphMs": 10.2,
+            "resumeMs": 0,
+            "clockMs": 138.1,
+            "recorderMs": 0.3
+          }
+        },
+        {
+          "workload": "sustained",
+          "run": 4,
+          "mode": "balanced",
+          "version": "151.0.7922.34",
+          "status": "ok",
+          "rate": 44100,
+          "attacks": 20,
+          "referenceAttacks": 20,
+          "maxGapMs": 172.2,
+          "maxResidualMs": 0.272,
+          "restarts": 0,
+          "lateVoices": 0,
+          "firstMarginMs": 128,
+          "minMarginMs": 84.616,
+          "actionToAudioMs": 488.922,
+          "startup": {
+            "policy": "steady",
+            "targetMs": 307,
+            "clockAgeMs": 255.42,
+            "waitMs": 334.1,
+            "firstProgressMs": 20.1,
+            "checks": 8,
+            "steady": 3,
+            "contextMs": 10.6,
+            "graphMs": 9.3,
+            "resumeMs": 0,
+            "clockMs": 334.2,
+            "recorderMs": 0.4
+          }
+        }
+      ],
+      "minute": {
+        "format": "studio-rehearsal/1",
+        "mode": "balanced",
+        "cycles": 8,
+        "steps": 448,
+        "voices": 5504,
+        "loadVoices": 5344,
+        "probes": 160,
+        "rate": 44100,
+        "attacks": 160,
+        "referenceAttacks": 160,
+        "trace": "aligned",
+        "maxResidualMs": 0.295,
+        "lateSteps": 0,
+        "lateVoices": 0,
+        "restarts": 0,
+        "maxGapMs": 145,
+        "sustainedGuards": 217,
+        "minMarginMs": 60.432,
+        "blocks": [
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 60.432,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.423,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.295
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 100.988,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.272
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.355,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.249
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 123.176,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.204
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 95.069,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.159
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.219,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          },
+          {
+            "ordinary": 0,
+            "roll": 0,
+            "probe": 0,
+            "minMarginMs": 89.173,
+            "signal": true,
+            "restarts": 0,
+            "peakMs": 0.068
+          }
+        ],
+        "late": [],
+        "playbackMs": 60561.5,
+        "audioClockMs": 60220.952,
+        "clocks": [
+          {
+            "maxGapMs": 81.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7722.2,
+            "audioClockMs": 7685.805
+          },
+          {
+            "maxGapMs": 101.1,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7598.5,
+            "audioClockMs": 7450.703
+          },
+          {
+            "maxGapMs": 136.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7531,
+            "audioClockMs": 7520.363
+          },
+          {
+            "maxGapMs": 131.6,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7518.4,
+            "audioClockMs": 7523.265
+          },
+          {
+            "maxGapMs": 136.2,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7481.8,
+            "audioClockMs": 7476.825
+          },
+          {
+            "maxGapMs": 128.4,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7572.6,
+            "audioClockMs": 7537.778
+          },
+          {
+            "maxGapMs": 145,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7436.1,
+            "audioClockMs": 7439.093
+          },
+          {
+            "maxGapMs": 126.3,
+            "visible": true,
+            "focused": true,
+            "playbackMs": 7700.9,
+            "audioClockMs": 7587.12
+          }
+        ],
+        "workload": "dense",
+        "before20": [
+          [
+            1005.7,
+            1004.263
+          ],
+          [
+            1031,
+            1033.288
+          ],
+          [
+            1006.9,
+            969.433
+          ],
+          [
+            1010.4,
+            1010.068
+          ],
+          [
+            1007.9,
+            1010.068
+          ],
+          [
+            1000.7,
+            998.458
+          ],
+          [
+            1027.8,
+            1030.385
+          ],
+          [
+            1035.4,
+            1010.068
+          ],
+          [
+            1014.9,
+            1039.093
+          ],
+          [
+            1006.2,
+            937.506
+          ],
+          [
+            1018.4,
+            1004.263
+          ],
+          [
+            1001.5,
+            998.458
+          ],
+          [
+            1016.7,
+            1018.776
+          ],
+          [
+            1026.2,
+            1024.58
+          ],
+          [
+            1013.6,
+            1015.873
+          ],
+          [
+            1022.3,
+            946.213
+          ],
+          [
+            1010.1,
+            1010.068
+          ],
+          [
+            1004.9,
+            1007.166
+          ],
+          [
+            1027.4,
+            1027.483
+          ],
+          [
+            1015.4,
+            1012.971
+          ],
+          [
+            1017.7,
+            1021.678
+          ],
+          [
+            1003,
+            998.458
+          ],
+          [
+            1041.1,
+            1044.898
+          ],
+          [
+            1018.8,
+            1015.873
+          ],
+          [
+            1022.2,
+            1021.678
+          ],
+          [
+            1010.4,
+            1010.068
+          ],
+          [
+            1004.9,
+            1007.166
+          ],
+          [
+            1026.4,
+            1024.58
+          ],
+          [
+            1018.8,
+            1021.678
+          ],
+          [
+            1005.2,
+            1004.263
+          ],
+          [
+            1024.5,
+            1024.58
+          ],
+          [
+            1004.1,
+            1004.263
+          ],
+          [
+            1000.1,
+            1001.361
+          ],
+          [
+            1002.8,
+            1004.263
+          ],
+          [
+            1004,
+            998.458
+          ],
+          [
+            1056.3,
+            1056.508
+          ],
+          [
+            1006.9,
+            1010.068
+          ]
+        ],
+        "after20": [
+          [
+            1010.1,
+            1010.068
+          ],
+          [
+            1005.2,
+            1010.068
+          ],
+          [
+            1009.9,
+            1007.166
+          ],
+          [
+            1007.6,
+            983.946
+          ],
+          [
+            1019.5,
+            1004.263
+          ],
+          [
+            1033,
+            1033.288
+          ],
+          [
+            1004.7,
+            1004.263
+          ],
+          [
+            1034.7,
+            1036.19
+          ],
+          [
+            1009.7,
+            1007.166
+          ],
+          [
+            1017.7,
+            1021.678
+          ],
+          [
+            1032.5,
+            1030.385
+          ],
+          [
+            1000.8,
+            1001.361
+          ],
+          [
+            1000.5,
+            1001.361
+          ],
+          [
+            1010,
+            1010.068
+          ],
+          [
+            1027.6,
+            1027.483
+          ],
+          [
+            1009.5,
+            1007.166
+          ],
+          [
+            1007.8,
+            931.701
+          ],
+          [
+            1010.9,
+            986.848
+          ],
+          [
+            1000.3,
+            1001.361
+          ],
+          [
+            1021.2,
+            1021.678
+          ],
+          [
+            1002.8,
+            1001.361
+          ],
+          [
+            1017.6,
+            1007.166
+          ]
+        ],
+        "status": "ok",
+        "recorder": {
+          "frames": 2655616,
+          "wavFrames": 2655616,
+          "jumps": 441
+        }
+      }
+    }
+  ]
+}

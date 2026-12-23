@@ -1,0 +1,61 @@
+"""Replay Windows sharing conflicts from Studio 2.29 with no installed files."""
+
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from . import file_users, guard
+
+
+class ExitConflictTests(unittest.TestCase):
+    def test_replay_previous_version_and_upgrade_retry(self):
+        archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.29.json"
+        attempts = json.loads(archive.read_bytes())["interruptedAttempts"]
+        cases = [("reopen-only", "2.28.0", 3000), ("reopen-reader", "2.28.0", 3000),
+                 ("retry", "2.29.0", 4250)]
+        for stage, version, available in cases:
+            with self.subTest(stage=stage):
+                case = next(item for item in attempts if item["stage"] == stage)
+                events = [row for row in case["exitReads"] if row["stage"] == stage]
+                self.assertEqual({row["version"] for row in events}, {version})
+                gate = [r for r in events if r["phase"] == "exit-read"]
+                later, = [r for r in events if r["phase"] == "exit-followup"]
+                observation, = [r for r in events if r["phase"] == "exit-resources"]
+                count, = [r for r in events if r["phase"] == "exit-processes"]
+                self.assertEqual(count["matchingProcesses"], 0)
+                self.assertEqual(observation["categories"], {"console": 1})
+                self.assertEqual([r["fileRole"] for r in gate], list(guard.ROLES))
+                self.assertEqual(gate[0]["codes"], [32] * 21)
+                samples = list(range(2250, available + 1, 250))
+                self.assertEqual(later["samplesMs"], samples)
+                self.assertEqual(later["codes"], [32] * (len(samples) - 1) + [0])
+                self.replay(gate, later, observation)
+
+    def replay(self, gate, later, observation):
+        # Interleave the first three probes. Only the executable remains busy.
+        codes = [r["codes"][0] for r in gate] + gate[0]["codes"][1:] + later["codes"]
+        times = [r["samplesMs"][0] for r in gate] + gate[0]["samplesMs"][1:]
+        for ms in later["samplesMs"]:
+            times.extend([times[-1], ms])
+        paths = {key: key for key in guard.ROLES}
+        summary = {k: observation[k] for k in ("state", "categories")}
+        with (patch.object(guard, "time") as clock,
+              patch.object(guard, "exclusive_error", side_effect=codes) as probe,
+              patch.object(file_users, "time") as query,
+              patch.object(file_users, "snapshot", return_value=summary) as lookup):
+            clock.monotonic.side_effect = [ms / 1000 for ms in times]
+            query.monotonic.side_effect = [observation[k] / 1000 for k in ("startedMs", "endedMs")]
+            initial = guard.observe_roles(paths, start=0)
+            self.assertFalse(guard.released(initial[0]))
+            hint, = file_users.after_conflict(paths, initial, 0)
+            self.assertEqual(hint["categories"], observation["categories"])
+            lookup.assert_called_once_with("executable")
+            follow, = guard.follow_sharing(paths, initial, 0)
+            self.assertEqual(probe.call_count, len(codes))
+        # Neither the category nor the successful follow-up can reopen the gate.
+        for result, record in zip([*initial, follow], [*gate, later], strict=True):
+            for key in ("fileRole", "result", "samplesMs", "codes"):
+                self.assertEqual(result[key], record[key])
+        self.assertFalse(guard.released(initial[0]))
+        self.assertTrue(all(guard.released(r, r["fileRole"]) for r in initial[1:]))

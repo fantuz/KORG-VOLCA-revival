@@ -78,6 +78,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.29](https://github.com/fantuz/KORG-VOLCA-revival/issues/275) adds [opening protection and Live startup changes](workstation/mac-timing-2.29.md), [scene replay across stalls](monotribe/scenes.md), a [two-unit light comparison](workstation/guide-2.29.md) and a third [Windows reader control](desktop/install_check.md).
 
+[Studio 2.29 results](workstation/results-2.29.md) · [Public release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.29.0) · [Replay the timing evidence](workstation/check_release229.cjs) · [Replay three Windows locks](desktop/test_locks229.py)
+
+**Proposed Studio 2.30**
+
+1. Measure how long individual voices and analyser work take during [dense steps on Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/issues/276) and [Intel](https://github.com/fantuz/KORG-VOLCA-revival/issues/57). Replay steps 94–95 and 146 with the original score and preserve the order of all notes. Check the cost of measuring these delays.
+2. Compare Intel desktop 2.28 and 2.29 in both orders on the same Mac. Keep the browser as a control and break down cold startup by audio context, graph and clock wait. Continue [wall and audio clock comparisons](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) alongside the upper tail of startup times.
+3. [Test recorded scene changes](https://github.com/fantuz/KORG-VOLCA-revival/issues/273) beyond the 750 ms playback window and during tempo changes, clock loss and cancellation. Verify simulated delivery independently and show when a MIDI release is still pending.
+4. [Repeat Windows lock diagnostics](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) with separate launch-only and imported-project trials. Check whether the resource category changes after release. Keep the two-second limit, retain failed traces and avoid collecting personal process details.
+5. [Compare MONOTRIBE evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) between successive recordings. Distinguish a change of part selection from a changed pattern on each unit. Keep uncertain light states and original references intact.
+
 **Studio 2.29 research questions**
 
 1. Protect [early backing voices](https://github.com/fantuz/KORG-VOLCA-revival/issues/274). Record the queue before a deadline miss even when playback keeps going. Test whether preparing silent steps earlier prevents [Intel restarts](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) without delaying last-moment edits.
