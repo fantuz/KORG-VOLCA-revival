@@ -45,6 +45,24 @@ def hold_reader(command, root, path, role, log, delay, reopen=None):
             raise
 
 
+def held_boundary(path, start):
+    """One extra denial check for the deliberately held metadata fixture only."""
+    # A coarse Windows timer can end all 21 probes at 1968 ms. Leave the
+    # original gate untouched. Measure the lower bound before the read so a
+    # slow call cannot masquerade as having started after the deadline.
+    target = start + (guard.RECHECK_MS + 25) / 1000
+    time.sleep(max(0, target - time.monotonic()))
+    elapsed = int((time.monotonic() - start) * 1000)
+    return dict(startedMs=elapsed, code=guard.exclusive_error(path))
+
+
+def held_through_deadline(row, proof):
+    return (row["result"] == "still-busy" and set(row["codes"]) == {32}
+            and (row["samplesMs"][-1] >= guard.FINAL_READ_MS
+                 or len(row["codes"]) == guard.RECHECK_MS // guard.POLL_MS + 1)
+            and proof["startedMs"] >= guard.RECHECK_MS and proof["code"] == 32)
+
+
 def trial(root, label, index=None, delay=None, denied=False, reopen=False):
     target = root / label
     paths = [target / name for name in FILES]
@@ -60,6 +78,7 @@ def trial(root, label, index=None, delay=None, denied=False, reopen=False):
            "/DIR=" + str(target), "/LOG=" + str(log)]
     held = None
     recheck = None
+    boundary = None
     if reopen:
         rc, held = hold_reader(cmd, root, paths[0], guard.ROLES[0], log, 80, paths[index])
     elif index is None or denied:
@@ -75,7 +94,10 @@ def trial(root, label, index=None, delay=None, denied=False, reopen=False):
                 release = Timer(.25, reader.close)
                 release.start()
             try:
+                start = time.monotonic()
                 recheck = guard.observe(paths[index], guard.ROLES[index])
+                if index == 2:
+                    boundary = held_boundary(paths[index], start)
             finally:
                 if index == 1:
                     release.join()
@@ -84,7 +106,7 @@ def trial(root, label, index=None, delay=None, denied=False, reopen=False):
     raw = log.read_bytes()
     rows = guard.parse(raw)
     print(json.dumps(dict(fixture=label, exitCode=rc, readerMs=held, decisions=rows,
-                          recheck=recheck)), flush=True)
+                          recheck=recheck, **({"boundary": boundary} if boundary else {}))), flush=True)
     if not rows or any(not (p.is_dir() if denied and i == index else p.read_bytes() == b"old")
                        for i, p in enumerate(paths)):
         raise ValueError("Missing probe or changed original")
@@ -111,7 +133,7 @@ def trial(root, label, index=None, delay=None, denied=False, reopen=False):
             if ((index in (0, 1) and not guard.released(recheck, guard.ROLES[index]))
                     or (index == 0 and codes != [0])
                     or (index == 1 and (codes[0] != 32 or codes[-1] != 0))
-                    or (index == 2 and (set(codes) != {32} or recheck["samplesMs"][-1] < guard.FINAL_READ_MS))):
+                    or (index == 2 and not held_through_deadline(recheck, boundary))):
                 raise ValueError("Unexpected post-refusal observation")
 
 

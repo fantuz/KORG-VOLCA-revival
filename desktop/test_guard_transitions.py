@@ -25,6 +25,26 @@ def log(index, refused=False):
 
 
 class TransitionTests(unittest.TestCase):
+    def test_held_metadata_requires_an_independent_denial_after_two_seconds(self):
+        # Original Windows preflight 159024823503. Keep every original sample.
+        times = [0, 109, 203, 312, 406, 515, 609, 718, 812, 906, 1015,
+                 1109, 1218, 1312, 1422, 1515, 1609, 1718, 1812, 1922, 1968]
+        row = dict(result="still-busy", samplesMs=times, codes=[32]*21)
+        with (patch.object(guard_fixture, "time") as clock,
+              patch.object(guard, "exclusive_error", return_value=32) as probe):
+            clock.monotonic.side_effect = [1.968, 2.031]
+            boundary = guard_fixture.held_boundary("test-metadata", 0)
+        clock.sleep.assert_called_once()
+        self.assertAlmostEqual(clock.sleep.call_args.args[0], .057)
+        probe.assert_called_once_with("test-metadata")
+        self.assertTrue(guard_fixture.held_through_deadline(row, boundary))
+        for change in (dict(startedMs=1999), dict(code=0), dict(code=5)):
+            self.assertFalse(guard_fixture.held_through_deadline(row, dict(boundary, **change)))
+        for change in (dict(result="available"), dict(codes=[32]*20), dict(codes=[32]*20+[0])):
+            self.assertFalse(guard_fixture.held_through_deadline(dict(row, **change), boundary))
+        self.assertEqual(row["samplesMs"][-1], 1968)
+        self.assertEqual(row["result"], "still-busy")
+
     def test_placement_pairs_allow_any_file_order_and_never_copy_raw_text(self):
         rows = [f"{guard.PLACEMENT}{role} {action}" for role in reversed(guard.ROLES)
                 for action in ("begin", "complete")]
