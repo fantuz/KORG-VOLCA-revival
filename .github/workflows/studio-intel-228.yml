@@ -1,0 +1,43 @@
+name: Studio 2.28 Intel browser comparison
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: macos-15-intel
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9958e07495bb3dee3e0921750188e31163471c8f
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9e6ebb08e193a97c93cffad81d5beab70aee2ae8
+          path: build/editor227
+          sparse-checkout: studio.html
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check both editors and install one browser
+        run: |
+          test "$(uname -m)" = x86_64
+          echo '5a629d9fdb3100b335ab56a67c46f12cd23559890963616059879f19a2f9129f  build/editor227/studio.html' | shasum -a 256 -c -
+          echo 'cbc8380e9f0259901762cf5af52355b9d8ededbe1e70798dadddd72ff195536f  studio.html' | shasum -a 256 -c -
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+      - name: Reverse the order of two matched passes on the same Intel host
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pass in 227a 228a 228b 227b; do
+            editor=studio.html
+            if [[ "$pass" = 227* ]]; then editor=build/editor227/studio.html; fi
+            echo "Intel pass $pass"
+            node workstation/test_benchmark.cjs "$editor" --browser=chromium --matched-mac --observe
+            node workstation/test_long_ui.cjs "$editor" --full --mode=balanced --observe
+          done
