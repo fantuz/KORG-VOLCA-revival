@@ -1,5 +1,17 @@
 # Release notes
 
+## [MONOTRIBE Live · Motion and timing](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
+
+| Try it | What changed |
+| --- | --- |
+| [Play the motion demo](monotribe/motion.md#hear-the-changes-in-twelve-seconds) | Draw or record CC 1, 7, 11 and 74 for each synth. Export timed controllers to MIDI. |
+| [Choose a clock](monotribe/motion.md#choose-the-clock-direction) | Follow an external clock or send a 24 PPQN clock with transport. Clock output requires a separate opt-in. |
+| [Check the output delay](recovery/monotribe_offset.md) | Compare aligned logs offline, then shift scheduled MIDI from −50 to +100 ms. |
+| [Tune each drum](monotribe/motion.md#individual-drum-controls) | Adjust level, tuning and decay for each kick, snare and hat on both units. |
+| [Keep exact Flux takes](monotribe/studio.md#keep-the-original-flux-take) | Studio plays the grid and stores the original gestures. A changed synth row disables its take on return to Live. [Check the result offline](recovery/monotribe_flux.md). |
+
+This update covers Pages and the standalone HTML files. For previously packaged Studio builds, export a grid copy with **Keep exact Flux takes** cleared. Keep the Live set for controller and sound edits. Timing tests used simulated ports. Hardware recovery remains open.
+
 ## [Monotribe live simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · 23 December 2026
 
 | Try it | What changed |

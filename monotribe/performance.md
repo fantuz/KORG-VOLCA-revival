@@ -34,7 +34,7 @@ The live preview uses Web Audio nodes and starts a new modulation cycle on conta
 
 **+ Copy** duplicates both panels, their ribbons, tone settings and the loop position. Edit the copy and enter an order such as `1 2 2 1`. Press Enter and turn **Chain** on. Each entry plays the saved 32-position window of its pattern. Each window starts fresh, with no carried notes or drum tails. Up to eight patterns share one tempo between 40 and 240 BPM. An order holds up to 16 entries. Deleting a pattern removes its occurrences and renumbers higher slots. Up to 32 edits can be undone in the tab.
 
-**Save project** keeps the complete editable set, even patterns outside the order. **Open** accepts the original `monotribe-panel/1` and both `monotribe-set/1` and [`monotribe-set/2`](live.md#save-the-performance). A basic single pattern can still save as the original format. A set stores the selected slot, chain switch, zero-based order and each pattern’s start, panel, analog settings and Flux events for A and B. Practice speed, ribbon range, MIDI port, undo history and playhead are session controls. Keep project files private and separate from Studio projects.
+**Save project** keeps the complete editable set, even patterns outside the order. **Open** accepts the original `monotribe-panel/1` and [all three set versions](live.md#save-the-performance). A basic single pattern can still save as the original format. A set stores the selected slot, chain switch, zero-based order and each pattern’s start, panel, analog settings, Flux events and any [controller lanes](motion.md) for A and B. Practice speed, ribbon range, MIDI port, undo history and playhead are session controls. Keep project files private and separate from Studio projects.
 
 | Export | Use |
 | --- | --- |
@@ -42,7 +42,7 @@ The live preview uses Web Audio nodes and starts a new modulation cycle on conta
 | Full cycle MIDI | Selected pattern from position one through one full phase cycle, including the eight-position gesture when active |
 | Chain | One pass of the entered order, including repeats, regardless of the Chain switch. Event indices start at zero. |
 
-WAV preserves the rendered mono sound. MIDI preserves attacks, gates, drum rolls, CC11 and Flux pitch bends. The [DAW channel table](simulator.md#keep-a-project-or-take-it-to-a-daw) applies. A synth track with Flux sets bend sensitivity to ±48 semitones using RPN 0. Use an instrument that honors this range. The exporter starts a fresh note if a slide exceeds that range from the current key, and centers the wheel before returning to ordinary pads. MIDI omits the sound model, including sample-and-hold modulation. Keep the JSON and WAV alongside it.
+WAV preserves the rendered mono sound. MIDI preserves attacks, gates, drum rolls, expression, CC automation and Flux pitch bends. The [DAW channel table](simulator.md#keep-a-project-or-take-it-to-a-daw) applies. A synth track with Flux sets bend sensitivity to ±48 semitones using RPN 0. Use an instrument that honors this range. The exporter starts a fresh note if a slide exceeds that range from the current key, and centers the wheel before returning to ordinary pads. MIDI omits the sound model, including sample-and-hold modulation. Keep the JSON and WAV alongside it.
 
 ## Follow a MIDI clock
 

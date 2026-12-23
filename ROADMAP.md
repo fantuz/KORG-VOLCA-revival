@@ -66,7 +66,9 @@ The milestones below describe an order of work. Their numbers refer to project m
 
 The [dual simulator](monotribe/simulator.md) runs original Thumb programs for the sequencer and Flux gates. [Live performance](monotribe/live.md) includes incoming and outgoing notes, overdubbing on either clock, LFO waveforms and analog-style drums. [Exchange native Studio projects](monotribe/studio.md), [compare complete saves](recovery/monotribe_performance.md) and [inspect previously captured MIDI](recovery/monotribe_log.md).
 
-Next software checks cover dense overdub buffer changes under CPU load, long clock-following sessions, and different input and output latency offsets. Preserve exact ribbon events and intermediate drum hits alongside the Studio projection. Check a long arrangement for phase changes on repeated scenes and explore independent level and decay controls per drum.
+[Motion and timing](monotribe/motion.md) adds per-unit CC automation, clock output, a signed output offset and individual drum controls. Studio now keeps original ribbon events alongside the playable grid. [Verify the saved events](recovery/monotribe_flux.md) and [compare timestamps](recovery/monotribe_offset.md) independently.
+
+Next, audition the original Flux timing in Studio and preserve intermediate drum hits. Test uninterrupted overdubs and clock recovery in long, dense arrangements. Check what a receiver hears after a seek between controller points. Compare per-device input and output delays when aligned recordings are available. The two hardware retrofits and independent restore still need separate evidence in [#15](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 
 Next, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 

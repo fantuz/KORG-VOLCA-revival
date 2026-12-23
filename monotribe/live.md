@@ -27,7 +27,7 @@ The [merge routine](dub.js) takes a copy of the stored gesture, including a disa
 
 ## Connect a keyboard and a DAW
 
-**MIDI sync** selects a clock source. **MIDI notes** has separate input and output permissions and selectors. Clock and note input can share a port. Use a separate destination for output. Turn off any DAW routing that would feed that output back into the input. The simulator blocks matching input/output names or IDs and has no MIDI thru.
+**MIDI sync** selects a clock source. **MIDI notes & clock out** has separate input and output permissions and selectors. Clock and note input can share a port. Use a separate destination for output. Turn off any DAW routing that would feed that output back into the input. The simulator blocks matching input/output names or IDs and has no MIDI thru.
 
 | Part | A channel | B channel | Messages |
 | --- | ---: | ---: | --- |
@@ -39,7 +39,7 @@ The [merge routine](dub.js) takes a copy of the stored gesture, including a disa
 - **Enable note input** and select your source. Match the keyboard channel to A or B. A wheel movement is interpreted as up to two semitones in either direction. While recording, these pitch changes enter the gesture to the nearest cent. Enable Drum input separately for the six Studio drum lanes.
 - **Enable note output** and select a destination. Press Play or send external transport to transmit the sequencer. Live touches and incoming notes are monitored locally. Drum output is optional. Duplicate channel assignments silence the affected direction until corrected.
 - **Panic** stops playback, releases monitored notes, cancels queued output, releases outstanding keys, centers used bend channels and requests All Notes Off on routed channels. Other music sharing those channels can also stop. Disconnecting a device requires selecting it again.
-- Output uses timestamped events, short lookahead and the project’s synth volumes to scale attack velocity. The receiving instrument should use **±2 semitones**. Larger slides start a new key. Live output leaves the receiver’s bend range unchanged. The [MIDI file exporter](performance.md#arrange-and-export) uses ±48 semitones for longer continuous slides. The simulator sends no SysEx, firmware, MIDI clock or transport commands.
+- Output uses timestamped events, short lookahead and the project’s synth volumes to scale attack velocity. The receiving instrument should use **±2 semitones**. Larger slides start a new key. Live output leaves the receiver’s bend range unchanged. The [MIDI file exporter](performance.md#arrange-and-export) uses ±48 semitones for longer continuous slides. [CC output and master clock](motion.md#choose-the-clock-direction) are separate switches. Clock output also sends transport. Live sends no SysEx or firmware.
 
 These defaults match Studio lane assignments. They do not identify an installed hardware retrofit. Before comparing logs, check the [channel and controller evidence](../recovery/monotribe_log.md).
 
@@ -56,8 +56,8 @@ Switch to **Analog** to hear a swept kick, a snare with pitched and noise compon
 
 ## Save the performance
 
-Use **Save project** for the original gesture, all pads, tones and arrangement. Earlier single panels and version 1 sets still open. **Live demo**, Studio imports and edits to the new sound controls use `monotribe-set/2`. The four extra fields are `lfo`, `drumModel`, `drumTune` and `drumDecay`. The previous defaults are hold, classic, zero semitones and 100% decay. Port IDs, routing options and the source Studio file stay out of the saved set.
+Use **Save project** for the original gesture, all pads, tones and arrangement. Original panels and all three set versions still open. **Live demo** uses `monotribe-set/2` with `lfo`, `drumModel`, `drumTune` and `drumDecay`. The earlier defaults are hold, classic, zero semitones and 100% decay. [CC automation and individual drum settings](motion.md) use `monotribe-set/3`. Port IDs, routing options and the source Studio file stay out of the saved set.
 
-Use **Chain audio** to preserve the rendered sound. A Studio project has a different grid and its own voices. The [Studio conversion preview](studio.md) reports dropped hits, timing changes and rounded pitches. **Update a copy** keeps other instruments, automation and embedded samples from the currently imported file. Review it before sharing. Keep the source file separately.
+Use **Chain audio** to preserve the rendered sound. Studio can [save exact Flux events](studio.md#keep-the-original-flux-take) while playing a simplified grid with its own voices. The [Studio conversion preview](studio.md) reports dropped hits, timing changes and rounded pitches. **Update a copy** keeps other instruments, automation and embedded samples from the currently imported file. Review it before sharing. Keep the source file separately.
 
 [Verify the saved chain with Unicorn](performance.md#verify-a-set) and [compare both editable saves](../recovery/monotribe_performance.md). All hardware behavior, latency and physical recovery remain unverified. Tests use generated projects and simulated ports.

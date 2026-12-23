@@ -8,6 +8,9 @@ globalThis.TribePerformance=(()=>{
   const defaults={resonance:0,drive:0,depth:0,hold:24,target:'filter',seed:1}
   const colors={lfo:'hold',drumModel:'classic',drumTune:0,drumDecay:100}
   const extended='monotribe-set/2'
+  const current='monotribe-set/3', controllers=[1,7,11,74]
+  const kitParts=['kick','snare','hat']
+  const kit=()=>Object.fromEntries(kitParts.map(k=>[k,{level:100,tune:0,decay:100}]))
   function pattern(p) {
     return {panel:copy(p),start:0,analog:{a:{...defaults},b:{...defaults}},
             flux:{a:{on:false,events:[]},b:{on:false,events:[]}}}
@@ -33,14 +36,26 @@ globalThis.TribePerformance=(()=>{
       end=e.at+e.gate
     }
   }
+  function validateControls(events){
+    expect(Array.isArray(events)&&events.length<=ticks*controllers.length,'automation length')
+    let key=-1
+    for(const e of events){
+      fields(e,['at','cc','value'])
+      expect(int(e.at,0,ticks-1) && controllers.includes(e.cc) && int(e.value,0,127) &&
+        e.at*128+e.cc>key,'controller point')
+      key=e.at*128+e.cc
+    }
+  }
   function validate(s) {
     fields(s,['format','patterns','selected','chain','order'])
-    expect([format,extended].includes(s.format) && Array.isArray(s.patterns) && int(s.patterns.length,1,8) &&
+    const v3=s.format===current
+    expect([format,extended,current].includes(s.format) && Array.isArray(s.patterns) && int(s.patterns.length,1,8) &&
       int(s.selected,0,s.patterns.length-1) && typeof s.chain==='boolean','set')
     expect(Array.isArray(s.order) && int(s.order.length,1,16) &&
       s.order.every(i=>int(i,0,s.patterns.length-1)),'chain order')
     for(const pat of s.patterns) {
-      fields(pat,['panel','start','analog','flux'])
+      fields(pat,['panel','start','analog','flux',...(v3?['automation']:[])])
+      if(v3)fields(pat.automation,['a','b'])
       panel.validate(pat.panel)
       expect(pat.panel.bpm===s.patterns[0].panel.bpm,'shared tempo')
       expect(int(pat.start,0,panel.cycle(pat.panel)-1) && pat.start%32===0,'loop position')
@@ -49,8 +64,17 @@ globalThis.TribePerformance=(()=>{
       for(const u of ['a','b']) {
         ribbon(pat.flux[u])
         const a=pat.analog[u]
-        fields(a,Object.keys(s.format===format?defaults:{...defaults,...colors}))
-        if(s.format===extended)expect(['hold','triangle','saw','square','sine'].includes(a.lfo) &&
+        fields(a,[...Object.keys(defaults),...(s.format===format?[]:Object.keys(colors)),...(v3?['drums']:[])])
+        if(v3){
+          validateControls(pat.automation[u])
+          fields(a.drums,kitParts)
+          for(const key of kitParts){
+            const drum=a.drums[key]
+            fields(drum,['level','tune','decay'])
+            expect(int(drum.level,0,150)&&int(drum.tune,-12,12)&&int(drum.decay,25,200),'drum voice')
+          }
+        }
+        if(s.format!==format)expect(['hold','triangle','saw','square','sine'].includes(a.lfo) &&
           ['classic','analog'].includes(a.drumModel) && int(a.drumTune,-12,12) &&
           int(a.drumDecay,25,200),'LFO or drum controls')
         expect(['filter','pitch','both'].includes(a.target) && int(a.seed,1,65535) &&
@@ -73,11 +97,50 @@ globalThis.TribePerformance=(()=>{
   }
   function upgrade(s){
     const next=read(s)
-    if(next.format===extended)return next
+    if(next.format!==format)return next
     next.format=extended
     for(const pattern of next.patterns)for(const u of ['a','b'])
       Object.assign(pattern.analog[u],colors)
     return validate(next)
+  }
+  function modern(s){
+    const next=upgrade(s)
+    if(next.format===current)return next
+    next.format=current
+    for(const pattern of next.patterns){
+      pattern.automation={a:[],b:[]}
+      for(const u of ['a','b'])pattern.analog[u].drums=kit()
+    }
+    return validate(next)
+  }
+  // At each turn the last value wraps to tick zero until a new point arrives.
+  // The implied points are derived on playback and never written to a save.
+  function automation(frames,pattern){
+    if(!pattern.automation)return frames
+    for(const unit of ['a','b']){
+      const events=pattern.automation[unit]
+      validateControls(events)
+      if(!events.length)continue
+      const turns=Array.from({length:8},()=>[])
+      const initial=new Map()
+      for(const {at,cc,value} of events){
+        turns[Math.floor(at/24)].push({tick:at%24,cc,value})
+        initial.set(cc,value)
+      }
+      for(const [cc,value] of initial)
+        if(!turns[0].some(e=>!e.tick&&e.cc===cc))turns[0].push({tick:0,cc,value})
+      turns[0].sort((a,b)=>a.tick-b.tick||a.cc-b.cc)
+      for(const f of frames)if(f.unit===unit&&turns[f.local%8].length)
+        f.controls=turns[f.local%8]
+    }
+    return frames
+  }
+  function lane(pattern,unit,cc,points){
+    const merged=pattern.automation[unit].filter(p=>p.cc!==cc)
+    for(const [at,value] of points)merged.push({at,cc,value})
+    merged.sort((a,b)=>a.at-b.at||a.cc-b.cc)
+    validateControls(merged)
+    pattern.automation[unit]=merged
   }
 
   function record() {
@@ -137,11 +200,12 @@ globalThis.TribePerformance=(()=>{
       res.steps+=run.steps
       overlay(res.frames,bank,run.ticks)
     }
+    automation(res.frames,pattern)
     return res
   }
   function cycleLength(pattern){
     const p=pattern.panel, n=panel.cycle(p)
-    if(p.mode==='link' || !['a','b'].some(u=>pattern.flux[u].on && (p.mode==='both'||p.mode===u)))return n
+    if(p.mode==='link' || !['a','b'].some(u=>(pattern.flux[u].on||pattern.automation?.[u].length) && (p.mode==='both'||p.mode===u)))return n
     let length=n
     while(length%8)length+=n
     return length
@@ -150,7 +214,7 @@ globalThis.TribePerformance=(()=>{
     const frames=panel.render(pattern.panel,cycleLength(pattern))
     for(const u of ['a','b']) if(pattern.flux[u].on)
       overlay(frames,u,expand(pattern.flux[u].events))
-    return frames
+    return automation(frames,pattern)
   }
   function chain(set,program) {
     validate(set)
@@ -202,6 +266,17 @@ globalThis.TribePerformance=(()=>{
     }
     return s
   }
-  return {validate,read,save,upgrade,colors,record,expand,checked,chain,patch,order,cycleLength,full,demo,liveDemo}
+  function motionDemo(factory){
+    const s=modern(liveDemo(factory))
+    for(const [i,pat] of s.patterns.entries()){
+      lane(pat,'a',74,Array.from({length:32},(_,n)=>[n*6,Math.round(76-39*Math.cos(n*Math.PI/16))]))
+      lane(pat,'b',1,[[0,7],[24,21],[48,32],[96,16],[120,46],[144,63],[180,10]])
+      Object.assign(pat.analog.a.drums.kick,{tune:i?2:-2,decay:115})
+      Object.assign(pat.analog.a.drums.hat,{level:68,decay:60})
+      Object.assign(pat.analog.b.drums.snare,{tune:-4,level:118})
+    }
+    return s
+  }
+  return {validate,read,save,upgrade,modern,colors,kit,controllers,lane,record,expand,checked,chain,patch,order,cycleLength,full,demo,liveDemo,motionDemo}
 })()
 if(typeof module==='object' && module.exports) module.exports=globalThis.TribePerformance

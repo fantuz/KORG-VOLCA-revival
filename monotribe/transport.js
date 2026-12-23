@@ -55,14 +55,14 @@ globalThis.TribeTransport=(()=>{
       }
       return cache
     }
-    function launch(buffer,position,count,loop){
+    function launch(buffer,position,count,loop,lead=0){
       drop()
       const node=context.createBufferSource()
       node.buffer=buffer
       node.loop=loop
       node.connect(context.destination)
       base=position
-      origin=context.currentTime+.005
+      origin=context.currentTime+.005+lead
       speed=1
       node.start(origin,buffer.duration*(position%count)/count)
       source=node
@@ -80,9 +80,9 @@ globalThis.TribeTransport=(()=>{
       if(!midi.selected)return current()
       return pulseStep+Math.min(1/6,Math.max(0,performance.now()-pulseTime)*pulseTempo/15000)
     }
-    function service(){
+    function service(first){
       if(!running || midi.selected)return
-      const at=current()
+      const at=first??current()
       io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime))
       ribbon.sync(at)
     }
@@ -92,10 +92,9 @@ globalThis.TribeTransport=(()=>{
       const pcm=makeAudio(bpm), buffer=make(pcm.samples)
       const pos=current()
       cache={buffer,bpm,count}
-      io.stop()
       launch(buffer,pos,count,true)
       source.playbackRate.value=speed=oldSpeed
-      io.start(frames())
+      io.start(frames(),{revise:true})
       io.advance(position(),pulseTempo&&midi.selected?pulseTempo:bpm)
     }
     async function play(position,solo,overdub=false){
@@ -109,9 +108,9 @@ globalThis.TribeTransport=(()=>{
         if(token!==serial || midi.selected)return
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
-        launch(buffer,position,count,true)
         io.start(frames())
-        service()
+        launch(buffer,position,count,true,io.preroll())
+        service(position)
         if(!running || token!==serial)return
         timer=setInterval(service,12)
         function follow(){
@@ -174,13 +173,14 @@ globalThis.TribeTransport=(()=>{
           stop:'Stopped',pause:'Paused locally',loss:'Clock lost',disconnect:'Disconnected',
           locate:'Located at '+(Math.floor(e.position)+1)}
         $('midiState').textContent=labels[e.type]+(e.type==='loss'||e.type==='pause'?' · Send Start or Continue.':'')
-        if(e.type==='disconnect'){cache=null;connected()}
+        if(e.type==='disconnect'){cache=null;io.clockChanged();connected()}
       }
     })
     function close(){
       pending=false
       stop()
       midi.close()
+      io.clockChanged()
       cache=null
       $('midiConnect').textContent='Enable MIDI input'
       $('midiState').textContent='Internal clock'
@@ -211,10 +211,12 @@ globalThis.TribeTransport=(()=>{
         $('midiState').textContent=id?'Waiting for Start or Continue.':'Internal clock'
       }catch(e){await midi.select('');$('midiState').textContent=e.message}
       $('midiInput').value=midi.selected
+      io.clockChanged()
       paint()
       connected()
     }
-    io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e)})
+    io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e),
+      cc:e=>ribbon?.cc(e),reset:()=>ribbon?.reset(),external:()=>!!midi.selected})
     window.addEventListener('pagehide',()=>{close();io.close()})
     return {play,stop,unlock,position,revise,attach(view){ribbon=view},invalidate(){cache=null},
       get external(){return !!midi.selected},get running(){return running}}

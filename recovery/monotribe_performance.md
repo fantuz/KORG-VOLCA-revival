@@ -2,7 +2,7 @@
 
 [Open the simulator](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Panel and export guide](../monotribe/simulator.md) · [Compare saved and live observations](record_compare.md) · [Paired SYNC worksheet](tribe_sync.md)
 
-The checker also accepts [version 2 sets](../monotribe/live.md). For comparisons only, earlier saves receive the default sample-and-hold shape, Classic kit, zero tuning and 100% decay. Changing a dormant setting still counts. Compare simulator saves here, keep the [Studio original](../monotribe/studio.md) separately and use the [log inspector](monotribe_log.md) for MIDI evidence.
+The checker accepts [all three set versions](../monotribe/live.md#save-the-performance). It compares [controller points and per-drum settings](../monotribe/motion.md) in every pattern. For comparison only, earlier saves receive defaults for missing fields. These include sample and hold, the Classic kit, zero tuning, 100% level and decay, and empty controller lanes. Changing a dormant setting still counts. Compare simulator saves here, keep the [Studio original](../monotribe/studio.md) separately and use the [log inspector](monotribe_log.md) for MIDI evidence. [Compare exact Flux takes](monotribe_flux.md) between a simulator set and a Studio save.
 
 An unchanged recording can hide an edit. A disabled pad can contain a fill for later use, a muted Flux lane can hold an entire ribbon take, and an unused pattern can be missing from the running order. Compare the editable project first. Check the musical rendering and the two physical instrument records separately.
 

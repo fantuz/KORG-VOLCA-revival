@@ -45,7 +45,7 @@ globalThis.TribeMidi = (() => {
   function unitTracks(frames, unit, end) {
     const [channel,...drumChannels] = channels[unit]
     const synth = [], drums = []
-    let volume, release, bendRange=false, lastFlux=false
+    let volume, release, bendRange=false, lastFlux=false, expression=false
     // MIDI bend range is per synth channel. Use a wide range for continuous
     // slides, then center the wheel before returning to the panel phrase.
     const bend=(at,cents)=>{
@@ -55,10 +55,22 @@ globalThis.TribeMidi = (() => {
     for (const frame of frames) {
       if (frame.unit!==unit) continue
       const start = frame.index*step
-      if (frame.volume!==volume || volume===undefined) {
-        volume = integer(frame.volume,0,127)
-        synth.push([start,176|channel,11,volume])
+      const controls=frame.controls??[]
+      check(Array.isArray(controls))
+      // A recorded expression lane owns CC11 for its entire local turn.
+      // Put pad dynamics in attack velocity to avoid overwriting that lane.
+      if((frame.local??frame.index)%8===0){
+        if(expression)volume=undefined
+        expression=controls.some(e=>e.cc===11&&e.tick===0)
       }
+      integer(frame.volume,0,127)
+      if(!expression&&frame.volume!==volume)synth.push([start,176|channel,11,frame.volume])
+      volume=frame.volume
+      for(const e of controls){
+        check([1,7,11,74].includes(e.cc))
+        synth.push([start+integer(e.tick,0,23),176|channel,e.cc,integer(e.value,0,127)])
+      }
+      const attack=v=>expression?Math.max(1,Math.round(v*volume/127)):v
       for (const {tick,pitch,gate,tie,flux=false} of frame.notes) {
         check(typeof flux==='boolean' && typeof tie==='boolean')
         integer(tick,0,23)
@@ -78,7 +90,7 @@ globalThis.TribeMidi = (() => {
             check(!release || release[0]<=at)
             const key=Math.round(pitch)
             release=[at+gate,128|channel,key,0]
-            synth.push([at,144|channel,key,96],release)
+            synth.push([at,144|channel,key,attack(96)],release)
           }
           bend(at,(pitch-release[2])*100)
         } else if (tie) {
@@ -89,7 +101,7 @@ globalThis.TribeMidi = (() => {
           check(!release || release[0]<=at)
           if(lastFlux) bend(at,0)
           release = [at+gate,128|channel,pitch,0]
-          synth.push([at,144|channel,pitch,tick===0 ? 96 : 86],release)
+          synth.push([at,144|channel,pitch,attack(tick===0 ? 96 : 86)],release)
         }
         lastFlux=flux
       }

@@ -273,3 +273,32 @@ test('clock and note listeners share one input until both have released it',asyn
   link.close()
   eq(access.onstatechange,null)
 })
+
+test('synthetic master-to-follower loopback decodes the transport, phase and tempo',async()=>{
+  const {player,sequence}=require('./ports.js')
+  for(const [position,bpm] of [[0,40],[258,137],[119,240]]){
+    const {connect,midi,events,send,wait}=fixture()
+    await connect()
+    const messages=[]
+    let wall=0
+    const sink={clear(){},send(data,time=wall){messages.push({data,time})}}
+    const master=player(sink,sequence([{index:0}],[]),()=>wall,{clock:true,offset:32})
+    for(;wall<2000;wall+=12)master.advance(position+wall*bpm/15000,bpm,wall+5)
+    wall=messages.at(-1).time+1
+    master.stop()
+    let previous=0
+    for(const {data,time} of messages){
+      wait(time-previous)
+      send(data,time)
+      previous=time
+    }
+    const ticks=events.filter(e=>e.type==='tick')
+    eq(events.slice(0,position?2:1).map(e=>e.type),position?['locate','continue']:['start'])
+    eq(ticks[0].position,position)
+    eq(ticks.at(-1).position,(position*6+ticks.length-1)/6)
+    eq(ticks.at(-1).bpm,bpm)
+    eq(events.at(-1).type,'stop')
+    eq(midi.running,false)
+    midi.close()
+  }
+})

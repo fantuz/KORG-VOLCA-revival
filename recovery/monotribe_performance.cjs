@@ -31,6 +31,12 @@ function unit(left,right,key){
     }
   }
   return {pads,tone:changed(a.tone,b.tone),analog:changed(left.analog[key],right.analog[key]),
+    drumControls:panel.parts.filter(p=>p!=='synth').flatMap(part=>{
+      const fields=changed(left.analog[key].drums[part],right.analog[key].drums[part])
+      return fields.length?[{part,fields}]:[]
+    }),
+    changedControllers:performance.controllers.filter(cc=>!same(
+      left.automation[key].filter(p=>p.cc===cc),right.automation[key].filter(p=>p.cc===cc))),
     flux:gestures(left.flux[key],right.flux[key])}
 }
 
@@ -64,7 +70,7 @@ function worksheets(a,b){
 }
 
 function compare(before,after,sheetA,sheetB){
-  const a=performance.upgrade(before),b=performance.upgrade(after)
+  const a=performance.modern(before),b=performance.modern(after)
   if((sheetA===undefined)!==(sheetB===undefined))throw Error('Supply both worksheets or neither.')
   return {formats:[before.format,after.format],sameProject:same(a,b),
     chainChanged:a.chain!==b.chain,selectionChanged:a.selected!==b.selected,

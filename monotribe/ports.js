@@ -1,8 +1,10 @@
-// Optional MIDI note monitoring and performance output. No MIDI thru.
+// Optional MIDI monitoring, sequencer and clock output. No MIDI thru.
 'use strict'
 globalThis.TribePorts=(()=>{
   const {device}=globalThis.TribeClock??require('./clock.js')
   const drums=[['kick',36],['snare',38],['hat',42]]
+  const controls=[1,7,11,74]
+  const offsetMs=value=>Math.max(-50,Math.min(100,Math.round(Number(value)||0)))
 
   // Channel numbers here and in the controls are one-based. Channel ten is
   // reserved for Beats in Studio's default mapping.
@@ -20,7 +22,7 @@ globalThis.TribePorts=(()=>{
     return lanes
   }
 
-  function monitor(note,now) {
+  function monitor(note,now,cc) {
     const held=new Map(), wheels=new Map()
     function release(channel){
       if(channel)wheels.delete(channel)
@@ -34,11 +36,15 @@ globalThis.TribePorts=(()=>{
       if(data?.length===1&&data[0]===255)return release()
       if(data?.length!==3)return
       const [status,pitch,value]=data, channel=(status&15)+1, kind=status>>4
-      if(pitch>127||value>127)return
+      if(!Number.isInteger(pitch)||pitch<0||pitch>127||!Number.isInteger(value)||value<0||value>127)return
       if(kind===11&&(pitch===120||pitch===123))return release(channel)
       const lane=lanes.find(l=>l.channel===channel)
       if(!lane)return
       const time=Number.isFinite(timeStamp)?timeStamp:now()
+      if(lane.part==='synth'&&kind===11&&controls.includes(pitch)){
+        cc?.({unit:lane.unit,cc:pitch,value,time})
+        return
+      }
       if(lane.part==='synth' && (kind===14||kind===11&&pitch===121)){
         const bend=kind===14?Math.round(((value*128+pitch)-8192)*200/8192):0
         wheels.set(channel,bend)
@@ -58,7 +64,7 @@ globalThis.TribePorts=(()=>{
   // Compile once per performance, using the same 24 ticks per step as Flux.
   // A hardware receiver's bend range is left untouched. Assume +/-2 semitones
   // and re-anchor wider slides to the nearest key instead of sending RPNs.
-  function sequence(frames,lanes) {
+  function sequence(frames,lanes,includeCC=false) {
     const first=frames[0].index, length=(frames.at(-1).index-first+1)*24
     const events=[]
     function emit(at,...data){
@@ -78,6 +84,10 @@ globalThis.TribePorts=(()=>{
             emit(start+hit.tick+1,128+ch,key,0)
           }
           continue
+        }
+        if(includeCC)for(const {tick,cc,value} of frame.controls||[]){
+          if(controls.includes(cc)&&Number.isInteger(value)&&value>=0&&value<=127&&
+              Number.isInteger(tick)&&tick>=0&&tick<24)emit(start+tick,176+ch,cc,value)
         }
         if(!frame.volume)continue
         for(const {tick,pitch,gate,tie,flux} of frame.notes){
@@ -102,15 +112,17 @@ globalThis.TribePorts=(()=>{
         }
       }
     }
-    // At an equal timestamp release the old key, retune, then reattack.
-    const order={8:0,14:1,9:2}
+    // At an equal timestamp release, apply automation, retune, then attack.
+    const order={8:0,11:1,14:2,9:3}
     events.sort((a,b)=>a.at-b.at||order[a.data[0]>>4]-order[b.data[0]>>4])
     return {events,length}
   }
 
   const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'
-  function player(port,{events,length},now) {
-    let cycle=0, next=0, previous, lastStamp=0
+  function player(port,{events,length},now,{clock=false,offset=0,resume=false}={}) {
+    const shift=offsetMs(offset)
+    let cycle=0, next=0, previous, lastStamp=0, through, pending
+    let nextPulse, started=false, anchor, tempo
     const releases=new Map(), wheels=new Set()
     function send(data,time){
       const [status,key]=data, ch=status&15, id=128*ch+key
@@ -128,6 +140,7 @@ globalThis.TribePorts=(()=>{
       if(connected(port)){
         const time=now()
         try{port.clear()}catch{}
+        if(started)try{port.send([0xfc])}catch{}
         for(const [id,end] of releases)if(end>=time){
           try{port.send([128+(id>>7),id&127,0])}catch{}
         }
@@ -136,6 +149,7 @@ globalThis.TribePorts=(()=>{
       releases.clear()
       wheels.clear()
       previous=undefined
+      started=false
       lastStamp=0
     }
     function seek(position,time){
@@ -143,55 +157,133 @@ globalThis.TribePorts=(()=>{
       next=0
       // Chase a gate already open at a locate or after a stall. Never replay
       // the intervening attacks or the previous loop's ending note-offs.
-      const notes=new Map(), bends=new Map()
+      const notes=new Map(), bends=new Map(), settings=new Map()
+      const key=data=>data[0]*128+data[1]
+      // Preserve automation from the preceding turn if this turn has no
+      // earlier value yet. A fresh start at zero does not inherit the tail.
+      if(cycle)for(const {data} of events)if(data[0]>>4===11)settings.set(key(data),data)
       while(next<events.length&&cycle+events[next].at<position){
         const {data}=events[next++], kind=data[0]>>4, ch=data[0]&15
         if(kind===9)notes.set(ch,data)
         if(kind===8)notes.delete(ch)
         if(kind===14)bends.set(ch,data)
+        if(kind===11)settings.set(key(data),data)
       }
       // A gate ending exactly at the locate point is already silent. Do not
       // briefly retrigger the old key before starting the next one.
       for(let i=next;i<events.length&&cycle+events[i].at===position;i++){
         const status=events[i].data[0]
         if(status>>4===8)notes.delete(status&15)
+        if(status>>4===11)settings.delete(key(events[i].data))
       }
+      for(const data of settings.values())send(data,time)
       for(const [ch,data] of notes){
         if(bends.has(ch))send(bends.get(ch),time)
         send(data,time)
       }
     }
     function advance(position,bpm,time=now()){
-      if(!events.length||!connected(port))return
+      if(!connected(port))return
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
-      const tick=position*24, ms=625/bpm
-      if(tick<previous||tick-previous>24)stop()
-      if(previous===undefined)seek(tick,time)
+      const tick=position*24, ms=625/bpm, wall=now()
+      const observed=time+shift-tick*ms
+      // AudioContext advances in blocks. Follow its slow drift without
+      // imprinting each poll's block quantization on a steady clock.
+      if(clock&&previous!==undefined&&tick>=previous&&bpm===tempo&&Math.abs(observed-anchor)<10)
+        anchor+=(observed-anchor)/16
+      else anchor=observed
+      tempo=bpm
+      const due=at=>anchor+at*ms
+      const when=at=>Math.max(wall,due(at))
+      // Never compress a backlog of missed clocks into a burst. After a
+      // stall or locate, rejoin on a complete sixteenth (SPP resolution).
+      if(tick<previous||tick-previous>24||started&&wall-due(nextPulse)>=4*ms)stop()
+      function pulses(until){
+        if(!clock)return
+        while(nextPulse<=until){
+          let stamp=when(nextPulse)
+          if(!started){
+            // MIDI 1.0 recommends at least 1 ms before the first F8.
+            // Normally this fits inside the audio engine's 5 ms lead.
+            if(nextPulse===0&&!resume)send([0xfa],Math.max(wall,stamp-1))
+            else{
+              // A long-running loop may exceed the 14-bit song pointer.
+              const step=nextPulse/24
+              const spp=step<=16383?step:step%(length/24)
+              send([0xf2,spp&127,spp>>7],Math.max(wall,stamp-2))
+              send([0xfb],Math.max(lastStamp+1,stamp-1))
+            }
+            stamp=Math.max(lastStamp+1,stamp)
+            started=true
+          }
+          send([0xf8],stamp)
+          nextPulse+=4 // 96 timeline ticks / 24 MIDI clocks per quarter
+        }
+      }
+      // Negative compensation needs extra lead. A first internal launch
+      // delays audio by that amount. External timestamps clamp to now.
+      let until=tick+Math.max(4,25/ms)+Math.max(0,-shift/ms)
+      if(previous===undefined||pending){
+        if(pending){
+          events=pending.events
+          length=pending.length
+          pending=null
+        }
+        let at=tick
+        if(previous===undefined){
+          nextPulse=Math.ceil(tick/24)*24
+          pulses(at)
+        }else{
+          // Switch a live edit just beyond what Web MIDI already owns.
+          // Clearing that queue would also cancel the outgoing clock.
+          at=Math.max(tick,Math.floor(through)+1)
+          until=Math.max(until,at)
+          pulses(at)
+          for(const [id,end] of releases)if(end===Infinity)
+            send([128+(id>>7),id&127,0],when(at))
+          for(const ch of wheels)send([224+ch,0,64],when(at))
+        }
+        seek(at,when(at))
+      }
       previous=tick
-      // Cover one clock interval (four Flux ticks) or two internal polls.
-      // An event cursor prevents double-firing across overlapping windows.
-      const until=tick+Math.max(4,25/ms)
-      for(;;){
+      through=until
+      while(events.length){
         if(next===events.length){next=0;cycle+=length}
         const {at,data}=events[next], absolute=cycle+at
         if(absolute>until)break
-        send(data,time+Math.max(0,absolute-tick)*ms)
+        pulses(absolute)
+        send(data,when(absolute))
         next++
       }
+      pulses(until)
     }
-    return {advance,stop}
+    return {advance,stop,clock,revise(plan){pending=plan}}
   }
 
-  function create({unlock,stop,note},browser=globalThis) {
+  function create({unlock,stop,note,cc,reset,external=()=>false},browser=globalThis) {
     const $=id=>browser.document.getElementById(id)
     const now=()=>browser.performance.now()
     const status=text=>{$('portState').textContent=text}
-    const input=monitor(note,now)
+    const clock=$('outClock'), delay=$('outOffset'), inCC=$('inCC'), outCC=$('outCC')
+    clock.checked=inCC.checked=outCC.checked=false
+    const input=monitor(note,now,e=>{if(inCC.checked)cc?.(e)})
     let playback
     function silence(){
       input.release()
       playback?.stop()
       playback=null
+    }
+    function clockChanged(){
+      const follows=external(), available=connected(out.link.port)
+      clock.disabled=follows||!available
+      if(clock.disabled){
+        clock.checked=false
+        if(playback?.clock)silence()
+      }
+      $('clockOutState').textContent=follows?
+        'Clock out blocked while following external clock. Use Internal to avoid feedback.':
+        !available?'Select a MIDI output to send clock.':
+        clock.checked?'Clock out armed · 24 PPQN · Start or Continue on Play.':'Clock out off.'
     }
     function bind(type,prefix,buttonId,selectId){
       const button=$(buttonId), select=$(selectId), initial=button.textContent
@@ -211,6 +303,7 @@ globalThis.TribePorts=(()=>{
       for(const field of [a,b,kit])field.onchange=()=>{
         stop()
         silence()
+        if(type==='input')reset?.()
         configure()
       }
       const link=device(type,{
@@ -223,6 +316,13 @@ globalThis.TribePorts=(()=>{
         receive:type==='input'?e=>input.receive(e,lanes):null,
         detach(lost){
           silence()
+          if(type==='input'){
+            inCC.checked=false
+            reset?.()
+          }else{
+            outCC.checked=false
+            clockChanged()
+          }
           if(lost){
             stop()
             status('MIDI '+type+' disconnected. Select it again to resume.')
@@ -268,12 +368,21 @@ globalThis.TribePorts=(()=>{
           }
         }catch(error){status(error.message)}
         select.value=link.selected
+        clockChanged()
       }
       return {link,close,get lanes(){return lanes}}
     }
     const incoming=bind('input','in','notesConnect','notesInput')
     const out=bind('output','out','outConnect','notesOutput')
     status('No note devices selected.')
+    clockChanged()
+    for(const field of [clock,delay,inCC,outCC])field.onchange=()=>{
+      stop()
+      silence()
+      delay.value=offsetMs(delay.value)
+      if(field===inCC&&!inCC.checked)reset?.()
+      clockChanged()
+    }
     $('panic').onclick=()=>{
       stop()
       silence()
@@ -283,14 +392,24 @@ globalThis.TribePorts=(()=>{
       }
       status('Stopped. Local notes released.'+(connected(port)?' All Notes Off requested on routed channels.':''))
     }
-    function start(frames){
+    function preroll(){
+      if(!connected(out.link.port)||external()||!clock.checked&&!out.lanes.length)return 0
+      return Math.max(0,-offsetMs(delay.value))/1000
+    }
+    function start(frames,{resume=false,revise=false}={}){
+      clockChanged()
+      const port=out.link.port, emitClock=clock.checked&&!clock.disabled
+      const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
+        sequence(frames,out.lanes,outCC.checked):null
+      if(revise&&playback?.clock&&emitClock&&plan){
+        playback.revise(plan)
+        return
+      }
       playback?.stop()
-      playback=null
-      const port=out.link.port
-      if(connected(port)&&frames.length&&out.lanes.length)
-        playback=player(port,sequence(frames,out.lanes),now)
+      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value}):null
     }
     function advance(position,bpm,time){
+      if(playback?.clock&&external())clockChanged()
       try{playback?.advance(position,bpm,time)}
       catch{
         silence()
@@ -305,7 +424,7 @@ globalThis.TribePorts=(()=>{
       out.close()
       status('No note devices selected.')
     }
-    return {start,advance,stop:silence,close}
+    return {start,advance,stop:silence,close,clockChanged,preroll}
   }
   return {create,routes,monitor,sequence,player}
 })()

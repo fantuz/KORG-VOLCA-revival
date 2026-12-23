@@ -1,7 +1,7 @@
 // Local monophonic ribbon. No microphone or device API is used.
 'use strict'
 globalThis.TribeRibbon=(()=>{
-  function create({state,unlock,stop,commit,position,next,backing,start}){
+  function create({state,unlock,stop,commit,position,next,backing,start,level}){
     const $=id=>document.getElementById(id)
     const strip=$('ribbon'),rec=$('record'), msg=$('recordStatus')
     let armed=false, capture=null, t0, duration, animation, contact=null, voice, cents=6000
@@ -130,8 +130,9 @@ globalThis.TribeRibbon=(()=>{
       $('ribbonPitch').textContent=(cents/100).toFixed(2)
       if(capture)capture.write(at??tick(),cents)
       try {
-        if(first)voice?.start(cents/100)
-        else voice?.move(cents/100)
+        const volume=level(state().unit,100)
+        if(first)voice?.start(cents/100,volume)
+        else voice?.move(cents/100,volume)
       } catch {
         voice?.stop()
         voice=null
@@ -162,14 +163,14 @@ globalThis.TribeRibbon=(()=>{
     function note({unit,part,pitch,velocity,bend=0,move=false}){
       const key=unit+part, old=monitored.get(key)
       const {patches,bpm,unit:editing}=state()
-      const actual=Math.max(0,Math.min(12700,pitch*100+bend))
+      const actual=Math.max(0,Math.min(12700,pitch*100+bend)), volume=level(unit,velocity)
       if(move){
         if(contact==='midi'+pitch&&editing===unit){
           heldPitch=actual
           if(capture)capture.write(tick(),actual)
           $('ribbonPitch').textContent='MIDI '+actual/100
-          voice?.move(actual/100,velocity)
-        }else if(old?.pitch===pitch)old.voice.move(actual/100,velocity)
+          voice?.move(actual/100,volume)
+        }else if(old?.pitch===pitch)old.voice.move(actual/100,volume)
         return
       }
       if(part==='synth'&&armed&&editing===unit){
@@ -187,7 +188,7 @@ globalThis.TribeRibbon=(()=>{
         }
         if(capture)capture.write(tick(),heldPitch)
         $('ribbonPitch').textContent='MIDI '+actual/100
-        try{voice=TribeAudio.live(unlock(),patches[unit],bpm);voice.start(actual/100,velocity)}
+        try{voice=TribeAudio.live(unlock(),patches[unit],bpm);voice.start(actual/100,volume)}
         catch{msg.textContent='Live preview unavailable.'}
         return
       }
@@ -197,8 +198,8 @@ globalThis.TribeRibbon=(()=>{
       if(!velocity)return
       try{
         const instrument=part==='synth'?TribeAudio.live(unlock(),patches[unit],bpm)
-          :TribeAudio.hit(unlock(),patches[unit],part,velocity)
-        if(part==='synth')instrument.start(actual/100,velocity)
+          :TribeAudio.hit(unlock(),patches[unit],part,volume)
+        if(part==='synth')instrument.start(actual/100,volume)
         monitored.set(key,{voice:instrument,pitch})
       }catch{msg.textContent='MIDI preview unavailable.'}
     }

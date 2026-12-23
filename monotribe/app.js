@@ -57,16 +57,35 @@
   const transport=TribeTransport.create({makeAudio:audio,tempo:()=>p.bpm,show,
     frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
+  const motion=TribeControl.create({
+    state:()=>({unit:bank,pattern:pattern(),external:transport.external}),
+    position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
+    start:pos=>transport.play(pos,null,true),cancelRibbon:()=>ribbon.cancel(),
+    commit:(cc,points,playing=false)=>change(()=>{
+      if(!pattern().automation)set=model.modern(set)
+      model.lane(pattern(),bank,cc,points)
+    },true,playing)
+  })
+  function monitored(unit){
+    const controls=motion.monitor(unit)
+    return TribeAudio.modulated(model.patch(pattern())[unit],controls)
+  }
   const ribbon=TribeRibbon.create({
-    state:()=>({unit:bank,track:pattern().flux[bank],patch:model.patch(pattern())[bank],
-               bpm:p.bpm,external:transport.external,patches:model.patch(pattern())}),
+    state:()=>({unit:bank,track:pattern().flux[bank],patch:monitored(bank),
+               bpm:p.bpm,external:transport.external,patches:{a:monitored('a'),b:monitored('b')}}),
+    level:(unit,v)=>Math.round(v*TribeAudio.gain(motion.monitor(unit))),
     position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
     backing:pos=>TribeDub.phrase(pattern(),take,bank,pos),
     start:pos=>transport.play(pos,null,true),
     unlock:transport.unlock, stop,
     commit:(track,dub)=>change(()=>{pattern().flux[bank]=track},true,dub)
   })
-  transport.attach(ribbon)
+  let drumPreview
+  transport.attach({
+    sync(pos){ribbon.sync(pos);motion.sync(pos)},
+    cancel(){drumPreview?.stop();drumPreview=null;ribbon.cancel();motion.cancel()},
+    note:ribbon.note,cc:motion.incoming,reset:motion.reset
+  })
   function stop(){
     transport.stop()
     resetView()
@@ -266,6 +285,7 @@
       $('values').append(row)
       events.push(f.unit.toUpperCase()+' · Local position '+(f.local+1)+' · Volume '+f.volume)
       const lines=[...f.notes.map(n=>pad2(n.tick)+'  Synth  '+pitch(n.pitch)+' · '+n.gate+' ticks'+(n.tie?' · tie':'')),
+                   ...(f.controls||[]).map(e=>pad2(e.tick)+'  CC '+e.cc+'   '+e.value),
                    ...f.hits.map(h=>pad2(h.tick)+'  '+names[h.part].padEnd(7)+h.level)]
       events.push(lines.length?lines.sort().join('\n'):'Rest')
     }
@@ -303,6 +323,8 @@
     if(refresh) inspector()
     ribbon.display()
     analogControls()
+    voiceControls()
+    motion.display()
     readout()
   }
   function visible(){
@@ -330,6 +352,33 @@
       el.title=title
       el.setAttribute('aria-label',title)
     }
+  }
+  const voiceKeys={voiceLevel:'level',voiceTune:'tune',voiceDecay:'decay'}
+  const partName=()=>$('voicePart').value
+  function voiceControls(){
+    const voice=(pattern().analog[bank].drums||model.kit())[partName()]
+    for(const [name,key] of Object.entries(voiceKeys)){
+      $(name).value=voice[key]
+      $(name).oninput()
+    }
+  }
+  $('voicePart').onchange=voiceControls
+  for(const [name,key] of Object.entries(voiceKeys)){
+    const slider=$(name)
+    slider.oninput=()=>{fill(slider);$(name+'Out').textContent=slider.value+(key==='tune'?' st':'%')}
+    slider.onchange=()=>change(()=>{
+      if(!pattern().automation)set=model.modern(set)
+      pattern().analog[bank].drums[partName()][key]=Number(slider.value)
+    },false)
+  }
+  $('voiceReset').onclick=()=>change(()=>{
+    if(pattern().automation)pattern().analog[bank].drums[partName()]=model.kit()[partName()]
+  },false)
+  $('voiceListen').onclick=()=>{
+    try{
+      drumPreview?.stop()
+      drumPreview=TribeAudio.hit(transport.unlock(),monitored(bank),partName(),Math.round(108*TribeAudio.gain(motion.monitor(bank))))
+    }catch{notice('Drum preview unavailable. Check audio access.')}
   }
   const analogKeys=['depth','hold','target','resonance','drive','seed',...Object.keys(model.colors)]
   $('hold').replaceChildren(...TribeAudio.holds.map(k=>new Option(k,k)))
@@ -388,9 +437,16 @@
     $('analog').open=true
     notice('Press Play for analog drums and a moving filter. Try Overdub on the next turn.')
   }
+  $('motionDemo').onclick=()=>{
+    $('controller').value='74'
+    load(model.motionDemo(factory))
+    $('analog').open=true
+    notice('Play the cutoff sweep on A, then select unit B and CC 1 for LFO depth.')
+  }
   $('bank').onclick=e=>{
     if(!e.target.dataset.bank) return
     ribbon.cancel()
+    motion.cancel()
     bank=e.target.dataset.bank
     draw()
   }
@@ -476,7 +532,7 @@
   function studioExport(merge){
     try{
       const source=merge?studioSource:null
-      const result=TribeStudio.toStudio(set,source)
+      const result=TribeStudio.toStudio(set,source,{preserveFlux:$('keepFlux').checked})
       const samples=Score.sampleCount(result.project)
       if(samples)result.warnings.push('This copy includes embedded sample audio from '+samples+' parts, even if muted.')
       const json=JSON.stringify(result.project)+'\n'

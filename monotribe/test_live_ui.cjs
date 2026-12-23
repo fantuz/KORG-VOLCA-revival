@@ -57,9 +57,12 @@ async function check(browser,url){
     return JSON.parse(await readFile(await file.path(),'utf8'))
   }
   const save=()=>download('#save','Monotribe-set.json')
-  async function open(button,data,status){
+  async function choose(button,file){
     const [chooser]=await Promise.all([page.waitForEvent('filechooser'),click(button)])
-    await chooser.setFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
+    await chooser.setFiles(file)
+  }
+  async function open(button,data,status){
+    await choose(button,{name:'project.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
     if(status)await $('#status').filter({hasText:status}).waitFor()
   }
   async function preview({counts,warnings}){
@@ -125,6 +128,7 @@ async function check(browser,url){
 
   await click('#studio summary')
   ok(await $('#mergeStudio').isDisabled())
+  ok(await $('#keepFlux').isChecked())
   const fresh=bridge.toStudio(live)
   await click('#exportStudio')
   await preview(fresh)
@@ -137,6 +141,18 @@ async function check(browser,url){
   same(created,fresh.project,'Studio download differs from the reviewed project')
   eq(Score.timeline(created).steps.length,96)
   eq(created.chain,'ABA')
+  eq(created.monotribeFlux.length,2)
+  for(const [i,take] of created.monotribeFlux.entries()){
+    eq([take.scene,take.unit],[i,'a'])
+    eq({on:take.on,events:take.events},live.patterns[i].flux.a)
+  }
+  await $('#keepFlux').uncheck()
+  await click('#exportStudio')
+  await preview(bridge.toStudio(live,null,{preserveFlux:false}))
+  const grid=Score.validate(await download('#acceptStudio','Monotribe.volca.json'))
+  ok(!Object.hasOwn(grid,'monotribeFlux'))
+  same(grid.scenes,created.scenes,'Compatibility export changed Studio playback')
+  await $('#keepFlux').check()
 
   const project=studioProject(), imported=bridge.fromStudio(project)
   await open('#importStudio',project)
@@ -182,14 +198,20 @@ async function check(browser,url){
   await click('#undo')
   same(await save(),edited,'Undo must restore the imported set and overlay source')
   ok(await $('#mergeStudio').isEnabled())
+  // Reimport the actual Studio download, including its bytes and filename.
+  const returned=await checkStudio(browser,url,[created,updated,grid])
+  await choose('#importStudio',returned)
+  await preview(bridge.fromStudio(created))
+  await click('#acceptStudio')
+  const restored=await save()
+  for(const [i,pat] of live.patterns.entries())eq(restored.patterns[i].flux,pat.flux)
   eq(await page.evaluate(()=>window.ports),[])
   eq(errors,[])
   eq(requests,[])
-  await checkStudio(browser,url,[created,updated])
-  console.log('Live controls passed. Panel and v1 compatibility, v2 sound edits, Studio previews, cancellation, import, validation, new project, exact two-cell update, undo and no device access.')
+  console.log('Live controls passed. Panel and v1 compatibility, v2 sound edits, Studio previews, cancellation, validation, exact two-cell update, undo, exact Flux round trip, grid-only export and no device access.')
 }
 
-// Reopen both actual downloads in a fresh Studio profile. Local draft
+// Reopen all three downloads in a fresh Studio profile. Local draft
 // changes and embedded audio are confined to this disposable context.
 async function checkStudio(browser,url,projects){
   const page=await browser.newPage({offline:!url,acceptDownloads:true,serviceWorkers:'block'})
@@ -201,20 +223,33 @@ async function checkStudio(browser,url,projects){
     Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{throw Error('Unexpected MIDI request')}})
   })
   await page.goto(url?new URL('./',url).href:pathToFileURL(resolve(__dirname,'../studio.html')).href,{timeout:30000})
+  let returned
   for(const data of projects){
     await page.locator('#file').setInputFiles({name:'test.volca.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
     await page.waitForFunction(t=>document.getElementById('title').value===t,data.name)
+    await page.locator('#details').click()
+    await page.locator('#info[open]').waitFor()
+    const info=page.locator('#fluxInfo')
+    if(data.monotribeFlux){
+      ok(await info.isVisible())
+      match(await info.innerText(),/2 stored Flux takes/)
+    }else ok(await info.isHidden())
+    await page.locator('#info [data-close]').click()
     await page.locator('#play').click()
     await page.locator('#play.running').waitFor()
     await page.locator('#play').click()
     const saved=page.waitForEvent('download')
     await page.locator('#save').click()
     if(Score.sampleCount(data))await page.locator('#shareInclude').click()
-    const roundtrip=JSON.parse(await readFile(await (await saved).path(),'utf8'))
+    const download=await saved, buffer=await readFile(await download.path())
+    const roundtrip=JSON.parse(buffer.toString('utf8'))
     ok(isDeepStrictEqual(roundtrip,data),'Reopening and saving in Studio changed the project')
+    if(data.monotribeFlux)returned={name:download.suggestedFilename(),mimeType:'application/json',buffer}
   }
   eq(errors,[])
-  console.log('Studio opened, played and re-saved both exports unchanged.')
+  ok(returned)
+  console.log('Studio showed two stored Flux takes, opened, played and re-saved all three exports unchanged.')
+  return returned
 }
 
 ;(async()=>{

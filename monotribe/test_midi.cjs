@@ -138,6 +138,20 @@ test('Flux bends a held note, recenters before pad notes and reanchors wide leap
   ])
 })
 
+test('controller events precede notes and explicit expression survives later volume changes',()=>{
+  const frames=[frame(0,'a',{notes:[note(48)],volume:127,controls:[
+    {tick:0,cc:1,value:0},{tick:0,cc:11,value:64},{tick:6,cc:74,value:112}]}),
+    frame(1,'a',{volume:45,controls:[{tick:23,cc:7,value:59}]})]
+  const events=read(encode(frames,120))[1].events
+  assert.deepEqual(events,[[0,11,5,1,0],[0,11,5,11,64],[0,9,5,48,96],
+    [6,11,5,74,112],[24,8,5,48,0],[47,11,5,7,59]])
+  for(const change of [{tick:24},{value:-1},{cc:120}]){
+    const bad=structuredClone(frames)
+    Object.assign(bad[0].controls[0],change)
+    assert.throws(()=>encode(bad,120),RangeError)
+  }
+})
+
 test('invalid data never wraps into valid but different MIDI messages',()=>{
   for (const bpm of [0,39,120.5,241,NaN]) assert.throws(()=>encode([frame(0)],bpm),RangeError)
   for (const rows of [[],[frame(1)],[frame(0),frame(0)],[frame(0,'c')],

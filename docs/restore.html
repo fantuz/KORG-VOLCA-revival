@@ -649,7 +649,44 @@ globalThis.Score = (() => {
     const {locks,...oldPart}=ref.scenes[0][0]
     const timed=!legacy && p && Object.hasOwn(p,'timing')
     const automated=!legacy && p && Object.hasOwn(p,'automation')
-    shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{})})
+    const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
+    shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
+      ...(flux?{monotribeFlux:[]}:{})})
+    // Studio edits its normal eight cells. Keep an independent snapshot of
+    // that projection so Live can detect an edit before re-enabling a take.
+    if(flux){
+      const saved=p.monotribeFlux, seen=new Set()
+      check(Array.isArray(saved)&&saved.length>0&&saved.length<=16)
+      for(const take of saved){
+        shape(take,{scene:0,unit:'',on:false,events:[],length:0,steps:[]})
+        int(take.scene,0,7)
+        check(take.unit==='a'||take.unit==='b')
+        const id=take.scene+take.unit
+        check(!seen.has(id))
+        seen.add(id)
+        bool(take.on)
+        int(take.length,1,8)
+        array(take.steps,8)
+        for(const pad of take.steps){
+          shape(pad,cell(4))
+          if(pad.note!==null)int(pad.note,0,127)
+          if(pad.half!==null)int(pad.half,0,127)
+          int(pad.gate,1,24)
+          bool(pad.tie)
+        }
+        check(Array.isArray(take.events)&&take.events.length>0&&take.events.length<=192)
+        let end=-1
+        for(const event of take.events){
+          shape(event,{at:0,pitch:0,gate:0,tie:false})
+          int(event.at,Math.max(0,end),191)
+          int(event.pitch,0,12700)
+          int(event.gate,1,192-event.at)
+          bool(event.tie)
+          check(!event.tie||event.at===end)
+          end=event.at+event.gate
+        }
+      }
+    }
     if(timed)checkTiming(p.timing,check)
     if(automated){
       check(Array.isArray(p.automation)&&p.automation.length<=automation.lanes)

@@ -57,9 +57,13 @@ def check(events):
     return ticks
 
 
-def loop(pattern, extended=False):
+def loop(pattern, extended=False, motion=False):
     """Verify the pad trace and both stored ribbons. Return the audible frame events."""
-    panel._keys(pattern, ("panel", "start", "analog", "flux"), "Pattern")
+    fields = ("panel", "start", "analog", "flux")
+    if motion:
+        fields += ("automation",)
+        panel._keys(pattern["automation"], ("a", "b"), "Automation")
+    panel._keys(pattern, fields, "Pattern")
     p, start = pattern["panel"], pattern["start"]
     panel.validate(p)
     linked = p["mode"] == "link"
@@ -74,11 +78,38 @@ def loop(pattern, extended=False):
     panel._keys(flux, ("a", "b"), "Flux")
     panel._keys(pattern["analog"], ("a", "b"), "Analog")
     ticks = {}
+    controls = {}
     for bank in ("a", "b"):
         patch = pattern["analog"][bank]
         fields = ("resonance", "drive", "depth", "hold", "target", "seed")
         if extended:
             fields += ("lfo", "drumModel", "drumTune", "drumDecay")
+        if motion:
+            fields += ("drums",)
+            panel._keys(patch["drums"], ("kick", "snare", "hat"), "Drums")
+            for drum in patch["drums"].values():
+                panel._keys(drum, ("level", "tune", "decay"), "Voice")
+                panel._integer(drum["level"], 0, 150, "Level")
+                panel._integer(drum["tune"], -12, 12, "Tune")
+                panel._integer(drum["decay"], 25, 200, "Decay")
+            events = pattern["automation"][bank]
+            if not isinstance(events, list) or len(events) > 4*TICKS:
+                raise ValueError("Invalid controller lane")
+            points = {}
+            for e in events:
+                panel._keys(e, ("at", "cc", "value"), "Controller")
+                panel._integer(e["at"], 0, 191, "Tick")
+                panel._integer(e["value"], 0, 127, "Value")
+                key = e["at"], e["cc"]
+                if (type(e["cc"]) is not int or e["cc"] not in (1, 7, 11, 74)
+                        or points and key <= next(reversed(points))):
+                    raise ValueError("Invalid controller or timing")
+                points[key] = e["value"]
+            for (at, cc), value in reversed(list(points.items())):
+                points.setdefault((0, cc), value)
+            controls[bank] = [[] for _ in range(8)]
+            for (at, cc), value in sorted(points.items()):
+                controls[bank][at//24].append(dict(tick=at % 24, cc=cc, value=value))
         panel._keys(patch, fields, "Tone")
         if extended:
             panel._integer(patch["drumTune"], -12, 12, "Drum tuning")
@@ -99,6 +130,8 @@ def loop(pattern, extended=False):
         ticks[bank] = check(ribbon["events"])
     for frame in frames:
         bank = frame["unit"]
+        if motion and (events := controls[bank][frame["local"] % 8]):
+            frame["controls"] = events
         if not flux[bank]["on"]:
             continue
         notes = []
@@ -114,7 +147,7 @@ def loop(pattern, extended=False):
 
 def verify(data, chain=False):
     panel._keys(data, ("format", "patterns", "order", "chain", "selected"), "Set")
-    if data["format"] not in ("monotribe-set/1", "monotribe-set/2") or type(data["chain"]) is not bool:
+    if data["format"] not in ("monotribe-set/1", "monotribe-set/2", "monotribe-set/3") or type(data["chain"]) is not bool:
         raise ValueError("Expected a saved Monotribe set")
     patterns, selected = data["patterns"], data["selected"]
     order = data["order"]
@@ -123,7 +156,8 @@ def verify(data, chain=False):
             not isinstance(order, list) or not 1 <= len(order) <= 16 or
             any(type(i) is not int or not 0 <= i < len(patterns) for i in order)):
         raise ValueError("Invalid pattern or chain")
-    checked = [loop(pattern, data["format"] == "monotribe-set/2") for pattern in patterns]
+    checked = [loop(pattern, data["format"] != "monotribe-set/1",
+                    data["format"] == "monotribe-set/3") for pattern in patterns]
     if len({pattern["panel"]["bpm"] for pattern in patterns}) != 1:
         raise ValueError("A set needs a shared tempo")
     if not chain:

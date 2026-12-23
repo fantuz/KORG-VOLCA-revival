@@ -12,6 +12,8 @@
     resonance:0, drive:0, depth:0, hold:24, target:'filter', seed:1, lfo:'hold',
     drumModel:'classic', drumTune:0, drumDecay:100
   })
+  const drumDefaults = Object.freeze({level:100,tune:0,decay:100})
+  const drumParts = ['kick','snare','hat']
   const holds = Object.freeze([1,2,3,4,6,8,12,24,48,96])
   function range(n, min, max) {
     return Number.isInteger(n) && n >= min && n <= max
@@ -30,8 +32,24 @@
         !['classic','analog'].includes(p.drumModel) || !range(p.drumTune,-12,12) ||
         !range(p.drumDecay,25,200))
       throw new RangeError('Invalid Monotribe sound settings')
+    if (p.drums!==undefined) {
+      if (!p.drums || typeof p.drums!=='object' || Array.isArray(p.drums) ||
+          Object.keys(p.drums).some(part=>!drumParts.includes(part)))
+        throw new RangeError('Invalid drum settings')
+      const voices = {}
+      for (const [part,params] of Object.entries(p.drums)) {
+        const voice = {...drumDefaults,...params}
+        if (!params || typeof params!=='object' || Array.isArray(params) ||
+            Object.keys(params).some(k=>!Object.hasOwn(drumDefaults,k)) ||
+            !range(voice.level,0,150) || !range(voice.tune,-12,12) || !range(voice.decay,25,200))
+          throw new RangeError('Invalid drum voice')
+        voices[part] = voice
+      }
+      p.drums = voices
+    }
     return p
   }
+  const drumGain = (patch,part) => (patch.drums?.[part] ?? drumDefaults).level/100
   const frequency = pitch => 440 * 2 ** ((pitch-69)/12)
   const quality = p => .96 * 2 ** (p.resonance/40)
   const trim = p => (p.wave === 'square' ? .20 : .30) / (1 + p.resonance/160)
@@ -71,6 +89,78 @@
     const i = Math.floor(phase)
     return table[i] + (phase-i)*(table[(i+1)%cycle]-table[i])
   }
+  // A control applies to the entire receiving unit, including future notes
+  // after a rest or linked handoff. Live preview uses the same conversions.
+  function applyControls(controls=[],state={volume:127,expression:127,tone:{}}) {
+    if (!Array.isArray(controls)) throw new RangeError('Expected MIDI controls')
+    for (const event of controls) {
+      if (!event || ![1,7,11,74].includes(event.cc) || !range(event.value,0,127))
+        throw new RangeError('Invalid MIDI control')
+      const {cc,value} = event
+      if (cc===7) state.volume = value
+      if (cc===11) state.expression = value
+      if (cc===1) state.tone.depth = Math.round(100*value/127)
+      if (cc===74) state.tone.cutoff = Math.round(100*100**(value/127))
+    }
+    return state
+  }
+  const modulated = (patch,controls) => ({...patch,...applyControls(controls).tone})
+  const scaleGain = state => state.volume*state.expression/(127*127)
+  const gain = controls => scaleGain(applyControls(controls))
+
+  function automate(rows,patch,bpm,rate,first,sample) {
+    const events = new Map()
+    for (const [index,row] of rows.entries()) {
+      if (row.controls===undefined) continue
+      if (!Array.isArray(row.controls)) throw new RangeError('Expected MIDI controls')
+      for (const c of row.controls) {
+        if (!range(c?.tick,0,23)) throw new RangeError('Invalid control tick')
+        const at = row.index*24+c.tick
+        const opening = c.tick===0 && rows[index-1]?.index!==row.index-1
+        if (!events.has(at)) events.set(at,{at,start:sample(row.index,c.tick),opening,changes:[]})
+        events.get(at).changes.push(c)
+      }
+    }
+    const state = applyControls()
+    const levels = [], tones = []
+    function addTone(at,depth,cutoff) {
+      const lfo = periodicControls({...patch,depth,cutoff},bpm,rate,first)
+      tones.push({at,depth,cutoff,lfo})
+    }
+    addTone(-1,patch.depth,patch.cutoff)
+    for (const {at,start,opening,changes} of [...events.values()].sort((a,b)=>a.at-b.at)) {
+      const before = scaleGain(state)
+      applyControls(changes,state)
+      const level = scaleGain(state)
+      if (level!==before) levels.push({start,level,opening})
+      const {depth=patch.depth,cutoff=patch.cutoff} = state.tone
+      const previous = tones.at(-1)
+      if (depth!==previous.depth || cutoff!==previous.cutoff) addTone(at,depth,cutoff)
+    }
+    return {levels,tones,index:0}
+  }
+  function mixUnit(out,unit,levels,rate) {
+    // CC7 and CC11 affect the full voice, including drum tails. Slew from
+    // the event onward so the preceding note is never edited retroactively.
+    let level=1, cursor=0
+    for (const [index,event] of levels.entries()) {
+      while (cursor<event.start) {
+        out[cursor]+=unit[cursor]*level
+        ++cursor
+      }
+      const duration = event.opening ? 0 : Math.round(rate*.003)
+      const next = levels[index+1]?.start ?? out.length
+      const end = Math.min(event.start+duration,next)
+      const current = level
+      while (cursor<end) {
+        out[cursor]+=unit[cursor]*level
+        ++cursor
+        level=current+(event.level-current)*(cursor-event.start)/duration
+      }
+      if (end===event.start+duration) level=event.level
+    }
+    for (;cursor<out.length; ++cursor) out[cursor]+=unit[cursor]*level
+  }
   function checkRate(rate) {
     if (!range(rate, 8000, 192000)) throw new RangeError('Expected 8000–192000 samples per second')
   }
@@ -93,7 +183,7 @@
     return 1 - 4*Math.abs(p-.5) + 4*d/3 * (corner(p,d) - corner(q,d))
   }
 
-  function synth(out, rate, patch, note, lfo) {
+  function synth(out, rate, patch, note) {
     const {wave,env} = patch
     const drive = patch.drive / 20, scale = drive ? 1/Math.tanh(drive) : 1
     const damping = 1/quality(patch)
@@ -103,10 +193,13 @@
     const decay = env === 'decay' ? Math.exp(-1/(rate*.115)) : 1
     let p = 0, z1 = 0, z2 = 0, gain = trim(patch)
     let level = note.segments[0].level
-    let delta, g
+    let delta, g, previous
     // A tie carries oscillator phase, filter state and envelope through the
     // boundary. Slew volume independently so a quiet pad can open into a loud one.
     for (const segment of note.segments) {
+      const {lfo} = segment
+      const changing = previous!==undefined && previous!==lfo
+      const clock = lfo || previous
       const base = frequency(segment.pitch)/rate
       const target = lfo?.pitch ? base : Math.min(.46,base)
       const cutoff = Math.tan(Math.PI * Math.min(.46, segment.cutoff/rate))
@@ -120,9 +213,16 @@
       for (let i=segment.start; i<segment.end; ++i) {
         // Two-pole state-variable low-pass with trapezoidal integrators.
         // The feedback and cutoff can move without resetting filter history.
-        const phase = lfo ? (lfo.offset + i*lfo.step)%cycle : 0
-        const step = lfo?.pitch ? Math.min(.46,delta*lookup(lfo.pitch,phase)) : delta
-        const pole = lfo?.filter ? lookup(lfo.filter,phase) : g
+        const phase = clock ? (clock.offset + i*clock.step)%cycle : 0
+        let step = lfo?.pitch ? Math.min(.46,delta*lookup(lfo.pitch,phase)) : Math.min(.46,delta)
+        let pole = lfo?.filter ? lookup(lfo.filter,phase) : g
+        if (changing && i-segment.start<glide) {
+          const blend = (i-segment.start)/glide
+          const oldStep = previous?.pitch ? Math.min(.46,delta*lookup(previous.pitch,phase)) : Math.min(.46,delta)
+          const oldPole = previous?.filter ? lookup(previous.filter,phase) : g
+          step = oldStep + blend*(step-oldStep)
+          pole = oldPole + blend*(pole-oldPole)
+        }
         const x = oscillator(wave, p, step)
         const band = (z1 + pole*(x-z2))/(1 + pole*(pole+damping))
         const low = z2 + pole*band
@@ -141,48 +241,51 @@
           level = i+1 === segment.start+fade ? segment.level : level+change
         gain *= decay
       }
+      previous = lfo
     }
   }
 
   // Build the three mono drum voices once per rate. A fixed noise stream
   // makes export repeatable. Repeated hits choke the previous hit on that part.
   let kit
-  function drums(rate) {
-    if (kit?.rate === rate) return kit
+  function drums(rate,offset,duration) {
+    if (kit?.rate===rate && kit.offset===offset && kit.duration===duration) return kit
+    const tune = 2**(offset/12), stretch = duration/100
     let seed = 0x6287
     function noise() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
       return seed / 2147483648 - 1
     }
-    const kick = new Float32Array(Math.ceil(rate*.42))
-    const snare = new Float32Array(Math.ceil(rate*.23))
-    const hat = new Float32Array(Math.ceil(rate*.11))
+    const kick = new Float32Array(Math.ceil(rate*.42*stretch))
+    const snare = new Float32Array(Math.ceil(rate*.23*stretch))
+    const hat = new Float32Array(Math.ceil(rate*.11*stretch))
     const s = Math.min(1, rate/26000)
+    const metalTune = Math.min(rate/26000,s*tune)
     let snareLow = 0, hatLow = 0
-    const snareCut = 1 - Math.exp(-tau*1300/rate)
-    const hatCut = 1 - Math.exp(-tau*4900*s/rate)
+    const snareCut = 1 - Math.exp(-tau*1300*Math.sqrt(tune)/rate)
+    const hatCut = 1 - Math.exp(-tau*4900*s*Math.sqrt(tune)/rate)
     for (let i=0; i<kick.length; ++i) {
       const t = i/rate
       const snap = Math.exp(-t/.0025)
-      const phase = tau * (51*t + 1.6*(1-Math.exp(-t/.016)) + .48*(1-snap))
-      kick[i] = Math.min(1,t/.0007) * (.53 * Math.exp(-t/.072) *
+      const phase = tau*tune * (51*t + 1.6*(1-Math.exp(-t/.016)) + .48*(1-snap))
+      kick[i] = Math.min(1,t/.0007) * (.53 * Math.exp(-t/(.072*stretch)) *
         Math.tanh(1.55*Math.sin(phase)) + .065*snap*noise())
       if (i < snare.length) {
         const n = noise()
         snareLow += snareCut * (n-snareLow)
-        const body = .18*Math.sin(tau*(187*t + .4*(1-Math.exp(-t/.009)))) +
-                     .08*Math.sin(tau*313*t)
-        snare[i] = Math.min(1,t/.0005) * (body*Math.exp(-t/.029) +
-          (n-snareLow)*(.37*Math.exp(-t/.045) + .16*snap))
+        const body = .18*Math.sin(tau*tune*(187*t + .4*(1-Math.exp(-t/.009)))) +
+                     .08*Math.sin(tau*tune*313*t)
+        snare[i] = Math.min(1,t/.0005) * (body*Math.exp(-t/(.029*stretch)) +
+          (n-snareLow)*(.37*Math.exp(-t/(.045*stretch)) + .16*snap))
       }
       if (i < hat.length) {
         const n = noise()
         hatLow += hatCut * (n-hatLow)
-        const metal = Math.sin(tau*s*6413*t) + Math.sin(tau*s*8311*t) + Math.sin(tau*s*11083*t)
-        hat[i] = Math.min(1,t/.0003) * Math.exp(-t/.018) * (.24*(n-hatLow) + .046*metal)
+        const metal = Math.sin(tau*metalTune*6413*t) + Math.sin(tau*metalTune*8311*t) + Math.sin(tau*metalTune*11083*t)
+        hat[i] = Math.min(1,t/.0003) * Math.exp(-t/(.018*stretch)) * (.24*(n-hatLow) + .046*metal)
       }
     }
-    kit = {rate, kick, snare, hat}
+    kit = {rate, offset, duration, kick, snare, hat}
     return kit
   }
 
@@ -199,8 +302,8 @@
       return k*band
     }
   }
-  function analogDrum(rate,p,part) {
-    const tune = 2**(p.drumTune/12), stretch = p.drumDecay/100
+  function analogDrum(rate,offset,duration,part) {
+    const tune = 2**(offset/12), stretch = duration/100
     const tail = {kick:.72, snare:.36, hat:.15}[part]
     const voice = new Float32Array(Math.ceil(tail*stretch*rate))
     // Separate fixed streams make strikes independent of kit build order.
@@ -256,18 +359,23 @@
   // retain enough voices for simultaneous A/B kits without rebuilding rolls.
   const voices = new Map()
   function drumVoice(rate,patch,part) {
-    if (patch.drumModel==='classic') return drums(rate)[part]
-    const key = [rate,patch.drumTune,patch.drumDecay,part].join('/')
+    // Kit-wide tuning and decay belong to the analog model. Individual
+    // voices work on either kit, with independent loudness and timing.
+    const classic = patch.drumModel==='classic'
+    const params = patch.drums?.[part] ?? drumDefaults
+    const tune = classic ? params.tune : patch.drumTune + params.tune
+    const decay = classic ? params.decay : patch.drumDecay*params.decay/100
+    const key = [rate,patch.drumModel,tune,decay,part].join('/')
     if (!voices.has(key)) {
       if (voices.size>=12) voices.delete(voices.keys().next().value)
-      voices.set(key,analogDrum(rate,patch,part))
+      voices.set(key,classic ? drums(rate,tune,decay)[part] : analogDrum(rate,tune,decay,part))
     }
     return voices.get(key)
   }
 
   // Render one uninterrupted run on one instrument. End its tails when
   // control passes to the other unit, even if the same pad plays on both.
-  function playRun(rows, sample, rate, out, patch, lfo) {
+  function playRun(rows, sample, rate, out, patch, automation) {
     const parts = {kick:[], snare:[], hat:[]}
     const notes = []
     for (const row of rows) {
@@ -277,7 +385,7 @@
         const track = parts[hit.part], start = sample(row.index,hit.tick)
         if (track.length && track.at(-1).start >= start)
           throw new RangeError('Duplicate or unordered drum strike')
-        track.push({start, level:hit.level/127})
+        track.push({start, level:hit.level/127*drumGain(patch,hit.part)})
       }
       for (const n of row.notes) {
         const flux = n.flux === true
@@ -297,22 +405,25 @@
           notes.push(note)
         }
         note.end = end
-        // A whole gate may span several holds. Split the controls at the
-        // exact tick boundaries without adding attacks or changing the gate.
+        // Split at controller changes and holds without adding attacks.
         for (let tick=n.tick; tick<n.tick+n.gate;) {
           const at = row.index*24 + tick
-          const next = patch.depth && !lfo ?
-            Math.min(n.tick+n.gate, tick+patch.hold-at%patch.hold) : n.tick+n.gate
-          const value = lfo ? 0 : patch.depth*heldValue(patch.seed,Math.floor(at/patch.hold))/100
-          note.segments.push({start:sample(row.index,tick), end:sample(row.index,next),
+          const {tones} = automation
+          while (tones[automation.index+1]?.at<=at) ++automation.index
+          const {depth,cutoff,lfo} = tones[automation.index]
+          const nextChange = tones[automation.index+1]?.at ?? Infinity
+          const nextHold = depth && !lfo ? patch.hold-at%patch.hold : Infinity
+          const next = Math.min(n.tick+n.gate,tick+nextHold,tick+(nextChange-at))
+          const value = lfo ? 0 : depth*heldValue(patch.seed,Math.floor(at/patch.hold))/100
+          note.segments.push({start:sample(row.index,tick), end:sample(row.index,next),lfo,
             pitch:n.pitch + (patch.target === 'filter' ? 0 : 12*value),
-            cutoff:patch.cutoff * (patch.target === 'pitch' ? 1 : 2 ** (3*value)),
+            cutoff:cutoff * (patch.target === 'pitch' ? 1 : 2 ** (3*value)),
             level:row.volume/127})
           tick = next
         }
       }
     }
-    for (const note of notes) synth(out, rate, patch, note, lfo)
+    for (const note of notes) synth(out, rate, patch, note)
     const limit = sample(rows.at(-1).index,24)
     for (const [part,hits] of Object.entries(parts)) {
       if (!hits.length) continue
@@ -350,14 +461,16 @@
     const out = new Float32Array(sample(last,24))
     for (const unit of ['a','b']) {
       const patch = patchFor(unit,settings[unit])
-      const lfo = periodicControls(patch,bpm,rate,first)
       const rows = frames.filter(f => f.unit === unit)
+      const automation = automate(rows,patch,bpm,rate,first,sample)
+      const buffer = automation.levels.length ? new Float32Array(out.length) : out
       for (let i=0; i<rows.length;) {
         let j = i+1
         while (j < rows.length && rows[j].index === rows[j-1].index+1) ++j
-        playRun(rows.slice(i,j), sample, rate, out, patch, lfo)
+        playRun(rows.slice(i,j), sample, rate, buffer, patch, automation)
         i = j
       }
+      if (buffer!==out) mixUnit(out,buffer,automation.levels,rate)
     }
     for (let i=0; i<out.length; ++i) out[i] = .90 * Math.tanh(out[i])
     return out
@@ -475,11 +588,12 @@
   // rate. Each caller can choke its own previous voice without muting B.
   const buffers = new WeakMap()
   function hit(ctx,settings,part,level=100) {
-    if (!['kick','snare','hat'].includes(part) || !range(level,0,127))
+    if (!drumParts.includes(part) || !range(level,0,127))
       throw new RangeError('Invalid drum strike')
     const p = patchFor('a',settings)
     checkRate(ctx.sampleRate)
-    if (!level) return {stop(){}}
+    const volume = .90*level/127*drumGain(p,part)
+    if (!volume) return {stop(){}}
     const voice = drumVoice(ctx.sampleRate,p,part)
     let cache = buffers.get(ctx)
     if (!cache) buffers.set(ctx,cache=new WeakMap())
@@ -498,7 +612,6 @@
       gain.disconnect()
       source = gain = null
     }
-    const volume = .90*level/127
     try {
       source.buffer = cache.get(voice)
       gain.gain.value = volume
@@ -549,6 +662,6 @@
     return bytes
   }
 
-  globalThis.TribeAudio = Object.freeze({render, wav, defaults, analogDefaults, holds, live, hit})
+  globalThis.TribeAudio = Object.freeze({render, wav, defaults, analogDefaults, holds, live, hit, modulated, gain})
   if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
 })()

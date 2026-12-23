@@ -156,3 +156,160 @@ test('legacy Studio projects use Studio migration and malformed data fail closed
   set.patterns[7].panel.a.synth[7].gate=0
   throws(()=>toStudio(set,p))
 })
+
+function takes(){
+  const {set}=fromStudio(Score.make(true))
+  set.patterns[0].flux.a={on:true,events:[
+    {at:3,pitch:6071,gate:2,tie:false},
+    {at:5,pitch:6062,gate:48,tie:true},
+    {at:53,pitch:6251,gate:40,tie:true}
+  ]}
+  set.patterns[0].flux.b={on:true,events:[{at:175,pitch:0,gate:17,tie:false}]}
+  set.patterns[3].flux.a={on:false,events:[{at:191,pitch:12700,gate:1,tie:false}]}
+  return set
+}
+
+test('Studio saves exact enabled and disabled Flux alongside independent playable notes',()=>{
+  const set=takes(), original=json(set), p=Score.prism()
+  p.meta.notes='x'.repeat(4096)
+  const {project,counts}=toStudio(set,p)
+  eq([counts.takes,counts.preserved],[3,5])
+  eq(project.meta,p.meta)
+  eq(project.mix,p.mix)
+  const saved=json(Score.snapshot(project))
+  eq(Score.timeline(saved).steps.length,128)
+  const restored=fromStudio(saved)
+  eq([restored.counts.takes,restored.counts.preserved,restored.counts.stale],[3,5,0])
+  eq(restored.set.patterns.map(x=>x.flux),original.patterns.map(x=>x.flux))
+  eq(toStudio(restored.set,saved).project,saved)
+  project.scenes[0][4].steps[0].note=100
+  eq(project.monotribeFlux[0].steps[0].note,61)
+  restored.set.patterns[0].flux.a.events[0].pitch=5111
+  eq(saved.monotribeFlux[0].events[0].pitch,6071)
+  eq(set,original)
+})
+
+test('Studio note, tie, gate, intermediate, length or scene changes disarm only affected recordings',()=>{
+  const set=takes(), original=toStudio(set).project
+  for(const edit of [
+    row=>row.steps[0].note=48,
+    row=>row.steps[0].tie=true,
+    row=>row.steps[0].gate=1,
+    row=>row.steps[0].half=0,
+    row=>row.length=7,
+    row=>row.steps[7].note=127,
+    (row,p)=>p.scenes[0][4]=p.scenes[1][4]
+  ]){
+    const p=json(original)
+    edit(p.scenes[0][4],p)
+    const {set:loaded,counts,warnings}=fromStudio(p)
+    eq(counts.stale,1)
+    ok(warnings.some(s=>s.includes('scene A / unit A')))
+    eq(loaded.patterns[0].flux.a,{...set.patterns[0].flux.a,on:false})
+    eq(loaded.patterns[0].flux.b,set.patterns[0].flux.b)
+    eq(toStudio(loaded,p).project,p)
+    const guarded=toStudio(set,p)
+    eq(guarded.counts.protected,1)
+    eq(guarded.project.scenes[0][4],p.scenes[0][4])
+  }
+  const p=json(original)
+  ;[p.scenes[0],p.scenes[1]]=[p.scenes[1],p.scenes[0]]
+  const moved=fromStudio(p)
+  eq(moved.counts.stale,2)
+  eq(toStudio(moved.set,p).project,p)
+})
+
+test('stale disabled takes respect hidden edits while unrelated locks, mix and key order remain safe',()=>{
+  const set=takes(), p=toStudio(set).project
+  p.scenes[3][4].steps[7].note=39
+  p.scenes[0][4].locks[1]={cutoff:2,color:0,decay:60}
+  p.mix[4].mute=true
+  p.scenes[0][5].steps[1].velocity=64
+  const row=p.scenes[0][4]
+  row.steps=row.steps.map(({note,gate,tie,half})=>({half,tie,gate,note}))
+  const restored=fromStudio(p)
+  eq(restored.counts.stale,1)
+  eq(restored.set.patterns[0].flux.a.on,true)
+  eq(restored.set.patterns[3].flux.a.on,false)
+  eq(toStudio(restored.set,p).project,p)
+  eq(toStudio(set,p).project.scenes[3][4],p.scenes[3][4])
+  restored.set.patterns[3].panel.a.synth[1].note=66
+  const updated=toStudio(restored.set,p).project
+  eq(updated.scenes[3][4].steps[1].note,66)
+  eq(fromStudio(updated).counts.stale,0)
+  eq(fromStudio(updated).set.patterns[3].flux.a,set.patterns[3].flux.a)
+})
+
+test('all 3072 pitch points survive ordinary JSON save, snapshot and restore',()=>{
+  const set=takes()
+  for(const [i,pattern] of set.patterns.entries())for(const unit of ['a','b']){
+    pattern.flux[unit]={on:true,events:Array.from({length:192},(_,at)=>({
+      at,gate:1,pitch:at*51+i*17+(unit==='b'?12:0),tie:at>0
+    }))}
+  }
+  const {project,counts}=toStudio(set)
+  eq([counts.takes,counts.preserved],[16,3072])
+  const copy=fromStudio(json(Score.snapshot(project)))
+  eq(copy.counts.stale,0)
+  eq(copy.set.patterns.map(p=>p.flux),set.patterns.map(p=>p.flux))
+})
+
+test('muted unit audio stays silent, legacy export strips takes, clearing removes only that take',()=>{
+  const set=takes()
+  set.patterns[0].panel.mode='a'
+  const {project,counts}=toStudio(set)
+  eq(counts.suppressed,1)
+  eq(project.scenes[0][8],Score.empty(8))
+  eq(fromStudio(project).set.patterns[0].flux.b,{...set.patterns[0].flux.b,on:false})
+  for(const source of [undefined,project]){
+    const result=toStudio(set,source,{preserveFlux:false})
+    ok(!Object.hasOwn(result.project,'monotribeFlux'))
+    eq(result.project.scenes,project.scenes)
+    eq(result.counts.preserved,0)
+    ok(result.warnings.some(w=>w.includes('Compatibility export')))
+  }
+  const loaded=fromStudio(project).set
+  loaded.patterns[0].flux.a={on:false,events:[]}
+  eq(toStudio(loaded,project).project.monotribeFlux,project.monotribeFlux.slice(1))
+  ok(!Object.hasOwn(toStudio(fromStudio(Score.make()).set).project,'monotribeFlux'))
+})
+
+test('invalid takes fail validation, valid but inconsistent event data never replace Studio notes',()=>{
+  const original=toStudio(takes()).project
+  for(const edit of [
+    list=>list.push(list[0]),
+    list=>list[0].unit='c',
+    list=>list[0].scene=8,
+    list=>list[0].length=9,
+    list=>list[0].steps[7].half=-1,
+    list=>list[2].events=[],
+    list=>list[0].events[0].tie=true,
+    list=>list[0].events[1].at=4,
+    list=>list[0].events[1].pitch=12701
+  ]){
+    const p=json(original)
+    edit(p.monotribeFlux)
+    throws(()=>fromStudio(p))
+    throws(()=>toStudio(takes(),p))
+  }
+  const p=json(original)
+  p.monotribeFlux[0].events[1].pitch=9000
+  const loaded=fromStudio(p)
+  eq(loaded.counts.stale,1)
+  eq(loaded.set.patterns[0].flux.a.on,false)
+  eq(loaded.set.patterns[0].panel.a.synth[0].note,61)
+})
+
+test('v3 controller and drum settings stay out of the Studio grid and its automation',()=>{
+  const set=model.modern(takes())
+  set.patterns[0].automation.a=[{at:0,cc:1,value:90},{at:15,cc:74,value:40}]
+  set.patterns[1].automation.b=[{at:99,cc:7,value:0}]
+  set.patterns[7].analog.a.drums.kick.tune=8
+  const base=Score.make(true)
+  base.automation=[{channel:1,cc:74,points:[[0,10]]}]
+  const {project,warnings,counts}=toStudio(set,base)
+  eq(counts.automation,3)
+  ok(warnings.some(s=>s.includes('3 simulator CC events')))
+  eq(project,toStudio(takes(),base).project)
+  eq(fromStudio(project).set.patterns[0].flux.a,set.patterns[0].flux.a)
+})

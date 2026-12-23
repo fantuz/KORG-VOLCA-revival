@@ -28,7 +28,7 @@ The two marks on a pad show its opening and midpoint. The white strips mark the 
 
 ## Keep a project or take it to a DAW
 
-**Save project** stores both units, including disabled material, tone controls, tempo and playback mode. **Open** validates legacy `monotribe-panel/1` files and both [set versions](live.md#save-the-performance) before replacing the project. [Studio projects](studio.md) open with a conversion preview. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
+**Save project** stores both units, including disabled material, tone controls, tempo and playback mode. **Open** validates legacy `monotribe-panel/1` files and all three [set versions](live.md#save-the-performance) before replacing the project. [Studio projects](studio.md) open with a conversion preview. It does not restore the playback cursor, selected pad or undo history. Keep these local files separate from Studio projects and hardware backups.
 
 | Export | Contents |
 | --- | --- |
@@ -37,7 +37,7 @@ The two marks on a pad show its opening and midpoint. The white strips mark the 
 | Full cycle | One complete phase cycle from position 1, including silent turns |
 | Loop event trace | Absolute zero-based frame indices and local positions, one-based physical pad numbers, gates, ties, drum strikes and synth levels |
 
-[Chain exports](performance.md#arrange-and-export) follow the saved order and include separate audio, MIDI and trace options. All MIDI exports use Standard MIDI File format 1 with 96 ticks per quarter, tempo, 4/4 time, named tracks and CC11 for synth expression. Consecutive tied pad segments form one held MIDI note. Flux slides use pitch bends and can reattack on very large jumps. The synth uses velocity 96 for a main attack and 86 for a midpoint. Drum notes last one tick. Assign each drum track to a kit listening across its channels. Channel 10 remains available to Studio’s Beats lane.
+[Chain exports](performance.md#arrange-and-export) follow the saved order and include separate audio, MIDI and trace options. All MIDI exports use Standard MIDI File format 1 with 96 ticks per quarter, tempo, 4/4 time, named tracks and CC11 for synth expression. Consecutive tied pad segments form one held MIDI note. Flux slides use pitch bends and can reattack on very large jumps. The synth normally uses velocity 96 for a main attack and 86 for a midpoint. [Recorded CC11](motion.md#keep-the-right-files) takes over expression for that turn, with pad level folded into attack velocity. Drum notes last one tick. Assign each drum track to a kit listening across its channels. Channel 10 remains available to Studio’s Beats lane.
 
 | Unit | Synth | Kick (36) | Snare (38) | Hat (42) |
 | --- | ---: | ---: | ---: | ---: |
@@ -84,13 +84,14 @@ To regenerate the self-contained page and repeat the automated comparisons, use 
 python -m monotribe.page
 python -m unittest monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
 node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
-node --test monotribe/test_dub.cjs monotribe/test_ports.cjs monotribe/test_studio.cjs
-python -m unittest recovery.test_midilog recovery.test_monotribe_log
+node --test monotribe/test_dub.cjs monotribe/test_ports.cjs monotribe/test_studio.cjs recovery/test_monotribe_flux.cjs
+python -m unittest recovery.test_midilog recovery.test_monotribe_log recovery.test_monotribe_offset
 node monotribe/test_panel_ui.cjs
 node monotribe/test_clock_ui.cjs
 node monotribe/test_performance_ui.cjs
 node monotribe/test_ports_ui.cjs
 node monotribe/test_live_ui.cjs
+node monotribe/test_clock_out_ui.cjs
 ```
 
 The CPU tests exercise skipped pads, rests, roll collisions, zero pitch, all 24 gate lengths, handoffs, the final 16-bit position and the program’s memory limits. Forty generated edits compare both interpreters with both reference models. The browser checks cover legacy and extended saves, invalid imports, mouse and keyboard recording, chained playback, fake MIDI inputs, clock loss, downloads and unwanted requests.

@@ -1,11 +1,12 @@
 'use strict'
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {render, wav, live, hit:monitorHit, analogDefaults, holds} = require('./audio.js')
+const {render, wav, live, hit:monitorHit, analogDefaults, holds, modulated, gain} = require('./audio.js')
 
 const frame = (index, data={}) => ({index, unit:'a', volume:127, hits:[], notes:[], ...data})
 const tone = (data={}) => ({pitch:69, tick:0, gate:24, tie:false, ...data})
 const hit = (part, tick=0, level=127) => ({part, tick, level})
+const cc = (cc,value,tick=0) => ({cc,value,tick})
 const silent = samples => samples.every(x => x === 0)
 const rms = samples => Math.sqrt(samples.reduce((sum,x) => sum+x*x,0)/samples.length)
 const patch = {a:{wave:'triangle', cutoff:3000, env:'gate'}}
@@ -353,6 +354,117 @@ test('one-shot MIDI hits share rendered drum samples, velocity and cleanup', () 
     nodes[2].onended()
     second.stop()
     assert.ok(nodes.every(n=>n.removed))
+  }
+})
+
+test('individual drum settings preserve neutral kits, compose with tuning and stay independent', () => {
+  const parts=['kick','snare','hat']
+  for(const drumModel of ['classic','analog']) for(const [i,part] of parts.entries()){
+    const play=(params,source=part,kit={})=>render(
+      [frame(0,{hits:[hit(source)]}),frame(1),frame(2)],120,48000,
+      {a:{drumModel,...kit,drums:params && {[part]:params}}})
+    const original=play()
+    assert.deepEqual(play({level:100,tune:0,decay:100}),original)
+    assert.notDeepEqual(play({tune:12}),original)
+    assert.ok(silent(play({level:0})))
+    assert.ok(rms(play({level:150}))>1.3*rms(original))
+    assert.ok(rms(play({decay:200}).slice(2400))>4*rms(play({decay:25}).slice(2400)))
+    const adjacent=parts[(i+1)%3]
+    assert.deepEqual(play({tune:12,decay:25,level:0},adjacent),play(undefined,adjacent))
+    if(drumModel==='analog'){
+      assert.deepEqual(play({tune:-12,decay:50},part,{drumTune:12,drumDecay:200}),original)
+      assert.deepEqual(play({tune:6,decay:75},part,{drumTune:-2,drumDecay:160}),
+        play(undefined,part,{drumTune:4,drumDecay:120}))
+    }
+    const settings={drumModel,drums:{[part]:{tune:-5,level:120,decay:64}}}
+    const {ctx,nodes}=mockContext()
+    monitorHit(ctx,{drumModel,drums:{[part]:{level:0}}},part).stop()
+    assert.equal(nodes.length,0)
+    monitorHit(ctx,settings,part,127)
+    const samples=nodes[0].buffer.getChannelData(0)
+    assert.equal(nodes[1].gain.value,.9*1.2)
+    const rendered=play(settings.drums[part])
+    assert.ok(rendered.slice(0,1200).every((v,i)=>Math.abs(v-.9*Math.tanh(samples[i]*1.2))<1e-6))
+    nodes[0].onended()
+  }
+})
+
+test('CC7 and CC11 scale the receiving unit at the event tick, including drum tails', () => {
+  const bpm=137, at=t=>Math.round(t*15*48000/(24*bpm))
+  const controls=[cc(7,127,19),cc(11,64,7),cc(7,0,13),cc(7,80),cc(7,42)]
+  const initial=structuredClone(controls)
+  const play=events=>render([frame(37,{notes:[tone()],hits:[hit('kick')],controls:events}),
+    frame(38,{notes:[tone({tie:true})]})],bpm,48000,patch)
+  const dry=play(), actual=play(controls)
+  const near=(from,to,scale)=>actual.slice(from,to).every((v,i)=>
+    Math.abs(v-.9*Math.tanh(Math.atanh(dry[from+i]/.9)*scale))<1e-6)
+  assert.equal(gain(),1)
+  assert.equal(gain([cc(7,42),cc(11,64)]),42*64/(127*127))
+  assert.ok(near(0,at(7)+1,42/127))
+  assert.ok(near(at(7)+144,at(13)+1,42*64/(127*127)))
+  assert.ok(silent(actual.slice(at(13)+144,at(19)+1)))
+  assert.ok(near(at(19)+144,actual.length,64/127))
+  assert.ok(rms(actual.slice(at(19)+144))>.01)
+  assert.deepEqual(controls,initial)
+  assert.deepEqual(play([cc(7,127),cc(11,127)]),dry)
+})
+
+test('CC1 and CC74 affect held notes without changing phase, gate or earlier samples', () => {
+  const options={...patch.a,target:'pitch',lfo:'square',hold:96}
+  const play=(controls,cfg=options)=>render([frame(0,{controls,notes:[tone()]}),
+    frame(1,{notes:[tone({tie:true})]})],120,48000,{a:cfg})
+  const dry=play(), mod=play([cc(1,127,12)])
+  assert.deepEqual(mod.slice(0,3001),dry.slice(0,3001))
+  assert.ok(Math.abs(mod[3001]-mod[3000])<.05)
+  const crossings=mod.slice(5000,9800).filter((x,i)=>x>=0&&mod[4999+i]<0)
+  assert.equal(crossings.length,88)
+  const low=play([cc(74,0,12)])
+  assert.deepEqual(low.slice(0,3001),dry.slice(0,3001))
+  assert.ok(rms(low.slice(5100,8000))<.1*rms(dry.slice(5100,8000)))
+  const events=[cc(1,65),cc(74,127),cc(11,127)]
+  assert.deepEqual(modulated(options,events),{...options,depth:51,cutoff:10000})
+  for(const lfo of ['hold','sine','triangle','saw','square']){
+    const p={...options,lfo,target:'both'}
+    assert.deepEqual(play(events,p),play([],modulated(p,events)))
+    const sweep=play([cc(1,100),cc(74,64,5),cc(1,0,14),cc(1,127,20)],p)
+    assert.ok(sweep.every(x=>Math.abs(x)<.901))
+    assert.equal(sweep.at(-1),0)
+  }
+})
+
+test('control state survives long linked handoffs without leaking from A to B', () => {
+  const rows=Array.from({length:64},(_,index)=>frame(index,{
+    unit:index%16<8?'a':'b',notes:[tone({tie:index%8!==0})],hits:[hit('snare',14)]
+  }))
+  const settings={a:{...patch.a,lfo:'triangle',target:'both'}}
+  const dry=render(rows,120,48000,settings)
+  rows[0].controls=[cc(7,84),cc(11,100),cc(1,70),cc(74,65)]
+  rows[32].controls=[cc(7,0,12)]
+  const linked=render(rows,120,48000,settings)
+  const block=(data,i)=>data.slice(i*48000,(i+1)*48000)
+  assert.notDeepEqual(block(linked,0),block(dry,0))
+  assert.deepEqual(block(linked,0),block(linked,2))
+  for(const b of [1,3,5,7])assert.deepEqual(block(linked,b),block(dry,b))
+  assert.ok(silent(block(linked,4).slice(3144)))
+  assert.ok(silent(block(linked,6)))
+  const a=frame(0,{controls:[cc(11,0)],notes:[tone()],hits:[hit('kick')]})
+  const b=frame(0,{unit:'b',notes:[tone()],hits:[hit('hat')]})
+  assert.deepEqual(render([a,b],120),render([b],120))
+  assert.ok(silent(render([frame(0,{unit:'b'}),{...a,index:1}],120)))
+})
+
+test('invalid MIDI automation and drum settings fail before any output', () => {
+  for(const controls of [null,{},[null],[cc(2,0)],[cc(7,128)],[cc(1,-1)],[cc(74,.5)]]){
+    assert.throws(()=>render([frame(0,{controls})],120),RangeError)
+    assert.throws(()=>modulated({},controls),RangeError)
+    assert.throws(()=>gain(controls),RangeError)
+  }
+  for(const tick of [24,-1,.25,NaN])
+    assert.throws(()=>render([frame(0,{controls:[cc(7,0,tick)]})],120),RangeError)
+  for(const drums of [null,[],{tom:{}},{kick:null},{hat:{pan:1}},{snare:{tune:13}},
+      {kick:{level:151}},{snare:{level:-1}},{hat:{decay:201}},{kick:{decay:24}},{hat:{level:.5}}]){
+    assert.throws(()=>render([frame(0)],120,48000,{a:{drums}}),RangeError)
+    assert.throws(()=>monitorHit({},{drums},'kick'),RangeError)
   }
 })
 

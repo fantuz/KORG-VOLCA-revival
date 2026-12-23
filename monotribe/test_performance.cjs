@@ -68,7 +68,9 @@ test('project saves retain inactive events, slots and order without changing an 
 })
 
 test('chain, edited loop and densest two-unit ribbon agree with Unicorn tick for tick',()=>{
-  const cases=[demo(),demo(),model.liveDemo(program.project)]
+  const cases=[demo(),demo(),model.liveDemo(program.project),model.motionDemo(program.project)]
+  for(const unit of ['a','b'])for(const cc of model.controllers)
+    model.lane(cases[3].patterns[1],unit,cc,Array.from({length:191},(_,i)=>[i+1,(i*cc)%128]))
   cases[1].patterns[0].start=64
   const dense=cases[2].patterns[1]
   dense.start=32
@@ -91,4 +93,36 @@ test('chain, edited loop and densest two-unit ribbon agree with Unicorn tick for
     const samples=audio.render(loops.get(1).frames,120,44100,model.patch(s.patterns[1]))
     ok(samples.every(Number.isFinite))
   })
+})
+
+test('per-voice settings and recorded lanes validate even in skipped patterns and wrap on tick zero',()=>{
+  const old=demo(),s=model.modern(old)
+  const {compare}=require('../recovery/monotribe_performance.cjs')
+  eq(compare(old,s).sameProject,true)
+  const pat=s.patterns[1]
+  pat.analog.a.drums.hat.level=0
+  model.lane(pat,'a',74,[[190,24],[80,16]])
+  eq(pat.automation.a,[{at:80,cc:74,value:16},{at:190,cc:74,value:24}])
+  const check=compare(old,s).patterns[0].A
+  eq(check.changedControllers,[74])
+  eq(check.drumControls,[{part:'hat',fields:['level']}])
+  const frames=model.checked(pat,program).frames
+  eq(frames[0].controls,[{cc:74,tick:0,value:24}])
+  eq(frames[6].controls,[{cc:74,tick:8,value:16}])
+  eq(frames[16].controls,frames[0].controls)
+  eq(frames[1].controls,undefined)
+  eq(model.full(pat)[0].controls,frames[0].controls)
+  s.order=[0]
+  for(const change of [
+    p=>p.automation.a.push(p.automation.a[1]),
+    p=>p.automation.a[0].cc=123,p=>p.automation.a[1].at=192,
+    p=>p.automation.a[0].value=128,p=>p.automation.b=null,
+    p=>p.analog.b.drums.kick.decay=201,p=>p.analog.a.drums.hat.tune=-13,
+    p=>p.analog.a.drums.snare.level=true,p=>delete p.analog.b.drums.hat
+  ]){
+    const broken=structuredClone(s)
+    change(broken.patterns[1])
+    throws(()=>model.read(broken))
+  }
+  eq(model.read(model.save(s)),s)
 })

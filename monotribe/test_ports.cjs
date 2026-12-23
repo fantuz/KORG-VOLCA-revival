@@ -11,19 +11,19 @@ const hit=(tick,part,level=127)=>({tick,part,level})
 const messages=plan=>plan.events.map(({at,data})=>[at,...data])
 const all=routes(5,9,true)
 
-function fake(plan){
+function fake(plan,options){
   let time=0
   const sent=[],port={
     state:'connected',connection:'open',clears:0,
     send(bytes,when){sent.push([when,...bytes])},
     clear(){this.clears++}
   }
-  const output=player(port,plan,()=>time)
-  function advance(position,bpm=120,stamp=position*15000/bpm){
+  const output=player(port,plan,()=>time,options)
+  function advance(position,bpm=120,stamp=position*15000/bpm,reference=stamp){
     time=stamp
-    output.advance(position,bpm)
+    output.advance(position,bpm,reference)
   }
-  return {advance,stop:output.stop,sent,port}
+  return {advance,stop:output.stop,revise:output.revise,sent,port}
 }
 
 test('each enabled voice owns one channel and Off leaves the route empty',()=>{
@@ -76,6 +76,37 @@ test('input bend follows the original key per synth, including a wheel moved bef
   send(0x94,61,80)
   eq(notes,[[61,150,false,90],[57,0,false,10],[61,-200,true,90],[61,0,true,90],
     [61,0,false,0],[57,0,false,0],[61,0,false,80]])
+})
+
+test('only the four automation controllers on enabled synth channels reach the CC callback',()=>{
+  const captured=[],input=monitor(()=>{},()=>420,e=>captured.push(e))
+  for(const data of [[180,1,22],[184,7,23],[180,11,24],[184,74,25],[182,74,26],
+    [178,1,10],[181,11,15],[180,123,0],[180,101,1],[180,6,8],[180,1,128],[180,7,-1]])
+    input.receive({data},all)
+  eq(captured,[
+    {unit:'a',cc:1,value:22,time:420},{unit:'b',cc:7,value:23,time:420},
+    {unit:'a',cc:11,value:24,time:420},{unit:'b',cc:74,value:25,time:420}
+  ])
+})
+
+test('CC output requires opt-in, follows synth lanes, precedes notes and chases automation on locate',()=>{
+  const frames=[
+    {...frame(32,[note(0,60,2)]),controls:[
+      {tick:0,cc:74,value:64},{tick:1,cc:74,value:60},{tick:2,cc:11,value:80},
+      {tick:3,cc:123,value:0},{tick:24,cc:1,value:0},{tick:1,cc:7,value:128}]},
+    {...frame(32,[],[],'b',0),controls:[{tick:2,cc:1,value:0}]},
+    {...frame(33,[note(0,64,20)]),controls:[{tick:0,cc:11,value:90}]}
+  ]
+  ok(sequence(frames,all).events.every(e=>e.data[0]>>4!==11))
+  eq(messages(sequence(frames,routes(0,2,true),true)),[[2,177,1,0]])
+  const plan=sequence(frames,all,true)
+  eq(messages(plan),[
+    [0,180,74,64],[0,148,60,96],[1,180,74,60],[2,132,60,0],
+    [2,180,11,80],[2,184,1,0],[24,180,11,90],[24,148,64,96],[44,132,64,0]
+  ])
+  const {sent,advance}=fake(plan)
+  advance(1)
+  eq(sent.map(row=>row.slice(1)),[[180,74,60],[184,1,0],[180,11,90],[148,64,96]])
 })
 
 test('loop origin, cross-step ties, volume, muted channels and all drum rolls survive compilation',()=>{
@@ -183,4 +214,99 @@ test('a late output open cannot steal a connection or auto-select a replacement'
   eq(link.port,null)
   eq(lost,[[false,'a'],[true,'b']])
   link.close()
+})
+
+test('clock-only playback sends one Start, 24 pulses per quarter, then a single immediate Stop',()=>{
+  const plan=sequence([frame(0)],[])
+  for(const bpm of [40,120,137,240]){
+    const {sent,advance,stop}=fake(plan,{clock:true})
+    for(let time=0;time<2000;time+=12){
+      advance(time*bpm/15000,bpm,time,time+5)
+      advance(time*bpm/15000,bpm,time,time+5)
+    }
+    eq(sent.shift(),[4,250])
+    for(const [i,[when,status]] of sent.entries()){
+      eq(status,248)
+      ok(Math.abs(when-5-i*2500/bpm)<1e-6)
+    }
+    ok(sent.length>=2000*bpm/2500)
+    sent.length=0
+    stop()
+    stop()
+    eq(sent,[[undefined,252]])
+  }
+})
+
+test('resume and nonzero positions send a 14-bit SPP before Continue and the downbeat',()=>{
+  for(const [position,resume,spp] of [[0,true,0],[257,false,257],[16383,false,16383],[16387,false,3]]){
+    const plan=sequence(Array.from({length:8},(_,i)=>frame(i)),[])
+    const {advance,sent}=fake(plan,{clock:true,resume})
+    advance(position,120,position*125,position*125+5)
+    eq(sent.slice(0,3).map(row=>row.slice(1)),[[242,spp&127,spp>>7],[251],[248]])
+    eq(sent.slice(0,3).map(row=>row[0]),[3,4,5].map(ms=>position*125+ms))
+  }
+})
+
+test('early and late compensation shifts clock and notes together, with a bounded first launch',()=>{
+  const plan=sequence([frame(0,[note(0,60,4)])],all)
+  for(const [offset,expected] of [[-100,-50],[-35,-35],[15,15],[140,100]]){
+    const {advance,sent,stop}=fake(plan,{clock:true,offset})
+    const lead=5+Math.max(0,-expected)
+    advance(0,120,1000,1000+lead)
+    const first=1000+lead+expected
+    eq(sent.slice(0,3),[[first-1,250],[first,248],[first,148,60,96]])
+    ok(Math.abs(sent[3][0]-first-2500/120)<1e-6)
+    eq(sent[3].slice(1),[248])
+    eq(sent[4],[sent[3][0],132,60,0])
+    stop()
+    eq(sent.slice(-2),[[undefined,252],[undefined,132,60,0]])
+  }
+  const {advance,sent}=fake(plan,{offset:-50})
+  advance(0,120,2000)
+  eq(sent[0],[2000,148,60,96])
+  ok(sent.every(row=>row[0]>=2000))
+})
+
+test('a stall skips stale pulses and seeks at the next sixteenth before resuming',()=>{
+  const {advance,sent,port}=fake(sequence([frame(0)],[]),{clock:true})
+  advance(0)
+  sent.length=0
+  advance(.65)
+  eq(sent,[[undefined,252]])
+  eq(port.clears,1)
+  advance(.9)
+  eq(sent.slice(1),[[123,242,1,0],[124,251],[125,248]])
+  sent.length=0
+  advance(257)
+  eq(sent.slice(0,4),[[undefined,252],[32125,242,1,2],[32126,251],[32127,248]])
+})
+
+test('live replacement preserves clock phase and releases the last old gate without clearing future pulses',()=>{
+  const take=pitch=>sequence([frame(0,[note(0,pitch,24)])],all)
+  const {advance,revise,sent,port}=fake(take(60),{clock:true,offset:35})
+  advance(0)
+  revise(take(64))
+  for(let t=12;t<=240;t+=12)advance(t/125,120,t)
+  eq(port.clears,0)
+  const pulses=sent.filter(row=>row[1]===248)
+  pulses.forEach(([when],i)=>ok(Math.abs(when-35-i*2500/120)<1e-6))
+  ok(pulses.length>=12)
+  eq(sent.filter(row=>row[1]>248),[[34,250]])
+  const notes=sent.filter(row=>row[1]<240)
+  eq(notes.slice(0,3).map(row=>row.slice(1)),[[148,60,96],[132,60,0],[148,64,96]])
+  eq(notes[1][0],notes[2][0])
+})
+
+test('steady master clock filters block jitter without drifting away from the playhead',()=>{
+  const {advance,sent}=fake(sequence([frame(0)],[]),{clock:true})
+  for(let time=0;time<10000;time+=12){
+    const audio=time*1.00008+(time===0?0:time%24?1.5:-1.5)
+    advance(audio/125,120,time,time+5)
+  }
+  const pulses=sent.filter(row=>row[1]===248)
+  for(let i=1;i<pulses.length;i++){
+    ok(Math.abs(pulses[i][0]-pulses[i-1][0]-2500/120)<.2)
+    ok(Math.abs((pulses[i][0]-5)*1.00008-i*2500/120)<.3)
+  }
+  ok(pulses.length>=480)
 })

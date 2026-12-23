@@ -1,5 +1,9 @@
 # Monotribe · Two virtual instruments
 
+**[Try the motion demo](motion.md)** · [Verify the saved Flux events](../recovery/monotribe_flux.md) · [Review output latency](../recovery/monotribe_offset.md)
+
+Open **CC automation**, choose **Try motion demo** and press **Play**. Draw controller values for each unit, try a different decay on each drum and choose clock input or output. Studio can keep the exact gestures alongside the grid it plays.
+
 **[Live demo and performance controls](live.md)** · [Exchange Studio projects](studio.md) · [Inspect existing MIDI observations](../recovery/monotribe_log.md)
 
 Choose **Live demo** and **Play**. Switch the drum kit or change the LFO, then overdub just the notes you want. MIDI clock, note input and note output are separate choices. You can use the ribbon and internal clock without connecting anything.

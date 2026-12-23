@@ -1,5 +1,7 @@
 # Volca Revival Studio 2.25
 
+**[MONOTRIBE Live exchange](../monotribe/studio.md#keep-the-original-flux-take)** on Pages and in the current [standalone HTML](../studio.html) keeps the original Flux gestures when you open and save a song. Studio plays the eight-step grid. Check the take count in **Details** and return to Live for exact playback. For previously packaged builds, clear **Keep exact Flux takes** in Live and export a separate grid copy.
+
 **[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.25 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
 **New in 2.25** · Check the [one-minute rehearsal](long-rehearsal.md) for isolated late callbacks. Review [Record waits](live-start.md#cold-record-checks-in-225) and [Intel deadlines](phase-recovery.md). On Windows, [check a partial copy](../desktop/install_check.md#review-an-interrupted-restore-across-drives) before retrying on another drive.

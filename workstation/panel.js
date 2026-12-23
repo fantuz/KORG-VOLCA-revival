@@ -14,6 +14,13 @@ $('linked').onclick=()=>change(()=>p.linked=!p.linked)
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close()
 $('details').onclick=()=>{
   $('artist').value=p.meta.artist;$('notes').value=p.meta.notes
+  const takes=p.monotribeFlux||[]
+  $('fluxInfo').hidden=!takes.length
+  if(takes.length){
+    const count=takes.reduce((n,t)=>n+t.events.length,0)
+    $('fluxInfo').textContent='Monotribe Live · '+takes.length+' stored Flux takes · '+count+
+      ' events. Studio plays the step grid. Save the project to keep exact gestures for Live, including disabled takes.'
+  }
   $('info').showModal()
 }
 $('info').onclose=()=>{
