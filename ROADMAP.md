@@ -74,7 +74,15 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.27](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0) adds [scene launches](monotribe/scenes.md), [jitter measurements](monotribe/calibration.md#measure-input-jitter), [Live originals](recovery/monotribe_original.md) and [Mac stall replays](workstation/mac-timing-2.27.md). The [release study](workstation/results-2.27.md) records both Mac browser restarts, the Windows sharing delay and the independent installer checks.
 
-[Studio 2.28](https://github.com/fantuz/KORG-VOLCA-revival/issues/272) records and replays [synchronized scene takes](workstation/guide-2.28.md). [Compare the original order and the route](recovery/monotribe_scenes.md), [replay Mac restarts](workstation/mac-timing-2.28.md) and [compare Windows file locks](desktop/install_check.md). Keep physical recovery evidence separate for each unit.
+[Studio 2.28](https://github.com/fantuz/KORG-VOLCA-revival/issues/272) records and replays [synchronized scene takes](workstation/guide-2.28.md). [Compare the original order and the route](recovery/monotribe_scenes.md), [replay Mac restarts](workstation/mac-timing-2.28.md) and [compare Windows file locks](desktop/install_check.md). [Read the release measurements](workstation/results-2.28.md) and [the Intel comparison](workstation/intel-2.28.md). Keep physical evidence separate for each unit.
+
+**Proposed Studio 2.29 priorities**
+
+1. Protect [early backing voices](https://github.com/fantuz/KORG-VOLCA-revival/issues/274). Record the queue before a deadline miss even when playback keeps going. Test whether preparing silent steps earlier prevents [Intel restarts](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) without delaying last-moment edits.
+2. Repeat [matched Mac timing](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) in both orders, including Intel desktop startup. Track first audio, late voices and drift independently.
+3. Keep [scene endings](https://github.com/fantuz/KORG-VOLCA-revival/issues/273) intact when the UI stalls. Compare actual rendered pitches, note times, final note releases and MIDI position across internal and external clocks. Preserve the final set and the route separately.
+4. Repeat [Windows lock checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) with the reader and installer varied independently. Keep the two-second deadline and separate diagnostic results from release checks.
+5. Compare existing recordings of both MONOTRIBEs against their observed part masks and link handoffs. Keep unknown states explicit and make no device writes.
 
 For physical evidence, measure recorded pitch paths and gate edges against an independent audio take, test whether volume changes reach tied notes and compare both directions of the eight-position handoff. For external clock, measure phase and pitch after sustained tempo changes and interruptions. Identify each retrofit before comparing snare or mute messages. Keep [SYNC observations](recovery/tribe_sync.md) for each unit separate in [instrument validation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15).
 
