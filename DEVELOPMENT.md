@@ -6,6 +6,8 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 Rebuild the three pages as in 2.27. Run `node --test workstation/test_mac228.cjs monotribe/test_scene_take.cjs recovery/test_monotribe_scenes.cjs` and `node monotribe/test_scene_take_ui.cjs`. The [scene take guide](workstation/guide-2.28.md) has a short manual check. Run `python -m unittest desktop.test_guard_transitions desktop.test_install_check desktop.test_handoff workstation.test_package` before the [release and independent recheck](desktop/RELEASE.md). Hosted checks use the actual 2.27 installers. Never submit personal projects or hardware images as fixtures.
 
+Run `node workstation/check_intel228.cjs workstation/intel-2.28.json` to reproduce the [two measured restarts](workstation/intel-2.28.md). While Mac hosts are queued, [Studio installer recheck](.github/workflows/studio-install-recheck.yml) accepts the stable release run ID and `windows_diagnostic=true` to exercise the exact Windows Setup package separately. It requires a successful Windows build on that revision and a single unexpired artifact. Leave the option off for the normal two-host recheck. The diagnostic cannot stage or publish a release.
+
 ## Studio 2.27
 
 Run `python -m workstation.bundle`, `python -m recovery.restore_page` and `python -m monotribe.page` after changing their shared project validators. Check `node --test workstation/test_mac227.cjs recovery/test_monotribe_original.cjs monotribe/test_jitter.cjs monotribe/test_scenes.cjs`. Use Playwright Chromium with `node workstation/test_tribe_original_ui.cjs`, `node monotribe/test_jitter_ui.cjs` and `node monotribe/test_scenes_ui.cjs --long`. See the [release procedure](desktop/RELEASE.md) for the read-only workflow and maintainer checks.

@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_run:
-        description: Studio stable release run ID on main with four successful builds
+        description: Studio stable release run ID on main
         required: true
         type: string
+      windows_diagnostic:
+        description: Check only Windows Setup while Mac builds wait (diagnostic only)
+        type: boolean
+        default: false
 permissions:
   actions: read
   contents: read
@@ -17,12 +21,14 @@ jobs:
     timeout-minutes: 3
     outputs:
       commit: ${{ steps.check.outputs.commit }}
+      matrix: ${{ steps.check.outputs.matrix }}
     steps:
-      - name: Require the original main workflow and both tested artifacts
+      - name: Require the original main workflow and successful builds for the selected checks
         id: check
         shell: python
         env:
           SOURCE_RUN: ${{ inputs.release_run }}
+          WINDOWS_DIAGNOSTIC: ${{ inputs.windows_diagnostic }}
           GH_TOKEN: ${{ github.token }}
         run: |
           import json, os, re, subprocess
@@ -39,28 +45,34 @@ jobs:
                   or source["path"] != ".github/workflows/studio.yml" or not re.fullmatch("[0-9a-f]{40}", sha)):
               raise SystemExit("Expected a main Studio workflow dispatch in this repository")
           builds = [j for j in fetch("/jobs?per_page=100")["jobs"] if j["name"].startswith("build (")]
-          if len(builds) != 4 or any(j["conclusion"] != "success" or j["head_sha"] != sha for j in builds):
+          matrix = [
+              dict(os="macos-15", edition="all", artifact="studio-macOS-ARM64"),
+              dict(os="windows-2025", edition="setup", artifact="studio-Windows-X64"),
+          ]
+          if os.environ["WINDOWS_DIAGNOSTIC"] == "true":
+              windows = [j for j in builds if j["name"] == "build (windows-2025)"]
+              if len(windows) != 1 or windows[0]["conclusion"] != "success" or windows[0]["head_sha"] != sha:
+                  raise SystemExit("Expected one successful Windows build of this revision")
+              print("Windows diagnostic only. Release checks still require all four builds.")
+              matrix = [entry for entry in matrix if entry["edition"] == "setup"]
+          elif len(builds) != 4 or any(j["conclusion"] != "success" or j["head_sha"] != sha for j in builds):
               raise SystemExit("Wait for four successful builds of the same revision")
-          for name in ("studio-macOS-ARM64", "studio-Windows-X64"):
-              files = [a for a in fetch("/artifacts?per_page=100")["artifacts"] if a["name"] == name]
+          artifacts = fetch("/artifacts?per_page=100")["artifacts"]
+          for entry in matrix:
+              name = entry["artifact"]
+              files = [a for a in artifacts if a["name"] == name]
               if len(files) != 1 or files[0]["expired"]:
                   raise SystemExit("Missing or ambiguous source artifact " + name)
               print(name, files[0]["id"], files[0]["digest"])
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               print(f"commit={sha}", file=out)
+              print("matrix=" + json.dumps({"include": matrix}), file=out)
 
   recheck:
     needs: source
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: macos-15
-            edition: all
-            artifact: studio-macOS-ARM64
-          - os: windows-2025
-            edition: setup
-            artifact: studio-Windows-X64
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
