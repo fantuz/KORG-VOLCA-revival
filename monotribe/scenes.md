@@ -1,6 +1,31 @@
-# Launch scenes in MONOTRIBE Live
+# Launch and record scenes in MONOTRIBE Live
 
 [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Record a turn](overdub.md) · [Measure the clock](rehearsal.md) · [Exchange projects](studio.md)
+
+## Compare a take with the original order
+
+[Open the 12-second example](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes) or choose **Try scene take** in Live. Save any existing project first. The example opens stopped. **Play** follows the saved 1 → 2 → 1 order. Stop, choose **Replay take** and open **Launch history**. The two units now follow four changes, then stop. A jump to either occurrence of pattern 1 sounds the same at first. What plays next depends on the slot you chose.
+
+| Step | Slot | Pattern | Launch grid |
+| ---: | ---: | ---: | --- |
+| 9 | 02 | 2 | Turn |
+| 25 | 01 | 1 | Turn |
+| 33 | 03 | 1 | Pattern |
+| 73 | 02 | 2 | Turn |
+
+## Record a performance
+
+1. Enable **Chain** with two or more slots. Stop the transport and choose **Record scenes**. With the internal clock, playback begins from the first step. With a MIDI clock selected, send **Start** followed by clock pulses. **Continue** cancels the arm because it could resume in the middle of a phrase.
+2. Queue slots as you play. The counter advances only when the launch actually lands. You can replace or cancel a pending cue. If an overdub delayed the jump, the history shows the step where the jump occurred.
+3. Press **Stop** or send MIDI Stop. The take includes the last step you reached, even if you stopped partway through it. A lost clock or disconnected input keeps the steps confirmed by incoming pulses. A pending jump that never reached its boundary is omitted. Recording stops automatically at 4,096 steps.
+4. Choose **Save take** to download `Monotribe-scenes.json`. This contains the complete final Live set and a separate record of the jumps. **Save project**, ordinary chain exports and Studio exchange retain the original order. Keep the take file as well. One take stays in the open page until replaced or closed.
+5. **Replay take** plays the recorded route once. Use the current internal clock or arm the replay and send MIDI Start. Manual launches are disabled during replay. **Play** remains available for the original order. If you have edited the set since recording, save those edits first, then use **Open** on the take file to hear its saved version.
+
+The take preserves musical steps and slot choices. It uses the final patterns for every pass, including any completed Flux or controller overdubs. It omits the timing of edits, live tempo changes, the sound of monitored notes, MIDI device identifiers and physical audio. To preserve the exact evolving performance, keep an audio recording alongside the take.
+
+### File conventions
+
+`monotribe-scenes/1` stores `set`, `clock` (internal or MIDI), `steps`, `end` and `launches`. File indices start at zero. The history displays steps and slots starting at one. Each jump stores the landed step `at`, destination `slot` and grid of 8 or 32. At a jump, start at source step `slot × 32`. Between jumps, advance one step at a time and wrap at the length of the saved order. For example, slot 03 at step 33 is stored as `{"at":32,"slot":2,"grid":32}`.
 
 ## Try a change
 
@@ -19,19 +44,38 @@ The queued step number counts from the start of the transport, starting at 1. It
 - **MIDI.** Output uses the same scene boundary. Held keys release and pitch bends return to center before the new clip's automation and notes. The running clock keeps its original timebase. A jump sends no extra Start, Stop, Continue or song-position command. External clock input still prevents clock output.
 - **Recording.** If **Overdub** or **Record CC** is armed, a launch waits for that turn to finish. A new pass can start after the launch or after cancelling the cue. The pattern picker still selects the recording destination. Choose the desired pattern and unit before playback. Normal edits that stop playback still cancel a cue.
 - **Transport.** MIDI Stop or clock loss drops pending choices. Continue resumes the last landed position in the order. MIDI Start or an absolute song-position message returns to the chain's original alignment. Pressing Stop locally resets the alignment.
-- **Files.** Launches are temporary performance choices. They leave the selected pattern, underlying notes and saved chain order intact. Recorded edits still belong to their original pattern. To reproduce a launch order in a file, enter that order before exporting a chain or bringing it into Studio.
+- **Files.** Launches during ordinary playback are temporary. **Record scenes** keeps them in a separate take. Neither action changes the selected pattern or saved order. Recorded edits still belong to their original pattern.
 
 ## Reproduce the checks
 
 With Node and Playwright Chromium installed, use the following commands from the repository root.
 
 ```console
-node --test monotribe/test_scenes.cjs
+node --test monotribe/test_scenes.cjs monotribe/test_scene_take.cjs
 node monotribe/test_scenes_ui.cjs
 node monotribe/test_scenes_ui.cjs --long
+node monotribe/test_scene_take_ui.cjs
+node monotribe/test_scene_take_ui.cjs --long
 ```
 
-Append the published Live URL or a local HTML path to either browser command. The browser uses simulated MIDI ports and a muted Web Audio graph. It samples the backing after gain changes. An independent pitch check distinguishes both units of both patterns, while the visible slot distinguishes repeated occurrences. The four deterministic checks also cover 40–240 BPM, output offsets from −50 to +100 ms, worker revisions and a stalled scheduler.
+Append the published Live URL or a local HTML path to a browser command. The browser uses simulated MIDI ports and a muted Web Audio graph. It samples the backing after gain changes. An independent pitch check distinguishes both units of both patterns, while the visible slot distinguishes repeated occurrences. The deterministic checks also cover 40–240 BPM, output offsets from −50 to +100 ms, worker revisions, the step limit and a stalled scheduler.
+
+### Recording and replay in 2.28
+
+Each extended pass exercises 32 eight-step turns. The internal clock runs at 192 BPM. Incoming clock cycles through 192, 156, 216 and 180 BPM. Both recordings include a unit B controller overdub that delays the first launch, a cancelled cue, a replacement and repeated occurrences of pattern 1. The test saves the take, checks that the original order remains unchanged and compares the actual slots, pitch and outgoing MIDI on replay. It also reopens an interrupted performance from disk.
+
+The first local run overlapped other test suites. Recording passed, then **internal replay failed**. The audio sampler missed 77,056 frames. The last three slot checks saw a stopped display, and the simulated output logged only 29 of the 32 expected attacks. The missing samples prevent conclusions about the sound of the final turns. The test stopped before the external passes. This remains a scheduling risk under heavy load.
+
+The same test repeated without the competing suites. Its own 230 main-thread tasks of about 6 ms each remained enabled. All 128 turns passed on that run. No clock was echoed. Every pass had zero wrong pitches, zero missing samples and a longest near-silence of 0.042 ms.
+
+| Clock | Pass | Turns | Saved launches | MIDI attack error p95 / peak |
+| --- | --- | ---: | ---: | ---: |
+| Internal | Record | 32 | 16 | 5.762 / 6.267 ms |
+| Internal | Replay | 32 | 16 | 4.700 / 5.464 ms |
+| Incoming | Record | 32 | 15 | 16.421 / 18.552 ms |
+| Incoming | Replay | 32 | 15 | 18.124 / 18.452 ms |
+
+The internal recording reached step 257 and landed the final cue. The incoming run stopped on the last pulse of step 256 before that boundary, so the cue was excluded. Additional checks stopped incoming clock just before and disconnected it just after a launch. Both saved only the confirmed steps. The figures describe a muted browser and virtual ports. Physical latency and device playback remain unverified.
 
 ### Extended 2.27 rehearsal
 

@@ -25,6 +25,11 @@ function actions(){
     // cancellation and a launch that must wait for the B overdub to finish.
     for(let n=(run.testPulse??-1)+1;n<=pulse;n++){
       const at=n%384
+      if(run.action==='replayScenes'){
+        if(n%48===24)run.labels.push($('chainStep').textContent)
+        run.testPulse=n
+        continue
+      }
       if(n===6){
         slot(2)
         $('cancelScene').click()
@@ -62,7 +67,7 @@ function review(data){
   console.log(JSON.stringify(report))
   if(report.wrongPitch||firsts.some(t=>Math.abs(t)>80))
     console.log({hz:data.hz,firsts,labels:data.labels,cues:data.cues,attacks:data.attacks.map(e=>e.note)})
-  ok(data.cancelled)
+  if(data.action!=='replayScenes')ok(data.cancelled)
   ok(data.cues.every(c=>c.startsWith('Queued')))
   eq(data.labels.map(l=>Number(l.split(' ')[0])),expected.map((_,i)=>slots[i%8]))
   eq(report.wrongPitch,0)
@@ -78,7 +83,7 @@ function review(data){
   }
 }
 
-async function check(browser,target,long){
+async function setup(browser,target){
   const local=!target||!target.startsWith('http')
   const url=local?pathToFileURL(resolve(target||'docs/monotribe.html')).href:target
   const page=await browser.newPage({offline:local,acceptDownloads:true,serviceWorkers:'block'})
@@ -125,6 +130,11 @@ async function check(browser,target,long){
   await page.locator('[data-bank=b]').click()
   await page.locator('#automation > summary').click()
   await $('controller').selectOption('11')
+  return {page,errors,set,$,click}
+}
+
+async function check(browser,target,long){
+  const {page,errors,set,$,click}=await setup(browser,target)
   async function play(mode,tempos){
     await page.evaluate(opts=>rehearse.begin(opts),{tempos,mode,load:long})
     await page.waitForFunction(()=>rehearse.done,null,{timeout:tempos.length*5000+10000})
@@ -176,7 +186,8 @@ async function check(browser,target,long){
   eq(errors,[])
   console.log('Scene launch passed on both clocks with replacement, cancellation, distinct repeated slots, recorded CC, Continue, lost clock and absolute locate.')
 }
-;(async()=>{
+module.exports={setup,review}
+if(require.main===module)(async()=>{
   const browser=await chromium.launch({args:['--mute-audio']})
   const args=process.argv.slice(2)
   try{await check(browser,args.find(s=>s!=='--long'),args.includes('--long'))}

@@ -5,6 +5,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const vm=require('node:vm')
 const {EventEmitter}=require('node:events')
+require('../workstation/benchmark.js')
 const source=fs.readFileSync(require.resolve('./main.cjs'),'utf8')
 const metadata=fs.readFileSync(require.resolve('./package.json'),'utf8')
 const editor=fs.readFileSync(require.resolve('../studio.html'),'utf8')
@@ -17,6 +18,8 @@ async function launch(platform='darwin',mode='normal',files={}){
     setWindowOpenHandler(){}, isDestroyed:()=>false, getURL:()=>page,
     async executeJavaScript(expression){
       calls.push(expression)
+      if(expression.startsWith('StudioBenchmark.matchedPlan('))
+        return StudioBenchmark.matchedPlan(platform,'arm64')
       if(expression.startsWith('StudioBenchmark.'))history.push(['probe',held.size])
       const buffer=expression.match(/^StudioOutput\.apply\("(interactive|playback)"\); StudioBenchmark\.rehearse\(/)
       if(buffer)history.push(['probe',held.size,buffer[1]])

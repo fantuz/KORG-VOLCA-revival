@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 from threading import Event
 import time
@@ -15,13 +16,13 @@ from . import guard, pack, release, upgrade
 from .progress import event, phase, recording
 
 # Each deadline covers a bounded visit, excluding the separate upload.
-DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 100, "update": 360,
+DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 160, "update": 360,
              "rollback": 165, "restore": 220, "retry": 300, "restart": 180, "remove": 210}
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
 GUARD = guard.BUSY
-EXIT_ORDER = ["seed", "reopen", *upgrade.STAGES[1:]]
-EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 2, 4, 4, 5, 6, 7, 7], strict=True))
+EXIT_ORDER = ["seed", "reopen-only", "reopen", *upgrade.STAGES[1:]]
+EXIT_COUNTS = dict(zip(STEPS, [0, 0, 1, 3, 5, 5, 6, 7, 8, 8], strict=True))
 
 
 def read_exit_stamp(stamp):
@@ -38,7 +39,7 @@ def read_exit_stamp(stamp):
 
 
 def exit_version(stage):
-    return upgrade.PREVIOUS if stage in ("seed", "reopen", "rollback") else pack.VERSION
+    return upgrade.PREVIOUS if stage in ("seed", "reopen-only", "reopen", "rollback") else pack.VERSION
 
 
 def valid_exit_times(item):
@@ -46,7 +47,7 @@ def valid_exit_times(item):
     # complete within the driver's 20 s close timeout.
     closed, returned = item["appClosedMs"], item["driverDoneMs"]
     return (type(closed) is int and type(returned) is int and returned >= 0
-            and -20000 <= closed <= returned)
+            and -20000 <= closed <= min(20000, returned))
 
 
 def verify_exit_reads(readings, *, through=None):
@@ -95,15 +96,30 @@ class ObservedUpgrade(upgrade.Upgrade):
         _, _, origin, rows = watch.result()
         return guard.follow_sharing(self.app.probe_paths(), rows, origin)
 
+    def count_after_conflict(self, watch):
+        # Run alongside follow-up sampling. A process count cannot identify
+        # a lock owner and must never affect the gate or its timing.
+        _, _, origin, rows = watch.result()
+        if not any(row["result"] == "still-busy" for row in rows):
+            return None
+        start = time.monotonic()
+        try:
+            count = checks.running_copy(self.app.executable)
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            count = None
+        return dict(matchingProcesses=count, startedMs=round((start - origin) * 1000),
+                    endedMs=round((time.monotonic() - origin) * 1000))
+
     def drive(self, phase, version):
         stamp = self.work / (phase + "-exit-ms")
         closed = self.work / (phase + "-close-ms")
         checks.absent(stamp, closed)
         done = Event()
         failure = None
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
             watch = pool.submit(self.observe_exit, stamp, done)
             follow = pool.submit(self.follow_exit, watch)
+            process = pool.submit(self.count_after_conflict, watch)
             try:
                 super().drive(phase, version)
             except Exception as exc:
@@ -125,6 +141,10 @@ class ObservedUpgrade(upgrade.Upgrade):
                 event("exit-read", row["result"], **timing, **row)
             for row in follow.result():
                 event("exit-followup", row["result"], **timing, **row)
+            sample = process.result()
+            if sample is not None:
+                state = "unknown" if sample["matchingProcesses"] is None else "observed"
+                event("exit-processes", state, **timing, **sample)
         if failure:
             raise failure
         if not all(guard.released(row, role) for row, role in zip(rows, guard.ROLES, strict=True)):
@@ -159,6 +179,14 @@ def busy_destination(app, setup, work, snapshot, trial):
     """Exercise the actual installer while a reader prevents exclusive access."""
     with phase("busy-destination", package=setup.name):
         before = capture_original(app, work)
+        # Compare two independent copies of the same profile on this host.
+        # Only the second import exercises Setup and the held reader.
+        upgrade.copy_profile(work / "snapshot", work / "reopened-only", snapshot)
+        trial.drive("reopen-only", upgrade.PREVIOUS)
+        if (json.loads((work / "reopen-only.json").read_bytes()) != dict(trial.before, samples=3)
+                or pack.checksum(work / "Performance.mid") != trial.before["project"]
+                or capture_original(app, work) != before):
+            raise ValueError("Previous version or saved project changed during reference reopen")
         upgrade.copy_profile(work / "snapshot", work / "reopened", snapshot)
         checks.absent(work / "project-open", work / "setup-ended")
         # Keep the real application open. A separate reader gives us a

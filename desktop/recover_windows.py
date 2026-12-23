@@ -189,6 +189,8 @@ def wait_closed(app):
     rows = guard.observe_roles(paths)
     for role, row in zip(guard.ROLES, rows, strict=True):
         if not guard.released(row, role):
+            if row["result"] == "late":
+                raise TimeoutError(f"Exclusive read of {role} finished after the two-second deadline")
             raise Busy(role, row["codes"][-1])
     return rows
 

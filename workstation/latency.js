@@ -41,6 +41,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.wakeGapMs=null
     this.firstDue=null
     this.restartEvents=[]
+    this.futureSteps=[]
+    this.recentWakes=[]
+    this.restartWakes=[]
     this.gridOffset=0
     this.maxGapMs=null
     this.longestWake=null
@@ -63,6 +66,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=false
     this.clockLossAt=this.clockCoverUntil=null
     this.clockCoverSteps=this.rollCoverSteps=0
+    this.repeatGapAt=this.gapCoverUntil=this.fastLossUntil=null
+    this.gapCoverSteps=this.extraRollSteps=this.fastLossSteps=0
   }
   local(ports,writing){
     return !writing&&(!ports||ports.mode==='internal'&&!ports.input&&!ports.output&&!ports.buses.length)
@@ -251,6 +256,10 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.futureSteps.length=0
+    this.futureSteps.push(next)
+    if(this.restartWakes.length<8&&this.recentWakes.length)
+      this.restartWakes.push(this.recentWakes.slice())
     this.cancelRollPair()
     this.recovery=recover?{shift,remaining:shift}:null
     // Use the sampled callback and audio clocks only. Keep the original
@@ -264,8 +273,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.gridOffset+=shift
     return next
   }
-  restartLog(){
-    return {events:this.restartEvents.slice(),endOffsetMs:Math.round(this.gridOffset*1e6)/1000}
+  restartLog(withWakes=false){
+    const log={events:this.restartEvents.slice(),endOffsetMs:Math.round(this.gridOffset*1e6)/1000}
+    if(withWakes&&this.restartWakes.length)log.wakes=this.restartWakes.slice()
+    return log
   }
   // Snapshot once per step so later queued edits use the same time map.
   // Reclaim 1/40 of the time above the 240 BPM floor (96 ticks/quarter).
@@ -295,13 +306,37 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=now
     this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
+    // Snapshot before reacting. The margin is to the next unread step.
+    // Depth counts only earlier step starts still ahead on the audio clock.
+    if(Number.isFinite(audio)&&Number.isFinite(due)){
+      while(this.futureSteps.length&&this.futureSteps[0]<=audio)this.futureSteps.shift()
+      if(this.recentWakes.length===4)this.recentWakes.shift()
+      this.recentWakes.push({nextStep:this.steps+1,depth:this.futureSteps.length,
+        windowMs:Math.round(1000*previousHorizon),marginMs:Math.round((due-audio)*1e6)/1000,
+        gapMs:this.wakeGapMs})
+    }
+    // When the audio clock has recently lost a full sixteenth, recurring
+    // local gaps longer than a Balanced window warrant a longer reserve.
+    // Cover rests too, otherwise a late silent step can move the next note.
+    if(this.mode==='balanced'){
+      const eligible=this.sinceRestart>16&&this.local(ports,writing)&&!ports?.notes&&
+        Number.isFinite(due)&&Number.isFinite(audio)&&previous!==null&&now>=previous&&
+        now-previous<1000&&this.clockAnchor&&audio>=this.clockAnchor.audio
+      if(!eligible)this.repeatGapAt=this.gapCoverUntil=null
+      else if(now-previous>=75){
+        if(this.repeatGapAt!==null&&now-this.repeatGapAt<=16000&&
+            this.clockLossAt!==null&&now-this.clockLossAt<=16000)this.gapCoverUntil=now+10000
+        this.repeatGapAt=now
+      }
+      if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
+    }
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
       this.cancelRollPair()
     if(this.recentRoll&&(now>=this.recentRoll.until||!this.local(ports,writing)||ports?.notes)){
       this.recentRoll=null
-      this.rollCover=false
+      this.rollCover=this.extraRoll=false
     }
     if(!this.local(ports,writing)){
       this.busyLive=false
@@ -365,21 +400,21 @@ globalThis.StudioTiming=class StudioTiming {
   // the audio clock advances normally is already covered by the wake guards.
   sampleClock(now,audio,ports,writing){
     const a=this.clockAnchor
-    if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=null
+    if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=this.fastLossUntil=null
     if(!Number.isFinite(audio)||audio<0||!this.local(ports,writing)){
       this.clockAnchor=this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
       return
     }
-    if(ports?.notes)this.clockLossAt=this.clockCoverUntil=null
+    if(ports?.notes)this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     if(!a||audio<a.audio||now<a.now||now-a.now>3000){
       this.clockAnchor={now,audio}
       this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
       return
     }
     if(now-a.now<1000)return
@@ -396,9 +431,14 @@ globalThis.StudioTiming=class StudioTiming {
     // attacks for two seconds, including isolated notes between rests.
     if(this.mode!=='balanced'||ports?.notes||this.sinceRestart<=16)return
     if(speed<=0||speed>1.2||Math.abs(this.clockRun)>=2){
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     }else if(now-a.now-(audio-a.audio)*1000>=125){
-      if(this.clockLossAt!==null&&now-this.clockLossAt<=8000)this.clockCoverUntil=now+2000
+      if(this.clockLossAt!==null&&now-this.clockLossAt<=8000){
+        this.clockCoverUntil=now+2000
+        // Two consecutive large losses warrant room for another callback
+        // beyond the 400 ms reserve. Slow drift has its own warning above.
+        this.fastLossUntil=now-this.clockLossAt<=2500?this.clockCoverUntil:null
+      }
       this.clockLossAt=now
     }
   }
@@ -416,12 +456,15 @@ globalThis.StudioTiming=class StudioTiming {
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
     this.recentRoll=null
-    this.rollCover=false
-    this.clockLossAt=this.clockCoverUntil=null
+    this.rollCover=this.extraRoll=false
+    this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
+    this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
-    if(this.clockCoverUntil!==null||this.rollCover)return .400
+    if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
+    if(this.extraRoll)return .432
+    if(this.clockCoverUntil!==null||this.rollCover||this.gapCoverUntil!==null)return .400
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
@@ -432,12 +475,16 @@ globalThis.StudioTiming=class StudioTiming {
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
     this.firstDue??=when
+    if(when>now&&this.futureSteps.length<16)this.futureSteps.push(when)
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
     if(this.clockCoverUntil!==null)this.clockCoverSteps++
+    if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)this.fastLossSteps++
+    if(this.gapCoverUntil!==null)this.gapCoverSteps++
+    if(this.extraRoll)this.extraRollSteps++
     if(this.rollCover)this.rollCoverSteps++
-    this.rollCover=false
+    this.rollCover=this.extraRoll=false
     if(this.recentRoll&&--this.recentRoll.steps===0)this.recentRoll=null
     if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
     if(this.followOpening&&this.horizon===.075)this.followGuards++
@@ -481,7 +528,7 @@ globalThis.StudioTiming=class StudioTiming {
   previewNext(score,next,ports=null,writing=false){
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
-    this.rollCover=false
+    this.rollCover=this.extraRoll=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
@@ -501,10 +548,10 @@ globalThis.StudioTiming=class StudioTiming {
     if(!paired)this.cancelRollPair()
     // In the Intel trace the expensive voice setup came back one short
     // pattern later, before a long wake could tell us about the overrun.
-    // Remember only confirmed large local rolls. Do not widen intervening
-    // sparse steps or reserve more than the existing 400 ms ceiling.
+    // Two expensive local rolls in this short interval can leave a third
+    // with over 400 ms of setup. Never extend intervening sparse steps.
     if(paired&&watch&&this.previousWake!==null&&this.stepVoices>=16&&this.setupSeconds>=.050)
-      this.recentRoll={until:this.previousWake+1600,steps:8}
+      this.recentRoll={until:this.previousWake+1600,steps:8,again:!!this.recentRoll}
     const checkPair=paired&&this.stepVoices>=16
     const checkChord=this.pairTail>0&&this.pairTail<3&&!this.dense
     // A slow chord can consume another step's preparation budget inside
@@ -531,7 +578,7 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
@@ -552,6 +599,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
     this.rollCover=!!this.recentRoll&&this.busyLive&&this.horizon>=.208&&this.horizon<.4
+    this.extraRoll=!!this.recentRoll?.again&&audible>=16&&this.horizon>=.208
     if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
   // A step can be on time even if building a voice runs past its start.
@@ -611,6 +659,8 @@ globalThis.StudioTiming=class StudioTiming {
     const e=this.restartEvents.at(-1)
     if(e)rows.push('Last restart at step '+e.step+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
       ' · '+e.lateMs+' ms late · shifted '+e.shiftMs+' ms · queue now '+ms(this.gridOffset)+' behind original grid')
+    const wake=this.restartWakes[this.restartEvents.length-1]?.at(-1)
+    if(wake)rows.push('At wake · '+wake.depth+' future steps · '+wake.windowMs+' ms lookahead · '+wake.marginMs+' ms to step '+wake.nextStep)
     if(this.recovery)rows.push('Live restart shift '+ms(this.recovery.shift)+
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
@@ -638,6 +688,9 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
     if(this.rollCoverSteps)rows.push(this.rollCoverSteps+' busy steps protected after costly rolls')
     if(this.clockCoverSteps)rows.push(this.clockCoverSteps+' steps protected after repeated audio clock losses')
+    if(this.gapCoverSteps)rows.push(this.gapCoverSteps+' steps protected after repeated timer delays')
+    if(this.fastLossSteps)rows.push(this.fastLossSteps+' steps with 448 ms clock protection')
+    if(this.extraRollSteps)rows.push(this.extraRollSteps+' rolls with 432 ms protection')
     if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
       (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')

@@ -80,16 +80,17 @@ function instrument(){
     previous=end
   }
   setInterval(capture,50)
-  function begin({tempos,mode,load}){
+  function begin({tempos,mode,load,action}){
     const master=mode==='master', resume=mode==='continue'
     previous=frame()
-    run={mode,tempos,base:previous,rate:ctx.sampleRate,missed:0,blocks:[],starts:[],
+    run={mode,tempos,action,base:previous,rate:ctx.sampleRate,missed:0,blocks:[],starts:[],
       transport:[],clock:[],attacks:[],clears:0,echoes:0,partial:false,done:false,loadBursts:0}
     const steps=tempos.length*192, duration=tempos.length*480/tempos[0]
     let marker=0, next=performance.now(), n=0, stress=next+350
     const scene=window.sceneProbe
-    if(master)$(scene?'play':'dub').click()
-    else{
+    if(action)$(action).click()
+    else if(master)$(scene?'play':'dub').click()
+    if(!master){
       if(resume)send(next,242,8,0)
       send(next,resume?251:250)
     }
@@ -145,7 +146,7 @@ function instrument(){
     capture()
     const data=run
     if(data.mode==='continue'||window.sceneProbe&&data.mode==='follower')send(performance.now(),252)
-    if(data.mode==='master')$('play').click()
+    if(data.mode==='master'&&$('play').classList.contains('running'))$('play').click()
     run=null
     const {rate,base,blocks,clock,mode,tempos,starts}=data
     const pcm=new Float32Array(blocks.reduce((n,a)=>n+a.length,0))
@@ -189,7 +190,8 @@ function instrument(){
     delete data.blocks
     return {...data,hz,anchors,transitions,peak,openingMs,gapMs:1000*gap/rate,samples:pcm.length}
   }
-  window.rehearse={begin,finish,get done(){return run?.done}}
+  window.rehearse={begin,finish,get done(){return run?.done},
+    disconnect(){input.state='disconnected';grant.dispatchEvent(new Event('statechange'))}}
 }
 
 const round=n=>Number(n.toFixed(3))

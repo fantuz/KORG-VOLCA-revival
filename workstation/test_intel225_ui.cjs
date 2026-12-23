@@ -97,7 +97,7 @@ async function inspect(page){
 }
 async function main(){
   const files=process.argv.slice(2)
-  const candidate=files.at(-1)==='--studio227'?'2.27':files.at(-1)==='--studio226'?'2.26':'2.25'
+  const candidate=files.at(-1)==='--studio228'?'2.28':files.at(-1)==='--studio227'?'2.27':files.at(-1)==='--studio226'?'2.26':'2.25'
   if(candidate!=='2.25')files.pop()
   assert.ok(files.length===1||files.length===2)
   const browser=await chromium.launch({args:['--mute-audio']})

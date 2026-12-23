@@ -51,25 +51,64 @@
     }
     readout()
   }
-  let queuedScene=null
+  let queuedScene=null,sceneTake=null,unsavedTake=false,sceneMode={}
+  function keepScenes(saved,dirty=true){
+    sceneTake=saved
+    unsavedTake=dirty
+    $('takeEvents').replaceChildren(...saved.launches.map(({at,slot,grid})=>{
+      const el=document.createElement('li')
+      el.innerHTML='Step '+(at+1)+' → <b>'+pad2(slot+1)+' P'+(saved.set.order[slot]+1)+
+        '</b> · '+(grid===8?'Turn':'Pattern')
+      return el
+    }))
+  }
+  const canReplace=()=>!unsavedTake||confirm('Replace the unsaved scene take? Cancel to save it first.')
+  function takeState(running,{armed,recording,replaying,count}){
+    const active=recording||replaying
+    const hidden=$('scenes').hidden
+    $('sceneTakes').hidden=hidden&&!sceneTake
+    if($('sceneTakes').hidden)return
+    const changed=!running&&sceneTake&&JSON.stringify(sceneTake.set)!==JSON.stringify(set)
+    const record=$('recordScenes'),replay=$('replayScenes')
+    record.hidden=hidden
+    button(record,!!recording)
+    button(replay,!!replaying)
+    record.disabled=running||!!replaying
+    record.textContent=recording?(armed?'Cancel recording':'Recording scenes'):'Record scenes'
+    replay.textContent=replaying?(armed?'Cancel replay':'Replaying'):'Replay take'
+    replay.hidden=!sceneTake||!!recording
+    replay.disabled=running||!!changed
+    $('saveScenes').hidden=!sceneTake||!!recording
+    $('sceneHistory').hidden=!sceneTake?.launches.length||!!recording
+    const end={stop:'',limit:' · Limit reached',loss:' · Clock lost',disconnect:' · Disconnected'}
+    $('takeStatus').textContent=armed?'Send MIDI Start and clock':active?
+      (replaying?'Replay · '+count+' / '+sceneTake.launches.length:'Landed · '+count+' · Stop to keep'):
+      sceneTake?(changed?'':'Take ready · ')+(sceneTake.clock==='midi'?'MIDI':'Internal')+' · '+sceneTake.steps+' steps · '+
+        sceneTake.launches.length+' launches'+end[sceneTake.end]+
+        (changed?' · Set changed. Save and reopen the take to replay.':unsavedTake?' · Unsaved':''):
+      running?'Stop to record scene changes':'Record a separate pass from step 1'
+  }
   function sceneHighlight(){
     for(const [index,el] of [...$('sceneSlots').children].entries()){
       el.setAttribute('aria-current',String(index===shown))
     }
   }
-  function sceneState(running,cue){
+  function sceneState(running,cue,mode=sceneMode){
     queuedScene=cue
+    sceneMode=mode
+    takeState(running,mode)
     if($('scenes').hidden)return
-    $('sceneGrid').disabled=!!cue
-    $('cancelScene').hidden=!cue
+    const replaying=!!mode.replaying
+    $('sceneGrid').disabled=!!cue||replaying
+    $('cancelScene').hidden=!cue||replaying
     $('cancelScene').disabled=!!cue?.locked
     for(const [index,el] of [...$('sceneSlots').children].entries()){
-      el.disabled=!running||!!cue?.locked
+      el.disabled=!running||!!cue?.locked||replaying
       el.classList.toggle('queued',index===cue?.slot)
     }
     $('sceneStatus').textContent=cue?
-      (cue.locked?'Launching':'Queued')+' · '+pad2(cue.slot+1)+' at step '+(cue.at+1):
-      running?'Tap a slot to cue':'Play to cue a slot'
+      (cue.locked?'Launching':replaying?'Next':'Queued')+' · '+pad2(cue.slot+1)+' at step '+(cue.at+1):
+      replaying?'Following take':running?'Tap a slot to cue':'Play to cue a slot'
     if(!running)for(const el of $('sceneSlots').children)el.removeAttribute('aria-current')
   }
   function sceneButtons(){
@@ -87,8 +126,18 @@
   }
   $('cancelScene').onclick=()=>transport.queue(null)
   const transport=TribeTransport.create({makeAudio:audio,plan,tempo:()=>p.bpm,show,sceneState,
+    liveSet:()=>set,keepScenes,
     frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
+  $('recordScenes').onclick=()=>{
+    if(sceneMode.armed||canReplace())transport.scenePlay('record')
+  }
+  $('replayScenes').onclick=()=>transport.scenePlay(sceneTake)
+  $('saveScenes').onclick=()=>{
+    download('scenes.json',JSON.stringify(sceneTake)+'\n','application/json')
+    unsavedTake=false
+    takeState(transport.running,sceneMode)
+  }
   const motion=TribeControl.create({
     state:()=>({unit:bank,pattern:pattern(),external:transport.external,launching:transport.queued}),
     position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
@@ -594,8 +643,18 @@
     $('file').value=''
     try {
       if(file.size>4194304) throw Error()
-      const incoming=JSON.parse(await file.text())
+      const incoming=RecoveryRig.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))
       if(version!==editNumber) {notice('Project edited during import. Please open the file again.');return}
+      if(incoming?.format===TribeScenes.format){
+        const saved=TribeScenes.read(incoming)
+        if(transport.running||sceneMode.armed){notice('Stop or cancel recording before opening a scene take.');return}
+        if(!canReplace())return
+        load(saved.set)
+        keepScenes(saved,false)
+        sceneButtons()
+        notice('Scene take opened. Replay take follows the launches. Play follows the saved order.')
+        return
+      }
       if([Score.version,'volca-revival/project-1'].includes(incoming?.format)){
         const result=TribeStudio.fromStudio(incoming)
         preview(result,'Import from '+incoming.name,'Import both units',()=>{
@@ -647,4 +706,20 @@
   $('chainTrace').onclick=()=>download('chain.json',JSON.stringify(chain().frames,null,2)+'\n','application/json')
   draw()
   status()
+  function tryScenes(){
+    const demo=model.motionDemo(factory)
+    for(const pat of demo.patterns)pat.panel.bpm=120
+    const saved=TribeScenes.read({format:TribeScenes.format,set:demo,clock:'internal',steps:96,end:'stop',
+      launches:[{at:8,slot:1,grid:8},{at:24,slot:0,grid:8},{at:32,slot:2,grid:32},{at:72,slot:1,grid:8}]})
+    load(saved.set)
+    keepScenes(saved,false)
+    sceneButtons()
+    notice('Take ready · Replay take follows four launches. Play follows the saved order.')
+  }
+  $('tryScenes').onclick=()=>{
+    if(transport.running||sceneMode.armed){notice('Stop or cancel recording before trying the scene take.');return}
+    if(canReplace())tryScenes()
+  }
+  // Initial deep link only. Never replace a musician's work on hash changes.
+  if(location.hash==='#scenes')tryScenes()
 })()

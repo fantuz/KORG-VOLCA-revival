@@ -51,6 +51,18 @@ def check_runner(env):
     return runner
 
 
+def running_copy(exe):
+    """Count only the hosted test installation. Do not log process names, paths or IDs."""
+    if sys.platform != "win32" or check_runner(os.environ) != upgrade.WINDOWS:
+        raise RuntimeError("Hosted Windows fixture only")
+    command = ("@(Get-Process -Name VolcaRevivalStudio -ErrorAction SilentlyContinue | "
+               "Where-Object { $_.Path -eq $env:STUDIO_OBSERVED_EXE }).Count")
+    result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
+                            env={**os.environ, "STUDIO_OBSERVED_EXE": str(exe)},
+                            capture_output=True, text=True, timeout=8, check=True)
+    return int(result.stdout.strip())
+
+
 def inventory(directory, expected):
     names = sorted(p.name for p in directory.iterdir())
     if directory.resolve() != directory or names != sorted(expected):

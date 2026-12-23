@@ -2,6 +2,10 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.28
+
+Rebuild the three pages as in 2.27. Run `node --test workstation/test_mac228.cjs monotribe/test_scene_take.cjs recovery/test_monotribe_scenes.cjs` and `node monotribe/test_scene_take_ui.cjs`. The [scene take guide](workstation/guide-2.28.md) has a short manual check. Run `python -m unittest desktop.test_guard_transitions desktop.test_install_check desktop.test_handoff workstation.test_package` before the [release and independent recheck](desktop/RELEASE.md). Hosted checks use the actual 2.27 installers. Never submit personal projects or hardware images as fixtures.
+
 ## Studio 2.27
 
 Run `python -m workstation.bundle`, `python -m recovery.restore_page` and `python -m monotribe.page` after changing their shared project validators. Check `node --test workstation/test_mac227.cjs recovery/test_monotribe_original.cjs monotribe/test_jitter.cjs monotribe/test_scenes.cjs`. Use Playwright Chromium with `node workstation/test_tribe_original_ui.cjs`, `node monotribe/test_jitter_ui.cjs` and `node monotribe/test_scenes_ui.cjs --long`. See the [release procedure](desktop/RELEASE.md) for the read-only workflow and maintainer checks.

@@ -188,6 +188,7 @@ summary{cursor:pointer;width:fit-content}
 #order{width:clamp(105px,19vw,230px);letter-spacing:1px}
 #chainStep,#ribbonPitch{color:#d7d9d9;font:12px var(--mono);min-width:67px}
 #scenes:not([hidden]){display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;background:#181c1d;padding:10px 26px}
+#scenes{scroll-margin-top:450px}
 #sceneSlots{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 230px}
 #sceneSlots button{display:flex;align-items:center;gap:6px;padding:5px 8px;font:14px var(--mono);min-height:32px}
 #sceneSlots small{font:10px var(--mono);opacity:.8}
@@ -196,13 +197,29 @@ summary{cursor:pointer;width:fit-content}
 #sceneStatus{font:12px var(--mono);color:var(--mint)}
 #scenes .cluster:last-child{min-height:32px;flex-basis:238px;justify-content:flex-end}
 #sceneGrid{color:#edf3f1}
+#sceneTakes[hidden],#sceneTakes [hidden]{display:none}
+#sceneTakes{flex-wrap:wrap;padding:0 26px 10px;background:#181c1d;gap:7px}
+#recordScenes:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--orange)}
+#recordScenes[aria-pressed=true]{border-color:var(--orange);color:var(--orange)}
+#takeStatus{font:12px/1.5 var(--mono);color:var(--muted);margin-left:5px}
+#replayScenes[aria-pressed=true],#sceneHistory summary{color:var(--mint)}
+#sceneHistory{margin-left:auto}
+#sceneHistory[open]{width:100%}
+#takeEvents{max-height:142px;overflow:auto;display:flex;gap:6px;flex-wrap:wrap;padding:0;list-style:none;margin:6px 0 0}
+#takeEvents li{font:12px var(--mono);background:var(--panel);padding:7px 9px;border-radius:4px}
+#takeEvents b{color:var(--mint)}
 @media(max-width:760px){
+ #sceneTakes{padding:0 12px 10px}
+ #takeStatus{margin-left:0}
+ #sceneHistory{margin-left:0}
  #scenes:not([hidden]){padding:10px 12px}
  #scenes .cluster:last-child{justify-content:flex-start}
  #sceneSlots{flex-basis:100%;order:1}
 }
 #chain[aria-pressed=true],#flux[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#141b1c}
 #tryFlux{color:var(--orange)}
+#tryScenes{color:var(--mint)}
+.demos{flex-wrap:wrap}
 .ribbonPanel{padding:12px 26px 8px;background:#1d2022}
 #record:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#ff7347}
 #record[aria-pressed=true]{background:#ff7547;color:#161617;border-color:#ff996f}
@@ -397,7 +414,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <input id="order" type="text" maxlength="63" aria-label="Pattern order" title="Enter up to 16 pattern numbers separated by spaces">
       <output id="chainStep"></output>
     </div>
-    <div class="cluster demos"><button id="tryFlux">Try Flux demo</button><button id="tryLive">Live demo</button></div>
+    <div class="cluster demos"><button id="tryFlux">Try Flux demo</button><button id="tryLive">Live demo</button><button id="tryScenes">Try scene take</button></div>
   </div>
   <section id="scenes" aria-label="Scene launch" hidden>
     <label class="cluster"><span class="cap">Launch on</span>
@@ -411,6 +428,16 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
       <output id="sceneStatus"></output>
       <button id="cancelScene" hidden>Cancel</button>
     </div>
+  </section>
+  <section id="sceneTakes" class="cluster" aria-label="Scene recording" hidden>
+    <button id="recordScenes" aria-pressed="false">Record scenes</button>
+    <button id="replayScenes" hidden>Replay take</button>
+    <button id="saveScenes" hidden>Save take</button>
+    <output id="takeStatus"></output>
+    <details id="sceneHistory" hidden>
+      <summary>Launch history</summary>
+      <ol id="takeEvents"></ol>
+    </details>
   </section>
   <section class="ribbonPanel" aria-label="Ribbon performance">
     <div class="ribbonHead">
@@ -680,6 +707,7 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
   <p><b>Patterns.</b> Copy the current panel, edit the copy and enter an order such as 1 2 2 1. Switch Chain on to repeat that order in 32-position loops at a shared tempo. Click Try Flux demo for a complete example. Undo restores the previous set.</p>
   <p><b>Scene launch.</b> With Chain playing, tap a slot to start that pattern on the next turn or pattern boundary. The order continues from that slot. Tap another slot to replace a cue, or Cancel while it is queued. A late tap waits for the next boundary. A recording in progress finishes first. The pattern editor and saved order stay unchanged.</p>
   <p><b>Overdub.</b> Select a unit and pattern in the playback order. Overdub follows the next eight-position turn for that unit. Use a ribbon, Space and arrows, or notes on its input channel. Your held notes replace only the ticks you play. Lift to keep the backing. Stop or cancel to discard.</p>
+  <p><b>Record scenes.</b> Stop, choose Record scenes and launch slots. With MIDI clock, send Start and clock. Stop to keep the take. Replay take repeats the landed jumps once. Play always follows the original order. Save take downloads a separate JSON file with the final patterns and up to 4,096 steps. Use Open to recover it. Save project and Studio export keep the set only. The take omits live tempo changes and uses completed overdubs throughout.</p>
   <p><b>External clock.</b> Enable MIDI input and select a source on a supported browser. Send Start or Continue and clock. Stop, disconnect or a 250 ms clock gap stops playback. Record uses the internal clock. Overdub follows either clock. Note input and sequencer output have separate switches.</p>
   <p><b>Sound.</b> Open Analog sound. Set the LFO depth and choose a waveform. Tick length sets a hold or one quarter of a periodic cycle. Switch to the Analog drum kit for tuning and decay. Try Live demo to hear both units.</p>
   <p><b>Motion.</b> Open CC automation and choose Try motion demo. Play the filter sweep on A. Draw a new shape or move to a tick, adjust Value and press Set point. Record CC replaces one lane over the next complete turn. In Analog sound, choose a drum to adjust its level, tuning and decay.</p>
@@ -4004,6 +4032,213 @@ globalThis.Score = (() => {
 })()
 
 })()</script>
+<script>// One offline codec for the browser rehearsal and the Node verification run.
+'use strict'
+globalThis.RecoveryRig=(()=>{
+  const format='revival-virtual-rig/1', limit=4*1024*1024
+  const profiles=[
+    ['bass','Bass',8],['keys','Keys',8],['beats','Beats',8],['kick','Kick',16],
+    ['fm','Original FM',16],['monotribe-a','Monotribe A',1],['monotribe-b','Monotribe B',1]
+  ]
+  // One extra observation per model. These labels are for a human transcription.
+  const settings={
+    bass:['vcoGroup','VCO grouping',['1+2+3','1+2 / 3','1 / 2 / 3']],
+    keys:['ratio','Tempo ratio',['1/1','1/2','1/4']],
+    beats:['stutterMotion','Stutter motion',['Recorded','Absent']],
+    kick:['chain','Chain',['1','1–4','1–8','1–16']],
+    fm:['chain','Chain',['1','1–4','1–8','1–16']],
+    monotribe:['startup','Startup',['Saved','Initial','Demo']]
+  }
+  const faults={
+    exact:'Clean copy', swapped:'Exchange FM voices 1 and 32', missing:'Lose FM voice 1',
+    bank:'Reverse the entire FM bank', relinked:'Exchange voices and follow their new slots',
+    edit:'Lose the live Keys phrase', config:'Change the Bass clock',
+    pair:'Exchange Monotribe patterns', release:'Reverse the FM transfer order',
+    beat:'Lose the eighth Beats sequence', kick:'Change the last Kick step',
+    studio:'Change the Studio tempo', corrupt:'Damage the backup file'
+  }
+  const bytes=text=>new TextEncoder().encode(text)
+  const decode=buf=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buf)
+  const encode=JSON.stringify, copy=Score.clone
+  const same=(a,b)=>encode(a)===encode(b)
+  const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+  const int=(x,max,min=0)=>Number.isInteger(x)&&x>=min&&x<=max
+  const list=(x,n)=>Array.isArray(x)&&x.length===n
+  const shape=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&
+    same(Object.keys(x).sort(),keys.split(' ').sort())
+  function check(ok,message){if(!ok)throw Error(message)}
+  async function hash(data){
+    check(globalThis.crypto?.subtle,'Open the saved page locally or use HTTPS for SHA-256.')
+    const raw=await crypto.subtle.digest('SHA-256',data)
+    return Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('')
+  }
+  function project(raw){
+    check(typeof raw==='string'&&bytes(raw).length<=limit,'Choose a Studio project up to 4 MiB.')
+    return Score.validate(parse(raw))
+  }
+  function parse(raw){
+    const parsed=JSON.parse(raw.replace(/^\uFEFF/,''))
+    // JSON.parse keeps the last value for a repeated key. Check object keys in
+    // the original, already syntax-checked text, including escaped spellings.
+    const stack=[]
+    for(let i=0;i<raw.length;i++){
+      if(raw[i]==='{')stack.push(new Set())
+      if(raw[i]==='}')stack.pop()
+      if(raw[i]!=='"')continue
+      const start=i++
+      while(raw[i]!=='"')i+=raw[i]==='\\'?2:1
+      let j=i+1
+      while(j<raw.length&&/\s/.test(raw[j]))j++
+      if(raw[j]!==':')continue
+      const key=JSON.parse(raw.slice(start,i+1))
+      check(!stack.at(-1).has(key),'Duplicate key in JSON file.')
+      stack.at(-1).add(key)
+    }
+    return parsed
+  }
+  function voice(i){
+    const patch=StudioSynth.make('fm')
+    patch.operators[0].level=50+i
+    patch.operators[1].decay=80+13*i
+    return patch
+  }
+  function fixture(refs){
+    const units={}
+    profiles.forEach(([id,,count],i)=>{
+      const model=id.split('-')[0], fm=model==='fm'
+      const patterns=series(count,j=>({
+        steps:series(model==='monotribe'?8:16,k=>(k+i+j)%3===0?0:36+(i*7+j+k)%28),
+        motion:series(model==='monotribe'?8:16,k=>(7*i+11*j+5*k)%128),
+        ...(fm?{program:j===15?32:j+1}:{})
+      }))
+      const live=copy(patterns[0])
+      live.steps[0]=72+i
+      const [key,,choices]=settings[model]
+      units[id]={model,firmware:copy(refs[model]),config:{clock:i?'external':'internal',
+        channel:i+1,tempo:110+i,[key]:choices[id==='monotribe-b'?1:0]},patterns,live,
+        ...(fm?{programs:series(32,voice),currentVoice:voice(32)}:{})}
+    })
+    return {format,units,studio:encode(Score.make(true))}
+  }
+  function validate(rig,refs){
+    if(rig?.format==='revival-virtual-rig/2'){
+      check(shape(rig,'format units studio preservation'),'Incomplete preservation backup.')
+      Preservation.validate(rig.preservation)
+    }else check(shape(rig,'format units studio')&&rig.format===format,'Unsupported virtual backup.')
+    check(shape(rig.units,profiles.map(p=>p[0]).join(' ')),'Expected all seven unit aliases.')
+    for(const [id,label,n] of profiles){
+      const u=rig.units[id], model=id.split('-')[0], fm=model==='fm'
+      check(shape(u,'model firmware config patterns live'+(fm?' programs currentVoice':''))&&
+        u.model===model&&same(u.firmware,refs[model]),label+' identity or firmware mismatch.')
+      const {config:c}=u
+      const [key,,choices]=settings[model]
+      check(shape(c,'clock channel tempo '+key)&&choices.includes(c[key])&&int(c.channel,16,1)&&int(c.tempo,240,40)&&
+        ['internal','external'].includes(c.clock),label+' configuration is incomplete.')
+      const m=model==='monotribe'?8:16
+      check(list(u.patterns,n)&&[...u.patterns,u.live].every(p=>
+        shape(p,fm?'steps motion program':'steps motion')&&(!fm||int(p.program,32,1))&&
+        ['steps','motion'].every(key=>list(p[key],m)&&p[key].every(x=>int(x,127)))),
+        label+' has an invalid saved or working sequence.')
+      if(fm)check(list(u.programs,32)&&[...u.programs,u.currentVoice].every(p=>
+        p&&StudioSynth.validate('fm',p)),'FM requires 32 voices and a working voice.')
+    }
+    project(rig.studio)
+  }
+  async function backup(rig,refs){
+    validate(rig,refs)
+    const data=bytes(encode(rig))
+    check(data.length<=limit,'Backup exceeds 4 MiB. Try a smaller Studio project.')
+    return {data,pin:await hash(data)}
+  }
+  // Verify the separately kept digest before parsing anything from the file.
+  async function open(data,pin,refs){
+    check(data instanceof Uint8Array&&data.length<=limit,'Choose a virtual backup up to 4 MiB.')
+    check(typeof pin==='string'&&/^[0-9a-f]{64}$/i.test(pin),'Enter the separate 64-digit SHA-256.')
+    const frozen=new Uint8Array(data)
+    check(await hash(frozen)===pin.toLowerCase(),'SHA-256 mismatch. Check the file and the separate digest.')
+    const raw=decode(frozen), state=parse(raw)
+    check(encode(state)===raw,'Use an unedited backup with unique keys.')
+    validate(state,refs)
+    return state
+  }
+  // Only plain ASCII names and numeric values occur in the virtual FM objects.
+  // Match the Python librarian's compact, sorted UTF-8 convention.
+  function canonical(v){
+    if(Array.isArray(v))return v.map(canonical)
+    if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])]))
+    return v
+  }
+  const digest=v=>hash(bytes(encode(canonical(v))))
+  async function inventory(u){
+    const programs=await Promise.all(u.programs.map(v=>v?digest(v):null))
+    const sequences=await Promise.all(u.patterns.map(async ({program,...phrase})=>({
+      program,sha256:await digest(phrase)})))
+    return {format:'revival-fm-slots/1',unit:'fm-a',model:'fm',programs,sequences}
+  }
+  function inject(candidate,fault){
+    const {fm,keys,bass,beats,kick}=candidate.units
+    const a=candidate.units['monotribe-a'], b=candidate.units['monotribe-b']
+    switch(fault){
+      case 'exact':break
+      case 'swapped':case 'relinked':
+        [fm.programs[0],fm.programs[31]]=[fm.programs[31],fm.programs[0]]
+        if(fault==='relinked')for(const seq of fm.patterns){
+          if(seq.program===1)seq.program=32
+          else if(seq.program===32)seq.program=1
+        }
+        break
+      case 'missing':fm.programs[0]=null;break
+      case 'bank':fm.programs.reverse();break
+      case 'config':bass.config.clock=bass.config.clock==='internal'?'external':'internal';break
+      case 'pair':[a.patterns,b.patterns]=[b.patterns,a.patterns];break
+      case 'release':fm.firmware.transfers.reverse();break
+      case 'edit':keys.live=copy(keys.patterns[0]);break
+      case 'beat':beats.patterns.pop();break
+      case 'kick':kick.patterns[15].steps[15]^=1;break
+      case 'studio':{
+        const p=project(candidate.studio)
+        p.bpm=p.bpm===240?239:p.bpm+1
+        candidate.studio=encode(p);break
+      }
+      default:throw Error('Unknown restore trial.')
+    }
+  }
+  async function restore(data,pin,refs,fault='exact'){
+    const input=new Uint8Array(data)
+    if(fault==='corrupt')input[0]^=1
+    const baseline=await open(input,pin,refs)
+    // Deserialize independently into an empty destination, including the project.
+    const candidate=JSON.parse(decode(input))
+    inject(candidate,fault)
+    const changes=[]
+    for(const [id,label] of profiles){
+      const a=baseline.units[id], b=candidate.units[id]
+      for(const [k,what] of Object.entries({config:'settings',firmware:'firmware identity',
+        live:'working sequence',currentVoice:'working voice'})){
+        if(!same(a[k],b[k]))changes.push(label+' · '+what)
+      }
+      for(const k of ['patterns','programs']){
+        const changed=[]
+        a[k]?.forEach((v,i)=>{if(!same(v,b[k][i]))changed.push(i+1)})
+        if(changed.length)changes.push(label+' · '+k+' '+changed.join(', '))
+      }
+    }
+    if(candidate.studio!==baseline.studio)changes.push('Studio project')
+    if(!same(candidate.preservation,baseline.preservation))changes.push('Preservation records')
+    const before=await inventory(baseline.units.fm),after=await inventory(candidate.units.fm)
+    const links=[]
+    before.sequences.forEach(({program},i)=>{
+      const next=after.sequences[i].program
+      if(before.programs[program-1]!==after.programs[next-1])links.push(i+1)
+    })
+    const readback=await hash(bytes(encode(candidate)))
+    const ok=readback===pin.toLowerCase()&&!changes.length&&!links.length
+    if(ok)validate(candidate,refs)
+    return {ok,readback,changes,links,before,after,restored:ok?candidate:null,physical_restore:'unverified'}
+  }
+  return {fixture,profiles,settings,faults,limit,backup,restore,open,hash,bytes,decode,parse,project,inventory}
+})()
+</script>
 <script>// Native Studio projects. Convert data only, with no file, MIDI or audio access.
 'use strict'
 globalThis.TribeStudio=(()=>{
@@ -5332,7 +5567,7 @@ globalThis.TribePorts=(()=>{
         if(releases.get(128*ch+data[1])!==Infinity)send(data,time)
       }
     }
-    function advance(position,bpm,time=now()){
+    function advance(position,bpm,time=now(),endStep=Infinity){
       if(!connected(port))return
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
       const tick=position*24, ms=625/bpm, wall=now()
@@ -5372,7 +5607,9 @@ globalThis.TribePorts=(()=>{
       }
       // Negative compensation needs extra lead. A first internal launch
       // delays audio by that amount. External timestamps clamp to now.
-      let until=tick+Math.max(4,25/ms)+Math.max(0,-shift/ms)
+      // A finite scene replay must never queue an attack or F8 beyond
+      // its last tick, even with a negative MIDI output offset.
+      let until=Math.min(endStep*24-1,tick+Math.max(4,25/ms)+Math.max(0,-shift/ms))
       if(previous===undefined||pending){
         if(pending){
           events=pending.events
@@ -5664,7 +5901,7 @@ globalThis.TribePorts=(()=>{
             clockChanged()
           }
           if(lost){
-            stop()
+            stop('disconnect')
             status('MIDI '+type+' disconnected. Select it again to resume.')
           }
         }
@@ -5755,9 +5992,9 @@ globalThis.TribePorts=(()=>{
       playback?.stop()
       playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase}):null
     }
-    function advance(position,bpm,time){
+    function advance(position,bpm,time,endStep){
       if(playback?.clock&&external())clockChanged()
-      try{playback?.advance(position,bpm,time)}
+      try{playback?.advance(position,bpm,time,endStep)}
       catch{
         silence()
         out.close()
@@ -5778,6 +6015,67 @@ globalThis.TribePorts=(()=>{
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribePorts
 </script>
+<script>// A scene take stores the destination at each landed jump. Preserve the
+// original slots, including repeated patterns, and advance naturally between.
+'use strict'
+globalThis.TribeScenes=(()=>{
+  const model=globalThis.TribePerformance??require('./performance.js')
+  const format='monotribe-scenes/1', limit=4096
+  function check(ok){
+    if(!ok)throw Error('Invalid scene take.')
+  }
+  function fields(row,names){
+    check(row&&typeof row==='object'&&!Array.isArray(row)&&
+      Object.keys(row).length===names.length&&names.every(k=>Object.hasOwn(row,k)))
+  }
+  function read(data){
+    fields(data,['format','set','clock','steps','end','launches'])
+    check(data.format===format)
+    const {set,clock,steps,end,launches}=data
+    check(['internal','midi'].includes(clock)&&Number.isInteger(steps)&&steps>0&&steps<=limit)
+    check(end==='stop'||end==='limit'&&steps===limit||
+      clock==='midi'&&['loss','disconnect'].includes(end))
+    check(set?.chain===true&&set.order?.length>=2)
+    model.validate(set)
+    check(Array.isArray(launches)&&launches.length<=Math.floor((steps-1)/8))
+    let last=0
+    for(const event of launches){
+      fields(event,['at','slot','grid'])
+      const {at,slot,grid}=event
+      check([8,32].includes(grid)&&Number.isInteger(at)&&at>last&&at<steps&&at%grid===0&&
+        Number.isInteger(slot)&&slot>=0&&slot<set.order.length)
+      last=at
+    }
+    return {format,set:model.read(set),clock,steps,end,launches:launches.map(e=>({...e}))}
+  }
+  function cursor(take,step){
+    check(Number.isInteger(step)&&step>=0&&step<take.steps)
+    let phase=0
+    for(const cue of take.launches){
+      if(cue.at>step)break
+      phase=32*cue.slot-cue.at
+    }
+    return (step+phase)%(32*take.set.order.length)
+  }
+  function recording(clock){
+    const launches=[]
+    return {
+      clock,
+      get count(){return launches.length},
+      land({at,slot,grid}){
+        if(at<limit)launches.push({at,slot,grid})
+      },
+      finish(set,position,reason){
+        const steps=Math.min(limit,Math.floor(position)+1)
+        const end=position>=limit?'limit':reason
+        return read({format,set,clock,steps,end,launches})
+      }
+    }
+  }
+  return {format,limit,read,cursor,recording}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeScenes
+</script>
 <script>// Pre-render patterns once per tempo. AudioContext owns the playing clock.
 // The display follows the buffer or the selected MIDI input, never a JS timer.
 'use strict'
@@ -5791,7 +6089,7 @@ globalThis.TribeTransport=(()=>{
     const at=Math.ceil(earliest/grid)*grid
     return {slot,at,phase:(slot*32+count-at%count)%count,locked:false}
   }
-  function create({makeAudio,plan,frames,tempo,show,connected,resetView,notice,sceneState}){
+  function create({makeAudio,plan,frames,tempo,show,connected,resetView,notice,sceneState,liveSet,keepScenes}){
     const $=id=>document.getElementById(id)
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
@@ -5799,6 +6097,55 @@ globalThis.TribeTransport=(()=>{
     let io,timer,pulseStep,pulseTime,pulseTempo,pulseStamp
     let job,changed=false,fadeEnd=0
     let phase=0,cue=null
+    let armed=null,record=null,replay=null,nextLaunch=0
+    function sceneView(){
+      sceneState(running,cue,{armed:!!armed,recording:!!record||armed==='record',
+        replaying:!!replay||!!armed&&armed!=='record',count:record?.count??nextLaunch})
+    }
+    function nextCue(){
+      const event=replay?.launches[nextLaunch]
+      if(!event)return
+      const {at,slot}=event, n=cache.count
+      cue={...event,phase:(slot*32+n-at%n)%n,locked:false}
+    }
+    function beginTake(request){
+      armed=null
+      nextLaunch=0
+      if(request==='record')record=TribeScenes.recording(midi.selected?'midi':'internal')
+      else if(request){
+        replay=request
+        nextCue()
+      }
+    }
+    function finishTake(reason){
+      // On device loss the MIDI input may have been detached already.
+      const external=record?.clock==='midi'
+      if(record&&running&&(external||context.currentTime>=origin)){
+        // During a stalled UI poll, internal audio may already have passed
+        // a scheduled handoff. A queued MIDI launch needs an actual pulse.
+        const pos=external?pulseStep:current()
+        if(cue?.prepared&&pos>=cue.at)record.land(cue)
+        try{keepScenes(record.finish(liveSet(),pos,reason))}
+        catch{notice('Could not keep this take. Save the Live project.')}
+      }
+      record=replay=null
+      nextLaunch=0
+    }
+    const endStep=()=>replay?.steps??(record?TribeScenes.limit:Infinity)
+    function ended(at){
+      if(at<endStep())return false
+      if(midi.selected)pulseStep=at
+      stop()
+      resetView()
+      return true
+    }
+    function trim(node){
+      // Internal playback has a known end time. Cut the audio at that
+      // sample even if the final service callback is a few ms late.
+      if(!midi.selected&&(replay||record)){
+        node.stop(origin+(endStep()-base)*node.buffer.duration/cache.count/speed)
+      }
+    }
     const outputs=new Map()
     function unlock(){
       context??=new AudioContext()
@@ -5811,7 +6158,7 @@ globalThis.TribeTransport=(()=>{
       $('play').querySelector('span').textContent=running?'Stop':'Play'
       $('syncLabel').textContent=midi.selected?'External':'Internal'
       $('listen').disabled=!!midi.selected
-      sceneState(running,cue)
+      sceneView()
     }
     function release(node){
       const output=outputs.get(node)
@@ -5836,7 +6183,9 @@ globalThis.TribeTransport=(()=>{
       clearTimeout(old.timeout)
       old.worker?.terminate()
     }
-    function halt(){
+    function halt(reason='stop',keepArm=false){
+      if(!keepArm)armed=null
+      finishTake(reason)
       serial++
       cancelJob()
       if(changed){
@@ -5890,6 +6239,7 @@ globalThis.TribeTransport=(()=>{
       origin=context.currentTime+.005+lead
       speed=1
       node.start(origin,buffer.duration*((position+phase)%count)/count)
+      if(loop)trim(node)
       source=node
       running=loop
       paint()
@@ -5927,6 +6277,7 @@ globalThis.TribeTransport=(()=>{
       source=incoming
       cache=next
       speed=newSpeed
+      trim(incoming)
       fadeEnd=end
     }
     // A touch between external pulses may advance at most one pulse. Stalled
@@ -5947,10 +6298,15 @@ globalThis.TribeTransport=(()=>{
       return running?clockPosition(eventTime,offset)+phase:null
     }
     function queue(slot,grid){
-      if(!running||cue?.locked)return
+      if(!running||replay||cue?.locked)return
       const bpm=midi.selected?pulseTempo:cache.bpm
       cue=slot===null?null:boundary(clockPosition(),bpm,phase,cache.count,slot,grid,ribbon.recordingEnd())
-      sceneState(running,cue)
+      if(cue&&cue.at>=endStep()){
+        cue=null
+        notice('That launch would pass the 4,096-step recording limit.')
+      }
+      if(cue)cue.grid=grid
+      sceneView()
     }
     // Start the target slot on the existing audio clock. The zero attack
     // and short release prevent the skipped slot's first transient leaking.
@@ -5977,6 +6333,7 @@ globalThis.TribeTransport=(()=>{
         origin=when
       }
       source=node
+      trim(node)
       fadeEnd=when
       cue.prepared=true
     }
@@ -5988,22 +6345,25 @@ globalThis.TribeTransport=(()=>{
         // The internal deadline is known. An external pulse can move or
         // stop, so the follower waits for the actual boundary before audio.
         if(!midi.selected)switchAudio(cue.at)
-        sceneState(true,cue)
+        sceneView()
       }
       if(at<cue.at)return
       if(midi.selected)switchAudio(cue.at)
       // Flush the old turn before the recording cursor changes slots.
       if(ribbon.recordingEnd())ribbon.sync(cue.at+phase)
       phase=cue.phase
+      record?.land(cue)
       cue=null
-      sceneState(true,null)
+      if(replay){nextLaunch++;nextCue()}
+      sceneView()
     }
     function service(first){
       if(!running || midi.selected)return
       const at=first??current()
+      if(ended(at))return
       try{scenes(at,cache.bpm)}
       catch{stop();notice('Scene launch stopped. Check audio access.');return}
-      io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime))
+      io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime),endStep())
       if(running)ribbon.sync(at+phase)
     }
     function background(bpm){
@@ -6033,7 +6393,7 @@ globalThis.TribeTransport=(()=>{
             changed=false
             try{
               io.start(frames(),{revise:true,phase})
-              io.advance(clockPosition(),midi.selected?pulseTempo:bpm)
+              io.advance(clockPosition(),midi.selected?pulseTempo:bpm,undefined,endStep())
               if(running)notice('Overdub playing. Save project to keep this take.')
             }catch{
               io.stop()
@@ -6050,7 +6410,13 @@ globalThis.TribeTransport=(()=>{
       notice('Overdub kept. Updating the backing during playback.')
       background(job?.bpm??cache.bpm)
     }
-    async function play(position,solo,overdub=false){
+    function scenePlay(request){
+      if(running)return
+      if(!midi.selected)return play(0,null,false,request)
+      armed=armed?null:request
+      sceneView()
+    }
+    async function play(position,solo,overdub=false,request=null){
       if(midi.selected)return
       if(overdub)halt()
       else stop()
@@ -6063,6 +6429,7 @@ globalThis.TribeTransport=(()=>{
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
         io.start(frames())
+        beginTake(request)
         launch(buffer,position,count,true,io.preroll())
         service(position)
         if(!running || token!==serial)return
@@ -6070,6 +6437,7 @@ globalThis.TribeTransport=(()=>{
         function follow(){
           if(token!==serial || !running)return
           const at=current()
+          if(ended(at))return
           show(Math.floor(at+(cue?.prepared&&at>=cue.at?cue.phase:phase))%count)
           animation=requestAnimationFrame(follow)
         }
@@ -6094,7 +6462,11 @@ globalThis.TribeTransport=(()=>{
       }
       const {count,buffer,bpm}=cache
       const pos=e.position
-      if(!running)io.start(frames(),{phase})
+      if(ended(pos))return
+      if(!running){
+        io.start(frames(),{phase})
+        beginTake(armed)
+      }
       if(refresh)launch(buffer,pos,count,true)
       else {
         base=current()
@@ -6113,7 +6485,7 @@ globalThis.TribeTransport=(()=>{
       pulseStamp=TribeClock.inputTime(e.time,pulseTime)
       pulseTempo=target
       scenes(pos,target)
-      io.advance(pos,target,pulseTime)
+      io.advance(pos,target,pulseTime,endStep())
       if(!running)return
       ribbon.sync(pos+phase)
       show(Math.floor(pos+phase)%count)
@@ -6132,7 +6504,9 @@ globalThis.TribeTransport=(()=>{
           try{pulse(e)}catch{midi.pause();$('midiState').textContent='Clock paused. Check audio access.'}
           return
         }
-        halt()
+        const skipped=armed&&e.type==='continue'
+        halt(['loss','disconnect'].includes(e.type)?e.type:'stop',e.type==='start')
+        if(skipped)notice('Scene take cancelled. Arm again and send MIDI Start to begin at step 1.')
         if(['start','disconnect','locate'].includes(e.type))phase=0
         if(['stop','pause','disconnect','loss'].includes(e.type))ribbon?.cancel()
         resetView()
@@ -6182,12 +6556,17 @@ globalThis.TribeTransport=(()=>{
       paint()
       connected()
     }
-    io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e),
+    io=TribePorts.create({unlock,stop:reason=>{
+      // A shared input can notify the note listener before the clock listener.
+      if(reason==='disconnect'&&record?.clock==='midi')finishTake(reason)
+      stop()
+      resetView()
+    },note:e=>ribbon?.note(e),
       cc:e=>ribbon?.cc(e),reset:()=>ribbon?.reset(),external:()=>!!midi.selected})
     window.addEventListener('pagehide',()=>{close();io.close()})
-    return {play,stop,unlock,position,revise,queue,attach(view){ribbon=view},
+    return {play,stop,unlock,position,revise,queue,scenePlay,attach(view){ribbon=view},
       invalidate(){cancelJob();cache=null;changed=false;phase=0},
-      get queued(){return !!cue},
+      get queued(){return !!cue||!!replay||!!armed},
       get external(){return !!midi.selected},get running(){return running}}
   }
   return {create,boundary}
@@ -6247,25 +6626,64 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeTrans
     }
     readout()
   }
-  let queuedScene=null
+  let queuedScene=null,sceneTake=null,unsavedTake=false,sceneMode={}
+  function keepScenes(saved,dirty=true){
+    sceneTake=saved
+    unsavedTake=dirty
+    $('takeEvents').replaceChildren(...saved.launches.map(({at,slot,grid})=>{
+      const el=document.createElement('li')
+      el.innerHTML='Step '+(at+1)+' → <b>'+pad2(slot+1)+' P'+(saved.set.order[slot]+1)+
+        '</b> · '+(grid===8?'Turn':'Pattern')
+      return el
+    }))
+  }
+  const canReplace=()=>!unsavedTake||confirm('Replace the unsaved scene take? Cancel to save it first.')
+  function takeState(running,{armed,recording,replaying,count}){
+    const active=recording||replaying
+    const hidden=$('scenes').hidden
+    $('sceneTakes').hidden=hidden&&!sceneTake
+    if($('sceneTakes').hidden)return
+    const changed=!running&&sceneTake&&JSON.stringify(sceneTake.set)!==JSON.stringify(set)
+    const record=$('recordScenes'),replay=$('replayScenes')
+    record.hidden=hidden
+    button(record,!!recording)
+    button(replay,!!replaying)
+    record.disabled=running||!!replaying
+    record.textContent=recording?(armed?'Cancel recording':'Recording scenes'):'Record scenes'
+    replay.textContent=replaying?(armed?'Cancel replay':'Replaying'):'Replay take'
+    replay.hidden=!sceneTake||!!recording
+    replay.disabled=running||!!changed
+    $('saveScenes').hidden=!sceneTake||!!recording
+    $('sceneHistory').hidden=!sceneTake?.launches.length||!!recording
+    const end={stop:'',limit:' · Limit reached',loss:' · Clock lost',disconnect:' · Disconnected'}
+    $('takeStatus').textContent=armed?'Send MIDI Start and clock':active?
+      (replaying?'Replay · '+count+' / '+sceneTake.launches.length:'Landed · '+count+' · Stop to keep'):
+      sceneTake?(changed?'':'Take ready · ')+(sceneTake.clock==='midi'?'MIDI':'Internal')+' · '+sceneTake.steps+' steps · '+
+        sceneTake.launches.length+' launches'+end[sceneTake.end]+
+        (changed?' · Set changed. Save and reopen the take to replay.':unsavedTake?' · Unsaved':''):
+      running?'Stop to record scene changes':'Record a separate pass from step 1'
+  }
   function sceneHighlight(){
     for(const [index,el] of [...$('sceneSlots').children].entries()){
       el.setAttribute('aria-current',String(index===shown))
     }
   }
-  function sceneState(running,cue){
+  function sceneState(running,cue,mode=sceneMode){
     queuedScene=cue
+    sceneMode=mode
+    takeState(running,mode)
     if($('scenes').hidden)return
-    $('sceneGrid').disabled=!!cue
-    $('cancelScene').hidden=!cue
+    const replaying=!!mode.replaying
+    $('sceneGrid').disabled=!!cue||replaying
+    $('cancelScene').hidden=!cue||replaying
     $('cancelScene').disabled=!!cue?.locked
     for(const [index,el] of [...$('sceneSlots').children].entries()){
-      el.disabled=!running||!!cue?.locked
+      el.disabled=!running||!!cue?.locked||replaying
       el.classList.toggle('queued',index===cue?.slot)
     }
     $('sceneStatus').textContent=cue?
-      (cue.locked?'Launching':'Queued')+' · '+pad2(cue.slot+1)+' at step '+(cue.at+1):
-      running?'Tap a slot to cue':'Play to cue a slot'
+      (cue.locked?'Launching':replaying?'Next':'Queued')+' · '+pad2(cue.slot+1)+' at step '+(cue.at+1):
+      replaying?'Following take':running?'Tap a slot to cue':'Play to cue a slot'
     if(!running)for(const el of $('sceneSlots').children)el.removeAttribute('aria-current')
   }
   function sceneButtons(){
@@ -6283,8 +6701,18 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeTrans
   }
   $('cancelScene').onclick=()=>transport.queue(null)
   const transport=TribeTransport.create({makeAudio:audio,plan,tempo:()=>p.bpm,show,sceneState,
+    liveSet:()=>set,keepScenes,
     frames:()=>set.chain?chain().frames:take,
     connected:()=>ribbon.display(),resetView,notice})
+  $('recordScenes').onclick=()=>{
+    if(sceneMode.armed||canReplace())transport.scenePlay('record')
+  }
+  $('replayScenes').onclick=()=>transport.scenePlay(sceneTake)
+  $('saveScenes').onclick=()=>{
+    download('scenes.json',JSON.stringify(sceneTake)+'\n','application/json')
+    unsavedTake=false
+    takeState(transport.running,sceneMode)
+  }
   const motion=TribeControl.create({
     state:()=>({unit:bank,pattern:pattern(),external:transport.external,launching:transport.queued}),
     position:transport.position,next:pos=>TribeDub.next(set,bank,pos),
@@ -6790,8 +7218,18 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeTrans
     $('file').value=''
     try {
       if(file.size>4194304) throw Error()
-      const incoming=JSON.parse(await file.text())
+      const incoming=RecoveryRig.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()))
       if(version!==editNumber) {notice('Project edited during import. Please open the file again.');return}
+      if(incoming?.format===TribeScenes.format){
+        const saved=TribeScenes.read(incoming)
+        if(transport.running||sceneMode.armed){notice('Stop or cancel recording before opening a scene take.');return}
+        if(!canReplace())return
+        load(saved.set)
+        keepScenes(saved,false)
+        sceneButtons()
+        notice('Scene take opened. Replay take follows the launches. Play follows the saved order.')
+        return
+      }
       if([Score.version,'volca-revival/project-1'].includes(incoming?.format)){
         const result=TribeStudio.fromStudio(incoming)
         preview(result,'Import from '+incoming.name,'Import both units',()=>{
@@ -6843,6 +7281,22 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeTrans
   $('chainTrace').onclick=()=>download('chain.json',JSON.stringify(chain().frames,null,2)+'\n','application/json')
   draw()
   status()
+  function tryScenes(){
+    const demo=model.motionDemo(factory)
+    for(const pat of demo.patterns)pat.panel.bpm=120
+    const saved=TribeScenes.read({format:TribeScenes.format,set:demo,clock:'internal',steps:96,end:'stop',
+      launches:[{at:8,slot:1,grid:8},{at:24,slot:0,grid:8},{at:32,slot:2,grid:32},{at:72,slot:1,grid:8}]})
+    load(saved.set)
+    keepScenes(saved,false)
+    sceneButtons()
+    notice('Take ready · Replay take follows four launches. Play follows the saved order.')
+  }
+  $('tryScenes').onclick=()=>{
+    if(transport.running||sceneMode.armed){notice('Stop or cancel recording before trying the scene take.');return}
+    if(canReplace())tryScenes()
+  }
+  // Initial deep link only. Never replace a musician's work on hash changes.
+  if(location.hash==='#scenes')tryScenes()
 })()
 </script>
 </body>

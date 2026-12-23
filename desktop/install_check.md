@@ -121,7 +121,10 @@ The receipt's `busyDestination` record compares SHA-256 measurements from each s
 
 ### Reopening a project during an upgrade
 
-On a disposable Windows runner the [driver](upgrade.cjs) opens a verified copy of the original profile in the prior edition. It checks the saved draft and checkpoint, imports the three-sample Project MIDI and keeps the app running. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). The controlled reader remains necessary because a running copy of Studio alone does not establish a sharing conflict.
+Starting with 2.28 the [driver](upgrade.cjs) opens the prior edition twice on a disposable Windows host. Both visits start from separate verified copies of the same saved profile. Each verifies the original draft and checkpoint, imports the three-sample Project MIDI and verifies the exported bytes.
+
+1. **Reopen alone** (`reopen-only`) closes normally. The installed files, registration, Start menu shortcut and original profile must be intact before the second visit.
+2. **Reopen during Setup** (`reopen`) keeps the app running while a controlled reader holds the executable and Setup attempts an upgrade. Only this deliberate refusal uses [`/NOCLOSEAPPLICATIONS`](https://jrsoftware.org/inno-setup/documentation/topic_setupcmdline.htm). A running copy of Studio alone does not establish a sharing conflict.
 
 After Setup exits, the same open page must still have the identical score, checkpoint and autosaved draft. It must export the original Project MIDI bytes. The test checks the saved file and untouched profile separately and records `busyDestination.projectReopened`. Only then can a normal upgrade start. This tests a project open through a refusal. Close Studio before upgrading on your own computer.
 
@@ -129,7 +132,7 @@ After Setup exits, the same open page must still have the identical score, check
 
 The observer starts before each launch. When Node sees a successful [Electron child exit](https://nodejs.org/api/child_process.html#event-exit), it publishes a timestamp to the test driver. The driver samples the executable, editor and metadata in one pass and repeats only pending sharing or lock conflicts. A persistent conflict, missing file or access error stops this test before the next visit. The journal keeps the `exit-read` readings even on a refusal.
 
-The Windows Setup receipt contains seven `exitReads` entries in order, `seed`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The extra `reopen` visit uses the previous release and stays separate from the six standard upgrade visits. Each entry includes the following measurements.
+The Windows Setup receipt contains eight `exitReads` entries in order, `seed`, `reopen-only`, `reopen`, `open`, `restart`, `rollback`, `retry` and `retry-restart`. The two extra visits use the previous release. The six standard visits are unchanged. Each entry includes the following measurements.
 
 | Field | Interpretation |
 | --- | --- |
@@ -141,7 +144,23 @@ The Windows Setup receipt contains seven `exitReads` entries in order, `seed`, `
 
 Compare `lastAvailableMs` with `driverDoneMs` to see which came first. The timestamps include scheduling delays. They cannot identify a process, determine the exact unlock instant or rule out a new lock after the check.
 
-**The two-second check still fails if a file remains busy.** If the last sample reports a sharing violation (32), the disposable runner keeps checking only that file every 250 ms, for up to 32 more samples within ten seconds of the original sampling start. Any change in code ends observation for that file. The separate `exit-followup` journal entries use the same elapsed times as `exit-read`. A late success cannot authorize a restart, create a checkpoint or enter a passing receipt. The installer and portable editions have no additional waiting period.
+**Every successful read must finish within 2,000 ms of the start of sampling.** The final poll targets 1,980 ms to leave room for the operating system to wake the observer. If the read completes beyond the deadline, a code of zero is logged as `late` and cannot pass. This also applies to the first read. The gate checks the unrounded elapsed time. Observer startup is reported separately.
+
+After an unresolved sharing violation (32), the runner samples just that file every 250 ms for up to 32 more observations within the original ten-second diagnostic window. A different code ends the follow-up. The separate `exit-followup` rows use the original sampling origin. They cannot authorize a restart, create a checkpoint or enter a passing receipt. The installer and portable editions have no additional waiting period.
+
+When a file remains busy at the gate, an `exit-processes` journal entry records the number of visible Studio processes matching the exact installed executable and the start and end of that check in milliseconds from the start of sampling. It runs concurrently with follow-up reads. Only the count and timings are retained. An unavailable count is marked `unknown`. A zero count cannot rule out another reader. Even a matching process cannot establish who holds a file.
+
+### Compare two reopens
+
+[Studio 2.27’s first Setup run](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/windows-lock-2.27.json) recorded sharing code 32 on the executable through 5,000 ms. The next read succeeded at 5,250 ms. The editor and metadata were readable immediately. The [release retry and independent check](https://github.com/fantuz/KORG-VOLCA-revival/issues/171#issuecomment-7995471946) had all three files available within 18 ms and 8 ms of exit respectively.
+
+In the new checks, compare `reopen-only` and `reopen` first on the same host, then on a second host using the [independent recheck](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio-install-recheck.yml) with identical package digests. Compare the last conflict, first successful read and observer delay for each file. The second visit runs later, keeps the app open longer and adds both Setup and a deliberate reader. Differences alone cannot isolate the cause.
+
+Replay the original failed sequence without launching Studio or running an installer.
+
+```console
+python -m unittest desktop.test_install_check.InstallTests.test_replay_227_refused_reopen_and_late_release_with_unknown_process_count
+```
 
 ### What the installer checks
 
@@ -158,7 +177,7 @@ For every check Setup uses [CreateFileW](https://learn.microsoft.com/en-us/windo
 
 The [hosted driver](install_check.py) extracts only [recognized decisions](guard.py) into `setup-probe` and `setup-final` events. Each lists the file role, final result, number of attempts and numeric code sequence. Zero means the exclusive read succeeded. The summary and progress journal include these records even after ordinary install failures. The driver marks missing initial evidence as `unconfirmed`. Both 2.24 and 2.25 perform two passes. The current installer must also report three complete file replacements for a successful test. Full logs stay in temporary folders on the disposable runner.
 
-After a confirmed refusal for code 32 or 33 on a disposable test host, `setup-recheck` records up to 21 exclusive read attempts at roughly 100 ms intervals over a two-second window. `samplesMs` lists elapsed milliseconds from the start of observation after Setup exits. The last sample includes scheduling and read time. A result of `available` gives the first observed success, `still-busy` means the file stayed occupied through sampling and `failed` stops on another error (−1 if no code was available). A successful read cannot reverse a failed upgrade or trigger an automatic retry.
+After a confirmed refusal for code 32 or 33 on a disposable test host, `setup-recheck` records up to 21 exclusive read attempts at roughly 100 ms intervals over a two-second window. `samplesMs` lists elapsed milliseconds from the start of observation after Setup exits. The last sample includes scheduling and read time. A result of `available` gives the first observed success, `still-busy` means the file stayed occupied through sampling, `late` marks a success outside the gate and `failed` stops on another error (−1 if no code was available). A successful read cannot reverse a failed upgrade or trigger an automatic retry.
 
 ### Controlled Windows readers
 
@@ -231,7 +250,7 @@ On Windows Server 2025, one host carries out ten steps. Each step checks the sou
 | `prepare` | Package inventory, verified previous installer and saved Project MIDI | 240 s | 6 min |
 | `clean` | Clean launch, removal of app, registration and shortcut | 360 s | 8 min |
 | `seed` | Old installation, saved profile and three-sample project | 300 s | 7 min |
-| `busy` | Refused upgrade, exclusive access regained and original installation preserved | 100 s | 4 min |
+| `busy` | Reference reopen followed by refused upgrade, exclusive access regained and original installation preserved | 160 s | 4 min |
 | `update` | Controlled interruption after the first close and successful restart | 360 s | 8 min |
 | `rollback` | Old version installed again and verified | 165 s | 5 min |
 | `restore` | Verified snapshot copied into a separate profile and reopened | 220 s | 6 min |
@@ -241,7 +260,7 @@ On Windows Server 2025, one host carries out ten steps. Each step checks the sou
 
 The [checkpoint action](../.github/actions/windows-install/action.yml) saves cumulative phase and exit logs before each subsequent step. For example, after `rollback` on attempt 1 look for `checkpoint-Windows-X64-setup-1-rollback`. If the host disappears while restoring, that artifact still identifies the last completed operation. Check the step's status and last event. An interrupted upload can leave a partial record. The artifacts expire after seven days and exclude profiles, the installer log and package bytes.
 
-Only `remove` can write the final success receipt. Hosted staging requires all ten names in `setupSteps` in order, the busy destination evidence, six upgrade exits plus the reopened project control, all seven file checks and the independent ZIP receipt. Retrying a job starts from an empty host with the same original build. Missing or altered checkpoints stop the check.
+Only `remove` can write the final success receipt. Hosted staging requires all ten names in `setupSteps` in order, the busy destination evidence, six upgrade exits plus both reopened project controls, all eight file checks and the independent ZIP receipt. Retrying a job starts from an empty host with the same original build. Missing or altered checkpoints stop the check.
 
 ## Diagnose a stalled check
 

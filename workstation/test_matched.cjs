@@ -112,7 +112,7 @@ test('an upcoming roll only widens the next internal software scheduling window'
 // Keep the same 56 steps and all callback deadlines. Model a 92–154 ms
 // setup on the first step of a roll, as observed in the 2.4 Intel traces.
 // Durations here are simulated. Actual host load varies from take to take.
-function sweep(mode,preview,cost,watchSetup=true){
+function sweep(mode,preview,cost,watchSetup=true,repeated=true){
   const t=new StudioTiming()
   t.select(mode)
   const map=Score.timeline(B.fixture(true))
@@ -132,6 +132,7 @@ function sweep(mode,preview,cost,watchSetup=true){
       due+=map.secondsAt(++j*24)-base
       if(!watchSetup)t.setupSeconds=0 // Isolate the original roll preview.
       if(preview)t.previewNext(band,steps[j])
+      if(!repeated)t.extraRoll=false
     }
     wake=Math.max(now,wake+t.settings.poll/1000)
   }
@@ -149,10 +150,12 @@ test('advance notice protects first roll setups under modeled Intel Mac pressure
         // Track the extra early reads on the sustained paired-roll score.
         // A 154 ms setup warning already covers some of these later chords.
         assert.deepEqual(roll,[0,0,0,668,earlyAfter])
-        // At 92 ms repeated setup cost, Live 2.27 protects one additional
-        // step before the 112 ms threshold. Quiet runs stay unchanged.
+        // With repeated 92 ms setup costs, Live 2.27 reads 49 steps more
+        // than 112 ms ahead. The 2.28 repeat reserve also moves step 46
+        // across that threshold. Both runs retain every voice.
         const earlier=mode==='live'&&cost===.092?1:0
-        assert.deepEqual(candidate,[0,0,0,668,earlyAfter+earlier])
+        if(earlier)assert.deepEqual(sweep(mode,true,cost,true,false),[0,0,0,668,49])
+        assert.deepEqual(candidate,[0,0,0,668,earlyAfter+2*earlier])
       }
     }
   }

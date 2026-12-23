@@ -13,6 +13,8 @@ LINE = re.compile(r"(executable|editor|metadata) (waiting|refused|absent|ready|c
 SHARING_ATTEMPTS = 9
 RECHECK_MS = 2000
 POLL_MS = 100
+# Leave room for timer granularity and the last read to finish within the gate.
+FINAL_READ_MS = RECHECK_MS - 20
 FOLLOW_END_MS = 10000
 FOLLOW_INTERVAL_MS = 250
 
@@ -146,10 +148,14 @@ def observe_roles(paths, *, start=None):
             if row["result"] != "still-busy":
                 continue
             elapsed = _sample(paths[role], row, start, (32, 33))
+            # A delayed wake or a slow read can finish past the deadline. Keep
+            # its actual result for diagnosis without accepting it as proof.
+            if row["result"] == "available" and elapsed > RECHECK_MS:
+                row["result"] = "late"
         if (all(row["result"] != "still-busy" for row in rows.values())
-                or round(elapsed) >= RECHECK_MS or attempt == RECHECK_MS // POLL_MS):
+                or round(elapsed) >= FINAL_READ_MS or attempt == RECHECK_MS // POLL_MS):
             break
-        time.sleep(min(POLL_MS, RECHECK_MS - elapsed) / 1000)
+        time.sleep(min(POLL_MS, FINAL_READ_MS - elapsed) / 1000)
     return list(rows.values())
 
 
@@ -159,13 +165,17 @@ def follow_sharing(paths, gate, start):
             for r in gate if r["result"] == "still-busy" and r["codes"][-1] == 32}
     # Use the original monotonic origin. A delayed wake must not start a
     # fresh ten-second budget. Stop sampling a file on any change of code.
-    for _ in range((FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS):
+    for attempt in range((FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS):
         if all(row["result"] != "still-busy" for row in rows.values()):
             break
-        left = FOLLOW_END_MS - (time.monotonic() - start) * 1000
+        elapsed = (time.monotonic() - start) * 1000
+        left = FOLLOW_END_MS - elapsed
         if left <= 0:
             break
-        time.sleep(min(left, FOLLOW_INTERVAL_MS) / 1000)
+        # Keep the first follow-up at least 250 ms past the two-second
+        # boundary, even when the last gate poll finished a little early.
+        delay = FOLLOW_INTERVAL_MS + (max(0, RECHECK_MS - elapsed) if attempt == 0 else 0)
+        time.sleep(min(left, delay) / 1000)
         for role, row in rows.items():
             if row["result"] == "still-busy":
                 _sample(paths[role], row, start, (32,))
@@ -183,5 +193,5 @@ def released(observation, role="executable"):
             and 1 <= len(codes) == len(times) <= RECHECK_MS // POLL_MS + 1
             and all(type(c) is int for c in codes) and codes[-1] == 0
             and all(c in (32, 33) for c in codes[:-1])
-            and all(type(t) is int and t >= 0 for t in times)
-            and all(a < b and a < RECHECK_MS for a, b in zip(times, times[1:])))
+            and all(type(t) is int and 0 <= t <= RECHECK_MS for t in times)
+            and all(a < b for a, b in zip(times, times[1:])))

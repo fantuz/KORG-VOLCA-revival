@@ -587,10 +587,12 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
-        clockCoverSteps:timing.clockCoverSteps}:{}),...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
+        clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
+        gapCoverSteps:timing.gapCoverSteps,fastLossSteps:timing.fastLossSteps}:{}),
+        ...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
         firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
         steps:timing.steps,late:timing.late,restarts:timing.restarts,
-        ...(timing.restarts?{restartLog:timing.restartLog()}:{}),
+        ...(timing.restarts?{restartLog:timing.restartLog(true)}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
@@ -615,6 +617,16 @@ globalThis.StudioBenchmark=(()=>{
       try{monitor?.disconnect()}catch{}
       await bounded(release(ctx),null,300).catch(()=>{})
     }
+  }
+
+  // Both build probes keep one renderer open and use a fresh AudioContext
+  // per mode. Alternate order within each workload, including dense Stage.
+  function matchedPlan(platform,arch){
+    const sustainedRuns=platform==='darwin'&&arch==='x64'?4:1
+    return [[4,false,'live'],[2,true,'live'],[2,true,'stage'],[sustainedRuns,true,'live',true]]
+      .flatMap(([count,dense,alternate,sustained=false])=>Array.from({length:count},(_,i)=>({
+        first:i%2?alternate:'balanced',dense,alternate,sustained
+      })))
   }
 
   async function run({signal,first='balanced',dense=false,sustained=false,alternate='live'}={}){
@@ -720,6 +732,6 @@ globalThis.StudioBenchmark=(()=>{
         (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
-  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+  return Object.freeze({run,matchedPlan,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
     observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()

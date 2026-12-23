@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.28 · Synchronized scene recording](https://github.com/fantuz/KORG-VOLCA-revival/issues/272)
+
+| Try it | What changed |
+| --- | --- |
+| [Replay the example](workstation/guide-2.28.md) | Hear a four-launch performance and compare the saved chain. Save landed changes in a separate take. |
+| [Verify the source](recovery/monotribe_scenes.md) | Check applied jumps independently of sequencer frames. Extract the original set to a new file. |
+| [Inspect a restart](workstation/mac-timing-2.28.md) | See four scheduler readings, compare matched Mac workload order and test the two 2.27 stalls. |
+| [Check a Windows upgrade](desktop/install_check.md) | Measure exit locks with and without Setup. Reject late exclusive reads at the two-second limit. |
+
 ## [Studio 2.27 · Scene launch and Live originals](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0) · 23 December 2026
 
 | Try it | What changed |

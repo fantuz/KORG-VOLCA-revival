@@ -119,7 +119,7 @@ jobs:
         run: |
           python -m unittest -v monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
           node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
-          node --test monotribe/test_jitter.cjs monotribe/test_scenes.cjs recovery/test_monotribe_original.cjs
+          node --test monotribe/test_scene_take.cjs recovery/test_monotribe_scenes.cjs monotribe/test_jitter.cjs monotribe/test_scenes.cjs recovery/test_monotribe_original.cjs
           node --test workstation/test_tribe_motion.cjs recovery/test_monotribe_motion.cjs monotribe/test_dub.cjs monotribe/test_ports.cjs monotribe/test_studio.cjs workstation/test_native.cjs recovery/test_monotribe_flux.cjs recovery/test_monotribe_drums.cjs
       - name: Test the listening pages and offline restore
         if: matrix.track == 'replay'
@@ -138,6 +138,7 @@ jobs:
           node monotribe/test_input_calibration_ui.cjs
           node monotribe/test_jitter_ui.cjs
           node monotribe/test_scenes_ui.cjs
+          node monotribe/test_scene_take_ui.cjs
           node monotribe/test_rehearsal_ui.cjs
           node workstation/test_tribe_motion_ui.cjs
           node monotribe/test_overdub_ui.cjs

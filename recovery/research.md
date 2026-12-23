@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## 23 December 2026 · The same note can come from a different slot
+
+Studio 2.28 keeps a performance route and the original order in the same scene take. The [new comparison](monotribe_scenes.md) checks the route independently from the virtual sequencer events. Two identical-sounding copies can disagree at a repeated slot. A second test changes the saved sound without changing any sequencer events. Keep the source set too.
+
+KORG’s [manual, pp. 15–16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=15) describes the behavior of disabled steps, including replacement of old data on re-recording, and the distinction between saving and selecting a sequence at startup. KORG’s [version notes](https://www.korg.com/us/products/dj/monotribe/page_1.php) distinguish part-specific active steps and a linked handoff. For a recording of either unit, log which controls and part masks were actually observed before inferring a pattern change. A missing hit alone is ambiguous.
+
+| Existing evidence | Useful comparison | Remaining unknown |
+| --- | --- | --- |
+| Two scene files | Original set, applied launches, clock source, ending, slots and virtual events | Actual MIDI arrival times and external tempo history |
+| Audio of a repeated phrase | Attack order and the length of the phrase | Which of several equal slots played |
+| Paired SYNC records | Source unit, polarity, direction and timing of a handoff | Inactive steps, unplayed patches and persistent state |
+
+The paired hardware question remains open. Preserve raw recordings and keep each unit’s [SYNC worksheet](tribe_sync.md) and [MIDI retrofit record](monotribe_log.md) separate. No sequence write, reset or firmware transfer is part of this research.
+
 ## 23 December 2026 · Why an exact sequence can still sound different
 
 [Studio 2.27 checks the complete musical source](monotribe_original.md) and independently replays its events using the virtual sequencer. The audio comparison uses one shared renderer. A match supports software preservation. A mismatch in an existing recording of either physical MONOTRIBE needs more context.

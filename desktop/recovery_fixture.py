@@ -4,7 +4,6 @@ from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
@@ -12,18 +11,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from . import guard, install_check, pack, recover_windows as recovery, upgrade
-
-
-def running_copy(exe):
-    """Count only processes using this fixture executable. This cannot identify an external reader."""
-    if sys.platform != "win32" or install_check.check_runner(os.environ) != upgrade.WINDOWS:
-        raise RuntimeError("Hosted Windows fixture only")
-    command = ("@(Get-Process -Name VolcaRevivalStudio -ErrorAction SilentlyContinue | "
-               "Where-Object { $_.Path -eq $env:STUDIO_OBSERVED_EXE }).Count")
-    result = subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", command],
-                            env={**os.environ, "STUDIO_OBSERVED_EXE": str(exe)},
-                            capture_output=True, text=True, timeout=8, check=True)
-    return int(result.stdout.strip())
+from .install_check import running_copy
 
 
 def after_exit(app, edition, stage):

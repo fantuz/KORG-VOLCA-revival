@@ -85,7 +85,7 @@ async function exercise(page,work,phase,version){
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
   assert.equal(before.samples,3)
-  if(phase==='open'||phase==='rollback'||phase==='reopen'){
+  if(phase==='open'||phase==='rollback'||phase==='reopen'||phase==='reopen-only'){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
     // Only after checking autosave, reopen the different saved song through the normal importer.
@@ -125,10 +125,11 @@ async function main(){
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
   const setup=process.platform==='win32'&&process.env.STUDIO_INSTALL_EDITION==='setup'
   assert.ok(['seed','open','restart','rollback','retry','retry-restart'].includes(phase)||
-    (setup&&phase==='reopen'))
+    (setup&&['reopen-only','reopen'].includes(phase)))
   assert.equal(path.dirname(fs.realpathSync(work)),fs.realpathSync(path.resolve(__dirname,'../build/desktop')))
   const restored=['rollback','retry','retry-restart'].includes(phase)
-  const profile=path.join(work,phase==='reopen'?'reopened':restored?'recovered':'profile')
+  const control=phase==='reopen-only'?'reopened-only':phase==='reopen'?'reopened':null
+  const profile=path.join(work,control??(restored?'recovered':'profile'))
   if(phase==='seed')fs.mkdirSync(profile)
   else assert.ok(fs.statSync(profile).isDirectory())
   assert.equal(fs.realpathSync(profile),path.join(fs.realpathSync(work),path.basename(profile)))

@@ -1,4 +1,5 @@
 // node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=3 [--dense|--sustained] [--stage]
+// node workstation/test_benchmark.cjs studio.html --browser=chromium --matched-mac --observe
 // The same silent probe runs in the packaged desktop renderer.
 'use strict'
 const assert=require('node:assert/strict')
@@ -6,6 +7,7 @@ const {chromium,firefox,webkit}=require('playwright')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const fs=require('node:fs')
+require('./benchmark.js')
 
 async function main(){
   const args=process.argv.slice(2)
@@ -14,10 +16,15 @@ async function main(){
   const flag=key=>args.find(arg=>arg.startsWith('--'+key+'='))?.slice(key.length+3)
   const choice=flag('browser')||process.env.STUDIO_BROWSER||'msedge'
   const runs=Number(flag('runs')||1)
+  if(!Number.isInteger(runs)||runs<1||runs>20)throw Error('Use --runs=1 through --runs=20.')
+  const matched=args.includes('--matched-mac')
+  if(matched&&(dense||alternate==='stage'||flag('runs')))
+    throw Error('--matched-mac selects the workload, order and number of runs.')
+  const plan=matched?StudioBenchmark.matchedPlan(process.platform,process.arch):
+    Array.from({length:runs},(_,i)=>({first:i%2?alternate:'balanced',dense,sustained,alternate}))
   const engine={chromium,chrome:chromium,msedge:chromium,firefox,webkit}[choice]
   if(typeof engine?.launch!=='function')
     throw Error('Use --browser=msedge, chrome, chromium, firefox or webkit.')
-  if(!Number.isInteger(runs)||runs<1||runs>20)throw Error('Use --runs=1 through --runs=20.')
   const target=args.find(arg=>!arg.startsWith('--'))||path.join(__dirname,'../studio.html')
   const web=target.startsWith('https://')
   const url=web?target:pathToFileURL(path.resolve(target)).href
@@ -25,29 +32,39 @@ async function main(){
     channel:choice==='chromium'?undefined:choice,args:['--mute-audio']
   }:{})
   const reports=[]
+  async function open(){
+    const page=await browser.newPage({serviceWorkers:'block'})
+    // WebKit's offline flag also prevents file navigation on Windows.
+    if(!web)await page.route(/^https?:\/\//,route=>route.abort())
+    const errors=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.addInitScript(()=>{
+      window.midiRequests=0
+      Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{
+        window.midiRequests++
+        throw Error('Unexpected device request')
+      }})
+    })
+    const response=await page.goto(url)
+    if(web)assert.ok(response.ok(),'Studio page unavailable')
+    return {page,errors}
+  }
   try{
-    for(let run=1;run<=runs;run++){
-      const page=await browser.newPage({serviceWorkers:'block'})
-      // WebKit's offline flag also prevents file navigation on Windows.
-      if(!web)await page.route(/^https?:\/\//,route=>route.abort())
-      const errors=[]
-      page.on('pageerror',e=>errors.push(e.message))
-      await page.addInitScript(()=>{
-        window.midiRequests=0
-        Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{
-          window.midiRequests++
-          throw Error('Unexpected device request')
-        }})
-      })
-      const response=await page.goto(url)
-      if(web)assert.ok(response.ok(),'Studio page unavailable')
-      const first=run%2?'balanced':alternate
+    // The packaged smoke test runs consecutive pairs in one renderer too.
+    const shared=matched?await open():null
+    let run=0,previous=''
+    for(const {first,dense,sustained,alternate} of plan){
+      const {page,errors}=shared??await open()
+      const workload=sustained?'sustained':dense?'dense':'reference'
+      const key=workload+alternate
+      run=key===previous?run+1:1
+      previous=key
       const {report,unchanged,protectedOpening,liveOpening}=await page.evaluate(async ({first,dense,sustained,alternate})=>{
         const before=JSON.stringify(p)
         const report=await StudioBenchmark.run({first,dense,sustained,alternate})
         return {report,liveOpening:typeof StudioTiming.prototype.openingLead==='function',protectedOpening:typeof StudioTiming.prototype.opening==='function',unchanged:before===JSON.stringify(p)&&!window.midiRequests&&!ports.access&&!playing&&!ctx}
       },{first,dense,sustained,alternate})
-      await page.close()
+      if(!matched)await page.close()
       assert.deepEqual(errors,[])
       assert.ok(unchanged,'Probe touched the project, main audio context or MIDI')
       const receipt={browser:choice,version:browser.version(),platform:process.platform,arch:process.arch,run,...report}
@@ -81,12 +98,18 @@ async function main(){
           else assert.equal(result.denseGuards,0)
           const ms=result.longestWake.windowMs
           if(ms===288)assert.ok(dense&&result===report.live,'Only local Live paired rolls use 288 ms')
+          else if(ms===432)assert.ok(dense&&result===report.live,'Only repeated local Live rolls use 432 ms')
+          else if(ms===448)assert.equal(result,report.balanced,'Only Balanced covers recurring severe delays')
           else assert.ok([36,75,112,208,400].includes(ms))
         }
         for(const key of ['rate','startupMs','medianOffsetMs','maxResidualMs','maxLevelDifferenceDb',
           'late','worstMs','restarts','pressureGuards','firstMarginMs','minMarginMs','lateVoices'])
           assert.ok(Number.isFinite(result[key]),'Invalid timing field '+key)
       }
+    }
+    if(shared){
+      await shared.page.close()
+      assert.deepEqual(shared.errors,[])
     }
     if(flag('json'))fs.writeFileSync(flag('json'),JSON.stringify(reports,null,2)+'\n',{flag:'wx'})
   }finally{await browser.close()}

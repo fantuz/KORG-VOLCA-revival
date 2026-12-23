@@ -107,9 +107,10 @@ def trial(root, label, index=None, delay=None, denied=False, reopen=False):
             raise ValueError("Expected an executable release before the new editor refusal")
         if recheck:
             codes = recheck["codes"]
-            if ((index == 0 and codes != [0])
+            if ((index in (0, 1) and not guard.released(recheck, guard.ROLES[index]))
+                    or (index == 0 and codes != [0])
                     or (index == 1 and (codes[0] != 32 or codes[-1] != 0))
-                    or (index == 2 and (set(codes) != {32} or recheck["samplesMs"][-1] < guard.RECHECK_MS))):
+                    or (index == 2 and (set(codes) != {32} or recheck["samplesMs"][-1] < guard.FINAL_READ_MS))):
                 raise ValueError("Unexpected post-refusal observation")
 
 

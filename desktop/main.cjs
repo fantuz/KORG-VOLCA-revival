@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.27.0'
+const releaseVersion = '2.28.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -154,7 +154,7 @@ app.whenReady().then(async () => {
   if (process.env.STUDIO_SMOKE_RECEIPT) {
     await openLive()
     const ready = await companion.webContents.executeJavaScript(
-      "typeof require==='undefined' && !!document.getElementById('sceneSlots') && !!document.getElementById('jitterStart') && !!document.getElementById('inputCalibration') && typeof TribeStudio==='object' && typeof TribeAudio.worker==='function'")
+      "typeof require==='undefined' && !!document.getElementById('sceneSlots') && !!document.getElementById('recordScenes') && typeof TribeScenes==='object' && !!document.getElementById('jitterStart') && !!document.getElementById('inputCalibration') && typeof TribeStudio==='object' && typeof TribeAudio.worker==='function'")
     companion.destroy()
     if (!ready) throw Error('Missing offline Monotribe editor')
   }
@@ -247,7 +247,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.27 synthetic rehearsal failed')
+      throw Error('Studio 2.28 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -262,7 +262,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.27 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.28 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -377,18 +377,11 @@ app.whenReady().then(async () => {
   // These checks are intentionally silent, so audio-state-changed cannot
   // represent the active measurement. Never hold the assertion in install CI.
   if (!installOnly) holdAudio(true)
-  const probes = installOnly ? [] : [[false,'live',4],[true,'live',2],[true,'stage',2]]
-  for (const [dense,alternate,count] of probes) for (let i=0;i<count;i++) {
-    const first = i%2 ? alternate : 'balanced'
-    const report = await window.webContents.executeJavaScript(
-      'StudioBenchmark.run(' + JSON.stringify({first,dense,alternate}) + ')', true)
-    trials.push(report)
-  }
-  const sustainedPairs = installOnly ? 0 : (process.platform==='darwin' && process.arch==='x64' ? 4 : 1)
-  for(let i=0;i<sustainedPairs;i++){
-    const first=i%2?'live':'balanced'
+  const probes = installOnly ? [] : await window.webContents.executeJavaScript(
+    'StudioBenchmark.matchedPlan(...' + JSON.stringify([process.platform, process.arch]) + ')', true)
+  for (const options of probes) {
     trials.push(await window.webContents.executeJavaScript(
-      'StudioBenchmark.run(' + JSON.stringify({first,sustained:true}) + ')', true))
+      'StudioBenchmark.run(' + JSON.stringify(options) + ')', true))
   }
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }

@@ -180,6 +180,7 @@ summary{cursor:pointer;width:fit-content}
 #order{width:clamp(105px,19vw,230px);letter-spacing:1px}
 #chainStep,#ribbonPitch{color:#d7d9d9;font:12px var(--mono);min-width:67px}
 #scenes:not([hidden]){display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;background:#181c1d;padding:10px 26px}
+#scenes{scroll-margin-top:450px}
 #sceneSlots{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 230px}
 #sceneSlots button{display:flex;align-items:center;gap:6px;padding:5px 8px;font:14px var(--mono);min-height:32px}
 #sceneSlots small{font:10px var(--mono);opacity:.8}
@@ -188,13 +189,29 @@ summary{cursor:pointer;width:fit-content}
 #sceneStatus{font:12px var(--mono);color:var(--mint)}
 #scenes .cluster:last-child{min-height:32px;flex-basis:238px;justify-content:flex-end}
 #sceneGrid{color:#edf3f1}
+#sceneTakes[hidden],#sceneTakes [hidden]{display:none}
+#sceneTakes{flex-wrap:wrap;padding:0 26px 10px;background:#181c1d;gap:7px}
+#recordScenes:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--orange)}
+#recordScenes[aria-pressed=true]{border-color:var(--orange);color:var(--orange)}
+#takeStatus{font:12px/1.5 var(--mono);color:var(--muted);margin-left:5px}
+#replayScenes[aria-pressed=true],#sceneHistory summary{color:var(--mint)}
+#sceneHistory{margin-left:auto}
+#sceneHistory[open]{width:100%}
+#takeEvents{max-height:142px;overflow:auto;display:flex;gap:6px;flex-wrap:wrap;padding:0;list-style:none;margin:6px 0 0}
+#takeEvents li{font:12px var(--mono);background:var(--panel);padding:7px 9px;border-radius:4px}
+#takeEvents b{color:var(--mint)}
 @media(max-width:760px){
+ #sceneTakes{padding:0 12px 10px}
+ #takeStatus{margin-left:0}
+ #sceneHistory{margin-left:0}
  #scenes:not([hidden]){padding:10px 12px}
  #scenes .cluster:last-child{justify-content:flex-start}
  #sceneSlots{flex-basis:100%;order:1}
 }
 #chain[aria-pressed=true],#flux[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#141b1c}
 #tryFlux{color:var(--orange)}
+#tryScenes{color:var(--mint)}
+.demos{flex-wrap:wrap}
 .ribbonPanel{padding:12px 26px 8px;background:#1d2022}
 #record:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#ff7347}
 #record[aria-pressed=true]{background:#ff7547;color:#161617;border-color:#ff996f}

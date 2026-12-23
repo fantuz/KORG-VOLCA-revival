@@ -11,7 +11,7 @@ globalThis.TribeTransport=(()=>{
     const at=Math.ceil(earliest/grid)*grid
     return {slot,at,phase:(slot*32+count-at%count)%count,locked:false}
   }
-  function create({makeAudio,plan,frames,tempo,show,connected,resetView,notice,sceneState}){
+  function create({makeAudio,plan,frames,tempo,show,connected,resetView,notice,sceneState,liveSet,keepScenes}){
     const $=id=>document.getElementById(id)
     const rate=44100
     let context, source, cache, animation, serial=0, pending=false, ribbon
@@ -19,6 +19,55 @@ globalThis.TribeTransport=(()=>{
     let io,timer,pulseStep,pulseTime,pulseTempo,pulseStamp
     let job,changed=false,fadeEnd=0
     let phase=0,cue=null
+    let armed=null,record=null,replay=null,nextLaunch=0
+    function sceneView(){
+      sceneState(running,cue,{armed:!!armed,recording:!!record||armed==='record',
+        replaying:!!replay||!!armed&&armed!=='record',count:record?.count??nextLaunch})
+    }
+    function nextCue(){
+      const event=replay?.launches[nextLaunch]
+      if(!event)return
+      const {at,slot}=event, n=cache.count
+      cue={...event,phase:(slot*32+n-at%n)%n,locked:false}
+    }
+    function beginTake(request){
+      armed=null
+      nextLaunch=0
+      if(request==='record')record=TribeScenes.recording(midi.selected?'midi':'internal')
+      else if(request){
+        replay=request
+        nextCue()
+      }
+    }
+    function finishTake(reason){
+      // On device loss the MIDI input may have been detached already.
+      const external=record?.clock==='midi'
+      if(record&&running&&(external||context.currentTime>=origin)){
+        // During a stalled UI poll, internal audio may already have passed
+        // a scheduled handoff. A queued MIDI launch needs an actual pulse.
+        const pos=external?pulseStep:current()
+        if(cue?.prepared&&pos>=cue.at)record.land(cue)
+        try{keepScenes(record.finish(liveSet(),pos,reason))}
+        catch{notice('Could not keep this take. Save the Live project.')}
+      }
+      record=replay=null
+      nextLaunch=0
+    }
+    const endStep=()=>replay?.steps??(record?TribeScenes.limit:Infinity)
+    function ended(at){
+      if(at<endStep())return false
+      if(midi.selected)pulseStep=at
+      stop()
+      resetView()
+      return true
+    }
+    function trim(node){
+      // Internal playback has a known end time. Cut the audio at that
+      // sample even if the final service callback is a few ms late.
+      if(!midi.selected&&(replay||record)){
+        node.stop(origin+(endStep()-base)*node.buffer.duration/cache.count/speed)
+      }
+    }
     const outputs=new Map()
     function unlock(){
       context??=new AudioContext()
@@ -31,7 +80,7 @@ globalThis.TribeTransport=(()=>{
       $('play').querySelector('span').textContent=running?'Stop':'Play'
       $('syncLabel').textContent=midi.selected?'External':'Internal'
       $('listen').disabled=!!midi.selected
-      sceneState(running,cue)
+      sceneView()
     }
     function release(node){
       const output=outputs.get(node)
@@ -56,7 +105,9 @@ globalThis.TribeTransport=(()=>{
       clearTimeout(old.timeout)
       old.worker?.terminate()
     }
-    function halt(){
+    function halt(reason='stop',keepArm=false){
+      if(!keepArm)armed=null
+      finishTake(reason)
       serial++
       cancelJob()
       if(changed){
@@ -110,6 +161,7 @@ globalThis.TribeTransport=(()=>{
       origin=context.currentTime+.005+lead
       speed=1
       node.start(origin,buffer.duration*((position+phase)%count)/count)
+      if(loop)trim(node)
       source=node
       running=loop
       paint()
@@ -147,6 +199,7 @@ globalThis.TribeTransport=(()=>{
       source=incoming
       cache=next
       speed=newSpeed
+      trim(incoming)
       fadeEnd=end
     }
     // A touch between external pulses may advance at most one pulse. Stalled
@@ -167,10 +220,15 @@ globalThis.TribeTransport=(()=>{
       return running?clockPosition(eventTime,offset)+phase:null
     }
     function queue(slot,grid){
-      if(!running||cue?.locked)return
+      if(!running||replay||cue?.locked)return
       const bpm=midi.selected?pulseTempo:cache.bpm
       cue=slot===null?null:boundary(clockPosition(),bpm,phase,cache.count,slot,grid,ribbon.recordingEnd())
-      sceneState(running,cue)
+      if(cue&&cue.at>=endStep()){
+        cue=null
+        notice('That launch would pass the 4,096-step recording limit.')
+      }
+      if(cue)cue.grid=grid
+      sceneView()
     }
     // Start the target slot on the existing audio clock. The zero attack
     // and short release prevent the skipped slot's first transient leaking.
@@ -197,6 +255,7 @@ globalThis.TribeTransport=(()=>{
         origin=when
       }
       source=node
+      trim(node)
       fadeEnd=when
       cue.prepared=true
     }
@@ -208,22 +267,25 @@ globalThis.TribeTransport=(()=>{
         // The internal deadline is known. An external pulse can move or
         // stop, so the follower waits for the actual boundary before audio.
         if(!midi.selected)switchAudio(cue.at)
-        sceneState(true,cue)
+        sceneView()
       }
       if(at<cue.at)return
       if(midi.selected)switchAudio(cue.at)
       // Flush the old turn before the recording cursor changes slots.
       if(ribbon.recordingEnd())ribbon.sync(cue.at+phase)
       phase=cue.phase
+      record?.land(cue)
       cue=null
-      sceneState(true,null)
+      if(replay){nextLaunch++;nextCue()}
+      sceneView()
     }
     function service(first){
       if(!running || midi.selected)return
       const at=first??current()
+      if(ended(at))return
       try{scenes(at,cache.bpm)}
       catch{stop();notice('Scene launch stopped. Check audio access.');return}
-      io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime))
+      io.advance(at,cache.bpm,performance.now()+1000*Math.max(0,origin-context.currentTime),endStep())
       if(running)ribbon.sync(at+phase)
     }
     function background(bpm){
@@ -253,7 +315,7 @@ globalThis.TribeTransport=(()=>{
             changed=false
             try{
               io.start(frames(),{revise:true,phase})
-              io.advance(clockPosition(),midi.selected?pulseTempo:bpm)
+              io.advance(clockPosition(),midi.selected?pulseTempo:bpm,undefined,endStep())
               if(running)notice('Overdub playing. Save project to keep this take.')
             }catch{
               io.stop()
@@ -270,7 +332,13 @@ globalThis.TribeTransport=(()=>{
       notice('Overdub kept. Updating the backing during playback.')
       background(job?.bpm??cache.bpm)
     }
-    async function play(position,solo,overdub=false){
+    function scenePlay(request){
+      if(running)return
+      if(!midi.selected)return play(0,null,false,request)
+      armed=armed?null:request
+      sceneView()
+    }
+    async function play(position,solo,overdub=false,request=null){
       if(midi.selected)return
       if(overdub)halt()
       else stop()
@@ -283,6 +351,7 @@ globalThis.TribeTransport=(()=>{
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
         io.start(frames())
+        beginTake(request)
         launch(buffer,position,count,true,io.preroll())
         service(position)
         if(!running || token!==serial)return
@@ -290,6 +359,7 @@ globalThis.TribeTransport=(()=>{
         function follow(){
           if(token!==serial || !running)return
           const at=current()
+          if(ended(at))return
           show(Math.floor(at+(cue?.prepared&&at>=cue.at?cue.phase:phase))%count)
           animation=requestAnimationFrame(follow)
         }
@@ -314,7 +384,11 @@ globalThis.TribeTransport=(()=>{
       }
       const {count,buffer,bpm}=cache
       const pos=e.position
-      if(!running)io.start(frames(),{phase})
+      if(ended(pos))return
+      if(!running){
+        io.start(frames(),{phase})
+        beginTake(armed)
+      }
       if(refresh)launch(buffer,pos,count,true)
       else {
         base=current()
@@ -333,7 +407,7 @@ globalThis.TribeTransport=(()=>{
       pulseStamp=TribeClock.inputTime(e.time,pulseTime)
       pulseTempo=target
       scenes(pos,target)
-      io.advance(pos,target,pulseTime)
+      io.advance(pos,target,pulseTime,endStep())
       if(!running)return
       ribbon.sync(pos+phase)
       show(Math.floor(pos+phase)%count)
@@ -352,7 +426,9 @@ globalThis.TribeTransport=(()=>{
           try{pulse(e)}catch{midi.pause();$('midiState').textContent='Clock paused. Check audio access.'}
           return
         }
-        halt()
+        const skipped=armed&&e.type==='continue'
+        halt(['loss','disconnect'].includes(e.type)?e.type:'stop',e.type==='start')
+        if(skipped)notice('Scene take cancelled. Arm again and send MIDI Start to begin at step 1.')
         if(['start','disconnect','locate'].includes(e.type))phase=0
         if(['stop','pause','disconnect','loss'].includes(e.type))ribbon?.cancel()
         resetView()
@@ -402,12 +478,17 @@ globalThis.TribeTransport=(()=>{
       paint()
       connected()
     }
-    io=TribePorts.create({unlock,stop:()=>{stop();resetView()},note:e=>ribbon?.note(e),
+    io=TribePorts.create({unlock,stop:reason=>{
+      // A shared input can notify the note listener before the clock listener.
+      if(reason==='disconnect'&&record?.clock==='midi')finishTake(reason)
+      stop()
+      resetView()
+    },note:e=>ribbon?.note(e),
       cc:e=>ribbon?.cc(e),reset:()=>ribbon?.reset(),external:()=>!!midi.selected})
     window.addEventListener('pagehide',()=>{close();io.close()})
-    return {play,stop,unlock,position,revise,queue,attach(view){ribbon=view},
+    return {play,stop,unlock,position,revise,queue,scenePlay,attach(view){ribbon=view},
       invalidate(){cancelJob();cache=null;changed=false;phase=0},
-      get queued(){return !!cue},
+      get queued(){return !!cue||!!replay||!!armed},
       get external(){return !!midi.selected},get running(){return running}}
   }
   return {create,boundary}

@@ -131,6 +131,11 @@ def summary(path):
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
             detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"
+        if row["phase"] == "exit-processes":
+            duration = f"{row['startedMs']}–{row['endedMs']} ms"
+            count = row["matchingProcesses"]
+            detail = ("Process count unavailable" if count is None else f"Matching app processes {count}")
+            detail += " · interval from first observation · lock owner unknown"
         if row["phase"] in ("setup-recheck", "exit-read", "exit-followup"):
             label = row["fileRole"]
             duration = f"{row['samplesMs'][-1]} ms"
@@ -145,6 +150,8 @@ def summary(path):
                     detail = f"App close {close} · driver {row['driverDoneMs']} ms · " + detail
                 if row["phase"] == "exit-followup":
                     detail = "Original check failed · " + detail
+            if row["state"] == "late":
+                detail = "Read finished outside the two-second gate · " + detail
         if row.get("originalIntact") is True:
             detail = "Original installation preserved"
         if "exitCode" in row:

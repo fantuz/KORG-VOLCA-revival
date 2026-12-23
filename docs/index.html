@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.27</title>
+<title>Volca Revival Studio 2.28</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1353,7 +1353,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.27</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.28</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -9430,6 +9430,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.wakeGapMs=null
     this.firstDue=null
     this.restartEvents=[]
+    this.futureSteps=[]
+    this.recentWakes=[]
+    this.restartWakes=[]
     this.gridOffset=0
     this.maxGapMs=null
     this.longestWake=null
@@ -9452,6 +9455,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=false
     this.clockLossAt=this.clockCoverUntil=null
     this.clockCoverSteps=this.rollCoverSteps=0
+    this.repeatGapAt=this.gapCoverUntil=this.fastLossUntil=null
+    this.gapCoverSteps=this.extraRollSteps=this.fastLossSteps=0
   }
   local(ports,writing){
     return !writing&&(!ports||ports.mode==='internal'&&!ports.input&&!ports.output&&!ports.buses.length)
@@ -9640,6 +9645,10 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.futureSteps.length=0
+    this.futureSteps.push(next)
+    if(this.restartWakes.length<8&&this.recentWakes.length)
+      this.restartWakes.push(this.recentWakes.slice())
     this.cancelRollPair()
     this.recovery=recover?{shift,remaining:shift}:null
     // Use the sampled callback and audio clocks only. Keep the original
@@ -9653,8 +9662,10 @@ globalThis.StudioTiming=class StudioTiming {
     this.gridOffset+=shift
     return next
   }
-  restartLog(){
-    return {events:this.restartEvents.slice(),endOffsetMs:Math.round(this.gridOffset*1e6)/1000}
+  restartLog(withWakes=false){
+    const log={events:this.restartEvents.slice(),endOffsetMs:Math.round(this.gridOffset*1e6)/1000}
+    if(withWakes&&this.restartWakes.length)log.wakes=this.restartWakes.slice()
+    return log
   }
   // Snapshot once per step so later queued edits use the same time map.
   // Reclaim 1/40 of the time above the 240 BPM floor (96 ticks/quarter).
@@ -9684,13 +9695,37 @@ globalThis.StudioTiming=class StudioTiming {
     this.previousWake=now
     this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
+    // Snapshot before reacting. The margin is to the next unread step.
+    // Depth counts only earlier step starts still ahead on the audio clock.
+    if(Number.isFinite(audio)&&Number.isFinite(due)){
+      while(this.futureSteps.length&&this.futureSteps[0]<=audio)this.futureSteps.shift()
+      if(this.recentWakes.length===4)this.recentWakes.shift()
+      this.recentWakes.push({nextStep:this.steps+1,depth:this.futureSteps.length,
+        windowMs:Math.round(1000*previousHorizon),marginMs:Math.round((due-audio)*1e6)/1000,
+        gapMs:this.wakeGapMs})
+    }
+    // When the audio clock has recently lost a full sixteenth, recurring
+    // local gaps longer than a Balanced window warrant a longer reserve.
+    // Cover rests too, otherwise a late silent step can move the next note.
+    if(this.mode==='balanced'){
+      const eligible=this.sinceRestart>16&&this.local(ports,writing)&&!ports?.notes&&
+        Number.isFinite(due)&&Number.isFinite(audio)&&previous!==null&&now>=previous&&
+        now-previous<1000&&this.clockAnchor&&audio>=this.clockAnchor.audio
+      if(!eligible)this.repeatGapAt=this.gapCoverUntil=null
+      else if(now-previous>=75){
+        if(this.repeatGapAt!==null&&now-this.repeatGapAt<=16000&&
+            this.clockLossAt!==null&&now-this.clockLossAt<=16000)this.gapCoverUntil=now+10000
+        this.repeatGapAt=now
+      }
+      if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
+    }
     this.sampleClock(now,audio,ports,writing)
     if(this.recovery?.remaining&&(!this.local(ports,writing)||ports?.notes))this.recovery=null
     if((this.pairStart||this.pairTail||this.followOpening)&&(!this.local(ports,writing)||ports?.notes))
       this.cancelRollPair()
     if(this.recentRoll&&(now>=this.recentRoll.until||!this.local(ports,writing)||ports?.notes)){
       this.recentRoll=null
-      this.rollCover=false
+      this.rollCover=this.extraRoll=false
     }
     if(!this.local(ports,writing)){
       this.busyLive=false
@@ -9754,21 +9789,21 @@ globalThis.StudioTiming=class StudioTiming {
   // the audio clock advances normally is already covered by the wake guards.
   sampleClock(now,audio,ports,writing){
     const a=this.clockAnchor
-    if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=null
+    if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=this.fastLossUntil=null
     if(!Number.isFinite(audio)||audio<0||!this.local(ports,writing)){
       this.clockAnchor=this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
       return
     }
-    if(ports?.notes)this.clockLossAt=this.clockCoverUntil=null
+    if(ports?.notes)this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     if(!a||audio<a.audio||now<a.now||now-a.now>3000){
       this.clockAnchor={now,audio}
       this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
       return
     }
     if(now-a.now<1000)return
@@ -9785,9 +9820,14 @@ globalThis.StudioTiming=class StudioTiming {
     // attacks for two seconds, including isolated notes between rests.
     if(this.mode!=='balanced'||ports?.notes||this.sinceRestart<=16)return
     if(speed<=0||speed>1.2||Math.abs(this.clockRun)>=2){
-      this.clockLossAt=this.clockCoverUntil=null
+      this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     }else if(now-a.now-(audio-a.audio)*1000>=125){
-      if(this.clockLossAt!==null&&now-this.clockLossAt<=8000)this.clockCoverUntil=now+2000
+      if(this.clockLossAt!==null&&now-this.clockLossAt<=8000){
+        this.clockCoverUntil=now+2000
+        // Two consecutive large losses warrant room for another callback
+        // beyond the 400 ms reserve. Slow drift has its own warning above.
+        this.fastLossUntil=now-this.clockLossAt<=2500?this.clockCoverUntil:null
+      }
       this.clockLossAt=now
     }
   }
@@ -9805,12 +9845,15 @@ globalThis.StudioTiming=class StudioTiming {
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
     this.recentRoll=null
-    this.rollCover=false
-    this.clockLossAt=this.clockCoverUntil=null
+    this.rollCover=this.extraRoll=false
+    this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
+    this.repeatGapAt=this.gapCoverUntil=null
   }
-  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null}
+  get preview(){return this.rollPreview||this.sustained||this.clockPreview||this.setupPreview||this.pairPreview||this.chordPreview||this.rollCover||this.clockCoverUntil!==null||this.gapCoverUntil!==null}
   get horizon(){
-    if(this.clockCoverUntil!==null||this.rollCover)return .400
+    if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)return .448
+    if(this.extraRoll)return .432
+    if(this.clockCoverUntil!==null||this.rollCover||this.gapCoverUntil!==null)return .400
     if(this.setupPreview||this.sustained||this.clockPreview&&this.mode==='balanced')return .400
     if(this.pairPreview)return .288
     if(this.openingWindow||this.preview||this.dense||this.burstUntil!==null)return .208
@@ -9821,12 +9864,16 @@ globalThis.StudioTiming=class StudioTiming {
   // headroom. After 32 timely steps, automatically return to the selected mode.
   observeStep(when,now){
     this.firstDue??=when
+    if(when>now&&this.futureSteps.length<16)this.futureSteps.push(when)
     this.openingWindow=false
     this.sinceRestart++
     this.steps++
     if(this.clockCoverUntil!==null)this.clockCoverSteps++
+    if(this.fastLossUntil!==null&&this.clockCoverUntil!==null)this.fastLossSteps++
+    if(this.gapCoverUntil!==null)this.gapCoverSteps++
+    if(this.extraRoll)this.extraRollSteps++
     if(this.rollCover)this.rollCoverSteps++
-    this.rollCover=false
+    this.rollCover=this.extraRoll=false
     if(this.recentRoll&&--this.recentRoll.steps===0)this.recentRoll=null
     if(this.pairPreview&&this.horizon===.288)this.rollPairGuards++
     if(this.followOpening&&this.horizon===.075)this.followGuards++
@@ -9870,7 +9917,7 @@ globalThis.StudioTiming=class StudioTiming {
   previewNext(score,next,ports=null,writing=false){
     this.pairStart=this.pairPreview=false
     this.followOpening=this.chordPreview=false
-    this.rollCover=false
+    this.rollCover=this.extraRoll=false
     this.busyLive=false
     this.rollPreview=false
     this.clockPreview=false
@@ -9890,10 +9937,10 @@ globalThis.StudioTiming=class StudioTiming {
     if(!paired)this.cancelRollPair()
     // In the Intel trace the expensive voice setup came back one short
     // pattern later, before a long wake could tell us about the overrun.
-    // Remember only confirmed large local rolls. Do not widen intervening
-    // sparse steps or reserve more than the existing 400 ms ceiling.
+    // Two expensive local rolls in this short interval can leave a third
+    // with over 400 ms of setup. Never extend intervening sparse steps.
     if(paired&&watch&&this.previousWake!==null&&this.stepVoices>=16&&this.setupSeconds>=.050)
-      this.recentRoll={until:this.previousWake+1600,steps:8}
+      this.recentRoll={until:this.previousWake+1600,steps:8,again:!!this.recentRoll}
     const checkPair=paired&&this.stepVoices>=16
     const checkChord=this.pairTail>0&&this.pairTail<3&&!this.dense
     // A slow chord can consume another step's preparation budget inside
@@ -9920,7 +9967,7 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.pairStart=checkPair&&audible>=16
@@ -9941,6 +9988,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=uneven&&audible>=8&&!this.sustained&&!this.setupPreview&&
       (this.mode==='balanced'||ordinary&&!this.rollPreview)
     this.rollCover=!!this.recentRoll&&this.busyLive&&this.horizon>=.208&&this.horizon<.4
+    this.extraRoll=!!this.recentRoll?.again&&audible>=16&&this.horizon>=.208
     if(this.rollPreview&&!this.sustained)this.previewGuards++
   }
   // A step can be on time even if building a voice runs past its start.
@@ -10000,6 +10048,8 @@ globalThis.StudioTiming=class StudioTiming {
     const e=this.restartEvents.at(-1)
     if(e)rows.push('Last restart at step '+e.step+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
       ' · '+e.lateMs+' ms late · shifted '+e.shiftMs+' ms · queue now '+ms(this.gridOffset)+' behind original grid')
+    const wake=this.restartWakes[this.restartEvents.length-1]?.at(-1)
+    if(wake)rows.push('At wake · '+wake.depth+' future steps · '+wake.windowMs+' ms lookahead · '+wake.marginMs+' ms to step '+wake.nextStep)
     if(this.recovery)rows.push('Live restart shift '+ms(this.recovery.shift)+
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
@@ -10027,6 +10077,9 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.setupGuards)rows.push(this.setupGuards+' steps protected after slow voice setup')
     if(this.rollCoverSteps)rows.push(this.rollCoverSteps+' busy steps protected after costly rolls')
     if(this.clockCoverSteps)rows.push(this.clockCoverSteps+' steps protected after repeated audio clock losses')
+    if(this.gapCoverSteps)rows.push(this.gapCoverSteps+' steps protected after repeated timer delays')
+    if(this.fastLossSteps)rows.push(this.fastLossSteps+' steps with 448 ms clock protection')
+    if(this.extraRollSteps)rows.push(this.extraRollSteps+' rolls with 432 ms protection')
     if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
       (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')
@@ -10771,10 +10824,12 @@ globalThis.StudioBenchmark=(()=>{
       const origin=continuity?.firstFrame!=null?continuity.firstFrame/ctx.sampleRate:(recorder.began??0)
       const trace=markers.map(({due,...row})=>({...row,dueMs:round((due-origin)*1000)}))
       return {wav,trace,...(!session?{snapshot:progress(),rollCoverSteps:timing.rollCoverSteps,
-        clockCoverSteps:timing.clockCoverSteps}:{}),...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
+        clockCoverSteps:timing.clockCoverSteps,extraRollSteps:timing.extraRollSteps,
+        gapCoverSteps:timing.gapCoverSteps,fastLossSteps:timing.fastLossSteps}:{}),
+        ...(!session&&!band&&mode!=='stage'?{preparedBass}:{}),
         firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
         steps:timing.steps,late:timing.late,restarts:timing.restarts,
-        ...(timing.restarts?{restartLog:timing.restartLog()}:{}),
+        ...(timing.restarts?{restartLog:timing.restartLog(true)}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
@@ -10799,6 +10854,16 @@ globalThis.StudioBenchmark=(()=>{
       try{monitor?.disconnect()}catch{}
       await bounded(release(ctx),null,300).catch(()=>{})
     }
+  }
+
+  // Both build probes keep one renderer open and use a fresh AudioContext
+  // per mode. Alternate order within each workload, including dense Stage.
+  function matchedPlan(platform,arch){
+    const sustainedRuns=platform==='darwin'&&arch==='x64'?4:1
+    return [[4,false,'live'],[2,true,'live'],[2,true,'stage'],[sustainedRuns,true,'live',true]]
+      .flatMap(([count,dense,alternate,sustained=false])=>Array.from({length:count},(_,i)=>({
+        first:i%2?alternate:'balanced',dense,alternate,sustained
+      })))
   }
 
   async function run({signal,first='balanced',dense=false,sustained=false,alternate='live'}={}){
@@ -10904,7 +10969,7 @@ globalThis.StudioBenchmark=(()=>{
         (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
-  return Object.freeze({run,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+  return Object.freeze({run,matchedPlan,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
     observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()
 </script>
@@ -11551,8 +11616,31 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!Object.hasOwn(r??{},'restartLog'))return reviewCapture(r)
     const {restartLog:log,...base}=r
     reviewCapture(base)
-    check(exact(log,['events','endOffsetMs'])&&number(log.endOffsetMs)&&log.endOffsetMs>=0&&
+    const history=Object.hasOwn(log??{},'wakes')
+    check(exact(log,['events','endOffsetMs',...(history?['wakes']:[])])&&number(log.endOffsetMs)&&log.endOffsetMs>=0&&
       Array.isArray(log.events)&&log.events.length===r.restarts)
+    // A wake can schedule up to four steps. It can restart during the
+    // second, third or fourth setup, after the sampled margin has elapsed.
+    if(history){
+      check(Array.isArray(log.wakes)&&log.wakes.length===Math.min(r.restarts,8))
+      for(const [i,rows] of log.wakes.entries()){
+        const e=log.events[i]
+        check(Array.isArray(rows)&&rows.length>0&&rows.length<=4)
+        let prior=0
+        for(const w of rows){
+          check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
+            count(w.nextStep,e?.step)&&w.nextStep>=Math.max(1,prior)&&(!prior||w.nextStep-prior<=4)&&
+            count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
+            [36,75,112,208,288,400,432,448].includes(w.windowMs)&&
+            (w.windowMs!==432||r.mode==='live')&&(w.windowMs!==448||r.mode==='balanced')&&
+            (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
+          prior=w.nextStep
+        }
+        const entry=rows.at(-1)
+        check(e.step-entry.nextStep<4&&entry.gapMs===e.gapMs)
+        if(e.step===entry.nextStep)check(Math.abs(entry.marginMs+e.lateMs)<.002)
+      }
+    }
     // Fixed rehearsal score in 7/8. The tempo changes halfway through
     // steps 1 and 6. Keep the original grid independent of the measurements.
     const ticks=[0,137.5,287.5,437.5,587.5,737.5,875,1000,1125,1250,1375,1500,1625,1750]
@@ -11607,6 +11695,16 @@ globalThis.StudioLongRehearsal=(()=>{
       for(const e of r.restartLog.events)rows.push(['restart',r.mode,r.rate,r.status,r.trace,
         Math.ceil(e.step/56),...Array(7),e.step,...Array(6),e.dueMs,null,null,e.shiftMs,null,
         e.gapMs,e.originalMs,e.lateMs,e.queuedMs,e.recover,r.restartLog.endOffsetMs])
+      if(r.restartLog.wakes){
+        rows[0].push('wakeIndex','nextStep','queuedSteps','windowMs','unreadMarginMs')
+        for(const row of rows.slice(1))row.push(...Array(5))
+        for(const [i,history] of r.restartLog.wakes.entries()){
+          const step=r.restartLog.events[i].step
+          for(const [index,w] of history.entries())rows.push(['wake',r.mode,r.rate,r.status,r.trace,
+            Math.ceil(step/56),...Array(7),step,...Array(11),w.gapMs,...Array(5),
+            index+1,w.nextStep,w.depth,w.windowMs,w.marginMs])
+        }
+      }
     }
     rows[0].push('playbackMs','audioClockMs')
     for(const row of rows.slice(1))row.push(r.playbackMs,r.audioClockMs)
@@ -11763,10 +11861,14 @@ globalThis.StudioLongRehearsal=(()=>{
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
         'Restart steps unavailable in this report'
       el('ShiftList').replaceChildren()
-      for(const e of log?.events??[])add(el('ShiftList'),'li','',
-        'Step '+e.step+' · bar '+Math.ceil(e.step/14)+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
-        ' · original '+e.originalMs+' ms · due '+e.dueMs+' ms · '+e.lateMs+' ms late · shifted '+
-        e.shiftMs+' ms to '+e.queuedMs+' ms · '+(e.recover?'correction started':'no correction'))
+      for(const [i,e] of (log?.events??[]).entries()){
+        const w=log.wakes?.[i]?.at(-1)
+        add(el('ShiftList'),'li','',
+          'Step '+e.step+' · bar '+Math.ceil(e.step/14)+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
+          ' · original '+e.originalMs+' ms · due '+e.dueMs+' ms · '+e.lateMs+' ms late · shifted '+
+          e.shiftMs+' ms to '+e.queuedMs+' ms · '+(e.recover?'correction started':'no correction')+
+          (w?' · at wake '+w.depth+' future steps · '+w.windowMs+' ms lookahead · '+w.marginMs+' ms to step '+w.nextStep:''))
+      }
       el('Clocks').hidden=!r.clocks
       el('ClockCsv').hidden=!r.clocks
       windows('Windows',r)
@@ -11956,8 +12058,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.27'
-  document.title='Volca Revival Studio 2.27 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.28'
+  document.title='Volca Revival Studio 2.28 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13804,12 +13906,12 @@ if(location.protocol==='https:'){
   $('projectHighlights').hidden=false
   $('projectLinks').hidden=false
   $('desktop').hidden=false
-  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.27.0','_blank','noopener,noreferrer')
+  $('desktop').onclick=()=>window.open('https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.28.0','_blank','noopener,noreferrer')
   $('portable').hidden=false
   $('portable').onclick=()=>{
     const a=document.createElement('a')
     a.href=location.href
-    a.download='Volca-Revival-Studio-2.27.html'
+    a.download='Volca-Revival-Studio-2.28.html'
     a.click()
   }
 }

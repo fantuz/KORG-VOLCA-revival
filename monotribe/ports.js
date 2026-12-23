@@ -210,7 +210,7 @@ globalThis.TribePorts=(()=>{
         if(releases.get(128*ch+data[1])!==Infinity)send(data,time)
       }
     }
-    function advance(position,bpm,time=now()){
+    function advance(position,bpm,time=now(),endStep=Infinity){
       if(!connected(port))return
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
       const tick=position*24, ms=625/bpm, wall=now()
@@ -250,7 +250,9 @@ globalThis.TribePorts=(()=>{
       }
       // Negative compensation needs extra lead. A first internal launch
       // delays audio by that amount. External timestamps clamp to now.
-      let until=tick+Math.max(4,25/ms)+Math.max(0,-shift/ms)
+      // A finite scene replay must never queue an attack or F8 beyond
+      // its last tick, even with a negative MIDI output offset.
+      let until=Math.min(endStep*24-1,tick+Math.max(4,25/ms)+Math.max(0,-shift/ms))
       if(previous===undefined||pending){
         if(pending){
           events=pending.events
@@ -542,7 +544,7 @@ globalThis.TribePorts=(()=>{
             clockChanged()
           }
           if(lost){
-            stop()
+            stop('disconnect')
             status('MIDI '+type+' disconnected. Select it again to resume.')
           }
         }
@@ -633,9 +635,9 @@ globalThis.TribePorts=(()=>{
       playback?.stop()
       playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase}):null
     }
-    function advance(position,bpm,time){
+    function advance(position,bpm,time,endStep){
       if(playback?.clock&&external())clockChanged()
-      try{playback?.advance(position,bpm,time)}
+      try{playback?.advance(position,bpm,time,endStep)}
       catch{
         silence()
         out.close()

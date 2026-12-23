@@ -23,7 +23,7 @@ const details=steps.map(({scene,position},i)=>{
 // does not locate the exact stalled hit. Place the cost before the last eight
 // voices of step 41, use the measured lower bounds on other sampled rolls,
 // and model every unmeasured step as 2 ms. These are synthetic workloads.
-function replay(enabled,phase=0,shock=work[41]){
+function replay(enabled,phase=0,shock=work[41],repeat=false){
   const t=new StudioTiming()
   t.select('live')
   const first=t.begin({},load,steps[0])
@@ -47,6 +47,7 @@ function replay(enabled,phase=0,shock=work[41]){
       due+=elapsed(24)
       t.previewNext(load,steps[++j])
       if(!enabled)t.rollCover=false
+      if(!repeat)t.extraRoll=false // Keep the 2.26 and 2.27 comparison reproducible.
     }
   }
   return {steps:t.steps,voices:t.voices,late:t.lateVoices,restarts:t.restarts,early:t.rollCoverSteps,metrics}
@@ -75,7 +76,10 @@ test('a second roll under modeled Intel pressure keeps the grid in all eight pol
     assert.ok(previous.metrics[40].margin<=208)
     const early=r=>r.metrics.filter(x=>x.margin>112).length
     assert.deepEqual([early(previous),early(now)],[47,48])
-    assert.ok(replay(true,phase,700).restarts,'a longer stall must remain visible')
+    const current=replay(true,phase,work[41],true)
+    assert.deepEqual([current.steps,current.voices,current.late,current.restarts],[56,688,0,0])
+    assert.ok(current.metrics[40].margin>424&&current.metrics[40].margin<=432)
+    assert.ok(replay(true,phase,700,true).restarts,'a longer stall must remain visible')
   }
 })
 

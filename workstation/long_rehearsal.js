@@ -640,8 +640,31 @@ globalThis.StudioLongRehearsal=(()=>{
     if(!Object.hasOwn(r??{},'restartLog'))return reviewCapture(r)
     const {restartLog:log,...base}=r
     reviewCapture(base)
-    check(exact(log,['events','endOffsetMs'])&&number(log.endOffsetMs)&&log.endOffsetMs>=0&&
+    const history=Object.hasOwn(log??{},'wakes')
+    check(exact(log,['events','endOffsetMs',...(history?['wakes']:[])])&&number(log.endOffsetMs)&&log.endOffsetMs>=0&&
       Array.isArray(log.events)&&log.events.length===r.restarts)
+    // A wake can schedule up to four steps. It can restart during the
+    // second, third or fourth setup, after the sampled margin has elapsed.
+    if(history){
+      check(Array.isArray(log.wakes)&&log.wakes.length===Math.min(r.restarts,8))
+      for(const [i,rows] of log.wakes.entries()){
+        const e=log.events[i]
+        check(Array.isArray(rows)&&rows.length>0&&rows.length<=4)
+        let prior=0
+        for(const w of rows){
+          check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
+            count(w.nextStep,e?.step)&&w.nextStep>=Math.max(1,prior)&&(!prior||w.nextStep-prior<=4)&&
+            count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
+            [36,75,112,208,288,400,432,448].includes(w.windowMs)&&
+            (w.windowMs!==432||r.mode==='live')&&(w.windowMs!==448||r.mode==='balanced')&&
+            (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
+          prior=w.nextStep
+        }
+        const entry=rows.at(-1)
+        check(e.step-entry.nextStep<4&&entry.gapMs===e.gapMs)
+        if(e.step===entry.nextStep)check(Math.abs(entry.marginMs+e.lateMs)<.002)
+      }
+    }
     // Fixed rehearsal score in 7/8. The tempo changes halfway through
     // steps 1 and 6. Keep the original grid independent of the measurements.
     const ticks=[0,137.5,287.5,437.5,587.5,737.5,875,1000,1125,1250,1375,1500,1625,1750]
@@ -696,6 +719,16 @@ globalThis.StudioLongRehearsal=(()=>{
       for(const e of r.restartLog.events)rows.push(['restart',r.mode,r.rate,r.status,r.trace,
         Math.ceil(e.step/56),...Array(7),e.step,...Array(6),e.dueMs,null,null,e.shiftMs,null,
         e.gapMs,e.originalMs,e.lateMs,e.queuedMs,e.recover,r.restartLog.endOffsetMs])
+      if(r.restartLog.wakes){
+        rows[0].push('wakeIndex','nextStep','queuedSteps','windowMs','unreadMarginMs')
+        for(const row of rows.slice(1))row.push(...Array(5))
+        for(const [i,history] of r.restartLog.wakes.entries()){
+          const step=r.restartLog.events[i].step
+          for(const [index,w] of history.entries())rows.push(['wake',r.mode,r.rate,r.status,r.trace,
+            Math.ceil(step/56),...Array(7),step,...Array(11),w.gapMs,...Array(5),
+            index+1,w.nextStep,w.depth,w.windowMs,w.marginMs])
+        }
+      }
     }
     rows[0].push('playbackMs','audioClockMs')
     for(const row of rows.slice(1))row.push(r.playbackMs,r.audioClockMs)
@@ -852,10 +885,14 @@ globalThis.StudioLongRehearsal=(()=>{
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
         'Restart steps unavailable in this report'
       el('ShiftList').replaceChildren()
-      for(const e of log?.events??[])add(el('ShiftList'),'li','',
-        'Step '+e.step+' · bar '+Math.ceil(e.step/14)+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
-        ' · original '+e.originalMs+' ms · due '+e.dueMs+' ms · '+e.lateMs+' ms late · shifted '+
-        e.shiftMs+' ms to '+e.queuedMs+' ms · '+(e.recover?'correction started':'no correction'))
+      for(const [i,e] of (log?.events??[]).entries()){
+        const w=log.wakes?.[i]?.at(-1)
+        add(el('ShiftList'),'li','',
+          'Step '+e.step+' · bar '+Math.ceil(e.step/14)+(e.gapMs==null?'':' · wake gap '+e.gapMs+' ms')+
+          ' · original '+e.originalMs+' ms · due '+e.dueMs+' ms · '+e.lateMs+' ms late · shifted '+
+          e.shiftMs+' ms to '+e.queuedMs+' ms · '+(e.recover?'correction started':'no correction')+
+          (w?' · at wake '+w.depth+' future steps · '+w.windowMs+' ms lookahead · '+w.marginMs+' ms to step '+w.nextStep:''))
+      }
       el('Clocks').hidden=!r.clocks
       el('ClockCsv').hidden=!r.clocks
       windows('Windows',r)
