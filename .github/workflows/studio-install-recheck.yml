@@ -1,0 +1,178 @@
+name: Studio installer recheck
+run-name: Recheck Studio installers from run ${{ inputs.release_run }}
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: Studio stable release run ID on main with four successful builds
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - name: Require the original main workflow and both tested artifacts
+        id: check
+        shell: python
+        env:
+          SOURCE_RUN: ${{ inputs.release_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess
+          run, repo = os.environ["SOURCE_RUN"], os.environ["GITHUB_REPOSITORY"]
+          if not re.fullmatch("[1-9][0-9]{0,17}", run):
+              raise SystemExit("Expected a numeric workflow run ID")
+          def fetch(suffix=""):
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/actions/runs/{run}{suffix}"]))
+          source = fetch()
+          sha = source["head_sha"]
+          if (source["id"] != int(run) or source["head_repository"]["full_name"].lower() != repo.lower()
+                  or source["event"] != "workflow_dispatch" or source["head_branch"] != "main"
+                  or source["path"] != ".github/workflows/studio.yml" or not re.fullmatch("[0-9a-f]{40}", sha)):
+              raise SystemExit("Expected a main Studio workflow dispatch in this repository")
+          builds = [j for j in fetch("/jobs?per_page=100")["jobs"] if j["name"].startswith("build (")]
+          if len(builds) != 4 or any(j["conclusion"] != "success" or j["head_sha"] != sha for j in builds):
+              raise SystemExit("Wait for four successful builds of the same revision")
+          for name in ("studio-macOS-ARM64", "studio-Windows-X64"):
+              files = [a for a in fetch("/artifacts?per_page=100")["artifacts"] if a["name"] == name]
+              if len(files) != 1 or files[0]["expired"]:
+                  raise SystemExit("Missing or ambiguous source artifact " + name)
+              print(name, files[0]["id"], files[0]["digest"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"commit={sha}", file=out)
+
+  recheck:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            edition: all
+            artifact: studio-macOS-ARM64
+          - os: windows-2025
+            edition: setup
+            artifact: studio-Windows-X64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      STUDIO_INSTALL_EDITION: ${{ matrix.edition }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
+          name: ${{ matrix.artifact }}
+          path: build/install
+      - name: Keep build and recheck revisions distinct
+        shell: bash
+        env:
+          BUILD_SHA: ${{ needs.source.outputs.commit }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$BUILD_SHA"
+          echo "Tested source $BUILD_SHA, independent workflow $GITHUB_SHA"
+          echo "$BUILD_SHA" > build/tested-revision.txt
+          if [ "$RUNNER_OS" = macOS ]; then
+            test "$(uname -m)" = arm64
+            test "$(sw_vers -productVersion | cut -d. -f1)" = 15
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the installed app test driver
+        timeout-minutes: 2
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Verify the Windows EXE and download the previous installer
+        if: matrix.edition == 'setup'
+        timeout-minutes: 6
+        uses: ./.github/actions/windows-install
+        with:
+          phase: prepare
+      - name: Check Windows clean installation, launch and removal
+        if: matrix.edition == 'setup'
+        timeout-minutes: 8
+        uses: ./.github/actions/windows-install
+        with:
+          phase: clean
+      - name: Install the previous Windows app and snapshot its profile
+        if: matrix.edition == 'setup'
+        timeout-minutes: 7
+        uses: ./.github/actions/windows-install
+        with:
+          phase: seed
+      - name: Attempt Setup with a busy EXE and verify the original installation
+        if: matrix.edition == 'setup'
+        timeout-minutes: 4
+        uses: ./.github/actions/windows-install
+        with:
+          phase: busy
+      - name: Upgrade Windows in place, interrupt the driver and restart
+        if: matrix.edition == 'setup'
+        timeout-minutes: 8
+        uses: ./.github/actions/windows-install
+        with:
+          phase: update
+      - name: Install the prior Windows version over the upgrade
+        if: matrix.edition == 'setup'
+        timeout-minutes: 5
+        uses: ./.github/actions/windows-install
+        with:
+          phase: rollback
+      - name: Restore the snapshot and reopen the prior Windows version
+        if: matrix.edition == 'setup'
+        timeout-minutes: 6
+        uses: ./.github/actions/windows-install
+        with:
+          phase: restore
+      - name: Retry the Windows upgrade on the recovered profile
+        if: matrix.edition == 'setup'
+        timeout-minutes: 7
+        uses: ./.github/actions/windows-install
+        with:
+          phase: retry
+      - name: Restart the upgraded Windows app and compare project data
+        if: matrix.edition == 'setup'
+        timeout-minutes: 5
+        uses: ./.github/actions/windows-install
+        with:
+          phase: restart
+      - name: Remove Windows Studio and verify the complete receipt
+        if: matrix.edition == 'setup'
+        timeout-minutes: 6
+        uses: ./.github/actions/windows-install
+        with:
+          phase: remove
+      - name: Install and rehearse rollback and retry on Apple silicon
+        if: runner.os == 'macOS'
+        timeout-minutes: 12
+        env:
+          STUDIO_INSTALL_CHECK: '1'
+        run: python -m desktop.install_check
+      - name: Preserve separate evidence including failed attempts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: recheck-${{ matrix.os }}-${{ github.run_attempt }}
+          path: |
+            build/tested-revision.txt
+            build/install-progress.jsonl
+            build/exit-progress.jsonl
+            build/install-receipt.json
+          if-no-files-found: warn
+          retention-days: 7
