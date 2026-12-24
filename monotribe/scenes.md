@@ -25,17 +25,24 @@ The take preserves musical steps and slot choices. It uses the final patterns fo
 
 ## If the browser stalls during replay
 
-Studio 2.30 opens the same `monotribe-scenes/1` files and uses the same buttons as 2.28 and 2.29.
+Studio 2.31 opens the same `monotribe-scenes/1` files and uses the same buttons as 2.28 through 2.30.
 
-**Internal clock.** On **Replay take**, Live can prepare 1.5 seconds of the known route ahead of playback. Audio changes slots at the scheduled time even if the display freezes. MIDI outputs with a queue that can be cleared also receive advance timestamps for notes, bends, controllers, clock and the final releases and Stop. The reserve moves with playback, so a long take does not need thousands of scheduled steps at startup. **Stop** clears future events and releases the keys due to be sounding, even when another appearance of the same key is already scheduled. At a natural end a positive MIDI offset can leave the transport active briefly while the last releases run.
+**Internal clock.** On **Replay take**, Live can prepare 2.25 seconds of the known route ahead of playback. Audio changes slots at the scheduled time even if the display freezes. MIDI outputs with a queue that can be cleared also receive advance timestamps for notes, bends, controllers, clock and the final releases and Stop. The reserve moves with playback, so a long take does not need thousands of scheduled steps at startup. **Stop** clears future events and releases the keys due to be sounding, even when another appearance of the same key is already scheduled. At a natural end a positive MIDI offset can leave the transport active briefly while the last releases run.
 
 The extended queue applies only to a saved route. Recording, ordinary playback and MIDI ports without a clear function retain a shorter MIDI window. A pause longer than the available lead can still interrupt the music. On return the internal player seeks the current slot and sounding gates, skipping missed attacks. If output clock has fallen behind, it resumes at a sixteenth with song position and Continue.
 
-**Incoming clock.** Audio and MIDI wait for the actual scene launch pulse, even with negative output trim. If pulses stop, the audio renderer fades out at the earlier of the estimated take end or 250 ms after the last pulse. A late batch cannot restart a lost clock. In a final sustain with no more attacks or jumps, the player first estimates the release within 250 ms of the end. Once all earlier events are due, a cancellable port can move a future release when measured tempo changes by at least 5% and the estimate shifts by at least 12 ms. A note that already ended stays silent.
+**Incoming clock.** Audio and MIDI wait for the actual scene launch pulse, even with negative output trim. If pulses stop, the audio renderer fades out at the earlier of the estimated take end or 250 ms after the last pulse. A late batch cannot restart a lost clock.
+
+- **Cancellable output.** During a sustain, once all musical messages already sent are due, Live schedules emergency note-offs and pitch wheel resets 250 ms ahead. Each fresh pulse can cancel these emergency messages and renew the deadline. This leaves confirmed attacks and automation in place. The guard waits while future musical messages are queued. Positive trim or dense automation can shorten the time it is available.
+- **Output without cancellation.** A scheduled release cannot move. One pulse before a recorded jump, once all preceding events have been scheduled, Live can queue the old slot's releases at the predicted boundary with the current output trim. A sudden slowdown can shorten the last sustain. A missing pulse still cannot start the next slot. If the clock disappears earlier in a sustain, the release needs the page to respond. If **Stop** cannot retract a future attack, Live schedules a matching release for an otherwise open note. You can still hear a short transient.
+- **End of a take.** In a final sustain with no more attacks or jumps, the player first estimates the release within 250 ms of the end. Once all earlier events are due, a cancellable port can move a future release when measured tempo changes by at least 5% and the estimate shifts by at least 12 ms. A note that already ended stays silent.
+
+Use a dedicated output for this replay. Clearing an output queue can also cancel future messages sent through that output by another part of the page.
 
 | Beside Replay take | What it means |
 | --- | --- |
 | **MIDI release pending** | At least one scheduled note still needs a release time. A lost input clock during a frozen page can leave an external note sounding after local audio stops. |
+| **MIDI release guarded** | The output has a renewable emergency note-off for the held notes. Check the actual instrument if the clock stops. |
 | **MIDI release queued** | All scheduled notes have release times and at least one release is still in the future. The port has accepted the request. Hardware delivery is unconfirmed. |
 
 The status follows the output queue, including upcoming notes. The display also pauses when the browser stalls. If clock loss interrupts a pending release, Live requests note-off when the page responds. Check any held notes, use **Panic** if needed, then arm **Replay take** again and send a fresh Start.
@@ -76,10 +83,29 @@ node monotribe/test_scene_take_ui.cjs --long
 node monotribe/test_scene_stalls_ui.cjs
 node monotribe/scene_receiver_ui.cjs
 node monotribe/scene_receiver_ui.cjs --long
+node monotribe/scene_receiver_ui.cjs --extended
 node monotribe/scene_delay_ui.cjs
 ```
 
 Append the published Live URL or a local HTML path to a browser command. The browser uses simulated MIDI ports and a muted Web Audio graph. It samples the backing after gain changes. An independent pitch check distinguishes both units of both patterns, while the visible slot distinguishes repeated occurrences. The deterministic checks also cover 40–240 BPM, output offsets from −50 to +100 ms, worker revisions, the step limit and a stalled scheduler.
+
+### Longer pauses and clock loss in 2.31
+
+The **--extended** option repeats the partial turn experiment with a frozen page and a separate Worker acting as the MIDI receiver. These are observations from one local muted Chromium run on Windows. No physical MIDI interface was involved.
+
+| Pause | Receiver or audio observation |
+| --- | --- |
+| 1,500 ms over two changes | 119 of 119 due messages processed during the pause |
+| 2,000 ms over two changes | 160 of 160 processed |
+| 2,000 ms across the end | 87 of 87 processed |
+| Stop before a 2,000 ms pause | Two confirmed attacks and releases. No attacks after Stop. |
+| Incoming 192 → 156 BPM, clock lost at pulse 239 | Guarded MIDI release received after 262.095 ms. Local audio stopped after 252.101 ms. |
+| Same loss on a port without cancellation | The existing slot's release arrived after 17.795 ms, about one pulse. Local audio stopped after 251.089 ms. |
+| Same port, loss earlier at pulse 215 | The page was blocked for 2,000 ms. The pending release arrived after 2,010.910 ms. Local audio stopped after 252.588 ms. |
+
+All three internal replays finished on the target audio frame with eight note pairs, 366 clocks and one Start and Stop each. All three dropout trials played just the five confirmed notes. The launch at pulse 240 stayed silent. No trial missed audio frames or echoed clock. The timing of the Worker is a separate measurement from the timestamp requested by Live.
+
+The [offline checks](test_scene_take.cjs) also freeze the scheduler for exactly 2.25 seconds, then test two longer pauses where advance scheduling runs out. A later resume skips missed jumps and rejoins the current slot. The immediate stop tests cover repeated pitches, bends and delayed attacks on an output without cancellation.
 
 ### A 1.2 second pause in 2.30
 
@@ -90,7 +116,7 @@ The [receiver rehearsal](scene_receiver_ui.cjs) uses a 61-step take that ends pa
 | Pause before two internal launches | Both changes land. The receiver hears all eight note pairs, 366 clocks and one Start and Stop. Check the requested and processed message counts inside the pause. |
 | Pause before the ending | The last release is queued before the pause. Audio ends on the recorded step. The receiver ends with an empty queue. |
 | Stop before a pause | Only the first two notes play. No future slot sounds during the pause or afterwards. |
-| Incoming 192 → 156 BPM, pause one pulse before launch | Only five notes play. Local audio fades after about 250 ms. Check the later MIDI release request and the separate Worker receipt time. No output clock is echoed. |
+| Incoming 192 → 156 BPM, pause one pulse before launch | Only five notes play. Local audio fades after about 250 ms. In 2.30 the MIDI release waited for the browser. In 2.31 check for a guarded release in the Worker. No output clock is echoed. |
 
 Worker delays reflect software scheduling. A message due very close to a pause boundary can land on either side. The rehearsal reports raw counts and checks individual delivery within the pause for deadlines at least 40 ms from both edges. The offline tests also check the final sustain at slower and faster tempos, negative and positive trim, and a 2.83-second gap that exhausts the reserve.
 

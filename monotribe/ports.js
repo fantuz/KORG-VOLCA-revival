@@ -123,11 +123,12 @@ globalThis.TribePorts=(()=>{
   const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'
   // Only an immutable, internally clocked replay knows the next slots and
   // deadlines. Keep the ordinary short queue for edits and incoming clock.
-  const replayLeadMs=1500
+  const replayLeadMs=2250
   function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0,replay,follower}={}) {
     const shift=offsetMs(offset)
     let cycle=0, next=0, previous, lastStamp=0, through, pending
-    const lookahead=replay&&typeof port.clear==='function'?replayLeadMs:25
+    const cancellable=typeof port.clear==='function'
+    const lookahead=replay&&cancellable?replayLeadMs:25
     let launchIndex=0, finishTime, tail
     function nextJump(){
       const item=replay.launches[launchIndex++]
@@ -141,6 +142,19 @@ globalThis.TribePorts=(()=>{
     // of the receiver. Keep a bounded list of gates in timestamp order.
     // A Stop should release a sounding key, never a future attack.
     const gates=[], sounding=new Set()
+    let guardAt
+    // A cancellable output can own the clock-loss deadline while the page
+    // is blocked. Only arm on an otherwise empty queue. Each new pulse can
+    // then cancel just these emergency messages without resending a beat,
+    // rolling back a CC, or racing an already scheduled attack.
+    function guard(wall){
+      if(!follower||!cancellable||lastStamp>=wall)return
+      for(const [id,end] of releases)if(end===Infinity){
+        guardAt=wall+timeout
+        port.send([128+(id>>7),id&127,0],guardAt)
+      }
+      if(guardAt!==undefined)for(const ch of wheels)port.send([224+ch,0,64],guardAt)
+    }
     function settle(time){
       let n=0
       for(const gate of gates){
@@ -157,7 +171,7 @@ globalThis.TribePorts=(()=>{
       if(status>>4===14&&key===0&&data[2]===64&&!wheels.has(ch))return
       lastStamp=Math.max(lastStamp,time)
       port.send(data,lastStamp)
-      if(replay&&(status>>4===8||status>>4===9))
+      if((replay||follower)&&(status>>4===8||status>>4===9))
         gates.push({id,at:lastStamp,on:status>>4===9})
       if(status>>4===9)releases.set(id,Infinity)
       if(status>>4===8)releases.set(id,lastStamp)
@@ -169,20 +183,33 @@ globalThis.TribePorts=(()=>{
       if(connected(port)){
         const time=now()
         let cleared=false
-        try{port.clear();cleared=true}catch{}
-        if(replay)settle(time)
+        // A due emergency release has no other events behind it. Clearing
+        // here could erase it while the output is still draining.
+        const expired=time>=guardAt
+        if(!expired)try{port.clear();cleared=true}catch{}
+        if(replay||follower)settle(time)
+        if(expired)sounding.clear()
         if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
-        for(const [id,end] of releases)if(replay&&cleared?sounding.has(id):end>=time){
+        for(const [id,end] of releases)if((replay||follower)?sounding.has(id):end>=time){
           try{port.send([128+(id>>7),id&127,0])}catch{}
+        }
+        // An adapter without clear() can still have an irrevocable attack
+        // waiting for positive trim. Do not leave that future key stranded.
+        if(!cleared)for(const {id,on,at} of gates)if(on&&releases.get(id)===Infinity){
+          try{port.send([128+(id>>7),id&127,0],at)}catch{}
         }
         // A future scene can already have queued a neutral bend. Clearing
         // that future must not strand the wheel of the still-playing slot.
-        for(const ch of resets)try{port.send([224+ch,0,64])}catch{}
+        if(!expired)for(const ch of resets)try{
+          port.send([224+ch,0,64])
+          if(!cleared&&lastStamp>time)port.send([224+ch,0,64],lastStamp)
+        }catch{}
       }
       releases.clear()
       gates.length=0
       sounding.clear()
       tail=null
+      guardAt=undefined
       wheels.clear()
       resets.clear()
       previous=undefined
@@ -251,7 +278,13 @@ globalThis.TribePorts=(()=>{
       if(replay)endStep=replay.steps
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
       const tick=position*24, ms=625/bpm, wall=now()
-      if(replay)settle(wall)
+      if(replay||follower)settle(wall)
+      if(guardAt!==undefined){
+        // A pulse queued behind a long pause cannot revive a lost clock.
+        if(wall>=guardAt)return false
+        port.clear()
+        guardAt=undefined
+      }
       if(finishTime!==undefined){
         // During a final sustain a moving incoming tempo can invalidate
         // the predicted release. Never clear an earlier queued attack,
@@ -371,6 +404,16 @@ globalThis.TribePorts=(()=>{
       }
       schedule(until)
       pulses(until)
+      // A non-cancellable port cannot renew a watchdog. Once all events
+      // preceding the next jump are committed and only one pulse remains,
+      // give the old slot its normal release time. The next slot still
+      // requires confirmation, including when output trim is negative.
+      if(follower&&!cancellable&&jump&&tick<jump.at&&jump.at-tick<=4&&until>=jump.at-1){
+        for(const [id,end] of releases)if(end===Infinity)
+          send([128+(id>>7),id&127,0],when(jump.at))
+        for(const ch of wheels)send([224+ch,0,64],when(jump.at))
+        wheels.clear()
+      }
       // A follower cannot anticipate the next incoming launch. It can
       // release the last held gate once no further event or jump is due.
       // Bound that prediction to the clock watchdog, even at low BPM.
@@ -382,7 +425,7 @@ globalThis.TribePorts=(()=>{
         // A held gate can extend beyond the final step. The end itself is
         // a release boundary, never a new attack or a seventh pulse.
         finishTime=when(endStep*24)
-        if(finalGate&&typeof port.clear==='function')
+        if(finalGate&&cancellable)
           tail={after:lastStamp,bpm,messages:[]}
         function finish(data){
           tail?.messages.push(data)
@@ -393,11 +436,12 @@ globalThis.TribePorts=(()=>{
         for(const ch of wheels)finish([224+ch,0,64])
         if(tail&&!tail.messages.length)tail=null
         if(started)send([0xfc],finishTime)
-      }
+      }else guard(wall)
     }
     return {advance,stop,clock,get finishing(){return finishTime>now()},revise(plan){pending=plan},
       get releaseState(){
         if(!follower&&!replay)return ''
+        if(guardAt!==undefined)return 'guarded'
         const time=now()
         let queued=false
         for(const end of releases.values()){
@@ -743,7 +787,7 @@ globalThis.TribePorts=(()=>{
     }
     function advance(position,bpm,time,endStep){
       if(playback?.clock&&external())clockChanged()
-      try{playback?.advance(position,bpm,time,endStep)}
+      try{return playback?.advance(position,bpm,time,endStep)}
       catch{
         silence()
         out.close()

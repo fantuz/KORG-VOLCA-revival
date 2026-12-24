@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.30</title>
+<title>Volca Revival Studio 2.31</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -168,7 +168,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.30</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.31</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -343,6 +343,34 @@
   <button id="tsRefresh">Read records</button><button id="tsExample">Try example</button>
   <button id="tsPairDemo">Compare two clips</button>
  </div>
+ <details id="trPanel" class="tsCard">
+  <summary>Recording timeline <span id="trCount"></span></summary>
+  <p>Compare up to 16 snapshots in list order. Keep the same physical unit on A and on B throughout. Each clip retains the original worksheet.</p>
+  <div class="actions">
+   <button id="trExample">Try three clips</button><button id="trAdd">Add current worksheet</button>
+   <button id="trImport">Add files</button><button id="trOpen">Open timeline</button>
+   <input type="file" hidden multiple accept=".json" id="trImportFile">
+   <input type="file" hidden accept=".json" id="trOpenFile">
+  </div>
+  <div id="trBody" hidden>
+   <div class="actions trPick"><button id="trA">Unit A</button><button id="trB">Unit B</button><span>Minimum changes per step · ! review</span></div>
+   <div id="trGrid" role="group" aria-label="Minimum setting changes"></div>
+   <output id="trNote" aria-live="polite"></output>
+   <div id="trRows"></div>
+   <p id="trWarning" hidden></p>
+   <div class="actions">
+    <select id="trClip" aria-label="Clip to edit"></select><button id="trUp">Earlier</button><button id="trDown">Later</button><button id="trRemove">Remove</button>
+   </div>
+   <div class="trRange">
+    <label>Recording name<input id="trSource" maxlength="100" autocomplete="off" placeholder="Optional source"></label>
+    <label>Start (ms)<input id="trStart" type="number" min="0" max="86400000" step="1" autocomplete="off"></label>
+    <label>End (ms)<input id="trEnd" type="number" min="0" max="86400000" step="1" autocomplete="off"></label>
+   </div>
+   <p>Use the same recording name for ranges on one time axis. Check for overlaps before inferring a change.</p>
+   <div class="actions"><button id="trApply">Apply range</button><button id="trSave">Save timeline</button><button id="trClear">Clear timeline</button></div>
+  </div>
+  <output id="trStatus" role="status"></output>
+ </details>
  <div id="tsUnits"></div>
  <h3 id="tsOrder"></h3>
  <div id="tsTimeline"></div>
@@ -672,6 +700,12 @@
  <label>Response<select id="latencyMode" aria-describedby="stageHelp"><option value="balanced">Balanced</option><option value="live">Live · shorter lead</option><option value="stage">Stage · prepared sets</option></select></label>
  <p id="stageHelp">Stage starts 100 ms ahead and queues up to 400 ms of steps. Edits can miss queued notes. External MIDI clock sets its own pace.</p>
  <p id="timingStatus"></p>
+ <details id="playPrep" class="benchPanel">
+  <summary>Warm up Play</summary>
+  <p>Before the first Play, open the audio output in silence. Choose Live for a shorter lead. Keep MIDI disconnected and Overdub off. Release the output here before using it, or close this panel and press Play when ready.</p>
+  <div class="actions"><button id="warmPlay">Warm up Play</button><button id="releasePlay" hidden>Release audio</button></div>
+  <output id="warmStatus" role="status">Optional for this session. No recording or MIDI access.</output>
+ </details>
  <details id="takePrep" class="benchPanel">
   <summary>Prepare recording</summary>
   <p>Before a live set, start the audio clock and load the WAV writer in silence. Use internal timing with MIDI disconnected and Overdub off. No take starts until you press Record set.</p>
@@ -844,6 +878,7 @@
 <script src="inspection.js"></script>
 <script src="archive_history.js"></script>
 <script src="archive_compare.js"></script>
+<script src="tribe_ranges.js"></script>
 <script src="tribe_sync.js"></script>
 <script src="preserve.js"></script>
 </body>

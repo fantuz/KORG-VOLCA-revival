@@ -47,7 +47,8 @@ async function trial(page,mode,blockMs,atPulse){
   ok(data.triggerPulse>=atPulse&&data.triggerPulse<atPulse+6)
   eq(data.missed,0)
   eq(data.echoes,0)
-  eq(data.clears,1)
+  if(master)eq(data.clears,1)
+  else ok(data.clears>1)
   eq(data.transport,master?[250,252]:[])
   eq(data.attacks.map(e=>e.note),expected)
   eq(data.releases.map(e=>e.note),expected)
@@ -59,9 +60,9 @@ async function trial(page,mode,blockMs,atPulse){
   if(!master)ok((await page.locator('#midiState').textContent()).includes('Clock lost'))
   if(lost){
     // No pulse confirmed the last requested jump. Audio closes at the
-    // watchdog. Releasing MIDI still requires the blocked page to resume.
+    // watchdog. The output already owns a matching emergency release.
     ok(Math.abs(report.audioAfterPulseMs-250)<40)
-    ok(report.releaseAfterPulseMs>=460&&report.releaseAfterPulseMs<750)
+    ok(Math.abs(report.releaseAfterPulseMs-250)<40)
     return
   }
   ok(Math.abs(report.midiLaunchMs)<45)

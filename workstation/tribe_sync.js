@@ -265,6 +265,7 @@ globalThis.TribeSync=(()=>{
     const dialog=$('tribeSync'),note=$('tsStatus')
     let w,selected=0,edited=false,loading=false,validInput=true,saved,side='A',pad=0
     const msg=(s,bad=false)=>{note.textContent=s;note.classList.toggle('tsBad',bad)}
+    const timeline=TribeRanges.mount(()=>validInput?w:null,()=>loading)
     const replace=()=>!edited||confirm('Discard this unsaved worksheet? The instrument records stay unchanged.')
     const active=()=>cycles(w)[selected]
     function populate(){
@@ -561,7 +562,7 @@ globalThis.TribeSync=(()=>{
     async function readSheet(input,compare){
       const file=input.files[0]
       input.value=''
-      if(!file||loading||(!compare&&!replace()))return
+      if(!file||loading||timeline.reading()||(!compare&&!replace()))return
       loading=true
       const controls=[...dialog.querySelectorAll('button:enabled,select:enabled,input:enabled')]
       controls.forEach(el=>el.disabled=true)
@@ -588,9 +589,10 @@ globalThis.TribeSync=(()=>{
     $('tsFile').onchange=()=>readSheet($('tsFile'),false)
     $('tsEarlier').onclick=()=>$('tsEarlierFile').click()
     $('tsEarlierFile').onchange=()=>readSheet($('tsEarlierFile'),true)
-    dialog.oncancel=e=>{if(loading||!replace())e.preventDefault()}
-    $('tsClose').onclick=()=>{if(!loading&&replace())dialog.close()}
+    dialog.oncancel=e=>{if(loading||timeline.reading()||!replace()||!timeline.mayClose())e.preventDefault()}
+    $('tsClose').onclick=()=>{if(!loading&&!timeline.reading()&&replace()&&timeline.mayClose())dialog.close()}
     dialog.onclose=()=>{
+      timeline.reset();$('trPanel').open=false
       use(sheet());w=null;msg('')
     }
     $('prTribeOpen').onclick=()=>{
@@ -601,5 +603,5 @@ globalThis.TribeSync=(()=>{
     }
   }
   return {sheet,example,review,parse,mount,append,remove,series,changes,maxCycles,snapshot,withLights,possibilities,
-    selectView,comparePanel,pair,openFile,examplePair}
+    selectView,comparePanel,pair,openFile,examplePair,assignments,viewOf,validate}
 })()

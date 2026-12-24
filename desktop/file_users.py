@@ -6,8 +6,8 @@ import time
 
 
 # Windows SDK RestartManager.h, RM_PROCESS_INFO. Keep the two UTF-16 buffers
-# opaque. No application name, PID, service name or process timestamp leaves
-# the query. "fixture" only identifies the known reader in the guard fixture.
+# opaque. Only aggregate counts leave the comparison. Never put process
+# identifiers, creation times, application or service names in the log.
 class _Entry(c.Structure):
     _fields_ = [("pid", c.c_uint32), ("created", c.c_uint32 * 2),
                 ("app", c.c_uint16 * 256), ("service", c.c_uint16 * 64),
@@ -33,7 +33,62 @@ def _manager():
     return dll
 
 
-def _query(path, fixture_pid):
+def _created(pid):
+    """Look up only a known, live test process, never an arbitrary file user."""
+    kernel = c.WinDLL("kernel32.dll", winmode=0x800)
+    kernel.OpenProcess.argtypes = [c.c_uint32, c.c_int, c.c_uint32]
+    kernel.OpenProcess.restype = c.c_void_p
+    kernel.CloseHandle.argtypes = [c.c_void_p]
+    stamp = c.c_uint32 * 2  # FILETIME, matching RM_UNIQUE_PROCESS
+    kernel.GetProcessTimes.argtypes = [c.c_void_p] + [c.POINTER(stamp)] * 4
+    handle = kernel.OpenProcess(0x1000, 0, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        created = stamp()
+        if kernel.GetProcessTimes(handle, c.byref(created), stamp(), stamp(), stamp()) and any(created):
+            return tuple(created)
+    finally:
+        kernel.CloseHandle(handle)
+    return None
+
+
+def test_processes(*pids):
+    """Capture identity while the test processes are alive, without keeping handles."""
+    known = {}
+    for pid in pids:
+        if type(pid) is not int or not 0 < pid < 2**32:
+            continue
+        try:
+            known[pid] = _created(pid)
+        except (OSError, AttributeError, ValueError, c.ArgumentError):
+            known[pid] = None
+    return known
+
+
+def _counts(entries, known):
+    categories = {}
+    matches = dict(test=0, other=0, uncertain=0)
+    for row in entries:
+        category = _TYPES.get(row.app_type, "other")
+        categories[category] = categories.get(category, 0) + 1
+        if known is None:
+            continue
+        # A missing time or a reused PID cannot establish a test match.
+        match = "uncertain"
+        if row.pid and any(row.created) and known:
+            if row.pid not in known:
+                match = "other"
+            elif tuple(row.created) == known[row.pid]:
+                match = "test"
+        matches[match] += 1
+    result = dict(state="observed", categories=categories)
+    if known is not None:
+        result.update(matches=matches, verifiedTestProcesses=sum(v is not None for v in known.values()))
+    return result
+
+
+def _query(path, known):
     api = _manager()
     handle = c.c_uint32()
     error = api.RmStartSession(c.byref(handle), 0, c.create_unicode_buffer(33))
@@ -52,36 +107,31 @@ def _query(path, fixture_pid):
         ended = api.RmEndSession(handle)
     if error or ended or count.value > len(entries):
         return dict(state="unknown", winerror=error or ended or 234)
-    users = {}
-    for i in range(count.value):
-        row = entries[i]
-        category = "fixture" if row.pid == fixture_pid else _TYPES.get(row.app_type, "other")
-        users[category] = users.get(category, 0) + 1
-    return dict(state="observed", categories=users)
+    return _counts(entries[:count.value], known)
 
 
-def snapshot(path, *, fixture_pid=None):
+def snapshot(path, *, known=None):
     """An unavailable or empty observation says nothing about exclusive access."""
     try:
-        return _query(path, fixture_pid)
+        return _query(path, known)
     except (OSError, AttributeError, ValueError, c.ArgumentError):
         return dict(state="unknown")
 
 
-def _observe(paths, role, origin):
+def _observe(paths, role, origin, known):
     start = time.monotonic()
-    observation = snapshot(paths[role])
+    observation = snapshot(paths[role], known=known)
     return dict(fileRole=role, startedMs=round((start - origin) * 1000),
                 endedMs=round((time.monotonic() - origin) * 1000), **observation)
 
 
-def after_conflict(paths, gate, origin):
+def after_conflict(paths, gate, origin, known=None):
     """Inspect only files still busy at the deadline. Leave results unchanged."""
-    return [_observe(paths, row["fileRole"], origin) for row in gate
+    return [_observe(paths, row["fileRole"], origin, known) for row in gate
             if row["result"] == "still-busy" and row["codes"][-1] in (32, 33)]
 
 
-def after_release(paths, initial, followup, origin):
+def after_release(paths, initial, followup, origin, known=None):
     """Compare aggregate counts only after a successful delayed read."""
     previous = {item["fileRole"]: item for item in initial}
     result = []
@@ -90,7 +140,7 @@ def after_release(paths, initial, followup, origin):
         if role not in previous or row["result"] != "available" or row["codes"][-1] != 0:
             continue
         before = previous[role]
-        after = _observe(paths, role, origin)
+        after = _observe(paths, role, origin, known)
         first_free = row["samplesMs"][-1]
         # A slow first query can overlap the successful read. Categorize
         # that result as unknown, even if both queries returned a list.
@@ -98,5 +148,15 @@ def after_release(paths, initial, followup, origin):
         if (before["state"] == after["state"] == "observed"
                 and before["endedMs"] < first_free <= after["startedMs"]):
             comparison = "same" if before["categories"] == after["categories"] else "changed"
+        if known is not None:
+            # A denial on each side of the first query gives stronger
+            # evidence than a single read followed by an unobserved gap.
+            denied_again = next((ms for ms, code in zip(row["samplesMs"], row["codes"])
+                                 if code == 32 and ms > before["endedMs"]), None)
+            outcome = "unknown"
+            if (comparison != "unknown" and denied_again is not None
+                    and all("matches" in r and not r["matches"]["uncertain"] for r in (before, after))):
+                outcome = "same" if before["matches"] == after["matches"] else "changed"
+            after.update(deniedAgainMs=denied_again, matchComparison=outcome)
         result.append(dict(firstFreeMs=first_free, comparison=comparison, **after))
     return result

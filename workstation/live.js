@@ -111,6 +111,7 @@ function lostRoute(text,following){
 // A device list change can be an unrelated camera or microphone. Keep a
 // moving clock and every take running until the musician chooses to reset.
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+  if(playWarm)endPlayWarm('Device list changed. Check your output and warm up again.',true)
   if(ctx&&$('audioRecovery').hidden){
     preparingTake?.abort()
     $('prepareStatus').textContent='Device list changed. Check your output and prepare again.'
@@ -295,6 +296,7 @@ $('connect').onclick=applyRouting
 deviceFields()
 inputFields()
 function suspendStudio(reason){
+  endPlayWarm('Warm up again after restoring audio.')
   preparingTake?.abort()
   $('prepareStatus').textContent='Prepare again after restoring audio.'
   const owner=ctx,wasActive=owner||ports.input||ports.output||ports.opening||playing||recordPending||write

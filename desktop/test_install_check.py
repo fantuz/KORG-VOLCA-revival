@@ -2,7 +2,7 @@
 
 from contextlib import redirect_stdout
 import ctypes
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
@@ -190,6 +190,8 @@ class InstallTests(unittest.TestCase):
                       files=files) for s in setup_steps.EXIT_ORDER]
         verified = dict(setup, setupSteps=setup_steps.STEPS, busyDestination=busy)
         for wrong in (None, reads[:-1], reads[::-1],
+                      [*reads[:3], *reads[5:]],  # Archival ten-exit sequence cannot approve 2.31.
+                      [*reads[:3], reads[4], reads[3], *reads[5:]],
                       [reads[0], *reads[2:]],
                       [reads[0], reads[2], *reads[2:]],
                       [dict(reads[0], driverDoneMs=21000, appClosedMs=20001), *reads[1:]],
@@ -340,7 +342,7 @@ class InstallTests(unittest.TestCase):
                 return
             label = "pending" if phase == "open" else phase
             payload = dict(trial.before, samples=3)
-            if phase == "launch-only":
+            if phase in ("launch-only", "launch-repeat"):
                 del payload["project"]
             (work / (label + ".json")).write_text(json.dumps(payload))
 
@@ -456,7 +458,7 @@ class InstallTests(unittest.TestCase):
 
     def test_busy_control_with_no_confirmed_release_fails(self):
         self.through_setup_step("seed")
-        self.read_probe.side_effect = [0]*6 + [32] + [0]*6 + [2]
+        self.read_probe.side_effect = [0]*12 + [32] + [0]*6 + [2]
         with self.assertRaisesRegex(ValueError, "busy Windows destination"):
             self.run_setup_step("busy")
         self.assertFalse(self.receipt.exists())
@@ -554,12 +556,12 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(later["samplesMs"][-2:], [5000, 5250])
         self.through_setup_step("seed")
         self.process_count.side_effect = subprocess.TimeoutExpired("PRIVATE", 8)
-        # Three controls succeed without a competing installer. Replay all
+        # Five controls succeed without a competing installer. Replay all
         # recorded read results in order on the subsequent busy control.
         executable, editor, metadata = gate
-        self.read_probe.side_effect = ([0]*6 + [32] + [0]*3 + [r["codes"][0] for r in gate]
+        self.read_probe.side_effect = ([0]*12 + [32] + [0]*3 + [r["codes"][0] for r in gate]
                                        + executable["codes"][1:] + later["codes"])
-        times = ([0]*9 + [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:])
+        times = ([0]*15 + [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:])
         for previous, current in zip([times[-1], *later["samplesMs"][:-1]], later["samplesMs"], strict=True):
             times.extend([previous, current])
         with (patch.object(guard, "time") as clock,
@@ -581,7 +583,7 @@ class InstallTests(unittest.TestCase):
         self.assertFalse((pack.BUILD / "setup-test/step-busy.json").exists())
         self.assertFalse(self.receipt.exists())
 
-    def test_resource_query_keeps_only_categories_and_discards_process_details(self):
+    def test_resource_query_keeps_only_counts_and_discards_process_details(self):
         self.assertEqual(ctypes.sizeof(file_users._Entry), 668)
         self.assertEqual(file_users._Entry.app_type.offset, 652)
         api = Mock()
@@ -595,16 +597,63 @@ class InstallTests(unittest.TestCase):
             for i, kind in enumerate([1, 2, 3, 5, 123456]):
                 entries[i].app_type = kind
                 entries[i].pid = 70200 + i
+                entries[i].created[:] = [i + 1, 44444] if i != 4 else [0, 0]
                 entries[i].app[0] = ord("X")
                 entries[i].session = 11111
             return 0
 
         api.RmGetList.side_effect = users
-        lookup = file_users.snapshot(self.root / "PRIVATE", fixture_pid=70203)
-        self.assertEqual(lookup, dict(state="observed", categories=dict(window=2, service=1, fixture=1, other=1)))
+        # One unknown start, one reused ID, one untracked user, one
+        # exact match and a Restart Manager entry lacking a start time.
+        with patch.object(file_users, "_created", side_effect=[OSError("PRIVATE"), (123, 44444), (4, 44444)]):
+            known = file_users.test_processes(70200, 70201, 70203)
+        lookup = file_users.snapshot(self.root / "PRIVATE", known=known)
+        self.assertEqual(lookup, dict(state="observed", categories=dict(window=2, service=1, console=1, other=1),
+                                      matches=dict(test=1, other=1, uncertain=3), verifiedTestProcesses=2))
         api.RmEndSession.assert_called_once()
         api.RmShutdown.assert_not_called()
         api.RmRestart.assert_not_called()
+
+    def test_driver_uses_only_private_identity_frame_and_no_stale_identities(self):
+        trial = setup_steps.ObservedUpgrade(None, self.root, {}, app=None, readings=[])
+        fake = Mock(pid=70167)
+        fake.poll.return_value = None
+        for frame in [b"", b"VR31", b"bad!1234", b"VR31" + bytes(4), b"VR31" + (70205).to_bytes(4, "little")]:
+            trial.known = {}
+            fake.stdout = BytesIO(frame)
+            with patch.object(file_users, "_created", return_value=(45, 56)):
+                trial.identify_driver(fake)
+            if len(frame) == 8 and frame.startswith(b"VR31") and any(frame[4:]):
+                self.assertEqual(set(trial.known), {os.getpid(), fake.pid, 70205})
+            else:
+                self.assertEqual(trial.known, {})
+
+    def test_setup_driver_capture_uses_private_pipe_and_preserves_exit_status(self):
+        trial = setup_steps.ObservedUpgrade(None, self.root, {}, app=None, readings=[])
+        trial.executable = self.root / "placeholder"
+        for alive, status in [(True, 0), (False, 75)]:
+            trial.known = {}
+            fake = Mock(pid=70167, stdout=BytesIO(b"VR31" + (70205).to_bytes(4, "little")))
+            fake.poll.return_value = None if alive else status
+            fake.wait.return_value = status
+            with (patch.object(subprocess, "Popen") as start,
+                  patch.object(file_users, "_created", return_value=(45, 56)) as created):
+                start.return_value.__enter__.return_value = fake
+                if status:
+                    with self.assertRaises(subprocess.CalledProcessError) as result:
+                        trial.run_driver("open", pack.VERSION)
+                    self.assertEqual(result.exception.returncode, 75)
+                else:
+                    trial.run_driver("seed", upgrade.PREVIOUS)
+                self.assertIs(start.call_args.kwargs["stdout"], subprocess.PIPE)
+                self.assertEqual(start.call_args.kwargs["env"]["STUDIO_SETUP_OBSERVER"], "pipe")
+                self.assertEqual(created.call_count, 3 if alive else 0)
+                self.assertEqual(len(trial.known), 3 if alive else 0)
+
+    def test_missing_private_frame_never_classifies_a_user_as_known_or_other(self):
+        entry = file_users._Entry(pid=123, app_type=4)
+        entry.created[:] = [7, 9]
+        self.assertEqual(file_users._counts([entry], {})["matches"], dict(test=0, other=0, uncertain=1))
 
     def test_unavailable_resource_query_closes_only_started_sessions(self):
         self.manager.side_effect = None
@@ -639,12 +688,61 @@ class InstallTests(unittest.TestCase):
                       patch.object(file_users, "time") as watch):
                     watch.monotonic.side_effect = [12.52, 12.56]
                     after, = file_users.after_release(paths, samples, follow, 10)
-                lookup.assert_called_once_with("html")
+                lookup.assert_called_once_with("html", known=None)
                 self.assertEqual(after, dict(fileRole="editor", startedMs=2520, endedMs=2560,
                                              firstFreeMs=2500, comparison=expected, **result))
         self.assertEqual(json.dumps([gate, follow]), original)
         self.assertEqual(file_users.after_release(paths, [], follow, 10), [])
         self.assertEqual(file_users.after_release(paths, gate, [], 10), [])
+
+    def test_replay_230_sharing_windows_and_bracket_private_match_counts(self):
+        archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.30.json"
+        attempts = json.loads(archive.read_bytes())["interruptedAttempts"]
+        self.assertEqual([r["stage"] for r in attempts], ["restart", "retry-restart"])
+        for attempt, first_free in zip(attempts, [5015, 6265], strict=True):
+            events = [r for r in attempt["exitReads"] if r["stage"] == attempt["stage"]]
+            gate = [r for r in events if r["phase"] == "exit-read"]
+            later, = [r for r in events if r["phase"] == "exit-followup"]
+            initial, = [r for r in events if r["phase"] == "exit-resources"]
+            released, = [r for r in events if r["phase"] == "exit-resources-after"]
+            self.assertFalse(guard.released(gate[0]))
+            self.assertEqual(later["samplesMs"][-1], first_free)
+            # 2.30 has no identity evidence. Exercise missing and synthetic
+            # identities on its actual query intervals without attributing it.
+            paths = {"executable": self.root / "PRIVATE"}
+            timing = [r[k]/1000 for r in (initial, released) for k in ("startedMs", "endedMs")]
+            for known, seen, outcome in [({}, (7, 8), "unknown"),
+                                         ({123: (7, 8)}, (7, 8), "changed"),
+                                         ({123: (7, 9)}, (7, 8), "unknown")]:
+                user = file_users._Entry(pid=123, app_type=5)
+                user.created[:] = seen
+                before = file_users._counts([user], known)
+                after = file_users._counts([], known)
+                with (patch.object(file_users, "_query", side_effect=[before, after]) as lookup,
+                      patch.object(file_users, "time") as clock):
+                    clock.monotonic.side_effect = timing
+                    hints = file_users.after_conflict(paths, gate, 0, known)
+                    result, = file_users.after_release(paths, hints, [later], 0, known)
+                    self.assertEqual([c.args[1] for c in lookup.call_args_list], [known, known])
+                self.assertEqual((result["matchComparison"], result["deniedAgainMs"]), (outcome, 2250))
+                self.assertEqual(result["comparison"], "changed")
+                self.assertFalse(guard.released(gate[0]))
+                if outcome == "changed":
+                    report = self.root / f"{attempt['stage']}.jsonl"
+                    with progress.recording(report, "host", "test"):
+                        progress.event("exit-resources", stage=attempt["stage"], **hints[0])
+                        progress.event("exit-resources-after", stage=attempt["stage"], **result)
+                    self.assertIn("test 1 · other 0 · uncertain 0", progress.summary(report))
+                    self.assertIn("test match counts changed", progress.summary(report))
+                    self.assertNotIn("PRIVATE", report.read_text())
+                    self.assertNotIn("pid", report.read_text())
+                    # No intervening denial or overlapping queries cannot prove a change.
+                    for end in (first_free-1, first_free):
+                        with (patch.object(file_users, "_query", return_value=after),
+                              patch.object(file_users, "time") as clock):
+                            clock.monotonic.side_effect = timing[2:]
+                            r, = file_users.after_release(paths, [dict(hints[0], endedMs=end)], [later], 0, known)
+                        self.assertEqual((r["matchComparison"], r["deniedAgainMs"]), ("unknown", None))
 
     def test_replay_228_seed_lock_keeps_a_resource_hint_separate_from_the_failure(self):
         archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.28.json"
@@ -898,9 +996,16 @@ class InstallTests(unittest.TestCase):
         data = json.loads(self.receipt.read_bytes())
         self.assertEqual(data["setupSteps"], setup_steps.STEPS)
         self.process_count.assert_not_called()
-        self.assertEqual([x["stage"] for x in data["exitReads"][:5]],
-                         ["seed", "launch-only", "reopen-only", "reopen-reader", "reopen"])
-        self.assertEqual(len(data["exitReads"]), 10)
+        self.assertEqual([x["stage"] for x in data["exitReads"][:7]],
+                         ["seed", "launch-only", "reopen-only", "reopen-repeat", "launch-repeat",
+                          "reopen-reader", "reopen"])
+        self.assertEqual(len(data["exitReads"]), 12)
+        controls = {r["stage"]: r["lastAvailableMs"] for r in data["exitReads"]}
+        comparison, = [json.loads(line) for line in journal.read_text().splitlines()
+                       if json.loads(line)["phase"] == "reopen-comparison"]
+        self.assertEqual(comparison["importAfterLaunchMs"], controls["reopen-only"] - controls["launch-only"])
+        self.assertEqual(comparison["importBeforeLaunchMs"], controls["reopen-repeat"] - controls["launch-repeat"])
+        self.assertIn("Import minus launch", summary)
         self.assertEqual(data["busyDestination"]["readerControlCode"], 32)
         self.assertEqual(data["busyDestination"]["before"], data["busyDestination"]["after"])
         self.assertTrue(data["busyDestination"]["projectReopened"])

@@ -131,6 +131,10 @@ def summary(path):
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
             detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"
+        if row["phase"] == "reopen-comparison":
+            label = "Import minus launch"
+            detail = (f"Launch first {row['importAfterLaunchMs']:+d} ms"
+                      f" · import first {row['importBeforeLaunchMs']:+d} ms")
         if row["phase"] == "exit-processes":
             duration = f"{row['startedMs']}–{row['endedMs']} ms"
             count = row["matchingProcesses"]
@@ -142,6 +146,11 @@ def summary(path):
             if row["state"] == "observed":
                 counts = ", ".join(f"{k} {n}" for k, n in sorted(row["categories"].items()))
                 detail = "Restart Manager · " + (counts or "no users reported")
+                if "matches" in row:
+                    matches = row["matches"]
+                    detail += (f" · test {matches['test']} · other {matches['other']}"
+                               f" · uncertain {matches['uncertain']}"
+                               f" · verified test processes {row['verifiedTestProcesses']}")
             else:
                 detail = "Restart Manager unavailable"
                 if "winerror" in row:
@@ -150,6 +159,10 @@ def summary(path):
             if row["phase"] == "exit-resources-after":
                 detail += (f" · first free read {row['firstFreeMs']} ms"
                            f" · category counts {row['comparison']} · original check failed")
+                if "matchComparison" in row:
+                    detail += f" · test match counts {row['matchComparison']}"
+                    if row["deniedAgainMs"] is not None:
+                        detail += f" · conflict reconfirmed at {row['deniedAgainMs']} ms"
         if row["phase"] in ("setup-recheck", "exit-read", "exit-followup"):
             label = row["fileRole"]
             duration = f"{row['samplesMs'][-1]} ms"

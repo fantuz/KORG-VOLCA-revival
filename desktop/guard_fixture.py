@@ -173,12 +173,13 @@ with open("resource-reader.txt", "rb") as reader:
             if reader.stdout.readline().strip() != b"ready":
                 raise ValueError("Resource reader failed to start")
             code = guard.exclusive_error(path)
-            during = file_users.snapshot(path, fixture_pid=reader.pid)
+            known = file_users.test_processes(os.getpid(), reader.pid)
+            during = file_users.snapshot(path, known=known)
         finally:
             reader.stdin.close()
         if reader.wait(timeout=10) != 0:
             raise ValueError("Resource reader failed to close")
-    after = file_users.snapshot(path)
+    after = file_users.snapshot(path, known=known)
     released = guard.observe(path, "editor")
     print(json.dumps(dict(fixture="resource-reader", readerCode=code, during=during,
                           after=after, recheck=released)), flush=True)
@@ -191,6 +192,7 @@ def long_reader(root):
     path = root / "held-after-exit.txt"
     path.write_bytes(b"old")
     paths = {"executable": path}
+    known = file_users.test_processes(os.getpid())
     with path.open("rb") as reader:
         release = Timer(3, reader.close)
         start = time.monotonic()
@@ -198,10 +200,10 @@ def long_reader(root):
         try:
             gate = guard.observe_roles(paths, start=start)
             with ThreadPoolExecutor(max_workers=1) as pool:
-                users = pool.submit(file_users.after_conflict, paths, gate, start)
+                users = pool.submit(file_users.after_conflict, paths, gate, start, known)
                 later = guard.follow_sharing(paths, gate, start)
                 during = users.result()
-            after = file_users.after_release(paths, during, later, start)
+            after = file_users.after_release(paths, during, later, start, known)
         finally:
             release.join()
     print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later,

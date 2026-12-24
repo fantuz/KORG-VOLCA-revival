@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.31 · Warm up Play and recording timelines](https://github.com/fantuz/KORG-VOLCA-revival/issues/278)
+
+| Try it | What changed |
+| --- | --- |
+| [Warm up Play](workstation/mac-timing-2.31.md) | Prepare a local audio output ahead of a Live start and release it if plans change. The default cold path remains available. |
+| [Mac studies](.github/workflows/studio-mac-231.yml) | Compare both launch orders, six full clock runs and a near-deadline edit using the actual desktop packages. |
+| [Replay a saved scene](monotribe/scenes.md) | Allow 2.25 seconds of advance scheduling on the internal clock and guard MIDI release during external clock loss. |
+| [Windows diagnostics](desktop/install_check.md) | Repeat launch-only and import visits in both orders. Keep process identities private and preserve the two-second refusal. |
+| [MONOTRIBE timeline](workstation/guide-2.31.md) | Compare up to 16 snapshots of both units. Review contradictory observations without filling gaps in the original records. |
+
 ## [Studio 2.30 · Dense passages and longer scene playback](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.30.0) · 24 December 2026
 
 | Try it | What changed |

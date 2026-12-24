@@ -19,7 +19,7 @@ def render():
     for name in ("samples", "synth", "automation", "../monotribe/panel", "../monotribe/performance", "../monotribe/audio", "project", "../monotribe/studio", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
                  "recorder", "mix", "lmms", "session", "stems", "latency", "audio_health", "output_clock", "benchmark", "long_rehearsal", "app", "panel", "tribe_motion", "tribe_original", "live", "maps", "automation_ui", "timing_compare", "rig", "output_ui", "arrange", "beatgrid", "exchange",
                  "rehearsal", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview", "../recovery/transaction",
-                 "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive", "inspection", "archive_history", "archive_compare", "tribe_sync",
+                 "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive", "inspection", "archive_history", "archive_compare", "tribe_ranges", "tribe_sync",
                  "preserve"):
         marker = f'<script src="{name}.js"></script>'
         code = source(name + ".js")

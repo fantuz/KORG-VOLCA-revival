@@ -11,11 +11,11 @@ import sys
 from . import pack, release
 from .progress import phase
 
-PREVIOUS = "2.29.0"
+PREVIOUS = "2.30.0"
 # Pin the published packages. The independent rebuild has different hashes.
-HISTORY = pack.ROOT / "workstation/installations-2.29.json"
-HISTORY_SHA = "f458734d63c085b2af6ba50753b1e1632eacfb4c85b9a92d33e7b00f70ad36f9"
-EDITOR_SHA = "a3deb39a85b3a1fa8a2e391760dd56c04c99fee25d6a8c45dc29b4795eb65e02"
+HISTORY = pack.ROOT / "workstation/installations-2.30.json"
+HISTORY_SHA = "ac6cb0ca3a567dfe3e01c9a0fed2f112678c767733efe68fe8dbe68176e57c89"
+EDITOR_SHA = "4537d791d3fd7167a4b2d02e3297ad0750d3a713cf5ac1e13bccba4477d7e25b"
 WINDOWS = "Windows-X64"
 EDITIONS = {"setup": "-setup.exe", "portable": ".zip"}
 DRIVER = Path(__file__).with_suffix(".cjs")
@@ -195,10 +195,13 @@ class Upgrade:
             self.drive(stage, version)
             self.exits.append(stage)
 
+    def run_driver(self, phase, version):
+        pack.run("node", DRIVER, self.executable, self.work, version, phase, timeout=150)
+
     def drive(self, phase, version):
         print(f"Testing {phase} on installed {version}", flush=True)
         try:
-            pack.run("node", DRIVER, self.executable, self.work, version, phase, timeout=150)
+            self.run_driver(phase, version)
         except subprocess.CalledProcessError as error:
             if phase != "open" or error.returncode != INTERRUPT_EXIT:
                 raise

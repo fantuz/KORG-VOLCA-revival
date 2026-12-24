@@ -10,6 +10,7 @@ const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
 const reopenProfiles=new Map([['launch-only','launched-only'],['reopen-only','reopened-only'],
+  ['reopen-repeat','reopened-repeat'],['launch-repeat','launched-repeat'],
   ['reopen-reader','reopened-reader'],['reopen','reopened']])
 
 async function closeAndWait(app,timeout=20000,onExit=null){
@@ -82,7 +83,7 @@ async function exercise(page,work,phase,version){
     return
   }
   const earlier=JSON.parse(fs.readFileSync(state))
-  const launchOnly=phase==='launch-only'
+  const launchOnly=phase==='launch-only'||phase==='launch-repeat'
   if(!launchOnly)assert.equal(digest(fs.readFileSync(file)),earlier.project)
   const before=await inspect()
   assert.equal(before.pin,earlier.checkpoint)
@@ -146,6 +147,14 @@ async function main(){
     args:['--mute-audio','--user-data-dir='+profile]})
   let result
   try{
+    // Only the Setup observer connects this private pipe. Never write
+    // identities to the journal, installation receipt or diagnostic logs.
+    if(setup&&process.env.STUDIO_SETUP_OBSERVER==='pipe'&&!process.stdout.isTTY){
+      const frame=Buffer.alloc(8)
+      frame.write('VR31')
+      frame.writeUInt32LE(app.process().pid,4)
+      process.stdout.write(frame)
+    }
     const page=await app.firstWindow({timeout:30000})
     const actual=await app.evaluate(({app})=>({version:app.getVersion(),profile:app.getPath('userData'),
       dir:app.getAppPath(),exe:app.getPath('exe')}))

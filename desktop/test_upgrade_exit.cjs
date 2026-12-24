@@ -37,7 +37,7 @@ test('an abnormal exit cannot publish a successful stamp',async()=>{
   assert.equal(stamped,false)
 })
 
-for(const stage of ['launch-only','reopen-only']){
+for(const stage of ['launch-only','reopen-only','reopen-repeat','launch-repeat']){
   test(stage+' verifies the draft independently of Project MIDI import',async t=>{
     const work=fs.mkdtempSync(path.join(os.tmpdir(),'studio-exit-'))
     const file=name=>path.join(work,name)
@@ -51,8 +51,9 @@ for(const stage of ['launch-only','reopen-only']){
     const previous={draft:digest(JSON.stringify(draft)),checkpoint:'saved',project:digest(bytes)}
     fs.writeFileSync(file('earlier.json'),JSON.stringify(previous))
     fs.writeFileSync(file(stage+'-finished'),'')
-    // No Project MIDI exists on disk for launch-only. Any attempted read fails.
-    if(stage==='reopen-only')fs.writeFileSync(file('Performance.mid'),bytes)
+    // No Project MIDI exists on disk for either launch. Any attempted read fails.
+    const launch=stage.startsWith('launch-')
+    if(!launch)fs.writeFileSync(file('Performance.mid'),bytes)
     let imported=0,exported=0,checks=0
     const context=vm.createContext({
       StudioPreservation:{},ports:{},playing:false,draftPaused:false,unsavedProject:false,
@@ -78,7 +79,7 @@ for(const stage of ['launch-only','reopen-only']){
     }
     const result=await exercise(page,work,stage,'1.2.0')
     assert.ok(fs.existsSync(file(stage+'-ready')))
-    if(stage==='launch-only'){
+    if(launch){
       assert.deepEqual([imported,exported,checks],[0,0,3])
       assert.deepEqual(result,{draft:previous.draft,checkpoint:previous.checkpoint,samples:3})
     }else{

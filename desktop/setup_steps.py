@@ -16,12 +16,16 @@ from . import file_users, guard, pack, release, upgrade
 from .progress import event, phase, recording
 
 # Each deadline covers a bounded visit, excluding the separate upload.
-DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 160, "update": 360,
+DEADLINES = {"prepare": 240, "clean": 360, "seed": 300, "busy": 200, "update": 360,
              "rollback": 165, "restore": 220, "retry": 300, "restart": 180, "remove": 210}
 STEPS = list(DEADLINES)
 RUNNER = upgrade.WINDOWS
 GUARD = guard.BUSY
+# Run the no-reader controls in both orders, always on a fresh copy of the
+# original snapshot. The two reader tests stay last and cannot affect them.
+LAUNCH_ONLY = {"launch-only", "launch-repeat"}
 REOPENS = {"launch-only": "launched-only", "reopen-only": "reopened-only",
+           "reopen-repeat": "reopened-repeat", "launch-repeat": "launched-repeat",
            "reopen-reader": "reopened-reader", "reopen": "reopened"}
 CONTROL_SECONDS = (guard.SHARING_ATTEMPTS - 1) * .150  # Setup's eight waits
 EXIT_ORDER = ["seed", *REOPENS, *upgrade.STAGES[1:]]
@@ -83,6 +87,35 @@ class ObservedUpgrade(upgrade.Upgrade):
         self.app = app
         self.readings = readings
 
+    def identify_driver(self, driver):
+        # While Electron is live the test sends its main process ID on
+        # a private pipe. A missing frame leaves every match uncertain.
+        frame = driver.stdout.read(8)
+        if len(frame) == 8 and frame[:4] == b"VR31":
+            electron = int.from_bytes(frame[4:], "little")
+            if electron and driver.poll() is None:
+                known = file_users.test_processes(os.getpid(), driver.pid, electron)
+                if driver.poll() is None:
+                    self.known = known
+        # Discard any unrelated output. The driver's diagnostics use stderr.
+        while driver.stdout.read(8192):
+            pass
+
+    def run_driver(self, phase, version):
+        args = ["node", upgrade.DRIVER, self.executable, self.work, version, phase]
+        env = dict(os.environ, STUDIO_SETUP_OBSERVER="pipe")
+        with subprocess.Popen(args, env=env, stdout=subprocess.PIPE) as driver:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                reader = pool.submit(self.identify_driver, driver)
+                try:
+                    status = driver.wait(timeout=150)
+                except subprocess.TimeoutExpired:
+                    driver.kill()
+                    raise
+                reader.result()
+            if status:
+                raise subprocess.CalledProcessError(status, args)
+
     def observe_exit(self, stamp, done):
         # Start watching before Electron starts. The stamp is published with
         # an atomic rename. A driver failure cannot leave a watcher spinning.
@@ -118,9 +151,10 @@ class ObservedUpgrade(upgrade.Upgrade):
 
     def users_after_conflict(self, watch):
         _, _, origin, rows = watch.result()
-        return file_users.after_conflict(self.app.probe_paths(), rows, origin)
+        return file_users.after_conflict(self.app.probe_paths(), rows, origin, self.known)
 
     def drive(self, phase, version):
+        self.known = {}
         stamp = self.work / (phase + "-exit-ms")
         closed = self.work / (phase + "-close-ms")
         checks.absent(stamp, closed)
@@ -149,7 +183,8 @@ class ObservedUpgrade(upgrade.Upgrade):
             timing = dict(stage=phase, version=version, observerDelayMs=delay,
                           appClosedMs=offset, driverDoneMs=returned - observed)
             for row in rows:
-                event("exit-read", row["result"], **timing, **row)
+                event("exit-read", row["result"], verifiedTestProcesses=sum(t is not None for t in self.known.values()),
+                      **timing, **row)
             initial = users.result()
             for sample in initial:
                 event("exit-resources", **timing, **sample)
@@ -158,7 +193,7 @@ class ObservedUpgrade(upgrade.Upgrade):
                 event("exit-followup", row["result"], **timing, **row)
             # Retain the failed gate and follow-up even if this final
             # read-only query is unavailable. Never use it for acceptance.
-            for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin):
+            for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin, self.known):
                 event("exit-resources-after", **timing, **sample)
             sample = process.result()
             if sample is not None:
@@ -209,7 +244,7 @@ def reopen_control(stage, app, setup, work, trial):
                     raise ValueError("Project did not reopen before control")
                 time.sleep(.025)
             started = time.monotonic()
-            if stage in ("launch-only", "reopen-only"):
+            if stage in LAUNCH_ONLY or stage in ("reopen-only", "reopen-repeat"):
                 time.sleep(CONTROL_SECONDS)
             else:
                 with app.executable.open("rb"):
@@ -226,7 +261,7 @@ def reopen_control(stage, app, setup, work, trial):
             finished.touch(exist_ok=False)
         visit.result()
     expected = dict(trial.before, samples=3)
-    if stage == "launch-only":
+    if stage in LAUNCH_ONLY:
         # No MIDI file read or export by the driver on this visit.
         del expected["project"]
     if (json.loads((work / (stage + ".json")).read_bytes()) != expected
@@ -251,6 +286,10 @@ def busy_destination(app, setup, work, snapshot, trial):
                       readerControlCode=controls["reopen-reader"],
                       before=before, after=capture_original(app, work))
         verify_busy(record, snapshot)
+        observed = {r["stage"]: r["lastAvailableMs"] for r in trial.readings}
+        event("reopen-comparison", "verified",
+              importAfterLaunchMs=observed["reopen-only"] - observed["launch-only"],
+              importBeforeLaunchMs=observed["reopen-repeat"] - observed["launch-repeat"])
         event("busy-destination", "refused", exitCode=7, originalIntact=True)
         return record
 

@@ -84,7 +84,9 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Measured outcomes](workstation/results-2.30.md) · [Release downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.30.0) · [Compare two recordings](workstation/recordings-2.30.json)
 
-**Proposed Studio 2.31 priorities**
+[Studio 2.31](https://github.com/fantuz/KORG-VOLCA-revival/issues/278) adds [optional playback preparation](workstation/mac-timing-2.31.md), [Mac comparison runs](.github/workflows/studio-mac-231.yml), [longer scene playback](monotribe/scenes.md), [paired Windows checks](desktop/install_check.md) and [recording timelines](workstation/guide-2.31.md).
+
+**Studio 2.31 research questions**
 
 1. Separate [Intel cold starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) into context creation, graph work and the first advancing audio frames. Compare a reversible warm-up against the unchanged cold path in both launch orders. Track the median and worst start without moving the first scheduled note earlier than the clock allows.
 2. Repeat [wall and audio clock checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) with dense and reference trials in both orders on the same Apple silicon image. Compare [step setup costs](https://github.com/fantuz/KORG-VOLCA-revival/issues/276) with and without the longer Balanced window, including a near-deadline edit.

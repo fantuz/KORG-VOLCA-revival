@@ -18,7 +18,14 @@ function instrument(){
     id,name:id,type,state:'connected',connection:'closed',
     async open(){this.connection='open';return this},
     async close(){this.connection='closed';return this},
-    clear(){if(run)run.clears++},
+    clear(){
+      if(!run)return
+      run.clears++
+      // Follower replay can renew its clock-loss releases. Keep only
+      // note-offs that had become due when the mock output was cleared.
+      const now=performance.now()
+      run.releases=run.releases.filter(e=>e.when<=now)
+    },
     send(data,when=performance.now()){
       if(!run)return
       const time=ctx.currentTime+(when-performance.now())/1000
@@ -28,7 +35,7 @@ function instrument(){
       }
       else if(data[0]>=240)run.transport.push(data[0])
       else if(data[0]>>4===9&&data[2])run.attacks.push({channel:1+(data[0]&15),time,note:data[1]})
-      else if(data[0]>>4===8)run.releases.push({channel:1+(data[0]&15),time,note:data[1]})
+      else if(data[0]>>4===8)run.releases.push({channel:1+(data[0]&15),time,when,note:data[1]})
     }
   })
   const input=port('rehearsal-in','input')
@@ -92,8 +99,8 @@ function instrument(){
     mute.gain.value=0
     mute.connect(ctx.destination)
     stride=Math.min(24576,Math.round(ctx.sampleRate/2))
-    for(let samples=stride;samples<ctx.sampleRate*1.8;samples+=stride){
-      const delay=ctx.createDelay(2),monitor=ctx.createAnalyser()
+    for(let samples=stride;samples<ctx.sampleRate*2.9;samples+=stride){
+      const delay=ctx.createDelay(3),monitor=ctx.createAnalyser()
       delay.delayTime.value=samples/ctx.sampleRate
       monitor.fftSize=ring.length
       tap.connect(delay).connect(monitor).connect(mute)

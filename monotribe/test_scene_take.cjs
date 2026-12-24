@@ -5,7 +5,7 @@ const {readFileSync}=require('node:fs')
 const {join}=require('node:path')
 const scene=require('./scenes.js')
 const model=require('./performance.js')
-const {player}=require('./ports.js')
+const {player,replayLeadMs}=require('./ports.js')
 const html=readFileSync(join(__dirname,'../docs/monotribe.html'),'utf8')
 const panel=JSON.parse(html.match(/<script id="reference" type="application\/json">(.*?)<\/script>/)[1]).project
 const set=()=>model.motionDemo(panel)
@@ -99,10 +99,10 @@ function simulator({clock=true,offset=0,replay,follower,clearable=true}={}){
     plan.events.push({at,data:[144,50+i,100]},{at:at+32*24,data:[128,50+i,0]})
   }
   const midi=player(port,plan,()=>time,{clock,offset,replay,follower})
-  return {midi,sent,queued,at(now){
+  return {midi,sent,queued,pause(now){time=now;flush()},at(now){
     time=now
     flush()
-    midi.advance(now/62.5,240,now+50,replay?.steps??follower.steps)
+    return midi.advance(now/62.5,240,now+50,replay?.steps??follower.steps)
   }}
 }
 
@@ -146,15 +146,43 @@ test('Stop before a prepared launch clears its attacks and releases the currentl
   ok(short.queued.every(m=>m[0]<=75))
 })
 
-test('beyond the replay reserve only the current slot is chased after multiple missed jumps',()=>{
+test('the longer reserve covers step 32 and chases step 40 after a 2.83-second gap',()=>{
   const replay={steps:64,launches:[{at:8,slot:1},{at:32,slot:2},{at:40,slot:1}]}
   const {at,queued,sent}=simulator({replay})
   at(0)
   at(2830)
   at(3200)
-  eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,51,51])
+  eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,51,52,51])
   ok(!sent.some(m=>m[1]===248&&m[0]>=2812.5&&m[0]<2925))
   ok(queued.every(m=>m[0]>=3200))
+})
+
+test('beyond the new reserve the receiver skips over multiple missed jumps, never bursting clocks',()=>{
+  const replay={steps:80,launches:[{at:8,slot:1},{at:40,slot:2},{at:48,slot:0}]}
+  const {at,sent}=simulator({replay})
+  at(0)
+  at(3330)
+  at(3750)
+  eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,51,50])
+  eq(sent.filter(m=>m[1]===242).map(m=>m.slice(2)),[[54,0]])
+  ok(!sent.some(m=>m[1]===248&&m[0]>2300&&m[0]<3425))
+})
+
+test('at 1.5, 2 and 2.25 seconds the known route stays scheduled, with no resume or missing clocks',()=>{
+  eq(replayLeadMs,2250)
+  const replay={steps:56,launches:[{at:8,slot:2},{at:16,slot:1},{at:32,slot:0}]}
+  for(const stall of [1500,2000,replayLeadMs])for(const offset of [-50,0,100]){
+    const {at,midi,sent,queued}=simulator({replay,offset})
+    at(0)
+    ok(queued.every(([time])=>time<=replayLeadMs+50+Math.max(offset,0)))
+    at(stall)
+    at(3700)
+    midi.stop()
+    eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50,52,51,50])
+    eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50,52,51,50])
+    eq(sent.filter(m=>m[1]===248).length,56*6)
+    eq(sent.filter(m=>m[1]>=250).map(m=>m[1]),[250,252])
+  }
 })
 
 test('replay crosses two jumps during 1.2 s of silence from the UI, then ends with one Stop',()=>{
@@ -195,12 +223,65 @@ test('an incoming clock stopping one pulse before launch cannot send the next sl
       if(n===36)midi.scene(8,24)
       at(n*2500/240)
     }
-    eq(midi.releaseState,'pending')
+    eq(midi.releaseState,'guarded')
     ok(!queued.some(m=>m[1]===144))
     midi.stop()
     eq(sent.filter(m=>m[1]===144).map(m=>m[2]),[50])
     eq(sent.filter(m=>m[1]===128).map(m=>m[2]),[50])
     eq(midi.releaseState,'')
+  }
+})
+
+test('a cancellable follower renews only emergency releases and cannot revive an expired note',()=>{
+  const follower={steps:16,launches:[{at:8,slot:1}]}
+  const {at,pause,queued,sent,midi}=simulator({follower,clock:false,offset:100})
+  at(0)
+  eq(midi.releaseState,'pending')
+  at(50)
+  at(100)
+  eq(queued.map(m=>m[1]),[224,144])
+  at(150)
+  at(200)
+  eq(queued,[[450,128,50,0],[450,224,0,64]])
+  for(const t of [250,300,350,400])at(t)
+  midi.scene(8,24)
+  at(450)
+  at(490)
+  eq(queued,[[740,128,50,0],[740,224,0,64]])
+  pause(740)
+  eq(sent.slice(-2),[[740,128,50,0],[740,224,0,64]])
+  eq(at(741),false)
+  midi.stop()
+  eq(queued,[])
+  eq(sent.map(m=>m[1]),[224,144,128,224])
+})
+
+test('positive trim cannot strand a delayed attack after Stop on an output without clear',()=>{
+  const follower={steps:16,launches:[]}
+  const {at,pause,sent,midi}=simulator({follower,clock:false,offset:100,clearable:false})
+  at(0)
+  midi.stop()
+  pause(500)
+  eq(sent.filter(m=>m[1]===144||m[1]===128),[[150,144,50,100],[150,128,50,0]])
+  eq(sent.at(-1),[150,224,0,64])
+})
+
+test('a non-cancellable follower releases the old slot one pulse ahead but never sends an unconfirmed launch',()=>{
+  for(const offset of [-50,0,100])for(const confirm of [true,false]){
+    const follower={steps:16,launches:[{at:8,slot:1}]}
+    const {at,pause,sent,midi}=simulator({follower,clock:false,offset,clearable:false})
+    for(let n=0;n<48;n++){
+      if(n===36)midi.scene(8,24)
+      at(n*2500/240)
+      if(n===46)eq(midi.releaseState,'pending')
+    }
+    eq(midi.releaseState,'queued')
+    if(confirm)at(500)
+    pause(1200)
+    midi.stop()
+    eq(sent.filter(m=>m[1]===144).map(m=>m[2]),confirm?[50,51]:[50])
+    eq(sent.filter(m=>m[1]===128).map(m=>m[2]),confirm?[50,51]:[50])
+    ok(Math.abs(sent.find(m=>m[1]===128)[0]-(550+offset))<1e-6)
   }
 })
 
@@ -230,7 +311,7 @@ test('an incoming final sustain follows tempo changes without erasing an attack 
 })
 
 test('rejoining a replay cannot chase automation from a slot the take skipped',()=>{
-  const replay={steps:64,launches:[{at:16,slot:2}]}
+  const replay={steps:64,launches:[{at:24,slot:2}]}
   const sent=[]
   let now=0
   const output={send(data){sent.push(data)},clear(){}}
@@ -242,8 +323,9 @@ test('rejoining a replay cannot chase automation from a slot the take skipped',(
   ]}
   const midi=player(output,plan,()=>now,{replay})
   midi.advance(0,120)
-  now=2250
-  midi.advance(18,120)
+  eq(sent,[])
+  now=3250
+  midi.advance(26,120)
   eq(sent,[[176,11,96],[144,60,110],[128,60,0]])
 })
 
@@ -262,7 +344,7 @@ test('a follower cannot predict the final jump or skip a pending attack near the
   eq(queued.at(-1),[612.5,128,51,0])
 })
 
-test('a late incoming pulse joins the current gate without clearing or bursting overdue rolls',()=>{
+test('a late incoming pulse replaces only an emergency release and never bursts overdue rolls',()=>{
   const plan={length:32*24,events:[
     {at:0,data:[144,60,99]},
     {at:13,data:[145,41,100]},{at:14,data:[129,41,0]},
@@ -270,14 +352,19 @@ test('a late incoming pulse joins the current gate without clearing or bursting 
     {at:17,data:[145,42,100]},{at:24,data:[129,42,0]},
     {at:26,data:[128,60,0]}
   ]}
-  const sent=[]
+  const sent=[],future=[]
   let now=0,clears=0
-  const midi=player({send(data){sent.push(data)},clear(){clears++}},
+  const midi=player({send(data,time){(time>now?future:sent).push(data)},clear(){
+    eq(future,[[128,60,0]])
+    future.length=0
+    clears++
+  }},
     plan,()=>now,{follower:{launches:[]}})
   for(const tick of [0,8,20]){
     now=tick*625/120
     midi.advance(tick/24,120,now,32)
   }
-  eq(clears,0)
-  eq(sent,[[144,60,99],[145,42,100],[129,42,0]])
+  eq(clears,1)
+  eq(sent,[[144,60,99],[145,42,100]])
+  eq(future,[[129,42,0]])
 })

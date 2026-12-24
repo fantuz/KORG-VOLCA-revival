@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.30'
-  document.title='Volca Revival Studio 2.30 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.31'
+  document.title='Volca Revival Studio 2.31 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -894,13 +894,17 @@ function applyMix(){
   if(!ctx)return
   graph.update(tempoScore())
 }
-let health,paintFrame
-async function audio(rebuild=false,coldPlay=false,coldRecord=false){
+let health,paintFrame,playWarm=null
+async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
   if(typeof AudioContext==='undefined')throw Error('Playback needs a browser with Web Audio.')
   if(!$('audioRecovery').hidden&&!rebuild)throw Error('Choose Restore audio before playing or connecting MIDI.')
   if(health?.timer&&!health.check())throw Error('Choose Restore audio before continuing.')
+  // The first real audio user takes ownership. From this point the warm-up
+  // button must never close the shared context, even during an async preview.
+  if(playWarm&&!warm)endPlayWarm('Audio is in use. No further warm-up needed.')
   if(!ctx){
     const owner=ctx=new AudioContext({latencyHint:StudioOutput.current})
+    if(warm){warm.owner=owner;warm.created=performance.now()}
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
     try{
       meter=ctx.createAnalyser();meter.fftSize=1024
@@ -914,6 +918,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false){
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       applyMix()
+      if(warm)warm.connected=performance.now()
       paintFrame=requestAnimationFrame(update)
     }catch(err){suspendStudio('Cannot prepare audio.');throw err}
   }
@@ -925,6 +930,67 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false){
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err
+  }
+}
+function endPlayWarm(note,release=false){
+  const job=playWarm
+  if(!job)return
+  playWarm=null
+  $('warmStatus').textContent=note
+  $('warmPlay').disabled=false
+  $('releasePlay').hidden=true
+  if(!release||!ctx||ctx!==job.owner)return
+  health?.dispose()
+  cancelAnimationFrame(paintFrame)
+  const owner=ctx
+  ctx=voices=graph=meter=levels=recorder=health=null
+  lastMeter=0
+  paintMeter(0)
+  if(owner.state!=='closed')owner.close().catch(()=>{})
+}
+$('releasePlay').onclick=()=>{
+  endPlayWarm('Audio released. The next Play will start from cold.',true)
+  $('warmPlay').focus()
+}
+$('warmPlay').onclick=async()=>{
+  if(playWarm)return
+  const label=$('warmStatus')
+  if(playing||recordPending||recorder?.active||preparingTake||$('play').disabled||
+    ports.opening||!timing.local(ports,write)||ports.notes||testController||
+    $('runTiming').disabled||!$('cancelScan').hidden){
+    label.textContent='Stop playback and recording, finish timing checks, turn off Overdub and disconnect MIDI first.'
+    return
+  }
+  if(ctx){label.textContent='Audio is already open. Play will check its clock.';return}
+  $('warmPlay').disabled=true
+  $('releasePlay').hidden=false
+  $('releasePlay').textContent='Cancel'
+  label.textContent='Opening audio and waiting for the clock…'
+  const job=playWarm={at:performance.now()}
+  try{
+    await audio(false,false,false,job)
+    if(playWarm!==job)return
+    const owner=job.owner,first=owner.currentTime
+    let positive=first>0?performance.now():null
+    // Observe a fresh advance even when setup crossed the age threshold.
+    // The normal Play gate still runs on every click.
+    while(playWarm===job){
+      const now=performance.now(),age=owner.currentTime
+      if(owner.state!=='running'||now-job.at>4000)throw Error('Clock unavailable. Check your audio output and retry.')
+      if(age>0)positive??=now
+      if(age>first&&age>=timing.settings.warmup){
+        job.ready=true
+        const ms=Math.round
+        $('releasePlay').textContent='Release audio'
+        label.textContent='Ready in '+ms(now-job.at)+' ms. Context '+ms(job.created-job.at)+
+          ' ms, mixer '+ms(job.connected-job.created)+' ms. First positive clock reading by '+
+          ms(positive-job.at)+' ms. Close Timing and press Play when ready.'
+        return
+      }
+      await new Promise(resolve=>setTimeout(resolve,12))
+    }
+  }catch(error){
+    if(playWarm===job)endPlayWarm(error.message,true)
   }
 }
 $('restoreAudio').onclick=async()=>{
@@ -1188,6 +1254,7 @@ function start(preview=null){
   playState()
 }
 function halt(reset,interrupted=false){
+  if(playWarm&&!interrupted)endPlayWarm('Warm-up canceled. No playback started.',true)
   preparingTake?.abort()
   $('editFeedback').textContent=''
   liveEdits.end(interrupted?'Interrupted before read':reset?'Stopped before read':'Paused before read')
@@ -1395,7 +1462,7 @@ function update(){
     }
     meter.getFloatTimeDomainData(levels)
     let peak=0
-    for(const x of levels)peak=Math.max(peak,Math.abs(x))
+    for(let i=0;i<levels.length;i++)peak=Math.max(peak,Math.abs(levels[i]))
     paintMeter(peak)
   }
   paintFrame=requestAnimationFrame(update)

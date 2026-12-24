@@ -50,7 +50,7 @@ class ExitConflictTests(unittest.TestCase):
             self.assertFalse(guard.released(initial[0]))
             hint, = file_users.after_conflict(paths, initial, 0)
             self.assertEqual(hint["categories"], observation["categories"])
-            lookup.assert_called_once_with("executable")
+            lookup.assert_called_once_with("executable", known=None)
             follow, = guard.follow_sharing(paths, initial, 0)
             self.assertEqual(probe.call_count, len(codes))
         # Neither the category nor the successful follow-up can reopen the gate.

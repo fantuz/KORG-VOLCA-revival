@@ -28,6 +28,8 @@ globalThis.TribeTransport=(()=>{
       label.dataset.state=state
       label.hidden=!state
       label.textContent=state?'MIDI release '+state:''
+      label.title=state==='guarded'?'An emergency release is scheduled if the incoming clock stops.':
+        state==='pending'?'A note is waiting for a release. A stalled page may delay it.':''
     }
     function sceneView(){
       sceneState(running,cue,{armed:!!armed,recording:!!record||armed==='record',
@@ -469,8 +471,16 @@ globalThis.TribeTransport=(()=>{
         gate.setValueAtTime(1,Math.max(now,cutoff-.002))
         gate.linearRampToValueAtTime(0,cutoff)
       }
-      if(!replay||pulseTime-pulseStamp<2500/target)
-        io.advance(pos,target,pulseTime,endStep())
+      if(!replay||pulseTime-pulseStamp<2500/target){
+        // A delayed pulse can keep the input alive while being too old
+        // to schedule MIDI. If the output guard expired in the meantime,
+        // a fresh Start or Continue must restart both paths together.
+        if(io.advance(pos,target,pulseTime,endStep())===false){
+          midi.pause()
+          $('midiState').textContent='Clock lost · MIDI release guarded. Send Start or Continue.'
+          return
+        }
+      }
       if(replay)releaseView()
       if(!running)return
       ribbon.sync(pos+phase)
@@ -491,7 +501,7 @@ globalThis.TribeTransport=(()=>{
           return
         }
         const skipped=armed&&e.type==='continue'
-        const pendingRelease=e.type==='loss'&&replay&&io.releaseState==='pending'
+        const release=e.type==='loss'&&replay&&io.releaseState
         halt(['loss','disconnect'].includes(e.type)?e.type:'stop',e.type==='start')
         if(skipped)notice('Scene take cancelled. Arm again and send MIDI Start to begin at step 1.')
         if(['start','disconnect','locate'].includes(e.type))phase=0
@@ -500,7 +510,8 @@ globalThis.TribeTransport=(()=>{
         const labels={start:'Waiting for first clock',continue:'Waiting to continue',
           stop:'Stopped',pause:'Paused locally',loss:'Clock lost',disconnect:'Disconnected',
           locate:'Located at '+(Math.floor(e.position)+1)}
-        $('midiState').textContent=labels[e.type]+(pendingRelease?' · MIDI release requested. Check held notes.':'')+
+        $('midiState').textContent=labels[e.type]+(release==='pending'?' · MIDI release requested. Check held notes.':
+          release==='guarded'?' · MIDI release guarded.':'')+
           (e.type==='loss'||e.type==='pause'?' · Send Start or Continue.':'')
         if(e.type==='disconnect'){cache=null;io.clockChanged();connected()}
       }

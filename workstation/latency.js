@@ -67,6 +67,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.setupPreview=false
     this.setupSeconds=0
     this.clockAnchor=null
+    this.clockStart=null
+    this.clockBalance=null
     this.clockRatio=null
     this.clockRun=0
     this.clockGuards=0
@@ -426,6 +428,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.clockCoverUntil!==null&&now>=this.clockCoverUntil)this.clockCoverUntil=this.fastLossUntil=null
     if(!Number.isFinite(audio)||audio<0||!this.local(ports,writing)){
       this.clockAnchor=this.clockRatio=null
+      this.clockStart=this.clockBalance=null
       this.clockRun=0
       this.clockPreview=false
       this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
@@ -434,6 +437,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(ports?.notes)this.clockLossAt=this.clockCoverUntil=this.fastLossUntil=null
     if(!a||audio<a.audio||now<a.now||now-a.now>3000){
       this.clockAnchor={now,audio}
+      this.clockStart=this.clockAnchor
+      this.clockBalance=null
       this.clockRatio=null
       this.clockRun=0
       this.clockPreview=false
@@ -442,6 +447,10 @@ globalThis.StudioTiming=class StudioTiming {
     }
     if(now-a.now<1000)return
     const speed=(audio-a.audio)*1000/(now-a.now)
+    // A short loss can be hidden by an ordinary latest interval. Compare
+    // the endpoints of the uninterrupted run using the existing readings.
+    const elapsedMs=now-this.clockStart.now
+    this.clockBalance={elapsedMs,lagMs:elapsedMs-(audio-this.clockStart.audio)*1000}
     this.clockAnchor={now,audio}
     this.clockRatio=speed
     // A stopped clock belongs to the interruption handler.
@@ -597,7 +606,7 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
-    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16
+    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16&&this.denseReserve!==false
     this.afterPair=running&&this.pairTail>=3
     if(!this.afterPair)this.tailUntil=null
     // A local roll following a busy chord can consume most of 208 ms
@@ -776,6 +785,12 @@ globalThis.StudioTiming=class StudioTiming {
     if(this.extraRollSteps)rows.push(this.extraRollSteps+' rolls with 432 ms protection')
     if(this.clockRatio!==null)rows.push('Audio clock '+(100*this.clockRatio).toFixed(1)+'% of elapsed time'+
       (Math.abs(this.clockRun)>=2?' · Persistent clock drift. Check the output device.':''))
+    if(this.clockBalance){
+      const {lagMs,elapsedMs}=this.clockBalance
+      rows.push('Audio clock '+Math.abs(lagMs).toFixed(1)+' ms '+(lagMs<0?'ahead of':'behind')+
+        ' wall time over '+(elapsedMs/1000).toFixed(1)+' s'+
+        (Math.abs(lagMs)>=125?' · Check Audio buffer while stopped.':''))
+    }
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')
     if(this.longestWake?.nextStep!=null)
       rows.push('After longest gap · '+this.longestWake.marginMs.toFixed(1)+' ms to next step')

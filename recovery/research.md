@@ -1,5 +1,21 @@
 # Independent firmware research
 
+## 24 December 2026 · Track changes across several MONOTRIBE recordings
+
+[KORG's owner’s manual, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) separates saving a sequence from the startup choice. A power-on can select the initial, saved or demo sequence. A later recording showing a different pattern after a power cycle does not by itself prove that saved data changed. Log evidence of startup selection and actual saves separately, retain the original footage and keep observation positions consistent. Do not perform a save to check a historical claim.
+
+[KORG’s OS 2 feature description](https://www.korg.com/us/products/dj/monotribe/page_1.php) documents independent active steps for the synth and three drum parts. The [OS 2 addendum](https://www.hexawe.net/mess/bleHOLe/monotribe_OS%20v20_EFGSJ1.pdf#page=1) distinguishes a global view and a part held during inspection. A move between views can reveal more information without a change to the underlying settings. Do not assume the eight visible lights encode every event between steps.
+
+### Evidence across time
+
+The [Studio 2.31 timeline](../workstation/guide-2.31.md) retains the observations for physical A and B separately. Use a stable range per worksheet with its own time reference. In the example, A3 is skipped on Hat at the beginning, uncertain in the middle and active at the end. Comparing neighbors alone cannot locate the change. All three observations require at least one change somewhere. Its location and cause remain unknown.
+
+For each step, intersect the sets of compatible four-part masks from left to right. When the intersection first becomes empty, end the previous run and start another at that observation. Taking the longest constant prefix cannot increase the minimum number of runs, since the remaining suffix of any valid grouping still works. Repeat separately with each part projected to on or off. Do not add the part counts to estimate the number of transitions.
+
+Check simultaneous or repeated references jointly. For example a blinking global light, two known active parts in a second view and the remaining two active in a third can fit every pair of observations yet contradict one another as a group. The timeline withholds the affected estimate when a shared interval or repeated reference has no possible setting. Review original sources before deciding whether a change occurred within an interval, the display was misidentified, or unit labels were reversed. Identical labels alone cannot prove physical identity.
+
+[Tests](../workstation/test_ranges231.cjs) enumerate all 4,096 ordered triples of masks per unit. An independent dynamic program checks 160 partially observed 16-clip cases. The tests cover conflicts, missing views, mixed Saved and Live positions, duplicate keys and unchanged three-way exports. No audio extraction, memory reading, firmware transfer or hardware restore is involved.
+
 ## 23 December 2026 · MONOTRIBE recordings can show a different view of the same steps
 
 The [KORG OS 2 addendum, page 1](https://www.hexawe.net/mess/bleHOLe/monotribe_OS%20v20_EFGSJ1.pdf#page=1) distinguishes a held part during ACTIVE STEP from the combined display. [KORG's feature description](https://www.korg.com/us/products/dj/monotribe/page_1.php) confirms four independent active-step settings. The [owner’s manual, page 14](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=14) describes the PART indicators and cautions that they can blink as a low-battery warning. Distinguish the PART indicators from the eight step buttons. A glowing PART indicator alone does not tell us what the performer held.
