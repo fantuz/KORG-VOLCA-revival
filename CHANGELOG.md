@@ -1,6 +1,8 @@
 # Release notes
 
-## [Studio 2.31 · Warm up Play and recording timelines](https://github.com/fantuz/KORG-VOLCA-revival/issues/278)
+## [Studio 2.31 · Warm up Play and recording timelines](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.31.0) · 24 December 2026
+
+[Read the measured results](workstation/results-2.31.md) · [Install and upgrade checks](workstation/results-2.31.md#installation-and-file-locks)
 
 | Try it | What changed |
 | --- | --- |

@@ -1,0 +1,773 @@
+{
+  "source": "https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html",
+  "hash": "9a5d57303ce1ec42c480579ad70260f6d087d56883d8365200c154566a052835",
+  "commit": "0e4268c1f58e1bd6137e4e19c2ca7c51f96f76b0",
+  "browser": "Chromium",
+  "simulatedMidi": true,
+  "receiver": [
+    {
+      "action": "replay",
+      "cancellable": true,
+      "steps": 61,
+      "pauseAtPulse": 167,
+      "blockedMs": 1500,
+      "pending": 0,
+      "start": 1,
+      "stop": 1,
+      "clock": 366,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release pending",
+      "dueDuringPause": 118,
+      "processedDuringPause": 118,
+      "queuedBeforePause": 118,
+      "workerDelayP95Ms": 5.792,
+      "workerDelayMaxMs": 14.022,
+      "audioEndMs": 0
+    },
+    {
+      "action": "replay",
+      "cancellable": true,
+      "steps": 61,
+      "pauseAtPulse": 167,
+      "blockedMs": 2000,
+      "pending": 0,
+      "start": 1,
+      "stop": 1,
+      "clock": 366,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release pending",
+      "dueDuringPause": 160,
+      "processedDuringPause": 160,
+      "queuedBeforePause": 160,
+      "workerDelayP95Ms": 5.446,
+      "workerDelayMaxMs": 15.379,
+      "audioEndMs": 0
+    },
+    {
+      "action": "replay",
+      "cancellable": true,
+      "steps": 61,
+      "pauseAtPulse": 285,
+      "blockedMs": 2000,
+      "pending": 0,
+      "start": 1,
+      "stop": 1,
+      "clock": 366,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57,
+        76,
+        81,
+        76
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release queued",
+      "dueDuringPause": 86,
+      "processedDuringPause": 86,
+      "queuedBeforePause": 86,
+      "workerDelayP95Ms": 4.961,
+      "workerDelayMaxMs": 14.149,
+      "audioEndMs": 0
+    },
+    {
+      "action": "cancel",
+      "cancellable": true,
+      "steps": 61,
+      "pauseAtPulse": 80,
+      "blockedMs": 2000.1,
+      "pending": 0,
+      "start": 1,
+      "stop": 1,
+      "clock": 80,
+      "attacks": [
+        57,
+        69
+      ],
+      "releases": [
+        57,
+        69
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release pending",
+      "dueDuringPause": 0,
+      "processedDuringPause": 0,
+      "queuedBeforePause": 0,
+      "workerDelayP95Ms": 4.979,
+      "workerDelayMaxMs": 10.6,
+      "afterStop": 0,
+      "audioStopMs": 1.333
+    },
+    {
+      "action": "dropout",
+      "cancellable": true,
+      "steps": 61,
+      "pauseAtPulse": 239,
+      "blockedMs": 2000,
+      "pending": 0,
+      "start": 0,
+      "stop": 0,
+      "clock": 0,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release guarded",
+      "dueDuringPause": 1,
+      "processedDuringPause": 1,
+      "queuedBeforePause": 1,
+      "workerDelayP95Ms": 5.979,
+      "workerDelayMaxMs": 5.979,
+      "audioAfterPulseMs": 252.701,
+      "midiAfterPulseMs": 252.695,
+      "workerAfterPulseMs": 255.995
+    },
+    {
+      "action": "dropout",
+      "cancellable": false,
+      "steps": 61,
+      "pauseAtPulse": 239,
+      "blockedMs": 2000,
+      "pending": 0,
+      "start": 0,
+      "stop": 0,
+      "clock": 0,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release queued",
+      "dueDuringPause": 1,
+      "processedDuringPause": 1,
+      "queuedBeforePause": 0,
+      "workerDelayP95Ms": 6.279,
+      "workerDelayMaxMs": 6.279,
+      "audioAfterPulseMs": 250.393,
+      "midiAfterPulseMs": 16.221,
+      "workerAfterPulseMs": 21.495
+    },
+    {
+      "action": "dropout",
+      "cancellable": false,
+      "steps": 61,
+      "pauseAtPulse": 215,
+      "blockedMs": 2000,
+      "pending": 0,
+      "start": 0,
+      "stop": 0,
+      "clock": 0,
+      "attacks": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "releases": [
+        57,
+        69,
+        76,
+        81,
+        57
+      ],
+      "missedFrames": 0,
+      "wrongPitch": 0,
+      "releaseAtPause": "MIDI release pending",
+      "dueDuringPause": 0,
+      "processedDuringPause": 0,
+      "queuedBeforePause": 0,
+      "workerDelayP95Ms": 4.879,
+      "workerDelayMaxMs": 4.879,
+      "audioAfterPulseMs": 252.112,
+      "midiAfterPulseMs": 2012.777,
+      "workerAfterPulseMs": 2008.21
+    }
+  ],
+  "liveTurns": [
+    {
+      "mode": "master",
+      "turns": 64,
+      "wrongPitch": 0,
+      "cues": 33,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 64,
+        "p95Ms": 4.776,
+        "maxMs": 5.527
+      },
+      "transport": [
+        250,
+        252
+      ],
+      "echoes": 0,
+      "clears": 1,
+      "loadBursts": 114,
+      "clockError": {
+        "count": 3073,
+        "p95Ms": 0.349,
+        "maxMs": 0.892
+      }
+    },
+    {
+      "mode": "follower",
+      "turns": 64,
+      "wrongPitch": 0,
+      "cues": 33,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 64,
+        "p95Ms": 10.353,
+        "maxMs": 12.335
+      },
+      "transport": [],
+      "echoes": 0,
+      "clears": 1,
+      "loadBursts": 119
+    }
+  ],
+  "recordReplay": [
+    {
+      "mode": "master",
+      "turns": 32,
+      "wrongPitch": 0,
+      "cues": 17,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 32,
+        "p95Ms": 4.57,
+        "maxMs": 4.934
+      },
+      "transport": [
+        250,
+        252
+      ],
+      "echoes": 0,
+      "clears": 1,
+      "loadBursts": 57,
+      "clockError": {
+        "count": 1540,
+        "p95Ms": 0.329,
+        "maxMs": 0.628
+      }
+    },
+    {
+      "mode": "master",
+      "turns": 32,
+      "wrongPitch": 0,
+      "cues": 0,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 32,
+        "p95Ms": 5.158,
+        "maxMs": 5.188
+      },
+      "transport": [
+        250,
+        252
+      ],
+      "echoes": 0,
+      "clears": 1,
+      "loadBursts": 57,
+      "clockError": {
+        "count": 1541,
+        "p95Ms": 0.325,
+        "maxMs": 0.782
+      }
+    },
+    {
+      "mode": "follower",
+      "turns": 32,
+      "wrongPitch": 0,
+      "cues": 17,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 32,
+        "p95Ms": 11.152,
+        "maxMs": 11.777
+      },
+      "transport": [],
+      "echoes": 0,
+      "clears": 1,
+      "loadBursts": 59
+    },
+    {
+      "mode": "follower",
+      "turns": 32,
+      "wrongPitch": 0,
+      "cues": 0,
+      "missedSamples": 0,
+      "nearSilenceMs": 0.042,
+      "midiError": {
+        "count": 32,
+        "p95Ms": 13.132,
+        "maxMs": 15.555
+      },
+      "transport": [],
+      "echoes": 0,
+      "clears": 1475,
+      "loadBursts": 59
+    }
+  ],
+  "overdub": [
+    {
+      "passed": false,
+      "failedCheck": "Internal transport restarted twice",
+      "long": true,
+      "syntheticMidi": true,
+      "results": [
+        {
+          "mode": "master",
+          "tempos": [
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192
+          ],
+          "turns": 64,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 1922432,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.021,
+          "pcmPhase": {
+            "count": 63,
+            "p95Ms": 0.417,
+            "maxMs": 0.792
+          },
+          "clockPulses": 3069,
+          "midiAttackPhase": {
+            "count": 63,
+            "p95Ms": 4.971,
+            "maxMs": 5.044
+          },
+          "firstPcmMs": 0.021,
+          "firstMidiMs": 1.3,
+          "sourceStarts": 2,
+          "initialBufferBpm": 192,
+          "finalBufferBpm": 192,
+          "loadBursts": 114,
+          "transport": [
+            250,
+            252,
+            242,
+            251,
+            252,
+            242,
+            251,
+            252
+          ],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.01,
+          "clockInterval": {
+            "count": 3068,
+            "p95Ms": 0.34,
+            "maxMs": 52.054
+          },
+          "clockPhase": {
+            "count": 64,
+            "p95Ms": 95.005,
+            "maxMs": 95.759
+          }
+        },
+        {
+          "mode": "follower",
+          "tempos": [
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180
+          ],
+          "turns": 64,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 2025600,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.042,
+          "pcmPhase": {
+            "count": 63,
+            "p95Ms": 12.542,
+            "maxMs": 14.625
+          },
+          "clockPulses": 3096,
+          "midiAttackPhase": {
+            "count": 63,
+            "p95Ms": 7.462,
+            "maxMs": 11.791
+          },
+          "firstPcmMs": 10.813,
+          "firstMidiMs": 5.8,
+          "sourceStarts": 17,
+          "initialBufferBpm": 192,
+          "finalBufferBpm": 180,
+          "loadBursts": 120,
+          "transport": [],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.012,
+          "inputDelivery": {
+            "count": 3096,
+            "p95Ms": 4.563,
+            "maxMs": 10.443
+          }
+        },
+        {
+          "mode": "continue",
+          "tempos": [
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192
+          ],
+          "turns": 32,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 960000,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.042,
+          "pcmPhase": {
+            "count": 31,
+            "p95Ms": 5.771,
+            "maxMs": 5.833
+          },
+          "clockPulses": 1536,
+          "midiAttackPhase": {
+            "count": 31,
+            "p95Ms": 6.912,
+            "maxMs": 9.021
+          },
+          "firstPcmMs": 9.625,
+          "firstMidiMs": 4.6,
+          "sourceStarts": 2,
+          "initialBufferBpm": 180,
+          "finalBufferBpm": 192,
+          "loadBursts": 57,
+          "transport": [],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.009,
+          "inputDelivery": {
+            "count": 1536,
+            "p95Ms": 4.538,
+            "maxMs": 9.904
+          }
+        }
+      ],
+      "flux": {
+        "at": 50,
+        "gate": 46
+      },
+      "controller": [
+        {
+          "at": 48,
+          "cc": 11,
+          "value": 88
+        },
+        {
+          "at": 96,
+          "cc": 11,
+          "value": 112
+        }
+      ],
+      "partialBeforeLoss": true,
+      "errors": []
+    },
+    {
+      "passed": true,
+      "long": true,
+      "syntheticMidi": true,
+      "results": [
+        {
+          "mode": "master",
+          "tempos": [
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192
+          ],
+          "turns": 64,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 1921408,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.021,
+          "pcmPhase": {
+            "count": 63,
+            "p95Ms": 0.417,
+            "maxMs": 0.792
+          },
+          "clockPulses": 3075,
+          "midiAttackPhase": {
+            "count": 63,
+            "p95Ms": 5.391,
+            "maxMs": 6.227
+          },
+          "firstPcmMs": 0.021,
+          "firstMidiMs": 0.9,
+          "sourceStarts": 2,
+          "initialBufferBpm": 192,
+          "finalBufferBpm": 192,
+          "loadBursts": 114,
+          "transport": [
+            250,
+            252
+          ],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.01,
+          "clockInterval": {
+            "count": 3074,
+            "p95Ms": 0.38,
+            "maxMs": 0.711
+          },
+          "clockPhase": {
+            "count": 64,
+            "p95Ms": 5.391,
+            "maxMs": 6.227
+          }
+        },
+        {
+          "mode": "follower",
+          "tempos": [
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180,
+            192,
+            156,
+            216,
+            180
+          ],
+          "turns": 64,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 2026112,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.042,
+          "pcmPhase": {
+            "count": 63,
+            "p95Ms": 9.875,
+            "maxMs": 13.979
+          },
+          "clockPulses": 3096,
+          "midiAttackPhase": {
+            "count": 63,
+            "p95Ms": 8.521,
+            "maxMs": 12.221
+          },
+          "firstPcmMs": 11.125,
+          "firstMidiMs": 6.1,
+          "sourceStarts": 17,
+          "initialBufferBpm": 192,
+          "finalBufferBpm": 180,
+          "loadBursts": 120,
+          "transport": [],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.012,
+          "inputDelivery": {
+            "count": 3096,
+            "p95Ms": 4.605,
+            "maxMs": 12.397
+          }
+        },
+        {
+          "mode": "continue",
+          "tempos": [
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192,
+            192
+          ],
+          "turns": 32,
+          "wrongTurns": 0,
+          "sampleRate": 48000,
+          "samples": 959488,
+          "missedSamples": 0,
+          "peak": 0.207,
+          "maxSilenceMs": 0.042,
+          "pcmPhase": {
+            "count": 31,
+            "p95Ms": 6.083,
+            "maxMs": 6.125
+          },
+          "clockPulses": 1536,
+          "midiAttackPhase": {
+            "count": 31,
+            "p95Ms": 9.021,
+            "maxMs": 9.321
+          },
+          "firstPcmMs": 9.521,
+          "firstMidiMs": 4.5,
+          "sourceStarts": 2,
+          "initialBufferBpm": 180,
+          "finalBufferBpm": 192,
+          "loadBursts": 57,
+          "transport": [],
+          "clockEchoes": 0,
+          "maxTroughRms": 0.009,
+          "inputDelivery": {
+            "count": 1536,
+            "p95Ms": 4.446,
+            "maxMs": 10.942
+          }
+        }
+      ],
+      "flux": {
+        "at": 50,
+        "gate": 46
+      },
+      "controller": [
+        {
+          "at": 48,
+          "cc": 11,
+          "value": 88
+        },
+        {
+          "at": 96,
+          "cc": 11,
+          "value": 112
+        }
+      ],
+      "partialBeforeLoss": true,
+      "errors": []
+    }
+  ]
+}
