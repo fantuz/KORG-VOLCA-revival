@@ -141,7 +141,7 @@ All four launch and reopen controls passed in both stopped runs. Restart Manager
 
 An [initial fixture](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51460639676) correctly refused a held metadata file with exit 7. Its last sharing denial arrived at 1,968 ms, outside a test's assumed final sample range. The [revised test](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51461040093) kept the handle open for a separate read after the deadline and confirmed denial at 2,030 ms. A controlled three-second reader first allowed access at 3,250 ms. The installer deadline stayed at two seconds. If Setup refuses an upgrade, leave the original files in place, close readers, wait and rerun Setup.
 
-[Additional macOS 15 Apple silicon check](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51469419068/job/159054590895) was still waiting for a runner when the study was prepared. The Apple silicon installation was verified on macOS 26.
+[Additional macOS 15 Apple silicon check](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/51469419068/job/159054590895) ended before a runner became available. The Apple silicon installation was verified on macOS 26 only.
 
 ## Reproduce the checks
 
