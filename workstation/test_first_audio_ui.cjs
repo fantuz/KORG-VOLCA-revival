@@ -282,9 +282,10 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
     await page.waitForFunction(()=>window.result?.noticeMs>0,null,{timeout:7500})
     await page.click('#stop')
     const result=await page.evaluate(()=>({...window.result,firstMarginMs:timing.firstMarginMs}))
+    const minor=Number(/ 2\.(\d+)$/.exec(result.edition)?.[1])
     if(prepSeries&&warm)result.prepMs=prepMs
     if(paired){
-      if(/ 2\.(?:2[456789]|3[01])$/.test(result.edition)){
+      if(minor>=24){
         result.gateTrace=await page.evaluate(()=>timing.gateTrace)
         const {firstMs,afterFirstMs,maxPollMs,flatMs}=result.gateTrace
         assert.equal(firstMs,result.clock.firstProgressMs)
@@ -300,8 +301,8 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
       result.polls=await page.evaluate(()=>window.clockPolls)
       result.cue=await page.evaluate(()=>window.cue??null)
       if(result.cue){
-        if(record)assert.ok(/ 2\.(?:2[23456789]|3[01])$/.test(result.edition)&&result.cue.targetMs===40)
-        else assert.ok(/ 2\.(?:29|3[01])$/.test(result.edition)&&live&&!warm&&result.cue.targetMs===(dense?40:60))
+        if(record)assert.ok(minor>=22&&result.cue.targetMs===40)
+        else assert.ok(minor>=29&&live&&!warm&&result.cue.targetMs===(dense?40:60))
       }
       if(cueSeries){
         result.schedule=await page.evaluate(()=>window.cueTimers)
@@ -381,7 +382,7 @@ async function trial(browser,file,dense,record,warm,disabled=false,variant=null,
               deltaFrames:recorder.firstSignal.frame-window.firstFrame}
           })
           assert.equal(data.first,own.raw.sample)
-          assert.equal(data.writer.duringSetup,variant===null?['2.21','2.22','2.23','2.24','2.25','2.26','2.27','2.28','2.29','2.30','2.31','2.32'].includes(result.edition.slice(-4)):!!(variant&1))
+          assert.equal(data.writer.duringSetup,variant===null?minor>=21:!!(variant&1))
           assert.ok(data.writer.readyMs>=data.writer.requestedMs)
           result.wav=data
         }

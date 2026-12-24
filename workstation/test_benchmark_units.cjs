@@ -272,14 +272,16 @@ test('Cancel releases the private clock before another rehearsal even after a de
 test('fresh probe captures the first voice setup margin independently of the step clock',async()=>{
   // Simulate first-voice construction advancing the audio clock by 29 ms.
   // No browser timer, audio device or live transport is needed.
-  let clock
+  // Drive both clocks from the fixture. A host pause between two synthetic
+  // ticks must not introduce a real wake warning into the no-stall control.
+  let clock,wall=0
   const wav=recording(48000,score)
   const node={connect:()=>node,gain:{}}
   const sandbox={
-    Score,StudioTiming,performance,setTimeout,clearTimeout,clearInterval:clearImmediate,
+    Score,performance:{now:()=>wall},setTimeout,clearTimeout,clearInterval:clearImmediate,
     setInterval(fn,poll){
       return setImmediate(()=>{
-        for(let ms=0;ms<2100;ms+=poll){clock.currentTime+=poll/1000;fn()}
+        for(let ms=0;ms<2100;ms+=poll){wall+=poll;clock.currentTime+=poll/1000;fn()}
       })
     },
     AudioWorkletNode:class{},OfflineAudioContext:class{},
@@ -291,7 +293,7 @@ test('fresh probe captures the first voice setup margin independently of the ste
     },
     StudioMix:class{
       constructor(){this.output=node}
-      hit(){if(!this.ready){clock.currentTime+=.029;this.ready=true}}
+      hit(){if(!this.ready){wall+=29;clock.currentTime+=.029;this.ready=true}}
       static async render(){return wav}
     },
     TakeRecorder:class{
@@ -300,7 +302,9 @@ test('fresh probe captures the first voice setup margin independently of the ste
       stop(){this.finish(wav)}
     }
   }
-  vm.runInNewContext(require('node:fs').readFileSync(require.resolve('./benchmark.js'),'utf8'),sandbox)
+  vm.createContext(sandbox)
+  for(const file of ['./latency.js','./benchmark.js'])
+    vm.runInContext(require('node:fs').readFileSync(require.resolve(file),'utf8'),sandbox)
   const pair=await sandbox.StudioBenchmark.run({first:'live'})
   assert.equal(pair.workload,'reference')
   for(const mode of ['balanced','live']){
@@ -325,6 +329,7 @@ test('fresh probe captures the first voice setup margin independently of the ste
     assert.equal(first.readyMs,take.leadMs-29)
     assert.equal(first.shiftMs,0)
     assert.ok(take.markerTrace[1].wakeMs>0)
+    assert.equal(take.maxGapMs,(mode==='live'?8:20)+29)
   }
   assert.match(describe(pair),/1\/6 late voice setups · -5 ms minimum margin/)
   Object.assign(sandbox,{StudioSynth,StudioSamples,Float32Array})
