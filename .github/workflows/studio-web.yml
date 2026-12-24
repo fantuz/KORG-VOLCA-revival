@@ -144,6 +144,7 @@ jobs:
           node workstation/test_comparisons_ui.cjs studio.html
           node workstation/test_recordings230_ui.cjs studio.html
           node workstation/check_release229.cjs
+          node workstation/check_release230.cjs
           node workstation/test_routing_checks_ui.cjs studio.html
           node workstation/test_take_merge_ui.cjs studio.html
           node workstation/test_rolls_ui.cjs studio.html

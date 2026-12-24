@@ -1,0 +1,303 @@
+{
+  "format": "revival-monotribe-comparison/1",
+  "earlier": {
+    "format": "revival-monotribe-sync/3",
+    "example": true,
+    "reference": "Clip 1 · opening, 00:03",
+    "units": {
+      "A": {
+        "position": "1",
+        "present": true,
+        "handoff": "First",
+        "syncIn": "Rising",
+        "syncOut": "Rising",
+        "startup": "Saved",
+        "half": "Off"
+      },
+      "B": {
+        "position": "1",
+        "present": true,
+        "handoff": "Following",
+        "syncIn": "Rising",
+        "syncOut": "Rising",
+        "startup": "Saved",
+        "half": "Off"
+      }
+    },
+    "transitions": {
+      "AB": {
+        "last": 875,
+        "next": 1000,
+        "expected": 125
+      },
+      "BA": {
+        "last": 1875,
+        "next": 2003,
+        "expected": 125
+      }
+    },
+    "cycles": [],
+    "panel": {
+      "A": {
+        "lights": [
+          "Lit",
+          "Blinking",
+          "Blinking",
+          "Dark",
+          "Unknown",
+          "Lit",
+          "Dark",
+          "Blinking"
+        ],
+        "lanes": [
+          [
+            true,
+            true,
+            true,
+            false,
+            null,
+            true,
+            false,
+            true
+          ],
+          [
+            true,
+            null,
+            true,
+            false,
+            null,
+            true,
+            false,
+            false
+          ],
+          [
+            true,
+            null,
+            true,
+            false,
+            null,
+            true,
+            null,
+            true
+          ],
+          [
+            true,
+            null,
+            null,
+            false,
+            null,
+            null,
+            false,
+            null
+          ]
+        ]
+      },
+      "B": {
+        "lights": [
+          "Blinking",
+          "Dark",
+          "Lit",
+          "Unknown",
+          "Lit",
+          "Blinking",
+          "Unknown",
+          "Lit"
+        ],
+        "lanes": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    }
+  },
+  "later": {
+    "format": "revival-monotribe-sync/4",
+    "example": true,
+    "reference": "Clip 2 · return, 00:18",
+    "units": {
+      "A": {
+        "position": "1",
+        "present": true,
+        "handoff": "First",
+        "syncIn": "Rising",
+        "syncOut": "Rising",
+        "startup": "Saved",
+        "half": "Off"
+      },
+      "B": {
+        "position": "1",
+        "present": true,
+        "handoff": "Following",
+        "syncIn": "Rising",
+        "syncOut": "Rising",
+        "startup": "Saved",
+        "half": "Off"
+      }
+    },
+    "transitions": {
+      "AB": {
+        "last": 875,
+        "next": 1000,
+        "expected": 125
+      },
+      "BA": {
+        "last": 1875,
+        "next": 2003,
+        "expected": 125
+      }
+    },
+    "cycles": [],
+    "panel": {
+      "A": {
+        "lights": [
+          "Lit",
+          "Dark",
+          "Lit",
+          "Dark",
+          "Unknown",
+          "Lit",
+          "Dark",
+          "Unknown"
+        ],
+        "lanes": [
+          [
+            true,
+            true,
+            true,
+            false,
+            null,
+            true,
+            false,
+            true
+          ],
+          [
+            true,
+            null,
+            true,
+            false,
+            null,
+            true,
+            false,
+            false
+          ],
+          [
+            true,
+            null,
+            true,
+            false,
+            null,
+            true,
+            null,
+            true
+          ],
+          [
+            true,
+            null,
+            null,
+            false,
+            null,
+            null,
+            false,
+            null
+          ]
+        ]
+      },
+      "B": {
+        "lights": [
+          "Blinking",
+          "Dark",
+          "Blinking",
+          "Unknown",
+          "Lit",
+          "Blinking",
+          "Unknown",
+          "Lit"
+        ],
+        "lanes": [
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    "views": {
+      "A": "Hat",
+      "B": "All parts"
+    }
+  }
+}

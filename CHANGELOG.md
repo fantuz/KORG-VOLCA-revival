@@ -1,6 +1,6 @@
 # Release notes
 
-## [Studio 2.30 · Dense passages and longer scene playback](https://github.com/fantuz/KORG-VOLCA-revival/issues/277)
+## [Studio 2.30 · Dense passages and longer scene playback](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.30.0) · 24 December 2026
 
 | Try it | What changed |
 | --- | --- |
@@ -9,6 +9,8 @@
 | [Replay recorded jumps](monotribe/scenes.md) | Known launches can queue 1.5 seconds ahead. Follow pending releases when the incoming clock changes or stops. |
 | [Compare MONOTRIBE clips](workstation/guide-2.30.md) | Compare part and global views, keep references to both recordings and distinguish a necessary change from an uncertain step. |
 | [Review upgrade stops](desktop/install_check.md) | Compare a launch and a project import. A second resource check can show what changed after access returned. |
+
+[Measured results and caveats](workstation/results-2.30.md) · [Timing records](workstation/timing-2.30.json) · [Installation checks](workstation/installations-2.30.json)
 
 ## [Studio 2.29 · Backing notes and scene playback](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.29.0) · 23 December 2026
 

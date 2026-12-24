@@ -82,6 +82,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.30](https://github.com/fantuz/KORG-VOLCA-revival/issues/277) adds [dense step measurements](workstation/mac-timing-2.30.md), a [paired Intel experiment](.github/workflows/studio-intel-230.yml), [longer scene replay](monotribe/scenes.md), [two-clip comparisons](workstation/guide-2.30.md) and [Windows launch controls](desktop/install_check.md).
 
+[Measured outcomes](workstation/results-2.30.md) · [Release downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.30.0) · [Compare two recordings](workstation/recordings-2.30.json)
+
+**Proposed Studio 2.31 priorities**
+
+1. Separate [Intel cold starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) into context creation, graph work and the first advancing audio frames. Compare a reversible warm-up against the unchanged cold path in both launch orders. Track the median and worst start without moving the first scheduled note earlier than the clock allows.
+2. Repeat [wall and audio clock checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) with dense and reference trials in both orders on the same Apple silicon image. Compare [step setup costs](https://github.com/fantuz/KORG-VOLCA-revival/issues/276) with and without the longer Balanced window, including a near-deadline edit.
+3. Check what happens [at and beyond the 1.5-second scene window](https://github.com/fantuz/KORG-VOLCA-revival/issues/273). Prioritize prompt release after incoming clock loss, including ports without cancellation. Keep unconfirmed jumps silent.
+4. Isolate [Windows restart locks](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) by alternating launch-only and saved-project order on separate profile copies. Compare anonymous counts of known test processes, other users and uncertain matches during denial and after release. Keep the two-second gate.
+5. Extend the [MONOTRIBE recording comparison](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) to three or more time ranges. Flag contradictory references and retain unknowns and unit identities on export. Continue offline research only.
+
 **Studio 2.30 research questions**
 
 1. Measure how long individual voices and analyser work take during [dense steps on Apple silicon](https://github.com/fantuz/KORG-VOLCA-revival/issues/276) and [Intel](https://github.com/fantuz/KORG-VOLCA-revival/issues/57). Replay steps 94–95 and 146 with the original score and preserve the order of all notes. Check the cost of measuring these delays.
