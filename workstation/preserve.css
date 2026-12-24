@@ -16,6 +16,11 @@
 #trPanel #trWarning{color:#ffcb8c;white-space:pre-line;max-height:100px;overflow:auto}
 #trPanel .trRange{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 #trPanel label{min-width:0}
+#trEvents{margin:10px 0}
+#trEvents summary{cursor:pointer}
+#trEvents .trMarks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#trEvents select{width:100%;min-width:0}
+@media(max-width:600px){#trEvents .trMarks{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto)}#trEvents .trMarks label{grid-column:auto}}
 @media(max-width:490px){#trPanel .trRow{grid-template-columns:32px 1fr;gap:6px}#trPanel .trRow>:last-child{grid-column:2}#trPanel .trRange{grid-template-columns:1fr 1fr}#trPanel label:first-child{grid-column:1/-1}#trPanel button{padding:5px}}
 #tribeSync{width:680px;max-width:95vw;max-height:94dvh;overflow:auto;line-height:1.45}
 #tribeSync .tsHead,#tribeSync .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

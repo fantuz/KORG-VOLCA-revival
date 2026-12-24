@@ -124,11 +124,21 @@ globalThis.TribePorts=(()=>{
   // Only an immutable, internally clocked replay knows the next slots and
   // deadlines. Keep the ordinary short queue for edits and incoming clock.
   const replayLeadMs=2250
-  function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0,replay,follower}={}) {
+  function player(port,{events,length},now,{clock=false,offset=0,resume=false,phase=0,replay,follower,overdub=false}={}) {
     const shift=offsetMs(offset)
     let cycle=0, next=0, previous, lastStamp=0, through, pending
     const cancellable=typeof port.clear==='function'
-    const lookahead=replay&&cancellable?replayLeadMs:25
+    const liveClock=clock&&!replay&&!follower
+    // Only a locally clocked overdub with a cancellable output can
+    // commit an extra 25 ms. Revisions still begin beyond the queue.
+    const lookahead=replay&&cancellable?replayLeadMs:liveClock&&overdub&&cancellable?50:25
+    const wakes=[],incidents=[]
+    let lastWake,restarts=0,largestGap=0
+    const round=ms=>Math.round(ms*1000)/1000
+    function history(){
+      return liveClock?{leadMs:lookahead,restarts,maxGapMs:round(largestGap),
+        incidents:incidents.map(row=>({...row,wakes:row.wakes.map(w=>({...w}))}))}:null
+    }
     let launchIndex=0, finishTime, tail
     function nextJump(){
       const item=replay.launches[launchIndex++]
@@ -311,7 +321,23 @@ globalThis.TribePorts=(()=>{
       // Never compress a backlog of missed clocks into a burst. After a
       // stall or locate, rejoin on a complete sixteenth (SPP resolution).
       const exhausted=replay?tick>through:tick-previous>24
-      if(tick<previous||exhausted||started&&wall-due(nextPulse)>=4*ms)stop()
+      const reason=tick<previous?'locate':exhausted?'gap':
+        started&&wall-due(nextPulse)>=4*ms?'late pulse':null
+      if(liveClock){
+        const gap=lastWake===undefined?null:wall-lastWake
+        if(gap!==null&&gap>largestGap)largestGap=gap
+        lastWake=wall
+        if(wakes.length===4)wakes.shift()
+        wakes.push({gapMs:gap===null?null:round(gap),
+          pulseMarginMs:started?round(due(nextPulse)-wall):null,
+          queuedMs:previous===undefined?0:round(Math.max(0,lastStamp-wall))})
+        if(reason&&started){
+          if(incidents.length===8)incidents.shift()
+          incidents.push({index:++restarts,reason,editWaiting:!!pending,wakes:wakes.slice()})
+          wakes.length=0
+        }
+      }
+      if(reason)stop()
       function pulses(until){
         if(!clock)return
         while(nextPulse<=until){
@@ -438,7 +464,7 @@ globalThis.TribePorts=(()=>{
         if(started)send([0xfc],finishTime)
       }else guard(wall)
     }
-    return {advance,stop,clock,get finishing(){return finishTime>now()},revise(plan){pending=plan},
+    return {advance,stop,clock,history,get finishing(){return finishTime>now()},revise(plan){pending=plan},
       get releaseState(){
         if(!follower&&!replay)return ''
         if(guardAt!==undefined)return 'guarded'
@@ -621,8 +647,20 @@ globalThis.TribePorts=(()=>{
     const trim=$('inOffset')
     const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
     const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
-    let playback
+    let playback,lastClock
+    function clockSummary(){
+      const r=playback?.history()??lastClock
+      if(!r)return 'No internal live clock measured. Enable Send clock and play first.'
+      const lines=[r.leadMs+' ms queue target · longest callback gap '+r.maxGapMs+' ms · '+r.restarts+' resynchronizations']
+      for(const item of r.incidents)lines.push('#'+item.index+' · '+item.reason+
+        (item.editWaiting?' · edit waiting':'')+' · gap / next pulse margin / queued (ms)\n'+
+        item.wakes.map(w=>[w.gapMs??'–',w.pulseMarginMs??'–',w.queuedMs].join(' / ')).join(' → '))
+      return lines.join('\n')
+    }
+    const inspect=$('readClockHistory')
+    if(inspect)inspect.onclick=()=>$('clockHistory').textContent=clockSummary()
     function silence(){
+      if(playback?.clock)lastClock=playback.history()
       input.release()
       playback?.stop()
       playback=null
@@ -773,7 +811,7 @@ globalThis.TribePorts=(()=>{
       if(!connected(out.link.port)||external()||!clock.checked&&!out.lanes.length)return 0
       return Math.max(0,-offsetMs(delay.value))/1000
     }
-    function start(frames,{resume=false,revise=false,phase=0,replay,follower}={}){
+    function start(frames,{resume=false,revise=false,phase=0,replay,follower,overdub=false}={}){
       clockChanged()
       const port=out.link.port, emitClock=clock.checked&&!clock.disabled
       const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
@@ -783,7 +821,9 @@ globalThis.TribePorts=(()=>{
         return
       }
       playback?.stop()
-      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase,replay,follower}):null
+      lastClock=null
+      if(inspect)$('clockHistory').textContent=''
+      playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase,replay,follower,overdub}):null
     }
     function advance(position,bpm,time,endStep){
       if(playback?.clock&&external())clockChanged()

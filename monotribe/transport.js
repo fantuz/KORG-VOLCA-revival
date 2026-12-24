@@ -2,7 +2,7 @@
 // The display follows the buffer or the selected MIDI input, never a JS timer.
 'use strict'
 globalThis.TribeTransport=(()=>{
-  // Commit before the output lookahead (25 ms or one pulse), including
+  // Commit before the output lookahead (up to 50 ms or one pulse), including
   // up to 50 ms of negative MIDI compensation. A late tap waits one grid.
   const guard=bpm=>.25+100*bpm/15000
   function boundary(position,bpm,phase,count,slot,grid,recordingEnd=0){
@@ -397,7 +397,7 @@ globalThis.TribeTransport=(()=>{
         if(solo){launch(make(solo()),0,1,false);return}
         const {count,buffer}=prepare(tempo())
         beginTake(request)
-        io.start(frames(),{replay})
+        io.start(frames(),{replay,overdub})
         launch(buffer,position,count,true,io.preroll())
         service(position)
         if(!running || token!==serial)return

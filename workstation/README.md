@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.31
+# Volca Revival Studio 2.32
+
+**[2.32 guide](guide-2.32.md)** · Prepare dense Live starts, read the MONOTRIBE overdub clock history and record confirmed saves separately for each unit. [Roadmap through 2.40](roadmap-2.40.md)
 
 **[Compare three recordings](guide-2.31.md)** · In [Librarian](https://fantuz.github.io/KORG-VOLCA-revival/#librarian) choose **Inventory → Monotribe SYNC → Recording timeline**. Try [Warm up Play](mac-timing-2.31.md) before the first note or [replay a saved scene take](../monotribe/scenes.md).
 

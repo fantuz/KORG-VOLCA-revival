@@ -133,7 +133,7 @@ class ObservedUpgrade(upgrade.Upgrade):
     def follow_exit(self, watch):
         # Start after the gate, even if the Node driver has not returned yet.
         _, _, origin, rows = watch.result()
-        return guard.follow_sharing(self.app.probe_paths(), rows, origin)
+        return file_users.follow_during(self.app.probe_paths(), rows, origin, self.known, guard.follow_sharing)
 
     def count_after_conflict(self, watch):
         # Run alongside follow-up sampling. A process count cannot identify
@@ -155,6 +155,8 @@ class ObservedUpgrade(upgrade.Upgrade):
 
     def drive(self, phase, version):
         self.known = {}
+        event("exit-resources-idle", stage=phase, version=version,
+              **file_users.idle(self.app.probe_paths(), file_users.test_processes(os.getpid())))
         stamp = self.work / (phase + "-exit-ms")
         closed = self.work / (phase + "-close-ms")
         checks.absent(stamp, closed)
@@ -188,7 +190,9 @@ class ObservedUpgrade(upgrade.Upgrade):
             initial = users.result()
             for sample in initial:
                 event("exit-resources", **timing, **sample)
-            later = follow.result()
+            later, samples = follow.result()
+            for sample in samples:
+                event("exit-resources-during", **timing, **sample)
             for row in later:
                 event("exit-followup", row["result"], **timing, **row)
             # Retain the failed gate and follow-up even if this final

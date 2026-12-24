@@ -9,6 +9,27 @@ from . import file_users, guard
 
 
 class ExitConflictTests(unittest.TestCase):
+    def test_idle_and_bracketed_resource_counts_are_diagnostic_only(self):
+        paths = {"executable": "PRIVATE"}
+        gate = [dict(fileRole="executable", result="still-busy", codes=[32], samplesMs=[2000])]
+        for final, bracketed in [(32, True), (0, False), (5, False)]:
+            def follow(paths, gate, origin, *, denied):
+                denied("executable", 2250)
+                denied("executable", 2500)
+                return [dict(fileRole="executable", codes=[32, 32, final], samplesMs=[2250, 2500, 2750])]
+            with (patch.object(file_users, "snapshot", return_value=dict(state="observed", categories={})),
+                  patch.object(file_users, "time") as clock):
+                clock.monotonic.side_effect = [0, .01, .02, 2.27, 2.51]
+                idle = file_users.idle(paths, {})
+                rows, samples = file_users.follow_during(paths, gate, 0, {}, follow)
+            self.assertEqual(idle["endedMs"], 20)
+            self.assertEqual(len(samples), 1)
+            self.assertEqual(samples[0]["bracketed"], bracketed)
+            self.assertEqual(samples[0]["deniedAgainMs"], 2750 if bracketed else None)
+            self.assertEqual(rows[0]["codes"][-1], final)
+            self.assertNotIn("PRIVATE", json.dumps([idle, samples]))
+            self.assertFalse(guard.released(gate[0]))
+
     def test_replay_previous_version_and_upgrade_retry(self):
         archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.29.json"
         attempts = json.loads(archive.read_bytes())["interruptedAttempts"]

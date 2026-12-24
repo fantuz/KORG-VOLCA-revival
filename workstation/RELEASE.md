@@ -1,4 +1,6 @@
-# Warm up Play, longer scene playback and recording timelines
+# Dense Live starts, overdub clock history and save evidence
+
+**[Studio 2.32 guide](../workstation/guide-2.32.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
 **[Compare three or more clips](../workstation/guide-2.31.md)** · **[Warm up Play](../workstation/mac-timing-2.31.md)** · **[Try a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · [Scene guide](../workstation/guide-2.28.md) · [Check ACTIVE STEP lights](../workstation/guide-2.29.md) · **[Open Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Studio handbook](../workstation/README.md)
 
@@ -7,21 +9,24 @@
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/volca-revival-studio_2.31.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/Volca-Revival-Studio-2.31.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/volca-revival-studio_2.32.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/Volca-Revival-Studio-2.32.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.31.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.31.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.32.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.32.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
+| [Dense Live starts](../workstation/guide-2.32.md#starting-a-dense-song) | Warm up Play before a dense first chord. The extra 20 ms of setup time applies only to prepared local openings with eight or more attacks. |
+| [Clock history](../workstation/guide-2.32.md#reading-the-outgoing-midi-clock) | Start an internal MONOTRIBE overdub with clock output enabled. Check the latest wake gaps and pulse margins after Stop. |
+| [Save and startup evidence](../workstation/guide-2.32.md#marking-evidence-for-two-monotribes) | In Recording timeline, mark a completed save, power cycle and startup choice independently for each unit. |
 | [Recording timeline](../workstation/guide-2.31.md) | In Librarian, choose Inventory → Monotribe SYNC → Recording timeline → Try three clips. Compare up to 16 worksheets without filling unknown observations. |
 | [Warm up Play](../workstation/mac-timing-2.31.md) | Under Timing & activity, prepare the audio output before playing. Release audio to cancel preparation. This is optional. |
 | [Compare two clips](../workstation/guide-2.30.md) | In Librarian, open Inventory → Monotribe SYNC and choose Compare two clips. Check Hat on A3. Both recordings retain their original notes. |
@@ -54,7 +59,7 @@
 
 </details>
 
-The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) builds four native targets. Five additional jobs check clean installation, upgrades from 2.30, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) builds four native targets. Five additional jobs check clean installation, upgrades from 2.31, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
 
 Keep the scene take as well as the Live project. A take preserves landed jumps and final patterns. It omits the live tempo history and timing of overdub edits. In a [local rehearsal](../monotribe/scenes.md), one heavily loaded replay missed three of 32 simulated MIDI attacks and the sampler missed audio. A repeat completed 128 turns. Rehearse on the intended system before a show.
 

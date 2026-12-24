@@ -759,7 +759,13 @@ class InstallTests(unittest.TestCase):
             times.extend([previous, current])
         # Synthetic category for the replay only. The original lock owner is unknown.
         synthetic = dict(state="observed", categories={"service": 2})
-        with (patch.object(file_users, "snapshot", side_effect=[synthetic, dict(state="observed", categories={})]) as lookup,
+        def replay_follow(paths, gate, origin, known, follow):
+            return follow(paths, gate, origin), []
+
+        with (patch.object(file_users, "idle", return_value=dict(state="unknown", fileRole="executable",
+                                                                startedMs=0, endedMs=2)),
+              patch.object(file_users, "follow_during", side_effect=replay_follow),
+              patch.object(file_users, "snapshot", side_effect=[synthetic, dict(state="observed", categories={})]) as lookup,
               patch.object(file_users, "time") as watch,
               patch.object(guard, "time") as clock, patch.object(setup_steps, "time", wraps=time) as driver_clock,
               self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):

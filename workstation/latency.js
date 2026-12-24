@@ -215,7 +215,7 @@ globalThis.StudioTiming=class StudioTiming {
         firstProgressMs:first===null?null:ms(first),checks,steady}
     }
   }
-  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null){
+  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null){
     this.origin=null
     this.recovery=null
     this.sinceRestart=0
@@ -234,7 +234,12 @@ globalThis.StudioTiming=class StudioTiming {
     this.lastSlowWake=null
     this.stepVoices=0
     this.resetGaps()
-    this.openingWindow=!(preview&&preview===this.preopened(ctx))&&this.opening(ctx,score,next,ports,writing)
+    this.restScene=null
+    this.restReads=0
+    // Only a successful, explicit warm-up owns this handoff. Re-evaluate
+    // the current opening after any edits, output changes or new MIDI route.
+    const warmed=preview&&preview===this.preopened(ctx)
+    this.openingWindow=(!warmed||prepared===ctx&&!ports?.notes)&&this.opening(ctx,score,next,ports,writing)
     if(!ctx)return this.settings.lead
     this.earlyScene=this.mode==='balanced'&&this.openingWindow&&!ports?.notes?next.scene:null
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
@@ -273,6 +278,7 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.restScene=null
     this.futureSteps.length=0
     this.futureSteps.push(next)
     if(this.restartWakes.length<8&&this.recentWakes.length)
@@ -320,6 +326,7 @@ globalThis.StudioTiming=class StudioTiming {
   wake(now=performance.now(),due=null,audio=null,ports=null,writing=false){
     const previous=this.previousWake
     if(!Number.isFinite(now)||now<0)return
+    this.restScene=null
     this.previousWake=now
     this.wakeGapMs=previous===null?null:Math.round((now-previous)*1000)/1000
     const previousHorizon=this.horizon
@@ -514,6 +521,24 @@ globalThis.StudioTiming=class StudioTiming {
   canRead(due,now,score,next,ports=null,writing=false,blocked=false){
     const window=this.horizon
     if(due<now+window)return true
+    // A delayed callback before a rest can leave the following attack
+    // stranded behind that rest. Use only this wake and this scene. Read
+    // at most through one audible step, still within the four-step budget.
+    if(this.mode==='balanced'&&this.restWarning!==false&&this.sinceRestart>16&&
+       this.wakeGapMs>=50&&this.wakeGapMs<112&&window<=.112&&due<now+.400&&
+       !blocked&&next?.position>0&&next.step!==0&&next.queued==null&&!next.resumeBars?.length&&
+       this.local(ports,writing)&&!ports?.notes&&score?.master&&
+       (this.restScene===null||this.restScene===next.scene)){
+      if(this.restScene===null){
+        for(let i=0;i<score.mix.length;i++){
+          const n=Score.timeAt(score,i,next.position)
+          if(n!==null&&Score.playEvents(score,next.scene,i,n,n+1).length)return false
+        }
+        this.restScene=next.scene
+      }
+      this.restReads++
+      return true
+    }
     if(!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
         !this.local(ports,writing)||ports?.notes||!next?.position||next.step===0||
         next.queued!=null||next.resumeBars?.length||this.recovery?.remaining)return false
@@ -680,6 +705,7 @@ globalThis.StudioTiming=class StudioTiming {
   // Read the audio clock after the voice call, using the event's own offset.
   observeVoice(when,now){
     if(!Number.isFinite(when)||!Number.isFinite(now))return
+    if(this.restScene!==null)this.restScene=-1
     const margin=(when-now)*1000
     if(this.stepEntry!=null)this.setupSeconds=Math.max(this.setupSeconds,now-this.stepEntry)
     const first=this.openingStep
@@ -749,6 +775,7 @@ globalThis.StudioTiming=class StudioTiming {
     if(wake)rows.push('At wake · '+wake.depth+' future steps · '+wake.windowMs+' ms lookahead · '+wake.marginMs+' ms to step '+wake.nextStep)
     if(this.recovery)rows.push('Live restart shift '+ms(this.recovery.shift)+
       ' · '+ms(this.recovery.remaining)+' left to recover in the queue')
+    if(this.restReads)rows.push('Early steps after a rest warning · '+this.restReads)
     if(this.voices)rows.push(this.lateVoices+'/'+this.voices+' late voice setups',
       'Minimum margin '+this.minMarginMs.toFixed(1)+' ms')
     const miss=this.lateHistory[0]

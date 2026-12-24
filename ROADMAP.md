@@ -88,6 +88,8 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.31 measurements](workstation/results-2.31.md) · All 2,880 release markers arrived. The Mac trials recorded 21 late voices and two browser restarts. In 16 paired Intel starts, warming up always reduced the wait after Play. One Windows check caught a temporary lock before the upgrade.
 
+**[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.32 field guide](workstation/guide-2.32.md)
+
 **Studio 2.32 priorities**
 
 1. Compare 24 and 44 ms leads for [warmed dense Intel starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/281), preserving the sparse path. Measure each voice and the cost of preparation alongside the first signal.

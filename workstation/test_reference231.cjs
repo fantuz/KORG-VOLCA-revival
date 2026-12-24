@@ -25,8 +25,9 @@ function count(n){
 // Only four callbacks survived. Prime an on-time prefix and the observed
 // 112 ms window. Keep wall gaps separate from audio-clock readings. A move
 // to rest 60 is synthetic and uses the same margins at both rests' entry.
-function replay({rest=58,policy='shipped',warning=wakes[2].gapMs}={}){
+function replay({rest=58,policy='prior',warning=wakes[2].gapMs}={}){
   const t=new StudioTiming()
+  t.restWarning=policy==='active'
   let next=1,wall=0
   const target=rest===58?59:62
   const markers=[],advanced=[]
@@ -47,7 +48,7 @@ function replay({rest=58,policy='shipped',warning=wakes[2].gapMs}={}){
     t.wake(wall,due(next),audio)
     // Study only. On a delayed callback approaching a rest, compare
     // covering just the rests with including one following marker.
-    let cover=policy!=='shipped'&&t.wakeGapMs>=50&&t.wakeGapMs<112&&count(next)===0
+    let cover=['through','rests'].includes(policy)&&t.wakeGapMs>=50&&t.wakeGapMs<112&&count(next)===0
     for(let budget=4;budget>0&&next<=target;budget--){
       const when=due(next)+t.gridOffset
       if(!t.canRead(when,audio,song,step(next))){
@@ -80,6 +81,14 @@ test('the original four callbacks reproduce the silent restart and move the next
   const {t,marker}=replay()
   assert.deepEqual(t.restartLog(true),report.restartLog)
   assert.deepEqual([ms(due(59)),marker.at],[7787.5,8075.333])
+})
+
+test('2.32 covers the actual warning and the adjacent rests without moving the grid',()=>{
+  for(const [rest,at] of [[58,7787.5],[60,8237.5]]){
+    const {t,marker}=replay({rest,policy:'active'})
+    assert.deepEqual([t.restarts,marker.at,t.restReads],[0,at,2])
+  }
+  assert.equal(replay({policy:'active',warning:49.9}).marker.at,8075.333)
 })
 
 test('a rest-only window moves the restart onto the marker, covering both retains the grid',()=>{

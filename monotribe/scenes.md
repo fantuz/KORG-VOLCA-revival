@@ -1,5 +1,7 @@
 # Launch and record scenes in MONOTRIBE Live
 
+[Studio 2.32 clock history](../workstation/guide-2.32.md#reading-the-outgoing-midi-clock) covers the 50 ms launch buffer on cancellable internal overdubs, ordinary 25 ms playback and the separate saved scene replay path.
+
 [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Record a turn](overdub.md) · [Measure the clock](rehearsal.md) · [Exchange projects](studio.md)
 
 ## Compare a take with the original order
