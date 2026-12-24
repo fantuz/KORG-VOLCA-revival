@@ -90,6 +90,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.32 field guide](workstation/guide-2.32.md)
 
+**[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
+
+**Studio 2.33 priorities**
+
+1. [Explain the additional desktop wait](https://github.com/fantuz/KORG-VOLCA-revival/issues/286). Repeat cold, sparse and dense controls in both orders. Measure time to arm, the first advancing audio block, first signal and message receipt separately.
+2. [Replay step 319](workstation/check_release232.cjs) alongside the two 2.31 stalls. Compare remaining queue coverage with edit and scene response. Keep wall-clock loss independent of grid displacement.
+3. Check the live overdub queue at different tempos and with positive and negative output compensation. Repeat incoming clock loss with a pending release on an output without cancellation.
+4. Retain the two-second Windows refusal, including empty or unavailable resource snapshots. Continue comparing genuine conflicts with the controlled reader.
+5. Flag conflicting save or startup evidence on overlapping clips while keeping the source labels and both units intact.
+
 **Studio 2.32 priorities**
 
 1. Compare 24 and 44 ms leads for [warmed dense Intel starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/281), preserving the sparse path. Measure each voice and the cost of preparation alongside the first signal.
