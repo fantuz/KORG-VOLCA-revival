@@ -1,5 +1,7 @@
 # Overdub while the backing keeps playing
 
+[Studio 2.32 clock history](../workstation/guide-2.32.md#reading-the-outgoing-midi-clock) covers the 50 ms launch buffer on cancellable internal overdubs, ordinary 25 ms playback and the separate saved scene replay path.
+
 ## Record a turn
 
 1. Open **Live demo**. Select the pattern and unit you want to change. With internal clock, press **Play** to listen first or arm directly from stopped playback.

@@ -2,6 +2,15 @@
 'use strict'
 globalThis.TribeRanges=(()=>{
   const format='revival-monotribe-timeline/1',limit=16,bytes=512*1024
+  const observedFormat='revival-monotribe-timeline/2'
+  const units=['A','B']
+  const options={
+    save:{unknown:'Save unknown',confirmed:'Save confirmed'},
+    power:{unknown:'Power unknown',cycled:'Power cycled'},
+    startup:{unknown:'Choice unknown',initial:'Initial',saved:'Saved',demo:'Demo'}
+  }
+  const keys=Object.keys(options)
+  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
   const check=ok=>{if(!ok)throw Error('Invalid MONOTRIBE recording timeline.')}
   const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
@@ -9,9 +18,18 @@ globalThis.TribeRanges=(()=>{
   function validate(data){
     fields(data,['format','clips'])
     const {clips}=data
-    check(data.format===format&&Array.isArray(clips)&&clips.length>0&&clips.length<=limit)
+    check(Array.isArray(clips)&&clips.length>0&&clips.length<=limit&&data.format===packet(clips).format)
     for(const row of clips){
-      fields(row,['source','start','end','worksheet'])
+      const observed=row&&Object.hasOwn(row,'observations')
+      fields(row,['source','start','end','worksheet',...(observed?['observations']:[])])
+      if(observed){
+        fields(row.observations,units)
+        for(const u of units){
+          const obs=row.observations[u]
+          fields(obs,keys)
+          for(const k of keys)check(typeof obs[k]==='string'&&Object.hasOwn(options[k],obs[k]))
+        }
+      }
       const {source,start,end,worksheet:w}=row
       check(typeof source==='string'&&source.length<=100&&!/[\0-\x1f\x7f\ud800-\udfff]/u.test(source))
       check(start===null&&end===null||source.trim()&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&
@@ -21,13 +39,15 @@ globalThis.TribeRanges=(()=>{
     }
     return data
   }
-  const build=clips=>structuredClone(validate({format,clips}))
+  const build=clips=>structuredClone(validate(packet(clips)))
   function parse(text){
     check(typeof text==='string'&&text.length<=bytes)
     return validate(RecoveryRig.parse(text))
   }
-  function entry(worksheet,source='',start=null,end=null){
-    return build([{source,start,end,worksheet}]).clips[0]
+  function entry(worksheet,source='',start=null,end=null,observations){
+    const clip={source,start,end,worksheet}
+    if(observations!==undefined)clip.observations=observations
+    return build([clip]).clips[0]
   }
   function example(){
     const {earlier,later}=TribeSync.examplePair()
@@ -100,11 +120,17 @@ globalThis.TribeRanges=(()=>{
   function mount(current,busy){
     let clips=[],unit='A',step=2,index=0,dirty=false,pending=false,reading=false
     const node=s=>$('tr'+s)
+    const inputs=[]
+    for(const u of units)for(const k of keys){
+      const id=u+k
+      inputs.push(id)
+      for(const [v,label] of Object.entries(options[k]))node(id).add(new Option(label,v))
+    }
     function status(text,bad=false){
       node('Status').textContent=text
       node('Status').classList.toggle('tsBad',bad)
     }
-    const discard=()=>!pending||confirm('Discard unapplied time range edits?')
+    const discard=()=>!pending||confirm('Discard unapplied clip edits?')
     const mayClose=()=>!reading&&(!(dirty||pending)||confirm('Discard unsaved recording timeline changes?'))
     function setClip(n){
       index=n
@@ -113,6 +139,7 @@ globalThis.TribeRanges=(()=>{
       node('Source').value=clip?.source??''
       node('Start').value=clip?.start??''
       node('End').value=clip?.end??''
+      for(const u of units)for(const k of keys)node(u+k).value=clip?.observations?.[u][k]??'unknown'
       node('Up').disabled=n===0
       node('Down').disabled=n>=clips.length-1
       node('Apply').disabled=true
@@ -132,7 +159,7 @@ globalThis.TribeRanges=(()=>{
     function render(){
       for(const k of ['Grid','Rows','Note','Warning'])node(k).replaceChildren()
       if(!clips.length)return
-      const {rows,warnings,mixed,comparisons}=review({format,clips},unit)
+      const {rows,warnings,mixed,comparisons}=review(packet(clips),unit)
       for(const u of ['A','B'])node(u).setAttribute('aria-pressed',String(u===unit))
       comparisons.forEach((r,i)=>{
         const b=add(node('Grid'),'button','',String(i+1))
@@ -166,6 +193,12 @@ globalThis.TribeRanges=(()=>{
         add(meta,'b','',w.reference||'No original reference')
         add(meta,'small','',(label.source||'Unmarked range')+
           (row.start===null?'':' · '+row.start+'–'+row.end+' ms')+' · '+(row.position==='1'?'Saved':'Live'))
+        const obs=label.observations?.[unit]
+        if(obs){
+          const marks=keys.filter(k=>obs[k]!=='unknown').map(k=>
+            (k==='startup'?'Startup · ':'')+options[k][obs[k]])
+          if(marks.length)add(meta,'small','',unit+' · '+marks.join(' · '))
+        }
         const evidence=add(line,'div')
         add(evidence,'b','',row.view+' · '+row.lights[step])
         const n=row.sets[step].length
@@ -202,9 +235,9 @@ globalThis.TribeRanges=(()=>{
       if(!discard()){node('Clip').value=String(index);return}
       setClip(Number(node('Clip').value));render()
     }
-    for(const id of ['Source','Start','End'])node(id).oninput=()=>{
+    for(const id of ['Source','Start','End',...inputs])node(id).oninput=()=>{
       pending=true;node('Save').disabled=true;node('Apply').disabled=false
-      status('Apply the range to keep your edits.')
+      status('Apply the clip to keep your edits.')
     }
     node('Apply').onclick=()=>{
       const time=id=>{
@@ -213,8 +246,12 @@ globalThis.TribeRanges=(()=>{
         return el.value===''?null:el.valueAsNumber
       }
       try{
-        clips[index]=entry(clips[index].worksheet,node('Source').value,time('Start'),time('End'))
-        dirty=true;display();status('Range updated. The original worksheet stays unchanged.')
+        const observations={A:{},B:{}}
+        for(const u of units)for(const k of keys)observations[u][k]=node(u+k).value
+        const marked=inputs.some(id=>node(id).value!=='unknown')
+        clips[index]=entry(clips[index].worksheet,node('Source').value,time('Start'),time('End'),
+          marked?observations:undefined)
+        dirty=true;display();status('Clip updated. The original worksheet stays unchanged.')
       }catch{status('Use a source name and two whole milliseconds in increasing order, up to 24 hours, or clear both times.',true)}
     }
     function move(by){

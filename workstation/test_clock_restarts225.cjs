@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright')
 for(const module of ['project','benchmark','long_rehearsal'])require('./'+module)
 const order=process.env.CONTROL_ORDER||'forward'
-const edition=process.argv.includes('--studio231')?'2.31':process.argv.includes('--studio230')?'2.30':process.argv.includes('--studio229')?'2.29':process.argv.includes('--studio228')?'2.28':process.argv.includes('--studio227')?'2.27':process.argv.includes('--studio226')?'2.26':'2.25'
+const edition=process.argv.includes('--studio232')?'2.32':process.argv.includes('--studio231')?'2.31':process.argv.includes('--studio230')?'2.30':process.argv.includes('--studio229')?'2.29':process.argv.includes('--studio228')?'2.28':process.argv.includes('--studio227')?'2.27':process.argv.includes('--studio226')?'2.26':'2.25'
 const smoke=process.argv.includes('--smoke')
 const file=process.argv[2]
 const sha256=createHash('sha256').update(fs.readFileSync(file)).digest('hex')

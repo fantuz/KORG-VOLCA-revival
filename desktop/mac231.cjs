@@ -9,16 +9,17 @@ const {chromium,_electron}=require('playwright')
 const root=path.resolve('build')
 const currentBundle='Volca Revival Studio.app'
 const [study,local]=process.argv.slice(2)
+const currentVersion=require.main===module?'2.31':'2.32'
 const round=n=>+n.toFixed(3)
-const destination=path.join(root,'mac-231-'+study+'.jsonl')
+const destination=path.join(root,'mac-'+currentVersion.replace('.','')+'-'+study+'.jsonl')
 function record(row){
   const data=JSON.stringify(row)
   console.log(data)
   fs.appendFileSync(destination,data+'\n')
 }
 
-async function launch(engine,run,version='2.31'){
-  const contents=path.join(root,version==='2.31'?currentBundle:'previous.app','Contents')
+async function launch(engine,run,version=currentVersion){
+  const contents=path.join(root,version===currentVersion?currentBundle:'previous.app','Contents')
   const url=pathToFileURL(local||path.join(contents,'Resources/app/studio.html')).href
   const desktop=engine==='desktop'
   const at=performance.now()
@@ -45,15 +46,24 @@ async function launch(engine,run,version='2.31'){
   }finally{await client.close()}
 }
 
-async function start(engine,pass,ordinal,warm,dense){
+async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false){
   await launch(engine,async(page,host)=>{
-    await page.evaluate(({dense,warm})=>{
+    await page.evaluate(({dense,warm,trace})=>{
       window.confirm=()=>true
       if(!project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture()))throw Error('Missing fixture')
       setTimingMode('live')
       const before=JSON.stringify(p)
       const clock=()=>performance.now(),ms=x=>+x.toFixed(3)
       let action,prepared,requested,armed,armFrame,started,firstAdvance=null,contextMs,graphMs,tap
+      const margins=new Float64Array(12)
+      let seen=0
+      if(trace){
+        const voice=timing.observeVoice.bind(timing)
+        timing.observeVoice=(when,now)=>{
+          if(seen<margins.length&&timing.steps===timing.openingStep?.step)margins[seen++]=(when-now)*1000
+          return voice(when,now)
+        }
+      }
       function observe(){
         class Signal extends AudioWorkletProcessor{
           process([input]){
@@ -76,7 +86,7 @@ async function start(engine,pass,ordinal,warm,dense){
         const actionToAudioMs=ms(armed-action+(data.frame-armFrame)*1000/rate)
         const valid=data.silent>=128&&data.frame>=armFrame&&Number.isFinite(actionToAudioMs)
         const opening=timing.openingStep
-        window.result={status:valid?'ok':'uncertain',rate,...data,armFrame,armMs,actionToAudioMs,
+        window.result={...(trace?{marginsMs:Array.from(margins.slice(0,seen),ms)}:{}),status:valid?'ok':'uncertain',rate,...data,armFrame,armMs,actionToAudioMs,
           contextMs,graphMs,firstProgressMs:firstAdvance,clock:timing.lastStartup,leadMs:ms(timing.startLead*1000),
           prepMs:warm?ms(prepared-requested):0,firstVoices:opening.voices,firstLate:opening.late,
           firstMarginMs:ms(opening.minimumMs),restarts:timing.restarts,deliveryMs:ms(clock()-action)}
@@ -121,7 +131,7 @@ async function start(engine,pass,ordinal,warm,dense){
         return lead
       }
       window.isolated=()=>before===JSON.stringify(p)&&!ports.access&&!recorder.active&&!recorder.node&&!takeURL
-    },{dense,warm})
+    },{dense,warm,trace})
     if(warm){
       await page.click('#midi')
       await page.click('#toTest')
@@ -134,14 +144,19 @@ async function start(engine,pass,ordinal,warm,dense){
     await page.waitForFunction(()=>window.result,null,{timeout:9000})
     const row=await page.evaluate(()=>window.result)
     await page.click('#stop')
-    record({format:'studio-play-start/1',pass,ordinal,warm,dense,...host,...row})
+    record({...(trace?{format:'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
     assert.ok(!row.error,row.error)
     assert.ok(await page.evaluate(()=>window.isolated()))
     assert.equal(row.firstVoices,dense?12:1)
-    assert.equal(row.leadMs,dense&&!warm?44:24)
-    assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs&&row.clock.targetMs+row.leadMs===84)
+    const extended=dense&&warm&&version==='2.32'
+    assert.equal(row.leadMs,extended||dense&&!warm?44:24)
+    assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs&&row.clock.targetMs+row.leadMs===(extended?104:84))
+    if(trace){
+      assert.equal(row.marginsMs.length,row.firstVoices)
+      assert.equal(Math.min(...row.marginsMs),row.firstMarginMs)
+    }
     if(warm)assert.ok(row.prepMs>0&&row.clock.policy==='warm')
-  })
+  },version)
 }
 
 async function minute(pass,condition){
@@ -220,4 +235,5 @@ async function main(){
     for(const [pass,c] of conditions.entries())await minute(pass,c)
   }
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={launch,start,record,destination}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

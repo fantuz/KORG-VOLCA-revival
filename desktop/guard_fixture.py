@@ -193,6 +193,7 @@ def long_reader(root):
     path.write_bytes(b"old")
     paths = {"executable": path}
     known = file_users.test_processes(os.getpid())
+    idle = file_users.idle(paths, known)
     with path.open("rb") as reader:
         release = Timer(3, reader.close)
         start = time.monotonic()
@@ -201,13 +202,13 @@ def long_reader(root):
             gate = guard.observe_roles(paths, start=start)
             with ThreadPoolExecutor(max_workers=1) as pool:
                 users = pool.submit(file_users.after_conflict, paths, gate, start, known)
-                later = guard.follow_sharing(paths, gate, start)
+                later, samples = file_users.follow_during(paths, gate, start, known, guard.follow_sharing)
                 during = users.result()
             after = file_users.after_release(paths, during, later, start, known)
         finally:
             release.join()
     print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later,
-                          during=during, after=after)), flush=True)
+                          idle=idle, during=during, samples=samples, after=after)), flush=True)
     if (gate[0]["result"] != "still-busy" or set(gate[0]["codes"]) != {32} or guard.released(gate[0])
             or len(later) != 1 or later[0]["result"] != "available" or later[0]["codes"][-1] != 0
             or len(after) != 1 or after[0]["firstFreeMs"] != later[0]["samplesMs"][-1]

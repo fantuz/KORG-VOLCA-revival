@@ -81,7 +81,7 @@ async function main(){
       wakeMs:intel.report.maxGapMs,rate:intel.report.rate,placement:'modeled'}
   ]
   const files=process.argv.slice(2)
-  const flag=files.find(x=>['--studio221','--studio222','--studio223','--studio224','--studio225','--studio226','--studio227','--studio228','--studio229','--studio230','--studio231'].includes(x))
+  const flag=files.find(x=>['--studio221','--studio222','--studio223','--studio224','--studio225','--studio226','--studio227','--studio228','--studio229','--studio230','--studio231','--studio232'].includes(x))
   const candidate=flag?'2.'+flag.slice(-2):'2.20'
   if(flag)files.splice(files.indexOf(flag),1)
   if(files.at(-1)==='--step172'){

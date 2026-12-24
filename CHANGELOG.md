@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.32 · Prepared chords and MONOTRIBE clock history](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.32.0) · 24 December 2026
+
+[Field guide](workstation/guide-2.32.md) · [Measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap](workstation/roadmap-2.40.md)
+
+* Give prepared dense local Live starts 20 ms more setup time. In Balanced, protect the attack after a rest when a callback is delayed.
+* Show MONOTRIBE outgoing clock incidents after Stop and extend cancellable internal overdub launches to 50 ms.
+* Keep save, power and startup observations independent on both units. Unannotated exports remain compatible with 2.31.
+* Compare anonymous Windows resource counts before launch and through a refused exit. Preserve the two-second decision.
+
 ## [Studio 2.31 · Warm up Play and recording timelines](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.31.0) · 24 December 2026
 
 [Read the measured results](workstation/results-2.31.md) · [Install and upgrade checks](workstation/results-2.31.md#installation-and-file-locks)

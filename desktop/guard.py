@@ -159,7 +159,7 @@ def observe_roles(paths, *, start=None):
     return list(rows.values())
 
 
-def follow_sharing(paths, gate, start):
+def follow_sharing(paths, gate, start, *, denied=None):
     """Observe only outstanding sharing violations. Never alter the gate traces."""
     rows = {r["fileRole"]: dict(fileRole=r["fileRole"], codes=[], samplesMs=[], result="still-busy")
             for r in gate if r["result"] == "still-busy" and r["codes"][-1] == 32}
@@ -179,6 +179,8 @@ def follow_sharing(paths, gate, start):
         for role, row in rows.items():
             if row["result"] == "still-busy":
                 _sample(paths[role], row, start, (32,))
+                if denied and row["codes"][-1] == 32:
+                    denied(role, row["samplesMs"][-1])
     return [row for row in rows.values() if row["codes"]]
 
 

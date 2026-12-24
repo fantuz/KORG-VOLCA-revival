@@ -4,6 +4,28 @@ const assert=require('node:assert/strict')
 for(const name of ['./project','../recovery/rig','./tribe_sync','./tribe_ranges'])require(name)
 const T=TribeRanges
 const data=T.example()
+test('save, power and startup are independent per clip and unit, with no inferred settings',()=>{
+  const obs={A:{save:'confirmed',power:'unknown',startup:'demo'},B:{save:'unknown',power:'cycled',startup:'saved'}}
+  const [a,b,c]=data.clips
+  const row=T.entry(b.worksheet,b.source,b.start,b.end,obs)
+  const result=T.build([a,row,c])
+  assert.equal(result.format,'revival-monotribe-timeline/2')
+  for(const u of ['A','B'])assert.deepEqual(T.review(result,u),T.review(data,u))
+  assert.deepEqual(T.parse(JSON.stringify(result)),result)
+  assert.deepEqual(T.build([row,a,c]).clips[0].observations,obs)
+  assert.equal(T.build([a,c]).format,T.format)
+  for(const mutate of [
+    r=>r.format=T.format, r=>delete r.clips[1].observations.B,
+    r=>r.clips[1].observations.B.power=true, r=>r.clips[1].observations.A.startup='__proto__',
+    r=>r.clips[1].observations.A.save=['confirmed'],r=>r.clips[1].observations.C=obs.A,
+    r=>r.clips[1].observations.A.extra=null,r=>r.clips[1].observations=null
+  ]){
+    const bad=structuredClone(result)
+    mutate(bad)
+    assert.throws(()=>T.parse(JSON.stringify(bad)))
+  }
+  assert.deepEqual(T.example(),data)
+})
 const result=(d,unit='A',i=2)=>T.review(d,unit).comparisons[i]
 test('a hidden middle observation preserves a nonadjacent change',()=>{
   assert.deepEqual(data,require('./ranges-2.31.json'))

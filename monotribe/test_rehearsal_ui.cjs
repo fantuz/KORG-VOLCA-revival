@@ -310,6 +310,12 @@ async function check(browser,url,long){
     return JSON.parse(await readFile(await file.path(),'utf8'))
   }
   await play('master',Array(long?16:2).fill(192))
+  const clockHistory=await page.evaluate(()=>{
+    document.getElementById('readClockHistory').click()
+    return document.getElementById('clockHistory').textContent
+  })
+  console.log('Master clock',clockHistory)
+  ok(clockHistory.startsWith('50 ms queue target'))
   const recorded=await save()
   const note=recorded.patterns[0].flux.a.events.find(e=>e.pitch===6000)
   await click('rewind')
@@ -330,7 +336,7 @@ async function check(browser,url,long){
   const lane=after.patterns[0].automation.b
   await play('continue',Array(long?8:2).fill(192))
   eq(await page.locator('#play.running').count(),0)
-  const report={long,syntheticMidi:true,results,flux:{at:note?.at,gate:note?.gate},
+  const report={long,syntheticMidi:true,clockHistory,results,flux:{at:note?.at,gate:note?.gate},
     controller:lane,partialBeforeLoss:external.partial,errors}
   console.log(JSON.stringify(report,null,2))
   eq(errors,[])

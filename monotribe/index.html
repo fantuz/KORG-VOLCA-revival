@@ -266,6 +266,12 @@
       <output id="clockOutState"></output>
     </div>
     <p>Negative values send earlier. Positive values delay output. The offset applies to notes, automation and clock. With external sync, past events send immediately. CC output sends only recorded values for controllers 1, 7, 11 and 74.</p>
+    <details>
+      <summary>Outgoing clock history</summary>
+      <p>A negative pulse margin means the next clock was already due. Check the latest eight resynchronizations during playback or after Stop. Starting another session clears these readings.</p>
+      <button type="button" id="readClockHistory">Read timing</button>
+      <output id="clockHistory" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></output>
+    </details>
     <details id="calibration">
       <summary>Output calibration <span id="trimState">Choose an output</span></summary>
       <div class="trimPanels">

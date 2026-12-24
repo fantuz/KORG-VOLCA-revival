@@ -1,5 +1,6 @@
 """Aggregate Windows Restart Manager observations for disposable CI files only."""
 
+from concurrent.futures import ThreadPoolExecutor
 import ctypes as c
 from pathlib import Path
 import time
@@ -123,6 +124,35 @@ def _observe(paths, role, origin, known):
     observation = snapshot(paths[role], known=known)
     return dict(fileRole=role, startedMs=round((start - origin) * 1000),
                 endedMs=round((time.monotonic() - origin) * 1000), **observation)
+
+
+def idle(paths, known):
+    """Separate pre-launch control with its own origin."""
+    return _observe(paths, "executable", time.monotonic(), known)
+
+
+def follow_during(paths, gate, origin, known, follow):
+    """Sample the first and a later ongoing denial off the polling thread."""
+    tasks = {}
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        def denied(role, at):
+            previous = tasks.setdefault(role, [])
+            if not previous or (len(previous) == 1 and at >= previous[0][0] + 1000
+                                and previous[0][1].done()):
+                previous.append((at, pool.submit(_observe, paths, role, origin, known)))
+
+        rows = follow(paths, gate, origin, denied=denied)
+    observations = []
+    for row in rows:
+        for at, task in tasks.get(row["fileRole"], []):
+            sample = task.result()
+            again = next((ms for ms, code in zip(row["samplesMs"], row["codes"])
+                          if code == 32 and ms > sample["endedMs"]), None)
+            # A later success, changed code or delayed query cannot confirm
+            # the denial persisted. Even two denials do not identify a holder.
+            bracketed = at <= sample["startedMs"] <= sample["endedMs"] and again is not None
+            observations.append(dict(**sample, deniedMs=at, deniedAgainMs=again, bracketed=bracketed))
+    return rows, observations
 
 
 def after_conflict(paths, gate, origin, known=None):

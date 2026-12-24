@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.31'
-  document.title='Volca Revival Studio 2.31 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.32'
+  document.title='Volca Revival Studio 2.32 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -1229,7 +1229,7 @@ async function readyToPlay(generation,record=false,preview=null){
   timing.lastStartup=startup
   return true
 }
-function start(preview=null){
+function start(preview=null,prepared=null){
   if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
@@ -1238,7 +1238,7 @@ function start(preview=null){
     delete clock.resumeLaunch
   }else if(!p.chaining&&clock.queued!==null)
     sceneLaunch={scene:clock.queued,bar:nextSceneBar(),detail:''}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview)
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview,prepared)
   const now=ctx.currentTime
   chaseFlux=true
   playing=true;when=now+lead
@@ -1307,7 +1307,8 @@ $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
   const preview=timing.preopened(ctx)
-  try{if(await readyToPlay(transportGeneration,false,preview)&&!playing)start(preview)}catch(err){message(err.message)}
+  const prepared=playWarm?.ready?playWarm.owner:null
+  try{if(await readyToPlay(transportGeneration,false,preview)&&!playing)start(preview,prepared)}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
 $('stop').onclick=()=>halt(true)

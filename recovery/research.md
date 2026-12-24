@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 24 December 2026 · Separate evidence of a MONOTRIBE save from startup
+
+[KORG's manual, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) describes the completed save indication on REC and the three distinct startup choices on Global step 5. A recording can show a saved startup selection without showing the save itself. A power cycle alone leaves both questions open.
+
+The [2.32 recording timeline](../workstation/guide-2.32.md#marking-evidence-for-two-monotribes) preserves all three observations independently for A and B. Keep unit aliases fixed. Mark only evidence visible in an existing source. Split separate events across clips if their order matters. The algorithm comparing panel observations sees the exact same worksheets with or without annotations. It cannot date the save, infer firmware state or establish a complete hardware restore.
+
+Next compare contradictory observations across overlapping ranges. Keep the sources separate and leave disputed facts unknown. No board work, firmware upload or device write is involved.
+
 ## 24 December 2026 · Track changes across several MONOTRIBE recordings
 
 [KORG's owner’s manual, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) separates saving a sequence from the startup choice. A power-on can select the initial, saved or demo sequence. A later recording showing a different pattern after a power cycle does not by itself prove that saved data changed. Log evidence of startup selection and actual saves separately, retain the original footage and keep observation positions consistent. Do not perform a save to check a historical claim.

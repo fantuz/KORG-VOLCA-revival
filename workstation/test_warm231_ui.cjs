@@ -16,7 +16,7 @@ async function main(){
       Object.defineProperty(navigator,'requestMIDIAccess',{value(){window.attempts++;throw Error('Unexpected MIDI')}})
     })
     await page.goto(remote?target:pathToFileURL(target).href)
-    await page.evaluate(()=>{
+    const setup=()=>page.evaluate(()=>{
       window.confirm=()=>true
       if(!project(StudioBenchmark.denseFixture()))throw Error('Missing fixture')
       setTimingMode('live')
@@ -25,6 +25,7 @@ async function main(){
       const load=AudioWorklet.prototype.addModule
       AudioWorklet.prototype.addModule=function(...args){window.loads++;return load.apply(this,args)}
     })
+    await setup()
     const open=async()=>{
       await page.click('#midi')
       await page.click('#toTest')
@@ -64,6 +65,17 @@ async function main(){
     assert.equal(await page.evaluate(()=>!!ctx||!!playWarm||!$('audioRecovery').hidden),false)
     assert.match(await page.innerText('#warmStatus'),/Device list changed/)
     await warm()
+    // A last-minute mute changes density without releasing the warmed output.
+    await page.evaluate(()=>{for(const lane of p.mix.slice(1))lane.mute=true;applyMix()})
+    await page.keyboard.press('Escape')
+    await page.click('#play')
+    await page.waitForFunction(()=>playing&&timing.openingStep)
+    assert.equal(await page.evaluate(()=>timing.startLead),.024)
+    await page.click('#stop')
+    await page.reload()
+    await setup()
+    await open()
+    await warm()
     await page.evaluate(()=>window.accepted=ctx)
     await page.keyboard.press('Escape')
     await page.click('#play')
@@ -71,7 +83,7 @@ async function main(){
     assert.deepEqual(await page.evaluate(()=>{
       $('releasePlay').click()
       return [ctx===accepted,playWarm===null,timing.lastStartup.policy,timing.startLead,timing.lastStartup.targetMs,!!recorder.active,loads,attempts]
-    }),[true,true,'warm',.024,60,false,0,0])
+    }),[true,true,'warm',.044,60,false,0,0])
     await page.click('#stop')
     await open()
     await page.click('#warmPlay')
