@@ -148,6 +148,8 @@ jobs:
           node workstation/test_warm231_ui.cjs studio.html
           node workstation/check_release229.cjs
           node workstation/check_release230.cjs
+          node --test workstation/test_alignment231.cjs workstation/test_opening231.cjs workstation/test_reference231.cjs
+          node workstation/check_release231.cjs
           node workstation/test_routing_checks_ui.cjs studio.html
           node workstation/test_take_merge_ui.cjs studio.html
           node workstation/test_rolls_ui.cjs studio.html

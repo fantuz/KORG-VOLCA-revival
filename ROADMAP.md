@@ -84,7 +84,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Measured outcomes](workstation/results-2.30.md) · [Release downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.30.0) · [Compare two recordings](workstation/recordings-2.30.json)
 
-[Studio 2.31](https://github.com/fantuz/KORG-VOLCA-revival/issues/278) adds [optional playback preparation](workstation/mac-timing-2.31.md), [Mac comparison runs](.github/workflows/studio-mac-231.yml), [longer scene playback](monotribe/scenes.md), [paired Windows checks](desktop/install_check.md) and [recording timelines](workstation/guide-2.31.md).
+[Studio 2.31](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.31.0) adds [optional playback preparation](workstation/mac-timing-2.31.md), [Mac comparison runs](.github/workflows/studio-mac-231.yml), [longer scene playback](monotribe/scenes.md), [paired Windows checks](desktop/install_check.md) and [recording timelines](workstation/guide-2.31.md).
+
+[Studio 2.31 measurements](workstation/results-2.31.md) · All 2,880 release markers arrived. The Mac trials recorded 21 late voices and two browser restarts. In 16 paired Intel starts, warming up always reduced the wait after Play. One Windows check caught a temporary lock before the upgrade.
+
+**Studio 2.32 priorities**
+
+1. Compare 24 and 44 ms leads for [warmed dense Intel starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/281), preserving the sparse path. Measure each voice and the cost of preparation alongside the first signal.
+2. Repeat [clock comparisons](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) in interleaved pairs. Rehearse [reference stalls](https://github.com/fantuz/KORG-VOLCA-revival/issues/279) and the 1,495.2 ms Intel gap without sacrificing safe edits. Separate queue recovery from wall-clock loss. Confirm on a physical Mac when available.
+3. Capture wake and queue timing before [live overdub resynchronization](https://github.com/fantuz/KORG-VOLCA-revival/issues/280). Check Stop and late edits alongside saved replay, especially after incoming clock loss on ports without cancellation.
+4. Measure [Windows resource counts](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) through a refusal with an idle control. Retain the two-second limit and keep identities private.
+5. Extend the [MONOTRIBE timeline](workstation/guide-2.31.md) to mark confirmed saves and startup choices. Keep a power cycle separate from evidence that a sequence was saved.
 
 **Studio 2.31 research questions**
 

@@ -8,7 +8,8 @@ async function fixture(root){
   fs.mkdirSync(path.dirname(root),{recursive:true})
   fs.mkdirSync(root)
   const channel=process.env.STUDIO_BROWSER||(process.platform==='win32'?'msedge':'chrome')
-  const browser=await chromium.launch({headless:true,channel,args:['--mute-audio']})
+  const bundled=channel==='bundled'
+  const browser=await chromium.launch({headless:true,channel:bundled?undefined:channel,args:['--mute-audio']})
   try{
     console.log('Browser',channel,browser.version())
     const page=await browser.newPage()
@@ -40,6 +41,7 @@ async function fixture(root){
     })
     const [download]=await Promise.all([page.waitForEvent('download'),page.click('a')])
     await download.saveAs(path.join(root,'session.zip'))
+    if(bundled)fs.writeFileSync(path.join(root,'chromium.txt'),browser.version()+'\n',{flag:'wx'})
   }finally{
     await browser.close()
   }
