@@ -170,7 +170,8 @@ async function minute(pass,condition){
 // Earlier and later editions share the same macOS host, engine and score.
 // The second pair swaps edition order as well as the first timing mode.
 async function versions(){
-  for(const [pass,version] of ['2.30','2.31','2.31','2.30'].entries()){
+  const editions=process.env.VERSION_ORDER==='new-first'?['2.31','2.30','2.30','2.31']:['2.30','2.31','2.31','2.30']
+  for(const [pass,version] of editions.entries()){
     const first=pass<2?'balanced':'live'
     const order=pass<2?['desktop','chromium']:['chromium','desktop']
     for(const engine of order){

@@ -1,10 +1,14 @@
 name: Studio 2.31 Mac playback study
-run-name: Compare Mac starts and dense clocks from run ${{ inputs.release_run }}
+run-name: Mac ${{ inputs.compare_versions && (inputs.reverse && '2.31 first' || '2.30 first') || 'start and clock study' }} from run ${{ inputs.release_run }}
 on:
   workflow_dispatch:
     inputs:
       compare_versions:
         description: Replay sustained, reference and minute tests in both release orders against 2.30
+        type: boolean
+        default: false
+      reverse:
+        description: Start the version comparison with Studio 2.31 instead of 2.30
         type: boolean
         default: false
       release_run:
@@ -133,6 +137,8 @@ jobs:
           codesign --verify --deep --strict "$app"
           echo "4537d791d3fd7167a4b2d02e3297ad0750d3a713cf5ac1e13bccba4477d7e25b  $app/Contents/Resources/app/studio.html" | shasum -a 256 -c -
       - name: Exercise near-deadline edits and compare on the same Mac
+        env:
+          VERSION_ORDER: ${{ inputs.reverse && 'new-first' || 'old-first' }}
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
