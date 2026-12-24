@@ -8,13 +8,14 @@ async function main(){
   const browser=await chromium.launch({args:['--mute-audio']})
   const errors=[]
   try{
-    const page=await browser.newPage({offline:true,serviceWorkers:'block',viewport:{width:390,height:844}})
+    const target=process.argv[2]||'studio.html',remote=target.startsWith('https://')
+    const page=await browser.newPage({offline:!remote,serviceWorkers:'block',viewport:{width:390,height:844}})
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(()=>{
       window.attempts=0
       Object.defineProperty(navigator,'requestMIDIAccess',{value(){window.attempts++;throw Error('Unexpected MIDI')}})
     })
-    await page.goto(pathToFileURL(process.argv[2]||'studio.html').href)
+    await page.goto(remote?target:pathToFileURL(target).href)
     await page.evaluate(()=>{
       window.confirm=()=>true
       if(!project(StudioBenchmark.denseFixture()))throw Error('Missing fixture')

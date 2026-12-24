@@ -3,6 +3,10 @@ run-name: Compare Mac starts and dense clocks from run ${{ inputs.release_run }}
 on:
   workflow_dispatch:
     inputs:
+      compare_versions:
+        description: Replay sustained, reference and minute tests in both release orders against 2.30
+        type: boolean
+        default: false
       release_run:
         description: Studio 2.31 stable release workflow run on main with both Mac builds complete
         required: true
@@ -63,7 +67,7 @@ jobs:
             arch: arm64
             study: clocks
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 24
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -106,12 +110,34 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: inputs.compare_versions
+        with:
+          python-version: '3.12'
+      - name: Verify the matching published 2.30 package and editor
+        if: inputs.compare_versions
+        env:
+          ARCH: ${{ matrix.arch }}
+          RUNNER_KEY: macOS-${{ runner.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c 'import os,pathlib; from desktop.upgrade import fetch_previous; fetch_previous(os.environ["RUNNER_KEY"],pathlib.Path("build"))'
+          mount="$PWD/build/disk"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "build/Volca-Revival-Studio-2.30.0-macos-$ARCH.dmg"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$PWD/build/previous.app"
+          ditto "$mount/Volca Revival Studio.app" "$app"
+          hdiutil detach "$mount"
+          trap - EXIT
+          codesign --verify --deep --strict "$app"
+          echo "4537d791d3fd7167a4b2d02e3297ad0750d3a713cf5ac1e13bccba4477d7e25b  $app/Contents/Resources/app/studio.html" | shasum -a 256 -c -
       - name: Exercise near-deadline edits and compare on the same Mac
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           node node_modules/playwright/cli.js install --only-shell chromium
           node --test workstation/test_mac231.cjs
-          node desktop/mac231.cjs ${{ matrix.study }}
+          node desktop/mac231.cjs ${{ inputs.compare_versions && 'versions' || matrix.study }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

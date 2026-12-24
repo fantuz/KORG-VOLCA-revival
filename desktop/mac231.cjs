@@ -7,10 +7,8 @@ const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const {chromium,_electron}=require('playwright')
 const root=path.resolve('build')
-const contents=path.join(root,'Volca Revival Studio.app/Contents')
-const appEditor=path.join(contents,'Resources/app/studio.html')
+const currentBundle='Volca Revival Studio.app'
 const [study,local]=process.argv.slice(2)
-const url=pathToFileURL(local||appEditor).href
 const round=n=>+n.toFixed(3)
 const destination=path.join(root,'mac-231-'+study+'.jsonl')
 function record(row){
@@ -19,7 +17,9 @@ function record(row){
   fs.appendFileSync(destination,data+'\n')
 }
 
-async function launch(engine,run){
+async function launch(engine,run,version='2.31'){
+  const contents=path.join(root,version==='2.31'?currentBundle:'previous.app','Contents')
+  const url=pathToFileURL(local||path.join(contents,'Resources/app/studio.html')).href
   const desktop=engine==='desktop'
   const at=performance.now()
   const client=desktop?await _electron.launch({
@@ -34,7 +34,7 @@ async function launch(engine,run){
     await page.waitForURL(url+(desktop?'?desktop':''))
     await page.waitForFunction(()=>document.readyState==='complete'&&typeof StudioBenchmark==='object')
     const readyMs=round(performance.now()-at)
-    if(desktop)assert.equal(await client.evaluate(({app})=>app.getVersion()),'2.31.0')
+    if(desktop)assert.equal(await client.evaluate(({app})=>app.getVersion()),version+'.0')
     const engineVersion=desktop?await client.evaluate(()=>process.versions.electron):client.version()
     await page.evaluate(()=>{
       if(ctx||playing||ports.access)throw Error('Expected a fresh editor')
@@ -167,14 +167,46 @@ async function minute(pass,condition){
   })
 }
 
+// Earlier and later editions share the same macOS host, engine and score.
+// The second pair swaps edition order as well as the first timing mode.
+async function versions(){
+  for(const [pass,version] of ['2.30','2.31','2.31','2.30'].entries()){
+    const first=pass<2?'balanced':'live'
+    const order=pass<2?['desktop','chromium']:['chromium','desktop']
+    for(const engine of order){
+      await launch(engine,async(page,host)=>{
+        const tag={format:'studio-version-231/1',version,pass,...host}
+        assert.equal(await page.title().then(t=>t.includes('Studio '+version)),true)
+        for(const heavy of [false,true]){
+          const pair=await page.evaluate(({first,heavy})=>StudioBenchmark.run({
+            first,dense:heavy,sustained:heavy,alternate:'live'
+          }),{first,heavy})
+          for(const mode of ['live','balanced']){
+            const r=pair[mode]
+            const keys=['status','rate','attacks','referenceAttacks','actionToAudioMs','maxGapMs',
+              'lateVoices','restarts','maxResidualMs','firstMarginMs','minMarginMs','reason']
+            record({...tag,workload:pair.workload,first,mode,
+              ...Object.fromEntries(keys.filter(k=>k in r).map(k=>[k,r[k]]))})
+          }
+        }
+        const r=await page.evaluate(()=>StudioBenchmark.rehearse({mode:'balanced'}))
+        record({...tag,workload:'minute',report:r})
+        assert.ok(await page.evaluate(()=>!ctx&&!playing&&!ports.access))
+      },version)
+    }
+  }
+}
+
 async function main(){
-  assert.ok(['starts','clocks'].includes(study))
+  assert.ok(['starts','clocks','versions'].includes(study))
   if(!local){
     assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
-    assert.equal(process.platform+'-'+process.arch,study==='starts'?'darwin-x64':'darwin-arm64')
+    if(study==='versions')assert.equal(process.platform,'darwin')
+    else assert.equal(process.platform+'-'+process.arch,study==='starts'?'darwin-x64':'darwin-arm64')
   }
   fs.mkdirSync(root,{recursive:true})
   fs.writeFileSync(destination,'')
+  if(study==='versions')return versions()
   if(study==='starts'){
     for(const [pass,warm] of [false,true,true,false].entries()){
       for(let ordinal=0;ordinal<(local?2:4);ordinal++){
