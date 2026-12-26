@@ -2,7 +2,7 @@
 
 ## [Studio 2.34 · Scene changes and MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.34.0)
 
-[Field guide](workstation/guide-2.34.md) · [Paired Mac tests](.github/workflows/studio-mac-234.yml) · [Roadmap](workstation/roadmap-2.40.md)
+[Field guide](workstation/guide-2.34.md) · [Results and limitations](workstation/results-2.34.md) · [Paired Mac tests](.github/workflows/studio-mac-234.yml) · [Roadmap](workstation/roadmap-2.40.md)
 
 * Playback and recording share the compressed output. Metering runs in parallel. New startup tests compare that output with the master, compressor and meter on the same clock.
 * Balanced prepares busy automatic transitions earlier and keeps the wake history for late notes without a restart.
