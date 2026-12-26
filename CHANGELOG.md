@@ -2,8 +2,9 @@
 
 ## [Studio 2.33 · Prepared starts, overdub sync and save comparisons](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.33.0) · 26 December 2026
 
-[Field guide](workstation/guide-2.33.md) · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Mac comparison](.github/workflows/studio-mac-233.yml)
+[Field guide](workstation/guide-2.33.md) · [Measurements](workstation/results-2.33.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Mac comparison](.github/workflows/studio-mac-233.yml)
 
+* The Intel desktop median for prepared dense starts rose from 70 to 81 ms. Cold dense and prepared sparse medians improved. Two Windows rechecks caught transient file locks. Both passed on fresh hosts with the same installer.
 * Use a 36 ms first chord lead when a prepared local Live clock advances steadily. Compare the first signal before and after the limiter.
 * Give Balanced one more step after a long callback when the queue and scene allow it. Replaying the Intel delay still moves the grid by 636.365 ms.
 * Keep the MONOTRIBE overdub clock running when a positive output offset leaves every pending event covered. Show tempo and offset after Stop.

@@ -1,0 +1,6572 @@
+{
+  "release": {
+    "run": "51902265450",
+    "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "jobs": {
+      "160478815343": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "macOS-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": "a5881770565f9ca81a0b067823c491a8b796dcfe98d468b472bdfdf48712520b"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "fd9db6e9460a7dc767e0e8bf0f3a652d43bc004e302203553cd282aef205ec95",
+            "restoredSha256": "fd9db6e9460a7dc767e0e8bf0f3a652d43bc004e302203553cd282aef205ec95",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "d1bf2855794785b5b6a25645a850cc2c2c55d50157e5f49a0352d409031812fb",
+            "toSha256": "a5881770565f9ca81a0b067823c491a8b796dcfe98d468b472bdfdf48712520b",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "160478815367": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Linux-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": "20c52bf2eb3e40aac8cb6dba2967c91187b4629b073947a896f7ebd6ec298a47",
+          "volca-revival-studio_2.33.0_amd64.deb": "b15dd6894b2428ac349b9e23f155184a39ce0091052c991788043f681c8a7085"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.33.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "865da54453cba39aa46a3909f093535e269fa38d0e343ce8bce3b1e14cb19899",
+            "restoredSha256": "865da54453cba39aa46a3909f093535e269fa38d0e343ce8bce3b1e14cb19899",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "8a10f8a5a7e0da0b0a5595b62d61763014cca00fc1e29810dcc32d176bce9427",
+            "toSha256": "20c52bf2eb3e40aac8cb6dba2967c91187b4629b073947a896f7ebd6ec298a47",
+            "removed": true
+          },
+          "volca-revival-studio_2.33.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "f449a28351c1439a5b1fe7d52cf816b633592173c3732ef010c352037441485f",
+            "restoredSha256": "f449a28351c1439a5b1fe7d52cf816b633592173c3732ef010c352037441485f",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "ed2052bc7b02c70200a7146b41bbe02216fb204787285f18da8508db9554306b",
+            "toSha256": "b15dd6894b2428ac349b9e23f155184a39ce0091052c991788043f681c8a7085",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "160478815379": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "261de23854150f5ffdd06d212e0ac375b507b741a574bfaf264d745119bd5e44",
+            "restoredSha256": "261de23854150f5ffdd06d212e0ac375b507b741a574bfaf264d745119bd5e44",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "5e6fdfee16284dabfe65d8eec5771cefc71d9da008adc3d8e90ed6380953abbd",
+            "toSha256": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "8640204d0fae7cf1d1e95d609290b5216d84c7daa63bed7de25385fc9d4aa27c",
+            "profileSha256": "261de23854150f5ffdd06d212e0ac375b507b741a574bfaf264d745119bd5e44",
+            "shortcutSha256": "638fcd498c2e3b47e56605e788a713e97c682429d5fa3c90bebe7e3365baa0f3"
+          },
+          "after": {
+            "treeSha256": "8640204d0fae7cf1d1e95d609290b5216d84c7daa63bed7de25385fc9d4aa27c",
+            "profileSha256": "261de23854150f5ffdd06d212e0ac375b507b741a574bfaf264d745119bd5e44",
+            "shortcutSha256": "638fcd498c2e3b47e56605e788a713e97c682429d5fa3c90bebe7e3365baa0f3"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.32.0",
+            "observerDelayMs": 18,
+            "appClosedMs": 1,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 33
+          },
+          {
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "observerDelayMs": 16,
+            "appClosedMs": 1,
+            "driverDoneMs": 20,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 16
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "observerDelayMs": 4,
+            "appClosedMs": 1,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 4
+          },
+          {
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 22,
+            "appClosedMs": 1,
+            "driverDoneMs": 32,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 22
+          },
+          {
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 21,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "observerDelayMs": 15,
+            "appClosedMs": 1,
+            "driverDoneMs": 34,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 15
+          },
+          {
+            "stage": "reopen",
+            "version": "2.32.0",
+            "observerDelayMs": 13,
+            "appClosedMs": 1,
+            "driverDoneMs": 35,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 13
+          },
+          {
+            "stage": "open",
+            "version": "2.33.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 33,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "restart",
+            "version": "2.33.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 2,
+            "driverDoneMs": 35,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          },
+          {
+            "stage": "rollback",
+            "version": "2.32.0",
+            "observerDelayMs": 8,
+            "appClosedMs": 1,
+            "driverDoneMs": 32,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 8
+          },
+          {
+            "stage": "retry",
+            "version": "2.33.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 33,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 2,
+            "driverDoneMs": 36,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          }
+        ],
+        "edition": "setup"
+      },
+      "160478815392": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": "165c51b3b4462e85812bb6258dd13d19ca94b90d4392b28761dd30b4e1d93a2f"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "c714bf67d1acb3e9f07a11a9ebd190fac44fb81561f433fc0e1cedfac0e81272",
+            "restoredSha256": "c714bf67d1acb3e9f07a11a9ebd190fac44fb81561f433fc0e1cedfac0e81272",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "3bc948cb53620e70503926f7d40a6d6d3108983927fe23e9b524b6218197b4d6",
+            "toSha256": "165c51b3b4462e85812bb6258dd13d19ca94b90d4392b28761dd30b4e1d93a2f",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "160478815405": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "macOS-ARM64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": "05b8431e78c8a7ec68916b2e1fa1b173926c007dd022417caf957125152e8969"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "323e771d123bb57785e0538b5760c43fcc36af5cba0d3669e9f381d751eb516b",
+            "restoredSha256": "323e771d123bb57785e0538b5760c43fcc36af5cba0d3669e9f381d751eb516b",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "32cdfe73d082f92360977a1d324e32b9c44ebd46da0b0638be775d707d0cf30e",
+            "toSha256": "05b8431e78c8a7ec68916b2e1fa1b173926c007dd022417caf957125152e8969",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      }
+    },
+    "observations": {
+      "160478815379": {
+        "paired": [
+          {
+            "at": "2026-12-26T05:55:22.831+00:00",
+            "phase": "reopen-comparison",
+            "state": "verified",
+            "importAfterLaunchMs": -12,
+            "importBeforeLaunchMs": 15
+          }
+        ],
+        "idle": [
+          {
+            "at": "2026-12-26T05:54:43.673+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "seed",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 47,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:54:50.873+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:54:55.081+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:00.093+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:08.110+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:12.303+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:17.456+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:38.605+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "open",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 47,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:55:41.684+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:56:03.389+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "rollback",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 46,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:56:22.025+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:56:28.143+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          }
+        ],
+        "followup": []
+      }
+    }
+  },
+  "independentBuild": {
+    "run": "51903233776",
+    "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "jobs": {
+      "160484786551": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Linux-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": "b432770262ff15c137a4ddc11a054d62e586f2d955f1366f4036dbfb99dd60f8",
+          "volca-revival-studio_2.33.0_amd64.deb": "5c739ff36bb3cf1247f1ec0d0c7480cd2816f991ff484f81ca67ccff1ab59720"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          },
+          "volca-revival-studio_2.33.0_amd64.deb": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "linux",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "66850ebc73baf74f7df17a25631a5683b440049247981f58a86ba57652edd2f3",
+            "restoredSha256": "66850ebc73baf74f7df17a25631a5683b440049247981f58a86ba57652edd2f3",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "8a10f8a5a7e0da0b0a5595b62d61763014cca00fc1e29810dcc32d176bce9427",
+            "toSha256": "b432770262ff15c137a4ddc11a054d62e586f2d955f1366f4036dbfb99dd60f8",
+            "removed": true
+          },
+          "volca-revival-studio_2.33.0_amd64.deb": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "c563f4fd0d7686094e9e42de5bf14a4c619b4a725d05cc957c6378049c573b5c",
+            "restoredSha256": "c563f4fd0d7686094e9e42de5bf14a4c619b4a725d05cc957c6378049c573b5c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "ed2052bc7b02c70200a7146b41bbe02216fb204787285f18da8508db9554306b",
+            "toSha256": "5c739ff36bb3cf1247f1ec0d0c7480cd2816f991ff484f81ca67ccff1ab59720",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "160484786574": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": "1072a5ef5ce8f2bebff9c58b96047e64f4bac954b68f296ee28c87da368fe0ef"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "beb9443400c834822f6aa0ad24f8a87a40cd49303faea0df270fccfb3a7b9eb1",
+            "restoredSha256": "beb9443400c834822f6aa0ad24f8a87a40cd49303faea0df270fccfb3a7b9eb1",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "5e6fdfee16284dabfe65d8eec5771cefc71d9da008adc3d8e90ed6380953abbd",
+            "toSha256": "1072a5ef5ce8f2bebff9c58b96047e64f4bac954b68f296ee28c87da368fe0ef",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "bf29ab9f6126ea19d043829c42999294e5f271ebc832ba1a98a95b57a9ccef8f",
+            "profileSha256": "beb9443400c834822f6aa0ad24f8a87a40cd49303faea0df270fccfb3a7b9eb1",
+            "shortcutSha256": "cb11f023b3d0d6c4c812b6cd485d60eb09ced3f7a8d67fb9668aaf60f3916695"
+          },
+          "after": {
+            "treeSha256": "bf29ab9f6126ea19d043829c42999294e5f271ebc832ba1a98a95b57a9ccef8f",
+            "profileSha256": "beb9443400c834822f6aa0ad24f8a87a40cd49303faea0df270fccfb3a7b9eb1",
+            "shortcutSha256": "cb11f023b3d0d6c4c812b6cd485d60eb09ced3f7a8d67fb9668aaf60f3916695"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.32.0",
+            "observerDelayMs": 18,
+            "appClosedMs": 1,
+            "driverDoneMs": 22,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 34
+          },
+          {
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "observerDelayMs": 14,
+            "appClosedMs": 1,
+            "driverDoneMs": 15,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 14
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "observerDelayMs": 2,
+            "appClosedMs": 1,
+            "driverDoneMs": 24,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 2
+          },
+          {
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 16,
+            "appClosedMs": 2,
+            "driverDoneMs": 22,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 16
+          },
+          {
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 14,
+            "appClosedMs": 1,
+            "driverDoneMs": 14,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 14
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          },
+          {
+            "stage": "reopen",
+            "version": "2.32.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "open",
+            "version": "2.33.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "restart",
+            "version": "2.33.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          },
+          {
+            "stage": "rollback",
+            "version": "2.32.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "retry",
+            "version": "2.33.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 1,
+            "driverDoneMs": 24,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          }
+        ],
+        "edition": "setup"
+      },
+      "160484786597": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "macOS-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": "fc3379ea25f6239efc0037368225a81be8591779816a48aeaded1f2d11a916c6"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-macos-x64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "e158504cb075b91a9d68f56545623f9b2d4db22fa165b3b703354617288cdb41",
+            "restoredSha256": "e158504cb075b91a9d68f56545623f9b2d4db22fa165b3b703354617288cdb41",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "d1bf2855794785b5b6a25645a850cc2c2c55d50157e5f49a0352d409031812fb",
+            "toSha256": "fc3379ea25f6239efc0037368225a81be8591779816a48aeaded1f2d11a916c6",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "160484786601": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": "e280b915fb1e7bbb78e8b90d5a0174a438b0db167edf4812b14a58b651824c0d"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64.zip": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "aa14c942c44dba0fdc81c82d049ab2855cd0418a8e2c9b2916694e60f444cb4d",
+            "restoredSha256": "aa14c942c44dba0fdc81c82d049ab2855cd0418a8e2c9b2916694e60f444cb4d",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "3bc948cb53620e70503926f7d40a6d6d3108983927fe23e9b524b6218197b4d6",
+            "toSha256": "e280b915fb1e7bbb78e8b90d5a0174a438b0db167edf4812b14a58b651824c0d",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "edition": "portable"
+      },
+      "160484786613": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "macOS-ARM64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": "04f29b77c47311cd0ee5952f379e629eba27ca7624fde9b376f470fe9bbf1084"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "56c850dc720f2a4839f9eaa1e1b25eaafbfd05ca75927bd2e447f6b89d18c15d",
+            "restoredSha256": "56c850dc720f2a4839f9eaa1e1b25eaafbfd05ca75927bd2e447f6b89d18c15d",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "32cdfe73d082f92360977a1d324e32b9c44ebd46da0b0638be775d707d0cf30e",
+            "toSha256": "04f29b77c47311cd0ee5952f379e629eba27ca7624fde9b376f470fe9bbf1084",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      }
+    },
+    "observations": {
+      "160484786574": {
+        "paired": [
+          {
+            "at": "2026-12-26T06:12:57.617+00:00",
+            "phase": "reopen-comparison",
+            "state": "verified",
+            "importAfterLaunchMs": -12,
+            "importBeforeLaunchMs": 2
+          }
+        ],
+        "idle": [
+          {
+            "at": "2026-12-26T06:12:26.236+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "seed",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:32.070+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:35.911+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:40.234+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:44.592+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:48.480+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:12:52.988+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:13:08.422+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "open",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:13:10.493+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:13:24.777+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "rollback",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:13:40.275+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:13:44.720+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          }
+        ],
+        "followup": []
+      }
+    }
+  },
+  "windowsDiagnostic": {
+    "run": "51902961123",
+    "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "jobs": {
+      "160470527593": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "9d8b0a744dc6f979565798fd5dfd0ba70ff89a9ff8b3f9011f2200f2f895dce8",
+            "restoredSha256": "9d8b0a744dc6f979565798fd5dfd0ba70ff89a9ff8b3f9011f2200f2f895dce8",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "5e6fdfee16284dabfe65d8eec5771cefc71d9da008adc3d8e90ed6380953abbd",
+            "toSha256": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "bbfec91e9f03daa9a13b917ed42941a8de89e9fba599c97e8f55d78e0e941313",
+            "profileSha256": "9d8b0a744dc6f979565798fd5dfd0ba70ff89a9ff8b3f9011f2200f2f895dce8",
+            "shortcutSha256": "622a145142fb79074db021296bb64bb279fcbcb2d6de09170dca5b4f0b74fcbc"
+          },
+          "after": {
+            "treeSha256": "bbfec91e9f03daa9a13b917ed42941a8de89e9fba599c97e8f55d78e0e941313",
+            "profileSha256": "9d8b0a744dc6f979565798fd5dfd0ba70ff89a9ff8b3f9011f2200f2f895dce8",
+            "shortcutSha256": "622a145142fb79074db021296bb64bb279fcbcb2d6de09170dca5b4f0b74fcbc"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.32.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 2,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 2,
+            "driverDoneMs": 18,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 2,
+            "driverDoneMs": 31,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 1,
+            "driverDoneMs": 19,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 11
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "observerDelayMs": 20,
+            "appClosedMs": 1,
+            "driverDoneMs": 30,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 20
+          },
+          {
+            "stage": "reopen",
+            "version": "2.32.0",
+            "observerDelayMs": 3,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 3
+          },
+          {
+            "stage": "open",
+            "version": "2.33.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 24,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "restart",
+            "version": "2.33.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "rollback",
+            "version": "2.32.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "retry",
+            "version": "2.33.0",
+            "observerDelayMs": 1,
+            "appClosedMs": 2,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 1
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "observerDelayMs": 17,
+            "appClosedMs": 1,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 17
+          }
+        ],
+        "edition": "setup"
+      }
+    },
+    "observations": {
+      "160470527593": {
+        "paired": [
+          {
+            "at": "2026-12-26T05:30:02.190+00:00",
+            "phase": "reopen-comparison",
+            "state": "verified",
+            "importAfterLaunchMs": -6,
+            "importBeforeLaunchMs": -5
+          }
+        ],
+        "idle": [
+          {
+            "at": "2026-12-26T05:29:24.032+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "seed",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 47,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:31.381+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:35.401+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:40.288+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:45.076+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:49.058+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:29:57.105+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:30:17.740+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "open",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:30:20.915+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:30:41.913+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "rollback",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:31:00.340+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T05:31:06.404+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          }
+        ],
+        "followup": []
+      }
+    }
+  },
+  "windowsAfterConflict": {
+    "run": "51906223853",
+    "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "jobs": {
+      "160482910256": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "0f430733d9d8f52ff7fc288236807a8619f990bb2dd515d753522a5942d2266c",
+            "restoredSha256": "0f430733d9d8f52ff7fc288236807a8619f990bb2dd515d753522a5942d2266c",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "5e6fdfee16284dabfe65d8eec5771cefc71d9da008adc3d8e90ed6380953abbd",
+            "toSha256": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "895defd65de3b7ad2cfbc01c67f19f59cb97c2e643d99894c75299d01c07dcd2",
+            "profileSha256": "0f430733d9d8f52ff7fc288236807a8619f990bb2dd515d753522a5942d2266c",
+            "shortcutSha256": "1876e8a8ce5a486c94f1e517cda97483c2bf90ce97cc4cc3a3890988bada0697"
+          },
+          "after": {
+            "treeSha256": "895defd65de3b7ad2cfbc01c67f19f59cb97c2e643d99894c75299d01c07dcd2",
+            "profileSha256": "0f430733d9d8f52ff7fc288236807a8619f990bb2dd515d753522a5942d2266c",
+            "shortcutSha256": "1876e8a8ce5a486c94f1e517cda97483c2bf90ce97cc4cc3a3890988bada0697"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.32.0",
+            "observerDelayMs": 11,
+            "appClosedMs": 2,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  16
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 27
+          },
+          {
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "observerDelayMs": 0,
+            "appClosedMs": 1,
+            "driverDoneMs": 16,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 0
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "observerDelayMs": 14,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 14
+          },
+          {
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 1,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          },
+          {
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 12,
+            "appClosedMs": 1,
+            "driverDoneMs": 16,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 12
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 1,
+            "driverDoneMs": 23,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "reopen",
+            "version": "2.32.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 2,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "open",
+            "version": "2.33.0",
+            "observerDelayMs": 15,
+            "appClosedMs": 1,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 15
+          },
+          {
+            "stage": "restart",
+            "version": "2.33.0",
+            "observerDelayMs": 1,
+            "appClosedMs": 2,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 1
+          },
+          {
+            "stage": "rollback",
+            "version": "2.32.0",
+            "observerDelayMs": 6,
+            "appClosedMs": 2,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 6
+          },
+          {
+            "stage": "retry",
+            "version": "2.33.0",
+            "observerDelayMs": 1,
+            "appClosedMs": 2,
+            "driverDoneMs": 25,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 1
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "observerDelayMs": 16,
+            "appClosedMs": 3,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 16
+          }
+        ],
+        "edition": "setup"
+      }
+    },
+    "observations": {
+      "160482910256": {
+        "paired": [
+          {
+            "at": "2026-12-26T06:07:21.502+00:00",
+            "phase": "reopen-comparison",
+            "state": "verified",
+            "importAfterLaunchMs": 14,
+            "importBeforeLaunchMs": 0
+          }
+        ],
+        "idle": [
+          {
+            "at": "2026-12-26T06:06:49.789+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "seed",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:06:55.467+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:06:59.516+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:03.965+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:08.364+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:12.301+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:16.739+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:32.344+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "open",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:34.507+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:52.623+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "rollback",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:08:04.800+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:08:09.185+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          }
+        ],
+        "followup": []
+      }
+    }
+  },
+  "independentRechecks": {
+    "run": "51905640898",
+    "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+    "jobs": {
+      "160479023374": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "macOS-ARM64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": "05b8431e78c8a7ec68916b2e1fa1b173926c007dd022417caf957125152e8969"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "darwin",
+            "arch": "arm64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-macos-arm64.dmg": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "69f77312696942458b72d4de22ce98b0bfbff8f1420d956c571adb89ff104a06",
+            "restoredSha256": "69f77312696942458b72d4de22ce98b0bfbff8f1420d956c571adb89ff104a06",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "32cdfe73d082f92360977a1d324e32b9c44ebd46da0b0638be775d707d0cf30e",
+            "toSha256": "05b8431e78c8a7ec68916b2e1fa1b173926c007dd022417caf957125152e8969",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true
+      },
+      "160482891570": {
+        "format": "studio-install/1",
+        "version": "2.33.0",
+        "runner": "Windows-X64",
+        "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+        "digests": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941"
+        },
+        "launches": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "profiles": 13,
+            "restoreTrials": 13,
+            "rollbacks": 10,
+            "interruptionVerified": true,
+            "fmReferences": 16,
+            "routes": 2,
+            "scanned": 23,
+            "parts": 23,
+            "midi": 153577,
+            "wav": 668160,
+            "webMidi": true,
+            "rehearsal": 26460,
+            "halfSpeed": 52920,
+            "csvRows": 3,
+            "cues": 4,
+            "pitch": "C3",
+            "songs": 3,
+            "loop": 32,
+            "stems": 3290898,
+            "sequence": 331,
+            "bars": 4,
+            "platform": "win32",
+            "arch": "x64",
+            "runtime": "45.7.0",
+            "chromium": "156.0.8078.129"
+          }
+        },
+        "upgrades": {
+          "Volca-Revival-Studio-2.33.0-windows-x64-setup.exe": {
+            "project": "b86e91bf5d1965074d7173a916871aafa635af861869d5988cd0fb3cc9aa015f",
+            "draft": "393d7b7a23e0b9bdbf482c014e6d39b9b56a02b8603efd533bb395a740969971",
+            "checkpoint": "383adbccfa37046fe3ab36bf8a93ffaf7605b99934d076fa3734d4a454389970",
+            "samples": 3,
+            "reopened": true,
+            "restarted": true,
+            "verifiedExits": [
+              "seed",
+              "open",
+              "restart",
+              "rollback",
+              "retry",
+              "retry-restart"
+            ],
+            "interruptedAt": "after-first-close",
+            "snapshotSha256": "d721d63de178342b5c91180b279081f6456a4f8f22a2e64e555fb4c7157f9397",
+            "restoredSha256": "d721d63de178342b5c91180b279081f6456a4f8f22a2e64e555fb4c7157f9397",
+            "rolledBack": true,
+            "retried": true,
+            "fromVersion": "2.32.0",
+            "fromSha256": "5e6fdfee16284dabfe65d8eec5771cefc71d9da008adc3d8e90ed6380953abbd",
+            "toSha256": "f2ea12bbbdd611245aaab4266726f04218e709f18974fc849cd0a0df0b078941",
+            "removed": true
+          }
+        },
+        "removed": true,
+        "projectPreserved": true,
+        "setupSteps": [
+          "prepare",
+          "clean",
+          "seed",
+          "busy",
+          "update",
+          "rollback",
+          "restore",
+          "retry",
+          "restart",
+          "remove"
+        ],
+        "busyDestination": {
+          "exitCode": 7,
+          "guard": "Studio setup guard: busy destination",
+          "probe": {
+            "fileRole": "executable",
+            "decision": "refused",
+            "reason": "sharing",
+            "winerror": 32,
+            "attempts": 9,
+            "codes": [
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          "recheck": {
+            "fileRole": "executable",
+            "codes": [
+              0
+            ],
+            "samplesMs": [
+              0
+            ],
+            "result": "available"
+          },
+          "projectReopened": true,
+          "readerControlCode": 32,
+          "before": {
+            "treeSha256": "e54fb23a0f546041cf7b36ad364c7328d4c809ca2282e191150b782ab49d5e8b",
+            "profileSha256": "d721d63de178342b5c91180b279081f6456a4f8f22a2e64e555fb4c7157f9397",
+            "shortcutSha256": "d711cc0cd13d16f1e059235f8db6af5022c82196c9e22cb82a12a47920c750ac"
+          },
+          "after": {
+            "treeSha256": "e54fb23a0f546041cf7b36ad364c7328d4c809ca2282e191150b782ab49d5e8b",
+            "profileSha256": "d721d63de178342b5c91180b279081f6456a4f8f22a2e64e555fb4c7157f9397",
+            "shortcutSha256": "d711cc0cd13d16f1e059235f8db6af5022c82196c9e22cb82a12a47920c750ac"
+          }
+        },
+        "exitReads": [
+          {
+            "stage": "seed",
+            "version": "2.32.0",
+            "observerDelayMs": 9,
+            "appClosedMs": 1,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 9
+          },
+          {
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "observerDelayMs": 3,
+            "appClosedMs": 1,
+            "driverDoneMs": 18,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 18
+          },
+          {
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "observerDelayMs": 16,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 16
+          },
+          {
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 4,
+            "appClosedMs": 1,
+            "driverDoneMs": 26,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 4
+          },
+          {
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "observerDelayMs": 5,
+            "appClosedMs": 1,
+            "driverDoneMs": 20,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 5
+          },
+          {
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 1,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "reopen",
+            "version": "2.32.0",
+            "observerDelayMs": 2,
+            "appClosedMs": 1,
+            "driverDoneMs": 28,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 2
+          },
+          {
+            "stage": "open",
+            "version": "2.33.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 30,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 7
+          },
+          {
+            "stage": "restart",
+            "version": "2.33.0",
+            "observerDelayMs": 10,
+            "appClosedMs": 1,
+            "driverDoneMs": 32,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 10
+          },
+          {
+            "stage": "rollback",
+            "version": "2.32.0",
+            "observerDelayMs": 3,
+            "appClosedMs": 1,
+            "driverDoneMs": 27,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 3
+          },
+          {
+            "stage": "retry",
+            "version": "2.33.0",
+            "observerDelayMs": 18,
+            "appClosedMs": 1,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  0
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 18
+          },
+          {
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "observerDelayMs": 7,
+            "appClosedMs": 2,
+            "driverDoneMs": 29,
+            "files": [
+              {
+                "fileRole": "executable",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "editor",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              },
+              {
+                "fileRole": "metadata",
+                "codes": [
+                  0
+                ],
+                "samplesMs": [
+                  15
+                ],
+                "result": "available"
+              }
+            ],
+            "lastAvailableMs": 22
+          }
+        ],
+        "edition": "setup"
+      }
+    },
+    "observations": {
+      "160482891570": {
+        "paired": [
+          {
+            "at": "2026-12-26T06:07:29.657+00:00",
+            "phase": "reopen-comparison",
+            "state": "verified",
+            "importAfterLaunchMs": -2,
+            "importBeforeLaunchMs": -1
+          }
+        ],
+        "idle": [
+          {
+            "at": "2026-12-26T06:06:52.520+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "seed",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:06:59.623+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:03.891+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-only",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 32,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:09.165+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:14.316+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "launch-repeat",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:18.808+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen-reader",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:24.305+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "reopen",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:44.786+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "open",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:07:48.153+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 15,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:08:12.487+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "rollback",
+            "version": "2.32.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:08:34.411+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 31,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          },
+          {
+            "at": "2026-12-26T06:08:39.953+00:00",
+            "phase": "exit-resources-idle",
+            "state": "observed",
+            "stage": "retry-restart",
+            "version": "2.33.0",
+            "fileRole": "executable",
+            "startedMs": 0,
+            "endedMs": 16,
+            "categories": {},
+            "matches": {
+              "test": 0,
+              "other": 0,
+              "uncertain": 0
+            },
+            "verifiedTestProcesses": 1
+          }
+        ],
+        "followup": []
+      }
+    }
+  },
+  "interruptedAttempts": [
+    {
+      "job": "160479023363",
+      "run": "51905640898",
+      "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+      "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+      "stage": "restart",
+      "reason": "Exclusive access unavailable after Windows exit",
+      "exitReads": [
+        {
+          "at": "2026-12-26T05:55:08.532+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "seed",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 47,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:11.695+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 28,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:11.695+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 28,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:11.695+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 28,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:15.164+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:18.161+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 16,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:18.161+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 16,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:18.161+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 16,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:19.245+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 32,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:23.075+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:23.075+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:23.075+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:24.041+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:27.785+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 31,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:27.785+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 31,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:27.785+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 1,
+          "appClosedMs": 1,
+          "driverDoneMs": 31,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:28.753+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 32,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:31.757+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:31.757+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:31.757+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 18,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:32.724+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:36.446+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:36.446+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:36.446+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:37.399+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:41.462+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:41.462+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:41.462+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 4,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:55.902+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:55:58.573+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 2,
+          "appClosedMs": 2,
+          "driverDoneMs": 30,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:58.575+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 2,
+          "appClosedMs": 2,
+          "driverDoneMs": 30,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:58.575+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 2,
+          "appClosedMs": 2,
+          "driverDoneMs": 30,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:55:58.593+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 15,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T05:56:03.164+00:00",
+          "phase": "exit-read",
+          "state": "still-busy",
+          "verifiedTestProcesses": 3,
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            110,
+            203,
+            313,
+            406,
+            516,
+            610,
+            703,
+            813,
+            906,
+            1016,
+            1110,
+            1219,
+            1313,
+            1406,
+            1516,
+            1610,
+            1719,
+            1813,
+            1922,
+            1969
+          ],
+          "result": "still-busy"
+        },
+        {
+          "at": "2026-12-26T05:56:03.164+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:56:03.164+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:56:03.191+00:00",
+          "phase": "exit-resources",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "startedMs": 1969,
+          "endedMs": 2000,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3
+        },
+        {
+          "at": "2026-12-26T05:56:07.704+00:00",
+          "phase": "exit-resources-during",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "startedMs": 2250,
+          "endedMs": 2281,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedMs": 2250,
+          "deniedAgainMs": 2500,
+          "bracketed": true
+        },
+        {
+          "at": "2026-12-26T05:56:07.705+00:00",
+          "phase": "exit-resources-during",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "startedMs": 3266,
+          "endedMs": 3281,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedMs": 3266,
+          "deniedAgainMs": 3516,
+          "bracketed": true
+        },
+        {
+          "at": "2026-12-26T05:56:07.705+00:00",
+          "phase": "exit-followup",
+          "state": "available",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            2250,
+            2500,
+            2766,
+            3016,
+            3266,
+            3516,
+            3766,
+            4016,
+            4266,
+            4516,
+            4766,
+            5016,
+            5266,
+            5516,
+            5766,
+            6016,
+            6266,
+            6516
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T05:56:07.754+00:00",
+          "phase": "exit-resources-after",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "firstFreeMs": 6516,
+          "comparison": "changed",
+          "fileRole": "executable",
+          "startedMs": 6516,
+          "endedMs": 6563,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedAgainMs": 2250,
+          "matchComparison": "changed",
+          "controlComparison": "returned to idle counts"
+        },
+        {
+          "at": "2026-12-26T05:56:07.754+00:00",
+          "phase": "exit-processes",
+          "state": "observed",
+          "stage": "restart",
+          "version": "2.33.0",
+          "observerDelayMs": 10,
+          "appClosedMs": 1,
+          "driverDoneMs": 32,
+          "matchingProcesses": 0,
+          "startedMs": 1969,
+          "endedMs": 2328
+        }
+      ]
+    },
+    {
+      "job": "160480901816",
+      "run": "51906223853",
+      "commit": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+      "testedRevision": "3a9f7777cd0334ab19a3cdda53156f13cee710b5",
+      "stage": "open",
+      "reason": "Exclusive access unavailable after Windows exit",
+      "exitReads": [
+        {
+          "at": "2026-12-26T06:01:24.626+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "seed",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:28.014+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:28.014+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:28.014+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "seed",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:32.021+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:35.495+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 21,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:35.495+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 21,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:35.495+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-only",
+          "version": "2.32.0",
+          "observerDelayMs": 3,
+          "appClosedMs": 1,
+          "driverDoneMs": 21,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            15
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:36.347+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 32,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:40.662+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:40.662+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:40.662+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-only",
+          "version": "2.32.0",
+          "observerDelayMs": 9,
+          "appClosedMs": 1,
+          "driverDoneMs": 27,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:41.483+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:45.728+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:45.728+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:45.728+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 30,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:46.545+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 32,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:49.946+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 19,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:49.946+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 19,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:49.946+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "launch-repeat",
+          "version": "2.32.0",
+          "observerDelayMs": 8,
+          "appClosedMs": 1,
+          "driverDoneMs": 19,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:50.769+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:01:55.163+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 29,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:55.163+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 29,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:55.163+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen-reader",
+          "version": "2.32.0",
+          "observerDelayMs": 7,
+          "appClosedMs": 1,
+          "driverDoneMs": 29,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:01:56.031+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "reopen",
+          "version": "2.32.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 31,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:02:00.622+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 27,
+          "fileRole": "executable",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:00.622+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 27,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:00.622+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "reopen",
+          "version": "2.32.0",
+          "observerDelayMs": 12,
+          "appClosedMs": 2,
+          "driverDoneMs": 27,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:17.210+00:00",
+          "phase": "exit-resources-idle",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "fileRole": "executable",
+          "startedMs": 0,
+          "endedMs": 16,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 1
+        },
+        {
+          "at": "2026-12-26T06:02:22.446+00:00",
+          "phase": "exit-read",
+          "state": "still-busy",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "samplesMs": [
+            0,
+            109,
+            203,
+            297,
+            406,
+            500,
+            609,
+            703,
+            812,
+            906,
+            1016,
+            1109,
+            1203,
+            1312,
+            1406,
+            1516,
+            1609,
+            1719,
+            1812,
+            1906,
+            1984
+          ],
+          "result": "still-busy"
+        },
+        {
+          "at": "2026-12-26T06:02:22.446+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "editor",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:22.446+00:00",
+          "phase": "exit-read",
+          "state": "available",
+          "verifiedTestProcesses": 3,
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "metadata",
+          "codes": [
+            0
+          ],
+          "samplesMs": [
+            0
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:22.470+00:00",
+          "phase": "exit-resources",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "startedMs": 1984,
+          "endedMs": 2016,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3
+        },
+        {
+          "at": "2026-12-26T06:02:28.227+00:00",
+          "phase": "exit-resources-during",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "startedMs": 2250,
+          "endedMs": 2281,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedMs": 2250,
+          "deniedAgainMs": 2500,
+          "bracketed": true
+        },
+        {
+          "at": "2026-12-26T06:02:28.227+00:00",
+          "phase": "exit-resources-during",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "startedMs": 3266,
+          "endedMs": 3281,
+          "categories": {
+            "console": 1
+          },
+          "matches": {
+            "test": 0,
+            "other": 1,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedMs": 3266,
+          "deniedAgainMs": 3516,
+          "bracketed": true
+        },
+        {
+          "at": "2026-12-26T06:02:28.227+00:00",
+          "phase": "exit-followup",
+          "state": "available",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "fileRole": "executable",
+          "codes": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            0
+          ],
+          "samplesMs": [
+            2250,
+            2500,
+            2750,
+            3016,
+            3266,
+            3516,
+            3766,
+            4016,
+            4266,
+            4516,
+            4766,
+            5016,
+            5266,
+            5516,
+            5766,
+            6016,
+            6266,
+            6516,
+            6766,
+            7016,
+            7266,
+            7516,
+            7766
+          ],
+          "result": "available"
+        },
+        {
+          "at": "2026-12-26T06:02:28.260+00:00",
+          "phase": "exit-resources-after",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "firstFreeMs": 7766,
+          "comparison": "changed",
+          "fileRole": "executable",
+          "startedMs": 7766,
+          "endedMs": 7797,
+          "categories": {},
+          "matches": {
+            "test": 0,
+            "other": 0,
+            "uncertain": 0
+          },
+          "verifiedTestProcesses": 3,
+          "deniedAgainMs": 2250,
+          "matchComparison": "changed",
+          "controlComparison": "returned to idle counts"
+        },
+        {
+          "at": "2026-12-26T06:02:28.260+00:00",
+          "phase": "exit-processes",
+          "state": "observed",
+          "stage": "open",
+          "version": "2.33.0",
+          "observerDelayMs": 11,
+          "appClosedMs": 1,
+          "driverDoneMs": 28,
+          "matchingProcesses": 0,
+          "startedMs": 1984,
+          "endedMs": 2437
+        }
+      ]
+    }
+  ]
+}

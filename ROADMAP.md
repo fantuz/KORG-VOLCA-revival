@@ -92,7 +92,15 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
-**[Studio 2.33](workstation/guide-2.33.md)** · [Paired Mac protocol](.github/workflows/studio-mac-233.yml) · [Intel replay](workstation/test_timing233.cjs) · [Overdub cases](monotribe/test_clock233.cjs) · [Preservation notes](recovery/research.md)
+**Studio 2.34 priorities**
+
+1. Investigate [dense Intel openings](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) at the master bus, compressor output and meter independently. Record initial silent blocks and repeat cold Chromium controls in both orders.
+2. Preserve the four preceding callbacks for a late voice without a restart. Replay Apple silicon step 213 and Intel step 109 across scenes, loops, edits and Stop. [Compare the data](workstation/results-2.33.md#side-by-side-mac-playback).
+3. Repeat [incoming clock loss](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) alongside valid sustains on ports without cancellation. Preserve queued transitions and keep physical measurements separate.
+4. Check [Windows lock recurrence](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) after open and restart with the same installer and controlled readers. Keep every refused trace and the two-second limit.
+5. Extend MONOTRIBE timeline checks to the order of save completion, startup choice and power events. Keep unit identities and unknown observations independent.
+
+**[Studio 2.33 results](workstation/results-2.33.md)** · [Field guide](workstation/guide-2.33.md) · [Paired Mac protocol](.github/workflows/studio-mac-233.yml) · [Intel replay](workstation/test_timing233.cjs) · [Overdub cases](monotribe/test_clock233.cjs) · [Preservation notes](recovery/research.md)
 
 **Studio 2.33 release checks**
 
