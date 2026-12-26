@@ -4,6 +4,27 @@ const assert=require('node:assert/strict')
 for(const name of ['./project','../recovery/rig','./tribe_sync','./tribe_ranges'])require(name)
 const T=TribeRanges
 const data=T.example()
+test('a blinking REC is evidence in progress, independent of step, startup and unit',()=>{
+  const [a,b]=data.clips
+  const observations={A:{save:'saving',power:'unknown',startup:'demo'},
+    B:{save:'unknown',power:'unknown',startup:'unknown'}}
+  const first=T.entry(a.worksheet,'Cafe\u0301',100,300,observations)
+  const next=T.entry(b.worksheet,' CAFÉ ',250,400,{...observations,
+    A:{...observations.A,save:'confirmed',startup:'initial'},B:{...observations.B,save:'saving'}})
+  const archive=T.build([first,next])
+  assert.equal(archive.format,'revival-monotribe-timeline/3')
+  assert.deepEqual(T.parse(JSON.stringify(archive)),archive)
+  assert.throws(()=>T.parse(JSON.stringify({...archive,format:'revival-monotribe-timeline/2'})))
+  const review=(clip,unit='A')=>T.review(T.build([first,clip]),unit).warnings
+  assert.deepEqual(review(next)[0].observations,[{key:'save',left:'saving',right:'confirmed'},
+    {key:'startup',left:'demo',right:'initial'}])
+  assert.equal(review(next,'B')[0].observations,undefined)
+  assert.deepEqual(review({...next,start:300}),[])
+  assert.deepEqual(review({...next,source:'Independent'}),[])
+  assert.deepEqual(review({...next,source:'Independent',worksheet:a.worksheet})[0].observations,
+    review(next)[0].observations)
+  assert.deepEqual(archive.clips.map(c=>c.worksheet),[a.worksheet,b.worksheet])
+})
 test('save, power and startup are independent per clip and unit, with no inferred settings',()=>{
   const obs={A:{save:'confirmed',power:'unknown',startup:'demo'},B:{save:'unknown',power:'cycled',startup:'saved'}}
   const [a,b,c]=data.clips

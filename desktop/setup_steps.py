@@ -155,8 +155,8 @@ class ObservedUpgrade(upgrade.Upgrade):
 
     def drive(self, phase, version):
         self.known = {}
-        event("exit-resources-idle", stage=phase, version=version,
-              **file_users.idle(self.app.probe_paths(), file_users.test_processes(os.getpid())))
+        idle = file_users.idle(self.app.probe_paths(), file_users.test_processes(os.getpid()))
+        event("exit-resources-idle", stage=phase, version=version, **idle)
         stamp = self.work / (phase + "-exit-ms")
         closed = self.work / (phase + "-close-ms")
         checks.absent(stamp, closed)
@@ -198,7 +198,8 @@ class ObservedUpgrade(upgrade.Upgrade):
             # Retain the failed gate and follow-up even if this final
             # read-only query is unavailable. Never use it for acceptance.
             for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin, self.known):
-                event("exit-resources-after", **timing, **sample)
+                event("exit-resources-after", **timing, **sample,
+                      controlComparison=file_users.control_comparison(idle, samples, sample))
             sample = process.result()
             if sample is not None:
                 state = "unknown" if sample["matchingProcesses"] is None else "observed"

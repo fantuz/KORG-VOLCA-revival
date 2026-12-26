@@ -9,7 +9,9 @@ const {chromium,_electron}=require('playwright')
 const root=path.resolve('build')
 const currentBundle='Volca Revival Studio.app'
 const [study,local]=process.argv.slice(2)
-const currentVersion=require.main===module?'2.31':'2.32'
+// Pin the app and output file to the caller's release. Historical studies
+// keep the single post-limiter tap and their original data format.
+function probes(currentVersion,split=false){
 const round=n=>+n.toFixed(3)
 const destination=path.join(root,'mac-'+currentVersion.replace('.','')+'-'+study+'.jsonl')
 function record(row){
@@ -48,13 +50,14 @@ async function launch(engine,run,version=currentVersion){
 
 async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false){
   await launch(engine,async(page,host)=>{
-    await page.evaluate(({dense,warm,trace})=>{
+    await page.evaluate(({dense,warm,trace,split})=>{
       window.confirm=()=>true
       if(!project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture()))throw Error('Missing fixture')
       setTimingMode('live')
       const before=JSON.stringify(p)
       const clock=()=>performance.now(),ms=x=>+x.toFixed(3)
       let action,prepared,requested,armed,armFrame,started,firstAdvance=null,contextMs,graphMs,tap
+      let postArmAdvanceMs=null,postArmFrame=null
       const margins=new Float64Array(12)
       let seen=0
       if(trace){
@@ -66,11 +69,21 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       }
       function observe(){
         class Signal extends AudioWorkletProcessor{
-          process([input]){
+          process([input,dry]){
             this.silent??=0
+            if(dry&&this.dryFrame===undefined){
+              for(let i=0;i<(dry[0]?.length??0);i++){
+                if(dry.some(s=>Math.abs(Math.round(s[i]*32767))>=66)){
+                  this.dryFrame=currentFrame+i
+                  break
+                }
+              }
+            }
             for(let i=0;i<(input[0]?.length??0);i++){
               if(input.some(s=>Math.abs(Math.round(s[i]*32767))>=66)){
-                this.port.postMessage({frame:currentFrame+i,silent:this.silent+i})
+                const result={frame:currentFrame+i,silent:this.silent+i}
+                if(dry)result.dryFrame=this.dryFrame
+                this.port.postMessage(result)
                 return false
               }
             }
@@ -82,14 +95,22 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       }
       const fail=error=>window.result={error:error.message}
       const measure=({data})=>{
-        const rate=ctx.sampleRate,armMs=ms(armed-action)
+        const received=clock(),rate=ctx.sampleRate,armMs=ms(armed-action)
         const actionToAudioMs=ms(armed-action+(data.frame-armFrame)*1000/rate)
-        const valid=data.silent>=128&&data.frame>=armFrame&&Number.isFinite(actionToAudioMs)
+        const valid=data.silent>=128&&data.frame>=armFrame&&Number.isFinite(actionToAudioMs)&&
+          (!split||data.dryFrame>=armFrame&&data.dryFrame<=data.frame)
+        const breakdown=split?{postArmAdvanceMs,postArmFrame,quickChord:!!timing.quickChord,
+          receiptFrame:Math.round(ctx.currentTime*rate),firstDueFrame:Math.round(timing.firstDue*rate),
+          scheduleSlipMs:ms(1000*(timing.firstDue-timing.startLead-armFrame/rate)),
+          dryMinusDueMs:valid?ms(1000*(data.dryFrame/rate-timing.firstDue)):null,
+          dryLeadResidualMs:valid?ms((data.dryFrame-armFrame)*1000/rate-timing.startLead*1000):null,
+          limiterMs:valid?ms((data.frame-data.dryFrame)*1000/rate):null,
+          receiptMinusEstimateMs:ms(received-action-actionToAudioMs)}:{}
         const opening=timing.openingStep
         window.result={...(trace?{marginsMs:Array.from(margins.slice(0,seen),ms)}:{}),status:valid?'ok':'uncertain',rate,...data,armFrame,armMs,actionToAudioMs,
           contextMs,graphMs,firstProgressMs:firstAdvance,clock:timing.lastStartup,leadMs:ms(timing.startLead*1000),
           prepMs:warm?ms(prepared-requested):0,firstVoices:opening.voices,firstLate:opening.late,
-          firstMarginMs:ms(opening.minimumMs),restarts:timing.restarts,deliveryMs:ms(clock()-action)}
+          firstMarginMs:ms(opening.minimumMs),restarts:timing.restarts,deliveryMs:ms(received-action),...breakdown}
       }
       // Register in parallel with setup, leaving the product's gate intact.
       // A late tap without a complete silent quantum is retained as uncertain.
@@ -106,7 +127,8 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
           poll()
           this.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+
             encodeURIComponent('('+observe.toString()+')()')).then(()=>{
-              tap=new AudioWorkletNode(this,'signal-231')
+              tap=new AudioWorkletNode(this,'signal-231',{numberOfInputs:split?2:1})
+              if(split)graph.master.connect(tap,0,1)
               tap.port.onmessage=measure
               meter.connect(tap).connect(this.destination)
             }).catch(fail)
@@ -128,10 +150,22 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
         const lead=begin(...args)
         armFrame=Math.round(ctx.currentTime*ctx.sampleRate)
         armed=clock()
+        if(split){
+          // First positive sample is an upper bound. A suspended renderer
+          // can deliver the worklet message before this timer gets to run.
+          const check=()=>{
+            const frame=Math.round(ctx.currentTime*ctx.sampleRate)
+            if(frame>armFrame){
+              postArmAdvanceMs=ms(clock()-armed)
+              postArmFrame=frame
+            }else if(clock()-armed<5000)setTimeout(check,4)
+          }
+          setTimeout(check,4)
+        }
         return lead
       }
       window.isolated=()=>before===JSON.stringify(p)&&!ports.access&&!recorder.active&&!recorder.node&&!takeURL
-    },{dense,warm,trace})
+    },{dense,warm,trace,split})
     if(warm){
       await page.click('#midi')
       await page.click('#toTest')
@@ -144,13 +178,19 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
     await page.waitForFunction(()=>window.result,null,{timeout:9000})
     const row=await page.evaluate(()=>window.result)
     await page.click('#stop')
-    record({...(trace?{format:'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
+    record({...(trace?{format:split?'studio-play-start/3':'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
     assert.ok(!row.error,row.error)
     assert.ok(await page.evaluate(()=>window.isolated()))
     assert.equal(row.firstVoices,dense?12:1)
-    const extended=dense&&warm&&version==='2.32'
-    assert.equal(row.leadMs,extended||dense&&!warm?44:24)
-    assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs&&row.clock.targetMs+row.leadMs===(extended?104:84))
+    const extended=dense&&warm&&['2.32','2.33'].includes(version)
+    if(row.quickChord)assert.ok(extended&&version==='2.33')
+    assert.equal(row.leadMs,row.quickChord?36:extended||dense&&!warm?44:24)
+    assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs)
+    assert.equal(row.clock.targetMs+row.leadMs,row.quickChord?96:extended?104:84)
+    if(split&&row.status==='ok'){
+      assert.ok(Number.isFinite(row.dryLeadResidualMs)&&row.limiterMs>=0)
+      if(row.postArmFrame!=null)assert.ok(row.postArmFrame>row.armFrame)
+    }
     if(trace){
       assert.equal(row.marginsMs.length,row.firstVoices)
       assert.equal(Math.min(...row.marginsMs),row.firstMarginMs)
@@ -158,6 +198,10 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
     if(warm)assert.ok(row.prepMs>0&&row.clock.policy==='warm')
   },version)
 }
+
+return {launch,start,record,destination}
+}
+const {launch,start,record,destination}=probes(require.main===module?'2.31':'2.32')
 
 async function minute(pass,condition){
   await launch('chromium',async(page,host)=>{
@@ -235,5 +279,5 @@ async function main(){
     for(const [pass,c] of conditions.entries())await minute(pass,c)
   }
 }
-module.exports={launch,start,record,destination}
+module.exports={probes,launch,start,record,destination}
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

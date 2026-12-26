@@ -88,11 +88,13 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.31 measurements](workstation/results-2.31.md) · All 2,880 release markers arrived. The Mac trials recorded 21 late voices and two browser restarts. In 16 paired Intel starts, warming up always reduced the wait after Play. One Windows check caught a temporary lock before the upgrade.
 
-**[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.32 field guide](workstation/guide-2.32.md)
+**[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.33 field guide](workstation/guide-2.33.md)
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
-**Studio 2.33 priorities**
+**[Studio 2.33](workstation/guide-2.33.md)** · [Paired Mac protocol](.github/workflows/studio-mac-233.yml) · [Intel replay](workstation/test_timing233.cjs) · [Overdub cases](monotribe/test_clock233.cjs) · [Preservation notes](recovery/research.md)
+
+**Studio 2.33 release checks**
 
 1. [Explain the additional desktop wait](https://github.com/fantuz/KORG-VOLCA-revival/issues/286). Repeat cold, sparse and dense controls in both orders. Measure time to arm, the first advancing audio block, first signal and message receipt separately.
 2. [Replay step 319](workstation/check_release232.cjs) alongside the two 2.31 stalls. Compare remaining queue coverage with edit and scene response. Keep wall-clock loss independent of grid displacement.

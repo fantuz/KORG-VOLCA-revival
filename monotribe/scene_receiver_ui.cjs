@@ -1,4 +1,4 @@
-// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended]
+// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended | --pending]
 // Rehearse a partial final turn with an independent, simulated output queue.
 // A Worker time is software evidence only. No physical MIDI access or audio output.
 'use strict'
@@ -150,7 +150,10 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     const args=process.argv.slice(2),target=args.find(a=>!a.startsWith('--'))
-    if(args.includes('--extended')){
+    if(args.includes('--pending')){
+      // Repeat the unguardable case separately from the cancellable control.
+      for(const ms of [1200,2000,2000,1200])await measure(browser,target,215,ms,'dropout',false)
+    }else if(args.includes('--extended')){
       await measure(browser,target,167,1500)
       await measure(browser,target,167,2000)
       await measure(browser,target,285,2000)

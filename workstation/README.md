@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.32
+# Volca Revival Studio 2.33
+
+**[2.33 guide](guide-2.33.md)** · Test a prepared Live start, inspect a delayed Balanced step and check whether the MONOTRIBE output queue covered an overdub gap. Compare save and startup observations on overlapping clips.
 
 **[2.32 guide](guide-2.32.md)** · Prepare dense Live starts, read the MONOTRIBE overdub clock history and record confirmed saves separately for each unit. [Roadmap through 2.40](roadmap-2.40.md)
 
@@ -16,7 +18,7 @@ Open **Monotribes → Synth motion** to edit the original pad volumes and four C
 
 **[Try Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** on Pages or in the current [standalone HTML](../studio.html). Choose **Load**, confirm and press **Play**. [Native MONOTRIBE Live playback](native.md) follows exact Flux gestures and extra drum hits until you edit the corresponding grid row. For previously packaged builds, clear **Keep exact Flux, drums and synth motion** in Live and export a separate grid copy.
 
-**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.31 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
+**[Librarian & Preservation](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** is available on Pages, in the offline ZIP and in the 2.33 desktop apps. Stop playback, then choose **Librarian** near **Sample kit**. Review 58 slots and seven live edits, compare original FM inventories or back up the active project. Under **Backups**, save both the file and its digest separately. The five-item history lasts for this tab. See the [backup guide](../recovery/librarian.md) and [coverage report](../recovery/coverage_map.md). Use [Preview changes](../recovery/restore_previews.md) to review the song, virtual units and private observations before a restore.
 
 **New in 2.25** · Check the [one-minute rehearsal](long-rehearsal.md) for isolated late callbacks. Review [Record waits](live-start.md#cold-record-checks-in-225) and [Intel deadlines](phase-recovery.md). On Windows, [check a partial copy](../desktop/install_check.md#review-an-interrupted-restore-across-drives) before retrying on another drive.
 

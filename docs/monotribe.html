@@ -5500,10 +5500,10 @@ globalThis.TribePorts=(()=>{
     // commit an extra 25 ms. Revisions still begin beyond the queue.
     const lookahead=replay&&cancellable?replayLeadMs:liveClock&&overdub&&cancellable?50:25
     const wakes=[],incidents=[]
-    let lastWake,restarts=0,largestGap=0
+    let lastWake,restarts=0,largestGap=0,coveredGaps=0
     const round=ms=>Math.round(ms*1000)/1000
     function history(){
-      return liveClock?{leadMs:lookahead,restarts,maxGapMs:round(largestGap),
+      return liveClock?{leadMs:lookahead,restarts,maxGapMs:round(largestGap),coveredGaps,offsetMs:shift,bpm:tempo,
         incidents:incidents.map(row=>({...row,wakes:row.wakes.map(w=>({...w}))}))}:null
     }
     let launchIndex=0, finishTime, tail
@@ -5677,6 +5677,7 @@ globalThis.TribePorts=(()=>{
         return
       }
       const observed=time+shift-tick*ms
+      const sameClock=tempo===bpm&&Math.abs(observed-anchor)<10
       // AudioContext advances in blocks. Follow its slow drift without
       // imprinting each poll's block quantization on a steady clock.
       if(clock&&previous!==undefined&&tick>=previous&&bpm===tempo&&Math.abs(observed-anchor)<10)
@@ -5687,7 +5688,14 @@ globalThis.TribePorts=(()=>{
       const when=at=>Math.max(wall,due(at))
       // Never compress a backlog of missed clocks into a burst. After a
       // stall or locate, rejoin on a complete sixteenth (SPP resolution).
-      const exhausted=replay?tick>through:tick-previous>24
+      // Positive trim leaves part of a live overdub in the device's future.
+      // Preserve a full pending queue only when every unsent tick is still
+      // ahead. Locates, pending revisions and tempo changes keep the rejoin.
+      const covered=liveClock&&overdub&&cancellable&&shift>0&&sameClock&&started&&!pending&&
+        tick-previous>24&&wall>=lastWake&&wall-lastWake<=lookahead+shift&&
+        due(through)>=wall&&due(nextPulse)>=wall
+      if(covered)coveredGaps++
+      const exhausted=replay?tick>through:tick-previous>24&&!covered
       const reason=tick<previous?'locate':exhausted?'gap':
         started&&wall-due(nextPulse)>=4*ms?'late pulse':null
       if(liveClock){
@@ -6018,7 +6026,8 @@ globalThis.TribePorts=(()=>{
     function clockSummary(){
       const r=playback?.history()??lastClock
       if(!r)return 'No internal live clock measured. Enable Send clock and play first.'
-      const lines=[r.leadMs+' ms queue target · longest callback gap '+r.maxGapMs+' ms · '+r.restarts+' resynchronizations']
+      const lines=[r.leadMs+' ms queue target · longest callback gap '+r.maxGapMs+' ms · '+r.restarts+' resynchronizations',
+        (r.bpm?r.bpm+' BPM · ':'')+'Output '+(r.offsetMs>0?'+':'')+r.offsetMs+' ms · '+r.coveredGaps+' gaps covered by queued output']
       for(const item of r.incidents)lines.push('#'+item.index+' · '+item.reason+
         (item.editWaiting?' · edit waiting':'')+' · gap / next pulse margin / queued (ms)\n'+
         item.wakes.map(w=>[w.gapMs??'–',w.pulseMarginMs??'–',w.queuedMs].join(' / ')).join(' → '))

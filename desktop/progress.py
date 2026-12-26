@@ -164,6 +164,8 @@ def summary(path):
             if row["phase"] == "exit-resources-after":
                 detail += (f" · first free read {row['firstFreeMs']} ms"
                            f" · category counts {row['comparison']} · original check failed")
+                if "controlComparison" in row:
+                    detail += f" · pre-launch comparison · {row['controlComparison']}"
                 if "matchComparison" in row:
                     detail += f" · test match counts {row['matchComparison']}"
                     if row["deniedAgainMs"] is not None:

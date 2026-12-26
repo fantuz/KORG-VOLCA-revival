@@ -1,5 +1,7 @@
 # Overdub while the backing keeps playing
 
+[Studio 2.33](../workstation/guide-2.33.md#check-an-overdub) shows the last tempo, output offset and covered gaps after Stop. If a delayed poll spans a sixteenth, a positive output offset can keep the next attack and pulse safely in the future. This exception requires the original tempo, a continuous clock, cancellable output, no pending revision and sufficient queue coverage. It never extends the launch buffer. A waiting release on a non-cancellable incoming route can still last as long as the callback interruption.
+
 [Studio 2.32 clock history](../workstation/guide-2.32.md#reading-the-outgoing-midi-clock) covers the 50 ms launch buffer on cancellable internal overdubs, ordinary 25 ms playback and the separate saved scene replay path.
 
 ## Record a turn
