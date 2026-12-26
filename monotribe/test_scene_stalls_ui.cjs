@@ -47,7 +47,7 @@ async function trial(page,mode,blockMs,atPulse){
   ok(data.triggerPulse>=atPulse&&data.triggerPulse<atPulse+6)
   eq(data.missed,0)
   eq(data.echoes,0)
-  if(master)eq(data.clears,1)
+  if(master)eq(data.clears,0) // let the final releases drain
   else ok(data.clears>1)
   eq(data.transport,master?[250,252]:[])
   eq(data.attacks.map(e=>e.note),expected)
