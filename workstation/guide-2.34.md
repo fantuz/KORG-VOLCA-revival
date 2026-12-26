@@ -24,7 +24,7 @@ The [2.33 trace](results-2.33.md) preserves the last four wakes for Intel step 1
 
 In **MONOTRIBE Live**, connect an output and select external sync before replaying a saved scene take. If the output lacks [queue cancellation](https://www.w3.org/TR/webmidi/#dom-midioutput-clear), Studio shows a warning in the output controls. Select **Use local sound only** before starting to keep incoming sync and local audio without sending notes, bend or automation for that replay. Changing this option stops the current transport. Other routes and internal playback keep their usual behavior.
 
-With that option off, a sustained note may still wait for the page after an interruption. A queued release at a confirmed boundary can run on time. Scheduling an unconditional release earlier would also cut off a valid sustain. **Stop** now pairs a delayed retrigger with its final release once. An independent simulated receiver can measure a stall but cannot cancel a device queue. See [overdub and clock checks](../monotribe/overdub.md).
+With that option off, a sustained note may still wait for the page after an interruption. A queued release at a confirmed boundary can run on time. Scheduling an unconditional release earlier would also cut off a valid sustain. **Stop** now pairs a delayed retrigger with its final release once. When a saved take reaches its natural end, the player leaves the final Note Off, wheel reset and Stop in the output queue so a slow receiver can finish. Stopping early still cancels future messages on a compatible port. An independent simulated receiver can measure a stall but cannot cancel a device queue. See [overdub and clock checks](../monotribe/overdub.md).
 
 ## Event order
 

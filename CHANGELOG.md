@@ -6,7 +6,7 @@
 
 * Playback and recording share the compressed output. Metering runs in parallel. New startup tests compare that output with the master, compressor and meter on the same clock.
 * Balanced prepares busy automatic transitions earlier and keeps the wake history for late notes without a restart.
-* MONOTRIBE Live warns about non-cancellable notes, offers local scene replay with incoming sync and avoids extra releases on a delayed retrigger. A held note sent to a non-cancellable output can still wait through a browser stall.
+* MONOTRIBE Live warns about non-cancellable notes, offers local scene replay with incoming sync and avoids extra releases on a delayed retrigger. End-of-take cleanup leaves the final Note Off and Stop queued for slow receivers. A held note sent to a non-cancellable output can still wait through a browser stall.
 * Librarian orders save, startup and power observations separately for each recording and unit. No hardware access or firmware changes.
 * Windows repeats read-only checks after a late release. All original installation limits still apply.
 

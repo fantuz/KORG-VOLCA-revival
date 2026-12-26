@@ -142,6 +142,8 @@ jobs:
           node monotribe/test_scene_stalls_ui.cjs
           node monotribe/scene_receiver_ui.cjs docs/monotribe.html --long
           node monotribe/scene_receiver_ui.cjs docs/monotribe.html --extended
+          node monotribe/scene_receiver_ui.cjs docs/monotribe.html --drain
+          node monotribe/scene_receiver_ui.cjs docs/monotribe.html --guard
           node monotribe/test_rehearsal_ui.cjs
           node workstation/test_tribe_motion_ui.cjs
           node monotribe/test_overdub_ui.cjs

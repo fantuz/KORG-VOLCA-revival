@@ -1,4 +1,4 @@
-// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended | --pending | --guard]
+// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended | --pending | --guard | --drain]
 // Rehearse a partial final turn with an independent, simulated output queue.
 // A Worker time is software evidence only. No physical MIDI access or audio output.
 'use strict'
@@ -8,28 +8,42 @@ const {setup}=require('./test_scenes_ui.cjs')
 const round=x=>+x.toFixed(3)
 
 function receive(){
-  let heard=[],jobs=new Set(),observerAt
+  let heard=[],jobs=new Map(),observerAt,clocks=0,cancelledDue=0
   const now=()=>performance.timeOrigin+performance.now()
   onmessage=({data})=>{
     if(data==='done'){
-      postMessage({heard,pending:jobs.size,observerAt})
-      heard=[]
+      // Let an already due receiver callback run. No future timestamp
+      // gets a grace period, and a clear of due messages stays visible.
+      const cutoff=now(),dueAtCollection=jobs.size
+      function finish(){
+        if(jobs.size&&now()-cutoff<150&&[...jobs.values()].every(at=>at<=cutoff)){
+          setTimeout(finish,2)
+          return
+        }
+        postMessage({heard,pending:jobs.size,observerAt,dueAtCollection,cancelledDue})
+      }
+      finish()
     }else if(data.watch){
       setTimeout(()=>{observerAt=now()},Math.max(0,data.watch-now()))
     }else if(data==='clear'){
-      for(const id of jobs)clearTimeout(id)
+      for(const [id,due] of jobs){
+        if(due<=now())cancelledDue++
+        clearTimeout(id)
+      }
       jobs.clear()
     }else{
       const arrival=now()
+      if(data.bytes[0]===248)clocks++
+      const deliver=data.due+(data.drain&&clocks===366&&[0x80,0xf0].includes(data.bytes[0]&240)?60:0)
       function fire(){
         jobs.delete(timer)
-        if(data.due>now())return arm()
+        if(deliver>now())return arm()
         heard.push({...data,arrival,played:now()})
       }
       let timer
       function arm(){
-        timer=setTimeout(fire,Math.max(0,data.due-now()))
-        jobs.add(timer)
+        timer=setTimeout(fire,Math.max(0,deliver-now()))
+        jobs.set(timer,data.due)
       }
       arm()
     }
@@ -39,7 +53,7 @@ function receive(){
 
 async function measure(browser,target,at,ms=500,action='replay',cancellable=true){
   const {page,set,errors,$,click}=await setup(browser,target)
-  const local=action==='local',external=action==='dropout'||local,cancel=action==='cancel'
+  const drain=action==='drain',local=action==='local',external=action==='dropout'||local,cancel=action==='cancel'
   const take={format:'monotribe-scenes/1',set,clock:'internal',steps:61,end:'stop',
     launches:[{at:16,grid:8,slot:1},{at:32,grid:32,slot:2},{at:40,grid:8,slot:1}]}
   await $('file').setInputFiles({name:'partial.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(take))})
@@ -49,7 +63,7 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     await click('midiConnect')
     await $('midiInput').selectOption('rehearsal-in')
   }
-  await page.evaluate(async ({src,at,ms,external,cancel,cancellable,local})=>{
+  await page.evaluate(async ({src,at,ms,external,cancel,cancellable,local,drain})=>{
     if(ms>500)rehearse.extendRing()
     const port=(await navigator.requestMIDIAccess()).outputs.get('rehearsal-out')
     if(port?.id!=='rehearsal-out')throw Error('Expected the rehearsal fixture')
@@ -59,7 +73,7 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     URL.revokeObjectURL(url)
     const send=port.send.bind(port),clear=port.clear.bind(port)
     port.send=(bytes,stamp=performance.now())=>{
-      worker.postMessage({bytes:[...bytes],due:performance.timeOrigin+stamp})
+      worker.postMessage({drain,bytes:[...bytes],due:performance.timeOrigin+stamp})
       send(bytes,stamp)
     }
     if(cancellable)port.clear=()=>{worker.postMessage('clear');clear()}
@@ -92,13 +106,13 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
       run.block=[performance.timeOrigin+start,performance.timeOrigin+performance.now()]
     }
     rehearse.begin({mode:external?'follower':'master',tempos:[192,external?156:192],action:'replayScenes'})
-  },{src:'('+receive.toString()+')()',at,ms,external,cancel,cancellable,local})
+  },{src:'('+receive.toString()+')()',at,ms,external,cancel,cancellable,local,drain})
   await page.waitForFunction(()=>rehearse.done)
   await page.waitForSelector('#play.running',{state:'detached'})
   if(external)ok((await $('midiState').textContent()).includes('Clock lost'))
   if(ms>500)ok(await $('releaseState').isHidden())
   const buffer=await page.evaluate(()=>rehearse.finish())
-  const {heard,pending,observerAt}=await page.evaluate(()=>collect())
+  const {heard,pending,observerAt,dueAtCollection,cancelledDue}=await page.evaluate(()=>collect())
   await page.close()
   eq(errors,[])
   const by=status=>heard.filter(e=>e.bytes[0]===status)
@@ -109,7 +123,7 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   const expected=[57,69,76,81,57,76,81,76].slice(0,cancel?2:external?5:8)
   const wrongPitch=expected.filter((note,i)=>!Number.isFinite(buffer.hz[i])||
     Math.abs(buffer.hz[i]-440*2**((note-69)/12))>65).length
-  const report={action,cancellable,steps:take.steps,pauseAtPulse:buffer.trigger,blockedMs:round(to-from),pending,
+  const report={action,cancellable,steps:take.steps,pauseAtPulse:buffer.trigger,blockedMs:round(to-from),pending,dueAtCollection,cancelledDue,
     start:by(250).length,stop:by(252).length,clock:by(248).length,
     attacks:note(9),releases:note(8),missedFrames:buffer.missed,wrongPitch,releaseAtPause:buffer.release,
     dueDuringPause:during.length,processedDuringPause:during.filter(e=>e.played>=from&&e.played<to).length,
@@ -155,6 +169,10 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     ok(Math.abs(report.audioStopMs)<50)
     return
   }
+  if(drain){
+    eq(cancelledDue,0)
+    for(const row of [heard.findLast(e=>e.bytes[0]>>4===8),by(252)[0]])ok(row.played-row.due>=59)
+  }
   eq(report.clock,61*6)
   ok(Math.abs(report.audioEndMs)<3)
   // Keep the raw edge counts. The boundary clocks could be only a
@@ -168,7 +186,9 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     const args=process.argv.slice(2),target=args.find(a=>!a.startsWith('--'))
-    if(args.includes('--guard')){
+    if(args.includes('--drain')){
+      for(const ms of [500,1500,2000])await measure(browser,target,167,ms,'drain')
+    }else if(args.includes('--guard')){
       for(const ms of [1200,2000,2000,1200])await measure(browser,target,215,ms,'dropout',false)
       await measure(browser,target,215,2000,'local',false)
     }else if(args.includes('--pending')){
