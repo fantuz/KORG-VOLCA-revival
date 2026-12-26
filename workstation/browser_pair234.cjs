@@ -6,7 +6,7 @@ const {createHash}=require('node:crypto')
 const fs=require('node:fs')
 const path=require('node:path')
 const versions=['2.33','2.34']
-const hashes=['19f4961f7138697df77920b9884613db803b693c7fdd7bdaf2525ce94599c211', '25ae2fad46b6acfc1191558e256cadf3d8f2080a5c4b8d367cc74d83a785992b']
+const hashes=['19f4961f7138697df77920b9884613db803b693c7fdd7bdaf2525ce94599c211', '4776acd9bffc19b8854dd518bf649028dc15540a35fbf77671ddaed916284c47']
 async function one(){
   const {start,launch,record}=require('../desktop/mac231.cjs').probes('2.34',true,true)
   const [file,version,kind,n,index]=process.argv.slice(3)

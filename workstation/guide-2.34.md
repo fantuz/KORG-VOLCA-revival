@@ -18,7 +18,7 @@ Run a long **Balanced** rehearsal with a dense backing. Save the timing report a
 * If a 75 ms or longer gap left at least four future steps in a 208 ms or larger window, a short callback can read one extra step within 560 ms. The longer 2.33 warning still has its separate 640 ms limit. The four-step scheduling budget stays in place.
 * A queued scene, loop boundary, external route or recording excludes the new early read. For an immediate edit check the pending indicator. Stop cancels pending playback. See [live changes](live-edits.md).
 
-The [2.33 trace](results-2.33.md) preserves the last four wakes for Intel step 109. Replay moves the remaining delay to step 110 at 0.379 ms. Apple silicon step 213 has only a final 226.9 ms gap. A synthetic 240 ms margin tests the new scene rule there. The earlier queue state is unknown.
+The [2.33 trace](results-2.33.md) preserves the last four wakes for Intel step 109. Replay moves the remaining delay to step 110 at 0.379 ms. Apple silicon step 213 has only a final 226.9 ms gap. A synthetic 240 ms margin tests the new scene rule there. The earlier queue state is unknown. The dense test checks the upcoming backing scene. Each fourteen-step marker bar spans two seven-step backing scenes.
 
 ## MIDI releases
 

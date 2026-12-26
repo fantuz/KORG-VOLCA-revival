@@ -50,6 +50,25 @@ test('busy automatic transition gets an early read at 240 ms, within this scene 
     if(allowed||blocked)assert.ok(!t.canRead(.24,0,score,next))
   }
 })
+test('the rehearsal uses the backing scene for deadlines, including the second half of a marker bar',()=>{
+  const reference=StudioLongRehearsal.session('balanced',8).repeat(StudioBenchmark.fixture(true))
+  const steps=Score.timeline(reference).steps
+  const t=new StudioTiming()
+  t.steps=t.sinceRestart=210
+  const read=(i,load)=>StudioBenchmark.canSchedule(t,.24,0,reference,steps,load,load&&grid.steps,i)
+  for(const i of [209,210,211,212])t.previewNext(score,grid.steps[i])
+  assert.deepEqual(steps[212],{scene:1,position:2})
+  assert.deepEqual(grid.steps[212],{scene:0,position:2})
+  assert.ok(!read(212,null))
+  assert.ok(read(212,score))
+  t.spareStep=true
+  t.spareLimit=.560
+  t.dense=3
+  assert.equal(steps[217].position,7)
+  assert.equal(grid.steps[217].position,0)
+  assert.ok(!read(217,score))
+  assert.equal(t.spareStep,false)
+})
 test('late callbacks survive report and CSV export without requiring a restart',()=>{
   // The older capture saved the final gap only. Supply a synthetic queue depth.
   const r=structuredClone(late)

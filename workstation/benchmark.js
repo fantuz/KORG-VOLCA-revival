@@ -10,6 +10,12 @@ globalThis.StudioBenchmark=(()=>{
   const round=x=>Number.isFinite(x)?Math.round(1000*x)/1000:null
   let busy=false
 
+  // Markers and backing share deadlines, but a marker bar spans two
+  // backing scenes. Test the same upcoming step that previewNext inspected.
+  function canSchedule(timing,when,now,song,steps,load,loadSteps,j){
+    return timing.canRead(when,now,load??song,loadSteps?.[j]??steps[j],null,false,false,!!load)
+  }
+
   function fixture(sustained=false){
     const song=Score.make()
     song.chaining=true
@@ -548,7 +554,7 @@ globalThis.StudioBenchmark=(()=>{
             if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
-            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,false,!!band)){
+            while(j<steps.length&&budget--&&canSchedule(timing,when,now,song,steps,load,loadSteps,j)){
               stepMs=round((when-now)*1000)
               if(setup)setup.begin(j,now,stepMs)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
@@ -757,6 +763,6 @@ globalThis.StudioBenchmark=(()=>{
         (r.restartLog?' · '+r.restartLog.events.map(e=>'Step '+e.step+' shifted '+e.shiftMs+' ms').join(' · '):'')
     }).join('\n')
   }
-  return Object.freeze({run,matchedPlan,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
+  return Object.freeze({run,matchedPlan,canSchedule,rehearse,describe,measure,compare,fixture,denseFixture,markerSteps,traceReport,traceWarning,
     observeOpening,timeoutFields:Object.freeze(timeoutFields),timeoutProgress,timeoutText,probeEvidence:timingEvidence,probeSummary,probeSpacing,openingClocks})
 })()
