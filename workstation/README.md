@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.33
+# Volca Revival Studio 2.34
+
+**[2.34 guide](guide-2.34.md)** · Compare dense starts, read the timing before a late chord, check MONOTRIBE release warnings and review save events by recording.
 
 **[2.33 guide](guide-2.33.md)** · Test a prepared Live start, inspect a delayed Balanced step and check whether the MONOTRIBE output queue covered an overdub gap. Compare save and startup observations on overlapping clips.
 

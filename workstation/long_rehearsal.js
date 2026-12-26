@@ -176,7 +176,35 @@ globalThis.StudioLongRehearsal=(()=>{
     }
   }
   const endMs=row=>row.probeOutMs??row.meterOutMs
+  // A short overrun can delay a chord without triggering a restart.
+  // Keep the preceding queue readings with the first eight affected steps.
   function review225(r){
+    if(!Object.hasOwn(r??{},'lateWakes'))return reviewSetup(r)
+    const {lateWakes,...base}=r
+    reviewSetup(base)
+    const steps=[...new Set(r.late.map(e=>e.step))].slice(0,8)
+    check(Array.isArray(lateWakes)&&lateWakes.length===steps.length&&steps.length>0)
+    for(const [i,item] of lateWakes.entries()){
+      const step=steps[i],notes=r.late.filter(e=>e.step===step)
+      check(exact(item,['step','wakes'])&&item.step===step&&Array.isArray(item.wakes)&&
+        item.wakes.length>=1&&item.wakes.length<=4)
+      let last=0
+      for(const w of item.wakes){
+        check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
+          count(w.nextStep,step)&&w.nextStep>=Math.max(1,last)&&(!last||w.nextStep-last<=4)&&
+          count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
+          [36,75,112,208,288,400,432,448,512].includes(w.windowMs)&&
+          (w.windowMs!==432||r.mode==='live')&&(w.windowMs<448||r.mode==='balanced')&&
+          (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
+        last=w.nextStep
+      }
+      const entry=item.wakes.at(-1)
+      check(step-last<4&&notes.every(e=>e.wakeMs===entry.gapMs))
+      if(last===step)check(notes.every(e=>Math.abs(e.stepMs-entry.marginMs)<.002))
+    }
+    return r
+  }
+  function reviewSetup(r){
     if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
     const {setup:s,...base}=r
     reviewStall(base,review224)
@@ -389,6 +417,8 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
+        if(m.lateWakes?.length)report.lateWakes=m.lateWakes.filter(row=>late.some(e=>e.step===row.step))
+          .map(({step,wakes})=>({step,wakes:wakes.map(w=>({...w}))}))
         if(m.setup)report.setup=m.setup
         return review225(report)
       }
@@ -602,7 +632,7 @@ globalThis.StudioLongRehearsal=(()=>{
   function parse(text){
     check(typeof text==='string'&&text.length<=captureBytes)
     const receipt=JSON.parse(text)
-    check(text.length<=bytes||receipt?.restartLog)
+    check(text.length<=bytes||receipt?.restartLog||receipt?.lateWakes)
     return review225(receipt)
   }
   // Keep the historical validation shared with the archived worksheets.
@@ -790,18 +820,18 @@ globalThis.StudioLongRehearsal=(()=>{
     for(const e of r.late)rows.push(['late',r.mode,r.rate,r.status,r.trace,Math.ceil(e.step/56),
       ...Array(7),e.step,e.voice,e.source,e.track,trackName(e),e.note,e.offsetTicks,e.dueMs,
       e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
-    if(r.restartLog){
+    if(r.restartLog||r.lateWakes){
       rows[0].push('originalMs','lateMs','queuedMs','recover','endOffsetMs')
       for(const row of rows.slice(1))row.push(...Array(5))
-      for(const e of r.restartLog.events)rows.push(['restart',r.mode,r.rate,r.status,r.trace,
+      for(const e of r.restartLog?.events??[])rows.push(['restart',r.mode,r.rate,r.status,r.trace,
         Math.ceil(e.step/56),...Array(7),e.step,...Array(6),e.dueMs,null,null,e.shiftMs,null,
         e.gapMs,e.originalMs,e.lateMs,e.queuedMs,e.recover,r.restartLog.endOffsetMs])
-      if(r.restartLog.wakes){
+      if(r.restartLog?.wakes||r.lateWakes){
         rows[0].push('wakeIndex','nextStep','queuedSteps','windowMs','unreadMarginMs')
         for(const row of rows.slice(1))row.push(...Array(5))
-        for(const [i,history] of r.restartLog.wakes.entries()){
-          const step=r.restartLog.events[i].step
-          for(const [index,w] of history.entries())rows.push(['wake',r.mode,r.rate,r.status,r.trace,
+        const histories=(r.restartLog?.wakes??[]).map((wakes,i)=>({step:r.restartLog.events[i].step,wakes,type:'wake'}))
+        for(const {step,wakes,type} of [...histories,...(r.lateWakes??[])]){
+          for(const [index,w] of wakes.entries())rows.push([type??'late-wake',r.mode,r.rate,r.status,r.trace,
             Math.ceil(step/56),...Array(7),step,...Array(11),w.gapMs,...Array(5),
             index+1,w.nextStep,w.depth,w.windowMs,w.marginMs])
         }
@@ -989,10 +1019,15 @@ globalThis.StudioLongRehearsal=(()=>{
           (row.meterOutMs-row.meterInMs).toFixed(3)+' ms. See the rehearsal CSV for each interval.'
       }
       const log=r.restartLog
-      el('Shifts').hidden=!r.restarts
+      el('Shifts').hidden=!r.restarts&&!r.lateWakes
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
-        'Restart steps unavailable in this report'
+        r.restarts?'Restart steps unavailable in this report':'Late steps · no restart'
       el('ShiftList').replaceChildren()
+      for(const {step,wakes} of r.lateWakes??[]){
+        add(el('ShiftList'),'li','','Step '+step+' · callback gaps (ms) '+
+          wakes.map(w=>w.gapMs??'–').join(' → ')+' · queued steps '+
+          wakes.map(w=>w.depth).join(' → ')+' · next deadline '+wakes.at(-1).marginMs+' ms')
+      }
       for(const [i,e] of (log?.events??[]).entries()){
         const w=log.wakes?.[i]?.at(-1)
         add(el('ShiftList'),'li','',

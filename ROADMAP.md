@@ -88,11 +88,11 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 [Studio 2.31 measurements](workstation/results-2.31.md) · All 2,880 release markers arrived. The Mac trials recorded 21 late voices and two browser restarts. In 16 paired Intel starts, warming up always reduced the wait after Play. One Windows check caught a temporary lock before the upgrade.
 
-**[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.33 field guide](workstation/guide-2.33.md)
+**[Studio 2.32 through 2.40](workstation/roadmap-2.40.md)** · [Progress and measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Studio 2.34 field guide](workstation/guide-2.34.md)
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
-**Studio 2.34 priorities**
+**[Studio 2.34 checks](workstation/guide-2.34.md)**
 
 1. Investigate [dense Intel openings](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) at the master bus, compressor output and meter independently. Record initial silent blocks and repeat cold Chromium controls in both orders.
 2. Preserve the four preceding callbacks for a late voice without a restart. Replay Apple silicon step 213 and Intel step 109 across scenes, loops, edits and Stop. [Compare the data](workstation/results-2.33.md#side-by-side-mac-playback).

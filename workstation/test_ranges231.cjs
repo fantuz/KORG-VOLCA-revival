@@ -4,6 +4,21 @@ const assert=require('node:assert/strict')
 for(const name of ['./project','../recovery/rig','./tribe_sync','./tribe_ranges'])require(name)
 const T=TribeRanges
 const data=T.example()
+test('event order is local to each source, including untimed and overlapping observations',()=>{
+  const row=(source,start,end,save='unknown',power='unknown',startup='unknown')=>T.entry(
+    data.clips[0].worksheet,source,start,end,{A:{save,power,startup},
+      B:{save:'unknown',power:'unknown',startup:'unknown'}})
+  const clips=[row('Cam',300,400,'unknown','cycled'),row('CAM',50,120,'saving'),
+    row('cam',120,160,'confirmed'),row('Other',50,60,'saving'),row('Cam',null,null,'confirmed'),
+    row('Cam',290,350,'unknown','unknown','saved'),row('Cam',390,420,'confirmed')]
+  const before=JSON.stringify(clips),packet=T.build(clips)
+  const a=T.eventOrder(packet,'A')
+  assert.deepEqual(a.sources.map(s=>s.intervals.map(i=>i.events.map(e=>e.clip))),[[[2],[3],[6,1,7]],[[4]]])
+  assert.deepEqual(a.unknown.map(e=>e.clip),[5])
+  assert.deepEqual(T.eventOrder(packet,'B'),{sources:[],unknown:[]})
+  assert.equal(JSON.stringify(packet.clips),before)
+  assert.throws(()=>T.eventOrder(packet,'C'))
+})
 test('a blinking REC is evidence in progress, independent of step, startup and unit',()=>{
   const [a,b]=data.clips
   const observations={A:{save:'saving',power:'unknown',startup:'demo'},

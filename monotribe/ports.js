@@ -205,8 +205,12 @@ globalThis.TribePorts=(()=>{
         }
         // An adapter without clear() can still have an irrevocable attack
         // waiting for positive trim. Do not leave that future key stranded.
-        if(!cleared)for(const {id,on,at} of gates)if(on&&releases.get(id)===Infinity){
-          try{port.send([128+(id>>7),id&127,0],at)}catch{}
+        if(!cleared){
+          // Earlier retriggers already have scheduled releases. Pair only
+          // the last open attack for each key, even if two share a timestamp.
+          const pending=new Map()
+          for(const gate of gates)if(gate.on&&releases.get(gate.id)===Infinity)pending.set(gate.id,gate.at)
+          for(const [id,at] of pending)try{port.send([128+(id>>7),id&127,0],at)}catch{}
         }
         // A future scene can already have queued a neutral bend. Clearing
         // that future must not strand the wheel of the still-playing slot.
@@ -651,7 +655,10 @@ globalThis.TribePorts=(()=>{
     const now=()=>browser.performance.now()
     const status=text=>{$('portState').textContent=text}
     const clock=$('outClock'), delay=$('outOffset'), inCC=$('inCC'), outCC=$('outCC')
+    const local=$('localFollower'),risk=$('releaseRisk')
+    const limited=()=>connected(out.link.port)&&typeof out.link.port.clear!=='function'
     clock.checked=inCC.checked=outCC.checked=false
+    if(local)local.checked=false
     const trim=$('inOffset')
     const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
     const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
@@ -676,12 +683,14 @@ globalThis.TribePorts=(()=>{
     }
     function clockChanged(){
       const follows=external(), available=connected(out.link.port)
+      if(risk)risk.hidden=!(follows&&limited())
       clock.disabled=follows||!available
       if(clock.disabled){
         clock.checked=false
         if(playback?.clock)silence()
       }
-      $('clockOutState').textContent=follows?
+      $('clockOutState').textContent=follows&&limited()&&local?.checked?
+        'External clock · clock out blocked · scene replay uses local sound only.':follows?
         'Clock out blocked while following external clock. Use Internal to avoid feedback.':
         !available?'Select a MIDI output to send clock.':
         clock.checked?'Clock out armed · 24 PPQN · Start or Continue on Play.':'Clock out off.'
@@ -799,7 +808,7 @@ globalThis.TribePorts=(()=>{
     }
     status('No note devices selected.')
     clockChanged()
-    for(const field of [clock,delay,inCC,outCC])field.onchange=()=>{
+    for(const field of [clock,delay,inCC,outCC,local].filter(Boolean))field.onchange=()=>{
       stop()
       silence()
       delay.value=offsetMs(delay.value)
@@ -823,7 +832,8 @@ globalThis.TribePorts=(()=>{
     function start(frames,{resume=false,revise=false,phase=0,replay,follower,overdub=false}={}){
       clockChanged()
       const port=out.link.port, emitClock=clock.checked&&!clock.disabled
-      const plan=connected(port)&&frames.length&&(out.lanes.length||emitClock)?
+      const muteFollower=follower&&local?.checked&&limited()
+      const plan=!muteFollower&&connected(port)&&frames.length&&(out.lanes.length||emitClock)?
         sequence(frames,out.lanes,outCC.checked):null
       if(revise&&playback&&playback.clock===emitClock&&plan){
         playback.revise(plan)

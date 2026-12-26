@@ -198,7 +198,9 @@ class ObservedUpgrade(upgrade.Upgrade):
             # Retain the failed gate and follow-up even if this final
             # read-only query is unavailable. Never use it for acceptance.
             for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin, self.known):
-                event("exit-resources-after", **timing, **sample,
+                role = sample["fileRole"]
+                recheck = guard.release_samples(self.app.probe_paths()[role], role, origin)
+                event("exit-resources-after", **timing, **sample, recheck=recheck,
                       controlComparison=file_users.control_comparison(idle, samples, sample))
             sample = process.result()
             if sample is not None:

@@ -36,6 +36,8 @@ async function main(){
       await page.waitForFunction(()=>playWarm?.ready)
       assert.match(await page.innerText('#warmStatus'),/^Ready in \d+ ms.+First positive clock reading/)
       assert.equal(await page.evaluate(()=>!!voices.reserve),true)
+      assert.ok(await page.evaluate(()=>recorder.bus===monitorBus&&monitorBus.gain.value===1&&
+        meter instanceof AnalyserNode&&meter!==monitorBus))
       assert.deepEqual(await page.evaluate(()=>[ctx.currentTime>=.060,!!recorder.node,playing,!!takeURL,loads,attempts,JSON.stringify(p)===beforeWarm,!!timing.openingStep]),[true,false,false,false,0,0,true,false])
     }
     await open()

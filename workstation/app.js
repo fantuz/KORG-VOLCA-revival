@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.33'
-  document.title='Volca Revival Studio 2.33 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.34'
+  document.title='Volca Revival Studio 2.34 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -95,7 +95,7 @@ function initial(){
 }
 let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
-let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false,preparingTake=null
+let ctx,voices,graph,meter,monitorBus,levels,recorder,takeURL,recordPending=false,preparingTake=null
 let rack='melody',externalTempo=0
 let activeMap,activeBar,measureMap
 function tempoScore(){
@@ -908,13 +908,18 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
     try{
       meter=ctx.createAnalyser();meter.fftSize=1024
-      recorder=new TakeRecorder(ctx,meter,saveTake)
+      // Keep the scrolling meter off the speaker and recorder paths. One
+      // unity bus carries the limited signal. The analyser only observes it.
+      monitorBus=ctx.createGain()
+      recorder=new TakeRecorder(ctx,monitorBus,saveTake)
       // Load only on a Record request. The writer stays disconnected until
       // the transport has checked its generation and audio is ready.
       if(coldRecord&&owner.audioWorklet)recorder.prepare()
       graph=new StudioMix(ctx,p)
       levels=new Float32Array(meter.fftSize)
-      graph.output.connect(meter);meter.connect(ctx.destination)
+      graph.output.connect(monitorBus)
+      monitorBus.connect(ctx.destination)
+      monitorBus.connect(meter)
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       applyMix()
@@ -943,7 +948,7 @@ function endPlayWarm(note,release=false){
   health?.dispose()
   cancelAnimationFrame(paintFrame)
   const owner=ctx
-  ctx=voices=graph=meter=levels=recorder=health=null
+  ctx=voices=graph=meter=monitorBus=levels=recorder=health=null
   lastMeter=0
   paintMeter(0)
   if(owner.state!=='closed')owner.close().catch(()=>{})

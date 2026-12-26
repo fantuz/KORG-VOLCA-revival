@@ -9,6 +9,22 @@ from . import file_users, guard
 
 
 class ExitConflictTests(unittest.TestCase):
+    def test_post_release_samples_do_not_reopen_the_gate(self):
+        gate = dict(fileRole="executable", result="still-busy", codes=[32], samplesMs=[2000])
+        for codes, verdict in [([0, 0, 0], "three clear reads"), ([32], "busy again"),
+                               ([0, 33], "busy again"), ([0, 0, 5], "unknown"), ([OSError()], "unknown")]:
+            with (patch.object(guard, "exclusive_error", side_effect=codes),
+                  patch.object(guard, "time") as clock):
+                clock.monotonic.side_effect = [3.01, 3.135, 3.26]
+                result = guard.release_samples("PRIVATE", "executable", 0)
+            self.assertEqual(result["result"], verdict)
+            self.assertEqual(result["samplesMs"], [3010, 3135, 3260][:len(codes)])
+            self.assertEqual(clock.sleep.call_count, len(codes) - 1)
+            self.assertEqual(result["codes"], [-1] if isinstance(codes[0], OSError) else codes)
+            self.assertNotIn("PRIVATE", json.dumps(result))
+            self.assertFalse(guard.released(gate))
+            self.assertFalse(guard.released(result))
+
     def test_idle_and_bracketed_resource_counts_are_diagnostic_only(self):
         paths = {"executable": "PRIVATE"}
         gate = [dict(fileRole="executable", result="still-busy", codes=[32], samplesMs=[2000])]

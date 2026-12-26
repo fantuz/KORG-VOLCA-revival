@@ -611,6 +611,7 @@ globalThis.StudioBenchmark=(()=>{
         firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
         steps:timing.steps,late:timing.late,restarts:timing.restarts,
         ...(timing.restarts?{restartLog:timing.restartLog(true)}:{}),
+        ...(session&&timing.lateHistory.length?{lateWakes:timing.lateHistory}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),

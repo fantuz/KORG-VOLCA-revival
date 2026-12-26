@@ -207,13 +207,18 @@ def long_reader(root):
             after = file_users.after_release(paths, during, later, start, known)
             for sample in after:
                 sample["controlComparison"] = file_users.control_comparison(idle, samples, sample)
+                sample["recheck"] = guard.release_samples(path, "executable", start)
+            with path.open("rb"):
+                reacquired = guard.release_samples(path, "executable", start)
         finally:
             release.join()
-    print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later,
+    print(json.dumps(dict(fixture="long-reader", reacquired=reacquired, releaseTargetMs=3000, gate=gate, followup=later,
                           idle=idle, during=during, samples=samples, after=after)), flush=True)
     if (gate[0]["result"] != "still-busy" or set(gate[0]["codes"]) != {32} or guard.released(gate[0])
             or len(later) != 1 or later[0]["result"] != "available" or later[0]["codes"][-1] != 0
-            or len(after) != 1 or after[0]["firstFreeMs"] != later[0]["samplesMs"][-1]
+            or len(after) != 1 or after[0]["recheck"]["codes"] != [0, 0, 0]
+            or reacquired["result"] != "busy again" or reacquired["codes"] != [32]
+            or after[0]["firstFreeMs"] != later[0]["samplesMs"][-1]
             or later[0]["samplesMs"][0] <= gate[0]["samplesMs"][-1]
             or path.read_bytes() != b"old"):
         raise ValueError("Long reader did not survive the initial gate and clear afterward")

@@ -65,7 +65,7 @@ begin
   if (Code = 32) or (Code = 33) then
   begin
     Log('Studio setup guard: busy destination');
-    Result := 'The Studio ' + Role + ' file is in use. Close Studio and other apps using it, then try again.';
+    Result := 'The Studio ' + Role + ' file is in use. Close Studio and other apps using it. Wait a few seconds before trying again.';
   end
   else if Code = 5 then
     Result := 'Windows denied access to the Studio ' + Role + ' file. Check file and folder permissions.'

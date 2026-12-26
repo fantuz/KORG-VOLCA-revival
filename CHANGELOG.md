@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.34 · Scene changes and MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.34.0)
+
+[Field guide](workstation/guide-2.34.md) · [Paired Mac tests](.github/workflows/studio-mac-234.yml) · [Roadmap](workstation/roadmap-2.40.md)
+
+* Playback and recording share the compressed output. Metering runs in parallel. New startup tests compare that output with the master, compressor and meter on the same clock.
+* Balanced prepares busy automatic transitions earlier and keeps the wake history for late notes without a restart.
+* MONOTRIBE Live warns about non-cancellable notes, offers local scene replay with incoming sync and avoids extra releases on a delayed retrigger. A held note sent to a non-cancellable output can still wait through a browser stall.
+* Librarian orders save, startup and power observations separately for each recording and unit. No hardware access or firmware changes.
+* Windows repeats read-only checks after a late release. All original installation limits still apply.
+
 ## [Studio 2.33 · Prepared starts, overdub sync and save comparisons](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.33.0) · 26 December 2026
 
 [Field guide](workstation/guide-2.33.md) · [Measurements](workstation/results-2.33.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Mac comparison](.github/workflows/studio-mac-233.yml)

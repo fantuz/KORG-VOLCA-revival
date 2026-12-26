@@ -159,6 +159,21 @@ def observe_roles(paths, *, start=None):
     return list(rows.values())
 
 
+def release_samples(path, role, start):
+    """Observe recurrence after a late successful read, never retry acceptance."""
+    row = dict(fileRole=role, codes=[], samplesMs=[])
+    for index in range(3):
+        if index:
+            time.sleep(.125)
+        _sample(path, row, start, ())
+        code = row["codes"][-1]
+        if code:
+            row["result"] = "busy again" if code in (32, 33) else "unknown"
+            return row
+    row["result"] = "three clear reads"
+    return row
+
+
 def follow_sharing(paths, gate, start, *, denied=None):
     """Observe only outstanding sharing violations. Never alter the gate traces."""
     rows = {r["fileRole"]: dict(fileRole=r["fileRole"], codes=[], samplesMs=[], result="still-busy")

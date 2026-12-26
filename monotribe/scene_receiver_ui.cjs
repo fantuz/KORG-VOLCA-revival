@@ -1,4 +1,4 @@
-// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended | --pending]
+// node monotribe/scene_receiver_ui.cjs [URL or local monotribe.html] [--long | --extended | --pending | --guard]
 // Rehearse a partial final turn with an independent, simulated output queue.
 // A Worker time is software evidence only. No physical MIDI access or audio output.
 'use strict'
@@ -8,12 +8,14 @@ const {setup}=require('./test_scenes_ui.cjs')
 const round=x=>+x.toFixed(3)
 
 function receive(){
-  let heard=[],jobs=new Set()
+  let heard=[],jobs=new Set(),observerAt
   const now=()=>performance.timeOrigin+performance.now()
   onmessage=({data})=>{
     if(data==='done'){
-      postMessage({heard,pending:jobs.size})
+      postMessage({heard,pending:jobs.size,observerAt})
       heard=[]
+    }else if(data.watch){
+      setTimeout(()=>{observerAt=now()},Math.max(0,data.watch-now()))
     }else if(data==='clear'){
       for(const id of jobs)clearTimeout(id)
       jobs.clear()
@@ -37,7 +39,7 @@ function receive(){
 
 async function measure(browser,target,at,ms=500,action='replay',cancellable=true){
   const {page,set,errors,$,click}=await setup(browser,target)
-  const external=action==='dropout',cancel=action==='cancel'
+  const local=action==='local',external=action==='dropout'||local,cancel=action==='cancel'
   const take={format:'monotribe-scenes/1',set,clock:'internal',steps:61,end:'stop',
     launches:[{at:16,grid:8,slot:1},{at:32,grid:32,slot:2},{at:40,grid:8,slot:1}]}
   await $('file').setInputFiles({name:'partial.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(take))})
@@ -47,7 +49,7 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     await click('midiConnect')
     await $('midiInput').selectOption('rehearsal-in')
   }
-  await page.evaluate(async ({src,at,ms,external,cancel,cancellable})=>{
+  await page.evaluate(async ({src,at,ms,external,cancel,cancellable,local})=>{
     if(ms>500)rehearse.extendRing()
     const port=(await navigator.requestMIDIAccess()).outputs.get('rehearsal-out')
     if(port?.id!=='rehearsal-out')throw Error('Expected the rehearsal fixture')
@@ -62,6 +64,14 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     }
     if(cancellable)port.clear=()=>{worker.postMessage('clear');clear()}
     else delete port.clear
+    const change=id=>document.getElementById(id).dispatchEvent(new Event('change'))
+    change('outOffset')
+    if(document.getElementById('releaseRisk').hidden!==(!external||cancellable))throw Error('Output risk visibility')
+    if(local){
+      document.getElementById('localFollower').checked=true
+      change('localFollower')
+      if(!document.getElementById('clockOutState').textContent.includes('local sound'))throw Error('Missing route warning')
+    }
     window.collect=()=>new Promise(resolve=>{
       worker.onmessage=({data})=>{worker.terminate();resolve(data)}
       worker.postMessage('done')
@@ -72,20 +82,23 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
       if(pulse<at||run.block)return
       run.release=document.getElementById('releaseState')?.textContent
       run.trigger=pulse
-      if(external)run.lastPulse=performance.timeOrigin+run.clock[pulse].when
+      if(external){
+        run.lastPulse=performance.timeOrigin+run.clock[pulse].when
+        worker.postMessage({watch:run.lastPulse+250})
+      }
       if(cancel)document.getElementById('play').click()
       const start=performance.now()
       while(performance.now()-start<ms){}
       run.block=[performance.timeOrigin+start,performance.timeOrigin+performance.now()]
     }
     rehearse.begin({mode:external?'follower':'master',tempos:[192,external?156:192],action:'replayScenes'})
-  },{src:'('+receive.toString()+')()',at,ms,external,cancel,cancellable})
+  },{src:'('+receive.toString()+')()',at,ms,external,cancel,cancellable,local})
   await page.waitForFunction(()=>rehearse.done)
   await page.waitForSelector('#play.running',{state:'detached'})
   if(external)ok((await $('midiState').textContent()).includes('Clock lost'))
   if(ms>500)ok(await $('releaseState').isHidden())
   const buffer=await page.evaluate(()=>rehearse.finish())
-  const {heard,pending}=await page.evaluate(()=>collect())
+  const {heard,pending,observerAt}=await page.evaluate(()=>collect())
   await page.close()
   eq(errors,[])
   const by=status=>heard.filter(e=>e.bytes[0]===status)
@@ -101,24 +114,29 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     attacks:note(9),releases:note(8),missedFrames:buffer.missed,wrongPitch,releaseAtPause:buffer.release,
     dueDuringPause:during.length,processedDuringPause:during.filter(e=>e.played>=from&&e.played<to).length,
     queuedBeforePause:during.filter(e=>e.arrival<from).length,
-    workerDelayP95Ms:round(gaps[Math.ceil(gaps.length*.95)-1]),workerDelayMaxMs:round(gaps.at(-1))}
+    workerDelayP95Ms:gaps.length?round(gaps[Math.ceil(gaps.length*.95)-1]):null,workerDelayMaxMs:gaps.length?round(gaps.at(-1)):null}
   if(external){
     const last=buffer.clock[at]
     report.audioAfterPulseMs=round(buffer.endMs+1000*(buffer.anchors.at(-1)+120/156-last.time))
-    report.midiAfterPulseMs=round(1000*(buffer.releases.at(-1).time-last.time))
-    report.workerAfterPulseMs=round(heard.findLast(e=>e.bytes[0]>>4===8).played-buffer.lastPulse)
+    report.observerAfterPulseMs=round(observerAt-buffer.lastPulse)
+    if(!local){
+      report.midiAfterPulseMs=round(1000*(buffer.releases.at(-1).time-last.time))
+      report.workerAfterPulseMs=round(heard.findLast(e=>e.bytes[0]>>4===8).played-buffer.lastPulse)
+    }
   }else if(cancel){
     report.afterStop=heard.filter(e=>e.due>from&&e.bytes[0]>>4===9).length
     report.audioStopMs=round(buffer.endMs+1000*(buffer.anchors.at(-1)+120/192-buffer.anchors[0])-buffer.trigger*2500/192)
   }else report.audioEndMs=round(buffer.endMs+(64-take.steps)*15000/192)
   console.log(JSON.stringify(report))
   eq([pending,report.missedFrames,wrongPitch],[0,0,0])
-  eq(report.attacks,expected)
+  eq(report.attacks,local?[]:expected)
   eq(report.releases,report.attacks)
   eq([report.start,report.stop],external?[0,0]:[1,1])
   if(external){
     eq(report.clock,0)
     ok(Math.abs(report.audioAfterPulseMs-250)<50)
+    ok(report.observerAfterPulseMs>=245&&report.observerAfterPulseMs<ms)
+    if(local){eq(heard,[]);return}
     if(cancellable||at===239){
       const expected=cancellable?250:2500/156
       eq(report.releaseAtPause,cancellable?'MIDI release guarded':'MIDI release queued')
@@ -150,7 +168,10 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     const args=process.argv.slice(2),target=args.find(a=>!a.startsWith('--'))
-    if(args.includes('--pending')){
+    if(args.includes('--guard')){
+      for(const ms of [1200,2000,2000,1200])await measure(browser,target,215,ms,'dropout',false)
+      await measure(browser,target,215,2000,'local',false)
+    }else if(args.includes('--pending')){
       // Repeat the unguardable case separately from the cancellable control.
       for(const ms of [1200,2000,2000,1200])await measure(browser,target,215,ms,'dropout',false)
     }else if(args.includes('--extended')){

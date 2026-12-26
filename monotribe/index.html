@@ -265,6 +265,10 @@
       <label>Output offset <input id="outOffset" type="number" min="-50" max="100" step="1" value="0" disabled> ms</label>
       <output id="clockOutState"></output>
     </div>
+    <div id="releaseRisk" hidden>
+      <p role="status">This output cannot cancel queued notes. If the incoming clock stops while the page is busy, a sustained MIDI note may last until the page responds.</p>
+      <label><input id="localFollower" type="checkbox"> Use local sound only for scene replay with external clock on outputs like this</label>
+    </div>
     <p>Negative values send earlier. Positive values delay output. The offset applies to notes, automation and clock. With external sync, past events send immediately. CC output sends only recorded values for controllers 1, 7, 11 and 74.</p>
     <details>
       <summary>Outgoing clock history</summary>
