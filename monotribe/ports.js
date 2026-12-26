@@ -193,10 +193,11 @@ globalThis.TribePorts=(()=>{
       if(connected(port)){
         const time=now()
         let cleared=false
-        // A due emergency release has no other events behind it. Clearing
-        // here could erase it while the output is still draining.
-        const expired=time>=guardAt
-        if(!expired)try{port.clear();cleared=true}catch{}
+        // A due watchdog or final batch has nothing behind it. Its Note
+        // Off, neutral bend and Stop may still be on their way to the
+        // receiver. Never cancel that batch or clear an already idle queue.
+        const expired=time>=guardAt||time>=finishTime&&time>=lastStamp
+        if(!expired&&previous!==undefined)try{port.clear();cleared=true}catch{}
         if(replay||follower)settle(time)
         if(expired)sounding.clear()
         if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
