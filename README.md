@@ -17,11 +17,11 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Studio 2.34](workstation/guide-2.34.md)** · Compare dense starts and late chords, check MIDI release risks before replay and put recorded MONOTRIBE events in order. [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
+**[Studio 2.34](workstation/guide-2.34.md)** · Compare dense starts and late chords, check MIDI release risks before replay and put recorded MONOTRIBE events in order. [2.34 measurements](workstation/results-2.34.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
 
 **[Studio 2.33](workstation/guide-2.33.md)** · Warm up a dense first chord, follow the outgoing MONOTRIBE clock through a stall and compare overlapping save observations for two units.
 
-**[Studio 2.32](workstation/guide-2.32.md)** · Give a prepared first chord more setup time, review MONOTRIBE clock gaps after Stop and keep save evidence separate for each unit. [Roadmap through 2.40](workstation/roadmap-2.40.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
+**[Studio 2.32](workstation/guide-2.32.md)** · Give a prepared first chord more setup time, review MONOTRIBE clock gaps after Stop and keep save evidence separate for each unit. [Roadmap through 2.40](workstation/roadmap-2.40.md) · [2.34 measurements](workstation/results-2.34.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
 
 **[Studio 2.31 · Try three clips](https://fantuz.github.io/KORG-VOLCA-revival/#librarian)** · Choose **Inventory → Monotribe SYNC → Recording timeline → Try three clips**. [Illustrated guide](workstation/guide-2.31.md) · [Warm up Play](workstation/mac-timing-2.31.md) · [Replay scenes](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes) · [Windows upgrades](desktop/install_check.md)
 

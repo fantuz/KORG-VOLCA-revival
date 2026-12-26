@@ -92,6 +92,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
+**Studio 2.35 priorities**
+
+1. [Intel startup and Chromium cold starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Interleave two and four measurement inputs. Compare equal 36 or 44 ms preparations and inspect every frame-counter jump. Preserve the smallest first-chord margin, failed observations and output-loss tests.
+2. [Mac clocks](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Trace elapsed time, audio-frame progress and callback gaps from Play through the end of the set. Check the Intel step 1 and Apple silicon step 12 reference cases.
+3. [Scene changes](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) · Rehearse Live step 171 and Balanced step 269 with Stop, loop edges, a replaced cue and edits near the deadline. Track the number of commitments that prevent a later edit.
+4. [MONOTRIBE transport](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Follow both clock directions through a set with overdubs, output loss and reconnect. Record actual gaps around a 52 ms pause and distinguish pending, queued and received releases. Keep real MIDI tests separate.
+5. [Windows access after exit](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Connect the last successful read during restart with the next installer probe. Preserve the original limits and all failed cases.
+6. [Preservation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Check source continuity and cuts before ordering a save relative to power loss. Keep untimed evidence, unit identity and startup settings separate.
+
+**[Studio 2.34 results](workstation/results-2.34.md)** · Release tests delivered 2,880/2,880 markers. Independent runs recorded late voices, a restart and two Windows refusals. Cold Intel Chromium starts and Apple silicon browser elapsed time regressed.
+
 **[Studio 2.34 checks](workstation/guide-2.34.md)**
 
 1. Investigate [dense Intel openings](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) at the master bus, compressor output and meter independently. Record initial silent blocks and repeat cold Chromium controls in both orders.
