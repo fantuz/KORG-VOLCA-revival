@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.32'
-  document.title='Volca Revival Studio 2.32 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.33'
+  document.title='Volca Revival Studio 2.33 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -977,6 +977,7 @@ $('warmPlay').onclick=async()=>{
     while(playWarm===job){
       const now=performance.now(),age=owner.currentTime
       if(owner.state!=='running'||now-job.at>4000)throw Error('Clock unavailable. Check your audio output and retry.')
+      timing.sampleWarm(job,owner,now)
       if(age>0)positive??=now
       if(age>first&&age>=timing.settings.warmup){
         job.ready=true
@@ -1229,7 +1230,7 @@ async function readyToPlay(generation,record=false,preview=null){
   timing.lastStartup=startup
   return true
 }
-function start(preview=null,prepared=null){
+function start(preview=null,warm=null){
   if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
@@ -1238,7 +1239,8 @@ function start(preview=null,prepared=null){
     delete clock.resumeLaunch
   }else if(!p.chaining&&clock.queued!==null)
     sceneLaunch={scene:clock.queued,bar:nextSceneBar(),detail:''}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview,prepared)
+  const stable=!!voices?.reserve&&timing.warmReady(warm,ctx,performance.now())
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview,warm?.owner,stable)
   const now=ctx.currentTime
   chaseFlux=true
   playing=true;when=now+lead
@@ -1307,7 +1309,7 @@ $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
   const preview=timing.preopened(ctx)
-  const prepared=playWarm?.ready?playWarm.owner:null
+  const prepared=playWarm?.ready?playWarm:null
   try{if(await readyToPlay(transportGeneration,false,preview)&&!playing)start(preview,prepared)}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
@@ -1449,6 +1451,7 @@ function paintStep(frame){
 let lastMeter=0
 function update(){
   if(!ctx)return
+  if(playWarm?.ready)timing.sampleWarm(playWarm,ctx,performance.now())
   if(liveEdits.dirty)paintEditVisits()
   const now=ctx.currentTime
   globalThis.StudioRehearsal?.updateLamp(now)

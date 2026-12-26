@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.32</title>
+<title>Volca Revival Studio 2.33</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1412,7 +1412,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.32</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.33</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1613,7 +1613,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <p>Use the same recording name for ranges on one time axis. Check for overlaps before inferring a change.</p>
    <details id="trEvents">
     <summary>Save, power and startup observations</summary>
-    <p>Mark only what this clip shows. A power cycle or a startup choice alone cannot confirm a save.</p>
+    <p>Mark only what this clip shows. A power cycle or a startup choice alone cannot confirm a save. Use Still saving only for visible progress. If observations differ, check the times of both clips.</p>
     <div class="trMarks">
      <label>A · Save<select id="trAsave"></select></label>
      <label>A · Power<select id="trApower"></select></label>
@@ -9571,6 +9571,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
+    this.warningDepth=this.spareStep=false
+    this.extraReads=0
     this.fillSteps=this.tailSteps=0
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -9641,6 +9643,22 @@ globalThis.StudioTiming=class StudioTiming {
   // time it finishes starting. A suspended or replaced clock must requalify.
   preopened(ctx){
     return this.mode==='live'&&ctx?.state==='running'&&ctx.currentTime>=this.settings.warmup ? ctx : null
+  }
+  // Use measurements taken during explicit warm-up, without delaying Play.
+  // A stale reading or a slow callback must requalify from scratch.
+  sampleWarm(job,owner,now){
+    if(!job||job.owner!==owner||owner?.state!=='running')return
+    const audio=owner.currentTime*1000,dt=now-job.wall
+    if(dt>=0&&dt<8)return
+    const advance=audio-job.audio
+    job.good=dt>=8&&dt<=40&&advance>0&&Math.abs(dt-advance)<=8?(job.good||0)+1:0
+    job.wall=now
+    job.audio=audio
+  }
+  warmReady(job,owner,now){
+    if(!job?.ready||job.owner!==owner||owner?.state!=='running'||!(job.good>=3))return false
+    const dt=now-job.wall,advance=owner.currentTime*1000-job.audio
+    return dt>=0&&dt<=36&&advance>=0&&Math.abs(dt-advance)<=8
   }
   // Spend the existing first wait on the six nodes of an isolated Bass
   // attack. The tag restricts their use to the first local sequenced step.
@@ -9740,7 +9758,7 @@ globalThis.StudioTiming=class StudioTiming {
         firstProgressMs:first===null?null:ms(first),checks,steady}
     }
   }
-  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null){
+  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null,stable=false){
     this.origin=null
     this.recovery=null
     this.sinceRestart=0
@@ -9761,6 +9779,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.restScene=null
     this.restReads=0
+    this.quickChord=false
     // Only a successful, explicit warm-up owns this handoff. Re-evaluate
     // the current opening after any edits, output changes or new MIDI route.
     const warmed=preview&&preview===this.preopened(ctx)
@@ -9768,6 +9787,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(!ctx)return this.settings.lead
     this.earlyScene=this.mode==='balanced'&&this.openingWindow&&!ports?.notes?next.scene:null
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.quickChord=!!(this.mode==='live'&&warmed&&this.openingWindow&&stable)
+    if(this.quickChord)this.startLead=.036
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
     // Reserve nodes during the initial wait in Balanced too. Its first
@@ -9803,6 +9824,7 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.warningDepth=this.spareStep=false
     this.restScene=null
     this.futureSteps.length=0
     this.futureSteps.push(next)
@@ -9864,6 +9886,14 @@ globalThis.StudioTiming=class StudioTiming {
         windowMs:Math.round(1000*previousHorizon),marginMs:Math.round((due-audio)*1e6)/1000,
         gapMs:this.wakeGapMs})
     }
+    // The 2.32 Intel trace showed a long delay while still ahead, then
+    // one short wake. Allow just one additional in-scene step at that wake.
+    const localDeep=this.mode==='balanced'&&this.sinceRestart>16&&
+      Number.isFinite(audio)&&Number.isFinite(due)&&this.local(ports,writing)&&!ports?.notes
+    this.spareStep=localDeep&&this.warningDepth&&this.wakeGapMs>0&&this.wakeGapMs<=48&&
+      this.futureSteps.length>=3
+    this.warningDepth=localDeep&&previousHorizon>=.400&&this.futureSteps.length>=2&&
+      this.wakeGapMs>=200&&this.wakeGapMs<512
     // When the audio clock has recently lost a full sixteenth, recurring
     // local gaps longer than a Balanced window warrant a longer reserve.
     // Cover rests too, otherwise a late silent step can move the next note.
@@ -10016,6 +10046,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.warningDepth=this.spareStep=false
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
     this.earlyScene=null
@@ -10043,15 +10074,24 @@ globalThis.StudioTiming=class StudioTiming {
   // One silent step shifted an otherwise playable Intel phrase. After a
   // Live warning, look through a rest only when it is about to be read.
   // Recheck every lane here so a last-moment addition keeps its own lead.
-  canRead(due,now,score,next,ports=null,writing=false,blocked=false){
+  canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
     const window=this.horizon
+    if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
+      this.warningDepth=this.spareStep=false
+    }
     if(due<now+window)return true
+    if(this.spareStep&&window>=.400&&due<now+.640&&next?.position>0&&
+       this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master){
+      this.spareStep=false
+      this.extraReads++
+      return true
+    }
     // A delayed callback before a rest can leave the following attack
     // stranded behind that rest. Use only this wake and this scene. Read
     // at most through one audible step, still within the four-step budget.
     if(this.mode==='balanced'&&this.restWarning!==false&&this.sinceRestart>16&&
        this.wakeGapMs>=50&&this.wakeGapMs<112&&window<=.112&&due<now+.400&&
-       !blocked&&next?.position>0&&next.step!==0&&next.queued==null&&!next.resumeBars?.length&&
+       !blocked&&!noRest&&next?.position>0&&next.step!==0&&next.queued==null&&!next.resumeBars?.length&&
        this.local(ports,writing)&&!ports?.notes&&score?.master&&
        (this.restScene===null||this.restScene===next.scene)){
       if(this.restScene===null){
@@ -10064,7 +10104,7 @@ globalThis.StudioTiming=class StudioTiming {
       this.restReads++
       return true
     }
-    if(!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
+    if(noRest||!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
         !this.local(ports,writing)||ports?.notes||!next?.position||next.step===0||
         next.queued!=null||next.resumeBars?.length||this.recovery?.remaining)return false
     for(let i=0;i<score.mix.length;i++){
@@ -10214,7 +10254,7 @@ globalThis.StudioTiming=class StudioTiming {
     // A 42 ms wake can exhaust the usual 36 ms before the warning fires.
     // Give just the next audible step in the same scene the 75 ms minimum.
     this.followOpening=watch&&paired&&this.openingScene===next.scene&&
-      this.openingStep?.step===this.steps&&this.startLead===this.openingLead()&&audible>0
+      this.openingStep?.step===this.steps&&(this.quickChord||this.startLead===this.openingLead())&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
@@ -10290,6 +10330,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
+    if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')
@@ -11046,7 +11088,7 @@ globalThis.StudioBenchmark=(()=>{
             if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
-            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
+            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,false,!!band)){
               stepMs=round((when-now)*1000)
               if(setup)setup.begin(j,now,stepMs)
               const preview=timing.preview,restarted=timing.observeStep(when,now)
@@ -12451,8 +12493,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.32'
-  document.title='Volca Revival Studio 2.32 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.33'
+  document.title='Volca Revival Studio 2.33 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13366,6 +13408,7 @@ $('warmPlay').onclick=async()=>{
     while(playWarm===job){
       const now=performance.now(),age=owner.currentTime
       if(owner.state!=='running'||now-job.at>4000)throw Error('Clock unavailable. Check your audio output and retry.')
+      timing.sampleWarm(job,owner,now)
       if(age>0)positive??=now
       if(age>first&&age>=timing.settings.warmup){
         job.ready=true
@@ -13618,7 +13661,7 @@ async function readyToPlay(generation,record=false,preview=null){
   timing.lastStartup=startup
   return true
 }
-function start(preview=null,prepared=null){
+function start(preview=null,warm=null){
   if(playing||!health?.check())return
   const resume=!!clock
   if(!clock){clock=S.cursor(p);lastScene=clock.scene}
@@ -13627,7 +13670,8 @@ function start(preview=null,prepared=null){
     delete clock.resumeLaunch
   }else if(!p.chaining&&clock.queued!==null)
     sceneLaunch={scene:clock.queued,bar:nextSceneBar(),detail:''}
-  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview,prepared)
+  const stable=!!voices?.reserve&&timing.warmReady(warm,ctx,performance.now())
+  const lead=timing.begin(ports.mode==='follow'?null:ctx,p,clock,ports,write,preview,warm?.owner,stable)
   const now=ctx.currentTime
   chaseFlux=true
   playing=true;when=now+lead
@@ -13696,7 +13740,7 @@ $('play').onclick=async()=>{
   if(playing){halt(false);return}
   $('play').disabled=true
   const preview=timing.preopened(ctx)
-  const prepared=playWarm?.ready?playWarm.owner:null
+  const prepared=playWarm?.ready?playWarm:null
   try{if(await readyToPlay(transportGeneration,false,preview)&&!playing)start(preview,prepared)}catch(err){message(err.message)}
   finally{$('play').disabled=false}
 }
@@ -13838,6 +13882,7 @@ function paintStep(frame){
 let lastMeter=0
 function update(){
   if(!ctx)return
+  if(playWarm?.ready)timing.sampleWarm(playWarm,ctx,performance.now())
   if(liveEdits.dirty)paintEditVisits()
   const now=ctx.currentTime
   globalThis.StudioRehearsal?.updateLamp(now)
@@ -21690,12 +21735,14 @@ globalThis.TribeRanges=(()=>{
   const observedFormat='revival-monotribe-timeline/2'
   const units=['A','B']
   const options={
-    save:{unknown:'Save unknown',confirmed:'Save confirmed'},
+    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving'},
     power:{unknown:'Power unknown',cycled:'Power cycled'},
     startup:{unknown:'Choice unknown',initial:'Initial',saved:'Saved',demo:'Demo'}
   }
   const keys=Object.keys(options)
-  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
+  const savingFormat='revival-monotribe-timeline/3'
+  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
+    savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
   const check=ok=>{if(!ok)throw Error('Invalid MONOTRIBE recording timeline.')}
   const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
@@ -21772,7 +21819,19 @@ globalThis.TribeRanges=(()=>{
           const x=a.sets[k],y=b.sets[k]
           if(x.length&&y.length&&!x.some(v=>y.includes(v)))disagree.push(k+1)
         }
-        warnings.push({a:i+1,b:j+1,overlap:!!overlap,repeated:!!repeated,reversed:!!reversed,disagree})
+        const warning={a:i+1,b:j+1,overlap:!!overlap,repeated:!!repeated,reversed:!!reversed,disagree}
+        // A range can contain successive states. Keep each original observation
+        // and flag a possible conflict without inferring that a save failed.
+        if(overlap||repeated){
+          const changes=[]
+          for(const key of ['save','startup']){
+            const left=data.clips[i].observations?.[unit]?.[key],right=data.clips[j].observations?.[unit]?.[key]
+            if(left&&right&&left!=='unknown'&&right!=='unknown'&&left!==right)
+              changes.push({key,left,right})
+          }
+          if(changes.length)warning.observations=changes
+        }
+        warnings.push(warning)
       }
     }
     // An intersection is the set of masks which could be constant over
@@ -21891,7 +21950,9 @@ globalThis.TribeRanges=(()=>{
       }
       const issues=warnings.map(w=>'Clips '+w.a+' and '+w.b+' · '+
         [w.repeated?'repeated reference':'',w.overlap?'overlapping ranges':'',w.reversed?'out of order':'',
-          w.disagree.length?'incompatible steps '+w.disagree.join(', '):''].filter(Boolean).join(' · '))
+          w.disagree.length?'incompatible steps '+w.disagree.join(', '):'',
+          ...(w.observations||[]).map(({key,left,right})=>unit+' '+key+' differs ('+
+            options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
     }

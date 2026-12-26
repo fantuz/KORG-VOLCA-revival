@@ -205,6 +205,8 @@ def long_reader(root):
                 later, samples = file_users.follow_during(paths, gate, start, known, guard.follow_sharing)
                 during = users.result()
             after = file_users.after_release(paths, during, later, start, known)
+            for sample in after:
+                sample["controlComparison"] = file_users.control_comparison(idle, samples, sample)
         finally:
             release.join()
     print(json.dumps(dict(fixture="long-reader", releaseTargetMs=3000, gate=gate, followup=later,

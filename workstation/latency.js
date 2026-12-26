@@ -46,6 +46,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
+    this.warningDepth=this.spareStep=false
+    this.extraReads=0
     this.fillSteps=this.tailSteps=0
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -116,6 +118,22 @@ globalThis.StudioTiming=class StudioTiming {
   // time it finishes starting. A suspended or replaced clock must requalify.
   preopened(ctx){
     return this.mode==='live'&&ctx?.state==='running'&&ctx.currentTime>=this.settings.warmup ? ctx : null
+  }
+  // Use measurements taken during explicit warm-up, without delaying Play.
+  // A stale reading or a slow callback must requalify from scratch.
+  sampleWarm(job,owner,now){
+    if(!job||job.owner!==owner||owner?.state!=='running')return
+    const audio=owner.currentTime*1000,dt=now-job.wall
+    if(dt>=0&&dt<8)return
+    const advance=audio-job.audio
+    job.good=dt>=8&&dt<=40&&advance>0&&Math.abs(dt-advance)<=8?(job.good||0)+1:0
+    job.wall=now
+    job.audio=audio
+  }
+  warmReady(job,owner,now){
+    if(!job?.ready||job.owner!==owner||owner?.state!=='running'||!(job.good>=3))return false
+    const dt=now-job.wall,advance=owner.currentTime*1000-job.audio
+    return dt>=0&&dt<=36&&advance>=0&&Math.abs(dt-advance)<=8
   }
   // Spend the existing first wait on the six nodes of an isolated Bass
   // attack. The tag restricts their use to the first local sequenced step.
@@ -215,7 +233,7 @@ globalThis.StudioTiming=class StudioTiming {
         firstProgressMs:first===null?null:ms(first),checks,steady}
     }
   }
-  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null){
+  begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null,stable=false){
     this.origin=null
     this.recovery=null
     this.sinceRestart=0
@@ -236,6 +254,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.resetGaps()
     this.restScene=null
     this.restReads=0
+    this.quickChord=false
     // Only a successful, explicit warm-up owns this handoff. Re-evaluate
     // the current opening after any edits, output changes or new MIDI route.
     const warmed=preview&&preview===this.preopened(ctx)
@@ -243,6 +262,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(!ctx)return this.settings.lead
     this.earlyScene=this.mode==='balanced'&&this.openingWindow&&!ports?.notes?next.scene:null
     this.startLead=this.openingWindow ? this.openingLead() : this.startedClocks.has(ctx)?this.settings.lead:this.settings.coldLead
+    this.quickChord=!!(this.mode==='live'&&warmed&&this.openingWindow&&stable)
+    if(this.quickChord)this.startLead=.036
     this.openingStep={step:this.steps+1,voices:0,late:0,minimumMs:null}
     this.openingScene=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes?next?.scene:null
     // Reserve nodes during the initial wait in Balanced too. Its first
@@ -278,6 +299,7 @@ globalThis.StudioTiming=class StudioTiming {
     const recover=this.mode==='live'&&this.local(ports,writing)&&!ports?.notes&&
       this.sinceRestart>16&&!this.recovery?.remaining&&shift>0&&shift<=.208
     this.sinceRestart=0
+    this.warningDepth=this.spareStep=false
     this.restScene=null
     this.futureSteps.length=0
     this.futureSteps.push(next)
@@ -339,6 +361,14 @@ globalThis.StudioTiming=class StudioTiming {
         windowMs:Math.round(1000*previousHorizon),marginMs:Math.round((due-audio)*1e6)/1000,
         gapMs:this.wakeGapMs})
     }
+    // The 2.32 Intel trace showed a long delay while still ahead, then
+    // one short wake. Allow just one additional in-scene step at that wake.
+    const localDeep=this.mode==='balanced'&&this.sinceRestart>16&&
+      Number.isFinite(audio)&&Number.isFinite(due)&&this.local(ports,writing)&&!ports?.notes
+    this.spareStep=localDeep&&this.warningDepth&&this.wakeGapMs>0&&this.wakeGapMs<=48&&
+      this.futureSteps.length>=3
+    this.warningDepth=localDeep&&previousHorizon>=.400&&this.futureSteps.length>=2&&
+      this.wakeGapMs>=200&&this.wakeGapMs<512
     // When the audio clock has recently lost a full sixteenth, recurring
     // local gaps longer than a Balanced window warrant a longer reserve.
     // Cover rests too, otherwise a late silent step can move the next note.
@@ -491,6 +521,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.warningDepth=this.spareStep=false
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
     this.earlyScene=null
@@ -518,15 +549,24 @@ globalThis.StudioTiming=class StudioTiming {
   // One silent step shifted an otherwise playable Intel phrase. After a
   // Live warning, look through a rest only when it is about to be read.
   // Recheck every lane here so a last-moment addition keeps its own lead.
-  canRead(due,now,score,next,ports=null,writing=false,blocked=false){
+  canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
     const window=this.horizon
+    if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
+      this.warningDepth=this.spareStep=false
+    }
     if(due<now+window)return true
+    if(this.spareStep&&window>=.400&&due<now+.640&&next?.position>0&&
+       this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master){
+      this.spareStep=false
+      this.extraReads++
+      return true
+    }
     // A delayed callback before a rest can leave the following attack
     // stranded behind that rest. Use only this wake and this scene. Read
     // at most through one audible step, still within the four-step budget.
     if(this.mode==='balanced'&&this.restWarning!==false&&this.sinceRestart>16&&
        this.wakeGapMs>=50&&this.wakeGapMs<112&&window<=.112&&due<now+.400&&
-       !blocked&&next?.position>0&&next.step!==0&&next.queued==null&&!next.resumeBars?.length&&
+       !blocked&&!noRest&&next?.position>0&&next.step!==0&&next.queued==null&&!next.resumeBars?.length&&
        this.local(ports,writing)&&!ports?.notes&&score?.master&&
        (this.restScene===null||this.restScene===next.scene)){
       if(this.restScene===null){
@@ -539,7 +579,7 @@ globalThis.StudioTiming=class StudioTiming {
       this.restReads++
       return true
     }
-    if(!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
+    if(noRest||!this.guard||this.mode!=='live'||window!==.075||due>=now+.112||blocked||
         !this.local(ports,writing)||ports?.notes||!next?.position||next.step===0||
         next.queued!=null||next.resumeBars?.length||this.recovery?.remaining)return false
     for(let i=0;i<score.mix.length;i++){
@@ -689,7 +729,7 @@ globalThis.StudioTiming=class StudioTiming {
     // A 42 ms wake can exhaust the usual 36 ms before the warning fires.
     // Give just the next audible step in the same scene the 75 ms minimum.
     this.followOpening=watch&&paired&&this.openingScene===next.scene&&
-      this.openingStep?.step===this.steps&&this.startLead===this.openingLead()&&audible>0
+      this.openingStep?.step===this.steps&&(this.quickChord||this.startLead===this.openingLead())&&audible>0
     this.busyLive=watch&&audible>=8
     this.sustained=stressed&&audible>=8
     this.setupPreview=costly&&!this.sustained&&(audible>=8||audible>0&&this.setupSeconds>=.075)
@@ -765,6 +805,8 @@ globalThis.StudioTiming=class StudioTiming {
     if(ctx)rows.push(ctx.sampleRate+' Hz','Browser base '+ms(ctx.baseLatency),'Output estimate '+ms(ctx.outputLatency))
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
+    if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
       this.restarts+' re-timings')

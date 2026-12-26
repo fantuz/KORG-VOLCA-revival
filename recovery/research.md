@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 26 December 2026 · What the REC light can establish
+
+In an existing recording, identify the unit and the operation before reading the light. For a sequence save, [KORG’s manual on page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) associates a blinking REC light with the write and the end of that indication with completion. A clip ending during the blink supports **Still saving**. A lone dark frame, an obscured panel or the Global menu save cannot establish that the sequence was saved. A startup choice on step 5 describes which sequence to load. It cannot date the last write.
+
+[Studio 2.33](../workstation/guide-2.33.md#compare-two-monotribes) compares observations on A and B independently. Check repeated references and overlapping ranges from one source before inferring an event order. For example, if two overlapping clips show a blink and a completed save, inspect the overlap and split either range at the visible transition. Different startup settings merit the same check. Leave ambiguous evidence unknown. A warning never resolves a panel mask or changes a worksheet.
+
+This is a documentary check using existing footage only. Even an unambiguous save and subsequent startup cannot verify firmware, calibration, boot regions or the ability to recover independently of SYNC. No hardware was read or written.
+
 ## 24 December 2026 · Separate evidence of a MONOTRIBE save from startup
 
 [KORG's manual, page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) describes the completed save indication on REC and the three distinct startup choices on Global step 5. A recording can show a saved startup selection without showing the save itself. A power cycle alone leaves both questions open.

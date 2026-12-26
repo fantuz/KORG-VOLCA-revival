@@ -30,6 +30,27 @@ class ExitConflictTests(unittest.TestCase):
             self.assertNotIn("PRIVATE", json.dumps([idle, samples]))
             self.assertFalse(guard.released(gate[0]))
 
+    def test_prelaunch_comparison_requires_same_role_and_confirmed_denials(self):
+        # Pre-launch timing has its own origin, independent of the exit probes.
+        idle = dict(fileRole="executable", state="observed", categories={}, startedMs=0, endedMs=4000)
+        during = dict(idle, startedMs=2300, endedMs=2400, bracketed=True, deniedMs=2250, deniedAgainMs=2500)
+        after = dict(idle, startedMs=3050, endedMs=3100, firstFreeMs=3000)
+        compare = file_users.control_comparison
+        busy = dict(during, categories={"console": 1})
+        self.assertEqual(compare(idle, [during], after), "no users reported")
+        self.assertEqual(compare(idle, [during, busy], after), "returned to idle counts")
+        full = dict(after, categories=busy["categories"])
+        self.assertEqual(compare(idle, [busy], full), "different after release")
+        self.assertEqual(compare(dict(idle, categories=busy["categories"]), [busy], full), "unchanged counts")
+        for changed in [dict(state="unknown"), dict(fileRole="editor"), dict(bracketed=False),
+                        dict(deniedAgainMs=None), dict(deniedAgainMs=3000), dict(endedMs=2500),
+                        dict(startedMs=2200), dict(categories=None)]:
+            self.assertEqual(compare(idle, [dict(busy, **changed)], after), "unknown")
+        self.assertEqual(compare(idle, [], after), "unknown")
+        self.assertEqual(compare(idle, [busy], dict(after, startedMs=2900)), "unknown")
+        self.assertEqual(compare(dict(idle, state="unknown"), [busy], after), "unknown")
+        self.assertEqual(compare(idle, [busy], dict(after, fileRole="editor")), "unknown")
+
     def test_replay_previous_version_and_upgrade_retry(self):
         archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.29.json"
         attempts = json.loads(archive.read_bytes())["interruptedAttempts"]

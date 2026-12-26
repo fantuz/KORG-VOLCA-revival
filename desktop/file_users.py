@@ -155,6 +155,29 @@ def follow_during(paths, gate, origin, known, follow):
     return rows, observations
 
 
+def control_comparison(idle, samples, after):
+    """Compare anonymous counts only. The pre-launch clock has another origin."""
+    def observed(row):
+        return (row.get("state") == "observed" and row.get("fileRole") == "executable"
+                and isinstance(row.get("categories"), dict))
+    if not observed(idle) or not observed(after):
+        return "unknown"
+    free = after.get("firstFreeMs")
+    if free is None or free > after["startedMs"]:
+        return "unknown"
+    during = [s["categories"] for s in samples if observed(s) and s.get("bracketed")
+              and s.get("deniedAgainMs") is not None
+              and s["deniedMs"] <= s["startedMs"] <= s["endedMs"] < s["deniedAgainMs"] < free]
+    if not during:
+        return "unknown"
+    baseline = idle["categories"]
+    if after["categories"] != baseline:
+        return "different after release"
+    if any(counts != baseline for counts in during):
+        return "returned to idle counts"
+    return "unchanged counts" if baseline else "no users reported"
+
+
 def after_conflict(paths, gate, origin, known=None):
     """Inspect only files still busy at the deadline. Leave results unchanged."""
     return [_observe(paths, row["fileRole"], origin, known) for row in gate

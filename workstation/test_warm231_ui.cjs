@@ -82,8 +82,8 @@ async function main(){
     await page.waitForFunction(()=>playing&&timing.openingStep)
     assert.deepEqual(await page.evaluate(()=>{
       $('releasePlay').click()
-      return [ctx===accepted,playWarm===null,timing.lastStartup.policy,timing.startLead,timing.lastStartup.targetMs,!!recorder.active,loads,attempts]
-    }),[true,true,'warm',.044,60,false,0,0])
+      return [ctx===accepted,playWarm===null,timing.lastStartup.policy,timing.startLead===(timing.quickChord ? .036 : .044),timing.lastStartup.targetMs,!!recorder.active,loads,attempts]
+    }),[true,true,'warm',true,60,false,0,0])
     await page.click('#stop')
     await open()
     await page.click('#warmPlay')

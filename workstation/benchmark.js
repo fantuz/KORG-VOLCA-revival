@@ -548,7 +548,7 @@ globalThis.StudioBenchmark=(()=>{
             if(session)session.observeClock(now,stamp,!document.hidden,document.hasFocus())
             wakeMs=timing.previousWake===null?null:round(stamp-timing.previousWake)
             timing.wake(stamp,j<steps.length?when:null,now)
-            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,!!band)){
+            while(j<steps.length&&budget--&&timing.canRead(when,now,song,steps[j],null,false,false,!!band)){
               stepMs=round((when-now)*1000)
               if(setup)setup.begin(j,now,stepMs)
               const preview=timing.preview,restarted=timing.observeStep(when,now)

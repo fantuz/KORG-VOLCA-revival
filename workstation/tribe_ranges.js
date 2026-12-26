@@ -5,12 +5,14 @@ globalThis.TribeRanges=(()=>{
   const observedFormat='revival-monotribe-timeline/2'
   const units=['A','B']
   const options={
-    save:{unknown:'Save unknown',confirmed:'Save confirmed'},
+    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving'},
     power:{unknown:'Power unknown',cycled:'Power cycled'},
     startup:{unknown:'Choice unknown',initial:'Initial',saved:'Saved',demo:'Demo'}
   }
   const keys=Object.keys(options)
-  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
+  const savingFormat='revival-monotribe-timeline/3'
+  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
+    savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
   const check=ok=>{if(!ok)throw Error('Invalid MONOTRIBE recording timeline.')}
   const fields=(o,keys)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&
@@ -87,7 +89,19 @@ globalThis.TribeRanges=(()=>{
           const x=a.sets[k],y=b.sets[k]
           if(x.length&&y.length&&!x.some(v=>y.includes(v)))disagree.push(k+1)
         }
-        warnings.push({a:i+1,b:j+1,overlap:!!overlap,repeated:!!repeated,reversed:!!reversed,disagree})
+        const warning={a:i+1,b:j+1,overlap:!!overlap,repeated:!!repeated,reversed:!!reversed,disagree}
+        // A range can contain successive states. Keep each original observation
+        // and flag a possible conflict without inferring that a save failed.
+        if(overlap||repeated){
+          const changes=[]
+          for(const key of ['save','startup']){
+            const left=data.clips[i].observations?.[unit]?.[key],right=data.clips[j].observations?.[unit]?.[key]
+            if(left&&right&&left!=='unknown'&&right!=='unknown'&&left!==right)
+              changes.push({key,left,right})
+          }
+          if(changes.length)warning.observations=changes
+        }
+        warnings.push(warning)
       }
     }
     // An intersection is the set of masks which could be constant over
@@ -206,7 +220,9 @@ globalThis.TribeRanges=(()=>{
       }
       const issues=warnings.map(w=>'Clips '+w.a+' and '+w.b+' · '+
         [w.repeated?'repeated reference':'',w.overlap?'overlapping ranges':'',w.reversed?'out of order':'',
-          w.disagree.length?'incompatible steps '+w.disagree.join(', '):''].filter(Boolean).join(' · '))
+          w.disagree.length?'incompatible steps '+w.disagree.join(', '):'',
+          ...(w.observations||[]).map(({key,left,right})=>unit+' '+key+' differs ('+
+            options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
     }
