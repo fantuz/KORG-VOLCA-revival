@@ -131,6 +131,40 @@ globalThis.TribeRanges=(()=>{
     return {rows,warnings,mixed,comparisons}
   }
 
+  // A clip is an interval, not a timestamp for each individual event.
+  // Keep sources independent even if their time ranges happen to match.
+  function eventOrder(data,unit){
+    validate(data)
+    check(units.includes(unit))
+    const groups=new Map(),unknown=[]
+    for(const [index,clip] of data.clips.entries()){
+      const o=clip.observations?.[unit]
+      if(!o)continue
+      const labels=keys.filter(k=>o[k]!=='unknown').map(k=>
+        (k==='startup'?'Startup · ':'')+options[k][o[k]])
+      if(!labels.length)continue
+      const {source,start,end}=clip
+      const entry={clip:index+1,start,end,labels}
+      if(start===null){unknown.push({...entry,source});continue}
+      const key=norm(source)
+      if(!groups.has(key))groups.set(key,{source,spans:[]})
+      groups.get(key).spans.push(entry)
+    }
+    const sources=[]
+    for(const {source,spans} of groups.values()){
+      const intervals=[]
+      for(const entry of spans.sort((a,b)=>a.start-b.start||a.end-b.end)){
+        const last=intervals.at(-1)
+        if(!last||entry.start>=last.end)intervals.push({start:entry.start,end:entry.end,events:[entry]})
+        else{
+          last.end=Math.max(last.end,entry.end)
+          last.events.push(entry)
+        }
+      }
+      sources.push({source,intervals})
+    }
+    return {sources,unknown}
+  }
   function mount(current,busy){
     let clips=[],unit='A',step=2,index=0,dirty=false,pending=false,reading=false
     const node=s=>$('tr'+s)
@@ -225,6 +259,19 @@ globalThis.TribeRanges=(()=>{
             options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
+      const order=eventOrder(packet(clips),unit),lines=[]
+      const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
+      for(const {source,intervals} of order.sources){
+        lines.push(unit+' · '+source)
+        for(const {start,end,events} of intervals){
+          const ambiguous=events.length>1||events[0].labels.length>1
+          lines.push(start+'–'+end+' ms · '+events.map(describe).join(' / ')+
+            (ambiguous?' · Order within range unknown':''))
+        }
+      }
+      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+' · '+describe(e))
+      node('Order').textContent=lines.join('\n')
+      node('Evidence').hidden=!lines.length
     }
     function reset(next=[],changed=false){
       clips=next;unit='A';step=2;index=0;dirty=changed;display();status('')
@@ -324,5 +371,5 @@ globalThis.TribeRanges=(()=>{
     reset()
     return {reset,mayClose,reading:()=>reading}
   }
-  return {format,limit,bytes,build,parse,entry,example,review,mount}
+  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,mount}
 })()

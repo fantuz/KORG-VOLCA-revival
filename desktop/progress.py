@@ -164,6 +164,10 @@ def summary(path):
             if row["phase"] == "exit-resources-after":
                 detail += (f" · first free read {row['firstFreeMs']} ms"
                            f" · category counts {row['comparison']} · original check failed")
+                if "recheck" in row:
+                    probe = row["recheck"]
+                    detail += f" · {probe['result']} · " + ", ".join(
+                        f"{ms} → {code}" for ms, code in zip(probe["samplesMs"], probe["codes"]))
                 if "controlComparison" in row:
                     detail += f" · pre-launch comparison · {row['controlComparison']}"
                 if "matchComparison" in row:

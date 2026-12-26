@@ -1,0 +1,144 @@
+name: Studio 2.34 Mac playback study
+run-name: Paired playback against 2.33 from run ${{ inputs.release_run }}
+on:
+  workflow_dispatch:
+    inputs:
+      release_run:
+        description: Studio 2.34 stable release workflow run on main with both Mac builds complete
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      commit: ${{ steps.check.outputs.commit }}
+    steps:
+      - id: check
+        name: Require both successful Mac builds from one Studio release run
+        shell: python
+        env:
+          SOURCE_RUN: ${{ inputs.release_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess
+          run, repo = os.environ["SOURCE_RUN"], os.environ["GITHUB_REPOSITORY"]
+          if not re.fullmatch("[1-9][0-9]{0,17}", run):
+              raise SystemExit("Expected a numeric run ID")
+          def fetch(suffix=""):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/actions/runs/{run}{suffix}"]))
+          source = fetch()
+          sha = source["head_sha"]
+          if (source["id"] != int(run) or source["head_repository"]["full_name"].lower() != repo.lower()
+                  or source["event"] != "workflow_dispatch" or source["head_branch"] != "main"
+                  or source["path"] != ".github/workflows/studio.yml" or not re.fullmatch("[0-9a-f]{40}", sha)):
+              raise SystemExit("Expected a main Studio release run in this repository")
+          jobs = fetch("/jobs?per_page=100")["jobs"]
+          for name in ["build (macos-15-intel)", "build (macos-26)"]:
+              job, = [j for j in jobs if j["name"] == name]
+              if job["conclusion"] != "success" or job["head_sha"] != sha:
+                  raise SystemExit("Wait for successful Mac builds")
+          artifacts = fetch("/artifacts?per_page=100")["artifacts"]
+          for name in ["studio-macOS-X64", "studio-macOS-ARM64"]:
+              item, = [a for a in artifacts if a["name"] == name]
+              if item["expired"] or not re.fullmatch("sha256:[0-9a-f]{64}", item["digest"]):
+                  raise SystemExit("Missing build artifact or digest")
+              print(name, item["id"], item["digest"])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"commit={sha}", file=out)
+  compare:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15-intel
+            arch: x64
+            study: starts
+          - os: macos-15-intel
+            arch: x64
+            study: repeat
+          - os: macos-26
+            arch: arm64
+            study: clocks
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          path: build/source
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.release_run }}
+          name: studio-${{ runner.os }}-${{ runner.arch }}
+          path: build/install
+      - name: Check the signed bundle and compare it with the release source
+        env:
+          BUILD_SHA: ${{ needs.source.outputs.commit }}
+          ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C build/source rev-parse HEAD)" = "$BUILD_SHA"
+          echo "Tested source $BUILD_SHA, comparison workflow $GITHUB_SHA"
+          image="build/install/desktop/dist/Volca-Revival-Studio-2.34.0-macos-$ARCH.dmg"
+          shasum -a 256 "$image"
+          mount="$PWD/build/disk"
+          mkdir -p "$mount"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$PWD/build/Volca Revival Studio.app"
+          ditto "$mount/Volca Revival Studio.app" "$app"
+          hdiutil detach "$mount"
+          trap - EXIT
+          codesign --verify --deep --strict "$app"
+          for f in studio.html desktop/package.json desktop/main.cjs docs/monotribe.html; do
+            cmp "build/source/$f" "$app/Contents/Resources/app/${f##*/}"
+          done
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify the matching published 2.33 package and editor
+        env:
+          ARCH: ${{ matrix.arch }}
+          RUNNER_KEY: macOS-${{ runner.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c 'import os,pathlib; from desktop.upgrade import fetch_previous; fetch_previous(os.environ["RUNNER_KEY"],pathlib.Path("build"))'
+          mount="$PWD/build/disk"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "build/Volca-Revival-Studio-2.33.0-macos-$ARCH.dmg"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$PWD/build/previous.app"
+          ditto "$mount/Volca Revival Studio.app" "$app"
+          hdiutil detach "$mount"
+          trap - EXIT
+          codesign --verify --deep --strict "$app"
+          echo "19f4961f7138697df77920b9884613db803b693c7fdd7bdaf2525ce94599c211  $app/Contents/Resources/app/studio.html" | shasum -a 256 -c -
+      - name: Interleave starts and minute trials on the same host
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          node node_modules/playwright/cli.js install --only-shell chromium
+          node --test workstation/test_scene234.cjs workstation/test_timing233.cjs workstation/test_mac232.cjs
+          node desktop/mac234.cjs ${{ matrix.study }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: study-234-${{ matrix.study }}
+          path: build/mac-234-*.jsonl
+          retention-days: 14
+          if-no-files-found: warn

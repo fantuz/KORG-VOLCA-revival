@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 26 December 2026 · When can a save be placed before a power event?
+
+[KORG's sequence save instructions](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) require seeing REC finish blinking. Establish which instrument and operation were filmed before marking the event. A startup preference describes a load choice, independent of sequence storage. A dark frame after a cut cannot establish when writing ended.
+
+[Event order by recording](../workstation/guide-2.34.md#event-order) treats ranges as half-open intervals in one source. If the save range ends at 8 s and a restart begins at 8 s, the ranges are ordered. If a third clip covers 7–9 s, all three share an overlap group. Keep individual ranges visible for review. Overlap does not establish simultaneity. Verify edit cuts and source identity before treating even a clean gap as continuous footage. Untimed observations and unit B never fill a gap in unit A.
+
+The [synthetic cases](../workstation/test_ranges231.cjs) exercise chains of overlaps, adjacent ranges, independent recordings and unknown times. The original worksheet and timeline formats remain unchanged. A successful sequence save says nothing about boot code, calibration, unobserved storage or an independent restore. Neither instrument was connected.
+
 ## 26 December 2026 · What the REC light can establish
 
 In an existing recording, identify the unit and the operation before reading the light. For a sequence save, [KORG’s manual on page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) associates a blinking REC light with the write and the end of that indication with completion. A clip ending during the blink supports **Still saving**. A lone dark frame, an obscured panel or the Global menu save cannot establish that the sequence was saved. A startup choice on step 5 describes which sequence to load. It cannot date the last write.

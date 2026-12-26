@@ -13,6 +13,7 @@
 #trPanel .trRow{display:grid;grid-template-columns:36px minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:12px;padding:9px;background:#1f2731;border-radius:6px;font-size:13px}
 #trPanel small{display:block;color:var(--sub);font-size:12px}
 #trPanel #trClip{width:auto}
+#trPanel #trOrder{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;max-height:15rem;overflow:auto}
 #trPanel #trWarning{color:#ffcb8c;white-space:pre-line;max-height:100px;overflow:auto}
 #trPanel .trRange{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 #trPanel label{min-width:0}

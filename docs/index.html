@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.33</title>
+<title>Volca Revival Studio 2.34</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -813,6 +813,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #trPanel .trRow{display:grid;grid-template-columns:36px minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:12px;padding:9px;background:#1f2731;border-radius:6px;font-size:13px}
 #trPanel small{display:block;color:var(--sub);font-size:12px}
 #trPanel #trClip{width:auto}
+#trPanel #trOrder{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;max-height:15rem;overflow:auto}
 #trPanel #trWarning{color:#ffcb8c;white-space:pre-line;max-height:100px;overflow:auto}
 #trPanel .trRange{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 #trPanel label{min-width:0}
@@ -1412,7 +1413,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.33</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.34</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1602,6 +1603,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <output id="trNote" aria-live="polite"></output>
    <div id="trRows"></div>
    <p id="trWarning" hidden></p>
+   <details id="trEvidence" hidden>
+    <summary>Event order by recording</summary>
+    <p>Times are local to each source. Overlapping ranges are grouped. The order of events within a group is unknown. A power cycle alone cannot confirm a save.</p>
+    <output id="trOrder"></output>
+   </details>
    <div class="actions">
     <select id="trClip" aria-label="Clip to edit"></select><button id="trUp">Earlier</button><button id="trDown">Later</button><button id="trRemove">Remove</button>
    </div>
@@ -9572,7 +9578,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
-    this.extraReads=0
+    this.extraReads=this.sceneReads=0
+    this.previewScene=this.sceneEntry=null
+    this.sceneLead=false
     this.fillSteps=this.tailSteps=0
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -9892,8 +9900,14 @@ globalThis.StudioTiming=class StudioTiming {
       Number.isFinite(audio)&&Number.isFinite(due)&&this.local(ports,writing)&&!ports?.notes
     this.spareStep=localDeep&&this.warningDepth&&this.wakeGapMs>0&&this.wakeGapMs<=48&&
       this.futureSteps.length>=3
-    this.warningDepth=localDeep&&previousHorizon>=.400&&this.futureSteps.length>=2&&
-      this.wakeGapMs>=200&&this.wakeGapMs<512
+    // A full queue can mask a warning. In the Intel 109 trace four
+    // future steps survived a 76.7 ms callback gap before a much longer one.
+    this.spareLimit=this.warningDepth
+    this.warningDepth=false
+    if(localDeep&&this.wakeGapMs<512){
+      if(previousHorizon>=.400&&this.futureSteps.length>=2&&this.wakeGapMs>=200)this.warningDepth=.640
+      else if(previousHorizon>=.208&&this.futureSteps.length>=4&&this.wakeGapMs>=75)this.warningDepth=.560
+    }
     // When the audio clock has recently lost a full sixteenth, recurring
     // local gaps longer than a Balanced window warrant a longer reserve.
     // Cover rests too, otherwise a late silent step can move the next note.
@@ -10046,6 +10060,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.previewScene=this.sceneEntry=null
+    this.sceneLead=false
     this.warningDepth=this.spareStep=false
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -10077,10 +10093,17 @@ globalThis.StudioTiming=class StudioTiming {
   canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
-      this.warningDepth=this.spareStep=false
+      this.warningDepth=this.spareStep=this.sceneLead=false
     }
     if(due<now+window)return true
-    if(this.spareStep&&window>=.400&&due<now+.640&&next?.position>0&&
+    const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
+      next.step!==0&&this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    if(safe&&this.sceneLead&&next.scene===this.sceneEntry&&next.position<=2&&due<now+.288){
+      this.sceneLead=false
+      this.sceneReads++
+      return true
+    }
+    if(this.spareStep&&window>=(this.spareLimit===.640 ? .400 : .208)&&due<now+this.spareLimit&&next?.position>0&&
        this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master){
       this.spareStep=false
       this.extraReads++
@@ -10184,6 +10207,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=false
     this.sustained=false
     this.setupPreview=false
+    this.sceneLead=false
     if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null){
       this.cancelRollPair()
       return
@@ -10197,6 +10221,12 @@ globalThis.StudioTiming=class StudioTiming {
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
     const running=paired&&this.mode==='balanced'&&this.sinceRestart>16&&this.denseReserve!==false
+    // Carry a short reserve into a busy automatic scene. Re-opening the
+    // same scene, crossing a loop or requesting a launch cannot arm it.
+    if(!running||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(next.position===0)this.sceneEntry=running&&this.previewScene!=null&&
+      this.previewScene!==next.scene?next.scene:null
+    this.previewScene=running?next.scene:null
     this.afterPair=running&&this.pairTail>=3
     if(!this.afterPair)this.tailUntil=null
     // A local roll following a busy chord can consume most of 208 ms
@@ -10220,7 +10250,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkAudible=this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -10243,6 +10273,7 @@ globalThis.StudioTiming=class StudioTiming {
       if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
+    this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
@@ -10331,6 +10362,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
@@ -11151,6 +11183,7 @@ globalThis.StudioBenchmark=(()=>{
         firstSignal:recorder.firstSignal,...(band?{rollTrace}:{}),continuity,startupMs,startup,
         steps:timing.steps,late:timing.late,restarts:timing.restarts,
         ...(timing.restarts?{restartLog:timing.restartLog(true)}:{}),
+        ...(session&&timing.lateHistory.length?{lateWakes:timing.lateHistory}:{}),
         openingRestart:timing.openingStep?.restart,
         sustainedGuards:timing.sustainedGuards,setupGuards:timing.setupGuards,pressureGuards:timing.pressureGuards,loadVoices,loadPeak:round(loadPeak),
         voices:timing.voices,lateVoices:timing.lateVoices,firstMarginMs:round(timing.firstMarginMs),
@@ -11479,7 +11512,35 @@ globalThis.StudioLongRehearsal=(()=>{
     }
   }
   const endMs=row=>row.probeOutMs??row.meterOutMs
+  // A short overrun can delay a chord without triggering a restart.
+  // Keep the preceding queue readings with the first eight affected steps.
   function review225(r){
+    if(!Object.hasOwn(r??{},'lateWakes'))return reviewSetup(r)
+    const {lateWakes,...base}=r
+    reviewSetup(base)
+    const steps=[...new Set(r.late.map(e=>e.step))].slice(0,8)
+    check(Array.isArray(lateWakes)&&lateWakes.length===steps.length&&steps.length>0)
+    for(const [i,item] of lateWakes.entries()){
+      const step=steps[i],notes=r.late.filter(e=>e.step===step)
+      check(exact(item,['step','wakes'])&&item.step===step&&Array.isArray(item.wakes)&&
+        item.wakes.length>=1&&item.wakes.length<=4)
+      let last=0
+      for(const w of item.wakes){
+        check(exact(w,['nextStep','depth','windowMs','marginMs','gapMs'])&&
+          count(w.nextStep,step)&&w.nextStep>=Math.max(1,last)&&(!last||w.nextStep-last<=4)&&
+          count(w.depth,Math.min(16,w.nextStep-1))&&number(w.marginMs)&&
+          [36,75,112,208,288,400,432,448,512].includes(w.windowMs)&&
+          (w.windowMs!==432||r.mode==='live')&&(w.windowMs<448||r.mode==='balanced')&&
+          (w.gapMs===null?w.nextStep===1:number(w.gapMs)&&w.gapMs>=0&&w.gapMs<=r.maxGapMs))
+        last=w.nextStep
+      }
+      const entry=item.wakes.at(-1)
+      check(step-last<4&&notes.every(e=>e.wakeMs===entry.gapMs))
+      if(last===step)check(notes.every(e=>Math.abs(e.stepMs-entry.marginMs)<.002))
+    }
+    return r
+  }
+  function reviewSetup(r){
     if(!Object.hasOwn(r??{},'setup'))return reviewStall(r,review224)
     const {setup:s,...base}=r
     reviewStall(base,review224)
@@ -11692,6 +11753,8 @@ globalThis.StudioLongRehearsal=(()=>{
           report.recorder={frames,wavFrames,jumps}
         }
         if(m.restartLog)report.restartLog=m.restartLog
+        if(m.lateWakes?.length)report.lateWakes=m.lateWakes.filter(row=>late.some(e=>e.step===row.step))
+          .map(({step,wakes})=>({step,wakes:wakes.map(w=>({...w}))}))
         if(m.setup)report.setup=m.setup
         return review225(report)
       }
@@ -11905,7 +11968,7 @@ globalThis.StudioLongRehearsal=(()=>{
   function parse(text){
     check(typeof text==='string'&&text.length<=captureBytes)
     const receipt=JSON.parse(text)
-    check(text.length<=bytes||receipt?.restartLog)
+    check(text.length<=bytes||receipt?.restartLog||receipt?.lateWakes)
     return review225(receipt)
   }
   // Keep the historical validation shared with the archived worksheets.
@@ -12093,18 +12156,18 @@ globalThis.StudioLongRehearsal=(()=>{
     for(const e of r.late)rows.push(['late',r.mode,r.rate,r.status,r.trace,Math.ceil(e.step/56),
       ...Array(7),e.step,e.voice,e.source,e.track,trackName(e),e.note,e.offsetTicks,e.dueMs,
       e.readyMs,e.marginMs,e.shiftMs,e.stepMs,e.wakeMs])
-    if(r.restartLog){
+    if(r.restartLog||r.lateWakes){
       rows[0].push('originalMs','lateMs','queuedMs','recover','endOffsetMs')
       for(const row of rows.slice(1))row.push(...Array(5))
-      for(const e of r.restartLog.events)rows.push(['restart',r.mode,r.rate,r.status,r.trace,
+      for(const e of r.restartLog?.events??[])rows.push(['restart',r.mode,r.rate,r.status,r.trace,
         Math.ceil(e.step/56),...Array(7),e.step,...Array(6),e.dueMs,null,null,e.shiftMs,null,
         e.gapMs,e.originalMs,e.lateMs,e.queuedMs,e.recover,r.restartLog.endOffsetMs])
-      if(r.restartLog.wakes){
+      if(r.restartLog?.wakes||r.lateWakes){
         rows[0].push('wakeIndex','nextStep','queuedSteps','windowMs','unreadMarginMs')
         for(const row of rows.slice(1))row.push(...Array(5))
-        for(const [i,history] of r.restartLog.wakes.entries()){
-          const step=r.restartLog.events[i].step
-          for(const [index,w] of history.entries())rows.push(['wake',r.mode,r.rate,r.status,r.trace,
+        const histories=(r.restartLog?.wakes??[]).map((wakes,i)=>({step:r.restartLog.events[i].step,wakes,type:'wake'}))
+        for(const {step,wakes,type} of [...histories,...(r.lateWakes??[])]){
+          for(const [index,w] of wakes.entries())rows.push([type??'late-wake',r.mode,r.rate,r.status,r.trace,
             Math.ceil(step/56),...Array(7),step,...Array(11),w.gapMs,...Array(5),
             index+1,w.nextStep,w.depth,w.windowMs,w.marginMs])
         }
@@ -12292,10 +12355,15 @@ globalThis.StudioLongRehearsal=(()=>{
           (row.meterOutMs-row.meterInMs).toFixed(3)+' ms. See the rehearsal CSV for each interval.'
       }
       const log=r.restartLog
-      el('Shifts').hidden=!r.restarts
+      el('Shifts').hidden=!r.restarts&&!r.lateWakes
       el('ShiftTitle').textContent=log?'Restart timing · final offset '+log.endOffsetMs+' ms':
-        'Restart steps unavailable in this report'
+        r.restarts?'Restart steps unavailable in this report':'Late steps · no restart'
       el('ShiftList').replaceChildren()
+      for(const {step,wakes} of r.lateWakes??[]){
+        add(el('ShiftList'),'li','','Step '+step+' · callback gaps (ms) '+
+          wakes.map(w=>w.gapMs??'–').join(' → ')+' · queued steps '+
+          wakes.map(w=>w.depth).join(' → ')+' · next deadline '+wakes.at(-1).marginMs+' ms')
+      }
       for(const [i,e] of (log?.events??[]).entries()){
         const w=log.wakes?.[i]?.at(-1)
         add(el('ShiftList'),'li','',
@@ -12493,8 +12561,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.33'
-  document.title='Volca Revival Studio 2.33 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.34'
+  document.title='Volca Revival Studio 2.34 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -12526,7 +12594,7 @@ function initial(){
 }
 let p=initial(),scene=p.scene,part=0,selected=0,octave=3,write=false
 let playing=false,clock=null,shown=null,timer,when=0,frames=[],lastScene=null
-let ctx,voices,graph,meter,levels,recorder,takeURL,recordPending=false,preparingTake=null
+let ctx,voices,graph,meter,monitorBus,levels,recorder,takeURL,recordPending=false,preparingTake=null
 let rack='melody',externalTempo=0
 let activeMap,activeBar,measureMap
 function tempoScore(){
@@ -13339,13 +13407,18 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
     health=new StudioAudioHealth(owner,reason=>{if(ctx===owner)suspendStudio(reason)})
     try{
       meter=ctx.createAnalyser();meter.fftSize=1024
-      recorder=new TakeRecorder(ctx,meter,saveTake)
+      // Keep the scrolling meter off the speaker and recorder paths. One
+      // unity bus carries the limited signal. The analyser only observes it.
+      monitorBus=ctx.createGain()
+      recorder=new TakeRecorder(ctx,monitorBus,saveTake)
       // Load only on a Record request. The writer stays disconnected until
       // the transport has checked its generation and audio is ready.
       if(coldRecord&&owner.audioWorklet)recorder.prepare()
       graph=new StudioMix(ctx,p)
       levels=new Float32Array(meter.fftSize)
-      graph.output.connect(meter);meter.connect(ctx.destination)
+      graph.output.connect(monitorBus)
+      monitorBus.connect(ctx.destination)
+      monitorBus.connect(meter)
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       applyMix()
@@ -13374,7 +13447,7 @@ function endPlayWarm(note,release=false){
   health?.dispose()
   cancelAnimationFrame(paintFrame)
   const owner=ctx
-  ctx=voices=graph=meter=levels=recorder=health=null
+  ctx=voices=graph=meter=monitorBus=levels=recorder=health=null
   lastMeter=0
   paintMeter(0)
   if(owner.state!=='closed')owner.close().catch(()=>{})
@@ -21861,6 +21934,40 @@ globalThis.TribeRanges=(()=>{
     return {rows,warnings,mixed,comparisons}
   }
 
+  // A clip is an interval, not a timestamp for each individual event.
+  // Keep sources independent even if their time ranges happen to match.
+  function eventOrder(data,unit){
+    validate(data)
+    check(units.includes(unit))
+    const groups=new Map(),unknown=[]
+    for(const [index,clip] of data.clips.entries()){
+      const o=clip.observations?.[unit]
+      if(!o)continue
+      const labels=keys.filter(k=>o[k]!=='unknown').map(k=>
+        (k==='startup'?'Startup · ':'')+options[k][o[k]])
+      if(!labels.length)continue
+      const {source,start,end}=clip
+      const entry={clip:index+1,start,end,labels}
+      if(start===null){unknown.push({...entry,source});continue}
+      const key=norm(source)
+      if(!groups.has(key))groups.set(key,{source,spans:[]})
+      groups.get(key).spans.push(entry)
+    }
+    const sources=[]
+    for(const {source,spans} of groups.values()){
+      const intervals=[]
+      for(const entry of spans.sort((a,b)=>a.start-b.start||a.end-b.end)){
+        const last=intervals.at(-1)
+        if(!last||entry.start>=last.end)intervals.push({start:entry.start,end:entry.end,events:[entry]})
+        else{
+          last.end=Math.max(last.end,entry.end)
+          last.events.push(entry)
+        }
+      }
+      sources.push({source,intervals})
+    }
+    return {sources,unknown}
+  }
   function mount(current,busy){
     let clips=[],unit='A',step=2,index=0,dirty=false,pending=false,reading=false
     const node=s=>$('tr'+s)
@@ -21955,6 +22062,19 @@ globalThis.TribeRanges=(()=>{
             options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
+      const order=eventOrder(packet(clips),unit),lines=[]
+      const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
+      for(const {source,intervals} of order.sources){
+        lines.push(unit+' · '+source)
+        for(const {start,end,events} of intervals){
+          const ambiguous=events.length>1||events[0].labels.length>1
+          lines.push(start+'–'+end+' ms · '+events.map(describe).join(' / ')+
+            (ambiguous?' · Order within range unknown':''))
+        }
+      }
+      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+' · '+describe(e))
+      node('Order').textContent=lines.join('\n')
+      node('Evidence').hidden=!lines.length
     }
     function reset(next=[],changed=false){
       clips=next;unit='A';step=2;index=0;dirty=changed;display();status('')
@@ -22054,7 +22174,7 @@ globalThis.TribeRanges=(()=>{
     reset()
     return {reset,mayClose,reading:()=>reading}
   }
-  return {format,limit,bytes,build,parse,entry,example,review,mount}
+  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,mount}
 })()
 </script>
 <script>

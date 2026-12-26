@@ -47,7 +47,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
-    this.extraReads=0
+    this.extraReads=this.sceneReads=0
+    this.previewScene=this.sceneEntry=null
+    this.sceneLead=false
     this.fillSteps=this.tailSteps=0
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -367,8 +369,14 @@ globalThis.StudioTiming=class StudioTiming {
       Number.isFinite(audio)&&Number.isFinite(due)&&this.local(ports,writing)&&!ports?.notes
     this.spareStep=localDeep&&this.warningDepth&&this.wakeGapMs>0&&this.wakeGapMs<=48&&
       this.futureSteps.length>=3
-    this.warningDepth=localDeep&&previousHorizon>=.400&&this.futureSteps.length>=2&&
-      this.wakeGapMs>=200&&this.wakeGapMs<512
+    // A full queue can mask a warning. In the Intel 109 trace four
+    // future steps survived a 76.7 ms callback gap before a much longer one.
+    this.spareLimit=this.warningDepth
+    this.warningDepth=false
+    if(localDeep&&this.wakeGapMs<512){
+      if(previousHorizon>=.400&&this.futureSteps.length>=2&&this.wakeGapMs>=200)this.warningDepth=.640
+      else if(previousHorizon>=.208&&this.futureSteps.length>=4&&this.wakeGapMs>=75)this.warningDepth=.560
+    }
     // When the audio clock has recently lost a full sixteenth, recurring
     // local gaps longer than a Balanced window warrant a longer reserve.
     // Cover rests too, otherwise a late silent step can move the next note.
@@ -521,6 +529,8 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.previewScene=this.sceneEntry=null
+    this.sceneLead=false
     this.warningDepth=this.spareStep=false
     this.tailUntil=null
     this.afterPair=this.fillPreview=false
@@ -552,10 +562,17 @@ globalThis.StudioTiming=class StudioTiming {
   canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
-      this.warningDepth=this.spareStep=false
+      this.warningDepth=this.spareStep=this.sceneLead=false
     }
     if(due<now+window)return true
-    if(this.spareStep&&window>=.400&&due<now+.640&&next?.position>0&&
+    const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
+      next.step!==0&&this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    if(safe&&this.sceneLead&&next.scene===this.sceneEntry&&next.position<=2&&due<now+.288){
+      this.sceneLead=false
+      this.sceneReads++
+      return true
+    }
+    if(this.spareStep&&window>=(this.spareLimit===.640 ? .400 : .208)&&due<now+this.spareLimit&&next?.position>0&&
        this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master){
       this.spareStep=false
       this.extraReads++
@@ -659,6 +676,7 @@ globalThis.StudioTiming=class StudioTiming {
     this.clockPreview=false
     this.sustained=false
     this.setupPreview=false
+    this.sceneLead=false
     if(!this.steps||!next||!this.local(ports,writing)||!next.step&&next.queued!=null){
       this.cancelRollPair()
       return
@@ -672,6 +690,12 @@ globalThis.StudioTiming=class StudioTiming {
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
     const running=paired&&this.mode==='balanced'&&this.sinceRestart>16&&this.denseReserve!==false
+    // Carry a short reserve into a busy automatic scene. Re-opening the
+    // same scene, crossing a loop or requesting a launch cannot arm it.
+    if(!running||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(next.position===0)this.sceneEntry=running&&this.previewScene!=null&&
+      this.previewScene!==next.scene?next.scene:null
+    this.previewScene=running?next.scene:null
     this.afterPair=running&&this.pairTail>=3
     if(!this.afterPair)this.tailUntil=null
     // A local roll following a busy chord can consume most of 208 ms
@@ -695,7 +719,7 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkAudible=this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -718,6 +742,7 @@ globalThis.StudioTiming=class StudioTiming {
       if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
+    this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
@@ -806,6 +831,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),

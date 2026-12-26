@@ -560,7 +560,7 @@ class InstallTests(unittest.TestCase):
         # recorded read results in order on the subsequent busy control.
         executable, editor, metadata = gate
         self.read_probe.side_effect = ([0]*12 + [32] + [0]*3 + [r["codes"][0] for r in gate]
-                                       + executable["codes"][1:] + later["codes"])
+                                       + executable["codes"][1:] + later["codes"] + [0, 0, 0])
         times = ([0]*15 + [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:])
         for previous, current in zip([times[-1], *later["samplesMs"][:-1]], later["samplesMs"], strict=True):
             times.extend([previous, current])
@@ -568,6 +568,8 @@ class InstallTests(unittest.TestCase):
               patch.object(setup_steps, "time", wraps=time) as driver_clock,
               self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):
             driver_clock.monotonic.return_value = 10
+            # Append synthetic post-snapshot reads to the unchanged historical trace.
+            times.extend([times[-1] + lag for lag in (200, 325, 450)])
             clock.monotonic.side_effect = [10 + ms/1000 for ms in times]
             self.run_setup_step("busy")
         journal = self.build / "install-progress.jsonl"
@@ -753,7 +755,7 @@ class InstallTests(unittest.TestCase):
         self.through_setup_step("clean")
         executable = gate[0]
         self.read_probe.side_effect = ([r["codes"][0] for r in gate]
-                                       + executable["codes"][1:] + later["codes"])
+                                       + executable["codes"][1:] + later["codes"] + [0, 0, 0])
         times = [r["samplesMs"][0] for r in gate] + executable["samplesMs"][1:]
         for previous, current in zip([times[-1], *later["samplesMs"][:-1]], later["samplesMs"], strict=True):
             times.extend([previous, current])
@@ -771,6 +773,8 @@ class InstallTests(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):
             watch.monotonic.side_effect = [11.984, 12.110, 15.019, 15.086]
             driver_clock.monotonic.return_value = 10
+            # Append synthetic post-snapshot reads to the unchanged historical trace.
+            times.extend([times[-1] + lag for lag in (200, 325, 450)])
             clock.monotonic.side_effect = [10 + ms/1000 for ms in times]
             self.run_setup_step("seed")
         self.assertEqual([c.args for c in lookup.call_args_list], [(checks.WindowsInstall().executable,)] * 2)
@@ -784,6 +788,7 @@ class InstallTests(unittest.TestCase):
         self.assertIn("1984–2110 ms", report)
         self.assertIn("Restart Manager · service 2 · ownership unconfirmed", report)
         self.assertIn("first free read 5015 ms · category counts changed · original check failed", report)
+        self.assertIn("three clear reads · 5215 → 0, 5340 → 0, 5465 → 0", report)
         after, = [r for r in records if r["phase"] == "exit-resources-after"]
         self.assertEqual((after["startedMs"], after["endedMs"], after["categories"]), (5019, 5086, {}))
         self.assertNotIn(str(self.root), journal.read_text())
@@ -826,14 +831,14 @@ class InstallTests(unittest.TestCase):
     def test_late_release_retains_the_failed_checkpoint_and_cannot_restart(self):
         self.through_setup_step("busy")
         self.read_probe.reset_mock()
-        self.read_probe.side_effect = [32, 0, 0] + [32]*20 + [32, 0]
+        self.read_probe.side_effect = [32, 0, 0] + [32]*20 + [32, 0] + [0, 32]
         # The observer's origin comes from setup_steps. Use a synthetic elapsed
         # clock so that the gate expires before the late release.
         with (patch.object(guard, "time") as clock,
               patch.object(setup_steps, "time", wraps=time) as driver_clock,
               self.assertRaisesRegex(ValueError, "Exclusive access unavailable")):
             driver_clock.monotonic.return_value = 10
-            clock.monotonic.side_effect = [10]*3 + [10+i/10 for i in range(1, 21)] + [12, 12.25, 12.25, 12.5]
+            clock.monotonic.side_effect = [10]*3 + [10+i/10 for i in range(1, 21)] + [12, 12.25, 12.25, 12.5, 12.55, 12.675]
             self.run_setup_step("update")
         journal = self.build / "install-progress.jsonl"
         events = [json.loads(line) for line in journal.read_text().splitlines()]
@@ -847,6 +852,8 @@ class InstallTests(unittest.TestCase):
         after, = [row for row in events if row["phase"] == "exit-resources-after"]
         self.assertEqual((after["stage"], after["state"], after["comparison"], after["firstFreeMs"]),
                          ("open", "unknown", "unknown", 2500))
+        self.assertEqual(after["recheck"]["result"], "busy again")
+        self.assertEqual(after["recheck"]["codes"], [0, 32])
         self.assertNotIn("PRIVATE", journal.read_text())
         self.process_count.assert_called_once_with(checks.WindowsInstall().executable)
         counted, = [r for r in events if r["phase"] == "exit-processes"]

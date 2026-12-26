@@ -1,6 +1,6 @@
-# Prepared starts, synchronized overdubs and save comparisons
+# Dense starts, scene changes and MONOTRIBE MIDI releases
 
-**[Studio 2.33 guide](../workstation/guide-2.33.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
+**[Studio 2.34 guide](../workstation/guide-2.34.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
 **[Compare three or more clips](../workstation/guide-2.31.md)** · **[Warm up Play](../workstation/mac-timing-2.31.md)** · **[Try a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · [Scene guide](../workstation/guide-2.28.md) · [Check ACTIVE STEP lights](../workstation/guide-2.29.md) · **[Open Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Studio handbook](../workstation/README.md)
 
@@ -9,21 +9,26 @@
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/volca-revival-studio_2.33.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/Volca-Revival-Studio-2.33.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/volca-revival-studio_2.34.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/Volca-Revival-Studio-2.34.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.33.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.33.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.34.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.34.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
+| [Dense starts](../workstation/guide-2.34.md#dense-starts) | Try the same Live opening cold and prepared. The level meter now runs alongside playback. |
+| [Scene transitions](../workstation/guide-2.34.md#scene-transitions) | Save a Balanced rehearsal with a late chord. Inspect the preceding callbacks even if playback continued. |
+| [MIDI releases](../workstation/guide-2.34.md#midi-releases) | On an output without queue cancellation, choose local sound for externally synchronized MONOTRIBE scene replay. |
+| [Event order](../workstation/guide-2.34.md#event-order) | Group overlapping clips from one recording. Compare saves and startup choices on each unit separately. |
+| [Windows file locks](../workstation/guide-2.34.md#windows-file-locks) | A late release now gets three follow-up reads on the test host. The original refusal stands. |
 | [Prepared Live starts](../workstation/guide-2.33.md#try-a-prepared-chord) | Warm up Play. A steady audio clock can shorten the lead for a dense first chord from 44 to 36 ms. |
 | [Balanced playback](../workstation/guide-2.33.md#watch-balanced-after-a-stall) | Check how one extra step can protect a phrase after a delay and where a long stall still shifts playback. |
 | [Overdub sync](../workstation/guide-2.33.md#check-an-overdub) | Read the output offset, tempo and queued gaps covered after Stop. Inspect the remaining limits on incoming sync. |

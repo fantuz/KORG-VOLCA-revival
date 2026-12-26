@@ -11,7 +11,7 @@ const currentBundle='Volca Revival Studio.app'
 const [study,local]=process.argv.slice(2)
 // Pin the app and output file to the caller's release. Historical studies
 // keep the single post-limiter tap and their original data format.
-function probes(currentVersion,split=false){
+function probes(currentVersion,split=false,multi=false){
 const round=n=>+n.toFixed(3)
 const destination=path.join(root,'mac-'+currentVersion.replace('.','')+'-'+study+'.jsonl')
 function record(row){
@@ -48,9 +48,10 @@ async function launch(engine,run,version=currentVersion){
   }finally{await client.close()}
 }
 
-async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false){
+async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false,control=false){
+  const probe=multi&&!control?require('./signal234.cjs').toString():null
   await launch(engine,async(page,host)=>{
-    await page.evaluate(({dense,warm,trace,split})=>{
+    await page.evaluate(({dense,warm,trace,split,probe,multi})=>{
       window.confirm=()=>true
       if(!project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture()))throw Error('Missing fixture')
       setTimingMode('live')
@@ -95,10 +96,15 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       }
       const fail=error=>window.result={error:error.message}
       const measure=({data})=>{
+        if(data.paths){
+          if(window.result)Object.assign(window.result,data)
+          else window.result={error:'The audible output never crossed the threshold',...data}
+          return
+        }
         const received=clock(),rate=ctx.sampleRate,armMs=ms(armed-action)
         const actionToAudioMs=ms(armed-action+(data.frame-armFrame)*1000/rate)
         const valid=data.silent>=128&&data.frame>=armFrame&&Number.isFinite(actionToAudioMs)&&
-          (!split||data.dryFrame>=armFrame&&data.dryFrame<=data.frame)
+          (!split||Number.isFinite(data.dryFrame)&&data.dryFrame>=armFrame&&data.dryFrame<=data.frame)
         const breakdown=split?{postArmAdvanceMs,postArmFrame,quickChord:!!timing.quickChord,
           receiptFrame:Math.round(ctx.currentTime*rate),firstDueFrame:Math.round(timing.firstDue*rate),
           scheduleSlipMs:ms(1000*(timing.firstDue-timing.startLead-armFrame/rate)),
@@ -126,11 +132,17 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
           }
           poll()
           this.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+
-            encodeURIComponent('('+observe.toString()+')()')).then(()=>{
-              tap=new AudioWorkletNode(this,'signal-231',{numberOfInputs:split?2:1})
+            encodeURIComponent('('+(probe||observe.toString())+')()')).then(()=>{
+              tap=new AudioWorkletNode(this,'signal-231',{numberOfInputs:probe?4:split?2:1})
               if(split)graph.master.connect(tap,0,1)
               tap.port.onmessage=measure
-              meter.connect(tap).connect(this.destination)
+              const output=multi&&typeof monitorBus!=='undefined'?monitorBus:meter
+              if(probe){
+                graph.output.connect(tap,0,2)
+                meter.connect(tap,0,3)
+              }
+              output.connect(tap,0,0)
+              tap.connect(this.destination)
             }).catch(fail)
         }
       }
@@ -165,7 +177,7 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
         return lead
       }
       window.isolated=()=>before===JSON.stringify(p)&&!ports.access&&!recorder.active&&!recorder.node&&!takeURL
-    },{dense,warm,trace,split})
+    },{dense,warm,trace,split,probe,multi})
     if(warm){
       await page.click('#midi')
       await page.click('#toTest')
@@ -175,15 +187,15 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       await page.keyboard.press('Escape')
     }
     await page.click('#play')
-    await page.waitForFunction(()=>window.result,null,{timeout:9000})
+    await page.waitForFunction(paths=>window.result&&(!paths||window.result.error||window.result.paths),!!probe,{timeout:9000})
     const row=await page.evaluate(()=>window.result)
     await page.click('#stop')
-    record({...(trace?{format:split?'studio-play-start/3':'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
+    record({...(multi?{format:'studio-play-start/4',version,control}:trace?{format:split?'studio-play-start/3':'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
     assert.ok(!row.error,row.error)
     assert.ok(await page.evaluate(()=>window.isolated()))
     assert.equal(row.firstVoices,dense?12:1)
-    const extended=dense&&warm&&['2.32','2.33'].includes(version)
-    if(row.quickChord)assert.ok(extended&&version==='2.33')
+    const extended=dense&&warm&&['2.32','2.33','2.34'].includes(version)
+    if(row.quickChord)assert.ok(extended&&['2.33','2.34'].includes(version))
     assert.equal(row.leadMs,row.quickChord?36:extended||dense&&!warm?44:24)
     assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs)
     assert.equal(row.clock.targetMs+row.leadMs,row.quickChord?96:extended?104:84)
