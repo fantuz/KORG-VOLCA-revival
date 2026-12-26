@@ -73,8 +73,15 @@ function review(data){
   eq(report.wrongPitch,0)
   eq(data.missed,0)
   eq(data.echoes,0)
-  if(!master&&data.action==='replayScenes')ok(data.clears>1)
-  else eq(data.clears,1)
+  if(data.action!=='replayScenes')eq(data.clears,1)
+  else if(!master)ok(data.clears>1)
+  else{
+    // A saved take ends naturally. Its timestamped releases and Stop
+    // must be allowed to drain even if the last callback arrives late.
+    eq(data.clears,0)
+    const key=e=>[e.channel,e.note]
+    eq(data.releases.map(key),data.attacks.map(key))
+  }
   ok(data.gapMs<5)
   ok(report.midiError.maxMs<80)
   eq(data.transport,master?[250,252]:[])
