@@ -1,4 +1,4 @@
-"""Replay Windows sharing conflicts from Studio 2.29 with no installed files."""
+"""Replay Windows sharing conflicts from Studio 2.29 and 2.33 with no installed files."""
 
 import json
 from pathlib import Path
@@ -50,6 +50,46 @@ class ExitConflictTests(unittest.TestCase):
         self.assertEqual(compare(idle, [busy], dict(after, startedMs=2900)), "unknown")
         self.assertEqual(compare(dict(idle, state="unknown"), [busy], after), "unknown")
         self.assertEqual(compare(idle, [busy], dict(after, fileRole="editor")), "unknown")
+
+    def test_restart_233_sharing_conflict_and_bracketed_counts(self):
+        # A console entry is a hint. Neither its category nor the process
+        # count can establish what denied access to the executable.
+        archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.33.json"
+        attempts = json.loads(archive.read_bytes())["interruptedAttempts"]
+        checks = [("160479023363", "restart", 17, 6516), ("160480901816", "open", 22, 7766)]
+        for job, stage, denials, first_free in checks:
+            with self.subTest(stage=stage):
+                case = next(row for row in attempts if row["job"] == job)
+                events = [r for r in case["exitReads"] if r["stage"] == stage]
+                self.replay_233(events, denials, first_free)
+
+    def replay_233(self, events, denials, first_free):
+        def single(phase):
+            result, = [r for r in events if r["phase"] == phase]
+            return result
+
+        gate = [r for r in events if r["phase"] == "exit-read"]
+        samples = [r for r in events if r["phase"] == "exit-resources-during"]
+        idle, after = single("exit-resources-idle"), single("exit-resources-after")
+        follow = single("exit-followup")
+        self.assertEqual([r["fileRole"] for r in gate], list(guard.ROLES))
+        self.assertEqual(gate[0]["codes"], [32] * 21)
+        self.assertEqual(follow["codes"], [32] * denials + [0])
+        self.assertEqual(follow["samplesMs"][-1], after["firstFreeMs"])
+        self.assertEqual(after["firstFreeMs"], first_free)
+        self.assertEqual(single("exit-processes")["matchingProcesses"], 0)
+        self.assertEqual([idle["categories"], after["categories"]], [{}, {}])
+        self.assertEqual(len(samples), 2)
+        for row in samples:
+            self.assertTrue(row["bracketed"])
+            self.assertEqual(row["categories"], {"console": 1})
+            self.assertEqual(row["matches"], dict(test=0, other=1, uncertain=0))
+            for stamp in (row["deniedMs"], row["deniedAgainMs"]):
+                self.assertEqual(follow["codes"][follow["samplesMs"].index(stamp)], 32)
+        self.assertEqual(file_users.control_comparison(idle, samples, after), after["controlComparison"])
+        self.assertEqual(after["controlComparison"], "returned to idle counts")
+        self.assertEqual(file_users.control_comparison(idle, [], after), "unknown")
+        self.replay(gate, follow, single("exit-resources"))
 
     def test_replay_previous_version_and_upgrade_retry(self):
         archive = Path(__file__).resolve().parents[1] / "workstation/installations-2.29.json"

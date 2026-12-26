@@ -67,9 +67,9 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.33
 
-[2.33 guide](workstation/guide-2.33.md) · [2.33 progress](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [2.32 results](workstation/results-2.32.md) · [2.31 measurements](workstation/results-2.31.md) · [Mac comparisons](workstation/results-2.31.md#two-versions-on-the-same-macs) · [Installation checks](workstation/results-2.31.md#installation-and-file-locks) · [Release verification](desktop/RELEASE.md#verified-handoff-in-227)
+[2.33 guide](workstation/guide-2.33.md) · [2.33 measurements](workstation/results-2.33.md) · [2.33 progress](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [2.32 results](workstation/results-2.32.md) · [2.31 measurements](workstation/results-2.31.md) · [Mac comparisons](workstation/results-2.33.md#side-by-side-mac-playback) · [Installation checks](workstation/results-2.33.md#installation-and-locks) · [Release verification](desktop/RELEASE.md#verified-handoff-in-227)
 
-* Before a Live start, choose **MIDI → Timing → Warm up Play**. [Read about the clock checks](workstation/guide-2.33.md#try-a-prepared-chord) for how much work moves ahead of the button press and when a dense opening can still run late.
+* Before a Live start, choose **MIDI → Timing → Warm up Play**. [Intel desktop tests](workstation/results-2.33.md#intel-startup) showed faster cold and sparse starts but slower prepared dense starts. Rehearse your opening on the intended output.
 * [Replay a saved MONOTRIBE scene](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes). The internal clock can prepare 2.25 seconds ahead. A MIDI output without cancellation can hold a note through a stall.
 * Follow a setting through [three clips](workstation/guide-2.31.md) in the Librarian, including a partially hidden Hat light. Save a private timeline of up to 16 worksheets. This is observation-based recovery research.
 
