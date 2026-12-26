@@ -46,6 +46,26 @@ async function check(browser,target){
     assert.equal(await warning.isVisible(),!audio.realtime||!audio.offline,'Web Audio warning')
     let bytes=example
     if(web){
+      const project='https://github.com/fantuz/KORG-VOLCA-revival'
+      assert.equal(await page.locator('#projectHub').getAttribute('href'),project)
+      assert.equal(await page.locator('#stableRelease').getAttribute('href'),project+'/releases/latest')
+      const links=await page.evaluate(()=>{
+        const open=window.open,click=HTMLAnchorElement.prototype.click
+        const result={}
+        try{
+          window.open=url=>{result.desktop=url}
+          HTMLAnchorElement.prototype.click=function(){result.portable=this.download}
+          document.getElementById('desktop').click()
+          document.getElementById('portable').click()
+        }finally{
+          window.open=open
+          HTMLAnchorElement.prototype.click=click
+        }
+        return result
+      })
+      const version=(await page.locator('#edition').textContent()).match(/Web (\d+\.\d+(?:\.\d+)?)/)[1]
+      assert.equal(links.desktop,project+'/releases/latest')
+      assert.equal(links.portable,'Volca-Revival-Studio-'+version+'.html')
       const file=await page.request.get(new URL('Evening.set.json',url).href)
       assert.ok(file.ok(),file.statusText())
       bytes=await file.body()
