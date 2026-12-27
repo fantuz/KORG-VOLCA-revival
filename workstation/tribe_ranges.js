@@ -11,7 +11,8 @@ globalThis.TribeRanges=(()=>{
   }
   const keys=Object.keys(options)
   const savingFormat='revival-monotribe-timeline/3'
-  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
+  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'segment'))?
+    'revival-monotribe-timeline/4':clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
     savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
   const check=ok=>{if(!ok)throw Error('Invalid MONOTRIBE recording timeline.')}
@@ -23,7 +24,8 @@ globalThis.TribeRanges=(()=>{
     check(Array.isArray(clips)&&clips.length>0&&clips.length<=limit&&data.format===packet(clips).format)
     for(const row of clips){
       const observed=row&&Object.hasOwn(row,'observations')
-      fields(row,['source','start','end','worksheet',...(observed?['observations']:[])])
+      const segmented=row&&Object.hasOwn(row,'segment')
+      fields(row,['source','start','end','worksheet',...(segmented?['segment']:[]),...(observed?['observations']:[])])
       if(observed){
         fields(row.observations,units)
         for(const u of units){
@@ -34,6 +36,8 @@ globalThis.TribeRanges=(()=>{
       }
       const {source,start,end,worksheet:w}=row
       check(typeof source==='string'&&source.length<=100&&!/[\0-\x1f\x7f\ud800-\udfff]/u.test(source))
+      if(segmented)check(source.trim()&&typeof row.segment==='string'&&row.segment.trim()===row.segment&&
+        row.segment.length>0&&row.segment.length<=48&&!/[\0-\x1f\x7f\ud800-\udfff]/u.test(row.segment))
       check(start===null&&end===null||source.trim()&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&
         start>=0&&start<end&&end<=86400000)
       TribeSync.validate(w)
@@ -46,8 +50,9 @@ globalThis.TribeRanges=(()=>{
     check(typeof text==='string'&&text.length<=bytes)
     return validate(RecoveryRig.parse(text))
   }
-  function entry(worksheet,source='',start=null,end=null,observations){
+  function entry(worksheet,source='',start=null,end=null,observations,segment){
     const clip={source,start,end,worksheet}
+    if(segment!==undefined)clip.segment=segment
     if(observations!==undefined)clip.observations=observations
     return build([clip]).clips[0]
   }
@@ -63,25 +68,25 @@ globalThis.TribeRanges=(()=>{
   function review(data,unit){
     validate(data)
     check(unit==='A'||unit==='B')
-    const rows=data.clips.map(({source,start,end,worksheet:w})=>{
+    const rows=data.clips.map(({source,segment,start,end,worksheet:w})=>{
       const {lights,lanes}=w.panel[unit],view=TribeSync.viewOf(w,unit)
       const sets=lights.map((light,i)=>TribeSync.assignments(lanes.map(r=>r[i]),light,view))
-      return {view,lights,sets,position:w.units[unit].position,source:norm(source),ref:norm(w.reference),start,end}
+      return {view,lights,sets,position:w.units[unit].position,source:norm(source),segment,ref:norm(w.reference),start,end}
     })
     const mixed=rows.some(r=>r.position!==rows[0].position)
     const warnings=[],comparisons=[]
     // Three descriptions of one instant can each agree in pairs yet
     // have no common mask. Check every shared time span at its left edge.
     const groups=rows.flatMap(a=>[
-      rows.filter(b=>a.ref&&a.ref===b.ref),
-      rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&
+      rows.filter(b=>a.ref&&a.ref===b.ref&&a.segment===b.segment),
+      rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&a.segment===b.segment&&
         b.start<=a.start&&a.start<b.end)
     ]).filter(g=>g.length>1)
     for(const [i,a] of rows.entries()){
       for(let j=i+1;j<rows.length;j++){
-        const b=rows[j],same=a.source&&a.source===b.source
+        const b=rows[j],same=a.source&&a.source===b.source&&a.segment===b.segment
         const overlap=same&&a.start!==null&&b.start!==null&&a.start<b.end&&b.start<a.end
-        const repeated=a.ref&&a.ref===b.ref
+        const repeated=a.ref&&a.ref===b.ref&&a.segment===b.segment
         const reversed=same&&a.start!==null&&b.start!==null&&a.start>b.start
         if(!(overlap||repeated||reversed))continue
         const disagree=[]
@@ -143,15 +148,15 @@ globalThis.TribeRanges=(()=>{
       const labels=keys.filter(k=>o[k]!=='unknown').map(k=>
         (k==='startup'?'Startup · ':'')+options[k][o[k]])
       if(!labels.length)continue
-      const {source,start,end}=clip
-      const entry={clip:index+1,start,end,labels}
+      const {source,start,end,segment}=clip
+      const entry={clip:index+1,start,end,labels,...(segment?{segment}:{})}
       if(start===null){unknown.push({...entry,source});continue}
-      const key=norm(source)
-      if(!groups.has(key))groups.set(key,{source,spans:[]})
+      const key=JSON.stringify([norm(source),segment])
+      if(!groups.has(key))groups.set(key,{source,segment,spans:[]})
       groups.get(key).spans.push(entry)
     }
     const sources=[]
-    for(const {source,spans} of groups.values()){
+    for(const {source,segment,spans} of groups.values()){
       const intervals=[]
       for(const entry of spans.sort((a,b)=>a.start-b.start||a.end-b.end)){
         const last=intervals.at(-1)
@@ -161,7 +166,7 @@ globalThis.TribeRanges=(()=>{
           last.events.push(entry)
         }
       }
-      sources.push({source,intervals})
+      sources.push({source,intervals,...(segment?{segment}:{})})
     }
     return {sources,unknown}
   }
@@ -185,6 +190,7 @@ globalThis.TribeRanges=(()=>{
       const clip=clips[index]
       node('Clip').value=String(n)
       node('Source').value=clip?.source??''
+      node('Segment').value=clip?.segment??''
       node('Start').value=clip?.start??''
       node('End').value=clip?.end??''
       for(const u of units)for(const k of keys)node(u+k).value=clip?.observations?.[u][k]??'unknown'
@@ -239,7 +245,7 @@ globalThis.TribeRanges=(()=>{
         pick.onclick=()=>{if(discard()){setClip(i);render();node('Source').focus()}}
         const meta=add(line,'div')
         add(meta,'b','',w.reference||'No original reference')
-        add(meta,'small','',(label.source||'Unmarked range')+
+        add(meta,'small','',(label.source||'Unmarked range')+(label.segment?' · '+label.segment:'')+
           (row.start===null?'':' · '+row.start+'–'+row.end+' ms')+' · '+(row.position==='1'?'Saved':'Live'))
         const obs=label.observations?.[unit]
         if(obs){
@@ -261,15 +267,15 @@ globalThis.TribeRanges=(()=>{
       node('Warning').hidden=!issues.length
       const order=eventOrder(packet(clips),unit),lines=[]
       const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
-      for(const {source,intervals} of order.sources){
-        lines.push(unit+' · '+source)
+      for(const {source,segment,intervals} of order.sources){
+        lines.push(unit+' · '+source+(segment?' · Segment '+segment:' · Continuity unknown'))
         for(const {start,end,events} of intervals){
           const ambiguous=events.length>1||events[0].labels.length>1
           lines.push(start+'–'+end+' ms · '+events.map(describe).join(' / ')+
             (ambiguous?' · Order within range unknown':''))
         }
       }
-      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+' · '+describe(e))
+      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+(e.segment?' · '+e.segment:'')+' · '+describe(e))
       node('Order').textContent=lines.join('\n')
       node('Evidence').hidden=!lines.length
     }
@@ -298,7 +304,7 @@ globalThis.TribeRanges=(()=>{
       if(!discard()){node('Clip').value=String(index);return}
       setClip(Number(node('Clip').value));render()
     }
-    for(const id of ['Source','Start','End',...inputs])node(id).oninput=()=>{
+    for(const id of ['Source','Segment','Start','End',...inputs])node(id).oninput=()=>{
       pending=true;node('Save').disabled=true;node('Apply').disabled=false
       status('Apply the clip to keep your edits.')
     }
@@ -313,9 +319,9 @@ globalThis.TribeRanges=(()=>{
         for(const u of units)for(const k of keys)observations[u][k]=node(u+k).value
         const marked=inputs.some(id=>node(id).value!=='unknown')
         clips[index]=entry(clips[index].worksheet,node('Source').value,time('Start'),time('End'),
-          marked?observations:undefined)
+          marked?observations:undefined,node('Segment').value.trim()||undefined)
         dirty=true;display();status('Clip updated. The original worksheet stays unchanged.')
-      }catch{status('Use a source name and two whole milliseconds in increasing order, up to 24 hours, or clear both times.',true)}
+      }catch{status('Give each segment a recording name. Use two whole milliseconds in increasing order, up to 24 hours, or clear both times.',true)}
     }
     function move(by){
       if(!discard()||index+by<0||index+by>=clips.length)return

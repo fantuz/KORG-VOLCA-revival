@@ -120,7 +120,7 @@ globalThis.TribePorts=(()=>{
     return {events,length}
   }
 
-  const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'
+  const connected=port=>port&&port.state!=='disconnected'&&port.connection!=='closed'&&port.connection!=='pending'
   // Only an immutable, internally clocked replay knows the next slots and
   // deadlines. Keep the ordinary short queue for edits and incoming clock.
   const replayLeadMs=2250
@@ -730,7 +730,7 @@ globalThis.TribePorts=(()=>{
             ...list.map(p=>{
               const n=(seen.get(p.name)||0)+1
               seen.set(p.name,n)
-              return new browser.Option(p.name+(totals.get(p.name)>1?' ('+n+')':''),p.id)
+              return new browser.Option(p.name+(totals.get(p.name)>1?' ('+n+')':'')+(p.returned?' · reconnect':''),p.id)
             }))
           select.value=link.pending?.id||''
           select.disabled=!link.enabled
@@ -752,7 +752,7 @@ globalThis.TribePorts=(()=>{
           }
           if(lost){
             stop('disconnect')
-            status('MIDI '+type+' disconnected. Select it again to resume.')
+            status('MIDI '+type+' disconnected. Reconnect and select it again.'+(type==='output'?' Releases unconfirmed. Check held notes before playing.':''))
           }
         }
       },browser)
@@ -846,6 +846,7 @@ globalThis.TribePorts=(()=>{
       playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase,replay,follower,overdub}):null
     }
     function advance(position,bpm,time,endStep){
+      if(playback&&!out.link.check())return
       if(playback?.clock&&external())clockChanged()
       try{return playback?.advance(position,bpm,time,endStep)}
       catch{

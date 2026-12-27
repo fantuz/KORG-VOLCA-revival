@@ -46,3 +46,7 @@ python -c "from pathlib import Path; from monotribe.page import page; p=Path('bu
 Muted Chromium runs a 512-step chain with eight distinct patterns. The test adds 350 ms of CPU work **inside the real render worker** and checks internal and external timing for both Flux and CC takes. It counts main-thread callbacks and synthetic MIDI clocks while the worker is busy. It checks the scheduled fades and samples the mixed backing with an analyser across an 80 ms window around each handoff. The sustained test phrase must contain audible signal and no run of near-zero samples lasting 1 ms or more. The ribbon monitor is excluded.
 
 The test also exercises overlapping edits, stale replies, blocked workers, Undo and lost external clock. All MIDI ports are synthetic. The results describe browser scheduling and graph output on that run. They do not measure USB, DIN, converters, loudspeakers or a physical Monotribe.
+
+## Port changes during a take
+
+[Reconnect each route](../workstation/guide-2.35.md#reconnect-midi) after a loss. A pending output may still hold timed messages. MONOTRIBE Live asks it to clear when possible, stops the transport and leaves clock and controller output disarmed. A sender log can establish that a release was queued. A receiver trace is needed to establish delivery.

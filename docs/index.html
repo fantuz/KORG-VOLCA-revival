@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.34</title>
+<title>Volca Revival Studio 2.35</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1413,7 +1413,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.34</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.35</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1613,13 +1613,14 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    </div>
    <div class="trRange">
     <label>Recording name<input id="trSource" maxlength="100" autocomplete="off" placeholder="Optional source"></label>
+    <label>Continuous segment<input id="trSegment" maxlength="48" autocomplete="off" placeholder="Optional, e.g. Take 1"></label>
     <label>Start (ms)<input id="trStart" type="number" min="0" max="86400000" step="1" autocomplete="off"></label>
     <label>End (ms)<input id="trEnd" type="number" min="0" max="86400000" step="1" autocomplete="off"></label>
    </div>
-   <p>Use the same recording name for ranges on one time axis. Check for overlaps before inferring a change.</p>
+   <p>Use the same recording name and segment only for uninterrupted footage. Change the segment after a cut or a time reset. Blank means continuity unknown.</p>
    <details id="trEvents">
     <summary>Save, power and startup observations</summary>
-    <p>Mark only what this clip shows. A power cycle or a startup choice alone cannot confirm a save. Use Still saving only for visible progress. If observations differ, check the times of both clips.</p>
+    <p>Mark only what this clip shows. A power cycle or a startup choice alone cannot confirm a save. Use Still saving only during a visible save. REC also blinks when ready to record. If observations differ, check the times of both clips.</p>
     <div class="trMarks">
      <label>A · Save<select id="trAsave"></select></label>
      <label>A · Power<select id="trApower"></select></label>
@@ -8882,7 +8883,7 @@ globalThis.StudioMix = class StudioMix {
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
   }
-  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead}={}){
+  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead,onFirst}={}){
     const lane=p.scenes[scene][i]
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
@@ -8896,13 +8897,14 @@ globalThis.StudioMix = class StudioMix {
     while(first&&frames[first-1].scene===scene)first--
     // Report the earliest pending occurrence. A later repetition in the same
     // queue may still accept an edit that missed the upcoming beat.
-    let outcome
+    let outcome,firstPending
     for(let k=0;k<frames.length;k++){
       const {scene:target,when,position,edit}=frames[k]
       if(target!==scene)continue
       const pos=Score.timeAt(p,i,position)
       if(pos===null||pos%lane.length!==n)continue
       if(add&&when<=this.ctx.currentTime)continue
+      firstPending??=frames[k]
       if(k<first||blocked||!edit||edit.score!==p||edit.linked!==p.linked||edit.lengths[i]!==lane.length){
         outcome??='unchanged'
         continue
@@ -8935,6 +8937,7 @@ globalThis.StudioMix = class StudioMix {
       for(const event of events)this.hit(p,i,event,when,mix,edit.elapsed,origin)
       outcome??='queued'
     }
+    if(add&&(outcome==='late'||outcome==='unchanged'))onFirst?.(firstPending)
     return outcome
   }
   static editFeedback(p,frames,shown,now,scene,i,n,outcome){
@@ -9578,7 +9581,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
-    this.extraReads=this.sceneReads=0
+    this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
+    this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
     this.fillSteps=this.tailSteps=0
@@ -9729,9 +9733,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.gateSamples=null
     // A positive reading either side of a long gap cannot show how the
     // clock behaved between callbacks. Keep the original span for old data.
-    let sampled=0,run=0,unobserved=0,gaps=0
+    let sampled=0,run=0,unobserved=0,gaps=0,progress=0
     let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
-    return (now=performance.now(),armed=writing)=>{
+    return (now=performance.now(),armed=writing,reserved=false)=>{
       const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
       if(clock>last&&first===null)first=now-started
       if(now>stamp){
@@ -9745,6 +9749,8 @@ globalThis.StudioTiming=class StudioTiming {
         if(ctx.state==='running'&&elapsed>=10&&elapsed<=40&&advance>0&&
             Math.abs(advance-elapsed)<=Math.max(6,elapsed*.35))steady++
         else steady=0
+        progress=reserved&&!armed&&ctx.state==='running'&&elapsed>=6&&elapsed<=24&&
+          advance>0&&Math.abs(advance-elapsed)<=6 ? progress+1 : 0
         last=clock
         stamp=now
       }
@@ -9753,7 +9759,11 @@ globalThis.StudioTiming=class StudioTiming {
       const limit=local?localLimit:this.settings.warmup
       const early=eligible&&local&&this.mode==='balanced'&&
         !this.startedClocks.has(ctx)&&clock>=.100&&steady>=3&&ctx.state==='running'
-      if(clock<limit&&!early)return null
+      // Only a newly opened, stocked local Play can use two short polls.
+      // Keep all 44 ms of voice setup. Record and unobserved gaps wait.
+      const prepared=reserved&&progress>=2&&clock>=.024&&clock<limit&&limit===.040&&
+        this.playTarget(ctx,ports,armed,true)===limit&&this.opening(ctx,score,next,ports,armed)
+      if(clock<limit&&!early&&!prepared)return null
       const ms=x=>Math.round(x*1000)/1000
       // Keep the portable timing report schema unchanged. This small
       // observation belongs to the local transport, not a device latency.
@@ -9761,9 +9771,9 @@ globalThis.StudioTiming=class StudioTiming {
       this.gateTrace={firstMs:first===null?null:ms(first),
         afterFirstMs:first===null?null:ms(Math.max(0,now-started-first)),
         maxPollMs:ms(maxPoll),flatMs:ms(maxFlat)}
-      return {policy:initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
+      return {policy:prepared?'prepared':initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
         targetMs:ms(limit*1000),clockAgeMs:ms(clock*1000),waitMs:ms(now-started),
-        firstProgressMs:first===null?null:ms(first),checks,steady}
+        firstProgressMs:first===null?null:ms(first),checks,steady:prepared?progress:steady}
     }
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null,stable=false){
@@ -10091,15 +10101,29 @@ globalThis.StudioTiming=class StudioTiming {
   // Live warning, look through a rest only when it is about to be read.
   // Recheck every lane here so a last-moment addition keeps its own lead.
   canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
+    this.sceneCommit=false
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
       this.warningDepth=this.spareStep=this.sceneLead=false
     }
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
-      next.step!==0&&this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master
-    if(safe&&this.sceneLead&&next.scene===this.sceneEntry&&next.position<=2&&due<now+.288){
+      next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // During a sparse Balanced opening the scheduler can still be
+    // settling when it reaches the second half of the first phrase.
+    if(safe&&this.steps>=8&&this.steps<16&&this.sinceRestart===this.steps&&
+       this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&
+       this.futureSteps.length===0&&due<now+.112)return true
+    if(!safe)this.sceneLead=false
+    const live=this.mode==='live'&&next?.position===2&&window>=.208
+    const deep=this.mode==='balanced'&&next?.position===2&&window===.512&&
+      this.futureSteps.length>=4&&this.wakeGapMs>=40&&this.wakeGapMs<112
+    if(safe&&(live||this.mode==='balanced')&&this.sceneLead&&next.scene===this.sceneEntry&&
+       next.position<=2&&due<now+(deep ? .640 : .288)){
       this.sceneLead=false
+      this.sceneCommit=true
+      if(live)this.liveSceneReads++
+      if(deep)this.deepSceneReads++
       this.sceneReads++
       return true
     }
@@ -10220,13 +10244,14 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
-    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16&&this.denseReserve!==false
+    const transition=paired&&this.sinceRestart>16&&this.denseReserve!==false
+    const running=transition&&this.mode==='balanced'
     // Carry a short reserve into a busy automatic scene. Re-opening the
     // same scene, crossing a loop or requesting a launch cannot arm it.
-    if(!running||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
-    if(next.position===0)this.sceneEntry=running&&this.previewScene!=null&&
+    if(!transition||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(next.position===0)this.sceneEntry=transition&&this.previewScene!=null&&
       this.previewScene!==next.scene?next.scene:null
-    this.previewScene=running?next.scene:null
+    this.previewScene=transition?next.scene:null
     this.afterPair=running&&this.pairTail>=3
     if(!this.afterPair)this.tailUntil=null
     // A local roll following a busy chord can consume most of 208 ms
@@ -10362,7 +10387,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
-    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes')
+    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),
@@ -12567,8 +12592,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.34'
-  document.title='Volca Revival Studio 2.34 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.35'
+  document.title='Volca Revival Studio 2.35 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -12942,7 +12967,8 @@ function queueEdit(replace,action,stamp){
   const blocked=ports.notes||!timing.local(ports,write)
   let prepared
   const outcome=graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{
-    replace,blocked,onRead:(frame,attacks)=>{
+    replace,blocked,onFirst:frame=>{if(frame.sceneCommit)timing.sceneDeferrals++},
+    onRead:(frame,attacks)=>{
       liveEdits.markRead(frame,part,selected,ctx.currentTime,frame.when)
       prepared??={bar:frame.bar,step:frame.step,attacks,active:true}
     }
@@ -13677,7 +13703,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       }
     })
     chaseFlux=false
-    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit})
+    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit,sceneCommit:timing.sceneCommit})
     if(c.resumeBars?.length){
       const pending=c.queued
       c.queued=nextScene
@@ -13729,7 +13755,7 @@ async function readyToPlay(generation,record=false,preview=null){
         if(delay<timing.settings.poll)quick--
         await timing.startupPoll(stock,cue,delay)
         stock=null
-        startup=gate(performance.now(),write)
+        startup=gate(performance.now(),write,!!(coldPlay&&target===.040&&voices?.reserve))
       }
     }finally{
       if(cue){cue.onended=null;cue.disconnect()}
@@ -21820,7 +21846,8 @@ globalThis.TribeRanges=(()=>{
   }
   const keys=Object.keys(options)
   const savingFormat='revival-monotribe-timeline/3'
-  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
+  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'segment'))?
+    'revival-monotribe-timeline/4':clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
     savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
   const check=ok=>{if(!ok)throw Error('Invalid MONOTRIBE recording timeline.')}
@@ -21832,7 +21859,8 @@ globalThis.TribeRanges=(()=>{
     check(Array.isArray(clips)&&clips.length>0&&clips.length<=limit&&data.format===packet(clips).format)
     for(const row of clips){
       const observed=row&&Object.hasOwn(row,'observations')
-      fields(row,['source','start','end','worksheet',...(observed?['observations']:[])])
+      const segmented=row&&Object.hasOwn(row,'segment')
+      fields(row,['source','start','end','worksheet',...(segmented?['segment']:[]),...(observed?['observations']:[])])
       if(observed){
         fields(row.observations,units)
         for(const u of units){
@@ -21843,6 +21871,8 @@ globalThis.TribeRanges=(()=>{
       }
       const {source,start,end,worksheet:w}=row
       check(typeof source==='string'&&source.length<=100&&!/[\0-\x1f\x7f\ud800-\udfff]/u.test(source))
+      if(segmented)check(source.trim()&&typeof row.segment==='string'&&row.segment.trim()===row.segment&&
+        row.segment.length>0&&row.segment.length<=48&&!/[\0-\x1f\x7f\ud800-\udfff]/u.test(row.segment))
       check(start===null&&end===null||source.trim()&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&
         start>=0&&start<end&&end<=86400000)
       TribeSync.validate(w)
@@ -21855,8 +21885,9 @@ globalThis.TribeRanges=(()=>{
     check(typeof text==='string'&&text.length<=bytes)
     return validate(RecoveryRig.parse(text))
   }
-  function entry(worksheet,source='',start=null,end=null,observations){
+  function entry(worksheet,source='',start=null,end=null,observations,segment){
     const clip={source,start,end,worksheet}
+    if(segment!==undefined)clip.segment=segment
     if(observations!==undefined)clip.observations=observations
     return build([clip]).clips[0]
   }
@@ -21872,25 +21903,25 @@ globalThis.TribeRanges=(()=>{
   function review(data,unit){
     validate(data)
     check(unit==='A'||unit==='B')
-    const rows=data.clips.map(({source,start,end,worksheet:w})=>{
+    const rows=data.clips.map(({source,segment,start,end,worksheet:w})=>{
       const {lights,lanes}=w.panel[unit],view=TribeSync.viewOf(w,unit)
       const sets=lights.map((light,i)=>TribeSync.assignments(lanes.map(r=>r[i]),light,view))
-      return {view,lights,sets,position:w.units[unit].position,source:norm(source),ref:norm(w.reference),start,end}
+      return {view,lights,sets,position:w.units[unit].position,source:norm(source),segment,ref:norm(w.reference),start,end}
     })
     const mixed=rows.some(r=>r.position!==rows[0].position)
     const warnings=[],comparisons=[]
     // Three descriptions of one instant can each agree in pairs yet
     // have no common mask. Check every shared time span at its left edge.
     const groups=rows.flatMap(a=>[
-      rows.filter(b=>a.ref&&a.ref===b.ref),
-      rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&
+      rows.filter(b=>a.ref&&a.ref===b.ref&&a.segment===b.segment),
+      rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&a.segment===b.segment&&
         b.start<=a.start&&a.start<b.end)
     ]).filter(g=>g.length>1)
     for(const [i,a] of rows.entries()){
       for(let j=i+1;j<rows.length;j++){
-        const b=rows[j],same=a.source&&a.source===b.source
+        const b=rows[j],same=a.source&&a.source===b.source&&a.segment===b.segment
         const overlap=same&&a.start!==null&&b.start!==null&&a.start<b.end&&b.start<a.end
-        const repeated=a.ref&&a.ref===b.ref
+        const repeated=a.ref&&a.ref===b.ref&&a.segment===b.segment
         const reversed=same&&a.start!==null&&b.start!==null&&a.start>b.start
         if(!(overlap||repeated||reversed))continue
         const disagree=[]
@@ -21952,15 +21983,15 @@ globalThis.TribeRanges=(()=>{
       const labels=keys.filter(k=>o[k]!=='unknown').map(k=>
         (k==='startup'?'Startup · ':'')+options[k][o[k]])
       if(!labels.length)continue
-      const {source,start,end}=clip
-      const entry={clip:index+1,start,end,labels}
+      const {source,start,end,segment}=clip
+      const entry={clip:index+1,start,end,labels,...(segment?{segment}:{})}
       if(start===null){unknown.push({...entry,source});continue}
-      const key=norm(source)
-      if(!groups.has(key))groups.set(key,{source,spans:[]})
+      const key=JSON.stringify([norm(source),segment])
+      if(!groups.has(key))groups.set(key,{source,segment,spans:[]})
       groups.get(key).spans.push(entry)
     }
     const sources=[]
-    for(const {source,spans} of groups.values()){
+    for(const {source,segment,spans} of groups.values()){
       const intervals=[]
       for(const entry of spans.sort((a,b)=>a.start-b.start||a.end-b.end)){
         const last=intervals.at(-1)
@@ -21970,7 +22001,7 @@ globalThis.TribeRanges=(()=>{
           last.events.push(entry)
         }
       }
-      sources.push({source,intervals})
+      sources.push({source,intervals,...(segment?{segment}:{})})
     }
     return {sources,unknown}
   }
@@ -21994,6 +22025,7 @@ globalThis.TribeRanges=(()=>{
       const clip=clips[index]
       node('Clip').value=String(n)
       node('Source').value=clip?.source??''
+      node('Segment').value=clip?.segment??''
       node('Start').value=clip?.start??''
       node('End').value=clip?.end??''
       for(const u of units)for(const k of keys)node(u+k).value=clip?.observations?.[u][k]??'unknown'
@@ -22048,7 +22080,7 @@ globalThis.TribeRanges=(()=>{
         pick.onclick=()=>{if(discard()){setClip(i);render();node('Source').focus()}}
         const meta=add(line,'div')
         add(meta,'b','',w.reference||'No original reference')
-        add(meta,'small','',(label.source||'Unmarked range')+
+        add(meta,'small','',(label.source||'Unmarked range')+(label.segment?' · '+label.segment:'')+
           (row.start===null?'':' · '+row.start+'–'+row.end+' ms')+' · '+(row.position==='1'?'Saved':'Live'))
         const obs=label.observations?.[unit]
         if(obs){
@@ -22070,15 +22102,15 @@ globalThis.TribeRanges=(()=>{
       node('Warning').hidden=!issues.length
       const order=eventOrder(packet(clips),unit),lines=[]
       const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
-      for(const {source,intervals} of order.sources){
-        lines.push(unit+' · '+source)
+      for(const {source,segment,intervals} of order.sources){
+        lines.push(unit+' · '+source+(segment?' · Segment '+segment:' · Continuity unknown'))
         for(const {start,end,events} of intervals){
           const ambiguous=events.length>1||events[0].labels.length>1
           lines.push(start+'–'+end+' ms · '+events.map(describe).join(' / ')+
             (ambiguous?' · Order within range unknown':''))
         }
       }
-      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+' · '+describe(e))
+      for(const e of order.unknown)lines.push(unit+' · Untimed · '+(e.source||'No source')+(e.segment?' · '+e.segment:'')+' · '+describe(e))
       node('Order').textContent=lines.join('\n')
       node('Evidence').hidden=!lines.length
     }
@@ -22107,7 +22139,7 @@ globalThis.TribeRanges=(()=>{
       if(!discard()){node('Clip').value=String(index);return}
       setClip(Number(node('Clip').value));render()
     }
-    for(const id of ['Source','Start','End',...inputs])node(id).oninput=()=>{
+    for(const id of ['Source','Segment','Start','End',...inputs])node(id).oninput=()=>{
       pending=true;node('Save').disabled=true;node('Apply').disabled=false
       status('Apply the clip to keep your edits.')
     }
@@ -22122,9 +22154,9 @@ globalThis.TribeRanges=(()=>{
         for(const u of units)for(const k of keys)observations[u][k]=node(u+k).value
         const marked=inputs.some(id=>node(id).value!=='unknown')
         clips[index]=entry(clips[index].worksheet,node('Source').value,time('Start'),time('End'),
-          marked?observations:undefined)
+          marked?observations:undefined,node('Segment').value.trim()||undefined)
         dirty=true;display();status('Clip updated. The original worksheet stays unchanged.')
-      }catch{status('Use a source name and two whole milliseconds in increasing order, up to 24 hours, or clear both times.',true)}
+      }catch{status('Give each segment a recording name. Use two whole milliseconds in increasing order, up to 24 hours, or clear both times.',true)}
     }
     function move(by){
       if(!discard()||index+by<0||index+by>=clips.length)return

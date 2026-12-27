@@ -150,12 +150,22 @@ globalThis.TribeClock = (() => {
   }
   function device(type,{ports,receive,detach:notify},browser=globalThis) {
     let access=null, active=null, opening=null, version=0, unwatch, unsubscribe
+    let lostRoute=null, unlisten
+    const same=(p,saved)=>p.id===saved.id&&p.name===saved.name&&p.manufacturer===saved.manufacturer
+    const available=p=>p.connection!=='closed'&&p.connection!=='pending'
     const collection=()=>type==='input'?access?.inputs:access?.outputs
     function list() {
       const choices=[]
       if (access) for (const port of collection().values()) {
         if (port.state!=='disconnected')
           choices.push({id:port.id,name:port.name||(type==='input'?'Input ':'Output ')+(choices.length+1)})
+      }
+      // Identity is a hint, never permission to open a new device.
+      const candidate=lostRoute&&collection()?.get(lostRoute.id)
+      if(candidate&&lostRoute.name&&same(candidate,lostRoute)&&
+         choices.filter(p=>p.name===lostRoute.name).length===1){
+        const choice=choices.find(p=>p.id===candidate.id)
+        if(choice)choice.returned=true
       }
       ports(choices)
     }
@@ -167,9 +177,16 @@ globalThis.TribeClock = (() => {
     function detach(lost=false) {
       const port=active||opening
       active=opening=null
+      unlisten?.()
+      unlisten=null
       unsubscribe?.()
       unsubscribe=null
       if (!port) return
+      if(lost){
+        lostRoute={id:port.id,name:port.name,manufacturer:port.manufacturer}
+        // Pending output can return with timed messages still waiting.
+        if(type==='output')try{port.clear?.()}catch{}
+      }
       notify(lost,port)
       const remaining=owners.get(port)-1
       if (remaining) owners.set(port,remaining)
@@ -183,7 +200,7 @@ globalThis.TribeClock = (() => {
     }
     function refresh() {
       const port=active||opening
-      if (port && (!present(port) || active?.connection==='closed')) {
+      if (port && (!present(port) || active&&!available(active))) {
         ++version
         detach(true)
       }
@@ -210,10 +227,14 @@ globalThis.TribeClock = (() => {
     async function select(id) {
       const ticket=++version
       detach()
+      lostRoute=null
       if (id==='') return true
       const port=collection()?.get(id)
       if (!port || !present(port)) throw Error('Choose an available MIDI '+type+'.')
       opening=port
+      if(port.addEventListener)unlisten=listen(port,'statechange',()=>{
+        if(ticket===version)refresh()
+      })
       owners.set(port,(owners.get(port)||0)+1)
       try {
         await port.open()
@@ -227,15 +248,16 @@ globalThis.TribeClock = (() => {
         release(port)
         return false
       }
-      if (!present(port) || port.connection==='closed') {
-        detach()
+      if (!present(port) || !available(port)) {
+        detach(true)
+        list()
         throw Error('MIDI '+type+' disconnected. Please select it again.')
       }
       active=port
       opening=null
       if (receive) unsubscribe=listen(port,'midimessage',message=>{
         if (ticket!==version || active!==port) return
-        if (!present(port) || port.connection==='closed') return refresh()
+        if (!present(port) || !available(port)) return refresh()
         receive(message)
       })
       return true
@@ -245,11 +267,13 @@ globalThis.TribeClock = (() => {
       unwatch?.()
       unwatch=null
       access=null
+      lostRoute=null
       detach()
       list()
     }
     return {
       enable,select,close,present,
+      check(){if(active&&(!present(active)||!available(active)))refresh();return !!active},
       get port(){return active},
       get pending(){return active||opening},
       get selected(){return active?.id||''},

@@ -490,7 +490,7 @@ globalThis.TribeTransport=(()=>{
     const midi=TribeClock.create({
       ports(list){
         const select=$('midiInput')
-        select.replaceChildren(new Option('Internal clock',''),...list.map(p=>new Option(p.name,p.id)))
+        select.replaceChildren(new Option('Internal clock',''),...list.map(p=>new Option(p.name+(p.returned?' · reconnect':''),p.id)))
         select.value=midi.selected
         select.disabled=!midi.enabled
         paint()

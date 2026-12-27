@@ -38,12 +38,20 @@ async function trial(browser,lead,pause,pair){
     await page.evaluate(async gap=>{
       const grant=await navigator.requestMIDIAccess()
       const port=grant.outputs.get('rehearsal-out'),send=port.send.bind(port)
-      let count=0
+      let count=0,queued=0
       port.send=(data,at)=>{
         send(data,at)
+        if(data[0]===248&&Number.isFinite(at)){
+          if(window.pauseTrace&&window.pauseTrace.nextClockMs===null){
+            window.pauseTrace.nextClockMs=+(performance.now()-window.pauseTrace.at).toFixed(3)
+            window.pauseTrace.intervalMs=+(at-queued).toFixed(3)
+          }
+          queued=at
+        }
         // Block *after* a clock scheduling pass, once per trial.
         if(data[0]===248&&++count===113)queueMicrotask(()=>{
           const start=performance.now()
+          window.pauseTrace={at:start,queuedMs:+(queued-start).toFixed(3),nextClockMs:null,intervalMs:null}
           while(performance.now()-start<gap){}
           window.elapsed=performance.now()-start
         })
@@ -54,7 +62,8 @@ async function trial(browser,lead,pause,pair){
     const report=await page.evaluate(()=>{
       const data=rehearse.finish()
       document.getElementById('readClockHistory').click()
-      return {elapsedMs:+window.elapsed.toFixed(3),history:document.getElementById('clockHistory').textContent,
+      const {queuedMs,nextClockMs,intervalMs}=window.pauseTrace
+      return {queuedMs,nextClockMs,intervalMs,elapsedMs:+window.elapsed.toFixed(3),history:document.getElementById('clockHistory').textContent,
         transport:data.transport,clocks:data.clock.length,missedSamples:data.missed,
         maxIntervalMs:+Math.max(...data.clock.slice(1).map((e,i)=>e.when-data.clock[i].when)).toFixed(3)}
     })

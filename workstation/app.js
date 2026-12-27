@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.34'
-  document.title='Volca Revival Studio 2.34 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.35'
+  document.title='Volca Revival Studio 2.35 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -437,7 +437,8 @@ function queueEdit(replace,action,stamp){
   const blocked=ports.notes||!timing.local(ports,write)
   let prepared
   const outcome=graph.editQueued(p,frames,scene,part,selected,true,cellId(scene,part,selected),{
-    replace,blocked,onRead:(frame,attacks)=>{
+    replace,blocked,onFirst:frame=>{if(frame.sceneCommit)timing.sceneDeferrals++},
+    onRead:(frame,attacks)=>{
       liveEdits.markRead(frame,part,selected,ctx.currentTime,frame.when)
       prepared??={bar:frame.bar,step:frame.step,attacks,active:true}
     }
@@ -1172,7 +1173,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
       }
     })
     chaseFlux=false
-    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit})
+    frames.push({...c,when,us,meter:activeBar.meter,tick,activeBar,measureMap,edit,sceneCommit:timing.sceneCommit})
     if(c.resumeBars?.length){
       const pending=c.queued
       c.queued=nextScene
@@ -1224,7 +1225,7 @@ async function readyToPlay(generation,record=false,preview=null){
         if(delay<timing.settings.poll)quick--
         await timing.startupPoll(stock,cue,delay)
         stock=null
-        startup=gate(performance.now(),write)
+        startup=gate(performance.now(),write,!!(coldPlay&&target===.040&&voices?.reserve))
       }
     }finally{
       if(cue){cue.onended=null;cue.disconnect()}

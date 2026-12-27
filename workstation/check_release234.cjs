@@ -75,7 +75,9 @@ for(const [set,step,mode,margin] of [[main.otherHosts,171,'live',284.924],[main.
     timing.dense=3
     for(let i=step-4;i<step;i++)timing.previewNext(backing,band[i])
     const read=StudioBenchmark.canSchedule(timing,margin/1000,0,marker,reference,backing,band,step-1)
-    assert.equal(read,step===171&&policy==='balanced')
+    // Live gained its third-step reserve in 2.35. The historical decision
+    // still runs on a checkout of 2.34. This fixture has no depth warning.
+    assert.equal(read,step===171&&(policy==='balanced'||'liveSceneReads' in timing))
   }
 }
 const sessions=Object.values(mac.jobs),all=sessions.flat()

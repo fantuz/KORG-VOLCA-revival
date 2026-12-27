@@ -92,7 +92,7 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
-**Studio 2.35 priorities**
+**[Studio 2.35](workstation/guide-2.35.md) priorities**
 
 1. [Intel startup and Chromium cold starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Interleave two and four measurement inputs. Compare equal 36 or 44 ms preparations and inspect every frame-counter jump. Preserve the smallest first-chord margin, failed observations and output-loss tests.
 2. [Mac clocks](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Trace elapsed time, audio-frame progress and callback gaps from Play through the end of the set. Check the Intel step 1 and Apple silicon step 12 reference cases.
