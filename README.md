@@ -17,7 +17,7 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Studio 2.35](workstation/guide-2.35.md)** · Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts.
+**[Studio 2.35](workstation/guide-2.35.md)** · [Measurements and limitations](workstation/results-2.35.md) · Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts.
 
 **[Studio 2.34](workstation/guide-2.34.md)** · Compare dense starts and late chords, check MIDI release risks before replay and put recorded MONOTRIBE events in order. [2.34 measurements](workstation/results-2.34.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
 
