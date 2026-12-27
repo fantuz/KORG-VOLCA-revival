@@ -1,0 +1,176 @@
+{
+  "commit": "a8a014f1c9ba42526f53db6a791ceab51f98ae68",
+  "run": "52048801040",
+  "job": "160934675192",
+  "crossDriveJob": "160934675620",
+  "reader": {
+    "fixture": "long-reader",
+    "reacquired": {
+      "fileRole": "executable",
+      "codes": [
+        32
+      ],
+      "samplesMs": [
+        3500
+      ],
+      "result": "busy again"
+    },
+    "releaseTargetMs": 3000,
+    "gate": [
+      {
+        "fileRole": "executable",
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "samplesMs": [
+          0,
+          109,
+          203,
+          312,
+          406,
+          515,
+          609,
+          703,
+          812,
+          906,
+          1015,
+          1109,
+          1218,
+          1312,
+          1406,
+          1515,
+          1609,
+          1718,
+          1812,
+          1921,
+          1968
+        ],
+        "result": "still-busy"
+      }
+    ],
+    "followup": [
+      {
+        "fileRole": "executable",
+        "codes": [
+          32,
+          32,
+          32,
+          32,
+          0
+        ],
+        "samplesMs": [
+          2250,
+          2500,
+          2750,
+          3000,
+          3250
+        ],
+        "result": "available"
+      }
+    ],
+    "idle": {
+      "fileRole": "executable",
+      "startedMs": 0,
+      "endedMs": 0,
+      "state": "observed",
+      "categories": {},
+      "matches": {
+        "test": 0,
+        "other": 0,
+        "uncertain": 0
+      },
+      "verifiedTestProcesses": 1
+    },
+    "during": [
+      {
+        "fileRole": "executable",
+        "startedMs": 1984,
+        "endedMs": 1984,
+        "state": "observed",
+        "categories": {
+          "critical": 1
+        },
+        "matches": {
+          "test": 1,
+          "other": 0,
+          "uncertain": 0
+        },
+        "verifiedTestProcesses": 1
+      }
+    ],
+    "samples": [
+      {
+        "fileRole": "executable",
+        "startedMs": 2250,
+        "endedMs": 2250,
+        "state": "observed",
+        "categories": {
+          "critical": 1
+        },
+        "matches": {
+          "test": 1,
+          "other": 0,
+          "uncertain": 0
+        },
+        "verifiedTestProcesses": 1,
+        "deniedMs": 2250,
+        "deniedAgainMs": 2500,
+        "bracketed": true
+      }
+    ],
+    "after": [
+      {
+        "firstFreeMs": 3250,
+        "comparison": "changed",
+        "fileRole": "executable",
+        "startedMs": 3250,
+        "endedMs": 3250,
+        "state": "observed",
+        "categories": {},
+        "matches": {
+          "test": 0,
+          "other": 0,
+          "uncertain": 0
+        },
+        "verifiedTestProcesses": 1,
+        "deniedAgainMs": 2250,
+        "matchComparison": "changed",
+        "controlComparison": "returned to idle counts",
+        "recheck": {
+          "fileRole": "executable",
+          "codes": [
+            0,
+            0,
+            0
+          ],
+          "samplesMs": [
+            3250,
+            3375,
+            3500
+          ],
+          "result": "three clear reads"
+        }
+      }
+    ]
+  }
+}

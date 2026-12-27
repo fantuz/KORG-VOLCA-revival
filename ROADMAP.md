@@ -92,6 +92,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.32 results](workstation/results-2.32.md)** · The release run delivered all 2,880 markers. In the paired Intel study, prepared dense starts had 20 ms more setup margin. A dense desktop minute restarted at step 319.
 
+**[Studio 2.35 results](workstation/results-2.35.md)** · Both builds delivered 2,880 markers. A release reference minute restarted. The independent Intel run had five late voices. Three Windows Setup attempts were refused after exit. Preserve those cases alongside the passing receipts.
+
+**Studio 2.36 priorities**
+
+1. [Windows recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Prioritize the first restart and final retry. Follow an independent reader across both exits and compare an idle profile with an imported project. Retain refusal and recovery as separate outcomes. Verify rollback, retry and the saved project on the original path and across drives.
+2. [Intel startup](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Compare cold launches in both orders. Isolate time before the observer's first block and the cost of the twelfth voice. Include failed onsets, frame jumps and the minimum preparation margin. Repeat the two Chromium launches above 770 ms and split the work before the graph and during the clock wait.
+3. [Mac timing](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Replay the Apple silicon step 4 gap and [Intel steps 228 and 322](https://github.com/fantuz/KORG-VOLCA-revival/issues/57). Separate callback time, per-voice preparation and audio-clock progress before extending the editable queue.
+4. [MONOTRIBE](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Test output loss during an already queued release with both clock directions. Verify pending, cancelled and received events separately and measure 55 to 85 ms gaps with live edits.
+5. [Recovery evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Check repeated references and uncertain continuity across segments. Retain unknown timestamps and distinguish REC readiness, completed saves and startup preferences. Physical backup and recovery remain unverified.
+
 **[Studio 2.35](workstation/guide-2.35.md) priorities**
 
 1. [Intel startup and Chromium cold starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Interleave two and four measurement inputs. Compare equal 36 or 44 ms preparations and inspect every frame-counter jump. Preserve the smallest first-chord margin, failed observations and output-loss tests.
