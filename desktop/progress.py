@@ -131,6 +131,11 @@ def summary(path):
             label = row["fileRole"]
             codes = ", ".join(str(code) for code in row["codes"])
             detail = f"{row['reason']} · attempts {row['attempts']} · Windows codes {codes}"
+        if row["phase"] in ("setup-handoff", "setup-transition"):
+            label = row["previous"] + " to " + row["step"]
+            gap = row['gapMs'] if row['gapMs'] is not None else 'unknown'
+            detail = (f"Last clear at {row['lastClearMs']} ms · next read after {gap} ms"
+                      f" · code {row['beforeCode']} · Setup codes {row.get('codes', [])}")
         if row["phase"] == "reopen-comparison":
             label = "Import minus launch"
             detail = (f"Launch first {row['importAfterLaunchMs']:+d} ms"

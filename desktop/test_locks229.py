@@ -157,3 +157,29 @@ class ExitConflictTests(unittest.TestCase):
                 self.assertEqual(result[key], record[key])
         self.assertFalse(guard.released(initial[0]))
         self.assertTrue(all(guard.released(r, r["fileRole"]) for r in initial[1:]))
+
+class BetweenVisitsTests(unittest.TestCase):
+    def test_setup_transition_read_is_diagnostic_only(self):
+        from . import setup_steps
+        from types import SimpleNamespace
+        app = SimpleNamespace(executable="PRIVATE")
+        for code in (0, 32, 5, OSError()):
+            with (patch.object(guard, "exclusive_error", side_effect=[code]) as read,
+                  patch.object(setup_steps, "event") as emit,
+                  patch.object(setup_steps, "time") as clock):
+                clock.monotonic.return_value = 10.250
+                prior = dict(stage="restart", observedMs=9812, elapsedMs=1812)
+                setup_steps.observe_transition(app, "retry", prior)
+                read.assert_not_called()
+                setup_steps.observe_transition(app, "rollback", prior)
+                read.assert_called_once_with("PRIVATE")
+                self.assertEqual(app.transition["gapMs"], 438)
+                self.assertEqual(app.transition["lastClearMs"], 1812)
+                self.assertEqual(app.transition["beforeCode"], -1 if isinstance(code, OSError) else code)
+                self.assertNotIn("PRIVATE", json.dumps(emit.call_args.kwargs))
+                clock.sleep.assert_not_called()
+        with (patch.object(guard, "exclusive_error", return_value=0),
+              patch.object(setup_steps, "time") as clock):
+            clock.monotonic.return_value = 1.0
+            setup_steps.observe_transition(app, "retry", dict(prior, stage="rollback"))
+            self.assertIsNone(app.transition["gapMs"])

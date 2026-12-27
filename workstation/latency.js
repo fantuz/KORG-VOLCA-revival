@@ -47,7 +47,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
-    this.extraReads=this.sceneReads=0
+    this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
+    this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
     this.fillSteps=this.tailSteps=0
@@ -198,9 +199,9 @@ globalThis.StudioTiming=class StudioTiming {
     this.gateSamples=null
     // A positive reading either side of a long gap cannot show how the
     // clock behaved between callbacks. Keep the original span for old data.
-    let sampled=0,run=0,unobserved=0,gaps=0
+    let sampled=0,run=0,unobserved=0,gaps=0,progress=0
     let last=initial,stamp=started,steady=0,first=initial>0?0:null,checks=0
-    return (now=performance.now(),armed=writing)=>{
+    return (now=performance.now(),armed=writing,reserved=false)=>{
       const clock=ctx.currentTime,elapsed=now-stamp,advance=(clock-last)*1000
       if(clock>last&&first===null)first=now-started
       if(now>stamp){
@@ -214,6 +215,8 @@ globalThis.StudioTiming=class StudioTiming {
         if(ctx.state==='running'&&elapsed>=10&&elapsed<=40&&advance>0&&
             Math.abs(advance-elapsed)<=Math.max(6,elapsed*.35))steady++
         else steady=0
+        progress=reserved&&!armed&&ctx.state==='running'&&elapsed>=6&&elapsed<=24&&
+          advance>0&&Math.abs(advance-elapsed)<=6 ? progress+1 : 0
         last=clock
         stamp=now
       }
@@ -222,7 +225,11 @@ globalThis.StudioTiming=class StudioTiming {
       const limit=local?localLimit:this.settings.warmup
       const early=eligible&&local&&this.mode==='balanced'&&
         !this.startedClocks.has(ctx)&&clock>=.100&&steady>=3&&ctx.state==='running'
-      if(clock<limit&&!early)return null
+      // Only a newly opened, stocked local Play can use two short polls.
+      // Keep all 44 ms of voice setup. Record and unobserved gaps wait.
+      const prepared=reserved&&progress>=2&&clock>=.024&&clock<limit&&limit===.040&&
+        this.playTarget(ctx,ports,armed,true)===limit&&this.opening(ctx,score,next,ports,armed)
+      if(clock<limit&&!early&&!prepared)return null
       const ms=x=>Math.round(x*1000)/1000
       // Keep the portable timing report schema unchanged. This small
       // observation belongs to the local transport, not a device latency.
@@ -230,9 +237,9 @@ globalThis.StudioTiming=class StudioTiming {
       this.gateTrace={firstMs:first===null?null:ms(first),
         afterFirstMs:first===null?null:ms(Math.max(0,now-started-first)),
         maxPollMs:ms(maxPoll),flatMs:ms(maxFlat)}
-      return {policy:initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
+      return {policy:prepared?'prepared':initial>=limit?'warm':clock<limit?'steady':eligible&&local?'fallback':'fixed',
         targetMs:ms(limit*1000),clockAgeMs:ms(clock*1000),waitMs:ms(now-started),
-        firstProgressMs:first===null?null:ms(first),checks,steady}
+        firstProgressMs:first===null?null:ms(first),checks,steady:prepared?progress:steady}
     }
   }
   begin(ctx=null,score=null,next=null,ports=null,writing=false,preview=null,prepared=null,stable=false){
@@ -560,15 +567,29 @@ globalThis.StudioTiming=class StudioTiming {
   // Live warning, look through a rest only when it is about to be read.
   // Recheck every lane here so a last-moment addition keeps its own lead.
   canRead(due,now,score,next,ports=null,writing=false,blocked=false,noRest=blocked){
+    this.sceneCommit=false
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
       this.warningDepth=this.spareStep=this.sceneLead=false
     }
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
-      next.step!==0&&this.mode==='balanced'&&this.local(ports,writing)&&!ports?.notes&&score?.master
-    if(safe&&this.sceneLead&&next.scene===this.sceneEntry&&next.position<=2&&due<now+.288){
+      next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // During a sparse Balanced opening the scheduler can still be
+    // settling when it reaches the second half of the first phrase.
+    if(safe&&this.steps>=8&&this.steps<16&&this.sinceRestart===this.steps&&
+       this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&
+       this.futureSteps.length===0&&due<now+.112)return true
+    if(!safe)this.sceneLead=false
+    const live=this.mode==='live'&&next?.position===2&&window>=.208
+    const deep=this.mode==='balanced'&&next?.position===2&&window===.512&&
+      this.futureSteps.length>=4&&this.wakeGapMs>=40&&this.wakeGapMs<112
+    if(safe&&(live||this.mode==='balanced')&&this.sceneLead&&next.scene===this.sceneEntry&&
+       next.position<=2&&due<now+(deep ? .640 : .288)){
       this.sceneLead=false
+      this.sceneCommit=true
+      if(live)this.liveSceneReads++
+      if(deep)this.deepSceneReads++
       this.sceneReads++
       return true
     }
@@ -689,13 +710,14 @@ globalThis.StudioTiming=class StudioTiming {
     // pair. Never extend a pending manual launch, MIDI route or overdub.
     const paired=this.mode!=='stage'&&score.master>0&&!ports?.notes&&next.queued==null&&!next.resumeBars?.length
     if(!paired)this.cancelRollPair()
-    const running=paired&&this.mode==='balanced'&&this.sinceRestart>16&&this.denseReserve!==false
+    const transition=paired&&this.sinceRestart>16&&this.denseReserve!==false
+    const running=transition&&this.mode==='balanced'
     // Carry a short reserve into a busy automatic scene. Re-opening the
     // same scene, crossing a loop or requesting a launch cannot arm it.
-    if(!running||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
-    if(next.position===0)this.sceneEntry=running&&this.previewScene!=null&&
+    if(!transition||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(next.position===0)this.sceneEntry=transition&&this.previewScene!=null&&
       this.previewScene!==next.scene?next.scene:null
-    this.previewScene=running?next.scene:null
+    this.previewScene=transition?next.scene:null
     this.afterPair=running&&this.pairTail>=3
     if(!this.afterPair)this.tailUntil=null
     // A local roll following a busy chord can consume most of 208 ms
@@ -831,7 +853,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
-    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes')
+    if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
     if(this.steps)rows.push(this.late+'/'+this.steps+' late steps'+(this.late?' · worst '+this.worstMs.toFixed(1)+' ms':''),

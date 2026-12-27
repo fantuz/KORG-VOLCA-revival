@@ -133,6 +133,7 @@ jobs:
           node monotribe/test_clock_ui.cjs
           node monotribe/test_performance_ui.cjs
           node monotribe/test_ports_ui.cjs
+          node monotribe/test_reconnect235_ui.cjs
           node monotribe/test_clock_out_ui.cjs
           node monotribe/test_calibration_ui.cjs
           node monotribe/test_input_calibration_ui.cjs

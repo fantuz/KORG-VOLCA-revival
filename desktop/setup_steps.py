@@ -212,6 +212,11 @@ class ObservedUpgrade(upgrade.Upgrade):
             raise ValueError("Exclusive access unavailable after Windows exit")
         if not valid_exit_times(timing):
             raise ValueError("Missing or inconsistent Windows close timestamps")
+        # Keep this monotonic timestamp in the test checkpoint only.
+        # Exit samples are relative to origin, not to the wall-clock marker.
+        exe = next(row for row in rows if row["fileRole"] == "executable")
+        self.last_read = dict(stage=phase, elapsedMs=exe["samplesMs"][-1],
+                              observedMs=round(origin * 1000) + exe["samplesMs"][-1])
         self.readings.append(dict(**timing, files=rows,
                                   lastAvailableMs=delay + max(row["samplesMs"][-1] for row in rows)))
 
@@ -301,6 +306,22 @@ def busy_destination(app, setup, work, snapshot, trial):
         return record
 
 
+def observe_transition(app, step, previous):
+    """One read before invoking Setup. Never authorize, retry or delay replacement."""
+    source = {"rollback": "restart", "retry": "rollback"}.get(step)
+    if not source or not previous or previous["stage"] != source:
+        return
+    try:
+        code = guard.exclusive_error(app.executable)
+    except OSError:
+        code = -1
+    now = round(time.monotonic() * 1000)
+    delay = now - previous["observedMs"]
+    app.transition = dict(previous=source, step=step, lastClearMs=previous["elapsedMs"],
+                          gapMs=delay if delay >= 0 else None, beforeCode=code)
+    event("setup-handoff", "observed", **app.transition)
+
+
 def visit(step, state, setup, old, work):
     """Resume the verified installation in place. Never recreate an interrupted visit."""
     app = checks.WindowsInstall()
@@ -336,6 +357,7 @@ def visit(step, state, setup, old, work):
 
     # Only these four steps replace the installation. Restore and restart
     # are new driver processes at the unchanged path left by a prior step.
+    observe_transition(app, step, state.get("lastRead"))
     if step in ("seed", "rollback"):
         app.install(old, upgrade.PREVIOUS)
     if step in ("update", "retry"):
@@ -349,6 +371,7 @@ def visit(step, state, setup, old, work):
         trial.restored = state["restored"]
     version = upgrade.PREVIOUS if trial.step in (0, 2) else pack.VERSION
     result = checks.launch(app.executable, app.resources, version, trial)
+    state["lastRead"] = getattr(trial, "last_read", None)
     state.update(before=trial.before, snapshot=trial.saved, exits=trial.exits,
                  executable=str(trial.executable))
     if step == "restore":

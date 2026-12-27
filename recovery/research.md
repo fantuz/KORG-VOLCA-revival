@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 27 December 2026 · A blinking REC lamp has two explanations
+
+[KORG's recording instructions, page 15](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=15) describe a stopped tap that arms recording. REC blinks and another tap can make it go dark. That gives a concrete alternative explanation even for a blink followed by darkness.
+
+For a sequence save, check the [separate instructions on page 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16). Identify A or B, confirm stopped playback and silence, and follow the sustained REC press continuously through the end of blinking and the lamp going dark. If the hand is hidden, audio is missing or a cut interrupts the action, leave completion unknown. A startup choice, including the saved-pattern preference, cannot supply missing frames.
+
+In the [timeline](../workstation/guide-2.35.md#continuous-footage), mark a new segment at each edit, clock reset or unexplained jump. A clip of A saving and a later clip of B restarting cannot establish A's persistence. Keep the original media private, including untimed fragments. Even a confirmed panel save establishes neither a full memory image nor restoration after a failed update. No hardware read or write was attempted.
+
 ## 26 December 2026 · When can a save be placed before a power event?
 
 [KORG's sequence save instructions](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16) require seeing REC finish blinking. Establish which instrument and operation were filmed before marking the event. A startup preference describes a load choice, independent of sequence storage. A dark frame after a cut cannot establish when writing ended.

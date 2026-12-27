@@ -1,5 +1,11 @@
 # Release notes
 
+## [Studio 2.35 · Cold starts and MIDI reconnection](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.35.0)
+
+[Field guide](workstation/guide-2.35.md) · [Mac study](.github/workflows/studio-mac-235.yml) · [Tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
+
+Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts. The Windows installation test follows executable access across driver visits. Software tests only.
+
 ## [Studio 2.34 · Scene changes and MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.34.0)
 
 [Field guide](workstation/guide-2.34.md) · [Results and limitations](workstation/results-2.34.md) · [Paired Mac tests](.github/workflows/studio-mac-234.yml) · [Roadmap](workstation/roadmap-2.40.md)

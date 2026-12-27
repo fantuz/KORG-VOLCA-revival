@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.34
+# Volca Revival Studio 2.35
+
+**[2.35 guide](guide-2.35.md)** · Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts.
 
 **[2.34 guide](guide-2.34.md)** · Compare dense starts, read the timing before a late chord, check MONOTRIBE release warnings and review save events by recording.
 

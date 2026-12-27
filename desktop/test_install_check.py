@@ -434,7 +434,7 @@ class InstallTests(unittest.TestCase):
     def test_released_reader_after_ordinary_refusal_does_not_pass_or_repeat_setup(self):
         self.through_setup_step("restore")
         self.read_probe.reset_mock()
-        self.read_probe.side_effect = [32, 33, 0]
+        self.read_probe.side_effect = [0, 32, 33, 0]  # pre-Setup executable, then editor checks
 
         def refused(package, log, timeout):
             log.write_text("PRIVATE LOG\n" + probe_log("executable", 0)
@@ -446,7 +446,8 @@ class InstallTests(unittest.TestCase):
             self.run_setup_step("retry")
         self.assertEqual(exc.exception.returncode, 7)
         installer.assert_called_once()
-        self.assertEqual(self.read_probe.call_count, 3)
+        self.assertEqual(self.read_probe.call_count, 4)
+        self.assertEqual(self.read_probe.call_args_list[0].args[0], checks.WindowsInstall().executable)
         self.assertEqual(self.read_probe.call_args.args[0], checks.WindowsInstall().resources / "app/studio.html")
         journal = self.build / "install-progress.jsonl"
         events = [json.loads(line) for line in journal.read_text().splitlines()]
@@ -889,8 +890,11 @@ class InstallTests(unittest.TestCase):
               self.assertRaises(subprocess.CalledProcessError)):
             self.run_setup_step("retry")
         self.assertFalse(logs[0].exists())
-        self.read_probe.assert_not_called()
+        self.read_probe.assert_called_once_with(checks.WindowsInstall().executable)
         events = [json.loads(line) for line in journal.read_text().splitlines()]
+        linked = [r for r in events if r["phase"] == "setup-transition"][-1]
+        self.assertEqual((linked["previous"], linked["step"], linked["beforeCode"], linked["codes"],
+                          linked["exitCode"]), ("rollback", "retry", 0, [0], 7))
         probe = [r for r in events if r["phase"] == "setup-probe"][-1]
         self.assertEqual((probe["fileRole"], probe["reason"], probe["winerror"]), ("editor", "access-denied", 5))
         self.assertIn("access-denied", progress.summary(journal))

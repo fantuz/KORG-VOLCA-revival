@@ -188,6 +188,15 @@ class WindowsInstall:
             final = guard.parse(raw, final=True)
             placed = guard.placements(raw)
             marker = guard.BUSY in guard.decode(raw)
+        transition = getattr(self, "transition", None)
+        if transition:
+            self.transition = None
+            exe = [r for r in rows if r["fileRole"] == "executable"]
+            match = exe[0] if len(exe) == 1 else None
+            event("setup-transition", match["decision"] if match else "unknown", **transition,
+                  codes=match["codes"] if match else [],
+                  exitCode=failed.returncode if isinstance(failed, subprocess.CalledProcessError)
+                  else None if failed else 0)
         for row in rows:
             event("setup-probe", row["decision"], package=package.name, **row)
         for row in final:

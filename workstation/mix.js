@@ -66,7 +66,7 @@ globalThis.StudioMix = class StudioMix {
   static editWindow(score,parts,elapsed,remaining){
     return {score,elapsed,remaining,linked:score.linked,lengths:parts.map(l=>l.length),occupied:new Set()}
   }
-  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead}={}){
+  editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead,onFirst}={}){
     const lane=p.scenes[scene][i]
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
@@ -80,13 +80,14 @@ globalThis.StudioMix = class StudioMix {
     while(first&&frames[first-1].scene===scene)first--
     // Report the earliest pending occurrence. A later repetition in the same
     // queue may still accept an edit that missed the upcoming beat.
-    let outcome
+    let outcome,firstPending
     for(let k=0;k<frames.length;k++){
       const {scene:target,when,position,edit}=frames[k]
       if(target!==scene)continue
       const pos=Score.timeAt(p,i,position)
       if(pos===null||pos%lane.length!==n)continue
       if(add&&when<=this.ctx.currentTime)continue
+      firstPending??=frames[k]
       if(k<first||blocked||!edit||edit.score!==p||edit.linked!==p.linked||edit.lengths[i]!==lane.length){
         outcome??='unchanged'
         continue
@@ -119,6 +120,7 @@ globalThis.StudioMix = class StudioMix {
       for(const event of events)this.hit(p,i,event,when,mix,edit.elapsed,origin)
       outcome??='queued'
     }
+    if(add&&(outcome==='late'||outcome==='unchanged'))onFirst?.(firstPending)
     return outcome
   }
   static editFeedback(p,frames,shown,now,scene,i,n,outcome){
