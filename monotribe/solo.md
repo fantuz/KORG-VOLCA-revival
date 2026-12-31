@@ -1,0 +1,47 @@
+# MONOTRIBE Solo
+
+[Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Keyboard and MIDI guide](../workstation/guide-2.40.md) · [Sequence with MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Timing and tone tests](https://github.com/fantuz/KORG-VOLCA-revival/issues/310)
+
+[![Amber bass playing A2, with the voice waveform at the right](../workstation/solo-2.40.png)](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)
+
+Open the instrument on its own. Try **Amber bass** on the ribbon, then hold a note and turn **Cutoff** downward. Raise **Peak** slowly to hear which harmonics remain. **Glass pluck** uses a single burst of modulation at each attack. **Sample & hold** changes the tone while the note is held.
+
+## Where the MS-20 connection matters
+
+KORG identifies the [MS-10/MS-20 filter circuit](https://www.korg.com/uk/products/dj/monotribe/page_2.php) as the common element. The [MONOTRIBE manual, pages 11–12](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=11) specifies a 12 dB/octave low-pass response, three VCA envelopes, two continuous LFO ranges and a half-cycle mode. Those are the starting points for Solo. The [MS-20 Kit specification](https://www.korg.com/us/products/dj/ms_20kit/page_2.php) describes a wider instrument that would need a different signal path.
+
+| Section | Solo in Studio 2.40 | What a wider MS-20 model would add |
+| --- | --- | --- |
+| Source | One oscillator with saw, square and triangle waves plus white noise | Two independently tuned oscillators, pulse width and ring modulation |
+| Tone | Nonlinear drive into a resonant two-pole low-pass model | A distinct high-pass stage, additional control inputs and measured saturation behavior |
+| Articulation | Decay, gate and attack with last-note priority and glide | Two independent adjustable envelopes |
+| Movement | Slow, Fast or 1-shot to pitch, cutoff or both, with sample and hold as an extra shape | Patchable modulation routes and external signal processing |
+| Playing | Ribbon, computer keys, MIDI input, channel 10 drum triggers | Separate keyboard control, external trigger routing and patch cables |
+
+Solo runs the [oscillator, noise, modulation, filter and envelope](voice.js) together on the browser audio rendering thread. The sound generator keeps its phase during a slide. The panel sends parameter changes to the running voice. The three drums reuse the [analog drum model](audio.js). A patch stores sound controls, excluding the input port, channel and notes being held. The independent window needs neither the sequencer nor the Studio editor. It does not host plug-ins or accept external audio.
+
+## How close is the filter?
+
+The [measurement](measure_voice240.cjs) uses the same engine class as the worklet. It holds isolated triangle waves for half a second to settle, then measures the fundamental for one second at each pitch. Every reading compares cutoff **37** (approximately 310 Hz on the software scale) with cutoff **100** at the same pitch. Peak, drive, depth and noise are zero. The pitch measurement counts positive zero crossings at the reference setting.
+
+| Engine sample rate | 440 Hz | 880 Hz | 1,760 Hz | Change over the upper octave |
+| --- | ---: | ---: | ---: | ---: |
+| 44.1 kHz | −7.78 dB | −17.38 dB | −28.81 dB | −11.43 dB |
+| 48 kHz | −7.78 dB | −17.38 dB | −28.79 dB | −11.41 dB |
+| 96 kHz | −7.77 dB | −17.36 dB | −28.71 dB | −11.35 dB |
+
+At 440 Hz with cutoff **43**, increasing peak from 0 to 80 raised the fundamental by 8.5 dB at all three rates. These measurements characterize this software, including its saturation. They establish neither a component model nor an audible match to a particular unit.
+
+To compare two original instruments later, use isolated sustained notes recorded at matched pitch, waveform and levels. Preserve the dry recordings privately, note the knob positions and compare each unit individually. Useful measurements include the peak frequency at several cutoff positions, overtone balance, envelope rise and decay, and the change in level at high resonance. Keep uncertainty in the knob positions visible. No instrument connection or firmware operation is part of the software test.
+
+## Reproduce
+
+From the checkout with Node.js and Playwright installed, run the filter and MIDI checks separately.
+
+```sh
+node monotribe/measure_voice240.cjs
+node monotribe/test_solo_ui.cjs docs/solo.html
+node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
+```
+
+The last command replaces the input with a synthetic keyboard, waits for audio readiness and measures 16 isolated notes through a silent output. The clock is the browser’s rendering clock. It excludes controller scanning, interface transport, device buffers and acoustic delay. Follow [#310](https://github.com/fantuz/KORG-VOLCA-revival/issues/310) for measurements on real equipment.
