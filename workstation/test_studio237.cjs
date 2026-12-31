@@ -53,6 +53,26 @@ test('Stage prepares only fresh local chords with the normal wait and lead',()=>
   assert.equal(t.begin(ctx,score,next),.100)
   assert.ok(!t.prepareChord(ctx,score,next))
 })
+test('on the three early reads, a local drum edit still needs more than 6 ms',()=>{
+  for(const step of [3,47,53])for(const lead of [.005,.006,.007,.012]){
+    const {scene,position}=grid.steps[step-1]
+    const parts=score.scenes[scene]
+    const i=parts.findIndex((part,i)=>{
+      const n=Score.timeAt(score,i,position)
+      return i>=12&&n!==null&&Score.playEvents(score,scene,i,n,n+1).length
+    })
+    assert.ok(i>=12)
+    const edit=StudioMix.editWindow(score,parts,ticks=>ticks/192,1)
+    const frames=[{when:1+lead,scene,position,edit}]
+    const n=Score.timeAt(score,i,position)%parts[i].length
+    edit.occupied.add(i)
+    let hits=0
+    const mixer={ctx:{currentTime:1,state:'running'},voices:{live:[]},hit(){hits++}}
+    const result=StudioMix.prototype.editQueued.call(mixer,score,frames,scene,i,n,true,'test',{replace:true})
+    assert.equal(result,lead>.006?'queued':'late')
+    assert.equal(hits>0,lead>.006)
+  }
+})
 test('two independent poll windows keep two neighbors and stop at discontinuities',()=>{
   const t=new StudioTiming()
   for(const [n,v] of [[0,0],[5,.005],[10,.010],[90,.010],[99,.019],[200,.120],[211,.131],[226,.146],[231,.151]])t.wake(n,1,v)

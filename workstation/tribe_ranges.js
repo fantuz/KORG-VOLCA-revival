@@ -318,6 +318,7 @@ globalThis.TribeRanges=(()=>{
             if(pending&&!discard())return
             setClip(e.clip-1)
             render()
+            node('Events').open=true
             node(unit+span.field).focus()
           }
         }

@@ -23,6 +23,8 @@ Read the clock history after a stall. Each retained restart shows the counts of 
 
 ## Recording overlaps
 
+Try the [four-clip example and screenshot](https://github.com/fantuz/KORG-VOLCA-revival/blob/main/workstation/overlap-2.37.md). A shares a quarter second of conflicting save evidence. B has a different startup question.
+
 Load a MONOTRIBE recording timeline, choose **A** or **B**, and open **Review overlapping events** when it appears. Select a clip to inspect the relevant save or startup control. Confirm or discard pending changes first. Choosing a clip leaves the saved file unchanged.
 
 The review compares known labels over shared time in the same source and segment. Start times are inclusive and end times exclusive. For example, 100–400 and 300–500 share 300–400 ms. A third clip starting at 400 ms cannot contradict the first from time overlap alone. Missing times, unknown labels, other segments and the other instrument stay independent. A conflict can reflect a real change inside a broad interval. Check the original footage, then narrow the ranges or leave an event unknown. Timeline formats 1 through 5 remain readable.
