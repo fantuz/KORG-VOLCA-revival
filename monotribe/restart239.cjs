@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict')
 const {device}=require('./clock')
 const {player,restartGuard}=require('./ports')
-async function trial(pulse,cancellable,action,policy='drain',control=false){
+async function trial(pulse,cancellable,action,policy='drain',control=false,changed=false){
   let wall=0,held=false,duplicates=0,truncated=0,waiting=false,manualRelease=false,detached=false
   const heard=[],queue=[],safety=restartGuard(()=>wall)
   const port=Object.assign(new EventTarget(),{id:'old',name:'Test',state:'connected',connection:'closed',
@@ -26,7 +26,10 @@ async function trial(pulse,cancellable,action,policy='drain',control=false){
       heard.push([status,at])
     }
   }
-  if(cancellable)port.clear=()=>{tick(wall);queue.length=0}
+  if(cancellable)port.clear=()=>{
+    tick(wall)
+    if(!(policy==='retain'&&port.connection==='pending'))queue.length=0
+  }
   const access=Object.assign(new EventTarget(),{outputs:new Map([[port.id,port]])})
   const link=device('output',{ports(){},detach(lost,p,queueState){
     if(!lost)return
@@ -54,6 +57,11 @@ async function trial(pulse,cancellable,action,policy='drain',control=false){
     assert.equal(link.selected,'')
     if(policy==='discard')queue.length=0
     const sent=queue.length
+    if(changed){
+      access.outputs.delete(port.id)
+      port.id='new'
+      access.outputs.set(port.id,port)
+    }
     port.connection='closed'
     access.dispatchEvent(new Event('statechange'))
     assert.equal(link.selected,'')
@@ -65,7 +73,7 @@ async function trial(pulse,cancellable,action,policy='drain',control=false){
   }
   tick(wall)
   const wait=safety.remaining(port.id)
-  assert.equal(safety.remaining('another-output'),0)
+  assert.equal(safety.remaining('another-output'),action==='disconnect'?wait:0)
   if(wait&&!control){
     tick(wall+wait-1)
     assert.equal(safety.remaining(port.id),1)
@@ -87,7 +95,7 @@ async function trial(pulse,cancellable,action,policy='drain',control=false){
   tick(wall)
   assert.ok(held)
   waiting=true
-  tick(wall+100)
+  tick(wall+(policy==='retain'?260:100))
   assert.equal(held,!control)
   waiting=false
   next.stop()
@@ -95,7 +103,7 @@ async function trial(pulse,cancellable,action,policy='drain',control=false){
   assert.ok(!held)
   assert.equal(truncated,Number(control))
   assert.equal(heard.filter(([s])=>s===9).length,2)
-  return {pulse,cancellable,action,policy,control,before,wait,manualRelease,duplicates,truncated}
+  return {pulse,cancellable,action,policy,control,changed,before,wait,manualRelease,duplicates,truncated}
 }
 async function matrix(){
   const results=[]
@@ -107,4 +115,13 @@ async function matrix(){
   return results
 }
 if(require.main===module)matrix().then(rows=>console.log(JSON.stringify(rows))).catch(e=>{console.error(e);process.exitCode=1})
-module.exports={matrix}
+async function reconnect(){
+  const rows=[]
+  for(const changed of [false,true])for(const pulse of [215,239])for(const cancellable of [true,false]){
+    for(const policy of ['retain','discard'])
+      rows.push(await trial(pulse,cancellable,'disconnect',policy,false,changed))
+    if(cancellable||pulse===239)rows.push(await trial(pulse,cancellable,'disconnect','retain',true,changed))
+  }
+  return rows
+}
+module.exports={matrix,reconnect}

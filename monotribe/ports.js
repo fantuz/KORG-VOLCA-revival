@@ -200,7 +200,8 @@ globalThis.TribePorts=(()=>{
         // receiver. Never cancel that batch or clear an already idle queue.
         const expired=time>=guardAt||time>=finishTime&&time>=lastStamp
         if(!expired&&previous!==undefined)try{port.clear();cleared=true}catch{}
-        if(cleared||expired)until=0
+        // An accepted clear is a request, not a receipt from a MIDI adapter.
+        if(expired)until=0
         settle(time)
         if(expired)sounding.clear()
         if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
@@ -518,21 +519,29 @@ globalThis.TribePorts=(()=>{
       scene(step,phase){jump={at:step*24,rotation:phase*24}}}
   }
 
-  // Session only. Match the port ID, never the display name. A returning
-  // output must still be selected explicitly before it can be used.
+  // A device can reappear under another ID. Following a lost output apply
+  // the last known deadline to any route, even if clear() returned normally.
+  // This retains no device identity outside the current session.
   function restartGuard(now){
     const deadlines=new Map()
+    let unknown=0
     function remaining(id){
+      if(!id)return 0
       const time=now()
       for(const [key,until] of deadlines)if(until<=time)deadlines.delete(key)
-      return Math.ceil((deadlines.get(id)??time)-time)
+      return Math.ceil(Math.max(unknown-time,(deadlines.get(id)??time)-time))
     }
     function remember(receipt,cancellation){
-      if(!receipt||cancellation==='requested')return
+      if(!receipt)return
       const {id,until}=receipt
-      if(id&&Number.isFinite(until)&&until>now())deadlines.set(id,Math.max(deadlines.get(id)??0,until))
+      if(!Number.isFinite(until)||until<=now())return
+      if(cancellation!==undefined)unknown=Math.max(unknown,until)
+      else if(id)deadlines.set(id,Math.max(deadlines.get(id)??0,until))
     }
-    return {remaining,remember}
+    function lost(id){
+      unknown=Math.max(unknown,deadlines.get(id)??0)
+    }
+    return {remaining,remember,lost}
   }
 
   const signed=ms=>(ms>0?'+':'')+ms+' ms'
@@ -812,6 +821,7 @@ globalThis.TribePorts=(()=>{
           jitter?.select(false,[])
           const disconnected=lost&&type==='output'
           const risk=disconnected&&playback?.releaseCounts()
+          if(disconnected)safety.lost(port.id)
           silence(disconnected,queue)
           calibration.select(null,lost)
           if(type==='input'){
@@ -870,7 +880,8 @@ globalThis.TribePorts=(()=>{
               if(type==='output'&&changes.length){
                 const wait=safety.remaining(id)
                 routeEvent('Output selected manually · '+wait+' ms remaining on the previous queue.')
-                status('Output selected. Check for held notes before playing. No automatic restart.')
+                status('Output selected. Receiver state unknown. Check held notes before playing. '+
+                  (wait?'Wait '+wait+' ms. ':'')+'No automatic restart.')
               }
             }
           }

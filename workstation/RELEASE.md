@@ -1,4 +1,8 @@
-# Rehearse the whole show
+# Play a single instrument or rehearse several sets
+
+**[Studio 2.40 guide](../workstation/guide-2.40.md)** · [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/)
+
+Play an independent monophonic voice, queue up to four sets, prepare the opening and review seven private inventories. MONOTRIBE Live keeps the last known output deadline across device ID changes. Windows recovery checks the source again before copying the application. Both Apple architectures remain on hold. The complete download table below still points to 2.36.
 
 **[Studio 2.39 guide](../workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)
 
@@ -6,7 +10,7 @@
 
 Play a whole set once or twice, pause between bars, check scene changes and save a report. Inspect the old MIDI queue before restarting on the same port. Both Mac builds remain on hold. The download table lists the latest complete release.
 
-For the current milestone see the [2.39 validation download table](../workstation/results-2.39.md#validation-downloads). In the [full show test](../workstation/results-2.39.md#two-passes-of-three-songs) Edge retained every marker but shifted the schedule by 394 ms after a delayed callback. Check timing resets as well as bar order.
+See the [2.39 validation download table](../workstation/results-2.39.md#validation-downloads). In the [full show test](../workstation/results-2.39.md#two-passes-of-three-songs) Edge retained every marker but shifted the schedule by 394 ms after a delayed callback. Check timing resets as well as bar order.
 
 **[Studio 2.38 guide](../workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Results and limits](../workstation/results-2.38.md) · [Rehearsal example](../workstation/rehearsal-2.38.png)
 

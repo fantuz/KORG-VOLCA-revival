@@ -1,0 +1,103 @@
+'use strict'
+const assert=require('node:assert/strict'),test=require('node:test')
+for(const name of ['samples','synth','project','automation','benchmark','setlist','show',
+    '../recovery/preservation','../recovery/rig','../recovery/rig_refs','../recovery/transaction',
+    'archive','inspection','preservation_drill'])require('./'+name)
+const {reconnect}=require('../monotribe/restart239.cjs')
+const {restartGuard}=require('../monotribe/ports')
+const V=require('../monotribe/voice')
+test('three set identities survive two passes and invalid boundaries are rejected',()=>{
+  const scores=StudioSetlist.evening().projects
+  const plan=StudioShow.plan(scores,2,[1,1,1])
+  assert.deepEqual(plan.order.map(x=>[x.pass,x.set,x.localSong]),[[1,1,1],[1,2,1],[1,3,1],[2,1,1],[2,2,1],[2,3,1]])
+  for(const bad of [[],[1,1],[1,0,2],[1,1,1,1,1],[3.5],['3']])assert.throws(()=>StudioShow.plan(scores,1,bad))
+  assert.deepEqual(StudioShow.countMarkers(4,[1,2,2,4,9]),{missing:1,duplicates:1,unexpected:1,ordered:false})
+  assert.equal(StudioShow.countMarkers(3,[2,1,3]).ordered,false)
+})
+test('a private checklist cannot fill in unknown working or saved evidence or switch instruments',()=>{
+  const set=StudioSetlist.evening(),book=PreservationDrill.fixture().preservation
+  const units=structuredClone(book.manual)
+  for(const u of Object.values(units))delete u.note
+  book.report={units,programs:Array(32).fill('recorded'),references:Array(16).fill(1)}
+  units.keys.working='recorded'
+  units.bass.slots[0]='recorded'
+  units.kick.alias='another'
+  const input=JSON.stringify(book)
+  const r=PreservationDrill.review([set,book])
+  assert.equal(r.units.length,7)
+  assert.equal(r.songs,3)
+  assert.equal(r.units.find(i=>i.id==='kick').conflicts,16)
+  assert.equal(r.units.find(i=>i.id==='keys').working,'partial')
+  assert.equal(r.units.find(i=>i.id==='bass').conflicts,1)
+  assert.ok(r.units.every(i=>i.startup==='unknown'))
+  r.units.at(-1).startup='conflict'
+  const file=PreservationDrill.checklist(r)
+  assert.deepEqual(PreservationDrill.review([book,file,set]),r)
+  assert.equal(JSON.stringify(book),input)
+  assert.ok(!JSON.stringify(file).includes('Example only'))
+  file.units['monotribe-a'].alias=file.units['monotribe-b'].alias
+  for(const rows of [[set,file,book],[set,book,set],[set],[{...set,projects:[{}]},book]])
+    assert.throws(()=>PreservationDrill.review(rows))
+})
+test('a returning output under a changed ID waits even after a successful clear request',async()=>{
+  const rows=await reconnect()
+  for(const changed of [true,false]){
+    const group=rows.filter(r=>r.changed===changed),guarded=group.filter(r=>!r.control)
+    assert.equal(guarded.length,8)
+    assert.ok(guarded.every(r=>!r.truncated))
+    assert.equal(guarded.filter(r=>r.manualRelease).length,5)
+    assert.equal(group.filter(r=>r.control&&r.truncated).length,3)
+  }
+  let now=100
+  const guard=restartGuard(()=>now)
+  guard.remember({id:'old',until:350},'requested')
+  guard.remember({id:'new',until:200},'failed')
+  assert.equal(guard.remaining('new'),250)
+  assert.equal(guard.remaining(''),0)
+  now=349.8
+  assert.equal(guard.remaining('changed'),1)
+  now=350
+  assert.equal(guard.remaining('new'),0)
+  guard.remember({id:'old',until:440})
+  guard.lost('old')
+  assert.equal(guard.remaining('new'),90)
+})
+test('standalone voice pitches, presets, pedal, pitch wheel and priority',()=>{
+  const events=[],drums=[],changes=[]
+  const keys=V.keys(e=>events.push(e),(...d)=>drums.push(d),(...c)=>changes.push(c))
+  keys.down('local',44)
+  for(const b of [[144,66,98],[176,64,127],[144,66,0],[224,0,96],[153,42,72],[176,74,127]])keys.midi(b,1)
+  assert.equal(events.at(-1).note,67)
+  keys.midi([176,64,0],1)
+  assert.deepEqual(events.at(-1),{note:44,velocity:100,trigger:false})
+  assert.deepEqual(drums,[['hat',72]])
+  assert.deepEqual(changes,[['cutoff',100]])
+  keys.clear()
+  assert.deepEqual(events.at(-1),{panic:true})
+  for(const octave of V.menus.octave){
+    const p={...V.defaults,octave}
+    assert.equal(V.pitchAt(1,p)-V.pitchAt(0,p),17)
+    assert.equal(V.pitchAt(1,{...p,ribbon:'wide'}),114)
+    assert.equal(V.pitchAt(.5,{...p,ribbon:'narrow'})%1,.5)
+  }
+  for(const bad of [{peak:101},{wave:'wrong'},{level:NaN},{extra:'x'}])
+    assert.throws(()=>V.validate({...V.defaults,...bad}))
+})
+test('audio kernel has bounded output across rates and presets, releases, and silences on panic',()=>{
+  for(const rate of [44100,48000,96000])for(const values of Object.values(V.patches)){
+    const engine=new V.Engine(rate,V.validate({...V.defaults,...values}))
+    const out=new Float32Array(rate/4)
+    engine.command({note:60,velocity:127,trigger:true})
+    engine.render(out)
+    assert.ok(out.some(x=>Math.abs(x)>.001))
+    engine.command({patch:{...engine.p,peak:100,noise:100,level:100,rate:100,cutoff:100,depth:100}})
+    engine.command({note:127,velocity:127,trigger:true})
+    engine.render(out)
+    assert.ok(out.every(x=>Number.isFinite(x)&&Math.abs(x)<=.60001))
+    engine.command({off:true});engine.render(out)
+    assert.ok(out.slice(-128).every(x=>x===0))
+    engine.command({note:64,velocity:120,trigger:true});engine.render(out)
+    engine.command({panic:true});engine.render(out)
+    assert.ok(out.every(x=>x===0))
+  }
+})

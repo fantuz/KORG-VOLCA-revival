@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; worker-src data:; base-uri 'none'; form-action 'none'">
+<title>MONOTRIBE Solo · Volca Revival</title>
+<style>*{box-sizing:border-box}
+:root{--accent:#ff8057;--paper:#eae8de;--mint:#8be2c1;--ink:#191c20;--line:#43474c;--mono:Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#2b323a,#0d1014 76%);color:var(--paper);font:15px/1.4 system-ui,sans-serif;min-height:100vh}
+main{margin:auto;width:min(1088px,96%);padding:20px 0 40px}
+header,.top,.toolbar,.identity,nav,.strip,.tips,.pads,.routing,label,h2,.knobs,.screen div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.identity,.toolbar,nav,.top,.routing,.strip,.tips{flex-wrap:wrap}
+header{margin:0 4px 21px}
+.identity{letter-spacing:2px;font-weight:800;font-size:13px}
+.identity svg,summary{color:var(--mint)}
+a,summary{font-size:14px;text-underline-offset:4px}
+a{color:#d6d9df;text-decoration:none;margin-left:12px}
+a:hover{text-decoration:underline}
+.shell{background:linear-gradient(105deg,#3d4247,#2a2d31 68%,#3b4044);border-radius:20px;border:1px solid #596066;box-shadow:inset 0 2px #ffffff26,0 5px #17191d,0 15px 35px #0008;padding:22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.07em;line-height:1;font-weight:780}
+h1 b{font-size:12px;letter-spacing:2px;border:2px solid var(--accent);color:var(--accent);padding:2px 4px;border-radius:4px;vertical-align:middle;margin-left:7px}
+.top p{font:12px var(--mono);color:#c3c6cc;margin-top:7px}
+button,select{background:#26292e;color:var(--paper);border:1px solid #575d62;border-radius:6px;min-height:32px;padding:5px 10px;cursor:pointer;font:600 13px system-ui,sans-serif;max-width:100%}
+button{box-shadow:0 2px 0 #111417,inset 0 1px #ffffff0b}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:active,.pads .lit{background:var(--accent);color:#161719;transform:translateY(1px)}
+#panic{color:#ffb599;border-color:#a66d54}
+#panic:active{color:#121414}
+.rack{margin:20px 0 14px;display:grid;grid-template-columns:1fr 1.12fr 1fr 1fr;gap:2px;border-radius:10px;background:#505359;overflow:hidden}
+.rack section{padding:15px 18px;background:linear-gradient(155deg,#26292e,#1a1c20);display:flex;flex-direction:column;gap:9px}
+h2{font-size:18px;letter-spacing:.08em;border-bottom:1px solid #55595c;padding-bottom:7px;margin-bottom:3px}
+h2 span{font:12px var(--mono);letter-spacing:0;color:#adb5bb}
+label{font:12px var(--mono);text-transform:uppercase;color:#cdd2d5}
+.rack select{width:58%;font-size:13px}
+.knobs{justify-content:space-evenly;margin-top:auto;padding:8px 0 0}
+.knobs label{flex-direction:column;gap:6px;font-weight:600;flex:1}
+.knobs output{color:var(--mint);font-size:12px;white-space:nowrap;text-transform:none}
+.dial{position:relative;display:block;--d:65px;width:var(--d);height:var(--d);border-radius:50%;background:conic-gradient(from 220deg,var(--mint) var(--sweep),#555a60 var(--sweep) 280deg,transparent 280deg)}
+.dial:before,.dial:after{content:"";position:absolute}
+.dial:before{inset:5px;border-radius:50%;background:radial-gradient(at 38% 25%,#62656a,#303236 55%,#16181c 73%);border:2px solid #0c0e11;box-shadow:inset 0 2px 1px #ffffff4a,0 5px 6px #0008}
+.dial:after{top:13%;left:calc(50% - 2px);height:29%;width:4px;background:#fffbe8;border-radius:3px;transform:rotate(calc(var(--sweep) - 140deg));transform-origin:50% 127%;pointer-events:none}
+.dial input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:ns-resize;touch-action:none}
+.dial:focus-within{outline:2px solid white;outline-offset:3px}
+.rack .vcf{color:var(--ink);background:linear-gradient(140deg,#ece9dd,#b6b7b5)}
+.vcf h2 span,.vcf label,.vcf output{color:#292b2e}
+.vcf .knobs{margin:auto 0}
+.vcf .dial{--d:89px;--mint:#d65327}
+.vcf .dial:before{background:radial-gradient(at 38% 25%,#ffab78,#ea693b 64%,#a63410 74%);border-color:#a23f1d}
+.slider{display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;gap:9px;align-items:center;height:32px}
+.slider input{width:100%;min-width:0;accent-color:#a43813}
+.screen{border:1px solid #50575a;background:#0d1a19;box-shadow:inset 0 3px 6px #05080b;border-radius:6px;color:var(--mint);padding:5px 9px}
+.screen div{font:12px var(--mono)}
+#scope{display:block;width:100%;height:49px;background:repeating-linear-gradient(90deg,#5bafa919 0 1px,transparent 1px 23px)}
+.strip{margin:8px 0 12px}
+#range{color:#d9dcde;font:13px var(--mono);margin-right:auto}
+.pads button{background:#181a1e;border-top:3px solid #ed744b;padding:6px 15px}
+.pads button:active,.pads .lit{background:#ff9e74;color:#161719}
+kbd{font:12px var(--mono);color:#b2b9bf}
+#keys{position:relative;height:132px;background:#121418;border:5px solid #17191a;border-radius:8px;box-shadow:0 1px #ffffff4d;touch-action:none;cursor:crosshair;user-select:none}
+#keys button{position:absolute;bottom:0;width:9.09%;height:100%;border-radius:2px 2px 5px 5px;color:#33373b;background:linear-gradient(#bdbbb1,#f9f5e9 20%,#dfdace);border:1px solid #242a2b;box-shadow:inset 0 -4px #aaa69c;pointer-events:none;padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;gap:7px}
+#keys button.black{height:61%;top:0;width:5.6%;color:#f6f3eb;z-index:1;background:linear-gradient(90deg,#17191c,#333638 24%,#272829 86%,#101113);box-shadow:inset 0 -6px #15171a,0 3px 4px #0005}
+#keys button.lit{background:#ff895f;color:#17191c;box-shadow:inset 0 -3px #b64f29}
+#keys button:focus-visible{outline-offset:-4px;outline-color:#0b9397}
+.tips{font:12px var(--mono);margin-top:12px;color:#d0d2d5}
+.routing{margin:25px 2px 15px;justify-content:flex-start}
+#enable{background:var(--mint);color:var(--ink);border:0}
+#input{max-width:min(310px,100%)}
+#status{font-size:13px;color:#c5cdd3;flex:1 1 220px}
+details{padding:13px 2px;border-top:1px solid #3a4044;color:#c6ced3}
+summary{cursor:pointer}
+details p{max-width:83ch;margin:12px 0;line-height:1.6}
+@media(max-width:960px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.rack section{padding:12px}.shell{padding:14px}.top{gap:15px}.knobs{gap:5px}.vcf .dial{--d:78px}.rack select{max-width:165px}}
+@media(max-width:520px){.rack section{gap:6px;padding:9px 7px}.dial,.vcf .dial{--d:54px}label,.knobs output,h2 span{font-size:11px}.rack select{padding:3px;font-size:12px;min-height:28px;min-width:0;width:58%}.rack label{gap:2px;flex-wrap:wrap}.shell{padding:8px;border-radius:12px}.identity{font-size:12px}.toolbar{gap:6px}.toolbar button,.toolbar select{padding:5px}.top{padding:7px}.rack{margin:12px 0}.top p,#range{font-size:11px}#keys{height:101px}#keys button{font-size:11px}.tips{font-size:11px}.pads{width:100%}.pads button{flex:1;padding:6px}.screen{padding:3px 5px}#scope{height:36px}h2{font-size:15px}header{margin-bottom:12px}nav{gap:6px}a{font-size:12px;margin:0}.slider{display:grid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="identity"><svg width="30" height="28" viewBox="0 0 32 26" aria-hidden="true"><path d="M1 13H6L10 3 16 23 22 3 26 13H31" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>VOLCA REVIVAL</div>
+  <nav><a href="monotribe.html" target="_blank" rel="noopener">MONOTRIBE Live ↗</a><a href="./" id="studioLink" target="_blank" rel="noopener">Studio ↗</a></nav>
+</header>
+<section class="shell" aria-label="Instrument">
+  <div class="top">
+    <div><h1>monotribe <b>SOLO</b></h1><p>Monophonic synthesizer &nbsp; / &nbsp; Rhythm</p></div>
+    <div class="toolbar">
+      <label class="patch">Patch <select id="preset" aria-label="Patch"></select></label>
+      <button id="openPatch">Open</button><input hidden type="file" id="file" accept=".json">
+      <button id="savePatch">Save</button>
+      <button id="panic" title="Release all voices (Esc)">Panic</button>
+    </div>
+  </div>
+  <div class="rack">
+    <section><h2>VCO <span>01</span></h2>
+      <label>Wave<select id="wave"></select></label><label>Octave<select id="octave"></select></label>
+      <div class="knobs" data-knobs="noise,glide"></div>
+    </section>
+    <section class="vcf"><h2>VCF <span>12 dB / oct</span></h2>
+      <div class="knobs" data-knobs="cutoff,peak"></div>
+      <label class="slider">Drive <input type="range" id="drive" min="0" max="100"><output for="drive"></output></label>
+    </section>
+    <section><h2>LFO <span>02</span></h2>
+      <label>Wave<select id="mod"></select></label><label>Mode<select id="mode"></select></label>
+      <label>Target<select id="target"></select></label>
+      <div class="knobs" data-knobs="rate,depth"></div>
+    </section>
+    <section><h2>VCA <span>Out</span></h2>
+      <div class="screen">
+        <canvas id="scope" width="460" height="108" aria-label="Live voice waveform"></canvas>
+        <div><span id="power">STANDBY</span><strong id="pitch">—</strong></div>
+      </div>
+      <label>Envelope<select id="env"></select></label>
+      <div class="knobs" data-knobs="level,drums"></div>
+    </section>
+  </div>
+  <div class="playing">
+    <div class="strip">
+      <label>Ribbon<select id="ribbon"></select></label>
+      <span id="range"></span>
+      <div class="pads"><button id="kick">Kick <kbd>1</kbd></button><button id="snare">Snare <kbd>2</kbd></button><button id="hat">Hat <kbd>3</kbd></button></div>
+    </div>
+    <div id="keys" role="group" aria-label="Ribbon keyboard. Drag to slide."></div>
+    <div class="tips"><span>Press a key or slide across the ribbon</span><span>Octave <kbd>Z</kbd> <kbd>X</kbd> &nbsp; · &nbsp; Panic <kbd>Esc</kbd></span></div>
+  </div>
+</section>
+<div class="routing">
+  <button id="enable">Enable MIDI</button>
+  <select id="input" disabled aria-label="MIDI input"><option>No input</option></select>
+  <label>Channel <select id="channel"></select></label>
+  <span id="status" role="status">Play with the keyboard, mouse or touch. No MIDI input selected.</span>
+</div>
+<details><summary>Playing guide &amp; MIDI assignments</summary>
+<p>Start with low speaker volume. Play a single voice with last-note priority. Hold a key, press a second, then lift it to return to the first. Key snaps to semitones, Narrow glides over the printed range and Wide ignores octave. MIDI uses concert pitch. Computer keys follow the octave switch.</p>
+<p>Connect a keyboard with Enable MIDI, choose its input and set the synth channel. Channel 10 always plays kick (36), snare (38) and hat (42). Pitch bend spans two semitones either way. Use CC 64 for sustain, 1 for depth, 5 for glide, 7 for level, 71 for peak, 74 for cutoff and 76 for rate. These are Solo mappings. Nothing is sent back to a device.</p>
+<p>Slow modulation runs freely. Fast and 1-shot restart with every new note. Select 1-shot for a single half cycle. Save writes a local patch file, excluding device names and channel choice. Reopen it here. For sequencing and Flux recording use MONOTRIBE Live.</p>
+<p>This independent software model approximates the two-pole filter response. It contains no KORG firmware. Use Chrome or Edge over HTTPS for MIDI.</p>
+</details>
+</main>
+<script>// Rendered takes use only the sequencer timeline. Live ribbon and drum
+// monitoring use a separate, caller-provided Web Audio context.
+;(function () {
+  'use strict'
+
+  // This single-file page embeds the whole renderer in one script. Capture
+  // the shipped source once, before any project or MIDI data is received.
+  const moduleSource = typeof document==='object' ? document.currentScript?.textContent : null
+  const tau = 2 * Math.PI
+  const defaults = Object.freeze({
+    a: Object.freeze({wave:'saw', cutoff:1800, env:'decay'}),
+    b: Object.freeze({wave:'square', cutoff:1100, env:'gate'})
+  })
+  const analogDefaults = Object.freeze({
+    resonance:0, drive:0, depth:0, hold:24, target:'filter', seed:1, lfo:'hold',
+    drumModel:'classic', drumTune:0, drumDecay:100
+  })
+  const drumDefaults = Object.freeze({level:100,tune:0,decay:100})
+  const drumParts = ['kick','snare','hat']
+  const holds = Object.freeze([1,2,3,4,6,8,12,24,48,96])
+  function range(n, min, max) {
+    return Number.isInteger(n) && n >= min && n <= max
+  }
+  function isPitch(n) {
+    return Number.isFinite(n) && n >= 0 && n <= 127
+  }
+  function patchFor(unit, settings) {
+    const p = {...defaults[unit], ...analogDefaults, ...settings}
+    if (!['saw','triangle','square'].includes(p.wave) ||
+        !['attack','decay','gate'].includes(p.env) ||
+        !Number.isFinite(p.cutoff) || p.cutoff < 100 || p.cutoff > 10000 ||
+        !range(p.resonance,0,100) || !range(p.drive,0,100) || !range(p.depth,0,100) ||
+        !holds.includes(p.hold) || !['filter','pitch','both'].includes(p.target) ||
+        !range(p.seed,1,65535) || !['hold','triangle','saw','square','sine'].includes(p.lfo) ||
+        !['classic','analog'].includes(p.drumModel) || !range(p.drumTune,-12,12) ||
+        !range(p.drumDecay,25,200))
+      throw new RangeError('Invalid Monotribe sound settings')
+    if (p.drums!==undefined) {
+      if (!p.drums || typeof p.drums!=='object' || Array.isArray(p.drums) ||
+          Object.keys(p.drums).some(part=>!drumParts.includes(part)))
+        throw new RangeError('Invalid drum settings')
+      const voices = {}
+      for (const [part,params] of Object.entries(p.drums)) {
+        const voice = {...drumDefaults,...params}
+        if (!params || typeof params!=='object' || Array.isArray(params) ||
+            Object.keys(params).some(k=>!Object.hasOwn(drumDefaults,k)) ||
+            !range(voice.level,0,150) || !range(voice.tune,-12,12) || !range(voice.decay,25,200))
+          throw new RangeError('Invalid drum voice')
+        voices[part] = voice
+      }
+      p.drums = voices
+    }
+    return p
+  }
+  const drumGain = (patch,part) => (patch.drums?.[part] ?? drumDefaults).level/100
+  const frequency = pitch => 440 * 2 ** ((pitch-69)/12)
+  const quality = p => .96 * 2 ** (p.resonance/40)
+  const trim = p => (p.wave === 'square' ? .20 : .30) / (1 + p.resonance/160)
+
+  // An indexed noise source means a seek never needs to replay old samples.
+  // Seed and absolute hold number determine a bipolar value, even over rests.
+  function heldValue(seed,index) {
+    let value = Math.imul(seed,0x9e3779b1) + Math.imul(index,0x6d2b79f5)
+    value = Math.imul(value ^ value>>>16,0x7feb352d)
+    value = Math.imul(value ^ value>>>15,0x846ca68b)
+    return ((value ^ value>>>16) >>> 0) / 2147483648 - 1
+  }
+  // Four equal quarters per periodic cycle. Live and offline voices share
+  // this table, sampled in musical time, independent of note boundaries.
+  const width = 128, cycle = 4*width
+  function periodic(p) {
+    return Float32Array.from({length:cycle},(_,i)=>{
+      const phase = i/cycle
+      const value = p.lfo==='sine' ? Math.sin(tau*phase) :
+                    p.lfo==='square' ? (phase<.5 ? 1 : -1) :
+                    p.lfo==='saw' ? 2*phase-1 : 1-4*Math.abs(phase-.5)
+      return value*p.depth/100
+    })
+  }
+  const speed = (p,bpm,rate) => width * 96 * bpm / (rate * p.hold * 60)
+  function periodicControls(p,bpm,rate,first) {
+    if (!p.depth || p.lfo==='hold') return null
+    const table = periodic(p)
+    // Precompute the expensive tuning and filter operations. Interpolate
+    // per sample to avoid audibly stepping on long sweeps.
+    const pitch = p.target==='filter' ? null : table.map(x=>2**x)
+    const filter = p.target==='pitch' ? null :
+      table.map(x=>Math.tan(Math.PI * Math.min(.46,p.cutoff*2**(3*x)/rate)))
+    return {pitch, filter, offset:(first*24 % (p.hold*4))*width/p.hold, step:speed(p,bpm,rate)}
+  }
+  function lookup(table,phase) {
+    const i = Math.floor(phase)
+    return table[i] + (phase-i)*(table[(i+1)%cycle]-table[i])
+  }
+  // A control applies to the entire receiving unit, including future notes
+  // after a rest or linked handoff. Live preview uses the same conversions.
+  function applyControls(controls=[],state={volume:127,expression:127,tone:{}}) {
+    if (!Array.isArray(controls)) throw new RangeError('Expected MIDI controls')
+    for (const event of controls) {
+      if (!event || ![1,7,11,74].includes(event.cc) || !range(event.value,0,127))
+        throw new RangeError('Invalid MIDI control')
+      const {cc,value} = event
+      if (cc===7) state.volume = value
+      if (cc===11) state.expression = value
+      if (cc===1) state.tone.depth = Math.round(100*value/127)
+      if (cc===74) state.tone.cutoff = Math.round(100*100**(value/127))
+    }
+    return state
+  }
+  const modulated = (patch,controls) => ({...patch,...applyControls(controls).tone})
+  const scaleGain = state => state.volume*state.expression/(127*127)
+  const gain = controls => scaleGain(applyControls(controls))
+
+  function automate(rows,patch,bpm,rate,first,sample) {
+    const events = new Map()
+    for (const [index,row] of rows.entries()) {
+      if (row.controls===undefined) continue
+      if (!Array.isArray(row.controls)) throw new RangeError('Expected MIDI controls')
+      for (const c of row.controls) {
+        if (!range(c?.tick,0,23)) throw new RangeError('Invalid control tick')
+        const at = row.index*24+c.tick
+        const opening = c.tick===0 && rows[index-1]?.index!==row.index-1
+        if (!events.has(at)) events.set(at,{at,start:sample(row.index,c.tick),opening,changes:[]})
+        events.get(at).changes.push(c)
+      }
+    }
+    const state = applyControls()
+    const levels = [], tones = []
+    function addTone(at,depth,cutoff) {
+      const lfo = periodicControls({...patch,depth,cutoff},bpm,rate,first)
+      tones.push({at,depth,cutoff,lfo})
+    }
+    addTone(-1,patch.depth,patch.cutoff)
+    for (const {at,start,opening,changes} of [...events.values()].sort((a,b)=>a.at-b.at)) {
+      const before = scaleGain(state)
+      applyControls(changes,state)
+      const level = scaleGain(state)
+      if (level!==before) levels.push({start,level,opening})
+      const {depth=patch.depth,cutoff=patch.cutoff} = state.tone
+      const previous = tones.at(-1)
+      if (depth!==previous.depth || cutoff!==previous.cutoff) addTone(at,depth,cutoff)
+    }
+    return {levels,tones,index:0}
+  }
+  function mixUnit(out,unit,levels,rate) {
+    // CC7 and CC11 affect the full voice, including drum tails. Slew from
+    // the event onward so the preceding note is never edited retroactively.
+    let level=1, cursor=0
+    for (const [index,event] of levels.entries()) {
+      while (cursor<event.start) {
+        out[cursor]+=unit[cursor]*level
+        ++cursor
+      }
+      const duration = event.opening ? 0 : Math.round(rate*.003)
+      const next = levels[index+1]?.start ?? out.length
+      const end = Math.min(event.start+duration,next)
+      const current = level
+      while (cursor<end) {
+        out[cursor]+=unit[cursor]*level
+        ++cursor
+        level=current+(event.level-current)*(cursor-event.start)/duration
+      }
+      if (end===event.start+duration) level=event.level
+    }
+    for (;cursor<out.length; ++cursor) out[cursor]+=unit[cursor]*level
+  }
+  function checkRate(rate) {
+    if (!range(rate, 8000, 192000)) throw new RangeError('Expected 8000–192000 samples per second')
+  }
+
+  // Correct discontinuities within one sample of an edge (polyBLEP). The
+  // integrated correction rounds the slope changes of the triangle.
+  function edge(p, d) {
+    if (p < d) return -((1 - p/d) ** 2)
+    if (p > 1-d) return (1 + (p-1)/d) ** 2
+    return 0
+  }
+  function corner(p, d) {
+    const x = 1 - Math.min(p, 1-p)/d
+    return x > 0 ? x*x*x : 0
+  }
+  function oscillator(wave, p, d) {
+    if (wave === 'saw') return 2*p - 1 - edge(p,d)
+    const q = p < .5 ? p+.5 : p-.5
+    if (wave === 'square') return (p < .5 ? 1 : -1) + edge(p,d) - edge(q,d)
+    return 1 - 4*Math.abs(p-.5) + 4*d/3 * (corner(p,d) - corner(q,d))
+  }
+
+  function synth(out, rate, patch, note) {
+    const {wave,env} = patch
+    const drive = patch.drive / 20, scale = drive ? 1/Math.tanh(drive) : 1
+    const damping = 1/quality(patch)
+    const length = note.end - note.start
+    const attack = Math.min(length*.45, rate * (env === 'attack' ? .045 : .0015))
+    const release = Math.min(length*.3, rate*.005)
+    const decay = env === 'decay' ? Math.exp(-1/(rate*.115)) : 1
+    let p = 0, z1 = 0, z2 = 0, gain = trim(patch)
+    let level = note.segments[0].level
+    let delta, g, previous
+    // A tie carries oscillator phase, filter state and envelope through the
+    // boundary. Slew volume independently so a quiet pad can open into a loud one.
+    for (const segment of note.segments) {
+      const {lfo} = segment
+      const changing = previous!==undefined && previous!==lfo
+      const clock = lfo || previous
+      const base = frequency(segment.pitch)/rate
+      const target = lfo?.pitch ? base : Math.min(.46,base)
+      const cutoff = Math.tan(Math.PI * Math.min(.46, segment.cutoff/rate))
+      delta ??= target
+      g ??= cutoff
+      // Retain phase and both integrator states when a held ribbon moves.
+      const glide = Math.min(segment.end - segment.start, Math.round(rate*.0015))
+      const bend = (target - delta)/glide, sweep = (cutoff - g)/glide
+      const fade = Math.min(segment.end - segment.start, Math.round(rate*.003))
+      const change = (segment.level - level)/fade
+      for (let i=segment.start; i<segment.end; ++i) {
+        // Two-pole state-variable low-pass with trapezoidal integrators.
+        // The feedback and cutoff can move without resetting filter history.
+        const phase = clock ? (clock.offset + i*clock.step)%cycle : 0
+        let step = lfo?.pitch ? Math.min(.46,delta*lookup(lfo.pitch,phase)) : Math.min(.46,delta)
+        let pole = lfo?.filter ? lookup(lfo.filter,phase) : g
+        if (changing && i-segment.start<glide) {
+          const blend = (i-segment.start)/glide
+          const oldStep = previous?.pitch ? Math.min(.46,delta*lookup(previous.pitch,phase)) : Math.min(.46,delta)
+          const oldPole = previous?.filter ? lookup(previous.filter,phase) : g
+          step = oldStep + blend*(step-oldStep)
+          pole = oldPole + blend*(pole-oldPole)
+        }
+        const x = oscillator(wave, p, step)
+        const band = (z1 + pole*(x-z2))/(1 + pole*(pole+damping))
+        const low = z2 + pole*band
+        z1 = 2*band - z1
+        z2 = 2*low - z2
+        const y = drive ? Math.tanh(drive * low) * scale : low
+        p += step
+        if (p >= 1) --p
+        const envelope = Math.min(1, (i-note.start)/attack, (note.end-1-i)/release)
+        out[i] += y * gain * level * envelope
+        if (i - segment.start < glide) {
+          delta = i+1 === segment.start+glide ? target : delta+bend
+          g = i+1 === segment.start+glide ? cutoff : g+sweep
+        }
+        if (i - segment.start < fade)
+          level = i+1 === segment.start+fade ? segment.level : level+change
+        gain *= decay
+      }
+      previous = lfo
+    }
+  }
+
+  // Build the three mono drum voices once per rate. A fixed noise stream
+  // makes export repeatable. Repeated hits choke the previous hit on that part.
+  let kit
+  function drums(rate,offset,duration) {
+    if (kit?.rate===rate && kit.offset===offset && kit.duration===duration) return kit
+    const tune = 2**(offset/12), stretch = duration/100
+    let seed = 0x6287
+    function noise() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 2147483648 - 1
+    }
+    const kick = new Float32Array(Math.ceil(rate*.42*stretch))
+    const snare = new Float32Array(Math.ceil(rate*.23*stretch))
+    const hat = new Float32Array(Math.ceil(rate*.11*stretch))
+    const s = Math.min(1, rate/26000)
+    const metalTune = Math.min(rate/26000,s*tune)
+    let snareLow = 0, hatLow = 0
+    const snareCut = 1 - Math.exp(-tau*1300*Math.sqrt(tune)/rate)
+    const hatCut = 1 - Math.exp(-tau*4900*s*Math.sqrt(tune)/rate)
+    for (let i=0; i<kick.length; ++i) {
+      const t = i/rate
+      const snap = Math.exp(-t/.0025)
+      const phase = tau*tune * (51*t + 1.6*(1-Math.exp(-t/.016)) + .48*(1-snap))
+      kick[i] = Math.min(1,t/.0007) * (.53 * Math.exp(-t/(.072*stretch)) *
+        Math.tanh(1.55*Math.sin(phase)) + .065*snap*noise())
+      if (i < snare.length) {
+        const n = noise()
+        snareLow += snareCut * (n-snareLow)
+        const body = .18*Math.sin(tau*tune*(187*t + .4*(1-Math.exp(-t/.009)))) +
+                     .08*Math.sin(tau*tune*313*t)
+        snare[i] = Math.min(1,t/.0005) * (body*Math.exp(-t/(.029*stretch)) +
+          (n-snareLow)*(.37*Math.exp(-t/(.045*stretch)) + .16*snap))
+      }
+      if (i < hat.length) {
+        const n = noise()
+        hatLow += hatCut * (n-hatLow)
+        const metal = Math.sin(tau*metalTune*6413*t) + Math.sin(tau*metalTune*8311*t) + Math.sin(tau*metalTune*11083*t)
+        hat[i] = Math.min(1,t/.0003) * Math.exp(-t/(.018*stretch)) * (.24*(n-hatLow) + .046*metal)
+      }
+    }
+    kit = {rate, offset, duration, kick, snare, hat}
+    return kit
+  }
+
+  // Optional drum model. A band-pass section with unity peak gain shapes
+  // the wire and metal noise. Keep its centre below Nyquist at low rates.
+  function bandpass(rate,hz,q) {
+    const g = Math.tan(Math.PI*Math.min(.42,hz/rate))
+    const k = 1/q, a = 1/(1+g*(g+k))
+    let z1=0, z2=0
+    return x=>{
+      const band = (z1 + g*(x-z2))*a
+      z1 = 2*band-z1
+      z2 += 2*g*band
+      return k*band
+    }
+  }
+  function analogDrum(rate,offset,duration,part) {
+    const tune = 2**(offset/12), stretch = duration/100
+    const tail = {kick:.72, snare:.36, hat:.15}[part]
+    const voice = new Float32Array(Math.ceil(tail*stretch*rate))
+    // Separate fixed streams make strikes independent of kit build order.
+    const seed = {kick:13, snare:17, hat:19}[part]
+    if (part==='kick') {
+      const click = bandpass(rate,2800,1)
+      for (let i=0; i<voice.length; ++i) {
+        const t = i/rate
+        // Integrate two exponential pitch drops, a beater transient and
+        // the slower sweep into the sustained fundamental at 49 Hz.
+        const phase = tau*tune*(49*t + 2.9*(1-Math.exp(-t/.025)) + .78*(1-Math.exp(-t/.0036)))
+        const drum = Math.sin(phase) + .16*Math.sin(1.97*phase)*Math.exp(-t/.018)
+        const body = Math.tanh(1.7*drum)*Math.exp(-t/(.108*stretch))
+        const tap = click(heldValue(seed,i))*Math.exp(-t/.003)
+        voice[i] = Math.min(1,t/.00065)*(.61*body + .17*tap)
+      }
+    } else if (part==='snare') {
+      const wire = bandpass(rate,3100*Math.sqrt(tune),.75)
+      const snap = bandpass(rate,6300*Math.sqrt(tune),1.6)
+      for (let i=0; i<voice.length; ++i) {
+        const t = i/rate, n = heldValue(seed,i)
+        const phase = tau*tune*(178*t + .49*(1-Math.exp(-t/.008)))
+        const skin = .23*Math.sin(phase) + .12*Math.sin(1.63*phase)
+        const body = skin*Math.exp(-t/(.044*stretch))
+        const wires = .58*wire(n)*Math.exp(-t/(.057*stretch))
+        const crack = .48*snap(n)*Math.exp(-t/.007)
+        voice[i] = Math.min(1,t/.00045)*Math.tanh(body+wires+crack)
+      }
+    } else {
+      // Inharmonic square oscillators excite a narrow metallic band.
+      // A separate noise burst gives the initial closed-hat strike.
+      const scale = Math.min(1,rate/28000)*tune
+      const steps = [389,527,711,867,1024,1531].map(hz=>hz*scale/rate)
+      const phases = steps.map((_,i)=>i*.139)
+      const ring = bandpass(rate,8500*Math.sqrt(tune),1.8)
+      const tick = bandpass(rate,10300*Math.sqrt(tune),1.1)
+      for (let i=0; i<voice.length; ++i) {
+        const t = i/rate
+        let sum=0
+        for (let j=0; j<steps.length; ++j) {
+          sum += oscillator('square',phases[j],steps[j])
+          phases[j] += steps[j]
+          if (phases[j]>=1) --phases[j]
+        }
+        const metal = .24*ring(sum)*Math.exp(-t/(.022*stretch))
+        const hiss = .37*tick(heldValue(seed,i))*Math.exp(-t/(.011*stretch))
+        voice[i] = Math.min(1,t/.0003)*Math.tanh(metal+hiss)
+      }
+    }
+    return voice
+  }
+  // Lazily build only the parts in use. Bound the cache while tuning and
+  // retain enough voices for simultaneous A/B kits without rebuilding rolls.
+  const voices = new Map()
+  function drumVoice(rate,patch,part) {
+    // Kit-wide tuning and decay belong to the analog model. Individual
+    // voices work on either kit, with independent loudness and timing.
+    const classic = patch.drumModel==='classic'
+    const params = patch.drums?.[part] ?? drumDefaults
+    const tune = classic ? params.tune : patch.drumTune + params.tune
+    const decay = classic ? params.decay : patch.drumDecay*params.decay/100
+    const key = [rate,patch.drumModel,tune,decay,part].join('/')
+    if (!voices.has(key)) {
+      if (voices.size>=12) voices.delete(voices.keys().next().value)
+      voices.set(key,classic ? drums(rate,tune,decay)[part] : analogDrum(rate,tune,decay,part))
+    }
+    return voices.get(key)
+  }
+
+  // Render one uninterrupted run on one instrument. End its tails when
+  // control passes to the other unit, even if the same pad plays on both.
+  function playRun(rows, sample, rate, out, patch, automation) {
+    const parts = {kick:[], snare:[], hat:[]}
+    const notes = []
+    for (const row of rows) {
+      for (const hit of row.hits) {
+        if (!Object.hasOwn(parts,hit.part) || !range(hit.tick,0,23) || !range(hit.level,1,127))
+          throw new RangeError('Invalid drum strike')
+        const track = parts[hit.part], start = sample(row.index,hit.tick)
+        if (track.length && track.at(-1).start >= start)
+          throw new RangeError('Duplicate or unordered drum strike')
+        track.push({start, level:hit.level/127*drumGain(patch,hit.part)})
+      }
+      for (const n of row.notes) {
+        const flux = n.flux === true
+        if (!isPitch(n.pitch) || !range(n.tick,0,23) || !range(n.gate,1,24-n.tick) ||
+            (n.flux !== undefined && typeof n.flux !== 'boolean') ||
+            (!flux && !Number.isInteger(n.pitch)) ||
+            !range(row.volume,0,127) || typeof n.tie !== 'boolean')
+          throw new RangeError('Invalid synth segment')
+        const start = sample(row.index,n.tick), end = sample(row.index,n.tick+n.gate)
+        let note = notes.at(-1)
+        if (n.tie) {
+          if (note?.end !== start || note.flux !== flux || (!flux && note.pitch !== n.pitch))
+            throw new RangeError('Tie requires a contiguous pitch or ribbon stroke')
+        } else {
+          if (note && note.end > start) throw new RangeError('Overlapping synth notes')
+          note = {start, pitch:n.pitch, flux, segments:[]}
+          notes.push(note)
+        }
+        note.end = end
+        // Split at controller changes and holds without adding attacks.
+        for (let tick=n.tick; tick<n.tick+n.gate;) {
+          const at = row.index*24 + tick
+          const {tones} = automation
+          while (tones[automation.index+1]?.at<=at) ++automation.index
+          const {depth,cutoff,lfo} = tones[automation.index]
+          const nextChange = tones[automation.index+1]?.at ?? Infinity
+          const nextHold = depth && !lfo ? patch.hold-at%patch.hold : Infinity
+          const next = Math.min(n.tick+n.gate,tick+nextHold,tick+(nextChange-at))
+          const value = lfo ? 0 : depth*heldValue(patch.seed,Math.floor(at/patch.hold))/100
+          note.segments.push({start:sample(row.index,tick), end:sample(row.index,next),lfo,
+            pitch:n.pitch + (patch.target === 'filter' ? 0 : 12*value),
+            cutoff:cutoff * (patch.target === 'pitch' ? 1 : 2 ** (3*value)),
+            level:row.volume/127})
+          tick = next
+        }
+      }
+    }
+    for (const note of notes) synth(out, rate, patch, note)
+    const limit = sample(rows.at(-1).index,24)
+    for (const [part,hits] of Object.entries(parts)) {
+      if (!hits.length) continue
+      const voice = drumVoice(rate,patch,part)
+      for (let h=0; h<hits.length; ++h) {
+        const {start,level} = hits[h]
+        const length = Math.min(voice.length, (hits[h+1]?.start ?? limit) - start)
+        const release = Math.min(length*.25, rate*.003)
+        for (let i=0; i<length; ++i)
+          out[start+i] += voice[i] * level * Math.min(1,(length-1-i)/release)
+      }
+    }
+  }
+
+  function render(frames, bpm, rate=44100, settings={}) {
+    checkRate(rate)
+    if (!range(bpm,40,240)) throw new RangeError('Expected a tempo of 40–240 BPM')
+    if (!Array.isArray(frames) || frames.length > 128) throw new RangeError('Invalid frame count')
+    if (!frames.length) return new Float32Array()
+    const first = frames[0].index, last = frames.at(-1).index
+    let previous = first
+    const seen = {a:-1, b:-1}
+    for (const f of frames) {
+      if (!Number.isSafeInteger(f.index) || !Number.isSafeInteger(f.index*24+23) ||
+          f.index < 0 || f.index < previous ||
+          f.index-first >= 64 || !['a','b'].includes(f.unit) || seen[f.unit] === f.index ||
+          !Array.isArray(f.notes) || f.notes.length > 24 || !Array.isArray(f.hits) || f.hits.length > 24)
+        throw new RangeError('Expected up to 64 ordered positions on A and B')
+      previous = f.index
+      seen[f.unit] = f.index
+    }
+    // Round each boundary from the window origin. Rounding individual tick
+    // lengths would shift the final beat at tempos such as 137 BPM.
+    const sample = (index,tick) => Math.round(((index-first)*24+tick)*15*rate/(24*bpm))
+    const out = new Float32Array(sample(last,24))
+    for (const unit of ['a','b']) {
+      const patch = patchFor(unit,settings[unit])
+      const rows = frames.filter(f => f.unit === unit)
+      const automation = automate(rows,patch,bpm,rate,first,sample)
+      const buffer = automation.levels.length ? new Float32Array(out.length) : out
+      for (let i=0; i<rows.length;) {
+        let j = i+1
+        while (j < rows.length && rows[j].index === rows[j-1].index+1) ++j
+        playRun(rows.slice(i,j), sample, rate, buffer, patch, automation)
+        i = j
+      }
+      if (buffer!==out) mixUnit(out,buffer,automation.levels,rate)
+    }
+    for (let i=0; i<out.length; ++i) out[i] = .90 * Math.tanh(out[i])
+    return out
+  }
+
+  // Playback, worker revisions and WAV export share pattern boundaries.
+  // A plan contains only already checked frames, patches and order indices.
+  function arrange({loops,order,length},bpm,rate) {
+    const buffers = new Map()
+    for (const [key,{frames,patch}] of loops)
+      buffers.set(key,render(frames,bpm,rate,patch))
+    const count = length*order.length
+    if (order.length===1) return {count,samples:buffers.get(order[0])}
+    const samples = new Float32Array(Math.round(rate*count*15/bpm))
+    order.forEach((key,i)=>{
+      const at = Math.round(rate*i*length*15/bpm)
+      samples.set(buffers.get(key).subarray(0,samples.length-at),at)
+    })
+    return {count,samples}
+  }
+  function worker() {
+    if (!moduleSource || typeof Worker!=='function') throw Error('Background rendering unavailable')
+    // No imports, network requests, or interpolation of project data. Only
+    // the mono PCM buffer is transferred back to the window.
+    const code = new Blob([moduleSource,`
+      self.onmessage = ({data})=>{
+        const result = TribeAudio.arrange(data.plan,data.bpm,data.rate)
+        self.postMessage(result,[result.samples.buffer])
+      }`],{type:'text/javascript'})
+    const url = URL.createObjectURL(code)
+    try { return new Worker(url) }
+    finally { URL.revokeObjectURL(url) }
+  }
+
+  // The preview starts the LFO on contact. A short control buffer clocks
+  // it on the audio thread, even between pointer moves.
+  function modulation(ctx, p, bpm, osc, filter, node) {
+    const count = p.lfo==='hold' ? 256 : 4
+    const source = node(ctx.createBufferSource())
+    const buffer = ctx.createBuffer(1,width*count,ctx.sampleRate)
+    const samples = buffer.getChannelData(0)
+    if (p.lfo==='hold') {
+      for (let i=0; i<count; ++i)
+        samples.fill(heldValue(p.seed,i)*p.depth/100, i*width, (i+1)*width)
+    } else samples.set(periodic(p))
+    source.buffer = buffer
+    source.loop = true
+    source.playbackRate.value = speed(p,bpm,ctx.sampleRate)
+    function send(target,cents) {
+      const amount = node(ctx.createGain())
+      amount.gain.value = cents
+      source.connect(amount)
+      amount.connect(target)
+    }
+    if (p.target !== 'filter') send(osc.detune,1200)
+    if (p.target !== 'pitch') send(filter.detune,3600)
+    return source
+  }
+
+  // One native voice per ribbon contact. Its release stage is independent
+  // of the VCA so even a quick tap during the attack ends without a step.
+  function live(ctx, settings, bpm=120) {
+    const p = patchFor('a',settings)
+    if (!Number.isFinite(bpm) || bpm<40 || bpm>240) throw new RangeError('Invalid preview tempo')
+    const nodes = []
+    let osc, control, expression, release, done=false
+    function node(n) { nodes.push(n); return n }
+    function cleanup() {
+      for (const n of nodes) n.disconnect()
+      nodes.length = 0
+      if (osc) osc.onended = null
+      osc = control = expression = release = null
+    }
+    function check(pitch, volume) {
+      if (!isPitch(pitch) || !Number.isFinite(volume) || volume<0 || volume>127)
+        throw new RangeError('Invalid ribbon pitch or level')
+    }
+    function start(pitch,volume=100) {
+      if (done || osc) return
+      check(pitch,volume)
+      try {
+        osc = node(ctx.createOscillator())
+        const filter = node(ctx.createBiquadFilter())
+        const vca = node(ctx.createGain())
+        expression = node(ctx.createGain())
+        release = node(ctx.createGain())
+        osc.type = p.wave === 'saw' ? 'sawtooth' : p.wave
+        osc.frequency.value = frequency(pitch)
+        filter.type = 'lowpass'
+        filter.frequency.value = p.cutoff
+        filter.Q.value = 20*Math.log10(quality(p))
+        osc.connect(filter)
+        if (p.drive) {
+          // Leave headroom at the shaper input for the resonant peak.
+          const input = node(ctx.createGain()), shape = node(ctx.createWaveShaper())
+          input.gain.value = 1/6
+          const d = p.drive/20
+          shape.curve = Float32Array.from({length:2049},(_,i)=>
+            Math.tanh(6*d*(i/1024-1))/Math.tanh(d))
+          filter.connect(input)
+          input.connect(shape)
+          shape.connect(vca)
+        } else filter.connect(vca)
+        if (p.depth) control = modulation(ctx,p,bpm,osc,filter,node)
+        vca.connect(expression)
+        expression.connect(release)
+        release.connect(ctx.destination)
+        expression.gain.value = volume/127
+        const now = ctx.currentTime, peak = now + (p.env==='attack' ? .045 : .0015)
+        vca.gain.setValueAtTime(0,now)
+        vca.gain.linearRampToValueAtTime(trim(p),peak)
+        if (p.env==='decay') vca.gain.setTargetAtTime(0,peak,.115)
+        osc.onended = cleanup
+        control?.start(now)
+        osc.start(now)
+      } catch (error) {
+        done = true
+        cleanup()
+        throw error
+      }
+    }
+    function move(pitch,volume=100) {
+      if (done || !osc) return
+      check(pitch,volume)
+      const now = ctx.currentTime
+      osc.frequency.setTargetAtTime(frequency(pitch),now,.0015)
+      expression.gain.setTargetAtTime(volume/127,now,.003)
+    }
+    function stop() {
+      if (done) return
+      done = true
+      if (!osc) return
+      const now = ctx.currentTime
+      release.gain.setValueAtTime(1,now)
+      release.gain.linearRampToValueAtTime(0,now+.006)
+      control?.stop(now+.007)
+      osc.stop(now+.007)
+      if (ctx.state!=='running') cleanup()
+    }
+    return {start,move,stop}
+  }
+
+  // MIDI drum monitor. Reuse the renderer's exact strike at the context
+  // rate. Each caller can choke its own previous voice without muting B.
+  const buffers = new WeakMap()
+  function hit(ctx,settings,part,level=100) {
+    if (!drumParts.includes(part) || !range(level,0,127))
+      throw new RangeError('Invalid drum strike')
+    const p = patchFor('a',settings)
+    checkRate(ctx.sampleRate)
+    const volume = .90*level/127*drumGain(p,part)
+    if (!volume) return {stop(){}}
+    const voice = drumVoice(ctx.sampleRate,p,part)
+    let cache = buffers.get(ctx)
+    if (!cache) buffers.set(ctx,cache=new WeakMap())
+    if (!cache.has(voice)) {
+      const buffer = ctx.createBuffer(1,voice.length,ctx.sampleRate)
+      const data = buffer.getChannelData(0), release = ctx.sampleRate*.003
+      for (let i=0; i<data.length; ++i)
+        data[i] = voice[i]*Math.min(1,(data.length-1-i)/release)
+      cache.set(voice,buffer)
+    }
+    let source = ctx.createBufferSource(), gain = ctx.createGain(), done = false
+    function cleanup() {
+      done = true
+      source.onended = null
+      source.disconnect()
+      gain.disconnect()
+      source = gain = null
+    }
+    try {
+      source.buffer = cache.get(voice)
+      gain.gain.value = volume
+      source.connect(gain)
+      gain.connect(ctx.destination)
+      source.onended = cleanup
+      source.start(ctx.currentTime)
+    } catch (error) {
+      cleanup()
+      throw error
+    }
+    return {stop(){
+      if (done) return
+      done = true
+      const now = ctx.currentTime
+      gain.gain.setValueAtTime(volume,now)
+      gain.gain.linearRampToValueAtTime(0,now+.003)
+      source.stop(now+.004)
+      if (ctx.state!=='running') cleanup()
+    }}
+  }
+
+  function wav(samples, rate=44100) {
+    checkRate(rate)
+    if (!(samples instanceof Float32Array)) throw new TypeError('Expected mono Float32 samples')
+    const bytes = new Uint8Array(44 + 2*samples.length)
+    const view = new DataView(bytes.buffer)
+    const label = (at,s) => {
+      for (let i=0; i<s.length; ++i) bytes[at+i] = s.charCodeAt(i)
+    }
+    label(0,'RIFF')
+    view.setUint32(4,bytes.length-8,true)
+    label(8,'WAVEfmt ')
+    view.setUint32(16,16,true)
+    view.setUint16(20,1,true)
+    view.setUint16(22,1,true)
+    view.setUint32(24,rate,true)
+    view.setUint32(28,rate*2,true)
+    view.setUint16(32,2,true)
+    view.setUint16(34,16,true)
+    label(36,'data')
+    view.setUint32(40,bytes.length-44,true)
+    for (let i=0; i<samples.length; ++i) {
+      const x = samples[i]
+      if (!Number.isFinite(x)) throw new RangeError('Invalid PCM sample')
+      view.setInt16(44+2*i,Math.round(Math.max(-32768, Math.min(32767, x*32768))),true)
+    }
+    return bytes
+  }
+
+  globalThis.TribeAudio = Object.freeze({render, wav, arrange, worker, defaults, analogDefaults, holds,
+    live, hit, modulated, gain})
+  if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.TribeAudio
+})()
+</script>
+<script>// External MIDI clock follower. Receiving timing never requires a MIDI output.
+'use strict'
+globalThis.TribeClock = (() => {
+  const timeout = 250
+
+  // Only capture reads these times. Never move a clock, monitor or send
+  // because an incoming message has a calibration offset. A timestamp must
+  // be on the page's monotonic clock and within the clock-loss window.
+  function inputTime(stamp,received){
+    return Number.isFinite(stamp)&&stamp>=0&&stamp<=received+1&&received-stamp<timeout?
+      stamp:received
+  }
+  function inputStep(step,pulseStamp,bpm,time,offset){
+    // Raw receipt can advance at most one external pulse. The signed edit
+    // belongs to the recording and may cover more than one pulse.
+    const rate=bpm/15000
+    return step+Math.min(1/6,(time-pulseStamp)*rate)+offset*rate
+  }
+
+  // Median slope over a short rolling history. The longer spans reduce
+  // timestamp quantization. One jittery arrival affects only a few slopes.
+  function estimate(times, previous) {
+    // A browser may stamp a batch of pulses with one time. Preserve every
+    // pulse for phase, and wait for time to advance before changing speed.
+    if (times.at(-1)===times.at(-2)) return previous
+    if (times.length<3) return null
+    const periods=[]
+    for (let i=1;i<times.length;i++)
+      for (let j=0;j<i;j++) periods.push((times[i]-times[j])/(i-j))
+    periods.sort((a,b)=>a-b)
+    const mid=periods.length>>1
+    const ms=periods.length%2 ? periods[mid] : (periods[mid-1]+periods[mid])/2
+    if (!(ms>0)) return previous
+    return Math.min(240,Math.max(40,Math.round(100*60000/(24*ms))/100))
+  }
+
+  function create({event,ports}, browser=globalThis) {
+    let running=false, pulse=0, bpm=null, watchdog=null
+    let lastReceipt, lastStamp
+    const times=[]
+    const now=()=>browser.performance.now()
+    function emit(type,time,tick=pulse) {
+      event({type,time,bpm,position:tick/6})
+    }
+    function resetTempo() {
+      times.length=0
+      bpm=null
+    }
+    function halt(type,time=now()) {
+      running=false
+      browser.clearTimeout(watchdog)
+      if (type==='loss') resetTempo()
+      emit(type,time)
+    }
+    function pause() {
+      if (running) halt('pause')
+    }
+    function watch(time) {
+      lastStamp=time
+      lastReceipt=now()
+      browser.clearTimeout(watchdog)
+      watchdog=browser.setTimeout(()=>halt('loss'),timeout)
+    }
+    function receive(message) {
+      const {data,timeStamp}=message
+      if (!data?.length) return
+      const time=Number.isFinite(timeStamp) && timeStamp>=0 ? timeStamp : now()
+      // A delayed task queue may deliver a new pulse before a due watchdog.
+      if (running && (time-lastStamp>=timeout || now()-lastReceipt>=timeout))
+        halt('loss')
+      if (data.length===3 && data[0]===0xf2 && !running) {
+        if ([data[1],data[2]].every(b=>Number.isInteger(b) && b>=0 && b<128)) {
+          pulse=6*(data[1]+128*data[2])
+          emit('locate',time)
+        }
+        return
+      }
+      if (data.length!==1) return
+      switch (data[0]) {
+        case 0xfa: // Start and Continue arm the *next* clock as the downbeat.
+        case 0xfb:
+          if (running) break
+          if (data[0]===0xfa) pulse=0
+          if (time-times.at(-1)>=timeout) resetTempo()
+          running=true
+          watch(time)
+          emit(data[0]===0xfa?'start':'continue',time)
+          break
+        case 0xfc:
+          if (running) halt('stop',time)
+          break
+        case 0xff:
+          pulse=0
+          resetTempo()
+          halt('stop',time)
+          break
+        case 0xf8:
+          // A sender may keep clocking while stopped. Follow tempo without
+          // advancing song position or restarting after a lost clock.
+          if (time-times.at(-1)>=timeout || time<times.at(-1)) resetTempo()
+          times.push(time)
+          if (times.length>13) times.shift()
+          bpm=estimate(times,bpm)
+          if (running) {
+            watch(time)
+            emit('tick',time,pulse++)
+          }
+          break
+      }
+    }
+
+    const link=device('input',{ports,receive,detach(lost) {
+      if (lost) halt('disconnect')
+      else pause()
+      pulse=0
+      resetTempo()
+    }},browser)
+    return {
+      enable:link.enable,select:link.select,pause,close:link.close,
+      get selected(){return link.selected},
+      get enabled(){return link.enabled},
+      get running(){return running}
+    }
+  }
+
+  // Clock and notes may refer to the same MIDIAccess or input. Don't replace
+  // another subscriber, or close its port when leaving one mode.
+  const owners=new WeakMap(), listeners=new WeakMap()
+  function listen(target,type,fn) {
+    if (target.addEventListener) {
+      target.addEventListener(type,fn)
+      return ()=>target.removeEventListener(type,fn)
+    }
+    // Minimal MIDI shims may only implement onstatechange/onmidimessage.
+    const key='on'+type
+    if (!listeners.has(target)) {
+      const handlers=new Set()
+      listeners.set(target,handlers)
+      target[key]=message=>{for (const handler of handlers) handler(message)}
+    }
+    const handlers=listeners.get(target)
+    handlers.add(fn)
+    return ()=>{
+      handlers.delete(fn)
+      if (!handlers.size) {
+        target[key]=null
+        listeners.delete(target)
+      }
+    }
+  }
+  function device(type,{ports,receive,detach:notify},browser=globalThis) {
+    let access=null, active=null, opening=null, version=0, unwatch, unsubscribe
+    let lostRoute=null, unlisten
+    const same=(p,saved)=>p.id===saved.id&&p.name===saved.name&&p.manufacturer===saved.manufacturer
+    const available=p=>p.connection!=='closed'&&p.connection!=='pending'
+    const collection=()=>type==='input'?access?.inputs:access?.outputs
+    function list() {
+      const choices=[]
+      if (access) for (const port of collection().values()) {
+        if (port.state!=='disconnected')
+          choices.push({id:port.id,name:port.name||(type==='input'?'Input ':'Output ')+(choices.length+1)})
+      }
+      // Identity is a hint, never permission to open a new device.
+      const candidate=lostRoute&&collection()?.get(lostRoute.id)
+      if(candidate&&lostRoute.name&&same(candidate,lostRoute)&&
+         choices.filter(p=>p.name===lostRoute.name).length===1){
+        const choice=choices.find(p=>p.id===candidate.id)
+        if(choice)choice.returned=true
+      }
+      ports(choices)
+    }
+    function release(port) {
+      if (owners.has(port)) return
+      if (type==='input' && !port.addEventListener) port.onmidimessage=null
+      try { port.close()?.catch(()=>{}) } catch {}
+    }
+    function detach(lost=false) {
+      const port=active||opening
+      active=opening=null
+      unlisten?.()
+      unlisten=null
+      unsubscribe?.()
+      unsubscribe=null
+      if (!port) return
+      let queue
+      if(lost){
+        lostRoute={id:port.id,name:port.name,manufacturer:port.manufacturer}
+        // Pending output can return with timed messages still waiting.
+        if(type==='output'){
+          queue='unavailable'
+          try{
+            if(typeof port.clear==='function'){port.clear();queue='requested'}
+          }catch{queue='failed'}
+        }
+      }
+      notify(lost,port,queue)
+      const remaining=owners.get(port)-1
+      if (remaining) owners.set(port,remaining)
+      else {
+        owners.delete(port)
+        release(port)
+      }
+    }
+    function present(port) {
+      return port.state!=='disconnected' && collection()?.get(port.id)===port
+    }
+    function refresh() {
+      const port=active||opening
+      if (port && (!present(port) || active&&!available(active))) {
+        ++version
+        detach(true)
+      }
+      list()
+    }
+    async function enable() {
+      if (access) {list();return true}
+      if (!browser.navigator?.requestMIDIAccess)
+        throw Error('Web MIDI is unavailable. Try Chrome or Edge over HTTPS.')
+      const ticket=++version
+      let grant
+      try {
+        grant=await browser.navigator.requestMIDIAccess({sysex:false,software:true})
+      } catch {
+        if (ticket!==version) return false
+        throw Error('MIDI '+type+' permission is unavailable. Check browser permissions.')
+      }
+      if (ticket!==version) return false
+      access=grant
+      unwatch=listen(grant,'statechange',()=>{if(access===grant) refresh()})
+      list()
+      return true
+    }
+    async function select(id) {
+      const ticket=++version
+      detach()
+      lostRoute=null
+      if (id==='') return true
+      const port=collection()?.get(id)
+      if (!port || !present(port)) throw Error('Choose an available MIDI '+type+'.')
+      opening=port
+      if(port.addEventListener)unlisten=listen(port,'statechange',()=>{
+        if(ticket===version)refresh()
+      })
+      owners.set(port,(owners.get(port)||0)+1)
+      try {
+        await port.open()
+      } catch {
+        if (ticket!==version) return false
+        detach()
+        throw Error('Could not open this MIDI '+type+'.')
+      }
+      // Permission and port opening can outlive a cancelled selection.
+      if (ticket!==version) {
+        release(port)
+        return false
+      }
+      if (!present(port) || !available(port)) {
+        detach(true)
+        list()
+        throw Error('MIDI '+type+' disconnected. Please select it again.')
+      }
+      active=port
+      opening=null
+      if (receive) unsubscribe=listen(port,'midimessage',message=>{
+        if (ticket!==version || active!==port) return
+        if (!present(port) || !available(port)) return refresh()
+        receive(message)
+      })
+      return true
+    }
+    function close() {
+      ++version
+      unwatch?.()
+      unwatch=null
+      access=null
+      lostRoute=null
+      detach()
+      list()
+    }
+    return {
+      enable,select,close,present,
+      check(){if(active&&(!present(active)||!available(active)))refresh();return !!active},
+      get port(){return active},
+      get pending(){return active||opening},
+      get selected(){return active?.id||''},
+      get enabled(){return !!access},
+    }
+  }
+  return {create,device,inputTime,inputStep,timeout}
+})()
+if (typeof module==='object' && module.exports) module.exports=globalThis.TribeClock
+</script>
+<script>// Independent monophonic voice. No sequencer, project, firmware or MIDI port dependency.
+'use strict'
+globalThis.TribeVoice=(()=>{
+  const defaults={wave:'saw',octave:16,noise:0,cutoff:66,peak:38,drive:22,env:'gate',
+    mod:'triangle',mode:'slow',target:'filter',rate:39,depth:16,glide:0,level:57,drums:55,ribbon:'key'}
+  const menus={wave:['saw','triangle','square'],octave:[64,32,16,8,4,2],env:['decay','gate','attack'],
+    mod:['saw','triangle','square','hold'],mode:['slow','fast','1shot'],target:['pitch','filter','both'],
+    ribbon:['key','narrow','wide']}
+  const patches={
+    'Amber bass':{},
+    'Rubber lead':{wave:'square',octave:8,cutoff:54,peak:68,glide:36,target:'pitch',depth:5,rate:65},
+    'Glass pluck':{wave:'triangle',env:'decay',octave:4,mode:'1shot',mod:'saw',depth:67,rate:53,peak:54},
+    'Sample & hold':{mod:'hold',rate:81,depth:65,cutoff:53,peak:80,noise:14},
+    'Slow drift':{wave:'triangle',env:'attack',noise:24,target:'both',glide:50,depth:15,rate:20,ribbon:'narrow'},
+    'Metal sweep':{wave:'square',mode:'fast',rate:60,depth:56,target:'both',env:'decay',ribbon:'wide'}
+  }
+  const mapping={1:'depth',5:'glide',7:'level',71:'peak',74:'cutoff',76:'rate'}
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+        Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):
+          !Number.isInteger(p[k])||p[k]<0||p[k]>100)))throw Error('Invalid voice patch.')
+    return {...p}
+  }
+  function read(data){
+    if(data?.format!=='monotribe-voice/1'||Object.keys(data).length!==2)throw Error('Choose a MONOTRIBE voice patch.')
+    return validate(data.patch)
+  }
+  function pitchAt(x,p){
+    x=Math.max(0,Math.min(1,x))
+    if(p.ribbon==='wide')return 12+102*x
+    const n=21+12*Math.log2(64/p.octave)+17*x
+    return p.ribbon==='key'?Math.round(n):n
+  }
+  // Most recently pressed wins. Moving a ribbon or releasing to a held key
+  // preserves the envelope. Note-off and damper messages own only MIDI keys.
+  function keys(emit,hit,control){
+    const stack=new Map()
+    let pedal=false,bend=0
+    const current=()=>Array.from(stack.values()).at(-1)
+    const sound=(trigger=false)=>{
+      const row=current()
+      emit(row?{note:row.pitch+(row.midi?bend:0),velocity:row.velocity,trigger}:{off:true})
+    }
+    function down(id,pitch,velocity=100,midi=false){
+      stack.delete(id)
+      stack.set(id,{pitch,velocity,midi,pressed:true})
+      sound(true)
+    }
+    function up(id){
+      const old=stack.get(id)
+      if(!old)return
+      if(pedal&&old.midi){old.pressed=false;return}
+      const active=old===current()
+      stack.delete(id)
+      if(active)sound()
+    }
+    function move(id,pitch){
+      const item=stack.get(id)
+      if(item){item.pitch=pitch;if(item===current())sound()}
+    }
+    function clear(){
+      stack.clear();pedal=false;bend=0;emit({panic:true})
+    }
+    function midi(data,channel){
+      if(data.length===1&&data[0]===255)return clear()
+      if(data.length!==3)return
+      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
+      if(key>127||value>127)return
+      if(ch===10){
+        const part={36:'kick',38:'snare',42:'hat'}[key]
+        if(part&&type===9&&value)hit(part,value)
+        if(type===11&&[120,123].includes(key))clear()
+        return
+      }
+      if(ch!==channel)return
+      if(type===9&&value)down(id,key,value,true)
+      else if(type===8||type===9)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(current()?.midi)sound()}
+      else if(type===11){
+        if(key===120||key===123)return clear()
+        if(key===64||key===121){
+          pedal=key===64&&value>=64
+          if(key===121)bend=0
+          if(!pedal){
+            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
+            sound()
+          }
+        }else if(mapping[key])control(mapping[key],Math.round(value*100/127))
+      }
+    }
+    return {down,move,up,midi,clear}
+  }
+  // This class is also the exact DSP used in the AudioWorklet. The two-pole
+  // state-variable filter models the response, not the component circuit.
+  class Engine{
+    constructor(rate,p){
+      this.rate=rate;this.p=p;this.seed=193
+      this.phase=this.lfo=this.held=this.band=this.low=this.amp=this.velocity=this.gate=0
+      this.pitch=this.target=48;this.age=0;this.cut=p.cutoff;this.vol=p.level
+    }
+    command(e){
+      if(e.patch)this.p=e.patch
+      else if(e.panic){this.gate=this.amp=this.band=this.low=0;this.velocity=0}
+      else if(e.off)this.gate=0
+      else if(Number.isFinite(e.note)){
+        this.target=e.note
+        if(!this.gate)this.pitch=e.note
+        this.velocity=e.velocity/127
+        this.gate=1
+        if(e.trigger){
+          this.age=0
+          if(this.p.mode!=='slow'){this.lfo=0;this.held=this.random()}
+        }
+      }
+    }
+    random(){
+      this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0
+      return this.seed/2147483648-1
+    }
+    blep(t,dt){
+      if(t<dt){const x=t/dt;return 2*x-x*x-1}
+      if(t>1-dt){const x=(t-1)/dt;return x*x+2*x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,sr=this.rate
+      const speed=(p.mode==='fast'?5000**(p.rate/100):.05*360**(p.rate/100))/sr
+      const glide=1-Math.exp(-1/(sr*(.0004+.32*(p.glide/100)**2)))
+      const smooth=1-Math.exp(-1/(sr*.006)),edge=1-Math.exp(-1/(sr*.0018))
+      const damp=2-.1-1.855*(p.peak/100)**.65,depth=(p.depth/100)**1.5
+      if(!this.gate&&this.amp<1e-6&&p.mode!=='slow'){out.fill(0);return}
+      for(let i=0;i<out.length;i++){
+        const u=this.lfo
+        const l=p.mode==='1shot'&&u>=.5?0:p.mod==='hold'?this.held:
+          p.mod==='triangle'?1-4*Math.abs(u-.5):p.mod==='square'?(u<.5?1:-1):1-2*u
+        this.lfo+=speed
+        if(this.lfo>=1){
+          if(p.mode==='1shot')this.lfo=1
+          else {this.lfo-=1;this.held=this.random()}
+        }
+        if(!this.gate&&this.amp<1e-6){out[i]=0;continue}
+        this.pitch+=glide*(this.target-this.pitch)
+        const pitch=this.pitch+(p.target==='filter'?0:l*12*depth)
+        const dt=Math.min(.45,440*2**((pitch-69)/12)/sr),t=this.phase
+        const osc=p.wave==='triangle'?1-4*Math.abs(t-.5):p.wave==='saw'?2*t-1-this.blep(t,dt):
+          (t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
+        this.phase=(t+dt)%1
+        const x=Math.tanh((osc+this.random()*p.noise/100)*(.78+p.drive*.028))
+        this.cut+=smooth*(p.cutoff-this.cut)
+        const hz=35*2**(this.cut*.085+(p.target==='pitch'?0:l*3*depth))
+        const g=Math.tan(Math.PI*Math.min(.42,hz/sr))
+        const v=(this.band+g*(x-this.low))/(1+g*(g+damp))
+        const low=this.low+g*v
+        this.band=2*v-this.band
+        this.low=2*low-this.low
+        const age=this.age++/sr
+        const env=p.env==='gate'?1:p.env==='attack'?1-Math.exp(-age*6):Math.exp(-age*4.2)
+        this.amp+=(this.gate*this.velocity*env-this.amp)*(this.gate?edge:smooth)
+        this.vol+=smooth*(p.level-this.vol)
+        out[i]=Math.tanh(low*1.6)*this.amp*this.vol*.006
+      }
+    }
+  }
+  function worklet(){
+    return Engine.toString()+`
+      class Voice extends AudioWorkletProcessor {
+        constructor(options){
+          super()
+          this.engine=new Engine(sampleRate,options.processorOptions)
+          this.port.onmessage=e=>this.engine.command(e.data)
+        }
+        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+      }
+      registerProcessor('tribe-voice',Voice)`
+  }
+  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,worklet}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
+</script>
+<script>'use strict'
+;(()=>{
+  const $=id=>document.getElementById(id),V=TribeVoice
+  const status=text=>$('status').textContent=text
+  const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm'}
+  const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
+  const notes=[],pads=['kick','snare','hat'],strikes=new Set()
+  let patch={...V.defaults},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
+  if(location.protocol==='file:')$('studioLink').href=location.pathname.endsWith('/docs/solo.html')?'index.html':'studio.html'
+  function draw(){
+    display.clearRect(0,0,460,108)
+    if(meter)meter.getFloatTimeDomainData(trace)
+    else trace.fill(0)
+    let start=0
+    while(start<500&&!(trace[start]<0&&trace[start+1]>=0))start++
+    display.beginPath()
+    for(let i=0;i<460;i++)display.lineTo(i,54-Math.max(-52,Math.min(52,trace[i+start]*115)))
+    display.strokeStyle='#81e3bc';display.lineWidth=2;display.stroke()
+    if(meter)scopeTimer=requestAnimationFrame(draw)
+  }
+  draw()
+  function releaseAudio(){
+    ++epoch;pending=null;node?.port.close();node=null
+    meter=null;cancelAnimationFrame(scopeTimer);draw()
+    ctx?.close().catch(()=>{});ctx=null
+    $('power').textContent='STANDBY'
+  }
+  function unlock(){
+    if(node){
+      if(ctx.state!=='running')return ctx.resume()
+      return Promise.resolve()
+    }
+    if(pending)return pending
+    const ticket=epoch
+    pending=(async()=>{
+      const context=ctx=new AudioContext({latencyHint:'interactive'})
+      if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
+      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
+      if(epoch!==ticket)return
+      node=new AudioWorkletNode(context,'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+        outputChannelCount:[1],processorOptions:patch})
+      meter=context.createAnalyser()
+      meter.fftSize=1024
+      node.connect(meter).connect(context.destination)
+      node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='AUDIO ON'
+      draw()
+    })().catch(e=>{
+      if(epoch===ticket){releaseAudio();panic();status('Audio unavailable. '+e.message)}
+    })
+    return pending
+  }
+  function post(message){
+    if(node&&ctx.state==='running')node.port.postMessage(message)
+    else if(!message.off&&!message.panic){
+      const ticket=epoch
+      unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
+    }
+  }
+  function showNote(e){
+    active=e.note===undefined?null:e
+    $('pitch').textContent=active?name(Math.round(Math.max(0,e.note))):'—'
+    notes.forEach((key,i)=>key.classList.toggle('lit',!!active&&Math.round(e.note)===Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'}))))
+    post(e)
+  }
+  function hit(part,velocity=110){
+    const ticket=epoch
+    unlock().then(()=>{
+      if(!node||ticket!==epoch)return
+      $(part).classList.add('lit')
+      setTimeout(()=>$(part).classList.remove('lit'),120)
+      const voice=TribeAudio.hit(ctx,{drumModel:'analog'},part,Math.round(velocity*patch.drums/100))
+      strikes.add(voice)
+      setTimeout(()=>strikes.delete(voice),3000)
+    })
+  }
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()})
+  function panic(){
+    ribbon=null;keys.clear()
+    for(const voice of strikes)voice.stop()
+    strikes.clear()
+  }
+  $('panic').onclick=()=>{panic();status('All notes released.')}
+  function refresh(){
+    const match=Object.keys(V.patches).find(k=>{
+      const preset={...V.defaults,...V.patches[k]}
+      return Object.keys(preset).every(id=>patch[id]===preset[id])
+    })
+    $('preset').value=match??''
+    for(const [id,value] of Object.entries(patch)){
+      const field=$(id)
+      field.value=value
+      if(V.menus[id])continue
+      field.parentElement.style.setProperty('--sweep',(value*2.8)+'deg')
+      const label=id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+        id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
+      field.setAttribute('aria-valuetext',label)
+      document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
+    $('octave').disabled=patch.ribbon==='wide'
+    for(const [i,k] of notes.entries())k.setAttribute('aria-label',name(Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'})))+' · '+letters[i])
+    node?.port.postMessage({patch})
+  }
+  for(const group of document.querySelectorAll('[data-knobs]')){
+    for(const id of group.dataset.knobs.split(',')){
+      const label=document.createElement('label')
+      label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
+      group.append(label)
+      const field=$(id)
+      let drag
+      field.onpointerdown=e=>{
+        e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
+        drag={id:e.pointerId,y:e.clientY,x:e.clientX,value:+field.value}
+      }
+      field.onpointermove=e=>{
+        if(drag?.id!==e.pointerId)return
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? .18 : .85))
+        field.dispatchEvent(new Event('input'))
+      }
+      field.onlostpointercapture=()=>{drag=null}
+      field.ondblclick=()=>{field.value=V.defaults[id];field.dispatchEvent(new Event('input'))}
+    }
+  }
+  for(const [id,choices] of Object.entries(V.menus))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+  for(const id of Object.keys(patch))$(id).oninput=()=>{
+    patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
+    refresh()
+  }
+  for(const key in V.patches)$('preset').add(new Option(key,key))
+  const custom=new Option('Custom','')
+  custom.disabled=true
+  $('preset').add(custom)
+  $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('savePatch').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'monotribe-voice/1',patch})],{type:'application/json'}))
+    a.download='monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  $('openPatch').onclick=()=>$('file').click()
+  $('file').onchange=async e=>{
+    const f=e.target.files[0]
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>16384)throw Error()
+      const next=V.read(JSON.parse(await f.text()))
+      panic();patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+    }catch{status('Invalid patch. The current sound is unchanged.')}
+  }
+  const strip=$('keys')
+  let whites=0
+  for(const [i,letter] of Array.from(letters).entries()){
+    const k=document.createElement('button'),black=[1,3,6,8,10].includes((9+i)%12)
+    k.classList.toggle('black',black)
+    k.style.left=(whites*100/11-(black?2.8:0))+'%'
+    if(!black)whites++
+    k.textContent=letter.toUpperCase()
+    k.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(i)}}
+    k.onkeyup=k.onblur=()=>keys.up('key'+i)
+    k.onclick=e=>{if(!e.detail){press(i);setTimeout(()=>keys.up('key'+i),240)}}
+    strip.append(k);notes.push(k)
+  }
+  function press(i){keys.down('key'+i,V.pitchAt(i/17,{...patch,ribbon:'key'}))}
+  function position(e){
+    const rect=strip.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width
+    if(patch.ribbon!=='key')return V.pitchAt(x,patch)
+    const target=notes.slice().sort((a,b)=>b.classList.contains('black')-a.classList.contains('black')).find(k=>{
+      const r=k.getBoundingClientRect()
+      return r.left<=e.clientX&&e.clientX<r.right&&e.clientY<=r.bottom
+    })
+    return V.pitchAt(target?notes.indexOf(target)/17:x,patch)
+  }
+  strip.onpointerdown=e=>{
+    if(ribbon!=null)return
+    e.preventDefault();strip.setPointerCapture(e.pointerId);ribbon=e.pointerId;keys.down('strip',position(e))
+  }
+  strip.onpointermove=e=>{if(ribbon===e.pointerId)keys.move('strip',position(e))}
+  strip.onpointercancel=strip.onpointerup=strip.onlostpointercapture=e=>{
+    if(ribbon===e.pointerId){keys.up('strip');ribbon=null}
+  }
+  for(const part of pads)$(part).onclick=()=>hit(part)
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Escape')return panic()
+    if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+    const i=codes.indexOf(e.code)
+    if(i!==-1){e.preventDefault();press(i)}
+    if(['KeyZ','KeyX'].includes(e.code)&&!$('octave').disabled){
+      const f=$('octave')
+      f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
+      f.dispatchEvent(new Event('input'))
+    }
+    if(/^Digit[123]$/.test(e.code))hit(pads[+e.code.at(-1)-1])
+  })
+  document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
+  const input=$('input'),enable=$('enable'),channel=$('channel')
+  for(let c=1;c<=16;c++)if(c!==10)channel.add(new Option(String(c),c))
+  channel.onchange=panic
+  const link=TribeClock.device('input',{
+    ports:list=>{
+      input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
+      input.disabled=!link.enabled
+      input.value=link.pending?.id||''
+    },
+    receive:e=>keys.midi(e.data,+channel.value),
+    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+  })
+  let connecting=false
+  function close(){
+    connecting=false;link.close();panic();enable.textContent='Enable MIDI'
+  }
+  enable.onclick=async()=>{
+    if(connecting||link.enabled){close();status('MIDI disabled.');return}
+    connecting=true;enable.textContent='Cancel'
+    try{
+      const audio=unlock()
+      if(!await link.enable())return
+      await audio
+      if(!link.enabled)return
+      if(!node)throw Error('Check your audio device.')
+      connecting=false;enable.textContent='Disable MIDI'
+      status(input.options.length>1?'Select an input. Channel 10 plays the drums.':'No MIDI input detected. Connect a keyboard.')
+    }catch(e){close();status(e.message)}
+  }
+  input.onchange=async()=>{
+    const id=input.value
+    try{
+      if(!await link.select(id))return
+      status(id?'MIDI ready. Synth on the selected channel and drums on 10.':'No MIDI input selected.')
+    }catch(e){status(e.message)}
+    input.value=link.selected
+  }
+  window.addEventListener('blur',panic)
+  function disarm(){close();releaseAudio();status('Audio stopped. Reselect MIDI or play a key to resume.')}
+  window.addEventListener('pagehide',disarm)
+  document.addEventListener('freeze',disarm)
+  refresh()
+})()
+</script>
+</body>
+</html>

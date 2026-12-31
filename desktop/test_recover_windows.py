@@ -55,6 +55,22 @@ class RecoveryTest(unittest.TestCase):
         self.assertEqual((self.editor / "studio.html").read_bytes(), b"part")
         self.assertFalse((self.editor / "main.cjs").exists())
 
+    def test_reader_after_music_verification_preserves_both_before_the_app_copy(self):
+        if os.name == "nt":
+            receipt = recovery_fixture.before_copy(self.snapshot, self.digest, self.destination)
+            self.assertEqual(receipt["code"], 32)
+            self.assertFalse(receipt["applicationCopied"])
+        else:
+            source = self.snapshot / "application"
+            def busy(path):
+                if path == source and (self.root / "result.partial/profile/draft").exists():
+                    raise recovery.Busy("executable", 32)
+            with patch.object(recovery, "available", side_effect=busy), self.assertRaises(recovery.Busy):
+                self.restore()
+        self.assertFalse(self.destination.exists())
+        self.assertFalse((self.root / "result.partial/application").exists())
+        self.assertEqual(recovery.restore(self.snapshot, self.digest, self.root / "separate"), self.before)
+
     def test_check_all_bytes_and_digest_before_copying(self):
         for item in ("application/DevToolsActivePort", "profile/draft", "Performance.mid"):
             path = self.snapshot / item

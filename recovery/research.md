@@ -1,5 +1,17 @@
 # Independent firmware research
 
+## 31 December 2026 · A saved slot and an observed startup need separate records
+
+KORG’s manuals give three additional checks for a private inventory. Keep the same unit alias throughout. Compare existing records only.
+
+| Instrument | Evidence worth retaining | What remains open |
+| --- | --- | --- |
+| [volca kick](https://cdn.korg.com/us/support/download/files/c87e454404208fa61ed461dc04e8fae0.pdf#page=3) | 16 memories, working sequence and motion | KORG excludes swing, tempo and volume from the knob performances recalled with a memory. Log them separately when comparing two recordings. |
+| [volca beats](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) | Eight memories, working sequence and evidence for stutter time, depth and PCM speed | Matching step triggers alone can miss recorded changes in these controls. |
+| [Original volca fm](https://cdn.korg.com/us/support/download/files/f160e38a8112b463f6546dad35091bd5.pdf#page=1) | 16 sequences, their voice assignments, 32 programs and the working sequence | KORG lists distinct sequence and program export choices. A sequence inventory alone leaves the sound bank unverified. |
+
+The [offline comparison](source_review.py) now flags omissions in each group and records power-on behavior separately. A missing observation remains unknown. The [2.40 private review](../workstation/guide-2.40.md) compares the saved and working coverage statuses and can reopen a separate startup checklist for all seven units. Neither a labeled recording nor a Solo patch identifies flash contents, boot code, calibration or a proven recovery path. No physical tests or instrument writes were performed.
+
 ## 31 December 2026 · A working sequence and a saved sequence can differ
 
 Two reports of sequences returning after a clear ([Korg Forums](https://korgforums.com/forum/phpBB3/viewtopic.php?t=117835), [r/volcas](https://www.reddit.com/r/volcas/comments/1uqtmbn/)) suggest a useful control. Neither thread establishes a failed memory device. The MEMORY sections of KORG’s [volca keys](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) and [volca bass](https://cdn.korg.com/us/support/download/files/c8dc45a2465c108921a3bfbcf71e6386.pdf#page=1) manuals distinguish the current sequence from eight saved locations. A recording of the current pattern after a clear cannot establish whether any particular memory changed.

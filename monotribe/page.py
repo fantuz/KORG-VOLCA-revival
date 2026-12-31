@@ -11,6 +11,17 @@ from .panel import example_project
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent / "docs" / "monotribe.html"
+SOLO = TARGET.with_name("solo.html")
+
+
+def instrument():
+    src = (HERE / "instrument.html").read_text(encoding="utf-8")
+    for name in ("instrument.css", "audio.js", "clock.js", "voice.js", "instrument.js"):
+        token = "__" + name + "__"
+        if src.count(token) != 1:
+            raise ValueError("Missing or repeated instrument token " + token)
+        src = src.replace(token, (HERE / name).read_text(encoding="utf-8"))
+    return src
 
 
 def page():
@@ -42,3 +53,4 @@ def page():
 
 if __name__ == "__main__":
     TARGET.write_text(page(), encoding="utf-8", newline="\n")
+    SOLO.write_text(instrument(), encoding="utf-8", newline="\n")

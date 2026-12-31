@@ -7,6 +7,16 @@ from . import source_review as review
 
 
 class SourceReviewTests(unittest.TestCase):
+    def test_saved_slots_do_not_prove_motion_settings_programs_or_power_on_state(self):
+        for model, extra in [("beats-session", 3), ("kick-session", 4), ("fm-original-session", 33)]:
+            rows = {r: dict(digest="a"*64, observed=True) for r in review.SCOPES[model]}
+            slots = {r: v for r, v in rows.items() if r.startswith("slot-")}
+            result = review.compare_records(model, dict(unit="A", records=rows), dict(unit="A", records=slots))
+            self.assertEqual(len(result["exceptions"]), extra + 2)
+            self.assertEqual(result["exceptions"]["startup-sequence"], "missing")
+            self.assertEqual(result["exceptions"]["working"], "missing")
+            self.assertEqual(result["physical_restore"], "unverified")
+
     def test_a_clear_and_a_saved_change_have_distinct_observations(self):
         for model in ("keys-session", "bass-session"):
             rows = {r: dict(digest="a"*64, observed=True) for r in review.SCOPES[model]}

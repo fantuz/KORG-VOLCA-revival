@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.39</title>
+<title>Volca Revival Studio 2.40</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -585,6 +585,12 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #showBar{width:100%;height:7px;display:block;margin:12px 0}
 #showState,#showSummary{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
 #showSummary{color:var(--sub)}
+#showList,#inventoryNote,#inventoryRows{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+#showRecords summary{cursor:pointer;color:var(--mint);font-weight:600;font-size:14px}
+#showRecords{padding:8px 0}
+#inventoryRows>div{padding:7px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#inventoryRows span{flex:1 1 240px;color:var(--sub)}
+#inventoryRows label{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;flex:1 1 270px}
 #sets button,#sets label,#sets p{margin:0}
 #sets p,#sets label{font-size:13px;color:var(--sub);line-height:1.45}
 #sets label{margin:8px 0 5px;gap:7px;color:var(--text)}
@@ -1427,7 +1433,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.39</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.40</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1436,7 +1442,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <a id="stableRelease" target="_blank" rel="noopener noreferrer">Stable releases ↗</a>
   <a id="followMe" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">Follow me ↗</a>
  </nav>
- <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
+ <button hidden id="portable">Download offline Studio</button><button hidden id="desktop">All downloads ↗</button><button id="demo">Load example</button><button id="glass">Try Glass Arcade</button><button id="prism">Try Prism Circuit</button><button id="relay">Try Ribbon Relay</button><button hidden id="openSolo">MONOTRIBE Solo</button><button hidden id="openLive">MONOTRIBE Live</button></footer>
 </main>
 <dialog id="preserve" aria-labelledby="preserveHeading">
  <div class="prLine"><h2 id="preserveHeading">Librarian &amp; Preservation</h2><button data-close id="prClose">Close</button></div>
@@ -12732,8 +12738,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.39'
-  document.title='Volca Revival Studio 2.39 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.40'
+  document.title='Volca Revival Studio 2.40 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -14651,7 +14657,9 @@ $('grant').onclick=async()=>{
   finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
-if(location.protocol==='https:'||location.search==='?desktop'){
+if(['https:','http:','file:'].includes(location.protocol)){
+  $('openSolo').hidden=false
+  $('openSolo').onclick=()=>window.open('solo.html','_blank','noopener,noreferrer')
   $('openLive').hidden=false
   $('openLive').onclick=()=>window.open('monotribe.html','_blank','noopener,noreferrer')
 }
@@ -19079,22 +19087,27 @@ globalThis.StudioRehearsal=(()=>{
 'use strict'
 globalThis.StudioShow=(()=>{
   const round=n=>Math.round(n*1000)/1000
-  function plan(scores,passes=1){
+  function plan(scores,passes=1,lengths){
     if(!Array.isArray(scores)||!scores.length||scores.length>32||![1,2].includes(passes))
       throw Error('Choose a set with 1–32 songs and one or two passes.')
-    const songs=scores.map(original=>{
+    lengths??=[scores.length]
+    if(!Array.isArray(lengths)||!lengths.length||lengths.length>4||
+       !lengths.every(n=>Number.isInteger(n)&&n>0)||lengths.reduce((a,b)=>a+b,0)!==scores.length)
+      throw Error('Choose up to four sets with 32 songs in total.')
+    const positions=lengths.flatMap((n,i)=>Array.from({length:n},(_,j)=>({set:i+1,localSong:j+1})))
+    const songs=scores.map((original,i)=>{
       const score=Score.clone(original),map=Score.timeline(score)
       const remaining=[]
       for(let k=map.steps.length-1;k>=0;k--)
         remaining[k]=map.steps[k].scene===map.steps[k+1]?.scene?remaining[k+1]+1:1
-      return {score,map,remaining}
+      return {score,map,remaining,...positions[i]}
     })
     const order=[],markers=[]
     let seconds=0
     for(let pass=1;pass<=passes;pass++)for(const [index,song] of songs.entries()){
       const item={...song,pass,song:index+1,start:seconds,cues:new Map()}
       for(const bar of song.map.bars){
-        const marker={id:markers.length+1,pass,song:index+1,bar:bar.bar,scene:Score.letters[bar.scene],
+        const marker={id:markers.length+1,pass,song:index+1,...positions[index],bar:bar.bar,scene:Score.letters[bar.scene],
           seconds:seconds+song.map.secondsAt(bar.tick)}
         markers.push(marker)
         item.cues.set(bar.tick,marker)
@@ -19102,7 +19115,18 @@ globalThis.StudioShow=(()=>{
       order.push(item)
       seconds+=song.map.seconds
     }
-    return {order,markers,seconds}
+    return {order,markers,seconds,sets:lengths.length}
+  }
+  function countMarkers(expected,ids){
+    const seen=new Set()
+    let duplicates=0,unexpected=0
+    for(const id of ids){
+      if(!Number.isInteger(id)||id<1||id>expected)unexpected++
+      else if(seen.has(id))duplicates++
+      else seen.add(id)
+    }
+    return {missing:expected-seen.size,duplicates,unexpected,
+      ordered:ids.length===expected&&ids.every((id,i)=>id===i+1)}
   }
   // The marker has its own mono input. The second input receives the mix
   // to keep the entire graph rendering, even with monitoring off.
@@ -19130,18 +19154,19 @@ globalThis.StudioShow=(()=>{
     pulse.buffer=buffer
     return pulse
   }
-  function session(scores,{passes=1,monitor=false,progress=()=>{},exercise=false}={}){
-    const show=plan(scores,passes),ctx=new AudioContext({latencyHint:'interactive'})
+  function session(scores,{passes=1,lengths,monitor=false,progress=()=>{},exercise=false,prepare=true}={}){
+    const show=plan(scores,passes,lengths),ctx=new AudioContext({latencyHint:'interactive'})
     const master=ctx.createGain(),mix=ctx.createGain()
     master.gain.value=monitor ? .65 : 0
     mix.connect(master).connect(ctx.destination)
-    const report={format:'studio-show/1',songs:scores.length,passes,seconds:round(show.seconds),
+    const report={format:'studio-show/1',songs:scores.length,sets:show.sets,passes,seconds:round(show.seconds),
+      prepared:prepare,boundaryEdits:0,boundaryPauses:[],openingSteps:0,
       rate:ctx.sampleRate,steps:0,changes:0,voices:0,lateVoices:0,controllers:0,edits:0,
       pauses:0,interruptions:0,maxGapMs:0,retimed:0,shiftMs:0,signal:false,markers:[],expected:show.markers.length}
     const received=[],sources=new Set()
     let stopped=false,paused=false,meter,started=false,origin,shift=0,prior,previousAudio,lastMovement
     let current,index=0,step=0,graph,bus,automation,ports,previousScene,finished=false
-    let abort,startDeadline
+    let abort,startDeadline,expectedEdit
     const cancelled=new Promise(resolve=>{abort=resolve})
     const stop=()=>{
       if(stopped)return
@@ -19171,12 +19196,23 @@ globalThis.StudioShow=(()=>{
       bus=ctx.createGain()
       graph.output.connect(bus).connect(mix)
       const end=at+item.map.seconds
+      if(exercise){
+        // Replace the existing point on the incoming song. The sink must
+        // observe the new value at exactly this downbeat, including a set join.
+        CCAutomation.put(item.score,1,74,0,91)
+        expectedEdit={at:at*1000,value:91}
+      }
       bus.gain.setValueAtTime(1,at)
       // A local sink handles the exact Studio controller playback path.
       // Controller values and pitches are never copied into the report.
       ports={output:true,controls:true,cc:new Map(),channels:Array.from({length:14},(_,i)=>i+1),
         send(bytes,stamp){
           if(!(Number.isFinite(stamp)&&bytes[0]>>4===11))throw Error('Invalid show controller event.')
+          if(expectedEdit&&bytes[0]===176&&bytes[1]===74&&bytes[2]===expectedEdit.value&&
+             Math.abs(stamp-expectedEdit.at)<.001){
+            expectedEdit=null
+            report.boundaryEdits++
+          }
           report.controllers++
           return true
         }}
@@ -19187,7 +19223,13 @@ globalThis.StudioShow=(()=>{
     function read(at){
       const {score:p,map,remaining,cues}=current
       const tick=step*24,c=map.steps[step],base=map.secondsAt(tick),elapsed=n=>map.secondsAt(tick+n)-base
-      if(previousScene!==null&&previousScene!==c.scene){report.changes++;graph.voices.stop(at)}
+      if(previousScene!==null&&previousScene!==c.scene){
+        report.changes++;graph.voices.stop(at)
+        if(exercise&&cues.has(tick)){
+          CCAutomation.put(p,1,74,tick*1000,92)
+          expectedEdit={at:at*1000,value:92}
+        }
+      }
       previousScene=c.scene
       if(cues.has(tick)){
         const mark=cues.get(tick)
@@ -19209,6 +19251,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
         if(!Score.audible(p,i))continue
         const n=Score.timeAt(p,i,c.position)
@@ -19255,7 +19298,7 @@ globalThis.StudioShow=(()=>{
           const [id,frame]=data,mark=show.markers[id-1]
           received.push(id)
           if(!mark)return
-          const entry={id,pass:mark.pass,song:mark.song,bar:mark.bar,scene:mark.scene,
+          const entry={id,pass:mark.pass,set:mark.set,song:mark.song,localSong:mark.localSong,bar:mark.bar,scene:mark.scene,
             intendedMs:round(mark.seconds*1000),actualMs:round((frame/ctx.sampleRate-origin)*1000),
             errorFrames:frame-mark.frame}
           report.markers.push(entry)
@@ -19264,7 +19307,11 @@ globalThis.StudioShow=(()=>{
         const start=performance.now()
         lastMovement=start
         origin=ctx.currentTime+.18
-        let interrupted=false,exercised=false
+        let interrupted=false
+        // Exercise only a private copy. Suspend just before a queued change
+        // within a song and again at the first change of set.
+        const nextScene=show.markers.find((m,i)=>i&&m.song===show.markers[i-1].song&&m.scene!==show.markers[i-1].scene)
+        const joins=exercise===true?[nextScene,show.markers.find(m=>m.set===2)].filter(Boolean).sort((a,b)=>a.id-b.id):[]
         while(!stopped){
           const wall=performance.now(),audio=ctx.currentTime
           if(paused||ctx.state!=='running'){
@@ -19284,10 +19331,13 @@ globalThis.StudioShow=(()=>{
               old.graph.output.disconnect()
               old.graph.feedback.disconnect()
             }
-            for(let n=0;!finished&&n<8;n++){
+            // Only this immutable rehearsal gets a longer opening queue.
+            // The first downbeat has the same 180 ms lead in both modes.
+            const opening=prepare&&audio<origin+1
+            for(let n=0;!finished&&n<(opening?24:8);n++){
               const item=show.order[index]
               let at=origin+shift+item.start+item.map.secondsAt(step*24)
-              if(at>ctx.currentTime+.23)break
+              if(at>ctx.currentTime+(opening ? .95 : .23))break
               if(at<ctx.currentTime){
                 const delta=ctx.currentTime+.08-at
                 at+=delta;shift+=delta;report.retimed++
@@ -19295,13 +19345,16 @@ globalThis.StudioShow=(()=>{
               if(!current)launch(item,at)
               read(at)
             }
-            if(exercise&&!exercised&&audio>=origin+show.seconds/2){
-              exercised=true
+            if(!report.openingSteps)report.openingSteps=report.steps
+            if(joins[0]?.frame!==undefined&&audio>=joins[0].frame/ctx.sampleRate-.05){
+              const target=joins.shift()
               await pause()
               const held=ctx.currentTime
               await new Promise(r=>setTimeout(r,160))
               if(stopped)return null
               report.pauseAdvanceMs=round((ctx.currentTime-held)*1000)
+              report.boundaryPauses.push({marker:target.id,offsetMs:round((held-target.frame/ctx.sampleRate)*1000),
+                advanceMs:report.pauseAdvanceMs})
               await resume()
             }
             if(finished&&audio>=origin+shift+show.seconds+.12)break
@@ -19311,7 +19364,7 @@ globalThis.StudioShow=(()=>{
         if(stopped)return null
         report.shiftMs=round(shift*1000)
         report.elapsedMs=round(performance.now()-start)
-        report.ordered=received.length===show.markers.length&&received.every((id,i)=>id===i+1)
+        Object.assign(report,countMarkers(report.expected,received))
         report.maxErrorFrames=report.markers.reduce((m,x)=>Math.max(m,Math.abs(x.errorFrames)),0)
         return report
       }finally{stop()}
@@ -19334,13 +19387,14 @@ globalThis.StudioShow=(()=>{
     return scores
   }
   async function study(){
-    const set=fixture(),before=JSON.stringify(set)
-    const r=await session(set,{passes:2,exercise:true}).run()
-    if(!r.ordered||r.expected!==96||!r.signal||r.edits!==6||r.pauses!==1||r.controllers!==198||
+    const set=[...fixture(),...fixture().reverse(),...fixture()],before=JSON.stringify(set)
+    const r=await session(set,{lengths:[3,3,3],exercise:true}).run()
+    if(!r.ordered||r.expected!==144||!r.signal||r.edits!==9||r.pauses!==2||r.controllers!==297||
+       r.boundaryEdits!==r.changes+r.songs||r.boundaryPauses.some(x=>x.advanceMs!==0)||
        JSON.stringify(set)!==before)throw Error('Incomplete show rehearsal '+JSON.stringify(r))
     return r
   }
-  return {plan,session,fixture,study,markerPulse}
+  return {plan,session,fixture,study,markerPulse,countMarkers}
 })()
 </script>
 <script>
@@ -19466,13 +19520,23 @@ if(typeof document!=='undefined'){
     '<div id="setNotice" role="status"></div>',
     '<details id="setRun" hidden><summary>Rehearse the whole show</summary>',
     '<p>Play the list in order on a separate audio clock, including filtered songs. Scene changes follow each chain. MIDI controls are counted locally. No messages leave Studio.</p>',
-    '<div class="setTools"><label><input id="showRepeat" type="checkbox">Two passes</label>',
+    '<input hidden id="showFile" type="file" accept=".json">',
+    '<div class="setTools"><button id="showAdd">Queue another set…</button><button id="showClear" hidden>Clear queue</button>',
+    '<span id="showList"></span></div>',
+    '<div class="setTools"><label><input id="showPrepare" type="checkbox" checked>Prepare opening</label>',
+    '<label><input id="showRepeat" type="checkbox">Two passes</label>',
     '<label><input id="showMonitor" type="checkbox">Listen to the mix</label>',
     '<button id="showStart" class="light">Start rehearsal</button><button id="showPause" hidden>Pause</button>',
     '<button id="showSave" disabled>Save report</button></div>',
     '<progress id="showBar" max="1" value="0" aria-label="Show rehearsal progress"></progress>',
     '<div id="showState" role="status">Muted by default. Closing the set list stops rehearsal.</div>',
-    '<div id="showSummary"></div></details>',
+    '<div id="showSummary"></div>',
+    '<p>Extra sets are for rehearsal only. Save set, CSV and print use the first list. Replacing it clears the queue.</p></details>',
+    '<details id="showRecords"><summary>Check a saved set and instrument records</summary>',
+    '<p>Choose a saved set and the Librarian’s private records together. Add a startup checklist if available. This local review leaves your work unchanged.</p>',
+    '<input hidden multiple id="inventoryFiles" type="file" accept=".json">',
+    '<div class="setTools"><button id="inventoryOpen">Choose files…</button><button id="inventorySave" hidden>Save startup checklist</button></div>',
+    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
@@ -19481,8 +19545,65 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
-  let player=null,receipt=null
+  let player=null,receipt=null,queue=[]
+  function queueView(){
+    const songs=queue.reduce((n,q)=>n+q.items.length,items.length)
+    $('showList').textContent=queue.length?[title.value,...queue.map(q=>q.title)].join(' → ')+' · '+songs+' songs':''
+    $('showClear').hidden=!queue.length
+    $('showAdd').disabled=queue.length===3||songs>=list.limit
+    $('showStart').disabled=songs>list.limit
+    if(songs>list.limit)$('showList').textContent+=' · Clear the queue to stay within 32 songs.'
+  }
+  $('showAdd').onclick=()=>{if(!busy)$('showFile').click()}
+  $('showClear').onclick=()=>{if(!busy){queue=[];resetShow()}}
+  $('showFile').onchange=async e=>{
+    const file=e.target.files[0],ticket=generation
+    e.target.value=''
+    if(!file||busy)return
+    busy=true
+    try{
+      if(queue.length>=3||queue.reduce((n,q)=>n+q.bytes,file.size)>list.maxBytes)
+        throw Error('Queue up to three more sets totalling 32 MiB.')
+      const next=list.decode(JSON.parse(await file.text()))
+      if(!dialog.open||ticket!==generation)return
+      if(queue.reduce((n,q)=>n+q.items.length,items.length+next.items.length)>list.limit)
+        throw Error('Use up to 32 songs across all sets.')
+      queue.push({...next,bytes:file.size})
+      resetShow()
+    }catch(err){if(ticket===generation)$('showState').textContent=err instanceof SyntaxError?'Invalid set. Queue unchanged.':err.message}
+    finally{busy=false}
+  }
+  let inventory
+  $('inventoryOpen').onclick=()=>{if(!busy)$('inventoryFiles').click()}
+  $('inventoryFiles').onchange=async e=>{
+    const files=Array.from(e.target.files),ticket=generation
+    e.target.value=''
+    if(!files.length||busy)return
+    busy=true
+    const note=$('inventoryNote'),rows=$('inventoryRows')
+    try{
+      if(files.length<2||files.length>3||files.some(f=>f.size>list.maxBytes))
+        throw Error('Choose two or three files, up to 32 MiB each.')
+      const review=PreservationDrill.review(await Promise.all(files.map(async f=>JSON.parse(await f.text()))))
+      if(!dialog.open||generation!==ticket)return
+      inventory=review
+      rows.replaceChildren()
+      for(const row of review.units){
+        const line=add(rows,'div'),label=add(line,'label',null,row.name+' · Startup')
+        const choice=add(label,'select')
+        for(const state of Preservation.states)choice.add(new Option(state,state))
+        choice.value=row.startup
+        choice.onchange=()=>{row.startup=choice.value}
+        add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
+      }
+      $('inventorySave').hidden=false
+      note.textContent=review.songs+' songs opened with seven unit records. Startup refers to observed behavior. Physical restore unverified.'
+    }catch{if(ticket===generation)note.textContent='Could not verify this selection. Choose a set, private records and optionally a matching startup checklist. Previous review unchanged.'}
+    finally{busy=false}
+  }
+  $('inventorySave').onclick=()=>{if(inventory)download('startup.private.json',PreservationDrill.checklist(inventory))}
   function resetShow(){
+    queueView()
     receipt=null
     $('showSave').disabled=true
     $('showBar').value=0
@@ -19491,7 +19612,7 @@ if(typeof document!=='undefined'){
   }
   function lockShow(running){
     busy=running
-    for(const el of dialog.querySelectorAll('button,input')){
+    for(const el of dialog.querySelectorAll('button,input,select')){
       if(el.matches('.close,#showStart,#showPause,#showSave'))continue
       if(running&&!el.disabled){el.disabled=true;el.dataset.showLock='yes'}
       else if(!running&&el.dataset.showLock){el.disabled=false;delete el.dataset.showLock}
@@ -19512,6 +19633,7 @@ if(typeof document!=='undefined'){
   list.interrupt=cancelShow
   window.addEventListener('pagehide',cancelShow)
   $('showRepeat').onchange=resetShow
+  $('showPrepare').onchange=resetShow
   $('showSave').onclick=()=>{if(receipt)download('studio-show.json',receipt)}
   $('showPause').onclick=async()=>{
     const session=player
@@ -19538,7 +19660,9 @@ if(typeof document!=='undefined'){
     try{
       label.textContent='Preparing the show…'
       const monitor=$('showMonitor').checked
-      session=StudioShow.session(list.scores(),{passes:$('showRepeat').checked?2:1,monitor,
+      const sets=[items,...queue.map(q=>q.items)],all=sets.flat()
+      session=StudioShow.session(all.map(item=>item.score),{passes:$('showRepeat').checked?2:1,monitor,
+        lengths:sets.map(set=>set.length),prepare:$('showPrepare').checked,
         progress:e=>{
           if(session!==player)return
           if(e.state==='interrupted'){
@@ -19547,8 +19671,8 @@ if(typeof document!=='undefined'){
           }else if(e.state==='playing'){
             $('showBar').max=e.total
             $('showBar').value=e.id
-            label.textContent=(monitor?'Listening':'Muted')+' · Pass '+e.pass+' · Song '+e.song+' / '+items.length+
-              ' · '+items[e.song-1].score.name+' · Bar '+e.bar+' · Scene '+e.scene
+            label.textContent=(monitor?'Listening':'Muted')+' · Pass '+e.pass+' · Set '+e.set+' / '+sets.length+
+              ' · Song '+e.localSong+' / '+sets[e.set-1].length+' · '+all[e.song-1].score.name+' · Bar '+e.bar+' · Scene '+e.scene
           }
         }})
       player=session
@@ -19561,13 +19685,14 @@ if(typeof document!=='undefined'){
         ' / '+result.expected+' bar markers · '+result.changes+' scene changes · '+result.controllers+' CC messages'
       $('showSummary').textContent=result.voices+' voices · '+result.lateVoices+' late · '+result.retimed+
         ' timing resets · Longest gap '+result.maxGapMs+' ms · Max error '+result.maxErrorFrames+
-        ' frames'+(result.signal?'':' · No mix signal detected')
+        ' frames · '+result.missing+' missing · '+result.duplicates+' duplicate · Shift '+result.shiftMs+' ms'+
+        (result.signal?'':' · No mix signal detected')
     }catch(error){if(!session||session===player)label.textContent=error.message}
     finally{if(session&&session===player){player=null;lockShow(false)}}
   }
   list.scores=()=>items.map(item=>item.score)
   list.dirty=false
-  title.oninput=()=>{list.dirty=items.length>0}
+  title.oninput=()=>{list.dirty=items.length>0;queueView()}
   const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
     list.time(items.reduce((n,item)=>n+item.seconds,0))+' per pass'
   function clearFilters(){query.value=tempo.value=''}
@@ -19663,7 +19788,7 @@ if(typeof document!=='undefined'){
       status('Current list kept.')
       return false
     }
-    items=next.items;title.value=next.title;loaded=null
+    items=next.items;title.value=next.title;loaded=null;queue=[]
     resetShow()
     list.dirty=false
     show('Set opened. Choose Load to replace your draft with a song, then press Play.')
@@ -19716,7 +19841,7 @@ if(typeof document!=='undefined'){
   }
   $('setNew').onclick=()=>{
     if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
-    items=[];loaded=null;title.value='Live set'
+    items=[];loaded=null;title.value='Live set';queue=[]
     resetShow()
     list.dirty=false
     $('setPrivate').checked=false
@@ -23487,7 +23612,41 @@ globalThis.PreservationDrill=(()=>{
       a:evidence(a,{...a,segment:'2'}),
       b:evidence(b,{...b,edit:null,multiplier:2})}}
   }
-  return Object.freeze({run,example,fixture,evidence})
+  // Read only. The working pattern, numbered memories and actual power-on
+  // observation are different evidence. Never derive one from another.
+  function review(files){
+    const set=files.find(StudioSetlist.isSet)
+    const book=files.find(r=>r?.format?.startsWith('revival-preservation/'))
+    const startup=files.find(r=>r?.format==='revival-startup/1')
+    if(files.length!==(startup?3:2)||!book||!set)throw Error('Select one set and one private inventory.')
+    const songs=StudioSetlist.decode(set).items.length
+    P.validate(book)
+    if(startup&&(Object.keys(startup).length!==2||Object.keys(startup.units??{}).length!==R.profiles.length))
+      throw Error('Expected seven startup entries.')
+    const units=R.profiles.map(([id,name])=>{
+      const manual=book.manual[id],other=book.report?.units[id],entry=startup?.units[id]
+      if(startup&&(!entry||Object.keys(entry).length!==2||entry.alias!==manual.alias||!P.states.includes(entry.state)))
+        throw Error('Startup checklist does not match this inventory.')
+      const compare=(one,two)=>{
+        if(!other)return one
+        if(other.alias!==manual.alias)return 'conflict'
+        if(one===two)return one
+        if(one==='conflict'||two==='conflict')return 'conflict'
+        if(one==='unknown'||two==='unknown')return 'partial'
+        return 'conflict'
+      }
+      const slots=manual.slots.map((s,i)=>compare(s,other?.slots[i]))
+      const n=state=>slots.filter(v=>v===state).length
+      return {id,name,alias:manual.alias,startup:entry?.state??'unknown',
+        working:compare(manual.working,other?.working),saved:n('recorded')+'/'+slots.length,
+        missing:n('unknown'),partial:n('partial'),conflicts:n('conflict')}
+    })
+    return {songs,units}
+  }
+  function checklist({units}){
+    return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
+  }
+  return Object.freeze({run,example,fixture,evidence,review,checklist})
 })()
 </script>
 <script>

@@ -3,22 +3,27 @@
 'use strict'
 globalThis.StudioShow=(()=>{
   const round=n=>Math.round(n*1000)/1000
-  function plan(scores,passes=1){
+  function plan(scores,passes=1,lengths){
     if(!Array.isArray(scores)||!scores.length||scores.length>32||![1,2].includes(passes))
       throw Error('Choose a set with 1–32 songs and one or two passes.')
-    const songs=scores.map(original=>{
+    lengths??=[scores.length]
+    if(!Array.isArray(lengths)||!lengths.length||lengths.length>4||
+       !lengths.every(n=>Number.isInteger(n)&&n>0)||lengths.reduce((a,b)=>a+b,0)!==scores.length)
+      throw Error('Choose up to four sets with 32 songs in total.')
+    const positions=lengths.flatMap((n,i)=>Array.from({length:n},(_,j)=>({set:i+1,localSong:j+1})))
+    const songs=scores.map((original,i)=>{
       const score=Score.clone(original),map=Score.timeline(score)
       const remaining=[]
       for(let k=map.steps.length-1;k>=0;k--)
         remaining[k]=map.steps[k].scene===map.steps[k+1]?.scene?remaining[k+1]+1:1
-      return {score,map,remaining}
+      return {score,map,remaining,...positions[i]}
     })
     const order=[],markers=[]
     let seconds=0
     for(let pass=1;pass<=passes;pass++)for(const [index,song] of songs.entries()){
       const item={...song,pass,song:index+1,start:seconds,cues:new Map()}
       for(const bar of song.map.bars){
-        const marker={id:markers.length+1,pass,song:index+1,bar:bar.bar,scene:Score.letters[bar.scene],
+        const marker={id:markers.length+1,pass,song:index+1,...positions[index],bar:bar.bar,scene:Score.letters[bar.scene],
           seconds:seconds+song.map.secondsAt(bar.tick)}
         markers.push(marker)
         item.cues.set(bar.tick,marker)
@@ -26,7 +31,18 @@ globalThis.StudioShow=(()=>{
       order.push(item)
       seconds+=song.map.seconds
     }
-    return {order,markers,seconds}
+    return {order,markers,seconds,sets:lengths.length}
+  }
+  function countMarkers(expected,ids){
+    const seen=new Set()
+    let duplicates=0,unexpected=0
+    for(const id of ids){
+      if(!Number.isInteger(id)||id<1||id>expected)unexpected++
+      else if(seen.has(id))duplicates++
+      else seen.add(id)
+    }
+    return {missing:expected-seen.size,duplicates,unexpected,
+      ordered:ids.length===expected&&ids.every((id,i)=>id===i+1)}
   }
   // The marker has its own mono input. The second input receives the mix
   // to keep the entire graph rendering, even with monitoring off.
@@ -54,18 +70,19 @@ globalThis.StudioShow=(()=>{
     pulse.buffer=buffer
     return pulse
   }
-  function session(scores,{passes=1,monitor=false,progress=()=>{},exercise=false}={}){
-    const show=plan(scores,passes),ctx=new AudioContext({latencyHint:'interactive'})
+  function session(scores,{passes=1,lengths,monitor=false,progress=()=>{},exercise=false,prepare=true}={}){
+    const show=plan(scores,passes,lengths),ctx=new AudioContext({latencyHint:'interactive'})
     const master=ctx.createGain(),mix=ctx.createGain()
     master.gain.value=monitor ? .65 : 0
     mix.connect(master).connect(ctx.destination)
-    const report={format:'studio-show/1',songs:scores.length,passes,seconds:round(show.seconds),
+    const report={format:'studio-show/1',songs:scores.length,sets:show.sets,passes,seconds:round(show.seconds),
+      prepared:prepare,boundaryEdits:0,boundaryPauses:[],openingSteps:0,
       rate:ctx.sampleRate,steps:0,changes:0,voices:0,lateVoices:0,controllers:0,edits:0,
       pauses:0,interruptions:0,maxGapMs:0,retimed:0,shiftMs:0,signal:false,markers:[],expected:show.markers.length}
     const received=[],sources=new Set()
     let stopped=false,paused=false,meter,started=false,origin,shift=0,prior,previousAudio,lastMovement
     let current,index=0,step=0,graph,bus,automation,ports,previousScene,finished=false
-    let abort,startDeadline
+    let abort,startDeadline,expectedEdit
     const cancelled=new Promise(resolve=>{abort=resolve})
     const stop=()=>{
       if(stopped)return
@@ -95,12 +112,23 @@ globalThis.StudioShow=(()=>{
       bus=ctx.createGain()
       graph.output.connect(bus).connect(mix)
       const end=at+item.map.seconds
+      if(exercise){
+        // Replace the existing point on the incoming song. The sink must
+        // observe the new value at exactly this downbeat, including a set join.
+        CCAutomation.put(item.score,1,74,0,91)
+        expectedEdit={at:at*1000,value:91}
+      }
       bus.gain.setValueAtTime(1,at)
       // A local sink handles the exact Studio controller playback path.
       // Controller values and pitches are never copied into the report.
       ports={output:true,controls:true,cc:new Map(),channels:Array.from({length:14},(_,i)=>i+1),
         send(bytes,stamp){
           if(!(Number.isFinite(stamp)&&bytes[0]>>4===11))throw Error('Invalid show controller event.')
+          if(expectedEdit&&bytes[0]===176&&bytes[1]===74&&bytes[2]===expectedEdit.value&&
+             Math.abs(stamp-expectedEdit.at)<.001){
+            expectedEdit=null
+            report.boundaryEdits++
+          }
           report.controllers++
           return true
         }}
@@ -111,7 +139,13 @@ globalThis.StudioShow=(()=>{
     function read(at){
       const {score:p,map,remaining,cues}=current
       const tick=step*24,c=map.steps[step],base=map.secondsAt(tick),elapsed=n=>map.secondsAt(tick+n)-base
-      if(previousScene!==null&&previousScene!==c.scene){report.changes++;graph.voices.stop(at)}
+      if(previousScene!==null&&previousScene!==c.scene){
+        report.changes++;graph.voices.stop(at)
+        if(exercise&&cues.has(tick)){
+          CCAutomation.put(p,1,74,tick*1000,92)
+          expectedEdit={at:at*1000,value:92}
+        }
+      }
       previousScene=c.scene
       if(cues.has(tick)){
         const mark=cues.get(tick)
@@ -133,6 +167,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
         if(!Score.audible(p,i))continue
         const n=Score.timeAt(p,i,c.position)
@@ -179,7 +214,7 @@ globalThis.StudioShow=(()=>{
           const [id,frame]=data,mark=show.markers[id-1]
           received.push(id)
           if(!mark)return
-          const entry={id,pass:mark.pass,song:mark.song,bar:mark.bar,scene:mark.scene,
+          const entry={id,pass:mark.pass,set:mark.set,song:mark.song,localSong:mark.localSong,bar:mark.bar,scene:mark.scene,
             intendedMs:round(mark.seconds*1000),actualMs:round((frame/ctx.sampleRate-origin)*1000),
             errorFrames:frame-mark.frame}
           report.markers.push(entry)
@@ -188,7 +223,11 @@ globalThis.StudioShow=(()=>{
         const start=performance.now()
         lastMovement=start
         origin=ctx.currentTime+.18
-        let interrupted=false,exercised=false
+        let interrupted=false
+        // Exercise only a private copy. Suspend just before a queued change
+        // within a song and again at the first change of set.
+        const nextScene=show.markers.find((m,i)=>i&&m.song===show.markers[i-1].song&&m.scene!==show.markers[i-1].scene)
+        const joins=exercise===true?[nextScene,show.markers.find(m=>m.set===2)].filter(Boolean).sort((a,b)=>a.id-b.id):[]
         while(!stopped){
           const wall=performance.now(),audio=ctx.currentTime
           if(paused||ctx.state!=='running'){
@@ -208,10 +247,13 @@ globalThis.StudioShow=(()=>{
               old.graph.output.disconnect()
               old.graph.feedback.disconnect()
             }
-            for(let n=0;!finished&&n<8;n++){
+            // Only this immutable rehearsal gets a longer opening queue.
+            // The first downbeat has the same 180 ms lead in both modes.
+            const opening=prepare&&audio<origin+1
+            for(let n=0;!finished&&n<(opening?24:8);n++){
               const item=show.order[index]
               let at=origin+shift+item.start+item.map.secondsAt(step*24)
-              if(at>ctx.currentTime+.23)break
+              if(at>ctx.currentTime+(opening ? .95 : .23))break
               if(at<ctx.currentTime){
                 const delta=ctx.currentTime+.08-at
                 at+=delta;shift+=delta;report.retimed++
@@ -219,13 +261,16 @@ globalThis.StudioShow=(()=>{
               if(!current)launch(item,at)
               read(at)
             }
-            if(exercise&&!exercised&&audio>=origin+show.seconds/2){
-              exercised=true
+            if(!report.openingSteps)report.openingSteps=report.steps
+            if(joins[0]?.frame!==undefined&&audio>=joins[0].frame/ctx.sampleRate-.05){
+              const target=joins.shift()
               await pause()
               const held=ctx.currentTime
               await new Promise(r=>setTimeout(r,160))
               if(stopped)return null
               report.pauseAdvanceMs=round((ctx.currentTime-held)*1000)
+              report.boundaryPauses.push({marker:target.id,offsetMs:round((held-target.frame/ctx.sampleRate)*1000),
+                advanceMs:report.pauseAdvanceMs})
               await resume()
             }
             if(finished&&audio>=origin+shift+show.seconds+.12)break
@@ -235,7 +280,7 @@ globalThis.StudioShow=(()=>{
         if(stopped)return null
         report.shiftMs=round(shift*1000)
         report.elapsedMs=round(performance.now()-start)
-        report.ordered=received.length===show.markers.length&&received.every((id,i)=>id===i+1)
+        Object.assign(report,countMarkers(report.expected,received))
         report.maxErrorFrames=report.markers.reduce((m,x)=>Math.max(m,Math.abs(x.errorFrames)),0)
         return report
       }finally{stop()}
@@ -258,11 +303,12 @@ globalThis.StudioShow=(()=>{
     return scores
   }
   async function study(){
-    const set=fixture(),before=JSON.stringify(set)
-    const r=await session(set,{passes:2,exercise:true}).run()
-    if(!r.ordered||r.expected!==96||!r.signal||r.edits!==6||r.pauses!==1||r.controllers!==198||
+    const set=[...fixture(),...fixture().reverse(),...fixture()],before=JSON.stringify(set)
+    const r=await session(set,{lengths:[3,3,3],exercise:true}).run()
+    if(!r.ordered||r.expected!==144||!r.signal||r.edits!==9||r.pauses!==2||r.controllers!==297||
+       r.boundaryEdits!==r.changes+r.songs||r.boundaryPauses.some(x=>x.advanceMs!==0)||
        JSON.stringify(set)!==before)throw Error('Incomplete show rehearsal '+JSON.stringify(r))
     return r
   }
-  return {plan,session,fixture,study,markerPulse}
+  return {plan,session,fixture,study,markerPulse,countMarkers}
 })()
