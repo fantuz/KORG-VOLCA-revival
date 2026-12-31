@@ -17,7 +17,7 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Studio 2.37 on Pages](workstation/guide-2.37.md)** · Review overlapping MONOTRIBE clips, inspect delayed chords and stop notes queued with positive MIDI trim. Mac builds are paused. The complete download set remains at [2.36](workstation/distribution.md).
+**[Studio 2.37 on Pages](workstation/guide-2.37.md)** · [Results and limits](workstation/results-2.37.md) · [Try four example clips](workstation/overlap-2.37.md) · Review overlapping MONOTRIBE clips, inspect delayed chords and stop notes queued with positive MIDI trim. Mac builds are paused. The complete download set remains at [2.36](workstation/distribution.md).
 
 **[Studio 2.36](workstation/guide-2.36.md)** · Review cold starts and early scene reads, inspect interrupted MIDI releases and compare saved work after a blocked Windows upgrade. [Measured results](workstation/results-2.36.md) · [Recovery findings](recovery/research.md) · [Release tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
 

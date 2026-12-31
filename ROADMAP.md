@@ -96,6 +96,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.36 results](workstation/results-2.36.md)** · Across three builds, all 8,640 markers arrived. A restart and 25 late voices in short Intel runs remain visible in the traces. Three installations of the same Windows Setup package completed 108 file checks without a denied read. The separate held-reader test refused both exits.
 
+**[Studio 2.37 results](workstation/results-2.37.md)** · The web and offline editors share the new timing display, early reads and recording evidence review. Mac builds are paused. Keep the complete [2.36 downloads](workstation/distribution.md) available. The [overlap example](workstation/overlap-2.37.md) demonstrates independent A and B review across a camera cut.
+
+### Proposed Studio 2.38 priorities
+
+1. [Preservation coverage](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Rehearse export, selective restore and rollback of a synthetic seven-instrument set. Include camera cuts, unknown edit pages and a mismatched clock multiplier. List unverified storage and controller assumptions separately for each unit.
+2. [MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Repeat the five phase offsets with several runs per offset. Check incoming-clock loss separately from live Stop. Measure actual queue depth and worker delivery during a two-second stall with and without cancellation.
+3. [Windows](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Repeat clean launch, reopen and controlled reader runs in alternate orders. Sample the interval between the last busy and first successful read more closely. Preserve the two-second limit and the original refusal.
+4. [Intel starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) and [clock progress](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Keep Mac work on hold until runners are available and the pause is lifted. Compare both drum orders at a fixed lead, repeat the prepared start with its normal lead and monitor adjacent flat and advancing polls in browser and desktop.
+5. [Stalls](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) · Induce the three archived wake sequences in a muted render, check cutover on both sides of 6 ms and compare heard markers, late voices and deferred edits separately.
+
 ### Proposed Studio 2.37 priorities
 
 1. [Recording evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Compare conflicting events in overlapping MONOTRIBE recordings. Keep independent A/B evidence, camera cuts and unknown times. Exercise reordered, older and mixed timelines. Track the [unmatched Bass WAV](recovery/research.md) separately from the component digest.
