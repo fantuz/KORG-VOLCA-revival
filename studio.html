@@ -19121,6 +19121,15 @@ globalThis.StudioShow=(()=>{
     }
     registerProcessor('studio-show-meter',ShowMeter)
   }
+  function markerPulse(ctx,id){
+    // A source can acquire its audio data on assignment. Fill the sample
+    // first so the worklet sees the same marker in Firefox and Chromium.
+    const pulse=ctx.createBufferSource()
+    const buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+    buffer.getChannelData(0)[0]=id/65536
+    pulse.buffer=buffer
+    return pulse
+  }
   function session(scores,{passes=1,monitor=false,progress=()=>{},exercise=false}={}){
     const show=plan(scores,passes),ctx=new AudioContext({latencyHint:'interactive'})
     const master=ctx.createGain(),mix=ctx.createGain()
@@ -19183,9 +19192,7 @@ globalThis.StudioShow=(()=>{
       if(cues.has(tick)){
         const mark=cues.get(tick)
         mark.frame=Math.round(at*ctx.sampleRate)
-        const pulse=ctx.createBufferSource()
-        pulse.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
-        pulse.buffer.getChannelData(0)[0]=mark.id/65536
+        const pulse=markerPulse(ctx,mark.id)
         pulse.connect(meter,0,0)
         sources.add(pulse)
         pulse.onended=()=>sources.delete(pulse)
@@ -19333,7 +19340,7 @@ globalThis.StudioShow=(()=>{
        JSON.stringify(set)!==before)throw Error('Incomplete show rehearsal '+JSON.stringify(r))
     return r
   }
-  return {plan,session,fixture,study}
+  return {plan,session,fixture,study,markerPulse}
 })()
 </script>
 <script>
