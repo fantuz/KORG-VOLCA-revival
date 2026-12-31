@@ -94,13 +94,6 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
-      - name: Give headless Firefox a silent audio output on the disposable runner
-        run: |
-          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=studio_check rate=48000
-          pactl list short sinks | grep -w studio_check
-          echo "PULSE_SINK=studio_check" >> "$GITHUB_ENV"
       - name: Replay stalls and openings, then verify the recovery guides and timing worksheets
         run: |
           node workstation/test_tribe_original_ui.cjs
@@ -157,9 +150,7 @@ jobs:
           node workstation/test_practice238_ui.cjs studio.html
           node workstation/test_set239_ui.cjs studio.html
           node monotribe/test_solo_ui.cjs docs/solo.html
-          node monotribe/test_solo_ui.cjs docs/solo.html --firefox
           node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
-          node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
           node workstation/transport239.cjs studio.html
           node monotribe/test_reconnect235_ui.cjs
           node workstation/render_stalls238.cjs studio.html
@@ -227,3 +218,27 @@ jobs:
       - name: Check the deployed site
         if: inputs.pages
         run: node workstation/test_stable_web.cjs https://fantuz.github.io/KORG-VOLCA-revival/ --browser=all --require-audio
+  # Keep the sink on its own host. It changes the clock used by the
+  # Chromium recorder timeout and the historical timing comparisons.
+  solo-firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check Solo input, patch round trips and rendered notes on a silent output
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          ./node_modules/.bin/playwright install --with-deps firefox
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=studio_check rate=48000
+          pactl list short sinks | grep -w studio_check
+          export PULSE_SINK=studio_check
+          node monotribe/test_solo_ui.cjs docs/solo.html --firefox
+          node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
