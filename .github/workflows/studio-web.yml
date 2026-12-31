@@ -151,6 +151,7 @@ jobs:
           node workstation/test_set239_ui.cjs studio.html
           node monotribe/test_solo_ui.cjs docs/solo.html
           node monotribe/test_solo_ui.cjs docs/solo.html --firefox
+          node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
           node workstation/transport239.cjs studio.html
           node monotribe/test_reconnect235_ui.cjs
           node workstation/render_stalls238.cjs studio.html

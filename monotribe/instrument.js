@@ -198,33 +198,37 @@
   })
   document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
   const input=$('input'),enable=$('enable'),channel=$('channel')
+  let connecting=false,attempt=0
   for(let c=1;c<=16;c++)if(c!==10)channel.add(new Option(String(c),c))
   channel.onchange=panic
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
-      input.disabled=!link.enabled
+      // The port list may arrive before the worklet is installed. Do not
+      // accept a route until both are ready or overwrite a completed selection.
+      input.disabled=connecting||!link.enabled
       input.value=link.pending?.id||''
     },
     receive:e=>keys.midi(e.data,+channel.value),
     detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
   })
-  let connecting=false
   function close(){
+    ++attempt
     connecting=false;link.close();panic();enable.textContent='Enable MIDI'
   }
   enable.onclick=async()=>{
     if(connecting||link.enabled){close();status('MIDI disabled.');return}
+    const ticket=++attempt
     connecting=true;enable.textContent='Cancel'
     try{
       const audio=unlock()
       if(!await link.enable())return
       await audio
-      if(!link.enabled)return
+      if(ticket!==attempt||!link.enabled)return
       if(!node)throw Error('Check your audio device.')
-      connecting=false;enable.textContent='Disable MIDI'
+      connecting=false;input.disabled=false;enable.textContent='Disable MIDI'
       status(input.options.length>1?'Select an input. Channel 10 plays the drums.':'No MIDI input detected. Connect a keyboard.')
-    }catch(e){close();status(e.message)}
+    }catch(e){if(ticket===attempt){close();status(e.message)}}
   }
   input.onchange=async()=>{
     const id=input.value

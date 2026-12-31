@@ -27,7 +27,7 @@ class LateLock(unittest.TestCase):
         return rows, guard.release_window(gate, rows[0]) if rows else None
 
     def test_resolution(self):
-        for release in (6767, 6890, 7016):
+        for release in (6719, 6734, 6750, 6765, 6767, 6890, 7016):
             rows, result = self.follow(release)
             self.assertEqual(rows[0]["samplesMs"][0], 2250)
             self.assertLess(result["lastBusyMs"], release)
