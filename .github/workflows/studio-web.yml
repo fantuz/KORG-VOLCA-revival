@@ -213,8 +213,6 @@ jobs:
           node workstation/test_samples_ui.cjs studio.html
           node workstation/test_studio17_ui.cjs studio.html
           node workstation/test_benchmark_ui.cjs studio.html
-      - name: Check recording gaps in Firefox
-        run: node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=1 --observe
       - name: Check the deployed site
         if: inputs.pages
         run: node workstation/test_stable_web.cjs https://fantuz.github.io/KORG-VOLCA-revival/ --browser=all --require-audio
@@ -231,7 +229,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check Solo input, patch round trips and rendered notes on a silent output
+      - name: Give Firefox a silent output
         run: |
           npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
           ./node_modules/.bin/playwright install --with-deps firefox
@@ -239,6 +237,10 @@ jobs:
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=studio_check rate=48000
           pactl list short sinks | grep -w studio_check
-          export PULSE_SINK=studio_check
+          echo "PULSE_SINK=studio_check" >> "$GITHUB_ENV"
+      - name: Check Solo input, patch round trips and rendered notes
+        run: |
           node monotribe/test_solo_ui.cjs docs/solo.html --firefox
           node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
+      - name: Require recorded attacks in Firefox with both transport orders
+        run: node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=2 --require-audio
