@@ -4,6 +4,8 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 ## Studio 2.38
 
+Run `node workstation/check_release238.cjs` at the evidence revision to verify the [recorded observations](workstation/observations-2.38.json). The [results](workstation/results-2.38.md) describe the controls and limitations.
+
 Keep Apple jobs paused. These commands use the current local checkout and muted Chromium with Playwright installed. No MIDI equipment, firmware or Mac runner is involved.
 
 ```sh

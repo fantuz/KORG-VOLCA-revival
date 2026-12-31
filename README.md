@@ -77,6 +77,8 @@ Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/release
 
 ## Try Studio 2.38 online
 
+[See the rehearsal panel](workstation/rehearsal-2.38.png) · [Validation results and limits](workstation/results-2.38.md) · [Next priorities](ROADMAP.md#proposed-studio-239-priorities)
+
 * [Test a selective restore on an independent copy](workstation/guide-2.38.md#seven-instruments).
 * [Check the last outgoing releases after a clock loss](workstation/guide-2.38.md#incoming-clock-loss).
 

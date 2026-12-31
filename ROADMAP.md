@@ -98,6 +98,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.37 results](workstation/results-2.37.md)** · The web and offline editors share the new timing display, early reads and recording evidence review. Mac builds are paused. Keep the complete [2.36 downloads](workstation/distribution.md) available. The [overlap example](workstation/overlap-2.37.md) demonstrates independent A and B review across a camera cut.
 
+**[Studio 2.38 results](workstation/results-2.38.md)** · Rehearse seven instruments on disposable copies, check the last MIDI pulse, review the muted Intel replays and compare four Windows exits under a reader with the normal upgrade. Both Mac runner types stay paused.
+
+### Proposed Studio 2.39 priorities
+
+1. [Show rehearsal](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · Repeat a multi-song set on Pages, offline, Windows and Linux with automation, scene changes and repeated loops. Compare the same marker order, timing and edit counts across hosts.
+2. [MIDI clock](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Exercise loss, deliberate Stop, cable removal and resume at the same positions. Distinguish already queued releases from sustained gates. Check for duplicate releases or truncated notes after a reconnect.
+3. [Stalls](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) · Replay the three Intel cases through the full transport including restart. Vary the placement of the step 47 load, use separate marker channels for old and replacement hits and track [clock progress](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) after suspension. Keep both Apple runner types on hold unless explicitly released.
+4. [Windows](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Repeat matched launch and reopen tests after sleep or a blocked restart. Check whether the file becomes busy again after a clear read. Retain each original refusal.
+5. [Preservation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Save and reopen the whole show, verify each unit and its private records separately and roll back partial changes after an interrupted import. Keep controller evidence separate. Follow [external findings](https://github.com/fantuz/KORG-VOLCA-revival/issues/80) without writing to instruments.
+
 ### Proposed Studio 2.38 priorities
 
 1. [Preservation coverage](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Rehearse export, selective restore and rollback of a synthetic seven-instrument set. Include camera cuts, unknown edit pages and a mismatched clock multiplier. List unverified storage and controller assumptions separately for each unit.

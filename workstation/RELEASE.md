@@ -1,6 +1,8 @@
 # Selective restore rehearsals and MIDI clock loss
 
-**[Studio 2.38 guide](../workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · Windows and Linux validation builds only. The download table still points to 2.36 while both Mac builds are on hold.
+**[Studio 2.38 guide](../workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Results and limits](../workstation/results-2.38.md) · [Rehearsal example](../workstation/rehearsal-2.38.png)
+
+The [temporary validation artifacts](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/53037285248) cover Windows, Linux and the offline web editor. The download table still points to 2.36 while both Mac builds are on hold.
 
 **[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measured results](../workstation/results-2.37.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
