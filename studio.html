@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.36</title>
+<title>Volca Revival Studio 2.37</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -815,6 +815,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
 #trPanel #trClip{width:auto}
 #trPanel #trOrder{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;max-height:15rem;overflow:auto}
 #trPanel #trWarning{color:#ffcb8c;white-space:pre-line;max-height:100px;overflow:auto}
+#trPanel #trOverlap summary{color:#ffcb8c;cursor:pointer}
+#trConflicts{max-height:18rem;overflow:auto;overflow-wrap:anywhere}
+#trConflicts>div{padding:.6rem 0;border-top:1px solid #ffffff26}
+#trConflicts .actions{flex-wrap:wrap;margin-top:.35rem}
+#trConflicts button{max-width:100%;white-space:normal}
 #trPanel .trRange{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 #trPanel label{min-width:0}
 #trEvents{margin:10px 0}
@@ -1413,7 +1418,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.36</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.37</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1603,6 +1608,11 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <output id="trNote" aria-live="polite"></output>
    <div id="trRows"></div>
    <p id="trWarning" hidden></p>
+   <details id="trOverlap" hidden>
+    <summary id="trOverlapTitle">Review overlapping events</summary>
+    <p>Different labels share this part of a recording. Events may have happened in sequence. Select a clip to review its original observation.</p>
+    <div id="trConflicts"></div>
+   </details>
    <details id="trEvidence" hidden>
     <summary>Event order by recording</summary>
     <p>Times are local to each source. Overlapping ranges are grouped. The order of events within a group is unknown. A power cycle alone cannot confirm a save.</p>
@@ -8118,7 +8128,7 @@ globalThis.Voices = class Voices {
   prepareOpening() {
     if (this.reserve) return
     const ctx = this.ctx
-    const stock = {gains:[], filters:[], tones:new Map()}
+    const stock = {gains:[], filters:[], bursts:[], tones:new Map()}
     try {
       for (let i=0; i<40; i++) stock.gains.push(ctx.createGain())
       for (let i=0; i<12; i++) stock.filters.push(ctx.createBiquadFilter())
@@ -8131,6 +8141,8 @@ globalThis.Voices = class Voices {
         }
         stock.tones.set(type,nodes)
       }
+      if (ctx.createBufferSource)
+        for (let i=0; i<4; i++) stock.bursts.push(ctx.createBufferSource())
       this.reserve = stock
     } catch {
       // Optional preparation can fail before any sound has been requested.
@@ -8214,7 +8226,7 @@ globalThis.Voices = class Voices {
       gain.exponentialRampToValueAtTime(.001 * peak, t + length)
     }
     const burst = () => {
-      const node = ctx.createBufferSource()
+      const node = stock?.bursts?.pop() ?? ctx.createBufferSource()
       node.buffer = this.noise
       return node
     }
@@ -9580,12 +9592,16 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartEvents=[]
     this.futureSteps=[]
     this.recentWakes=[]
+    this.pollSamples=[]
+    this.pollWindows={flat:null,advancing:null}
+    this.pollAudio=null
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
-    this.openingReads=this.fourthReads=this.rollReads=0
+    this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
+    this.liveCandidate=null
     this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
@@ -9638,7 +9654,11 @@ globalThis.StudioTiming=class StudioTiming {
     return this.mode==='live' ? .044 : .128
   }
   opening(ctx,score,next,ports=null,writing=false){
-    if(!ctx||!score||!next||this.mode==='stage'||this.startedClocks.has(ctx)||
+    return this.mode!=='stage'&&this.prepareChord(ctx,score,next,ports,writing)
+  }
+  // Stage can prepare disconnected nodes without borrowing startup time.
+  prepareChord(ctx,score,next,ports=null,writing=false){
+    if(!ctx||!score||!next||this.startedClocks.has(ctx)||
         !score.master||!this.local(ports,writing))return false
     let attacks=0
     for(const [i,part] of score.scenes[next.scene].entries()){
@@ -9938,6 +9958,7 @@ globalThis.StudioTiming=class StudioTiming {
       }
       if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
     }
+    this.observePoll(audio,ports,writing)
     this.sampleClock(now,audio,ports,writing)
     if(this.tailUntil!==null&&now>=this.tailUntil)this.tailUntil=null
     if((this.afterPair||this.fillPreview)&&(!this.local(ports,writing)||ports?.notes))
@@ -10012,6 +10033,29 @@ globalThis.StudioTiming=class StudioTiming {
       this.lastSlowWake={at:now,gap,local:this.local(ports,writing)}
     }
   }
+  // Preserve the two polls on either side of the longest interval in
+  // each class. Never bridge a route change, seek or clock discontinuity.
+  observePoll(audio,ports,writing){
+    const gap=this.wakeGapMs,before=this.pollAudio
+    this.pollAudio=Number.isFinite(audio)&&audio>=0&&this.local(ports,writing)&&!ports?.notes?audio:null
+    if(before===null||this.pollAudio===null||audio<before||!(gap>0)||gap>3000){
+      this.pollSamples.length=0
+      for(const w of [this.pollWindows.flat,this.pollWindows.advancing])if(w)w.complete=true
+      return
+    }
+    const sample={gapMs:gap,audioMs:Math.round((audio-before)*1e6)/1000}
+    for(const key of ['flat','advancing']){
+      const w=this.pollWindows[key]
+      if((key==='flat')===(before===audio)&&(!w||gap>w.peak.gapMs)){
+        this.pollWindows[key]={before:this.pollSamples.slice(),peak:sample,after:[],complete:false}
+      }else if(w&&!w.complete){
+        w.after.push(sample)
+        if(w.after.length===2)w.complete=true
+      }
+    }
+    if(this.pollSamples.length===2)this.pollSamples.shift()
+    this.pollSamples.push(sample)
+  }
   // Compare clocks over whole seconds. A single long JS callback during which
   // the audio clock advances normally is already covered by the wake guards.
   sampleClock(now,audio,ports,writing){
@@ -10075,6 +10119,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.liveCandidate=null
     this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -10110,11 +10155,30 @@ globalThis.StudioTiming=class StudioTiming {
     this.sceneCommit=false
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
+      this.liveCandidate=null
       this.warningDepth=this.spareStep=this.sceneLead=false
     }
+    if(ports?.notes||!this.local(ports,writing))this.liveCandidate=null
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
       next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // One local chord only. A shallow start and a busy passage with
+    // consecutive slow polls have different exposure to the next stall.
+    const candidate=this.liveCandidate
+    if(!safe)this.liveCandidate=null
+    if(safe&&candidate&&this.mode==='live'&&candidate.scene===next.scene&&candidate.position===next.position&&
+        candidate.step===this.steps&&candidate.score===score){
+      const opening=this.steps===2&&this.sinceRestart===2&&next.position===2&&
+        window===.075&&!this.futureSteps.length&&this.wakeGapMs>=20&&this.wakeGapMs<40&&due<now+.112
+      const passage=this.sinceRestart>16&&candidate.audible>=8&&window===.208&&
+        this.futureSteps.length>=2&&this.wakeGapMs>=28&&this.wakeGapMs<64&&
+        this.recentWakes.at(-2)?.gapMs>=24&&due<now+.384
+      if(opening||passage){
+        this.liveCandidate=null
+        this.liveEarlyReads++
+        return true
+      }
+    }
     // Cover one sparse opening step after consecutive delayed wakes.
     // Preserve the regular window for a calm start and for subsequent bars.
     if(safe&&this.mode==='balanced'&&window===.075&&this.steps===3&&this.sinceRestart===3&&
@@ -10257,6 +10321,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.liveCandidate=null
     this.rollCandidate=false
     this.afterPair=this.fillPreview=false
     this.earlyChord=false
@@ -10337,6 +10402,8 @@ globalThis.StudioTiming=class StudioTiming {
           (!checkChord||early>=9))break
     }
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
+    if(watch&&paired&&next.step!==0&&next.position&&audible>=6)
+      this.liveCandidate={score,scene:next.scene,position:next.position,step:this.steps,audible}
     if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
@@ -10426,6 +10493,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.liveEarlyReads)rows.push('Live · '+this.liveEarlyReads+' chords read early after delays')
     if(this.openingReads||this.rollReads||this.fourthReads)rows.push('Early reads · opening '+this.openingReads+
       ' · fourth scene step '+this.fourthReads+' · dense roll '+this.rollReads)
     if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
@@ -10482,6 +10550,14 @@ globalThis.StudioTiming=class StudioTiming {
       rows.push('Audio clock '+Math.abs(lagMs).toFixed(1)+' ms '+(lagMs<0?'ahead of':'behind')+
         ' wall time over '+(elapsedMs/1000).toFixed(1)+' s'+
         (Math.abs(lagMs)>=125?' · Check Audio buffer while stopped.':''))
+    }
+    for(const key of ['flat','advancing']){
+      const w=this.pollWindows[key]
+      if(w&&w.peak.gapMs>=24){
+        const pair=s=>s.gapMs.toFixed(1)+'/'+s.audioMs.toFixed(1)
+        rows.push('Longest '+key+' poll · elapsed/audio ms · '+
+          [...w.before.map(pair),'['+pair(w.peak)+']',...w.after.map(pair)].join(' → '))
+      }
     }
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')
     if(this.longestWake?.nextStep!=null)
@@ -11144,7 +11220,7 @@ globalThis.StudioBenchmark=(()=>{
       phase='clock'
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      let stock=band&&timing.opening(ctx,...opening)?band.voices:
+      let stock=band&&timing.prepareChord(ctx,...opening)?band.voices:
         !band&&!session?timing.bassStock(graph.voices,ctx,...opening):null
       let preparedBass=false
       const gate=timing.startupGate(ctx,...opening)
@@ -12633,8 +12709,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.36'
-  document.title='Volca Revival Studio 2.36 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.37'
+  document.title='Volca Revival Studio 2.37 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13493,7 +13569,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
       monitorBus.connect(ctx.destination)
       monitorBus.connect(meter)
       voices=graph.voices
-      if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
+      if(!coldPlay&&timing.prepareChord(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       // StudioMix already applied p synchronously. Only a different tempo
       // source needs a second visit to the mixer before the first voice.
       if(tempoScore()!==p)applyMix()
@@ -13782,7 +13858,7 @@ async function readyToPlay(generation,record=false,preview=null){
   const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write,preview)
   let startup=gate()
   if(!startup){
-    let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
+    let stock=(coldPlay||coldRecord)&&timing.prepareChord(ctx,p,clock??S.cursor(p),ports,write)?voices:null
     const target=coldPlay?timing.playTarget(ctx,ports,write,!!stock):
       coldRecord&&stock&&timing.mode==='live'&&!ports.notes?timing.warmup(ctx,p,clock??S.cursor(p),ports,write):null
     const cue=target?recorder.openingCue(target):null
@@ -13925,7 +14001,7 @@ $('prepareTake').onclick=async()=>{
     if(cancelled())throw Error('Preparation canceled.')
     const owner=ctx,writer=recorder
     await Promise.race([writer.prepare(),stop])
-    if(timing.opening(owner,p,clock??S.cursor(p),ports,write)&&!cancelled()&&owner===ctx)
+    if(timing.prepareChord(owner,p,clock??S.cursor(p),ports,write)&&!cancelled()&&owner===ctx)
       voices.prepareOpening()
     const observed=owner.currentTime
     while(!cancelled()&&ctx===owner&&owner.state==='running'&&
@@ -22053,6 +22129,36 @@ globalThis.TribeRanges=(()=>{
     }
     return {sources,unknown}
   }
+  // Use half-open intervals for the actual overlap. A long clip can bridge
+  // two unrelated events in the order view. Only direct overlap counts here.
+  function conflicts(data,unit){
+    validate(data)
+    check(units.includes(unit))
+    const groups=new Map(),result=[]
+    for(const [index,c] of data.clips.entries()){
+      if(c.start===null||!c.observations)continue
+      const key=JSON.stringify([norm(c.source),c.segment])
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key).push({...c,clip:index+1})
+    }
+    for(const [key,group] of groups){
+      const [source,segment]=JSON.parse(key)
+      for(const field of ['save','startup']){
+        const known=group.filter(c=>c.observations[unit][field]!=='unknown')
+        const edges=[...new Set(known.flatMap(c=>[c.start,c.end]))].sort((a,b)=>a-b)
+        for(let i=1;i<edges.length;i++){
+          const start=edges[i-1],end=edges[i]
+          const active=known.filter(c=>c.start<=start&&c.end>=end)
+          if(new Set(active.map(c=>c.observations[unit][field])).size<2)continue
+          const entries=active.map(c=>({clip:c.clip,value:c.observations[unit][field]}))
+          result.push({unit,source,segment,start,end,field,entries})
+        }
+      }
+    }
+    const cmp=(a,b)=>a<b?-1:a>b?1:0
+    return result.sort((a,b)=>cmp(a.source,b.source)||cmp(a.segment||'',b.segment||'')||
+      a.start-b.start||a.end-b.end||cmp(a.field,b.field))
+  }
   function mount(current,busy){
     let clips=[],unit='A',step=2,index=0,dirty=false,pending=false,reading=false
     const node=s=>$('tr'+s)
@@ -22094,7 +22200,7 @@ globalThis.TribeRanges=(()=>{
       render()
     }
     function render(){
-      for(const k of ['Grid','Rows','Note','Warning'])node(k).replaceChildren()
+      for(const k of ['Grid','Rows','Note','Warning','Conflicts'])node(k).replaceChildren()
       if(!clips.length)return
       const {rows,warnings,mixed,comparisons,continuity}=review(packet(clips),unit)
       for(const u of ['A','B'])node(u).setAttribute('aria-pressed',String(u===unit))
@@ -22150,6 +22256,26 @@ globalThis.TribeRanges=(()=>{
         ' · same reference across sources or segments. Continuity unknown. Review separately.')
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
+      const overlaps=conflicts(packet(clips),unit)
+      node('Overlap').hidden=!overlaps.length
+      node('OverlapTitle').textContent=unit+' · Review overlapping events ('+overlaps.length+')'
+      for(const span of overlaps){
+        const line=add(node('Conflicts'),'div')
+        const label=clips[span.entries[0].clip-1].source
+        add(line,'b','',label+(span.segment?' · '+span.segment:'')+' · '+span.start+'–'+span.end+' ms')
+        const controls=add(line,'div','actions')
+        for(const e of span.entries){
+          const text='Clip '+e.clip+' · '+(span.field==='startup'?'Startup · ':'')+options[span.field][e.value]
+          const button=add(controls,'button','',text)
+          button.setAttribute('aria-pressed',String(index===e.clip-1))
+          button.onclick=()=>{
+            if(pending&&!discard())return
+            setClip(e.clip-1)
+            render()
+            node(unit+span.field).focus()
+          }
+        }
+      }
       const order=eventOrder(packet(clips),unit),lines=[]
       const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
       for(const {source,segment,intervals} of order.sources){
@@ -22262,7 +22388,7 @@ globalThis.TribeRanges=(()=>{
     reset()
     return {reset,mayClose,reading:()=>reading}
   }
-  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,mount}
+  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,conflicts,mount}
 })()
 </script>
 <script>

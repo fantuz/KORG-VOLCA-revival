@@ -43,12 +43,16 @@ globalThis.StudioTiming=class StudioTiming {
     this.restartEvents=[]
     this.futureSteps=[]
     this.recentWakes=[]
+    this.pollSamples=[]
+    this.pollWindows={flat:null,advancing:null}
+    this.pollAudio=null
     this.restartWakes=[]
     this.lateHistory=[]
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
-    this.openingReads=this.fourthReads=this.rollReads=0
+    this.openingReads=this.fourthReads=this.rollReads=this.liveEarlyReads=0
+    this.liveCandidate=null
     this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
@@ -101,7 +105,11 @@ globalThis.StudioTiming=class StudioTiming {
     return this.mode==='live' ? .044 : .128
   }
   opening(ctx,score,next,ports=null,writing=false){
-    if(!ctx||!score||!next||this.mode==='stage'||this.startedClocks.has(ctx)||
+    return this.mode!=='stage'&&this.prepareChord(ctx,score,next,ports,writing)
+  }
+  // Stage can prepare disconnected nodes without borrowing startup time.
+  prepareChord(ctx,score,next,ports=null,writing=false){
+    if(!ctx||!score||!next||this.startedClocks.has(ctx)||
         !score.master||!this.local(ports,writing))return false
     let attacks=0
     for(const [i,part] of score.scenes[next.scene].entries()){
@@ -401,6 +409,7 @@ globalThis.StudioTiming=class StudioTiming {
       }
       if(this.gapCoverUntil!==null&&now>=this.gapCoverUntil)this.gapCoverUntil=null
     }
+    this.observePoll(audio,ports,writing)
     this.sampleClock(now,audio,ports,writing)
     if(this.tailUntil!==null&&now>=this.tailUntil)this.tailUntil=null
     if((this.afterPair||this.fillPreview)&&(!this.local(ports,writing)||ports?.notes))
@@ -475,6 +484,29 @@ globalThis.StudioTiming=class StudioTiming {
       this.lastSlowWake={at:now,gap,local:this.local(ports,writing)}
     }
   }
+  // Preserve the two polls on either side of the longest interval in
+  // each class. Never bridge a route change, seek or clock discontinuity.
+  observePoll(audio,ports,writing){
+    const gap=this.wakeGapMs,before=this.pollAudio
+    this.pollAudio=Number.isFinite(audio)&&audio>=0&&this.local(ports,writing)&&!ports?.notes?audio:null
+    if(before===null||this.pollAudio===null||audio<before||!(gap>0)||gap>3000){
+      this.pollSamples.length=0
+      for(const w of [this.pollWindows.flat,this.pollWindows.advancing])if(w)w.complete=true
+      return
+    }
+    const sample={gapMs:gap,audioMs:Math.round((audio-before)*1e6)/1000}
+    for(const key of ['flat','advancing']){
+      const w=this.pollWindows[key]
+      if((key==='flat')===(before===audio)&&(!w||gap>w.peak.gapMs)){
+        this.pollWindows[key]={before:this.pollSamples.slice(),peak:sample,after:[],complete:false}
+      }else if(w&&!w.complete){
+        w.after.push(sample)
+        if(w.after.length===2)w.complete=true
+      }
+    }
+    if(this.pollSamples.length===2)this.pollSamples.shift()
+    this.pollSamples.push(sample)
+  }
   // Compare clocks over whole seconds. A single long JS callback during which
   // the audio clock advances normally is already covered by the wake guards.
   sampleClock(now,audio,ports,writing){
@@ -538,6 +570,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.liveCandidate=null
     this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -573,11 +606,30 @@ globalThis.StudioTiming=class StudioTiming {
     this.sceneCommit=false
     const window=this.horizon
     if(blocked||next?.queued!=null||next?.resumeBars?.length||next?.step===0||next?.position===0){
+      this.liveCandidate=null
       this.warningDepth=this.spareStep=this.sceneLead=false
     }
+    if(ports?.notes||!this.local(ports,writing))this.liveCandidate=null
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
       next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // One local chord only. A shallow start and a busy passage with
+    // consecutive slow polls have different exposure to the next stall.
+    const candidate=this.liveCandidate
+    if(!safe)this.liveCandidate=null
+    if(safe&&candidate&&this.mode==='live'&&candidate.scene===next.scene&&candidate.position===next.position&&
+        candidate.step===this.steps&&candidate.score===score){
+      const opening=this.steps===2&&this.sinceRestart===2&&next.position===2&&
+        window===.075&&!this.futureSteps.length&&this.wakeGapMs>=20&&this.wakeGapMs<40&&due<now+.112
+      const passage=this.sinceRestart>16&&candidate.audible>=8&&window===.208&&
+        this.futureSteps.length>=2&&this.wakeGapMs>=28&&this.wakeGapMs<64&&
+        this.recentWakes.at(-2)?.gapMs>=24&&due<now+.384
+      if(opening||passage){
+        this.liveCandidate=null
+        this.liveEarlyReads++
+        return true
+      }
+    }
     // Cover one sparse opening step after consecutive delayed wakes.
     // Preserve the regular window for a calm start and for subsequent bars.
     if(safe&&this.mode==='balanced'&&window===.075&&this.steps===3&&this.sinceRestart===3&&
@@ -720,6 +772,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.liveCandidate=null
     this.rollCandidate=false
     this.afterPair=this.fillPreview=false
     this.earlyChord=false
@@ -800,6 +853,8 @@ globalThis.StudioTiming=class StudioTiming {
           (!checkChord||early>=9))break
     }
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
+    if(watch&&paired&&next.step!==0&&next.position&&audible>=6)
+      this.liveCandidate={score,scene:next.scene,position:next.position,step:this.steps,audible}
     if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
@@ -889,6 +944,7 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.liveEarlyReads)rows.push('Live · '+this.liveEarlyReads+' chords read early after delays')
     if(this.openingReads||this.rollReads||this.fourthReads)rows.push('Early reads · opening '+this.openingReads+
       ' · fourth scene step '+this.fourthReads+' · dense roll '+this.rollReads)
     if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
@@ -945,6 +1001,14 @@ globalThis.StudioTiming=class StudioTiming {
       rows.push('Audio clock '+Math.abs(lagMs).toFixed(1)+' ms '+(lagMs<0?'ahead of':'behind')+
         ' wall time over '+(elapsedMs/1000).toFixed(1)+' s'+
         (Math.abs(lagMs)>=125?' · Check Audio buffer while stopped.':''))
+    }
+    for(const key of ['flat','advancing']){
+      const w=this.pollWindows[key]
+      if(w&&w.peak.gapMs>=24){
+        const pair=s=>s.gapMs.toFixed(1)+'/'+s.audioMs.toFixed(1)
+        rows.push('Longest '+key+' poll · elapsed/audio ms · '+
+          [...w.before.map(pair),'['+pair(w.peak)+']',...w.after.map(pair)].join(' → '))
+      }
     }
     if(this.clockGuards)rows.push(this.clockGuards+' busy steps protected during clock drift')
     if(this.longestWake?.nextStep!=null)

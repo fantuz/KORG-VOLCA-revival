@@ -16,12 +16,16 @@ def bass_component(first, second):
     digest = sha256(first[0][57344:65536]).hexdigest()
     return {"model": "bass", "version": "1.02", "layer": "decoded component",
             "offset": 57344, "length": 8192, "matches_reference": digest == BASS_COMPONENT,
+            "outside_component_bytes": len(first[0]) - 8192, "full_wav_match": "unconfirmed",
             "physical_restore": "unverified"}
 
 
 # Model only the reported extensions. A match is scoped to listed records.
 SCOPES = {
     "acidtribe-v37": ("song", "ribbon", *(f"page-{i}" for i in range(1, 9))),
+    # Logical evidence roles, independent of their storage in the song.
+    "acidtribe-v43": ("song", "ribbon", *(f"page-{i}" for i in range(1, 9)),
+                      "chain", "edit-selection", "clock-multiplier"),
     "stromboli-1.31.9-test": ("program", "pattern", "program-extension", "pattern-extension"),
 }
 
@@ -72,6 +76,11 @@ def main():
         if model == "acidtribe-v37":
             copy = dict(song=rows["song"], ribbon=dict(rows["ribbon"], observed=False))
             copy["page-1"] = rows["page-1"]
+        elif model == "acidtribe-v43":
+            # A visible edit page can stay fixed while the chain advances.
+            copy = dict(rows)
+            copy["edit-selection"] = dict(rows["edit-selection"], observed=False)
+            copy["clock-multiplier"] = dict(digest=sha256(b"other rate").hexdigest(), observed=True)
         else:
             copy = {r: dict(row, observed=not r.endswith("-extension")) for r, row in rows.items()}
         print(json.dumps(compare_records(model, baseline, dict(unit="A", records=copy)), indent=2))

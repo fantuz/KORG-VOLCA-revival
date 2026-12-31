@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.36
+# Volca Revival Studio 2.37
+
+**[Studio 2.37 guide](guide-2.37.md)** · Inspect overlapping recording evidence, check MIDI releases at a restart and compare elapsed and audio time around delayed chords. [Complete downloads](distribution.md) remain on 2.36 pending both Mac builds.
 
 **[2.36 guide](guide-2.36.md)** · Check a dense start, review early scene reads and MIDI releases, distinguish record readiness from saves and protect a Windows upgrade.
 

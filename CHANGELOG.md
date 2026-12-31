@@ -1,5 +1,13 @@
 # Release notes
 
+## [Studio 2.37 · Web editor and validation builds](workstation/guide-2.37.md)
+
+- Live can read one local chord early after delayed callbacks. Stage prepares fresh dense starts with the same lead. Timing activity shows elapsed and audio time before and after the longest flat and advancing intervals.
+- MONOTRIBE Live pairs a pending future attack with a release when cancellation fails. Clock history records the pending and queued release counts at a restart.
+- Select an overlapping save or startup observation to review its source clip. Both units, unknown times and separate segments retain their own evidence.
+- Windows recovery tests now reopen a file after exit, check refusal and verify a fresh retry. Mac builds require an explicit opt-in. Complete [desktop downloads](workstation/distribution.md) stay on 2.36.
+- [Preservation research](recovery/research.md) distinguishes visible and playing pages on acidtribe v43 and separates MIDI clock rate from tempo.
+
 ## [Studio 2.36 · Early scene reads and interrupted MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0)
 
 [Field guide](workstation/guide-2.36.md) · [Timing and installation results](workstation/results-2.36.md) · [Mac study](.github/workflows/studio-mac-236.yml) · [Source review](recovery/research.md) · [Tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)

@@ -37,7 +37,7 @@ globalThis.Voices = class Voices {
   prepareOpening() {
     if (this.reserve) return
     const ctx = this.ctx
-    const stock = {gains:[], filters:[], tones:new Map()}
+    const stock = {gains:[], filters:[], bursts:[], tones:new Map()}
     try {
       for (let i=0; i<40; i++) stock.gains.push(ctx.createGain())
       for (let i=0; i<12; i++) stock.filters.push(ctx.createBiquadFilter())
@@ -50,6 +50,8 @@ globalThis.Voices = class Voices {
         }
         stock.tones.set(type,nodes)
       }
+      if (ctx.createBufferSource)
+        for (let i=0; i<4; i++) stock.bursts.push(ctx.createBufferSource())
       this.reserve = stock
     } catch {
       // Optional preparation can fail before any sound has been requested.
@@ -133,7 +135,7 @@ globalThis.Voices = class Voices {
       gain.exponentialRampToValueAtTime(.001 * peak, t + length)
     }
     const burst = () => {
-      const node = ctx.createBufferSource()
+      const node = stock?.bursts?.pop() ?? ctx.createBufferSource()
       node.buffer = this.noise
       return node
     }

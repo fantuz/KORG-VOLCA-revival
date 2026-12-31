@@ -2,6 +2,12 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.37
+
+Build both offline editors with `python -m workstation.bundle` and `python -m monotribe.page`. Run `node --test workstation/test_studio237.cjs monotribe/test_release237.cjs`, then `node workstation/test_ranges231_ui.cjs` and `node workstation/compare_clock232.cjs --sweep` with the workflow version of Chromium. The simulated receiver runs separately from the blocked page. Its measurements include timer resolution. Reproduce the Windows Chromium pair with `node workstation/browser_pair237.cjs path/to/2.36/studio.html studio.html` from a fresh build directory. Both editors must match the pinned hashes. This test uses unmodified files and an in-memory order hook with a 44 ms start lead.
+
+[Builds and release policy](desktop/RELEASE.md) keep Windows and Linux checks independent of Mac availability. Use `python -m unittest recovery.test_source_review` for the offline evidence checks.
+
 ## Studio 2.36
 
 Use the [release checklist](desktop/RELEASE.md). Run `node --test workstation/test_scene236.cjs monotribe/test_disconnect236.cjs`, `node workstation/test_ranges231_ui.cjs studio.html`, `node monotribe/test_reconnect235_ui.cjs` and `node workstation/compare_clock232.cjs --edits` with the rebuilt pages. For paired measurements run `node workstation/browser_pair236.cjs path/to/2.35/studio.html studio.html` on a quiet host. The [Mac study](.github/workflows/studio-mac-236.yml) uses both packaged editions. Keep inconclusive trials and lock refusals. The [source review](recovery/research.md) separates synthetic cases from optional checks on the private catalog.

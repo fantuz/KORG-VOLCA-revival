@@ -90,6 +90,58 @@ def after_exit(app, edition, stage):
     return record
 
 
+def reacquire(work, archive, app, edition):
+    """A fresh reader can arrive after an accepted exit. Disposable runners only."""
+    exe = app / install_check.WIN_EXE
+    profile, song = work / "profile", work / "Performance.mid"
+    files = (exe, app / "resources/app/studio.html", app / "resources/app/package.json")
+    source = work / "retry-source"
+    if edition == "portable":
+        with ZipFile(archive) as package:
+            package.extractall(source)
+        candidate = source / archive.stem
+    else:
+        installer = install_check.WindowsInstall()
+        if app != installer.target:
+            raise ValueError("Unexpected Setup destination")
+
+    def inventory():
+        return (upgrade.profile_digest(app, exclude_session=False),
+                upgrade.profile_digest(profile, exclude_session=False), pack.checksum(song))
+
+    before = inventory()
+    expected = [pack.checksum(f) for f in files]
+    clear = after_exit(app, edition, "before-reacquire")
+    with exe.open("rb"):
+        if guard.exclusive_error(exe) != 32:
+            raise ValueError("Expected a new executable reader")
+        if edition == "setup":
+            refusal = installer.setup(archive, upgrade.PREVIOUS, busy=True)
+        else:
+            try:
+                install_check.require_portable(app, "retire")
+            except PermissionError as exc:
+                if "executable" not in str(exc) or "error 32" not in str(exc):
+                    raise
+                refusal = dict(fileRole="executable", decision="refused", codes=[32])
+            else:
+                raise ValueError("Retirement accepted a file that was reopened")
+    if inventory() != before:
+        raise ValueError("Refused replacement changed the working files")
+    # A new operation checks every role again. Never retry a failed user upgrade.
+    retry = after_exit(app, edition, "new-attempt")
+    if edition == "setup":
+        installer.install(archive, upgrade.PREVIOUS)
+    else:
+        install_check.replace_folder(candidate, app, "reacquired", check_portable=True)
+    if ([pack.checksum(f) for f in files] != expected or inventory()[1:] != before[1:]):
+        raise ValueError("New replacement lost project or package data")
+    print(json.dumps(dict(fixture="reader-reacquired", version=upgrade.PREVIOUS, edition=edition,
+                          before=clear["files"], refusal=refusal, originalPreserved=True,
+                          retry=retry["files"], verified=True, profilePreserved=True,
+                          projectSha256=before[2])), flush=True)
+
+
 def late_reader(snapshot, digest, destination, role):
     # A real reader arrives immediately after verification of the new copy.
     stage = destination.with_name(destination.name + ".partial")
@@ -270,6 +322,7 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     earlier = json.loads((work / "earlier.json").read_bytes())
     if edition == "setup":
         reader_exits(driver, work, earlier)
+    reacquire(work, archive, app, edition)
     profile, song, snapshot = work / "profile", work / "Performance.mid", backup_root / "snapshot"
     exit_reads = []
     before = recovery.save(app, profile, song, snapshot, installed=edition == "setup", exit_reads=exit_reads)

@@ -506,7 +506,7 @@ globalThis.StudioBenchmark=(()=>{
       phase='clock'
       recorder.prepare?.()
       const opening=[load??song,loadSteps?.[0]??steps[0]]
-      let stock=band&&timing.opening(ctx,...opening)?band.voices:
+      let stock=band&&timing.prepareChord(ctx,...opening)?band.voices:
         !band&&!session?timing.bassStock(graph.voices,ctx,...opening):null
       let preparedBass=false
       const gate=timing.startupGate(ctx,...opening)

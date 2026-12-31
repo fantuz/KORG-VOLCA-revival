@@ -12,6 +12,9 @@ from workstation import package
 HERE = Path(__file__).resolve().parent
 REPO = "https://github.com/fantuz/KORG-VOLCA-revival"
 VERSION = json.loads((HERE / "package.json").read_text(encoding="utf-8"))["version"]
+# Public links follow the last complete release while the web editor advances.
+# render() always constructs the candidate table from its verified inventory.
+PUBLISHED = "2.36.0"
 TAG = "studio-v" + VERSION
 NOTES = HERE.parent / "workstation" / "RELEASE.md"
 GUIDE = HERE.parent / "workstation" / "distribution.md"
@@ -93,7 +96,7 @@ def update_table(text, table):
 
 def sync_documents(write=False):
     native_files()
-    table = download_table(VERSION)
+    table = download_table(PUBLISHED)
     for path in (NOTES, GUIDE):
         text = path.read_text(encoding="utf-8")
         updated = update_table(text, table)
