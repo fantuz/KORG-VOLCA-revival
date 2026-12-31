@@ -194,7 +194,9 @@ class ObservedUpgrade(upgrade.Upgrade):
             for sample in samples:
                 event("exit-resources-during", **timing, **sample)
             for row in later:
-                event("exit-followup", row["result"], **timing, **row)
+                gate = next(item for item in rows if item["fileRole"] == row["fileRole"])
+                window = guard.release_window(gate, row)
+                event("exit-followup", row["result"], **timing, **row, releaseWindow=window)
             # Retain the failed gate and follow-up even if this final
             # read-only query is unavailable. Never use it for acceptance.
             for sample in file_users.after_release(self.app.probe_paths(), initial, later, origin, self.known):

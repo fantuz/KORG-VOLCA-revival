@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.37
+# Volca Revival Studio 2.38
+
+**[Rehearse a selective restore](guide-2.38.md)** · Try seven virtual instruments, inspect incoming MIDI clock loss and review a Windows sharing refusal. [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/).
 
 **[Studio 2.37 guide](guide-2.37.md)** · Inspect overlapping recording evidence, check MIDI releases at a restart and compare elapsed and audio time around delayed chords. [Complete downloads](distribution.md) remain on 2.36 pending both Mac builds.
 

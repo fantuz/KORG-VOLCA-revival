@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.37</title>
+<title>Volca Revival Studio 2.38</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1418,7 +1418,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.37</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.38</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1471,6 +1471,20 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prInspect" class="prPrimary">Inspect file</button><button id="prOpen">Open backup</button></div>
   <p>Inspect a file to check its contents without opening it in your five recent backups.</p>
+  <details id="prPractice">
+   <summary>Rehearse a restore · seven instruments</summary>
+   <div class="prLedgerBody">
+    <p>Try the example, or run all 13 trials on a backup and choose sections below. Studio restores into a temporary copy, interrupts it ten times, then retries. Your workspace and undo point stay intact.</p>
+    <div class="actions">
+     <button id="prPracticeDemo">Try seven instruments</button>
+     <button id="prPracticeSelection" disabled>Rehearse selection</button>
+     <button id="prPracticeExport" disabled>Save rehearsal report</button>
+    </div>
+    <p id="prPracticeStatus" role="status">Virtual records only. No device access.</p>
+    <div id="prPracticeRows"></div>
+    <p>The report contains section choices and coverage counts. Save your backup and recording timelines separately. A musical record cannot verify device memory, firmware or calibration.</p>
+   </div>
+  </details>
   <details id="prCompareBackups">
    <summary>Compare two backups</summary>
    <div class="prLedgerBody">
@@ -12709,8 +12723,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.37'
-  document.title='Volca Revival Studio 2.37 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.38'
+  document.title='Volca Revival Studio 2.38 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -20315,15 +20329,20 @@ globalThis.RecoveryTransaction=(()=>{
     const expected=await R.open(data,pin,refs)
     return write({},expected,pin,interrupt)
   }
-  async function rehearse({data,pin},refs){
+  async function rehearse({data,pin},refs,baseline=null){
     const expected=await R.open(data,pin,refs)
-    // Use a distinct, known-good prior workspace even if the target is the demo.
-    const previous=R.fixture(refs)
-    previous.format='revival-virtual-rig/2'
-    previous.preservation=Preservation.empty()
-    previous.preservation.manual.bass.note='Before rehearsal'
-    previous.units.bass.config.clock=expected.units.bass.config.clock==='internal'?'external':'internal'
-    const original=await R.backup(previous,refs)
+    // A selection rehearsal starts from a checked, disposable copy of the
+    // current workspace. The existing full-file drill uses a synthetic set.
+    let original=baseline
+    if(!original){
+      const prior=R.fixture(refs)
+      prior.format='revival-virtual-rig/2'
+      prior.preservation=Preservation.empty()
+      prior.preservation.manual.bass.note='Before rehearsal'
+      prior.units.bass.config.clock=expected.units.bass.config.clock==='internal'?'external':'internal'
+      original=await R.backup(prior,refs)
+    }
+    const previous=await R.open(original.data,original.pin,refs)
     const slot={active:await stage(original,refs),pending:null}
     let rollbacks=0
     for(const point of boundaries){
@@ -23002,6 +23021,98 @@ globalThis.TribeSync=(()=>{
 })()
 </script>
 <script>
+// Rehearse only on verified, independent copies. Keep the receipt anonymous.
+'use strict'
+globalThis.PreservationDrill=(()=>{
+  const R=RecoveryRig,T=RecoveryTransaction,A=StudioArchive,P=Preservation
+  const gaps={
+    bass:'Check VCO grouping, slide and the live phrase. Controller storage is unverified.',
+    keys:'Check motion, smoothing and tempo ratio. Controller storage is unverified.',
+    beats:'Check stutter, part levels and motion. Sample and settings storage are unverified.',
+    kick:'Check chain order, accents and motion. Persistent settings are unverified.',
+    fm:'Check 32 voices, 16 sequence links and the edit buffer. Physical bank contents are unverified.',
+    'monotribe-a':'Keep A’s startup, ribbon calibration and page evidence separate. Storage is unverified.',
+    'monotribe-b':'Keep B’s startup, ribbon calibration and page evidence separate. Storage is unverified.'
+  }
+  function records(book,id){
+    const other=Object.entries(book.instrumentRecords??{}).filter(([key])=>key.startsWith(id+'/'))
+    return [book.manual[id],other.sort(([a],[b])=>a.localeCompare(b)),
+      ...(id==='fm'?[book.bank,book.comparison,book.fmTakes]:[])]
+  }
+  function verifySections(actual,prior,saved,keys){
+    const source=k=>keys.includes(k)?saved:prior
+    const same=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Rehearsal changed an unexpected section.')}
+    same(actual.studio,source('song').studio)
+    same(actual.preservation.report,source('report').preservation.report)
+    for(const [id] of R.profiles){
+      same(actual.units[id],source(id).units[id])
+      same(records(actual.preservation,id),records(source('record/'+id).preservation,id))
+    }
+  }
+  async function run(baseline,archive,choices){
+    const keys=Array.from(new Set(choices))
+    const original=await R.backup(baseline,RigReferences)
+    const prior=await T.stage(original,RigReferences)
+    const saved=await T.stage(archive,RigReferences)
+    const target=await R.backup(A.select(prior,saved,keys),RigReferences)
+    const result=await T.stage(target,RigReferences)
+    verifySections(result,prior,saved,keys)
+    const drill=await T.rehearse(target,RigReferences,original)
+    await T.verify(prior,original,RigReferences)
+    const instruments=(await StudioInspection.inspect(target.data,target.pin)).report.instruments.map(({id,slots,coverage,observations})=>({
+      id,slots,coverage,observations,working:result.preservation.manual[id].working,
+      instrument:keys.includes(id)?'restore':'keep',records:keys.includes('record/'+id)?'restore':'keep',
+      review:gaps[id]
+    }))
+    return {format:'revival-rehearsal/1',source:'selection',selection:keys, ...drill,
+      verifiedRetry:true,physical_restore:'unverified',instruments}
+  }
+  function fixture(){
+    const state=R.fixture(RigReferences)
+    state.format='revival-virtual-rig/2'
+    const book=state.preservation=P.empty()
+    book.instrumentRecords={}
+    for(const [id] of R.profiles){
+      const row=book.manual[id]
+      row.note='Example only · '+id
+      row.slots[0]=id==='monotribe-b'?'conflict':id==='fm'?'recorded':'partial'
+      if(id==='fm')book.fmTakes=[{...P.fmTake(row.alias,1),program:1}]
+      else book.instrumentRecords[id+'/1']=P.instrumentRecord(id,row.alias)
+    }
+    P.setFormat(book)
+    return state
+  }
+  // Optional acidtribe v43 observations from a separate recording. Do
+  // not infer the active page from the visible one, or compare across cuts.
+  function evidence(before,after){
+    for(const r of [before,after]){
+      if(!r||!['monotribe-a','monotribe-b'].includes(r.unit)||
+        typeof r.source!=='string'||typeof r.segment!=='string'||
+        !(r.edit===null||Number.isInteger(r.edit)&&r.edit>=1&&r.edit<=8)||
+        ![null,1,2,4].includes(r.multiplier))throw Error('Invalid recording observation.')
+    }
+    if(before.unit!==after.unit||!before.segment.trim()||!before.source.trim()||
+        before.source!==after.source||before.segment!==after.segment)return {continuity:'unknown'}
+    const compare=k=>[before[k],after[k]].includes(null)?'unknown':before[k]===after[k]?'same':'changed'
+    return {continuity:'same segment',edit:compare('edit'),multiplier:compare('multiplier')}
+  }
+  async function example(){
+    const saved=fixture(),prior=fixture()
+    prior.preservation=P.empty()
+    for(const [id] of R.profiles)prior.units[id].live.steps[0]=0
+    const file=await R.backup(saved,RigReferences)
+    const keys=['bass','beats','fm','monotribe-a','record/keys','record/kick','record/fm','record/monotribe-b']
+    const result=await run(prior,file,keys)
+    const a={unit:'monotribe-a',source:'camera',segment:'1',edit:1,multiplier:1}
+    const b={...a,unit:'monotribe-b'}
+    return {...result,source:'example',observations:{
+      a:evidence(a,{...a,segment:'2'}),
+      b:evidence(b,{...b,edit:null,multiplier:2})}}
+  }
+  return Object.freeze({run,example,fixture,evidence})
+})()
+</script>
+<script>
 // Recent history and undo live in this tab. Profile checkpoints are opt-in. Nothing in the library is sent to an output port.
 'use strict'
 globalThis.StudioPreservation=(()=>{
@@ -23019,6 +23130,7 @@ globalThis.StudioPreservation=(()=>{
     $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Save private records separately'
   }
   function mark(bank=false){
+    if(rehearsal?.source==='selection')clearPractice()
     revision++
     safety?.edited()
     if(bank)bankDirty=true
@@ -23270,6 +23382,47 @@ globalThis.StudioPreservation=(()=>{
   const snapshot=()=>({format:'revival-virtual-rig/2',studio:JSON.stringify(p),
     units:S.clone(rig.units),preservation:S.clone(book)})
   const chosen=()=>[...$('prSections').querySelectorAll('input:checked')].map(el=>el.value)
+  let rehearsal=null
+  function clearPractice(){
+    rehearsal=null
+    $('prPracticeExport').disabled=true
+    $('prPracticeRows').replaceChildren()
+    $('prPracticeStatus').textContent='Virtual records only. No device access.'
+  }
+  async function practice(example){
+    guard()
+    clearPractice()
+    const h=history[current]
+    if(!example&&(!h?.checked||!h.trials))throw Error('Run the backup trials first.')
+    $('prPracticeStatus').textContent='Checking seven instruments on temporary copies…'
+    const prior=snapshot()
+    try{
+      const result=await (example?PreservationDrill.example():PreservationDrill.run(prior,h,chosen()))
+      T.assertWorkspace(workspace(),prior,prior.preservation)
+      const rows=$('prPracticeRows')
+      for(const row of result.instruments){
+        const card=add(rows,'div','prBox')
+        const name=R.profiles.find(([id])=>id===row.id)[1],c=row.coverage
+        add(card,'b','',name+' · '+row.instrument+' virtual data · '+row.records+' records')
+        add(card,'p','',c.recorded+' recorded · '+c.partial+' partial · '+c.conflict+' conflicting · '+
+          c.unknown+' unknown · working state '+row.working)
+        add(card,'small','',row.review)
+      }
+      if(example)add(rows,'p','','Example recording review · MONOTRIBE A crosses a camera cut. '+
+        'On B the edit page is '+result.observations.b.edit+' and the clock multiplier '+result.observations.b.multiplier+
+        '. These observations remain outside the backup.')
+      rehearsal=result
+      $('prPracticeStatus').textContent=(example?'Example':'Selection')+' · '+result.selection.length+
+        (result.selection.length===1?' section':' sections')+' · '+result.rollbacks+' of '+result.interruptions+
+        ' rollbacks verified · retry passed'
+      report('Rehearsal complete. Workspace and undo point unchanged.')
+    }catch(e){clearPractice();throw e}
+  }
+  $('prPracticeDemo').onclick=()=>run(()=>practice(true))
+  $('prPracticeSelection').onclick=()=>run(()=>practice(false))
+  $('prPracticeExport').onclick=()=>{
+    if(rehearsal)download('studio-rehearsal.json',rehearsal)
+  }
   function describe(keys){
     const names=R.profiles.filter(([id])=>keys.includes(id)).map(([,name])=>name)
     const records=R.profiles.filter(([id])=>keys.includes('record/'+id)).map(([,name])=>name)
@@ -23284,7 +23437,7 @@ globalThis.StudioPreservation=(()=>{
       box.type='checkbox'
       box.value=key
       box.checked=true
-      box.onchange=()=>updatePreview(history[current])
+      box.onchange=()=>{clearPractice();updatePreview(history[current])}
       add(row,'span','',label)
     }
     item('song','Studio song')
@@ -23320,8 +23473,10 @@ globalThis.StudioPreservation=(()=>{
       $('prPreviewRows').replaceChildren()
       $('prPreviewTitle').textContent='Check selection'
     }
+    $('prPracticeSelection').disabled=$('prRecover').disabled||!h.trials
   }
   for(const id of ['prAll','prOnlySong','prOnlyNotes','prNone'])$(id).onclick=()=>{
+    clearPractice()
     for(const box of $('prSections').querySelectorAll('input')){
       box.checked=id==='prAll'||(id==='prOnlySong'&&box.value==='song')||
         (id==='prOnlyNotes'&&(box.value==='report'||box.value.startsWith('record/')))
@@ -23329,12 +23484,15 @@ globalThis.StudioPreservation=(()=>{
     updatePreview(history[current])
   }
   function resetDetails(){
+    if(rehearsal?.source==='selection')clearPractice()
     $('prSections').replaceChildren()
     $('prSelect').open=false
     $('prPreview').open=false
     $('prTrials').open=false
   }
   function backups(){
+    $('prPracticeExport').disabled=!rehearsal
+    $('prPracticeSelection').disabled=true
     $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
     $('prUndoBox').hidden=!checkpoint
     $('prCheckpoint').textContent=checkpoint?checkpoint.name+' · '+checkpoint.time+' · Song, virtual set and private records':''
@@ -23693,6 +23851,7 @@ globalThis.StudioPreservation=(()=>{
   }
   $('prCheck').onclick=()=>run(async()=>{
     guard()
+    clearPractice()
     const h=history[current]
     h.checked=false;h.result='Trial incomplete. Check the original file and digest.'
     h.trials=null
@@ -23744,6 +23903,7 @@ globalThis.StudioPreservation=(()=>{
   const workspace=()=>({song:p,units:rig.units,records:book})
   async function applyRestore(target,undoing){
     guard()
+    clearPractice()
     const keys=undoing?A.options(true):chosen()
     const whole=undoing||keys.length===A.options(target.v2).length
     const original=await T.stage(target,refs)
@@ -23823,6 +23983,7 @@ globalThis.StudioPreservation=(()=>{
   $('openPreserve').onclick=()=>{
     if(playing||recordPending||recorder?.active)return message('Stop playback and finish recording before using Librarian.')
     rig??=R.fixture(refs)
+    clearPractice()
     renderPage();report();dlg.showModal()
   }
   dlg.addEventListener('cancel',event=>{if(pending)event.preventDefault()})

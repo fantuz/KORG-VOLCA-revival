@@ -26,6 +26,9 @@ SCOPES = {
     # Logical evidence roles, independent of their storage in the song.
     "acidtribe-v43": ("song", "ribbon", *(f"page-{i}" for i in range(1, 9)),
                       "chain", "edit-selection", "clock-multiplier"),
+    # Separate evidence for a reported audio delivery, startup, musical
+    # state and subsequent return to stock. These are observation labels.
+    "acidtribe-v43-audio": ("first-stage", "second-stage", "startup", "song", "ribbon", "stock-return"),
     "stromboli-1.31.9-test": ("program", "pattern", "program-extension", "pattern-extension"),
 }
 
@@ -81,6 +84,8 @@ def main():
             copy = dict(rows)
             copy["edit-selection"] = dict(rows["edit-selection"], observed=False)
             copy["clock-multiplier"] = dict(digest=sha256(b"other rate").hexdigest(), observed=True)
+        elif model == "acidtribe-v43-audio":
+            copy = {r: rows[r] for r in ("second-stage", "startup")}
         else:
             copy = {r: dict(row, observed=not r.endswith("-extension")) for r, row in rows.items()}
         print(json.dumps(compare_records(model, baseline, dict(unit="A", records=copy)), indent=2))

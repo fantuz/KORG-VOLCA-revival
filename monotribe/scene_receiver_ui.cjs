@@ -8,7 +8,7 @@ const {setup}=require('./test_scenes_ui.cjs')
 const round=x=>+x.toFixed(3)
 
 function receive(){
-  let heard=[],jobs=new Map(),observerAt,clocks=0,cancelledDue=0
+  let heard=[],jobs=new Map(),observerAt,clocks=0,cancelledDue=0,atLoss
   const now=()=>performance.timeOrigin+performance.now()
   onmessage=({data})=>{
     if(data==='done'){
@@ -20,10 +20,13 @@ function receive(){
           setTimeout(finish,2)
           return
         }
-        postMessage({heard,pending:jobs.size,observerAt,dueAtCollection,cancelledDue})
+        postMessage({heard,pending:jobs.size,observerAt,dueAtCollection,cancelledDue,atLoss})
       }
       finish()
     }else if(data.watch){
+      const sampled=now(),future=[...jobs.values()].filter(t=>t>sampled)
+      atLoss={pending:jobs.size,future:future.length,
+        depthMs:+(Math.max(sampled,...future)-sampled).toFixed(3)}
       setTimeout(()=>{observerAt=now()},Math.max(0,data.watch-now()))
     }else if(data==='clear'){
       for(const [id,due] of jobs){
@@ -112,7 +115,8 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   if(external)ok((await $('midiState').textContent()).includes('Clock lost'))
   if(ms>500)ok(await $('releaseState').isHidden())
   const buffer=await page.evaluate(()=>rehearse.finish())
-  const {heard,pending,observerAt,dueAtCollection,cancelledDue}=await page.evaluate(()=>collect())
+  const {heard,pending,observerAt,dueAtCollection,cancelledDue,atLoss}=await page.evaluate(()=>collect())
+  const loss=external&&!local?await $('clockHistory').textContent():null
   await page.close()
   eq(errors,[])
   const by=status=>heard.filter(e=>e.bytes[0]===status)
@@ -130,6 +134,8 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
     queuedBeforePause:during.filter(e=>e.arrival<from).length,
     workerDelayP95Ms:gaps.length?round(gaps[Math.ceil(gaps.length*.95)-1]):null,workerDelayMaxMs:gaps.length?round(gaps.at(-1)):null}
   if(external){
+    report.atLoss=atLoss
+    report.loss=loss
     const last=buffer.clock[at]
     report.audioAfterPulseMs=round(buffer.endMs+1000*(buffer.anchors.at(-1)+120/156-last.time))
     report.observerAfterPulseMs=round(observerAt-buffer.lastPulse)
@@ -187,7 +193,11 @@ if(require.main===module)(async()=>{
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     const args=process.argv.slice(2),target=args.find(a=>!a.startsWith('--'))
-    if(args.includes('--drain')){
+    if(args.includes('--loss238')){
+      for(const run of [0,1,2])for(const at of run%2?[239,215]:[215,239])
+        for(const clear of run%2?[false,true]:[true,false])
+          await measure(browser,target,at,2000,'dropout',clear)
+    }else if(args.includes('--drain')){
       for(const ms of [500,1500,2000])await measure(browser,target,167,ms,'drain')
     }else if(args.includes('--guard')){
       for(const ms of [1200,2000,2000,1200])await measure(browser,target,215,ms,'dropout',false)

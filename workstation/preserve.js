@@ -15,6 +15,7 @@ globalThis.StudioPreservation=(()=>{
     $('prDirty').textContent=notesDirty||bankDirty?'Unsaved changes · Save a backup before leaving':'Save private records separately'
   }
   function mark(bank=false){
+    if(rehearsal?.source==='selection')clearPractice()
     revision++
     safety?.edited()
     if(bank)bankDirty=true
@@ -266,6 +267,47 @@ globalThis.StudioPreservation=(()=>{
   const snapshot=()=>({format:'revival-virtual-rig/2',studio:JSON.stringify(p),
     units:S.clone(rig.units),preservation:S.clone(book)})
   const chosen=()=>[...$('prSections').querySelectorAll('input:checked')].map(el=>el.value)
+  let rehearsal=null
+  function clearPractice(){
+    rehearsal=null
+    $('prPracticeExport').disabled=true
+    $('prPracticeRows').replaceChildren()
+    $('prPracticeStatus').textContent='Virtual records only. No device access.'
+  }
+  async function practice(example){
+    guard()
+    clearPractice()
+    const h=history[current]
+    if(!example&&(!h?.checked||!h.trials))throw Error('Run the backup trials first.')
+    $('prPracticeStatus').textContent='Checking seven instruments on temporary copies…'
+    const prior=snapshot()
+    try{
+      const result=await (example?PreservationDrill.example():PreservationDrill.run(prior,h,chosen()))
+      T.assertWorkspace(workspace(),prior,prior.preservation)
+      const rows=$('prPracticeRows')
+      for(const row of result.instruments){
+        const card=add(rows,'div','prBox')
+        const name=R.profiles.find(([id])=>id===row.id)[1],c=row.coverage
+        add(card,'b','',name+' · '+row.instrument+' virtual data · '+row.records+' records')
+        add(card,'p','',c.recorded+' recorded · '+c.partial+' partial · '+c.conflict+' conflicting · '+
+          c.unknown+' unknown · working state '+row.working)
+        add(card,'small','',row.review)
+      }
+      if(example)add(rows,'p','','Example recording review · MONOTRIBE A crosses a camera cut. '+
+        'On B the edit page is '+result.observations.b.edit+' and the clock multiplier '+result.observations.b.multiplier+
+        '. These observations remain outside the backup.')
+      rehearsal=result
+      $('prPracticeStatus').textContent=(example?'Example':'Selection')+' · '+result.selection.length+
+        (result.selection.length===1?' section':' sections')+' · '+result.rollbacks+' of '+result.interruptions+
+        ' rollbacks verified · retry passed'
+      report('Rehearsal complete. Workspace and undo point unchanged.')
+    }catch(e){clearPractice();throw e}
+  }
+  $('prPracticeDemo').onclick=()=>run(()=>practice(true))
+  $('prPracticeSelection').onclick=()=>run(()=>practice(false))
+  $('prPracticeExport').onclick=()=>{
+    if(rehearsal)download('studio-rehearsal.json',rehearsal)
+  }
   function describe(keys){
     const names=R.profiles.filter(([id])=>keys.includes(id)).map(([,name])=>name)
     const records=R.profiles.filter(([id])=>keys.includes('record/'+id)).map(([,name])=>name)
@@ -280,7 +322,7 @@ globalThis.StudioPreservation=(()=>{
       box.type='checkbox'
       box.value=key
       box.checked=true
-      box.onchange=()=>updatePreview(history[current])
+      box.onchange=()=>{clearPractice();updatePreview(history[current])}
       add(row,'span','',label)
     }
     item('song','Studio song')
@@ -316,8 +358,10 @@ globalThis.StudioPreservation=(()=>{
       $('prPreviewRows').replaceChildren()
       $('prPreviewTitle').textContent='Check selection'
     }
+    $('prPracticeSelection').disabled=$('prRecover').disabled||!h.trials
   }
   for(const id of ['prAll','prOnlySong','prOnlyNotes','prNone'])$(id).onclick=()=>{
+    clearPractice()
     for(const box of $('prSections').querySelectorAll('input')){
       box.checked=id==='prAll'||(id==='prOnlySong'&&box.value==='song')||
         (id==='prOnlyNotes'&&(box.value==='report'||box.value.startsWith('record/')))
@@ -325,12 +369,15 @@ globalThis.StudioPreservation=(()=>{
     updatePreview(history[current])
   }
   function resetDetails(){
+    if(rehearsal?.source==='selection')clearPractice()
     $('prSections').replaceChildren()
     $('prSelect').open=false
     $('prPreview').open=false
     $('prTrials').open=false
   }
   function backups(){
+    $('prPracticeExport').disabled=!rehearsal
+    $('prPracticeSelection').disabled=true
     $('prSong').textContent=p.name+' · '+p.scenes.length+' scenes'
     $('prUndoBox').hidden=!checkpoint
     $('prCheckpoint').textContent=checkpoint?checkpoint.name+' · '+checkpoint.time+' · Song, virtual set and private records':''
@@ -689,6 +736,7 @@ globalThis.StudioPreservation=(()=>{
   }
   $('prCheck').onclick=()=>run(async()=>{
     guard()
+    clearPractice()
     const h=history[current]
     h.checked=false;h.result='Trial incomplete. Check the original file and digest.'
     h.trials=null
@@ -740,6 +788,7 @@ globalThis.StudioPreservation=(()=>{
   const workspace=()=>({song:p,units:rig.units,records:book})
   async function applyRestore(target,undoing){
     guard()
+    clearPractice()
     const keys=undoing?A.options(true):chosen()
     const whole=undoing||keys.length===A.options(target.v2).length
     const original=await T.stage(target,refs)
@@ -819,6 +868,7 @@ globalThis.StudioPreservation=(()=>{
   $('openPreserve').onclick=()=>{
     if(playing||recordPending||recorder?.active)return message('Stop playback and finish recording before using Librarian.')
     rig??=R.fixture(refs)
+    clearPractice()
     renderPage();report();dlg.showModal()
   }
   dlg.addEventListener('cancel',event=>{if(pending)event.preventDefault()})

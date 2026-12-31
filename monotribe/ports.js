@@ -487,7 +487,18 @@ globalThis.TribePorts=(()=>{
       }
       return {pending,queued}
     }
-    return {advance,stop,clock,history,releaseCounts,get finishing(){return finishTime>now()},revise(plan){pending=plan},
+    // Inspect the outgoing schedule as it stood on the last input pulse.
+    // An elapsed deadline says nothing about physical receipt.
+    function lossReport(pulse){
+      const time=now()
+      if(!follower||!Number.isFinite(pulse)||pulse>time||previous===undefined)return null
+      const {pending,queued}=releaseCounts(pulse)
+      let deadline=guardAt??pulse
+      for(const end of releases.values())if(Number.isFinite(end))deadline=Math.max(deadline,end)
+      return {elapsedMs:round(time-pulse),cancellable,guarded:guardAt!==undefined,
+        pending,queued,deadlineMs:queued?round(deadline-pulse):null}
+    }
+    return {advance,stop,clock,history,releaseCounts,lossReport,get finishing(){return finishTime>now()},revise(plan){pending=plan},
       get releaseState(){
         if(!follower&&!replay)return ''
         if(guardAt!==undefined)return 'guarded'
@@ -673,8 +684,17 @@ globalThis.TribePorts=(()=>{
     const trim=$('inOffset')
     const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
     const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
-    let playback,lastClock
+    let playback,lastClock,lastLoss
     function clockSummary(){
+      if(lastLoss){
+        const r=lastLoss
+        return 'Incoming clock lost · '+r.elapsedMs+' ms since last pulse was handled'+
+          ' · '+(r.cancellable?'cancellation available':'no cancellation')+
+          '\nAt last pulse · '+r.pending+' pending · '+r.queued+' queued releases'+
+          (r.guarded?' · watchdog armed':'')+
+          (r.deadlineMs===null?'':' · last deadline +'+r.deadlineMs+' ms')+
+          '\nOutput schedule only. Check the receiver for held notes.'
+      }
       const r=playback?.history()??lastClock
       if(!r)return 'No internal live clock measured. Enable Send clock and play first.'
       const lines=[r.leadMs+' ms queue target · longest callback gap '+r.maxGapMs+' ms · '+r.restarts+' resynchronizations',
@@ -857,6 +877,7 @@ globalThis.TribePorts=(()=>{
       }
       playback?.stop()
       lastClock=null
+      lastLoss=null
       if(inspect)$('clockHistory').textContent=''
       playback=plan?player(port,plan,now,{clock:emitClock,resume,offset:delay.value,phase,replay,follower,overdub}):null
     }
@@ -878,6 +899,10 @@ globalThis.TribePorts=(()=>{
       status('No note devices selected.')
     }
     return {start,advance,stop:silence,close,clockChanged,preroll,
+      rememberLoss(pulse){
+        lastLoss=playback?.lossReport(pulse)
+        if(lastLoss&&inspect)$('clockHistory').textContent=clockSummary()
+      },
       get finishing(){return playback?.finishing},
       get releaseState(){return playback?.releaseState??''},
       scene:(step,phase)=>playback?.scene(step,phase)}

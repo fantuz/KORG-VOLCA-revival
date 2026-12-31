@@ -17,6 +17,7 @@ POLL_MS = 100
 FINAL_READ_MS = RECHECK_MS - 20
 FOLLOW_END_MS = 10000
 FOLLOW_INTERVAL_MS = 250
+FINE_START_MS, FINE_END_MS, FINE_INTERVAL_MS = 6500, 7250, 25
 
 
 def decode(data):
@@ -180,7 +181,9 @@ def follow_sharing(paths, gate, start, *, denied=None):
             for r in gate if r["result"] == "still-busy" and r["codes"][-1] == 32}
     # Use the original monotonic origin. A delayed wake must not start a
     # fresh ten-second budget. Stop sampling a file on any change of code.
-    for attempt in range((FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS):
+    coarse = (FOLLOW_END_MS - RECHECK_MS) // FOLLOW_INTERVAL_MS
+    fine = (FINE_END_MS - FINE_START_MS) // FINE_INTERVAL_MS
+    for attempt in range(coarse + fine):
         if all(row["result"] != "still-busy" for row in rows.values()):
             break
         elapsed = (time.monotonic() - start) * 1000
@@ -189,7 +192,18 @@ def follow_sharing(paths, gate, start, *, denied=None):
             break
         # Keep the first follow-up at least 250 ms past the two-second
         # boundary, even when the last gate poll finished a little early.
-        delay = FOLLOW_INTERVAL_MS + (max(0, RECHECK_MS - elapsed) if attempt == 0 else 0)
+        # Increase resolution around the previous 6766–7016 ms interval
+        # only after refusal. Keep separate bounds even for a frozen clock.
+        if FINE_START_MS <= round(elapsed) < FINE_END_MS and fine:
+            fine -= 1
+            delay = FINE_INTERVAL_MS
+        elif coarse:
+            coarse -= 1
+            delay = FOLLOW_INTERVAL_MS
+        else:
+            break
+        if not attempt:
+            delay = max(delay, FOLLOW_INTERVAL_MS + max(0, RECHECK_MS - elapsed))
         time.sleep(min(left, delay) / 1000)
         for role, row in rows.items():
             if row["result"] == "still-busy":
@@ -197,6 +211,18 @@ def follow_sharing(paths, gate, start, *, denied=None):
                 if denied and row["codes"][-1] == 32:
                     denied(role, row["samplesMs"][-1])
     return [row for row in rows.values() if row["codes"]]
+
+
+def release_window(gate, later):
+    """Bracket a code 32 to 0 transition without inferring ownership or acceptance."""
+    if (gate["fileRole"] != later["fileRole"] or gate["result"] != "still-busy"
+            or gate["codes"][-1] != 32 or later["result"] != "available"
+            or later["codes"][-1] != 0 or any(code != 32 for code in later["codes"][:-1])):
+        return None
+    left, right = (gate["samplesMs"][-1:] + later["samplesMs"])[-2:]
+    if right <= left:
+        return None
+    return dict(fileRole=gate["fileRole"], lastBusyMs=left, firstAvailableMs=right, widthMs=right-left)
 
 
 def released(observation, role="executable"):

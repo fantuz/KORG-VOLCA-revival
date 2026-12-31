@@ -17,7 +17,7 @@ from .install_check import running_copy
 
 
 def reader_exits(driver, work, earlier):
-    """Hold one independent reader through two exits on disposable Setup profiles."""
+    """Hold one independent reader through four exits in mirrored order on disposable Setup profiles."""
     exe = driver.executable
     original = pack.checksum(exe)
     paths = {"executable": exe}
@@ -33,7 +33,8 @@ def reader_exits(driver, work, earlier):
         try:
             if reader.stdout.readline().strip() != b"ready" or guard.exclusive_error(exe) != 32:
                 raise ValueError("Independent reader failed to open")
-            for stage, folder in (("launch-only", "launched-only"), ("reopen-only", "reopened-only")):
+            for stage, folder in (("launch-only", "launched-only"), ("reopen-only", "reopened-only"),
+                                  ("reopen-repeat", "reopened-repeat"), ("launch-repeat", "launched-repeat")):
                 upgrade.copy_profile(work / "profile", work / folder)
                 with ThreadPoolExecutor(max_workers=1) as pool:
                     visit = pool.submit(driver.drive, stage, upgrade.PREVIOUS)
@@ -49,7 +50,7 @@ def reader_exits(driver, work, earlier):
                 start = time.monotonic()
                 gate, = guard.observe_roles(paths, start=start)
                 expected = dict(earlier, samples=3)
-                if stage == "launch-only":
+                if stage in ("launch-only", "launch-repeat"):
                     del expected["project"]
                 if (reader.poll() is not None or gate["result"] != "still-busy"
                         or set(gate["codes"]) != {32}
@@ -61,11 +62,11 @@ def reader_exits(driver, work, earlier):
             reader.stdin.close()
         if reader.wait(timeout=10):
             raise ValueError("Reader did not exit cleanly")
-    # A fresh check is independent. Never convert either refusal to success.
+    # A fresh check is independent. Never convert a refusal to success.
     later = after_exit(exe.parent, "setup", "reader-closed")
     if pack.checksum(exe) != original or pack.checksum(work / "Performance.mid") != earlier["project"]:
         raise ValueError("Reader control changed installed files")
-    print(json.dumps(dict(fixture="two-reader-exits", version=upgrade.PREVIOUS,
+    print(json.dumps(dict(fixture="four-reader-exits", version=upgrade.PREVIOUS,
                           visits=visits, later=later, preserved=earlier)), flush=True)
 
 

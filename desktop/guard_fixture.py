@@ -187,6 +187,27 @@ with open("resource-reader.txt", "rb") as reader:
         raise ValueError("Unexpected file access during resource observation")
 
 
+def late_reader(root):
+    """Measure a controlled late release relative to the unchanged two-second refusal."""
+    path = root / "late-reader.txt"
+    path.write_bytes(b"old")
+    paths = {"executable": path}
+    with path.open("rb") as reader:
+        release = Timer(6.89, reader.close)
+        start = time.monotonic()
+        release.start()
+        try:
+            gate, = guard.observe_roles(paths, start=start)
+            later, = guard.follow_sharing(paths, [gate], start)
+        finally:
+            release.join()
+    window = guard.release_window(gate, later)
+    print(json.dumps(dict(fixture="late-window", releaseTargetMs=6890, gate=gate,
+                          followup=later, window=window)), flush=True)
+    if not window or guard.released(gate) or path.read_bytes() != b"old":
+        raise ValueError("Expected an unchanged refusal and a separate release observation")
+
+
 def long_reader(root):
     """Known three-second reader. Its later release must leave the gate failed."""
     path = root / "held-after-exit.txt"
@@ -785,6 +806,7 @@ Source: "sample.txt"; DestDir: "{{app}}"
         trial(root, "editor-opened-during-setup", 1, reopen=True)
         staggered(root)
         long_reader(root)
+        late_reader(root)
         resource_reader(root)
         transition_probes(compiler, include, root)
         earlier_roles(root)
