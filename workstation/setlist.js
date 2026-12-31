@@ -118,6 +118,15 @@ if(typeof document!=='undefined'){
     '<input id="setBpm" type="number" min="40" max="240" placeholder="BPM" aria-label="Filter by a tempo used, rounded to whole BPM"></div>',
     '<div class="setTools"><span id="setCount"></span><button id="setDemo">Try Evening set</button><button id="setCheck">Check routing</button><button id="setNext" hidden></button></div><ol id="setRows"></ol>',
     '<div id="setNotice" role="status"></div>',
+    '<details id="setRun" hidden><summary>Rehearse the whole show</summary>',
+    '<p>Play the list in order on a separate audio clock, including filtered songs. Scene changes follow each chain. MIDI controls are counted locally. No messages leave Studio.</p>',
+    '<div class="setTools"><label><input id="showRepeat" type="checkbox">Two passes</label>',
+    '<label><input id="showMonitor" type="checkbox">Listen to the mix</label>',
+    '<button id="showStart" class="light">Start rehearsal</button><button id="showPause" hidden>Pause</button>',
+    '<button id="showSave" disabled>Save report</button></div>',
+    '<progress id="showBar" max="1" value="0" aria-label="Show rehearsal progress"></progress>',
+    '<div id="showState" role="status">Muted by default. Closing the set list stops rehearsal.</div>',
+    '<div id="showSummary"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
@@ -126,6 +135,90 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
+  let player=null,receipt=null
+  function resetShow(){
+    receipt=null
+    $('showSave').disabled=true
+    $('showBar').value=0
+    $('showSummary').textContent=''
+    $('showState').textContent='Muted by default. Closing the set list stops rehearsal.'
+  }
+  function lockShow(running){
+    busy=running
+    for(const el of dialog.querySelectorAll('button,input')){
+      if(el.matches('.close,#showStart,#showPause,#showSave'))continue
+      if(running&&!el.disabled){el.disabled=true;el.dataset.showLock='yes'}
+      else if(!running&&el.dataset.showLock){el.disabled=false;delete el.dataset.showLock}
+    }
+    $('showStart').textContent=running?'Stop':'Start rehearsal'
+    $('showPause').hidden=!running
+    $('showPause').disabled=false
+    $('showPause').textContent='Pause'
+  }
+  const cancelShow=()=>{
+    if(!player)return
+    player.stop()
+    player=null
+    lockShow(false)
+    $('showState').textContent='Stopped. The set and draft are unchanged.'
+  }
+  dialog.addEventListener('close',cancelShow)
+  list.interrupt=cancelShow
+  window.addEventListener('pagehide',cancelShow)
+  $('showRepeat').onchange=resetShow
+  $('showSave').onclick=()=>{if(receipt)download('studio-show.json',receipt)}
+  $('showPause').onclick=async()=>{
+    const session=player
+    if(!session)return
+    const button=$('showPause'),resume=session.paused||session.state!=='running'
+    button.disabled=true
+    try{
+      if(resume)await session.resume()
+      else await session.pause()
+      if(player!==session)return
+      button.textContent=resume?'Pause':'Resume'
+      $('showState').textContent=resume?'Playing · waiting for the next bar':'Paused · resume from this position'
+    }catch{if(player===session)cancelShow()}
+    finally{if(player===session)button.disabled=false}
+  }
+  $('showStart').onclick=async()=>{
+    if(player)return cancelShow()
+    if(busy||!items.length)return
+    if(playing||recordPending||recorder?.active||$('play').disabled)
+      return status('Stop playback and finish recording before rehearsing.')
+    resetShow()
+    let session
+    const label=$('showState')
+    try{
+      label.textContent='Preparing the show…'
+      const monitor=$('showMonitor').checked
+      session=StudioShow.session(list.scores(),{passes:$('showRepeat').checked?2:1,monitor,
+        progress:e=>{
+          if(session!==player)return
+          if(e.state==='interrupted'){
+            label.textContent='Audio interrupted. Resume when the output is ready.'
+            $('showPause').textContent='Resume'
+          }else if(e.state==='playing'){
+            $('showBar').max=e.total
+            $('showBar').value=e.id
+            label.textContent=(monitor?'Listening':'Muted')+' · Pass '+e.pass+' · Song '+e.song+' / '+items.length+
+              ' · '+items[e.song-1].score.name+' · Bar '+e.bar+' · Scene '+e.scene
+          }
+        }})
+      player=session
+      lockShow(true)
+      const result=await session.run()
+      if(player!==session||!result)return
+      receipt=result
+      $('showSave').disabled=false
+      label.textContent=(result.ordered?'Complete':'Check marker order')+' · '+result.markers.length+
+        ' / '+result.expected+' bar markers · '+result.changes+' scene changes · '+result.controllers+' CC messages'
+      $('showSummary').textContent=result.voices+' voices · '+result.lateVoices+' late · '+result.retimed+
+        ' timing resets · Longest gap '+result.maxGapMs+' ms · Max error '+result.maxErrorFrames+
+        ' frames'+(result.signal?'':' · No mix signal detected')
+    }catch(error){if(!session||session===player)label.textContent=error.message}
+    finally{if(session&&session===player){player=null;lockShow(false)}}
+  }
   list.scores=()=>items.map(item=>item.score)
   list.dirty=false
   title.oninput=()=>{list.dirty=items.length>0}
@@ -140,6 +233,7 @@ if(typeof document!=='undefined'){
     if(delta)items.splice(target,0,item)
     list.dirty=items.length>0
     if(loaded===item&&!delta)loaded=null
+    resetShow()
     draw()
     const buttons=rows.querySelector('[data-index="'+target+'"] .setButtons')
     const focus=buttons?.querySelector('button:enabled')??$('setAdd')
@@ -190,6 +284,7 @@ if(typeof document!=='undefined'){
     $('setNext').hidden=current<0||!next||filtered
     $('setDemo').hidden=items.length>0
     $('setCheck').hidden=!items.length
+    $('setRun').hidden=!items.length
     $('setNext').textContent='Load next · '+fmt(current+2)
     $('setNext').onclick=()=>load(next)
     if(!visible)add(rows,'li','setEmpty',items.length?'No songs match these filters.':
@@ -200,6 +295,7 @@ if(typeof document!=='undefined'){
   function append(entries){
     if(items.length+entries.length>list.limit)throw Error('Use up to 32 songs per set.')
     items.push(...entries)
+    resetShow()
     list.dirty=true
     clearFilters();draw()
     rows.lastElementChild.scrollIntoView({block:'nearest'})
@@ -222,6 +318,7 @@ if(typeof document!=='undefined'){
       return false
     }
     items=next.items;title.value=next.title;loaded=null
+    resetShow()
     list.dirty=false
     show('Set opened. Choose Load to replace your draft with a song, then press Play.')
     message('Opened '+next.title+'. Your draft is unchanged.')
@@ -274,6 +371,7 @@ if(typeof document!=='undefined'){
   $('setNew').onclick=()=>{
     if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
     items=[];loaded=null;title.value='Live set'
+    resetShow()
     list.dirty=false
     $('setPrivate').checked=false
     clearFilters();draw()

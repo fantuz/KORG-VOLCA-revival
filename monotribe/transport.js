@@ -388,6 +388,10 @@ globalThis.TribeTransport=(()=>{
       if(midi.selected)return
       if(overdub)halt()
       else stop()
+      if(!solo&&io.ready?.()===false){
+        notice('Wait for the previous MIDI queue to finish, then press Play again.')
+        return
+      }
       phase=0
       const token=serial
       try{
@@ -433,6 +437,11 @@ globalThis.TribeTransport=(()=>{
       const pos=e.position
       if(ended(pos))return
       if(!running){
+        if(io.ready?.(!!replay)===false){
+          midi.pause()
+          $('midiState').textContent='Previous MIDI queue active. Wait, then send Start or Continue.'
+          return
+        }
         beginTake(armed)
         io.start(frames(),{phase,follower:replay})
         if(replay){

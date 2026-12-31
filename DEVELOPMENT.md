@@ -2,6 +2,26 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.39
+
+Use the same local tools as 2.38. Run from the repository root with Playwright Chromium installed. Run the long study separately on an idle host.
+
+```sh
+python -m workstation.bundle
+python -m monotribe.page
+python -m workstation.package
+python -m unittest desktop.test_locks239 recovery.test_source_review recovery.test_fingerprints
+python -m recovery.source_review demo
+node --test workstation/test_show239.cjs
+node monotribe/restart239.cjs
+node monotribe/test_reconnect235_ui.cjs
+node workstation/transport239.cjs studio.html
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_show239_ui.cjs studio.html
+```
+
+Repeat the last two commands with the extracted file or Pages URL. The browser study and Windows ZIP and Linux tar smoke checks share a two-pass fixture. Keep timing observations and failed counts. The three-channel scene test uses archived wake times and a simulated audio clock. It runs without Apple hardware. Keep both Mac jobs and release drafts disabled during the hold.
+
 ## Studio 2.38
 
 Run `node workstation/check_release238.cjs` at the evidence revision to verify the [recorded observations](workstation/observations-2.38.json). The [results](workstation/results-2.38.md) describe the controls and limitations.

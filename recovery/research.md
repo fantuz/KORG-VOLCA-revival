@@ -1,5 +1,13 @@
 # Independent firmware research
 
+## 31 December 2026 · A working sequence and a saved sequence can differ
+
+Two reports of sequences returning after a clear ([Korg Forums](https://korgforums.com/forum/phpBB3/viewtopic.php?t=117835), [r/volcas](https://www.reddit.com/r/volcas/comments/1uqtmbn/)) suggest a useful control. Neither thread establishes a failed memory device. The MEMORY sections of KORG’s [volca keys](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) and [volca bass](https://cdn.korg.com/us/support/download/files/c8dc45a2465c108921a3bfbcf71e6386.pdf#page=1) manuals distinguish the current sequence from eight saved locations. A recording of the current pattern after a clear cannot establish whether any particular memory changed.
+
+For each unit, compare private before and after observations from the same revision. Keep one record of the working sequence and one for **each** numbered slot. Record the selection and source of each observation. If only seven slots were captured, leave the eighth unknown. On each original [MONOTRIBE, p. 16](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=16), keep the working sequence, saved sequence, global startup choice and actual startup sequence separate. The manual explicitly allows the startup behavior to change. Do not infer a successful save from a familiar power-on pattern. Keep A and B separate even when their patterns sound alike.
+
+`python -m recovery.source_review demo` models a changed working sequence alongside eight matching slots, then a MONOTRIBE with two missing observations. These are synthetic labels for existing evidence. No clearing, saving, power cycling or device access is part of this exercise. A Studio set and its private records cannot establish the contents of controller memory, calibration, or an independent hardware restore.
+
 ## 31 December 2026 · Separate a startup observation from a complete recovery
 
 The new [acidtribe v43 README at 5a66544](https://github.com/rikardrapp-art/acidtribe/blob/5a66544e2c813bf5c0acc3c8ded719f91b0b3c4a/README.md#L51-L76) describes a two-part audio delivery. Its author explicitly reports no real MONOTRIBE test of the audio files. The same revision describes a state in which the machine can appear functional with much of the modification absent. A boot video alone cannot establish that both parts are present. The author's MIDI development setup and reported return to stock do not validate this audio route. [KORG's updater page](https://www.korg.com/us/support/download/software/0/310/1473/) documents the vendor update. It provides no per-unit evidence of preserved songs, ribbon calibration or successful recovery from this third-party state.

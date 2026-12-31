@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.38.0'
+const releaseVersion = '2.39.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -256,7 +256,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.38 synthetic rehearsal failed')
+      throw Error('Studio 2.39 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -271,7 +271,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.38 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.39 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -395,6 +395,9 @@ app.whenReady().then(async () => {
   const receipt = { ...result, platform: process.platform, arch: process.arch, runtime: process.versions.electron,
     chromium: process.versions.chrome, trials }
   const mode = process.env.STUDIO_LONG_MODE
+  if (!installOnly && process.env.STUDIO_SHOW_CHECK === '1') {
+    receipt.show = await window.webContents.executeJavaScript('StudioShow.study()', true)
+  }
   if (!installOnly && process.platform === 'darwin' && mode) {
     if (!['balanced', 'live', 'stage'].includes(mode)) throw Error('Invalid Studio rehearsal mode')
     // Run the packaged renderer with the same silent score as the web check.

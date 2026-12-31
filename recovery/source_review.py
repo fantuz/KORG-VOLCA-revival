@@ -22,6 +22,10 @@ def bass_component(first, second):
 
 # Model only the reported extensions. A match is scoped to listed records.
 SCOPES = {
+    # Comparing the working sequence does not check saved memories.
+    "keys-session": ("working", *(f"slot-{i}" for i in range(1, 9))),
+    "bass-session": ("working", *(f"slot-{i}" for i in range(1, 9))),
+    "monotribe-session": ("working", "saved", "startup-setting", "startup-sequence"),
     "acidtribe-v37": ("song", "ribbon", *(f"page-{i}" for i in range(1, 9))),
     # Logical evidence roles, independent of their storage in the song.
     "acidtribe-v43": ("song", "ribbon", *(f"page-{i}" for i in range(1, 9)),
@@ -76,7 +80,11 @@ def main():
     for model, roles in SCOPES.items():
         rows = {r: dict(digest=sha256(r.encode()).hexdigest(), observed=True) for r in roles}
         baseline = dict(unit="A", records=rows)
-        if model == "acidtribe-v37":
+        if model in ("keys-session", "bass-session"):
+            copy = dict(rows, working=dict(observed=True, digest=sha256(b"cleared").hexdigest()))
+        elif model == "monotribe-session":
+            copy = {r: rows[r] for r in ("working", "startup-sequence")}
+        elif model == "acidtribe-v37":
             copy = dict(song=rows["song"], ribbon=dict(rows["ribbon"], observed=False))
             copy["page-1"] = rows["page-1"]
         elif model == "acidtribe-v43":

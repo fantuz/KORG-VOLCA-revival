@@ -1,0 +1,261 @@
+// A separate software transport for set-list rehearsal. It owns no MIDI
+// devices, never writes the active draft and does not keep a recording.
+'use strict'
+globalThis.StudioShow=(()=>{
+  const round=n=>Math.round(n*1000)/1000
+  function plan(scores,passes=1){
+    if(!Array.isArray(scores)||!scores.length||scores.length>32||![1,2].includes(passes))
+      throw Error('Choose a set with 1–32 songs and one or two passes.')
+    const songs=scores.map(original=>{
+      const score=Score.clone(original),map=Score.timeline(score)
+      const remaining=[]
+      for(let k=map.steps.length-1;k>=0;k--)
+        remaining[k]=map.steps[k].scene===map.steps[k+1]?.scene?remaining[k+1]+1:1
+      return {score,map,remaining}
+    })
+    const order=[],markers=[]
+    let seconds=0
+    for(let pass=1;pass<=passes;pass++)for(const [index,song] of songs.entries()){
+      const item={...song,pass,song:index+1,start:seconds,cues:new Map()}
+      for(const bar of song.map.bars){
+        const marker={id:markers.length+1,pass,song:index+1,bar:bar.bar,scene:Score.letters[bar.scene],
+          seconds:seconds+song.map.secondsAt(bar.tick)}
+        markers.push(marker)
+        item.cues.set(bar.tick,marker)
+      }
+      order.push(item)
+      seconds+=song.map.seconds
+    }
+    return {order,markers,seconds}
+  }
+  // The marker has its own mono input. The second input receives the mix
+  // to keep the entire graph rendering, even with monitoring off.
+  function processor(){
+    class ShowMeter extends AudioWorkletProcessor{
+      process([marker,mix]){
+        const data=marker[0]
+        if(data)for(let i=0;i<data.length;i++)if(data[i]>.0000001)
+          this.port.postMessage([Math.round(data[i]*65536),currentFrame+i])
+        if(!this.active&&mix[0]?.some(x=>Math.abs(x)>.000001)){
+          this.active=true
+          this.port.postMessage('signal')
+        }
+        return true
+      }
+    }
+    registerProcessor('studio-show-meter',ShowMeter)
+  }
+  function session(scores,{passes=1,monitor=false,progress=()=>{},exercise=false}={}){
+    const show=plan(scores,passes),ctx=new AudioContext({latencyHint:'interactive'})
+    const master=ctx.createGain(),mix=ctx.createGain()
+    master.gain.value=monitor ? .65 : 0
+    mix.connect(master).connect(ctx.destination)
+    const report={format:'studio-show/1',songs:scores.length,passes,seconds:round(show.seconds),
+      rate:ctx.sampleRate,steps:0,changes:0,voices:0,lateVoices:0,controllers:0,edits:0,
+      pauses:0,interruptions:0,maxGapMs:0,retimed:0,shiftMs:0,signal:false,markers:[],expected:show.markers.length}
+    const received=[],sources=new Set()
+    let stopped=false,paused=false,meter,started=false,origin,shift=0,prior,previousAudio,lastMovement
+    let current,index=0,step=0,graph,bus,automation,ports,previousScene,finished=false
+    let abort,startDeadline
+    const cancelled=new Promise(resolve=>{abort=resolve})
+    const stop=()=>{
+      if(stopped)return
+      stopped=true
+      clearTimeout(startDeadline)
+      master.gain.value=0
+      abort()
+      meter?.port.close()
+      ctx.close().catch(()=>{})
+    }
+    const pause=async()=>{
+      if(stopped||paused||ctx.state!=='running')return
+      paused=true
+      try{await ctx.suspend();report.pauses++}
+      catch(e){paused=false;throw e}
+    }
+    const resume=async()=>{
+      if(stopped)return
+      await ctx.resume()
+      paused=false
+      lastMovement=performance.now()
+      prior=undefined
+    }
+    function launch(item,at){
+      current=item
+      graph=new StudioMix(ctx,item.score)
+      bus=ctx.createGain()
+      graph.output.connect(bus).connect(mix)
+      const end=at+item.map.seconds
+      bus.gain.setValueAtTime(1,at)
+      // A local sink handles the exact Studio controller playback path.
+      // Controller values and pitches are never copied into the report.
+      ports={output:true,controls:true,cc:new Map(),channels:Array.from({length:14},(_,i)=>i+1),
+        send(bytes,stamp){
+          if(!(Number.isFinite(stamp)&&bytes[0]>>4===11))throw Error('Invalid show controller event.')
+          report.controllers++
+          return true
+        }}
+      automation=new CCAutomation.Playback()
+      previousScene=null
+      progress({state:'queued',pass:item.pass,song:item.song,until:end})
+    }
+    function read(at){
+      const {score:p,map,remaining,cues}=current
+      const tick=step*24,c=map.steps[step],base=map.secondsAt(tick),elapsed=n=>map.secondsAt(tick+n)-base
+      if(previousScene!==null&&previousScene!==c.scene){report.changes++;graph.voices.stop(at)}
+      previousScene=c.scene
+      if(cues.has(tick)){
+        const mark=cues.get(tick)
+        mark.frame=Math.round(at*ctx.sampleRate)
+        const pulse=ctx.createBufferSource()
+        pulse.buffer=ctx.createBuffer(1,1,ctx.sampleRate)
+        pulse.buffer.getChannelData(0)[0]=mark.id/65536
+        pulse.connect(meter,0,0)
+        sources.add(pulse)
+        pulse.onended=()=>sources.delete(pulse)
+        pulse.start(at)
+      }
+      graph.delay.delayTime.setValueAtTime(map.tempoAt(tick)*3/4000000,at)
+      for(const e of map.events){
+        if(e.tick>=tick+24)break
+        if(e.us&&e.tick>tick)graph.delay.delayTime.setValueAtTime(e.us*3/4000000,at+elapsed(e.tick-tick))
+      }
+      // The load study edits a future controller point on its private score.
+      if(exercise&&step===2){
+        CCAutomation.put(p,1,74,96000,42+current.pass)
+        report.edits++
+      }
+      automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      for(let i=0;i<p.mix.length;i++){
+        if(!Score.audible(p,i))continue
+        const n=Score.timeAt(p,i,c.position)
+        if(n===null)continue
+        const events=Score.playEvents(p,c.scene,i,n,n+remaining[step],{chase:!step})
+        if(!events.length)continue
+        const mix=Score.params(p,c.scene,i,n)
+        for(const event of events){
+          graph.hit(p,i,event,at,mix,elapsed)
+          if(at+elapsed(event.offset)<ctx.currentTime)report.lateVoices++
+          report.voices++
+        }
+      }
+      report.steps++
+      if(++step===map.steps.length){
+        const end=at+elapsed(24)
+        graph.voices.stop(end)
+        bus.gain.setValueAtTime(0,end)
+        // Retire old delays once the boundary has actually sounded.
+        retiring.push({end,bus,graph})
+        step=0;current=null;index++
+        finished=index===show.order.length
+      }
+    }
+    const retiring=[]
+    async function run(){
+      if(started)throw Error('Start a new rehearsal.')
+      started=true
+      try{
+        if(!ctx.audioWorklet)throw Error('Use a browser with Web Audio worklets on HTTPS or a local file.')
+        const url='data:text/javascript;charset=utf-8,'+encodeURIComponent('('+processor.toString()+')()')
+        const timeout=new Promise((_,reject)=>{
+          startDeadline=setTimeout(()=>reject(Error('Audio did not start. Check the output and try again.')),10000)
+        })
+        await Promise.race([Promise.all([ctx.resume(),ctx.audioWorklet.addModule(url)]),cancelled,timeout])
+        clearTimeout(startDeadline)
+        if(stopped)return null
+        meter=new AudioWorkletNode(ctx,'studio-show-meter',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1]})
+        mix.connect(meter,0,1)
+        meter.connect(ctx.destination)
+        meter.port.onmessage=({data})=>{
+          if(stopped)return
+          if(data==='signal'){report.signal=true;return}
+          const [id,frame]=data,mark=show.markers[id-1]
+          received.push(id)
+          if(!mark)return
+          const entry={id,pass:mark.pass,song:mark.song,bar:mark.bar,scene:mark.scene,
+            intendedMs:round(mark.seconds*1000),actualMs:round((frame/ctx.sampleRate-origin)*1000),
+            errorFrames:frame-mark.frame}
+          report.markers.push(entry)
+          progress({state:'playing',...entry,total:report.expected})
+        }
+        const start=performance.now()
+        lastMovement=start
+        origin=ctx.currentTime+.18
+        let interrupted=false,exercised=false
+        while(!stopped){
+          const wall=performance.now(),audio=ctx.currentTime
+          if(paused||ctx.state!=='running'){
+            if(!interrupted&&!paused){report.interruptions++;progress({state:'interrupted'});interrupted=true}
+            prior=undefined
+            lastMovement=wall
+          }else{
+            interrupted=false
+            if(audio!==previousAudio)lastMovement=wall
+            if(wall-lastMovement>6000)throw Error('The audio clock stopped. Try the show again.')
+            previousAudio=audio
+            if(prior!==undefined)report.maxGapMs=Math.max(report.maxGapMs,round(wall-prior))
+            prior=wall
+            while(retiring[0]?.end<audio){
+              const old=retiring.shift()
+              old.bus.disconnect()
+              old.graph.output.disconnect()
+              old.graph.feedback.disconnect()
+            }
+            for(let n=0;!finished&&n<8;n++){
+              const item=show.order[index]
+              let at=origin+shift+item.start+item.map.secondsAt(step*24)
+              if(at>ctx.currentTime+.23)break
+              if(at<ctx.currentTime){
+                const delta=ctx.currentTime+.08-at
+                at+=delta;shift+=delta;report.retimed++
+              }
+              if(!current)launch(item,at)
+              read(at)
+            }
+            if(exercise&&!exercised&&audio>=origin+show.seconds/2){
+              exercised=true
+              await pause()
+              const held=ctx.currentTime
+              await new Promise(r=>setTimeout(r,160))
+              if(stopped)return null
+              report.pauseAdvanceMs=round((ctx.currentTime-held)*1000)
+              await resume()
+            }
+            if(finished&&audio>=origin+shift+show.seconds+.12)break
+          }
+          await new Promise(r=>setTimeout(r,12))
+        }
+        if(stopped)return null
+        report.shiftMs=round(shift*1000)
+        report.elapsedMs=round(performance.now()-start)
+        report.ordered=received.length===show.markers.length&&received.every((id,i)=>id===i+1)
+        report.maxErrorFrames=report.markers.reduce((m,x)=>Math.max(m,Math.abs(x.errorFrames)),0)
+        return report
+      }finally{stop()}
+    }
+    return {run,pause,resume,stop,get paused(){return paused},get state(){return ctx.state}}
+  }
+  function fixture(){
+    const scores=[StudioBenchmark.denseFixture(true),StudioBenchmark.fixture(true),StudioBenchmark.denseFixture(true)]
+    scores[1].chain='AABBAABB'
+    scores[2].chain='BAABAABB'
+    for(const [i,song] of scores.entries()){
+      song.name='Rehearsal '+(i+1)
+      song.chain=song.chain.repeat(2)
+      const map=Score.timeline(song)
+      for(const {tick} of map.bars){
+        CCAutomation.put(song,1,74,tick*1000,28+i)
+        CCAutomation.put(song,1,74,tick*1000+12500,72)
+      }
+    }
+    return scores
+  }
+  async function study(){
+    const set=fixture(),before=JSON.stringify(set)
+    const r=await session(set,{passes:2,exercise:true}).run()
+    if(!r.ordered||r.expected!==96||!r.signal||r.edits!==6||r.pauses!==1||r.controllers!==198||
+       JSON.stringify(set)!==before)throw Error('Incomplete show rehearsal '+JSON.stringify(r))
+    return r
+  }
+  return {plan,session,fixture,study}
+})()

@@ -2,7 +2,7 @@
 
 **Start with the browser ZIP** for offline use without an installer. Verify it, extract the folder, then open **studio.html** in a current desktop browser. Use **Save project** to keep your music outside that folder. The [handbook](README.md) explains playback, editing and export.
 
-The [web editor](https://fantuz.github.io/KORG-VOLCA-revival/) is on [2.38](guide-2.38.md). The complete download set stays at 2.36 while Mac builds are paused.
+The [web editor](https://fantuz.github.io/KORG-VOLCA-revival/) is on [2.39](guide-2.39.md). The complete download set stays at 2.36 while Mac builds are paused.
 
 The [Studio 2.36 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0) has one checksum list for all seven downloads. For 1.3 through 2.6, each web release and matching desktop preview has its own list. See [older downloads and synthetic tests](history-2.7.md).
 
@@ -26,7 +26,7 @@ The [Studio 2.36 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 1. Get **SHA256SUMS.txt** for the same release through a trusted channel. Find the line for the exact filename. Keep this list outside the extracted folder.
 2. In the download folder, run the appropriate command below, substituting your filename. Compare all 64 hexadecimal characters with that line. Capitalization can differ. Stop if the entry is absent or the digest differs. A match confirms file integrity against the list. It cannot establish the publisher’s identity.
-3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 211 entries in 2.38, 210 in 2.37 or 209 in 2.36, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
+3. For the **browser ZIP**, extract it and enter the folder containing `studio.html`. There is a second **SHA256SUMS.txt** inside. Use the last column to check all 212 entries in 2.39, 211 in 2.38, 210 in 2.37 or 209 in 2.36, including `manifest.json` and the offline MIDI, loopback, rendering and LMMS guides. This list covers the extracted files only.
 
 | System | Check one download | Check extracted browser files |
 | --- | --- | --- |
@@ -36,7 +36,9 @@ The [Studio 2.36 release](https://github.com/fantuz/KORG-VOLCA-revival/releases/
 
 ```powershell
 $entries = Get-Content -LiteralPath .\SHA256SUMS.txt -ErrorAction Stop
-if (Test-Path -LiteralPath 'guide-2.38.md') {
+if (Test-Path -LiteralPath 'guide-2.39.md') {
+    if ($entries.Count -ne 212) { throw "Expected 212 checksums" }
+} elseif (Test-Path -LiteralPath 'guide-2.38.md') {
     if ($entries.Count -ne 211) { throw "Expected 211 checksums" }
 } elseif (Test-Path -LiteralPath 'guide-2.37.md') {
     if ($entries.Count -ne 210) { throw "Expected 210 checksums" }

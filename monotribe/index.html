@@ -276,6 +276,8 @@
       <p>A negative pulse margin means the next clock was already due. Check the latest eight resynchronizations during playback or after Stop. Starting another session clears these readings.</p>
       <button type="button" id="readClockHistory">Read timing</button>
       <output id="clockHistory" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></output>
+      <p>After a disconnect, select the returning output yourself and check the receiver for held notes. If a previous message is still queued, wait for its deadline before restarting. Panic requests All Notes Off on your routed channels.</p>
+      <output id="routeHistory" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></output>
     </details>
     <details id="calibration">
       <summary>Output calibration <span id="trimState">Choose an output</span></summary>

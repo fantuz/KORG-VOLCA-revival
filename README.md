@@ -17,7 +17,7 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
-**[Studio 2.38 on Pages](workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) and try **Librarian & Preservation → Backups → Rehearse a restore**. Inspect a clock loss in [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html). Both Mac builds remain on hold.
+**[Studio 2.39 on Pages](workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) and try **Set lists → Try Evening set → Rehearse the whole show**. Check for outstanding MIDI releases after reconnecting in [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html). Both Mac builds remain on hold.
 
 **[Studio 2.37](workstation/guide-2.37.md)** · [Results and limits](workstation/results-2.37.md) · [Try four example clips](workstation/overlap-2.37.md) · Review overlapping MONOTRIBE clips, inspect delayed chords and stop notes queued with positive MIDI trim. Mac builds are paused. The complete download set remains at [2.36](workstation/distribution.md).
 
@@ -75,7 +75,13 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
 
 Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/SHA256SUMS.txt) for all seven downloads. Desktop packages lack publisher signatures and Apple notarization. Keep system protections enabled. [Older versions and synthetic checks](workstation/history-2.7.md)
 
-## Try Studio 2.38 online
+## Try Studio 2.39 online
+
+* [Play a complete set and export bar timings](workstation/guide-2.39.md#try-the-set-list).
+* [Reconnect a MIDI output safely](workstation/guide-2.39.md#reconnect-monotribe).
+* [Keep a recoverable set](workstation/guide-2.39.md#keep-a-recoverable-set) and distinguish saved memories from working sequences in the [recovery notes](recovery/research.md).
+
+## Studio 2.38
 
 [See the rehearsal panel](workstation/rehearsal-2.38.png) · [Validation results and limits](workstation/results-2.38.md) · [Next priorities](ROADMAP.md#proposed-studio-239-priorities)
 

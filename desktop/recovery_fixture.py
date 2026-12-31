@@ -16,6 +16,57 @@ from . import guard, install_check, pack, recover_windows as recovery, upgrade
 from .install_check import running_copy
 
 
+def exercise_profile(driver, work, stage, folder, earlier):
+    """One fresh profile, identical draft, optional project import and a clean exit."""
+    upgrade.copy_profile(work / "profile", work / folder)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        visit = pool.submit(driver.drive, stage, upgrade.PREVIOUS)
+        try:
+            deadline = time.monotonic() + 90
+            while not (work / (stage + "-ready")).is_file():
+                if visit.done() or time.monotonic() > deadline:
+                    raise ValueError("Missing profile control")
+                time.sleep(.025)
+        finally:
+            (work / (stage + "-finished")).touch(exist_ok=False)
+        visit.result()
+    expected = dict(earlier, samples=3)
+    if stage.startswith("launch-"):
+        del expected["project"]
+    if json.loads((work / (stage + ".json")).read_bytes()) != expected:
+        raise ValueError("Unexpected profile after launch or reopen")
+
+
+def restart_visits(driver, work, earlier, refused):
+    """Only observe the old app, never turn a prior refusal into a retry."""
+    exe = driver.executable
+    original = pack.checksum(exe)
+    visits = []
+    for stage in ("launch-after", "reopen-after", "reopen-final", "launch-final"):
+        exercise_profile(driver, work, stage, stage + "-profile", earlier)
+        start = time.monotonic()
+        gate, = guard.observe_roles({"executable": exe}, start=start)
+        if not guard.released(gate):
+            print(json.dumps(dict(fixture="blocked-restart", stage=stage, gate=gate)), flush=True)
+            raise ValueError("New refusal after controlled reader closed")
+        clear = guard.release_samples(exe, "executable", start)
+        # A fresh reader can acquire the file after a successful read.
+        # Make a deterministic second conflict on the disposable installation.
+        with exe.open("rb"):
+            busy = guard.release_samples(exe, "executable", start)
+        fresh = guard.release_samples(exe, "executable", start)
+        row = dict(stage=stage, gate=gate, clear=clear, reacquired=busy, fresh=fresh)
+        visits.append(row)
+        print(json.dumps(dict(fixture="restart-observation", **row)), flush=True)
+        if (clear["codes"] != [0, 0, 0] or busy["codes"] != [32] or fresh["codes"] != [0, 0, 0]):
+            raise ValueError("Restart reader evidence incomplete")
+    if (len(refused) != 4 or any(guard.released(v["refused"]) for v in refused)
+            or pack.checksum(exe) != original or pack.checksum(work / "Performance.mid") != earlier["project"]):
+        raise ValueError("Prior refusals or executable changed")
+    print(json.dumps(dict(fixture="restart-after-reader", visits=visits,
+                          priorRefusals=len(refused), preserved=True)), flush=True)
+
+
 def reader_exits(driver, work, earlier):
     """Hold one independent reader through four exits in mirrored order on disposable Setup profiles."""
     exe = driver.executable
@@ -35,27 +86,12 @@ def reader_exits(driver, work, earlier):
                 raise ValueError("Independent reader failed to open")
             for stage, folder in (("launch-only", "launched-only"), ("reopen-only", "reopened-only"),
                                   ("reopen-repeat", "reopened-repeat"), ("launch-repeat", "launched-repeat")):
-                upgrade.copy_profile(work / "profile", work / folder)
-                with ThreadPoolExecutor(max_workers=1) as pool:
-                    visit = pool.submit(driver.drive, stage, upgrade.PREVIOUS)
-                    try:
-                        deadline = time.monotonic() + 90
-                        while not (work / (stage + "-ready")).is_file():
-                            if visit.done() or time.monotonic() > deadline:
-                                raise ValueError("Missing profile control")
-                            time.sleep(.025)
-                    finally:
-                        (work / (stage + "-finished")).touch(exist_ok=False)
-                    visit.result()
+                exercise_profile(driver, work, stage, folder, earlier)
                 start = time.monotonic()
                 gate, = guard.observe_roles(paths, start=start)
-                expected = dict(earlier, samples=3)
-                if stage in ("launch-only", "launch-repeat"):
-                    del expected["project"]
                 if (reader.poll() is not None or gate["result"] != "still-busy"
-                        or set(gate["codes"]) != {32}
-                        or json.loads((work / (stage + ".json")).read_bytes()) != expected):
-                    raise ValueError("Reader gate or project comparison failed")
+                        or set(gate["codes"]) != {32}):
+                    raise ValueError("Reader gate failed")
                 visits.append(dict(stage=stage, refused=gate))
                 print(json.dumps(dict(fixture="held-exit", **visits[-1])), flush=True)
         finally:
@@ -68,6 +104,7 @@ def reader_exits(driver, work, earlier):
         raise ValueError("Reader control changed installed files")
     print(json.dumps(dict(fixture="four-reader-exits", version=upgrade.PREVIOUS,
                           visits=visits, later=later, preserved=earlier)), flush=True)
+    restart_visits(driver, work, earlier, visits)
 
 
 def after_exit(app, edition, stage):
