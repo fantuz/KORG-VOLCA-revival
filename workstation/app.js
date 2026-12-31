@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.36'
-  document.title='Volca Revival Studio 2.36 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.37'
+  document.title='Volca Revival Studio 2.37 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -922,7 +922,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
       monitorBus.connect(ctx.destination)
       monitorBus.connect(meter)
       voices=graph.voices
-      if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
+      if(!coldPlay&&timing.prepareChord(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
       // StudioMix already applied p synchronously. Only a different tempo
       // source needs a second visit to the mixer before the first voice.
       if(tempoScore()!==p)applyMix()
@@ -1211,7 +1211,7 @@ async function readyToPlay(generation,record=false,preview=null){
   const gate=timing.startupGate(ctx,p,clock??S.cursor(p),ports,write,preview)
   let startup=gate()
   if(!startup){
-    let stock=(coldPlay||coldRecord)&&timing.opening(ctx,p,clock??S.cursor(p),ports,write)?voices:null
+    let stock=(coldPlay||coldRecord)&&timing.prepareChord(ctx,p,clock??S.cursor(p),ports,write)?voices:null
     const target=coldPlay?timing.playTarget(ctx,ports,write,!!stock):
       coldRecord&&stock&&timing.mode==='live'&&!ports.notes?timing.warmup(ctx,p,clock??S.cursor(p),ports,write):null
     const cue=target?recorder.openingCue(target):null
@@ -1354,7 +1354,7 @@ $('prepareTake').onclick=async()=>{
     if(cancelled())throw Error('Preparation canceled.')
     const owner=ctx,writer=recorder
     await Promise.race([writer.prepare(),stop])
-    if(timing.opening(owner,p,clock??S.cursor(p),ports,write)&&!cancelled()&&owner===ctx)
+    if(timing.prepareChord(owner,p,clock??S.cursor(p),ports,write)&&!cancelled()&&owner===ctx)
       voices.prepareOpening()
     const observed=owner.currentTime
     while(!cancelled()&&ctx===owner&&owner.state==='running'&&

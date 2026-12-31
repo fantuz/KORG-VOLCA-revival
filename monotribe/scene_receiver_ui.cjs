@@ -182,7 +182,8 @@ async function measure(browser,target,at,ms=500,action='replay',cancellable=true
   if(ms>500&&at===285)eq(report.releaseAtPause,'MIDI release queued')
 }
 
-;(async()=>{
+module.exports={receive}
+if(require.main===module)(async()=>{
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
     const args=process.argv.slice(2),target=args.find(a=>!a.startsWith('--'))

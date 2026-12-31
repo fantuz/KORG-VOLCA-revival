@@ -175,6 +175,36 @@ globalThis.TribeRanges=(()=>{
     }
     return {sources,unknown}
   }
+  // Use half-open intervals for the actual overlap. A long clip can bridge
+  // two unrelated events in the order view. Only direct overlap counts here.
+  function conflicts(data,unit){
+    validate(data)
+    check(units.includes(unit))
+    const groups=new Map(),result=[]
+    for(const [index,c] of data.clips.entries()){
+      if(c.start===null||!c.observations)continue
+      const key=JSON.stringify([norm(c.source),c.segment])
+      if(!groups.has(key))groups.set(key,[])
+      groups.get(key).push({...c,clip:index+1})
+    }
+    for(const [key,group] of groups){
+      const [source,segment]=JSON.parse(key)
+      for(const field of ['save','startup']){
+        const known=group.filter(c=>c.observations[unit][field]!=='unknown')
+        const edges=[...new Set(known.flatMap(c=>[c.start,c.end]))].sort((a,b)=>a-b)
+        for(let i=1;i<edges.length;i++){
+          const start=edges[i-1],end=edges[i]
+          const active=known.filter(c=>c.start<=start&&c.end>=end)
+          if(new Set(active.map(c=>c.observations[unit][field])).size<2)continue
+          const entries=active.map(c=>({clip:c.clip,value:c.observations[unit][field]}))
+          result.push({unit,source,segment,start,end,field,entries})
+        }
+      }
+    }
+    const cmp=(a,b)=>a<b?-1:a>b?1:0
+    return result.sort((a,b)=>cmp(a.source,b.source)||cmp(a.segment||'',b.segment||'')||
+      a.start-b.start||a.end-b.end||cmp(a.field,b.field))
+  }
   function mount(current,busy){
     let clips=[],unit='A',step=2,index=0,dirty=false,pending=false,reading=false
     const node=s=>$('tr'+s)
@@ -216,7 +246,7 @@ globalThis.TribeRanges=(()=>{
       render()
     }
     function render(){
-      for(const k of ['Grid','Rows','Note','Warning'])node(k).replaceChildren()
+      for(const k of ['Grid','Rows','Note','Warning','Conflicts'])node(k).replaceChildren()
       if(!clips.length)return
       const {rows,warnings,mixed,comparisons,continuity}=review(packet(clips),unit)
       for(const u of ['A','B'])node(u).setAttribute('aria-pressed',String(u===unit))
@@ -272,6 +302,26 @@ globalThis.TribeRanges=(()=>{
         ' · same reference across sources or segments. Continuity unknown. Review separately.')
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
+      const overlaps=conflicts(packet(clips),unit)
+      node('Overlap').hidden=!overlaps.length
+      node('OverlapTitle').textContent=unit+' · Review overlapping events ('+overlaps.length+')'
+      for(const span of overlaps){
+        const line=add(node('Conflicts'),'div')
+        const label=clips[span.entries[0].clip-1].source
+        add(line,'b','',label+(span.segment?' · '+span.segment:'')+' · '+span.start+'–'+span.end+' ms')
+        const controls=add(line,'div','actions')
+        for(const e of span.entries){
+          const text='Clip '+e.clip+' · '+(span.field==='startup'?'Startup · ':'')+options[span.field][e.value]
+          const button=add(controls,'button','',text)
+          button.setAttribute('aria-pressed',String(index===e.clip-1))
+          button.onclick=()=>{
+            if(pending&&!discard())return
+            setClip(e.clip-1)
+            render()
+            node(unit+span.field).focus()
+          }
+        }
+      }
       const order=eventOrder(packet(clips),unit),lines=[]
       const describe=e=>'Clip '+e.clip+' · '+e.labels.join(' + ')
       for(const {source,segment,intervals} of order.sources){
@@ -384,5 +434,5 @@ globalThis.TribeRanges=(()=>{
     reset()
     return {reset,mayClose,reading:()=>reading}
   }
-  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,mount}
+  return {format,limit,bytes,build,parse,entry,example,review,eventOrder,conflicts,mount}
 })()

@@ -1,5 +1,7 @@
 # Desktop installation and upgrade checks
 
+The 2.37 independent Windows rehearsal uses a disposable previous installation. After the exit check accepts all three files, a new reader opens the executable. Setup or portable retirement must refuse replacement with a sharing violation. The driver compares the entire application and profile plus the saved project before closing out the refused attempt. A separate clean check and replacement verify the package and user data. The original two-second acceptance window remains in force. This test does not identify the owner of any earlier unplanned lock.
+
 The [release workflow](../.github/workflows/studio.yml) sends each native build to a fresh GitHub-hosted runner of the same architecture. The four build hosts feed five clean installation jobs. Windows Setup and portable ZIP each get a separate host, prior download, progress log and receipt. A failed host can be retried independently using the original build artifacts. Ubuntu checks the installed edition first, removes it, then tests the portable package. Each Mac architecture has its own DMG check.
 
 | Package | What must work on the clean runner | What must be gone afterward |

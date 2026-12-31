@@ -12,6 +12,11 @@ class SourceReviewTests(unittest.TestCase):
         pair = (image, b"synthetic")
         with patch.object(review, "BASS_COMPONENT", sha256(image[57344:]).hexdigest()):
             self.assertTrue(review.bass_component(pair, pair)["matches_reference"])
+            changed = (b"X" + image[1:], pair[1])
+            result = review.bass_component(changed, changed)
+            self.assertTrue(result["matches_reference"])
+            self.assertEqual(result["outside_component_bytes"], 57344)
+            self.assertEqual(result["full_wav_match"], "unconfirmed")
             other = (image[:-1] + b"X", pair[1])
             self.assertFalse(review.bass_component(other, other)["matches_reference"])
             for invalid in [(pair, other), (pair, (image, b"other")), ((image[1:], b""),) * 2]:
@@ -38,3 +43,14 @@ class SourceReviewTests(unittest.TestCase):
                 review.compare_records(model, before, dict(before, unit="B"))
             self.assertEqual(len(review.compare_records(model, dict(unit="A", records={}), before)
                                  ["exceptions"]), len(roles))
+
+    def test_visible_page_and_all_eight_page_digests_cannot_establish_clock_or_edit_choice(self):
+        model = "acidtribe-v43"
+        records = {role: dict(digest="a"*64, observed=True) for role in review.SCOPES[model]}
+        replay = {**records, "edit-selection": dict(records["edit-selection"], observed=False),
+                  "clock-multiplier": dict(digest="b"*64, observed=True)}
+        result = review.compare_records(model, dict(unit="B", records=records), dict(unit="B", records=replay))
+        self.assertEqual(result["exceptions"], {"edit-selection": "unobserved or default",
+                                               "clock-multiplier": "changed"})
+        self.assertFalse(result["listed_records_match"])
+        self.assertEqual(result["physical_restore"], "unverified")

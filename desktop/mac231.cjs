@@ -48,13 +48,23 @@ async function launch(engine,run,version=currentVersion){
   }finally{await client.close()}
 }
 
-async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false,control=false){
+async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace=false,control=false,drum=null){
   const probe=deltas?require('./signal235.cjs').toString():multi&&!control?require('./signal234.cjs').toString():null
   await launch(engine,async(page,host)=>{
-    await page.evaluate(({dense,warm,trace,split,probe,multi,control,deltas,detail})=>{
+    await page.evaluate(({dense,warm,trace,split,probe,multi,control,deltas,detail,drum})=>{
       window.confirm=()=>true
       if(!project(dense?StudioBenchmark.denseFixture():StudioBenchmark.fixture()))throw Error('Missing fixture')
       setTimingMode('live')
+      if(drum!==null){
+        // Experiment only. Dispatch the same lanes and preserve their original
+        // indices, events and timestamps. Both orders pay for the same hook.
+        const lanes=p.scenes[0],order=Array.from(lanes.keys())
+        if(drum==='early')order.unshift(order.splice(17,1)[0])
+        Object.defineProperty(lanes,'forEach',{configurable:true,value(fn,self){
+          if(timing.steps!==1)return Array.prototype.forEach.call(this,fn,self)
+          for(const i of order)fn.call(self,this[i],i,this)
+        }})
+      }
       const before=JSON.stringify(p)
       const clock=()=>performance.now(),ms=x=>+x.toFixed(3)
       let action,prepared,requested,armed,armFrame,started,firstAdvance=null,contextMs,graphMs,tap
@@ -186,6 +196,7 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       $('play').addEventListener('click',()=>{action=clock()},{capture:true,once:true})
       const begin=timing.begin.bind(timing)
       timing.begin=(...args)=>{
+        if(drum!==null)args[7]=false // Hold the prepared lead at 44 ms too.
         const lead=begin(...args)
         armFrame=Math.round(ctx.currentTime*ctx.sampleRate)
         armed=clock()
@@ -204,7 +215,7 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
         return lead
       }
       window.isolated=()=>before===JSON.stringify(p)&&!ports.access&&!recorder.active&&!recorder.node&&!takeURL
-    },{dense,warm,trace,split,probe,multi,control,deltas,detail})
+    },{dense,warm,trace,split,probe,multi,control,deltas,detail,drum})
     if(warm){
       await page.click('#midi')
       await page.click('#toTest')
@@ -222,8 +233,12 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
     }
     const row=await page.evaluate(()=>window.result)
     await page.click('#stop')
-    record({...(multi?{format:detail?'studio-play-start/6':deltas?'studio-play-start/5':'studio-play-start/4',version,control}:trace?{format:split?'studio-play-start/3':'studio-play-start/2',version}:{format:'studio-play-start/1'}),pass,ordinal,warm,dense,...host,...row})
+    record({...(multi?{format:detail?'studio-play-start/6':deltas?'studio-play-start/5':'studio-play-start/4',version,control}:trace?{format:split?'studio-play-start/3':'studio-play-start/2',version}:{format:'studio-play-start/1'}),...(drum===null?{}:{drum}),pass,ordinal,warm,dense,...host,...row})
     if(detail&&row.error){assert.ok(await page.evaluate(()=>window.isolated()));return}
+    if(drum!==null){
+      assert.equal(row.leadMs,44)
+      assert.equal(row.setup.voices.findIndex(v=>v.part===17),drum==='early'?0:10)
+    }
     assert.ok(!row.error,row.error)
     assert.ok(await page.evaluate(()=>window.isolated()))
     assert.equal(row.firstVoices,dense?12:1)
@@ -232,8 +247,8 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       assert.equal(row.setup.firstBlockFrame,row.origin)
       assert.ok(row.setup.firstBlockReceivedMs>=row.setup.tapAtMs)
     }
-    const extended=dense&&warm&&['2.32','2.33','2.34','2.35','2.36'].includes(version)
-    if(row.quickChord)assert.ok(extended&&['2.33','2.34','2.35','2.36'].includes(version))
+    const extended=dense&&warm&&['2.32','2.33','2.34','2.35','2.36','2.37'].includes(version)
+    if(row.quickChord)assert.ok(extended&&['2.33','2.34','2.35','2.36','2.37'].includes(version))
     assert.equal(row.leadMs,row.quickChord?36:extended||dense&&!warm?44:24)
     if(row.clock.policy==='prepared')assert.ok(!warm&&dense&&row.clock.clockAgeMs>=24&&row.clock.steady>=2)
     else assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs)

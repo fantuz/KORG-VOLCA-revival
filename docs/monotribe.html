@@ -5549,9 +5549,8 @@ globalThis.TribePorts=(()=>{
     let rotation=phase*24, jump
     let nextPulse, started=false, anchor, tempo
     const releases=new Map(), wheels=new Set(), resets=new Set()
-    // On a saved take, the scheduled state can be several scenes ahead
-    // of the receiver. Keep a bounded list of gates in timestamp order.
-    // A Stop should release a sounding key, never a future attack.
+    // Even a live overdub can have an attack in flight at Stop. Retain
+    // only gates ahead of the last wake, in send order.
     const gates=[], sounding=new Set()
     let guardAt
     // A cancellable output can own the clock-loss deadline while the page
@@ -5582,7 +5581,7 @@ globalThis.TribePorts=(()=>{
       if(status>>4===14&&key===0&&data[2]===64&&!wheels.has(ch))return
       lastStamp=Math.max(lastStamp,time)
       port.send(data,lastStamp)
-      if((replay||follower)&&(status>>4===8||status>>4===9))
+      if(status>>4===8||status>>4===9)
         gates.push({id,at:lastStamp,on:status>>4===9})
       if(status>>4===9)releases.set(id,Infinity)
       if(status>>4===8)releases.set(id,lastStamp)
@@ -5599,7 +5598,7 @@ globalThis.TribePorts=(()=>{
         // receiver. Never cancel that batch or clear an already idle queue.
         const expired=time>=guardAt||time>=finishTime&&time>=lastStamp
         if(!expired&&previous!==undefined)try{port.clear();cleared=true}catch{}
-        if(replay||follower)settle(time)
+        settle(time)
         if(expired)sounding.clear()
         if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
         for(const [id,end] of releases)if((replay||follower)?sounding.has(id):end>=time){
@@ -5694,7 +5693,7 @@ globalThis.TribePorts=(()=>{
       if(replay)endStep=replay.steps
       if(!Number.isFinite(position)||position<0||!(bpm>=40&&bpm<=240)||!Number.isFinite(time))return
       const tick=position*24, ms=625/bpm, wall=now()
-      if(replay||follower)settle(wall)
+      settle(wall)
       if(guardAt!==undefined){
         // A pulse queued behind a long pause cannot revive a lost clock.
         if(wall>=guardAt)return false
@@ -5747,7 +5746,8 @@ globalThis.TribePorts=(()=>{
           queuedMs:previous===undefined?0:round(Math.max(0,lastStamp-wall))})
         if(reason&&started){
           if(incidents.length===8)incidents.shift()
-          incidents.push({index:++restarts,reason,editWaiting:!!pending,wakes:wakes.slice()})
+          const {pending:open,queued}=releaseCounts(wall)
+          incidents.push({index:++restarts,reason,editWaiting:!!pending,open,queued,wakes:wakes.slice()})
           wakes.length=0
         }
       }
@@ -5878,18 +5878,17 @@ globalThis.TribePorts=(()=>{
         if(started)send([0xfc],finishTime)
       }else guard(wall)
     }
-    return {advance,stop,clock,history,get finishing(){return finishTime>now()},revise(plan){pending=plan},
-      // A timed send is only a request. Keep both categories when a
-      // sounding part and a queued release coexist during a disconnect.
-      releaseCounts(){
-        const time=now()
-        let pending=0,queued=0
-        for(const end of releases.values()){
-          if(end===Infinity&&guardAt===undefined)pending++
-          else if((end===Infinity?guardAt:end)>time)queued++
-        }
-        return {pending,queued}
-      },
+    // A timed send is only a request. Snapshot both categories before
+    // resetting the queue on a transport gap or disconnect.
+    function releaseCounts(time=now()){
+      let pending=0,queued=0
+      for(const end of releases.values()){
+        if(end===Infinity&&guardAt===undefined)pending++
+        else if((end===Infinity?guardAt:end)>time)queued++
+      }
+      return {pending,queued}
+    }
+    return {advance,stop,clock,history,releaseCounts,get finishing(){return finishTime>now()},revise(plan){pending=plan},
       get releaseState(){
         if(!follower&&!replay)return ''
         if(guardAt!==undefined)return 'guarded'
@@ -6082,7 +6081,8 @@ globalThis.TribePorts=(()=>{
       const lines=[r.leadMs+' ms queue target · longest callback gap '+r.maxGapMs+' ms · '+r.restarts+' resynchronizations',
         (r.bpm?r.bpm+' BPM · ':'')+'Output '+(r.offsetMs>0?'+':'')+r.offsetMs+' ms · '+r.coveredGaps+' gaps covered by queued output']
       for(const item of r.incidents)lines.push('#'+item.index+' · '+item.reason+
-        (item.editWaiting?' · edit waiting':'')+' · gap / next pulse margin / queued (ms)\n'+
+        (item.editWaiting?' · edit waiting':'')+' · releases pending '+item.open+' / queued '+item.queued+
+        ' · gap / next pulse margin / queued (ms)\n'+
         item.wakes.map(w=>[w.gapMs??'–',w.pulseMarginMs??'–',w.queuedMs].join(' / ')).join(' → '))
       return lines.join('\n')
     }

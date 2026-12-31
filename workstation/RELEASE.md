@@ -1,6 +1,6 @@
-# Early scene reads and interrupted MIDI releases
+# Delayed chords, MIDI Stop and overlapping recordings
 
-**[Studio 2.36 guide](../workstation/guide-2.36.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
+**[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
 **[Compare three or more clips](../workstation/guide-2.31.md)** · **[Warm up Play](../workstation/mac-timing-2.31.md)** · **[Try a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · [Scene guide](../workstation/guide-2.28.md) · [Check ACTIVE STEP lights](../workstation/guide-2.29.md) · **[Open Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Studio handbook](../workstation/README.md)
 
@@ -24,6 +24,10 @@
 
 | Feature | Try it |
 | --- | --- |
+| [Live timing](../workstation/guide-2.37.md#timing-activity) | Check the last opening voice, delayed chords and progress of the audio clock across a stall. |
+| [MIDI Stop](../workstation/guide-2.37.md#stopping-monotribe-live) | Review releases at a clock restart and test Stop with positive output trim. |
+| [Recording overlaps](../workstation/guide-2.37.md#recording-overlaps) | Select a conflicting save or startup label to inspect its clip on A or B. |
+| [File locks](../workstation/guide-2.37.md#windows-file-locks) | Preserve the current installation when a reader returns after exit. |
 | [Intel starts](../workstation/guide-2.36.md#starting-a-set) | Compare a fresh Play with Warm up and check how much time remained for the last voice. |
 | [Balanced timing](../workstation/guide-2.36.md#scene-changes) | Check early reads on the opening, fourth scene step and busy rolls after a delay. |
 | [MONOTRIBE MIDI](../workstation/guide-2.36.md#midi-releases) | Review queued and pending releases when a port disappears. Verify the returning route before restarting. |

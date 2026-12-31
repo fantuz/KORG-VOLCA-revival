@@ -10,7 +10,7 @@ on:
       windows_diagnostic:
         description: Check only Windows Setup while Mac builds wait (diagnostic only)
         type: boolean
-        default: false
+        default: true
 permissions:
   actions: read
   contents: read

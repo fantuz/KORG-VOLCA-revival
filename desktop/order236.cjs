@@ -8,7 +8,7 @@ const trials=[
 
 // Inject only in the paired minute studies. Keep full-run extrema and the
 // endpoints, without writing one log line per scheduler callback.
-function observe(){
+function observe(live=false){
   // Instrument both releases from the driver. Time spent in hit() and
   // progress of the block clock are different quantities during a pause.
   const hit=StudioMix.prototype.hit
@@ -30,7 +30,7 @@ function observe(){
     costs.totalMs+=span
     voice++
     const margin=(args[3]+args[5](args[2].offset)-audio)*1000
-    const target=step===4||step===228||step===322
+    const target=live?step===3||step===47||step===53:step===4||step===228||step===322
     if(target||margin<0||!costs.slowest||span>costs.slowest.wallMs||advance>costs.mostAudio.audioMs){
       const row={step,voice,part:args[1],sinceWakeMs:round(wall-woke),
         wallMs:round(span),audioMs:round(advance),marginMs:Number.isFinite(margin)?round(margin):null}
@@ -58,6 +58,15 @@ function observe(){
     if(polls.count&&gap>0&&!advance)polls.flat++
     if(row.margin<0)polls.late++
     if(polls.count++<4)polls.first.push(row)
+    if(live){
+      polls.liveEarly=this.liveEarlyReads||0
+      for(const key of ['flatPeak','movingPeak']){
+        const w=polls[key]
+        if(gap>0&&advance>=0&&(key==='flatPeak')===(advance===0)&&(!w||gap>w.peak.gap))
+          polls[key]={before:polls.last.slice(-2),peak:row,after:[]}
+        else if(w&&w.after.length<2)w.after.push(row)
+      }
+    }
     if(polls.last.length===4)polls.last.shift()
     polls.last.push(row)
     if(!polls.slowest||row.gap>polls.slowest.gap)polls.slowest=row

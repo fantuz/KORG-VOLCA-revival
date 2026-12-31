@@ -15,6 +15,11 @@
 #trPanel #trClip{width:auto}
 #trPanel #trOrder{display:block;white-space:pre-line;overflow-wrap:anywhere;line-height:1.6;max-height:15rem;overflow:auto}
 #trPanel #trWarning{color:#ffcb8c;white-space:pre-line;max-height:100px;overflow:auto}
+#trPanel #trOverlap summary{color:#ffcb8c;cursor:pointer}
+#trConflicts{max-height:18rem;overflow:auto;overflow-wrap:anywhere}
+#trConflicts>div{padding:.6rem 0;border-top:1px solid #ffffff26}
+#trConflicts .actions{flex-wrap:wrap;margin-top:.35rem}
+#trConflicts button{max-width:100%;white-space:normal}
 #trPanel .trRange{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 #trPanel label{min-width:0}
 #trEvents{margin:10px 0}
