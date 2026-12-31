@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 2.39](workstation/guide-2.39.md) · Web and validation builds
+
+* Rehearse one or two passes of a set with scene changes, automation, optional monitoring and a downloadable bar report.
+* Remember outstanding MONOTRIBE release deadlines on a returning port. Keep route changes visible and require a deliberate restart.
+* Replay three recorded Intel interruptions through the transport and isolate old and replacement drum hits.
+* Test repeated launch and project reopen after a reader leaves, then reproduce a second sharing conflict. Both Mac builds remain paused.
+
 ## [Studio 2.38](workstation/guide-2.38.md) · Web and validation builds
 
 * Rehearse selective restores and export a coverage report for seven independent virtual instruments.

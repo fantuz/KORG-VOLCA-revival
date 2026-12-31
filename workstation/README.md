@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.38
+# Volca Revival Studio 2.39
+
+**[Rehearse the whole show](guide-2.39.md)** · Play through a set on a separate audio clock, try two passes and save the bar report. Check the previous queue before restarting MONOTRIBE MIDI.
 
 **[Rehearse a selective restore](guide-2.38.md)** · Try seven virtual instruments, inspect incoming MIDI clock loss and review a Windows sharing refusal. [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/).
 

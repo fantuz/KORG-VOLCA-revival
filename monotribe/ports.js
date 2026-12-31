@@ -187,6 +187,9 @@ globalThis.TribePorts=(()=>{
       if(status>>4===14){wheels.add(ch);resets.add(ch)}
     }
     function stop(detached=false){
+      // A retained timed release can cut off the first note of a new
+      // performance on the same output. Do not guess at hardware receipt.
+      let until=Math.max(guardAt??0,lastStamp)
       // Clearing the queue can remove a pending note-off. Release every key
       // whose off might still be pending, including notes from the last loop.
       if(!detached&&connected(port)){
@@ -197,6 +200,7 @@ globalThis.TribePorts=(()=>{
         // receiver. Never cancel that batch or clear an already idle queue.
         const expired=time>=guardAt||time>=finishTime&&time>=lastStamp
         if(!expired&&previous!==undefined)try{port.clear();cleared=true}catch{}
+        if(cleared||expired)until=0
         settle(time)
         if(expired)sounding.clear()
         if(started&&!(finishTime<=time))try{port.send([0xfc])}catch{}
@@ -230,6 +234,7 @@ globalThis.TribePorts=(()=>{
       finishTime=undefined
       started=false
       lastStamp=0
+      return {id:port.id,until}
     }
     function seek(position,time,revise=false,launch=false,since=-Infinity){
       cycle=Math.floor((position+rotation)/length)*length-rotation
@@ -513,6 +518,23 @@ globalThis.TribePorts=(()=>{
       scene(step,phase){jump={at:step*24,rotation:phase*24}}}
   }
 
+  // Session only. Match the port ID, never the display name. A returning
+  // output must still be selected explicitly before it can be used.
+  function restartGuard(now){
+    const deadlines=new Map()
+    function remaining(id){
+      const time=now()
+      for(const [key,until] of deadlines)if(until<=time)deadlines.delete(key)
+      return Math.ceil((deadlines.get(id)??time)-time)
+    }
+    function remember(receipt,cancellation){
+      if(!receipt||cancellation==='requested')return
+      const {id,until}=receipt
+      if(id&&Number.isFinite(until)&&until>now())deadlines.set(id,Math.max(deadlines.get(id)??0,until))
+    }
+    return {remaining,remember}
+  }
+
   const signed=ms=>(ms>0?'+':'')+ms+' ms'
 
   // Recheck the report's summary against recovery.monotribe_offset. The
@@ -684,13 +706,29 @@ globalThis.TribePorts=(()=>{
     const trim=$('inOffset')
     const calibrated=e=>({...e,time:inputTime(e.time,now()),offset:incoming.calibration.value})
     const input=monitor(e=>note(calibrated(e)),now,e=>{if(inCC.checked)cc?.(calibrated(e))})
+    const safety=restartGuard(now)
     let playback,lastClock,lastLoss
+    const log=$('routeHistory'),changes=[]
+    function routeEvent(text){
+      changes.unshift(text)
+      changes.length=Math.min(changes.length,8)
+      if(log)log.textContent=changes.join('\n')
+    }
+    function canStart(localOnly=false){
+      if(localOnly)return true
+      const wait=safety.remaining(out.link.port?.id)
+      if(!wait)return true
+      const text='Previous MIDI queue still active. Wait '+wait+' ms, then start again.'
+      routeEvent(text)
+      status(text)
+      return false
+    }
     function clockSummary(){
       if(lastLoss){
         const r=lastLoss
         return 'Incoming clock lost · '+r.elapsedMs+' ms since last pulse was handled'+
           ' · '+(r.cancellable?'cancellation available':'no cancellation')+
-          '\nAt last pulse · '+r.pending+' pending · '+r.queued+' queued releases'+
+          '\nAt last pulse · '+r.pending+' pending · '+r.queued+' queued '+(r.queued===1?'release':'releases')+
           (r.guarded?' · watchdog armed':'')+
           (r.deadlineMs===null?'':' · last deadline +'+r.deadlineMs+' ms')+
           '\nOutput schedule only. Check the receiver for held notes.'
@@ -707,10 +745,10 @@ globalThis.TribePorts=(()=>{
     }
     const inspect=$('readClockHistory')
     if(inspect)inspect.onclick=()=>$('clockHistory').textContent=clockSummary()
-    function silence(detached=false){
+    function silence(detached=false,cancellation){
       if(playback?.clock)lastClock=playback.history()
       input.release()
-      playback?.stop(detached)
+      safety.remember(playback?.stop(detached),cancellation)
       playback=null
     }
     function clockChanged(){
@@ -774,7 +812,7 @@ globalThis.TribePorts=(()=>{
           jitter?.select(false,[])
           const disconnected=lost&&type==='output'
           const risk=disconnected&&playback?.releaseCounts()
-          silence(disconnected)
+          silence(disconnected,queue)
           calibration.select(null,lost)
           if(type==='input'){
             inCC.checked=false
@@ -786,6 +824,7 @@ globalThis.TribePorts=(()=>{
           if(lost){
             stop('disconnect')
             const detail=risk?' '+risk.pending+' pending · '+risk.queued+' queued · queue cancellation '+queue+'.':''
+            routeEvent('Lost '+type+'.'+detail+(disconnected?' Check the receiver for held notes.':''))
             status('MIDI '+type+' disconnected. Reconnect and select it again.'+
               (disconnected?' Releases unconfirmed.'+detail+' Check held notes before playing.':''))
           }
@@ -826,7 +865,14 @@ globalThis.TribePorts=(()=>{
             if(id&&type==='input')unlock()
             if(!await link.select(id))return
             if(!id)status('No note '+type+'.')
-            else configure()
+            else{
+              configure()
+              if(type==='output'&&changes.length){
+                const wait=safety.remaining(id)
+                routeEvent('Output selected manually · '+wait+' ms remaining on the previous queue.')
+                status('Output selected. Check for held notes before playing. No automatic restart.')
+              }
+            }
           }
         }catch(error){status(error.message)}
         select.value=link.selected
@@ -899,6 +945,7 @@ globalThis.TribePorts=(()=>{
       status('No note devices selected.')
     }
     return {start,advance,stop:silence,close,clockChanged,preroll,
+      ready:(follower=false)=>canStart(follower&&local?.checked&&limited()),
       rememberLoss(pulse){
         lastLoss=playback?.lossReport(pulse)
         if(lastLoss&&inspect)$('clockHistory').textContent=clockSummary()
@@ -907,6 +954,6 @@ globalThis.TribePorts=(()=>{
       get releaseState(){return playback?.releaseState??''},
       scene:(step,phase)=>playback?.scene(step,phase)}
   }
-  return {create,routes,monitor,sequence,player,readReport,profiles,replayLeadMs}
+  return {create,routes,monitor,sequence,player,readReport,profiles,replayLeadMs,restartGuard}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.TribePorts

@@ -10,6 +10,7 @@ const digest=value=>createHash('sha256').update(value).digest('hex')
 const draftTitle='Earlier rehearsal'
 const songTitle='Saved performance'
 const reopenProfiles=new Map([['launch-only','launched-only'],['reopen-only','reopened-only'],
+  ...['launch-after','reopen-after','reopen-final','launch-final'].map(stage=>[stage,stage+'-profile']),
   ['reopen-repeat','reopened-repeat'],['launch-repeat','launched-repeat'],
   ['reopen-reader','reopened-reader'],['reopen','reopened']])
 
@@ -84,7 +85,7 @@ async function exercise(page,work,phase,version){
     return
   }
   const earlier=JSON.parse(fs.readFileSync(state))
-  const launchOnly=phase==='launch-only'||phase==='launch-repeat'
+  const launchOnly=reopenProfiles.has(phase)&&phase.startsWith('launch-')
   if(!launchOnly)assert.equal(digest(fs.readFileSync(file)),earlier.project)
   const before=await inspect()
   assert.equal(before.pin,earlier.checkpoint)

@@ -76,6 +76,8 @@ async function trial(browser,follower,cancellable){
     assert.equal(await page.evaluate(()=>rows.length),before)
     assert.match(await page.textContent('#notesOutput'),/reconnect/)
     await page.selectOption('#notesOutput','rehearsal-out')
+    await page.waitForFunction(()=>document.getElementById('routeHistory').textContent.includes('Output selected manually'))
+    assert.match(await page.textContent('#routeHistory'),/Lost output/)
     assert.equal(await page.isChecked('#outClock'),false)
     assert.equal(await page.isChecked('#outCC'),false)
     assert.equal(await page.evaluate(()=>rows.length),before)

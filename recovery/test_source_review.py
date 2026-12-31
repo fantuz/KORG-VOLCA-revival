@@ -7,6 +7,25 @@ from . import source_review as review
 
 
 class SourceReviewTests(unittest.TestCase):
+    def test_a_clear_and_a_saved_change_have_distinct_observations(self):
+        for model in ("keys-session", "bass-session"):
+            rows = {r: dict(digest="a"*64, observed=True) for r in review.SCOPES[model]}
+            before = dict(unit="A", records=rows)
+            after = dict(unit="A", records={**rows, "working": dict(observed=True, digest="b"*64)})
+            self.assertEqual(review.compare_records(model, before, after)["exceptions"], {"working": "changed"})
+            after["records"]["slot-8"] = after["records"]["working"]
+            self.assertEqual(review.compare_records(model, before, after)["exceptions"],
+                             {"working": "changed", "slot-8": "changed"})
+
+    def test_startup_alone_cannot_validate_saved_state(self):
+        model = "monotribe-session"
+        rows = {r: dict(digest="a"*64, observed=True) for r in review.SCOPES[model]}
+        for unit in ("A", "B"):
+            result = review.compare_records(model, dict(unit=unit, records=rows),
+                                            dict(unit=unit, records={r: rows[r] for r in ("working", "startup-sequence")}))
+            self.assertEqual(result["exceptions"], {"saved": "missing", "startup-setting": "missing"})
+            self.assertEqual(result["physical_restore"], "unverified")
+
     def test_scoped_component(self):
         image = bytes(57344) + bytes([1]) * 8192
         pair = (image, b"synthetic")

@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.38.0"
+VERSION = "2.39.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -63,17 +63,24 @@ def install_app(resources, runtime):
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")
 
 
-def smoke(executable, *, install_only=False, legacy_live=False):
+def smoke(executable, *, install_only=False, legacy_live=False, show=False):
     # GUI executables can exit without printing anything on Windows. Require
     # a fresh receipt written only after the renderer has completed every test.
     with tempfile.TemporaryDirectory(dir=BUILD) as folder:
         path = Path(folder) / "receipt.json"
         print("Testing", executable, flush=True)
         long_mode = os.environ.get("STUDIO_LONG_MODE") if sys.platform == "darwin" and not install_only else None
-        subprocess.run([executable, "--studio-smoke"], timeout=720 if long_mode and os.environ.get("STUDIO_BUFFER_CONTROL") else 480 if long_mode else 300, check=True,
+        subprocess.run([executable, "--studio-smoke"], timeout=720 if long_mode and os.environ.get("STUDIO_BUFFER_CONTROL") else 480 if long_mode or show else 300, check=True,
                        env={**os.environ, "STUDIO_SMOKE_RECEIPT": str(path),
+                            "STUDIO_SHOW_CHECK": "1" if show else "0",
                             "STUDIO_INSTALL_CHECK": "1" if install_only else "0"})
         result = json.loads(path.read_text(encoding="utf-8"))
+        if show:
+            observation = result.pop("show")
+            print(json.dumps(observation, separators=(",", ":")), flush=True)
+            if (observation.get("format") != "studio-show/1" or observation.get("ordered") is not True
+                    or len(observation.get("markers", [])) != 96 or observation.get("controllers") != 198):
+                raise ValueError("Incomplete set-list rehearsal")
         if long_mode:
             if os.environ.get("STUDIO_BUFFER_CONTROL") in ("before", "after"):
                 control = result.pop("bufferRehearsal")
@@ -143,7 +150,7 @@ def windows(work, archive):
     portable = Path(shutil.make_archive(str(app), "zip", root_dir=work, base_dir=base))
     with zipfile.ZipFile(portable) as package:
         package.extractall(work / "check")
-    smoke(work / "check" / base / exe)
+    smoke(work / "check" / base / exe, show=True)
 
     # Per-user install only. Smoke the very same program tree from the ZIP.
     installer = work / "studio.iss"
@@ -258,7 +265,7 @@ def linux(work, archive):
         package.add(app, arcname=base)
     with tarfile.open(portable) as package:
         package.extractall(work / "check", filter="data")
-    smoke(work / "check" / base / SLUG)
+    smoke(work / "check" / base / SLUG, show=True)
 
     tree = work / "package"
     (tree / "opt").mkdir(parents=True)

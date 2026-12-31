@@ -1,8 +1,12 @@
-# Selective restore rehearsals and MIDI clock loss
+# Rehearse the whole show
+
+**[Studio 2.39 guide](../workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html)
+
+Play a whole set once or twice, pause between bars, check scene changes and save a report. Inspect the old MIDI queue before restarting on the same port. Both Mac builds remain on hold. The download table lists the latest complete release.
 
 **[Studio 2.38 guide](../workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Results and limits](../workstation/results-2.38.md) · [Rehearsal example](../workstation/rehearsal-2.38.png)
 
-The [temporary validation artifacts](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/53037285248) cover Windows, Linux and the offline web editor. The download table still points to 2.36 while both Mac builds are on hold.
+The [2.38 validation artifacts](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/53037285248) cover Windows, Linux and the offline web editor.
 
 **[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measured results](../workstation/results-2.37.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
@@ -28,6 +32,8 @@ The [temporary validation artifacts](https://github.com/fantuz/KORG-VOLCA-reviva
 
 | Feature | Try it |
 | --- | --- |
+| [Show rehearsal](../workstation/guide-2.39.md#try-the-set-list) | Run the list including filtered songs. Save the marker report after the final pass. |
+| [MIDI reconnection](../workstation/guide-2.39.md#reconnect-monotribe) | Check held notes and restart manually after the previous queue expires. |
 | [Rehearse a restore](../workstation/guide-2.38.md#seven-instruments) | Verify a selective restore, ten rollbacks and a clean retry without changing the workspace. |
 | [Incoming clock](../workstation/guide-2.38.md#incoming-clock-loss) | Check pending and queued releases at the last pulse. |
 | [Live timing](../workstation/guide-2.37.md#timing-activity) | Check the last opening voice, delayed chords and progress of the audio clock across a stall. |

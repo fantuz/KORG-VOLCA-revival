@@ -85,25 +85,25 @@ jobs:
           node workstation/test_tribe_motion_ui.cjs
           node workstation/test_probe_spacing_ui.cjs studio.html
           node workstation/test_scene_deadline219_ui.cjs studio.html
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio238
-          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio238 --step172
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio239
+          node workstation/test_phase_ui.cjs build/baseline/studio.html studio.html --studio239 --step172
           node workstation/test_scene_transition220_ui.cjs build/baseline/studio.html studio.html
           node workstation/test_onset220_ui.cjs studio.html
           node workstation/test_opening_restart_ui.cjs studio.html
           node workstation/test_sparse_probe218_ui.cjs studio.html
           node workstation/test_record221_ui.cjs studio.html
           node workstation/test_intel221_ui.cjs build/editor220/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio238 build/editor224/studio.html studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared --studio238 studio.html
-          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --polls --studio238 studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --studio239 build/editor224/studio.html studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --prepared --studio239 studio.html
+          node workstation/test_first_audio_ui.cjs --live --cold-record --smoke --polls --studio239 studio.html
           node workstation/test_clock_restarts222.cjs build/editor222/studio.html --smoke
           node workstation/test_clock_restarts223.cjs build/editor223/studio.html --smoke
           node workstation/test_clock_restarts224.cjs build/editor224/studio.html --smoke
-          node workstation/test_clock_restarts225.cjs studio.html --smoke --studio238
+          node workstation/test_clock_restarts225.cjs studio.html --smoke --studio239
           node workstation/test_clock225_ui.cjs studio.html
           node workstation/test_intel223_ui.cjs build/editor222/studio.html build/editor223/studio.html
           node workstation/test_intel224_ui.cjs build/editor223/studio.html build/editor224/studio.html
-          node workstation/test_intel225_ui.cjs build/editor224/studio.html studio.html --studio238
+          node workstation/test_intel225_ui.cjs build/editor224/studio.html studio.html --studio239
           node workstation/test_reset224_ui.cjs studio.html
           node workstation/test_intel222_ui.cjs build/editor221/studio.html build/editor222/studio.html
           node workstation/test_guide221_ui.cjs
@@ -133,6 +133,9 @@ jobs:
           node --test recovery/test_preview.cjs recovery/test_transaction.cjs recovery/test_fm_takes.cjs recovery/test_instrument_records.cjs workstation/test_fm_timeline.cjs workstation/test_archive_tools.cjs workstation/test_automation.cjs workstation/test_daw_automation.cjs workstation/test_timing_compare.cjs recovery/test_record_compare.cjs workstation/test_examples23.cjs workstation/test_inspection.cjs workstation/test_audition.cjs workstation/test_timing_order.cjs recovery/test_rhythm_compare.cjs workstation/test_presets.cjs workstation/test_takes.cjs workstation/test_matched.cjs workstation/test_archive_history.cjs recovery/test_tribe_compare.cjs workstation/test_archive_compare.cjs workstation/test_tribe_sync.cjs workstation/test_routing_checks.cjs workstation/test_take_merge.cjs workstation/test_rolls.cjs workstation/test_route_plan.cjs workstation/test_thin.cjs workstation/test_roll_matches.cjs workstation/test_detail_cycles.cjs workstation/test_starts.cjs workstation/test_batch_edits.cjs workstation/test_preservation28.cjs workstation/test_opening.cjs workstation/test_stalls.cjs workstation/test_first_audio.cjs workstation/test_startup.cjs workstation/test_audio_health.cjs workstation/test_late_additions.cjs workstation/test_output_clock.cjs workstation/test_queued_phrases.cjs workstation/test_edit_feedback.cjs workstation/test_partial_clock.cjs desktop/test_power.cjs workstation/test_long.cjs workstation/test_recovery220.cjs workstation/test_phase.cjs workstation/test_clock221.cjs workstation/test_intel221.cjs workstation/test_clock222.cjs workstation/test_cue222.cjs workstation/test_intel222.cjs
           node workstation/test_archive_ui.cjs studio.html
           node workstation/test_practice238_ui.cjs studio.html
+          node workstation/test_set239_ui.cjs studio.html
+          node workstation/transport239.cjs studio.html
+          node monotribe/test_reconnect235_ui.cjs
           node workstation/render_stalls238.cjs studio.html
           node monotribe/scene_receiver_ui.cjs docs/monotribe.html --loss238
           node workstation/test_instrument_records_ui.cjs studio.html
@@ -146,7 +149,7 @@ jobs:
           node workstation/test_tribe_compare_ui.cjs studio.html
           node workstation/test_comparisons_ui.cjs studio.html
           node workstation/test_recordings230_ui.cjs studio.html
-          node --test workstation/test_preservation238.cjs monotribe/test_loss238.cjs workstation/test_studio237.cjs monotribe/test_release237.cjs workstation/test_scene236.cjs monotribe/test_disconnect236.cjs workstation/test_scene235.cjs monotribe/test_reconnect235.cjs workstation/test_scene234.cjs monotribe/test_release234.cjs workstation/test_ranges231.cjs workstation/test_timing233.cjs monotribe/test_clock233.cjs workstation/test_mac232.cjs monotribe/test_clock232.cjs
+          node --test workstation/test_show239.cjs workstation/test_preservation238.cjs monotribe/test_loss238.cjs workstation/test_studio237.cjs monotribe/test_release237.cjs workstation/test_scene236.cjs monotribe/test_disconnect236.cjs workstation/test_scene235.cjs monotribe/test_reconnect235.cjs workstation/test_scene234.cjs monotribe/test_release234.cjs workstation/test_ranges231.cjs workstation/test_timing233.cjs monotribe/test_clock233.cjs workstation/test_mac232.cjs monotribe/test_clock232.cjs
           node workstation/test_ranges231_ui.cjs studio.html
           node workstation/test_warm231_ui.cjs studio.html
           node workstation/check_release229.cjs

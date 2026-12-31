@@ -193,6 +193,9 @@ def summary(path):
                     detail = f"App close {close} · driver {row['driverDoneMs']} ms · " + detail
                 if row["phase"] == "exit-followup":
                     detail = "Original check failed · " + detail
+                    if window := row.get("releaseWindow"):
+                        detail += (f" · Last busy {window['lastBusyMs']} ms · First clear "
+                                   f"{window['firstAvailableMs']} ms · Interval {window['widthMs']} ms")
             if row["state"] == "late":
                 detail = "Read finished outside the two-second gate · " + detail
         if row.get("originalIntact") is True:
