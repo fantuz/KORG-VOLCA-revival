@@ -14,6 +14,9 @@ python -m unittest monotribe.test_page desktop.test_recover_windows desktop.test
 node --test workstation/test_show240.cjs workstation/test_show239.cjs
 node monotribe/test_solo_ui.cjs docs/solo.html
 node monotribe/test_solo_ui.cjs docs/solo.html --firefox
+node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
+node monotribe/test_solo_timing_ui.cjs docs/solo.html firefox
+node monotribe/test_solo_timing_ui.cjs docs/solo.html msedge
 node monotribe/test_reconnect235_ui.cjs
 node workstation/test_projects240_ui.cjs
 node workstation/test_set239_ui.cjs studio.html
