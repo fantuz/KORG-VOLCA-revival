@@ -5,6 +5,21 @@ for(const name of ['samples','synth','project','automation','benchmark','setlist
     'archive','inspection','preservation_drill'])require('./'+name)
 const {matrix}=require('../monotribe/restart239.cjs')
 const {restartGuard}=require('../monotribe/ports')
+test('a source taking a snapshot on assignment gets the marker instead of silence',()=>{
+  const context={
+    sampleRate:48000,
+    createBufferSource(){return {set buffer(b){this.snapshot=b.getChannelData(0).slice()}}},
+    createBuffer(channels,frames,rate){
+      assert.deepEqual([channels,frames,rate],[1,1,48000])
+      const data=new Float32Array(1)
+      return {getChannelData:()=>data}
+    }
+  }
+  for(const id of [1,2,96,2048]){
+    const source=StudioShow.markerPulse(context,id)
+    assert.equal(source.snapshot[0]*65536,id)
+  }
+})
 test('show cues retain two passes, tempo changes, repeated letters and boundaries independently',()=>{
   const list=StudioSetlist,source=list.evening(),before=JSON.stringify(source)
   const {order,markers,seconds}=StudioShow.plan(source.projects,2)

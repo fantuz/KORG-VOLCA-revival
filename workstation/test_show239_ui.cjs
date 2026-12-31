@@ -1,10 +1,14 @@
 'use strict'
-const {chromium}=require('playwright')
+const {chromium,firefox}=require('playwright')
 const {pathToFileURL}=require('node:url')
 const assert=require('node:assert/strict')
-const input=process.argv[2]||'studio.html'
+const args=process.argv.slice(2)
+const input=args.find(x=>!x.startsWith('--'))||'studio.html'
+const engine=args.find(x=>x.startsWith('--browser='))?.split('=')[1]||'chromium'
 async function main(){
-  const browser=await chromium.launch({args:['--mute-audio']})
+  assert.ok(['chromium','firefox','msedge'].includes(engine))
+  const browser=engine==='firefox'?await firefox.launch():
+    await chromium.launch({channel:engine==='msedge'?'msedge':undefined,args:['--mute-audio']})
   const page=await browser.newPage({serviceWorkers:'block'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -18,7 +22,7 @@ async function main(){
     const report=await page.evaluate(()=>StudioShow.study())
     assert.ok(await page.evaluate(before=>!window.midiTried&&!playing&&!ports.access&&JSON.stringify(p)===before,before))
     assert.deepEqual(errors,[])
-    console.log(JSON.stringify({browser:browser.version(),platform:process.platform,...report}))
+    console.log(JSON.stringify({engine,browser:browser.version(),platform:process.platform,...report}))
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,9 +1,9 @@
 'use strict'
-const {chromium}=require('playwright'),{pathToFileURL}=require('node:url')
+const {chromium,firefox}=require('playwright'),{pathToFileURL}=require('node:url')
 const assert=require('node:assert/strict'),fs=require('node:fs/promises')
 const target=process.argv[2]||'studio.html'
 async function main(){
-  const browser=await chromium.launch({args:['--mute-audio']})
+  const browser=process.argv.includes('--browser=firefox')?await firefox.launch():await chromium.launch({args:['--mute-audio']})
   const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1080,height:1050}})
   const errors=[]
   page.on('dialog',d=>d.accept())
