@@ -1,6 +1,6 @@
 # Studio 2.32 to 2.40
 
-[2.39 show results](results-2.39.md) · [2.39 guide](guide-2.39.md) · [2.38 results](results-2.38.md) · [2.40 priorities](../ROADMAP.md#proposed-studio-240-priorities)
+[2.40 results](results-2.40.md) · [2.40 guide](guide-2.40.md) · [2.39 show results](results-2.39.md) · [2.39 guide](guide-2.39.md) · [2.38 results](results-2.38.md) · [2.40 priorities](../ROADMAP.md#proposed-studio-240-priorities)
 
 [2.37 results](results-2.37.md) · [2.37 guide](guide-2.37.md) · [2.36 results](results-2.36.md) · [2.36 guide](guide-2.36.md) · [2.35 results](results-2.35.md) · [2.35 guide](guide-2.35.md) · [2.34 measurements](results-2.34.md) · [2.34 field guide](guide-2.34.md) · [2.33 results](results-2.33.md) · [2.33 field guide](guide-2.33.md) · [2.32 measurements](results-2.32.md) · [Tracking issue #283](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Release checklist](../desktop/RELEASE.md) · [2.32 field guide](guide-2.32.md)
 
@@ -16,6 +16,6 @@ These are proposed milestones. Use each release's measurements to decide whether
 | [2.37](results-2.37.md) | Compare evidence across MONOTRIBE recordings. | Flag conflicting event labels at overlapping ranges, retain independent A/B uncertainty and verify old, mixed and reordered timelines. Use the [2.36 traces](results-2.36.md) to test the timing of the last voice, clock progress, delayed releases and lock reacquisition. |
 | [2.38 results](results-2.38.md) | [Rehearse selective restore](guide-2.38.md) on a temporary copy. | Inspect seven units, MIDI clock loss, archived Intel stalls and Windows lock intervals. [Hardware gaps](../recovery/research.md) remain open. |
 | [2.39 results](results-2.39.md) | [Rehearse a whole show](guide-2.39.md) and check a returning MIDI port. | Compare the same two-pass show on Pages, offline and desktop. Separate scene replays, manual reconnects and simulated clock loss from the full-show run. |
-| 2.40 | Decide readiness for live performance and preservation. | Compare with 2.32 and the previous release in both orders. Require matching editors, seven downloads with checksums, six desktop install and rollback checks, old project imports and documented timing limits. Identify any hardware claims still awaiting physical tests. |
+| [2.40 results](results-2.40.md) | Play [MONOTRIBE Solo](../monotribe/solo.md) independently and queue four sets. | All 18 reopenings matched in both orders. Five downloads and four desktop installs passed verification. The complete distribution still requires seven matching files and six desktop checks. Both Mac architectures remain on hold. [Timing and hardware follow-up](../ROADMAP.md#proposed-studio-241-priorities). |
 
 For every round, compare the same project and engine on the same machine before pooling runs. Show all attempts and sample counts. If a measurement cannot distinguish host noise from a regression, repeat it on another host and record the uncertainty. A missed marker cannot be offset by a faster median. Hardware loopback, independent flash readback and restoration require separate evidence. Nothing on this roadmap authorizes writing to an instrument.

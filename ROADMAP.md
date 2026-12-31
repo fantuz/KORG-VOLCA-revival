@@ -100,6 +100,16 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.39 results](workstation/results-2.39.md)** · [Rehearse a whole set](workstation/guide-2.39.md), inspect the previous MIDI queue and compare old and replacement drum hits across delayed scene changes. The complete release stays at 2.36 while both Apple runner types remain on hold.
 
+**[Studio 2.40 results](workstation/results-2.40.md)** · [Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html), save a patch, rehearse several sets, compare seven private records and inspect MIDI deadlines. All 18 older project reopenings matched. Four desktop packages passed install and rollback. Both Mac architectures remain on hold.
+
+### Proposed Studio 2.41 priorities
+
+1. [Standalone instruments](https://github.com/fantuz/KORG-VOLCA-revival/issues/310) · Add a private comparison of matched isolated notes from MONOTRIBE A and B. Compare filter peak, glide and envelope timing against the [software reference](monotribe/solo.md). Keep the keyboard, patch files and input routing reusable for the next instrument.
+2. [Full shows](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Repeat the long rehearsal alone and with a second browser in both orders. Separate audio clock progress, elapsed time and signed marker offsets. [Repeat the Edge pairs](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) on another visible desktop.
+3. [MIDI](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Test two quick device replacements with overlapping held keys and sustain. Show when an old external note may still sound after its deadline. Retain deliberate rearming.
+4. [Windows](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Exercise a reader that arrives during a large copy, then verify the partial music, original profile and independent retry across drives. Keep both earlier Setup refusals visible.
+5. [Recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Compare dated working, saved and startup observations across two reviews of each unit. Keep contradictory evidence and unknowns explicit. Continue [source checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/80) without hardware writes.
+
 ### Proposed Studio 2.40 priorities
 
 1. [Readiness review](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · Compare the same older projects in 2.32, 2.39 and the candidate on the same machine in both orders. Check import, edit, save and reopen, then extend the show across several sets with a pause during a scene transition. Count every missing marker, late voice and timing reset.

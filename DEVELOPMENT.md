@@ -4,6 +4,8 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 ## Studio 2.40
 
+At the evidence revision, run `node workstation/check_release240.cjs` from the root. This recomputes the score positions, synth measurements and simulated MIDI cases, then checks the [stored results](workstation/observations-2.40.json), editors, installation receipts and checksum list. To verify the [five temporary downloads](workstation/results-2.40.md#validation-downloads) too, extract the outer Actions archives and place the five files in one folder. Pass it to `node workstation/check_release240.cjs build/Studio-2.40-checks`. The checks need no real devices.
+
 For the [Solo and rehearsal guide](workstation/guide-2.40.md), rebuild both pages from the repository root. The browser tools use Playwright 1.62.1 with its browser engines. The Edge test uses an installed Microsoft Edge. The comparison reads the two pinned historical commits and the built-in Evening set, so it needs a full clone. Browser tests use temporary profiles, muted audio or local taps and simulated MIDI.
 
 ```sh
@@ -12,6 +14,8 @@ python -m workstation.bundle
 python -m workstation.package
 python -m unittest monotribe.test_page desktop.test_recover_windows desktop.test_locks239 recovery.test_source_review recovery.test_fingerprints
 node --test workstation/test_show240.cjs workstation/test_show239.cjs
+node monotribe/measure_voice240.cjs
+node monotribe/measure_expression240.cjs
 node monotribe/test_solo_ui.cjs docs/solo.html
 node monotribe/test_solo_ui.cjs docs/solo.html --firefox
 node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium

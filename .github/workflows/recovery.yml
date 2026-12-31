@@ -118,6 +118,8 @@ jobs:
       - name: Compare the Monotribe panel, Thumb program, event timing and exports
         if: matrix.track == 'replay'
         run: |
+          node monotribe/measure_voice240.cjs
+          node monotribe/measure_expression240.cjs
           python -m unittest -v monotribe.test_sequence monotribe.test_synth monotribe.test_linked monotribe.test_panel monotribe.test_page monotribe.test_flux firmware.test_tribe
           node --test monotribe/test_cpu.cjs monotribe/test_audio.cjs monotribe/test_midi.cjs monotribe/test_performance.cjs monotribe/test_clock.cjs recovery/test_monotribe_performance.cjs
           node --test monotribe/test_scene_take.cjs recovery/test_monotribe_scenes.cjs monotribe/test_jitter.cjs monotribe/test_scenes.cjs recovery/test_monotribe_original.cjs

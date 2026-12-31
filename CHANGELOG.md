@@ -2,6 +2,8 @@
 
 ## [Studio 2.40](workstation/guide-2.40.md) · Web and validation builds
 
+[Play Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Results and limits](workstation/results-2.40.md) · [Temporary downloads](workstation/results-2.40.md#validation-downloads) · [Checksums](workstation/SHA256SUMS-2.40.txt)
+
 - Play [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) independently with MIDI input, a ribbon, computer keys and three drum pads. Save a patch without storing the device.
 - Queue four sets, prepare the opening and report timing shifts, missing bars and duplicate markers. Reopen a set alongside seven private instrument inventories and separate startup observations.
 - Keep the last known output deadline after lost MIDI, including a changed device ID or an accepted cancellation request.

@@ -8,14 +8,16 @@ This index preserves walkthroughs and measurements from earlier milestones. Vers
 
 | Topic | Start here |
 | --- | --- |
-| Performance | [Whole shows](workstation/guide-2.39.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
+| Performance | [MONOTRIBE Solo](monotribe/solo.md) · [Whole shows](workstation/guide-2.40.md) · [A/B loops](workstation/rehearsal.md) · [MIDI](workstation/live.md) |
 | Recording | [Audio recovery](workstation/audio-recovery.md) · [Rendering](workstation/rendering.md) · [MONOTRIBE](monotribe/live.md) |
 | Preservation | [Restore rehearsal](workstation/guide-2.38.md) · [Instrument evidence](INSTRUMENTS.md) |
-| Releases | [2.39 validation](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
+| Releases | [2.40 validation](workstation/results-2.40.md) · [2.39](workstation/results-2.39.md) · [2.38](#studio-238) · [2.36](#try-studio-236) · [1.7](#try-studio-17) |
 
 ## Highlights by version
 
-**[Studio 2.39 on Pages](workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) and try **Set lists → Try Evening set → Rehearse the whole show**. Check for outstanding MIDI releases after reconnecting in [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html). Both Mac builds remain on hold.
+**[Studio 2.40 on Pages](workstation/guide-2.40.md)** · [Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) with a keyboard or ribbon. Queue up to four sets in Studio, prepare the first bars and review seven private instrument records. [Test results](workstation/results-2.40.md) · [Next priorities](ROADMAP.md#proposed-studio-241-priorities)
+
+**[Studio 2.39](workstation/guide-2.39.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) and try **Set lists → Try Evening set → Rehearse the whole show**. Check for outstanding MIDI releases after reconnecting in [MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html). Both Mac builds remain on hold.
 
 **[Studio 2.38](workstation/guide-2.38.md)** · [Selective restore](workstation/rehearsal-2.38.png) and [clock-loss results](workstation/results-2.38.md). Try **Librarian & Preservation → Backups → Rehearse a restore**.
 

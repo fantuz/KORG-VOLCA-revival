@@ -34,12 +34,31 @@ At 440 Hz with cutoff **43**, increasing peak from 0 to 80 raised the fundamenta
 
 To compare two original instruments later, use isolated sustained notes recorded at matched pitch, waveform and levels. Preserve the dry recordings privately, note the knob positions and compare each unit individually. Useful measurements include the peak frequency at several cutoff positions, overtone balance, envelope rise and decay, and the change in level at high resonance. Keep uncertainty in the knob positions visible. No instrument connection or firmware operation is part of the software test.
 
+## What the controls do over time
+
+Start with **Amber bass** and turn Depth to zero. Hold A, press S, then release S first. A returns without a new envelope attack. Repeat with Glide at 36 to hear the pitch slide. **Rubber lead** starts at that setting. For the filter, try **Glass pluck** with LFO rate at 50. One shot moves the filter through half a cycle. A fresh attack starts another sweep.
+
+The [expression test](measure_expression240.cjs) reads the same engine at each sample. The clock starts at the note command inside the engine. These are software settings we can compare with recordings later.
+
+| Test at 48 kHz | Time | Measurement |
+| --- | ---: | --- |
+| Gate | 4.15 ms | Note On to 90% envelope level |
+| Attack | 385.60 ms | Note On to 90% |
+| Decay | 550.06 ms | Note On to 10% on the falling side |
+| Release | 13.83 ms | Note Off on a held gate to 10% of the previous level |
+| Glide 0 / 36 / 100 | 0.94 / 96.42 / 737.75 ms | Time to travel 90% of an octave in semitones while a key stays down |
+| One shot at rate 50 | 527.06 ms | Half a cycle, then modulation stops |
+| Slow sample and hold at rate 50 | 1,054.10 ms | One cycle between changes. A new key leaves the phase and held value intact. |
+
+At 44.1 and 96 kHz, the same measurements were within 0.02 ms of those shown. The small slide with Glide at zero comes from pitch smoothing. To compare hardware, first capture the level change with the filter open and modulation off. Measure pitch movement separately with two overlapping notes. A velocity change or a new attack would otherwise affect the comparison.
+
 ## Reproduce
 
 From the checkout with Node.js and Playwright installed, run the filter and MIDI checks separately.
 
 ```sh
 node monotribe/measure_voice240.cjs
+node monotribe/measure_expression240.cjs
 node monotribe/test_solo_ui.cjs docs/solo.html
 node monotribe/test_solo_timing_ui.cjs docs/solo.html chromium
 ```
