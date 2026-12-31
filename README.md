@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a> ·
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/solo.html">MONOTRIBE Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html">MONOTRIBE Live</a> ·
   <a href="#get-it">Downloads</a> ·
   <a href="workstation/README.md">Handbook</a> ·
@@ -20,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.39-2457C5?style=for-the-badge" alt="Play Studio 2.39 in your browser"></a>
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.40-2457C5?style=for-the-badge" alt="Play Studio 2.40 in your browser"></a>
   <a href="#get-it"><img src="https://img.shields.io/badge/Download-macOS_%C2%B7_Windows_%C2%B7_Linux-2e7d32?style=for-the-badge&amp;logo=github" alt="Download for macOS, Windows and Linux"></a>
   <a href="#documentation"><img src="https://img.shields.io/badge/Read-the_guides-3F4551?style=for-the-badge" alt="Read the guides"></a>
 </p>
@@ -48,12 +49,23 @@
 
 ## Highlights
 
+- **[Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html).** Open the instrument directly, select a patch and play with your MIDI controller, computer keys or the ribbon. Try the [Solo and multi-set guide](workstation/guide-2.40.md).
+
 - **Eight scenes, 23 parts and up to 256 bars.** Write a bass line, layer Keys chords and bring in Beats, Kick and two linked MONOTRIBEs. The sounds run locally without hardware.
 - **Play and record.** Connect a keyboard or MIDI interface, draw controller curves and record a live take. MIDI access starts off.
 - **Keep the session editable.** Save a set, embed a project in a MIDI file or export aligned WAV stems, scene cues and a REAPER or LMMS session.
 - **Keep a record of each instrument.** Compare saved slots, check a backup and rehearse a restore on a disposable copy. Physical instrument recovery remains experimental.
 
 ## What you can do with it
+
+<details>
+<summary><b>Play one instrument</b> · MONOTRIBE Solo with MIDI input, three drum pads and six patches</summary>
+
+[![Standalone MONOTRIBE Solo showing the resonant filter, ribbon and live waveform](workstation/solo-2.40.png)](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)
+
+Try A and S for the synth, 1–3 for the drums and Esc to release the sound. Choose **Enable MIDI** to select an input. MIDI output is off. The [guide](workstation/guide-2.40.md#midi-input) lists the controls.
+
+</details>
 
 | [Record a Flux gesture](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) | [Rehearse a set](https://fantuz.github.io/KORG-VOLCA-revival/#evening) | [Loop a passage](workstation/rehearsal.md) |
 | :---: | :---: | :---: |
@@ -91,7 +103,7 @@ Choose **Beats + Kick**. Tap a step to toggle it, or Shift-click to edit it. Try
 
 ## Get it
 
-**[Studio 2.39 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes whole-show rehearsals and a MIDI restart check. For Web MIDI, start with the latest desktop version of Chrome. On Edge, let the page settle before pressing Play. [See the startup comparison](workstation/results-2.39.md#edge-startup). Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
+**[Studio 2.40 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes multi-set rehearsals, a longer opening queue and MIDI reconnection across port ID changes. For Web MIDI, start with the latest desktop version of Chrome. On Edge, let the page settle before pressing Play. [See the startup comparison](workstation/results-2.39.md#edge-startup). Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
 
 **[Studio 2.36](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0)** is the latest complete download set. Both Mac builds are paused. The [2.39 validation builds](workstation/results-2.39.md#validation-downloads) are temporary and include an open [Windows upgrade issue](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
 

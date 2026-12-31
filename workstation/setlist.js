@@ -120,13 +120,23 @@ if(typeof document!=='undefined'){
     '<div id="setNotice" role="status"></div>',
     '<details id="setRun" hidden><summary>Rehearse the whole show</summary>',
     '<p>Play the list in order on a separate audio clock, including filtered songs. Scene changes follow each chain. MIDI controls are counted locally. No messages leave Studio.</p>',
-    '<div class="setTools"><label><input id="showRepeat" type="checkbox">Two passes</label>',
+    '<input hidden id="showFile" type="file" accept=".json">',
+    '<div class="setTools"><button id="showAdd">Queue another set…</button><button id="showClear" hidden>Clear queue</button>',
+    '<span id="showList"></span></div>',
+    '<div class="setTools"><label><input id="showPrepare" type="checkbox" checked>Prepare opening</label>',
+    '<label><input id="showRepeat" type="checkbox">Two passes</label>',
     '<label><input id="showMonitor" type="checkbox">Listen to the mix</label>',
     '<button id="showStart" class="light">Start rehearsal</button><button id="showPause" hidden>Pause</button>',
     '<button id="showSave" disabled>Save report</button></div>',
     '<progress id="showBar" max="1" value="0" aria-label="Show rehearsal progress"></progress>',
     '<div id="showState" role="status">Muted by default. Closing the set list stops rehearsal.</div>',
-    '<div id="showSummary"></div></details>',
+    '<div id="showSummary"></div>',
+    '<p>Extra sets are for rehearsal only. Save set, CSV and print use the first list. Replacing it clears the queue.</p></details>',
+    '<details id="showRecords"><summary>Check a saved set and instrument records</summary>',
+    '<p>Choose a saved set and the Librarian’s private records together. Add a startup checklist if available. This local review leaves your work unchanged.</p>',
+    '<input hidden multiple id="inventoryFiles" type="file" accept=".json">',
+    '<div class="setTools"><button id="inventoryOpen">Choose files…</button><button id="inventorySave" hidden>Save startup checklist</button></div>',
+    '<div id="inventoryNote" role="status"></div><div id="inventoryRows"></div></details>',
     '<label><input id="setPrivate" type="checkbox">Include artist and project notes in the set file</label>',
     '<p>Save before leaving this tab. Set files contain editable copies of all songs. Printed sheets and CSV omit artist and notes.</p>'
   ].join('')
@@ -135,8 +145,65 @@ if(typeof document!=='undefined'){
   print.id='setSheet'
   const status=text=>$('setNotice').textContent=text
   let items=[],loaded=null,busy=false,generation=0
-  let player=null,receipt=null
+  let player=null,receipt=null,queue=[]
+  function queueView(){
+    const songs=queue.reduce((n,q)=>n+q.items.length,items.length)
+    $('showList').textContent=queue.length?[title.value,...queue.map(q=>q.title)].join(' → ')+' · '+songs+' songs':''
+    $('showClear').hidden=!queue.length
+    $('showAdd').disabled=queue.length===3||songs>=list.limit
+    $('showStart').disabled=songs>list.limit
+    if(songs>list.limit)$('showList').textContent+=' · Clear the queue to stay within 32 songs.'
+  }
+  $('showAdd').onclick=()=>{if(!busy)$('showFile').click()}
+  $('showClear').onclick=()=>{if(!busy){queue=[];resetShow()}}
+  $('showFile').onchange=async e=>{
+    const file=e.target.files[0],ticket=generation
+    e.target.value=''
+    if(!file||busy)return
+    busy=true
+    try{
+      if(queue.length>=3||queue.reduce((n,q)=>n+q.bytes,file.size)>list.maxBytes)
+        throw Error('Queue up to three more sets totalling 32 MiB.')
+      const next=list.decode(JSON.parse(await file.text()))
+      if(!dialog.open||ticket!==generation)return
+      if(queue.reduce((n,q)=>n+q.items.length,items.length+next.items.length)>list.limit)
+        throw Error('Use up to 32 songs across all sets.')
+      queue.push({...next,bytes:file.size})
+      resetShow()
+    }catch(err){if(ticket===generation)$('showState').textContent=err instanceof SyntaxError?'Invalid set. Queue unchanged.':err.message}
+    finally{busy=false}
+  }
+  let inventory
+  $('inventoryOpen').onclick=()=>{if(!busy)$('inventoryFiles').click()}
+  $('inventoryFiles').onchange=async e=>{
+    const files=Array.from(e.target.files),ticket=generation
+    e.target.value=''
+    if(!files.length||busy)return
+    busy=true
+    const note=$('inventoryNote'),rows=$('inventoryRows')
+    try{
+      if(files.length<2||files.length>3||files.some(f=>f.size>list.maxBytes))
+        throw Error('Choose two or three files, up to 32 MiB each.')
+      const review=PreservationDrill.review(await Promise.all(files.map(async f=>JSON.parse(await f.text()))))
+      if(!dialog.open||generation!==ticket)return
+      inventory=review
+      rows.replaceChildren()
+      for(const row of review.units){
+        const line=add(rows,'div'),label=add(line,'label',null,row.name+' · Startup')
+        const choice=add(label,'select')
+        for(const state of Preservation.states)choice.add(new Option(state,state))
+        choice.value=row.startup
+        choice.onchange=()=>{row.startup=choice.value}
+        add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
+      }
+      $('inventorySave').hidden=false
+      note.textContent=review.songs+' songs opened with seven unit records. Startup refers to observed behavior. Physical restore unverified.'
+    }catch{if(ticket===generation)note.textContent='Could not verify this selection. Choose a set, private records and optionally a matching startup checklist. Previous review unchanged.'}
+    finally{busy=false}
+  }
+  $('inventorySave').onclick=()=>{if(inventory)download('startup.private.json',PreservationDrill.checklist(inventory))}
   function resetShow(){
+    queueView()
     receipt=null
     $('showSave').disabled=true
     $('showBar').value=0
@@ -145,7 +212,7 @@ if(typeof document!=='undefined'){
   }
   function lockShow(running){
     busy=running
-    for(const el of dialog.querySelectorAll('button,input')){
+    for(const el of dialog.querySelectorAll('button,input,select')){
       if(el.matches('.close,#showStart,#showPause,#showSave'))continue
       if(running&&!el.disabled){el.disabled=true;el.dataset.showLock='yes'}
       else if(!running&&el.dataset.showLock){el.disabled=false;delete el.dataset.showLock}
@@ -166,6 +233,7 @@ if(typeof document!=='undefined'){
   list.interrupt=cancelShow
   window.addEventListener('pagehide',cancelShow)
   $('showRepeat').onchange=resetShow
+  $('showPrepare').onchange=resetShow
   $('showSave').onclick=()=>{if(receipt)download('studio-show.json',receipt)}
   $('showPause').onclick=async()=>{
     const session=player
@@ -192,7 +260,9 @@ if(typeof document!=='undefined'){
     try{
       label.textContent='Preparing the show…'
       const monitor=$('showMonitor').checked
-      session=StudioShow.session(list.scores(),{passes:$('showRepeat').checked?2:1,monitor,
+      const sets=[items,...queue.map(q=>q.items)],all=sets.flat()
+      session=StudioShow.session(all.map(item=>item.score),{passes:$('showRepeat').checked?2:1,monitor,
+        lengths:sets.map(set=>set.length),prepare:$('showPrepare').checked,
         progress:e=>{
           if(session!==player)return
           if(e.state==='interrupted'){
@@ -201,8 +271,8 @@ if(typeof document!=='undefined'){
           }else if(e.state==='playing'){
             $('showBar').max=e.total
             $('showBar').value=e.id
-            label.textContent=(monitor?'Listening':'Muted')+' · Pass '+e.pass+' · Song '+e.song+' / '+items.length+
-              ' · '+items[e.song-1].score.name+' · Bar '+e.bar+' · Scene '+e.scene
+            label.textContent=(monitor?'Listening':'Muted')+' · Pass '+e.pass+' · Set '+e.set+' / '+sets.length+
+              ' · Song '+e.localSong+' / '+sets[e.set-1].length+' · '+all[e.song-1].score.name+' · Bar '+e.bar+' · Scene '+e.scene
           }
         }})
       player=session
@@ -215,13 +285,14 @@ if(typeof document!=='undefined'){
         ' / '+result.expected+' bar markers · '+result.changes+' scene changes · '+result.controllers+' CC messages'
       $('showSummary').textContent=result.voices+' voices · '+result.lateVoices+' late · '+result.retimed+
         ' timing resets · Longest gap '+result.maxGapMs+' ms · Max error '+result.maxErrorFrames+
-        ' frames'+(result.signal?'':' · No mix signal detected')
+        ' frames · '+result.missing+' missing · '+result.duplicates+' duplicate · Shift '+result.shiftMs+' ms'+
+        (result.signal?'':' · No mix signal detected')
     }catch(error){if(!session||session===player)label.textContent=error.message}
     finally{if(session&&session===player){player=null;lockShow(false)}}
   }
   list.scores=()=>items.map(item=>item.score)
   list.dirty=false
-  title.oninput=()=>{list.dirty=items.length>0}
+  title.oninput=()=>{list.dirty=items.length>0;queueView()}
   const count=()=>items.length+(items.length===1?' song':' songs')+' · '+
     list.time(items.reduce((n,item)=>n+item.seconds,0))+' per pass'
   function clearFilters(){query.value=tempo.value=''}
@@ -317,7 +388,7 @@ if(typeof document!=='undefined'){
       status('Current list kept.')
       return false
     }
-    items=next.items;title.value=next.title;loaded=null
+    items=next.items;title.value=next.title;loaded=null;queue=[]
     resetShow()
     list.dirty=false
     show('Set opened. Choose Load to replace your draft with a song, then press Play.')
@@ -370,7 +441,7 @@ if(typeof document!=='undefined'){
   }
   $('setNew').onclick=()=>{
     if(busy||items.length&&!confirm('Clear this set list? Save it first to keep the songs in this order.'))return
-    items=[];loaded=null;title.value='Live set'
+    items=[];loaded=null;title.value='Live set';queue=[]
     resetShow()
     list.dirty=false
     $('setPrivate').checked=false

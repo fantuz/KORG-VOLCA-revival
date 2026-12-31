@@ -1,5 +1,13 @@
 # Release notes
 
+## [Studio 2.40](workstation/guide-2.40.md) · Web and validation builds
+
+- Play [MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) independently with MIDI input, a ribbon, computer keys and three drum pads. Save a patch without storing the device.
+- Queue four sets, prepare the opening and report timing shifts, missing bars and duplicate markers. Reopen a set alongside seven private instrument inventories and separate startup observations.
+- Keep the last known output deadline after lost MIDI, including a changed device ID or an accepted cancellation request.
+- Check the source immediately before Windows application staging. Keep verified partial music and the earlier refusal available for review.
+- Both Mac architectures remain on hold. The latest complete download is [Studio 2.36](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0).
+
 ## [Studio 2.39](workstation/guide-2.39.md) · Web and validation builds
 
 * Rehearse one or two passes of a set with scene changes, automation, optional monitoring and a downloadable bar report.

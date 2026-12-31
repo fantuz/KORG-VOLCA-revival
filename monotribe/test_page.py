@@ -6,3 +6,10 @@ from . import page
 class PageTests(unittest.TestCase):
     def test_published_panel_is_current(self):
         self.assertEqual(page.TARGET.read_text(encoding="utf-8"), page.page())
+
+    def test_independent_voice_has_no_sequencer_or_external_scripts(self):
+        src = page.instrument()
+        self.assertEqual(page.SOLO.read_text(encoding="utf-8"), src)
+        self.assertNotIn("<script src=", src)
+        self.assertNotIn("TribePerformance", src)
+        self.assertNotIn("TribeTransport", src)

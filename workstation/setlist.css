@@ -8,6 +8,12 @@
 #showBar{width:100%;height:7px;display:block;margin:12px 0}
 #showState,#showSummary{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
 #showSummary{color:var(--sub)}
+#showList,#inventoryNote,#inventoryRows{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+#showRecords summary{cursor:pointer;color:var(--mint);font-weight:600;font-size:14px}
+#showRecords{padding:8px 0}
+#inventoryRows>div{padding:7px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#inventoryRows span{flex:1 1 240px;color:var(--sub)}
+#inventoryRows label{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;flex:1 1 270px}
 #sets button,#sets label,#sets p{margin:0}
 #sets p,#sets label{font-size:13px;color:var(--sub);line-height:1.45}
 #sets label{margin:8px 0 5px;gap:7px;color:var(--text)}

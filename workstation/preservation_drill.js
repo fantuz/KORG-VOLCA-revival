@@ -86,5 +86,39 @@ globalThis.PreservationDrill=(()=>{
       a:evidence(a,{...a,segment:'2'}),
       b:evidence(b,{...b,edit:null,multiplier:2})}}
   }
-  return Object.freeze({run,example,fixture,evidence})
+  // Read only. The working pattern, numbered memories and actual power-on
+  // observation are different evidence. Never derive one from another.
+  function review(files){
+    const set=files.find(StudioSetlist.isSet)
+    const book=files.find(r=>r?.format?.startsWith('revival-preservation/'))
+    const startup=files.find(r=>r?.format==='revival-startup/1')
+    if(files.length!==(startup?3:2)||!book||!set)throw Error('Select one set and one private inventory.')
+    const songs=StudioSetlist.decode(set).items.length
+    P.validate(book)
+    if(startup&&(Object.keys(startup).length!==2||Object.keys(startup.units??{}).length!==R.profiles.length))
+      throw Error('Expected seven startup entries.')
+    const units=R.profiles.map(([id,name])=>{
+      const manual=book.manual[id],other=book.report?.units[id],entry=startup?.units[id]
+      if(startup&&(!entry||Object.keys(entry).length!==2||entry.alias!==manual.alias||!P.states.includes(entry.state)))
+        throw Error('Startup checklist does not match this inventory.')
+      const compare=(one,two)=>{
+        if(!other)return one
+        if(other.alias!==manual.alias)return 'conflict'
+        if(one===two)return one
+        if(one==='conflict'||two==='conflict')return 'conflict'
+        if(one==='unknown'||two==='unknown')return 'partial'
+        return 'conflict'
+      }
+      const slots=manual.slots.map((s,i)=>compare(s,other?.slots[i]))
+      const n=state=>slots.filter(v=>v===state).length
+      return {id,name,alias:manual.alias,startup:entry?.state??'unknown',
+        working:compare(manual.working,other?.working),saved:n('recorded')+'/'+slots.length,
+        missing:n('unknown'),partial:n('partial'),conflicts:n('conflict')}
+    })
+    return {songs,units}
+  }
+  function checklist({units}){
+    return {format:'revival-startup/1',units:Object.fromEntries(units.map(r=>[r.id,{alias:r.alias,state:r.startup}]))}
+  }
+  return Object.freeze({run,example,fixture,evidence,review,checklist})
 })()

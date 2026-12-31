@@ -1,0 +1,242 @@
+'use strict'
+;(()=>{
+  const $=id=>document.getElementById(id),V=TribeVoice
+  const status=text=>$('status').textContent=text
+  const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'][n%12]+(Math.floor(n/12)-1)
+  const labels={noise:'Noise',glide:'Glide',cutoff:'Cutoff',peak:'Peak',rate:'Rate',depth:'Depth',level:'Synth',drums:'Rhythm'}
+  const letters='awsedftgyhujkolp;\'',codes=Array.from(letters,k=>k===';'?'Semicolon':k==="'"?'Quote':'Key'+k.toUpperCase())
+  const notes=[],pads=['kick','snare','hat'],strikes=new Set()
+  let patch={...V.defaults},ctx,node,meter,pending,epoch=0,active,scopeTimer,ribbon
+  const display=$('scope').getContext('2d'),trace=new Float32Array(1024)
+  if(location.protocol==='file:')$('studioLink').href=location.pathname.endsWith('/docs/solo.html')?'index.html':'studio.html'
+  function draw(){
+    display.clearRect(0,0,460,108)
+    if(meter)meter.getFloatTimeDomainData(trace)
+    else trace.fill(0)
+    let start=0
+    while(start<500&&!(trace[start]<0&&trace[start+1]>=0))start++
+    display.beginPath()
+    for(let i=0;i<460;i++)display.lineTo(i,54-Math.max(-52,Math.min(52,trace[i+start]*115)))
+    display.strokeStyle='#81e3bc';display.lineWidth=2;display.stroke()
+    if(meter)scopeTimer=requestAnimationFrame(draw)
+  }
+  draw()
+  function releaseAudio(){
+    ++epoch;pending=null;node?.port.close();node=null
+    meter=null;cancelAnimationFrame(scopeTimer);draw()
+    ctx?.close().catch(()=>{});ctx=null
+    $('power').textContent='STANDBY'
+  }
+  function unlock(){
+    if(node){
+      if(ctx.state!=='running')return ctx.resume()
+      return Promise.resolve()
+    }
+    if(pending)return pending
+    const ticket=epoch
+    pending=(async()=>{
+      const context=ctx=new AudioContext({latencyHint:'interactive'})
+      if(!context.audioWorklet)throw Error('Use HTTPS or open the offline file in Chrome or Edge.')
+      const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(V.worklet())
+      await Promise.all([context.resume(),context.audioWorklet.addModule(url)])
+      if(epoch!==ticket)return
+      node=new AudioWorkletNode(context,'tribe-voice',{numberOfInputs:0,numberOfOutputs:1,
+        outputChannelCount:[1],processorOptions:patch})
+      meter=context.createAnalyser()
+      meter.fftSize=1024
+      node.connect(meter).connect(context.destination)
+      node.onprocessorerror=()=>{panic();releaseAudio();status('Audio stopped. Press a key to restart.')}
+      $('power').textContent='AUDIO ON'
+      draw()
+    })().catch(e=>{
+      if(epoch===ticket){releaseAudio();panic();status('Audio unavailable. '+e.message)}
+    })
+    return pending
+  }
+  function post(message){
+    if(node&&ctx.state==='running')node.port.postMessage(message)
+    else if(!message.off&&!message.panic){
+      const ticket=epoch
+      unlock().then(()=>{if(ticket===epoch&&message===active)node?.port.postMessage({...message,trigger:true})})
+    }
+  }
+  function showNote(e){
+    active=e.note===undefined?null:e
+    $('pitch').textContent=active?name(Math.round(Math.max(0,e.note))):'—'
+    notes.forEach((key,i)=>key.classList.toggle('lit',!!active&&Math.round(e.note)===Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'}))))
+    post(e)
+  }
+  function hit(part,velocity=110){
+    const ticket=epoch
+    unlock().then(()=>{
+      if(!node||ticket!==epoch)return
+      $(part).classList.add('lit')
+      setTimeout(()=>$(part).classList.remove('lit'),120)
+      const voice=TribeAudio.hit(ctx,{drumModel:'analog'},part,Math.round(velocity*patch.drums/100))
+      strikes.add(voice)
+      setTimeout(()=>strikes.delete(voice),3000)
+    })
+  }
+  const keys=V.keys(showNote,hit,(k,v)=>{patch[k]=v;refresh()})
+  function panic(){
+    ribbon=null;keys.clear()
+    for(const voice of strikes)voice.stop()
+    strikes.clear()
+  }
+  $('panic').onclick=()=>{panic();status('All notes released.')}
+  function refresh(){
+    const match=Object.keys(V.patches).find(k=>{
+      const preset={...V.defaults,...V.patches[k]}
+      return Object.keys(preset).every(id=>patch[id]===preset[id])
+    })
+    $('preset').value=match??''
+    for(const [id,value] of Object.entries(patch)){
+      const field=$(id)
+      field.value=value
+      if(V.menus[id])continue
+      field.parentElement.style.setProperty('--sweep',(value*2.8)+'deg')
+      const label=id==='rate'?((patch.mode==='fast'?5000**(value/100):.05*360**(value/100))).toPrecision(3)*1+' Hz':
+        id==='cutoff'?Math.round(35*2**(value*.085))+' Hz':value+'%'
+      field.setAttribute('aria-valuetext',label)
+      document.querySelector('output[for="'+id+'"]').textContent=label
+    }
+    $('range').textContent=name(V.pitchAt(0,patch))+' — '+name(V.pitchAt(1,patch))
+    $('octave').disabled=patch.ribbon==='wide'
+    for(const [i,k] of notes.entries())k.setAttribute('aria-label',name(Math.round(V.pitchAt(i/17,{...patch,ribbon:'key'})))+' · '+letters[i])
+    node?.port.postMessage({patch})
+  }
+  for(const group of document.querySelectorAll('[data-knobs]')){
+    for(const id of group.dataset.knobs.split(',')){
+      const label=document.createElement('label')
+      label.innerHTML=labels[id]+'<span class="dial"><input id="'+id+'" type="range" min="0" max="100" aria-label="'+labels[id]+'"></span><output for="'+id+'"></output>'
+      group.append(label)
+      const field=$(id)
+      let drag
+      field.onpointerdown=e=>{
+        e.preventDefault();field.focus({preventScroll:true});field.setPointerCapture(e.pointerId)
+        drag={id:e.pointerId,y:e.clientY,x:e.clientX,value:+field.value}
+      }
+      field.onpointermove=e=>{
+        if(drag?.id!==e.pointerId)return
+        field.value=drag.value+Math.round((drag.y-e.clientY+e.clientX-drag.x)*(e.shiftKey ? .18 : .85))
+        field.dispatchEvent(new Event('input'))
+      }
+      field.onlostpointercapture=()=>{drag=null}
+      field.ondblclick=()=>{field.value=V.defaults[id];field.dispatchEvent(new Event('input'))}
+    }
+  }
+  for(const [id,choices] of Object.entries(V.menus))
+    for(const v of choices)$(id).add(new Option(id==='octave'?v+'′':v==='hold'?'S & H':v==='1shot'?'1-shot':v[0].toUpperCase()+v.slice(1),v))
+  for(const id of Object.keys(patch))$(id).oninput=()=>{
+    patch[id]=typeof V.defaults[id]==='number'?+$(id).value:$(id).value
+    refresh()
+  }
+  for(const key in V.patches)$('preset').add(new Option(key,key))
+  const custom=new Option('Custom','')
+  custom.disabled=true
+  $('preset').add(custom)
+  $('preset').onchange=()=>{panic();patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('savePatch').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'monotribe-voice/1',patch})],{type:'application/json'}))
+    a.download='monotribe.voice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  $('openPatch').onclick=()=>$('file').click()
+  $('file').onchange=async e=>{
+    const f=e.target.files[0]
+    e.target.value=''
+    if(!f)return
+    try{
+      if(f.size>16384)throw Error()
+      const next=V.read(JSON.parse(await f.text()))
+      panic();patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+    }catch{status('Invalid patch. The current sound is unchanged.')}
+  }
+  const strip=$('keys')
+  let whites=0
+  for(const [i,letter] of Array.from(letters).entries()){
+    const k=document.createElement('button'),black=[1,3,6,8,10].includes((9+i)%12)
+    k.classList.toggle('black',black)
+    k.style.left=(whites*100/11-(black?2.8:0))+'%'
+    if(!black)whites++
+    k.textContent=letter.toUpperCase()
+    k.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(i)}}
+    k.onkeyup=k.onblur=()=>keys.up('key'+i)
+    k.onclick=e=>{if(!e.detail){press(i);setTimeout(()=>keys.up('key'+i),240)}}
+    strip.append(k);notes.push(k)
+  }
+  function press(i){keys.down('key'+i,V.pitchAt(i/17,{...patch,ribbon:'key'}))}
+  function position(e){
+    const rect=strip.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width
+    if(patch.ribbon!=='key')return V.pitchAt(x,patch)
+    const target=notes.slice().sort((a,b)=>b.classList.contains('black')-a.classList.contains('black')).find(k=>{
+      const r=k.getBoundingClientRect()
+      return r.left<=e.clientX&&e.clientX<r.right&&e.clientY<=r.bottom
+    })
+    return V.pitchAt(target?notes.indexOf(target)/17:x,patch)
+  }
+  strip.onpointerdown=e=>{
+    if(ribbon!=null)return
+    e.preventDefault();strip.setPointerCapture(e.pointerId);ribbon=e.pointerId;keys.down('strip',position(e))
+  }
+  strip.onpointermove=e=>{if(ribbon===e.pointerId)keys.move('strip',position(e))}
+  strip.onpointercancel=strip.onpointerup=strip.onlostpointercapture=e=>{
+    if(ribbon===e.pointerId){keys.up('strip');ribbon=null}
+  }
+  for(const part of pads)$(part).onclick=()=>hit(part)
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Escape')return panic()
+    if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+    const i=codes.indexOf(e.code)
+    if(i!==-1){e.preventDefault();press(i)}
+    if(['KeyZ','KeyX'].includes(e.code)&&!$('octave').disabled){
+      const f=$('octave')
+      f.selectedIndex=Math.max(0,Math.min(f.options.length-1,f.selectedIndex+(e.code==='KeyX'?1:-1)))
+      f.dispatchEvent(new Event('input'))
+    }
+    if(/^Digit[123]$/.test(e.code))hit(pads[+e.code.at(-1)-1])
+  })
+  document.addEventListener('keyup',e=>keys.up('key'+codes.indexOf(e.code)))
+  const input=$('input'),enable=$('enable'),channel=$('channel')
+  for(let c=1;c<=16;c++)if(c!==10)channel.add(new Option(String(c),c))
+  channel.onchange=panic
+  const link=TribeClock.device('input',{
+    ports:list=>{
+      input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
+      input.disabled=!link.enabled
+      input.value=link.pending?.id||''
+    },
+    receive:e=>keys.midi(e.data,+channel.value),
+    detach:lost=>{panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+  })
+  let connecting=false
+  function close(){
+    connecting=false;link.close();panic();enable.textContent='Enable MIDI'
+  }
+  enable.onclick=async()=>{
+    if(connecting||link.enabled){close();status('MIDI disabled.');return}
+    connecting=true;enable.textContent='Cancel'
+    try{
+      const audio=unlock()
+      if(!await link.enable())return
+      await audio
+      if(!link.enabled)return
+      if(!node)throw Error('Check your audio device.')
+      connecting=false;enable.textContent='Disable MIDI'
+      status(input.options.length>1?'Select an input. Channel 10 plays the drums.':'No MIDI input detected. Connect a keyboard.')
+    }catch(e){close();status(e.message)}
+  }
+  input.onchange=async()=>{
+    const id=input.value
+    try{
+      if(!await link.select(id))return
+      status(id?'MIDI ready. Synth on the selected channel and drums on 10.':'No MIDI input selected.')
+    }catch(e){status(e.message)}
+    input.value=link.selected
+  }
+  window.addEventListener('blur',panic)
+  function disarm(){close();releaseAudio();status('Audio stopped. Reselect MIDI or play a key to resume.')}
+  window.addEventListener('pagehide',disarm)
+  document.addEventListener('freeze',disarm)
+  refresh()
+})()

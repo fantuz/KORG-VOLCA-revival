@@ -2,6 +2,29 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.40
+
+For the [Solo and rehearsal guide](workstation/guide-2.40.md), rebuild both pages from the repository root. The browser tools use Playwright 1.62.1 with its browser engines. The Edge test uses an installed Microsoft Edge. The comparison reads the two pinned historical commits and the built-in Evening set, so it needs a full clone. Browser tests use temporary profiles, muted audio or local taps and simulated MIDI.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m workstation.package
+python -m unittest monotribe.test_page desktop.test_recover_windows desktop.test_locks239 recovery.test_source_review recovery.test_fingerprints
+node --test workstation/test_show240.cjs workstation/test_show239.cjs
+node monotribe/test_solo_ui.cjs docs/solo.html
+node monotribe/test_solo_ui.cjs docs/solo.html --firefox
+node monotribe/test_reconnect235_ui.cjs
+node workstation/test_projects240_ui.cjs
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_edge240_ui.cjs
+node workstation/test_edge240_ui.cjs --headed
+node workstation/test_show239_ui.cjs studio.html
+node workstation/test_show239_ui.cjs studio.html --browser=firefox
+```
+
+The long test now runs three sets with 144 bar markers. Inspect shift, late voices and pause offsets even when every marker arrived. The separate Windows recovery workflow uses two disposable volumes and a controlled second reader. Keep both Mac runner types paused. Use the Windows and Linux validation matrix only.
+
 ## Studio 2.39
 
 At the evidence revision run `node workstation/check_release239.cjs` to verify the [stored observations](workstation/observations-2.39.json) against the checked-in editors. See the [results and limits](workstation/results-2.39.md).

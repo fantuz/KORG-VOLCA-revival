@@ -12,7 +12,7 @@ import time
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from . import guard, install_check, pack, recover_windows as recovery, upgrade
+from . import file_users, guard, install_check, pack, recover_windows as recovery, upgrade
 from .install_check import running_copy
 
 
@@ -50,12 +50,13 @@ def restart_visits(driver, work, earlier, refused):
             print(json.dumps(dict(fixture="blocked-restart", stage=stage, gate=gate)), flush=True)
             raise ValueError("New refusal after controlled reader closed")
         clear = guard.release_samples(exe, "executable", start)
+        ordinary = file_users.snapshot(exe)
         # A fresh reader can acquire the file after a successful read.
         # Make a deterministic second conflict on the disposable installation.
         with exe.open("rb"):
             busy = guard.release_samples(exe, "executable", start)
         fresh = guard.release_samples(exe, "executable", start)
-        row = dict(stage=stage, gate=gate, clear=clear, reacquired=busy, fresh=fresh)
+        row = dict(stage=stage, gate=gate, clear=clear, reacquired=busy, fresh=fresh, ordinary=ordinary)
         visits.append(row)
         print(json.dumps(dict(fixture="restart-observation", **row)), flush=True)
         if (clear["codes"] != [0, 0, 0] or busy["codes"] != [32] or fresh["codes"] != [0, 0, 0]):
@@ -92,7 +93,10 @@ def reader_exits(driver, work, earlier):
                 if (reader.poll() is not None or gate["result"] != "still-busy"
                         or set(gate["codes"]) != {32}):
                     raise ValueError("Reader gate failed")
-                visits.append(dict(stage=stage, refused=gate))
+                held = file_users.snapshot(exe)
+                if guard.exclusive_error(exe) != 32:
+                    raise ValueError("Unbracketed reader observation")
+                visits.append(dict(stage=stage, refused=gate, controlled=held))
                 print(json.dumps(dict(fixture="held-exit", **visits[-1])), flush=True)
         finally:
             reader.stdin.close()
@@ -347,6 +351,35 @@ def application(work, archive, edition):
         raise ValueError("Unexpected edition")
 
 
+def before_copy(snapshot, digest, destination):
+    """Open a fresh reader after music verification, immediately before application staging."""
+    source = snapshot / "application"
+    stage = destination.with_name(destination.name + ".partial")
+    report = recovery.verify(snapshot, digest)
+    original = upgrade.profile_digest
+    with ExitStack() as handles:
+        def acquire(path, **options):
+            result = original(path, **options)
+            if path == stage / "profile":
+                recovery.available(source)
+                handles.enter_context((source / install_check.WIN_EXE).open("rb"))
+            return result
+        with patch.object(upgrade, "profile_digest", acquire):
+            try:
+                recovery.restore(snapshot, digest, destination)
+            except recovery.Busy as exc:
+                if (exc.role, exc.code) != ("executable", 32):
+                    raise
+            else:
+                raise ValueError("Recovery accepted a newly occupied source")
+    if (destination.exists() or set(stage.iterdir()) != {stage / "profile", stage / "Performance.mid"}
+            or original(stage / "profile", exclude_session=False) != report["profile"]
+            or recovery.project_digest(stage / "Performance.mid") != report["project"]
+            or recovery.verify(snapshot, digest) != report):
+        raise ValueError("Reader conflict changed a snapshot or staged music")
+    return dict(code=32, verifiedMusic=True, applicationCopied=False, snapshotPreserved=True)
+
+
 def trial(work, archive, app, edition, unavailable, backup_root):
     separate_volumes(backup_root, work)
     role = "editor" if edition == "portable" else "metadata"
@@ -369,6 +402,8 @@ def trial(work, archive, app, edition, unavailable, backup_root):
             or recovery.verify(snapshot, digest) != before):
         raise ValueError("Unverified application or music")
 
+    refusal = before_copy(snapshot, digest, work / "new-reader")
+    print(json.dumps(dict(fixture="before-copy", edition=edition, **refusal)), flush=True)
     # Only these disposable copies are faulted. Never launch the mixed tree.
     broken = resources / ("studio.html" if role == "editor" else "package.json")
     broken.write_bytes(broken.read_bytes()[:32])

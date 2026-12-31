@@ -61,9 +61,9 @@ test('reselecting the same port never shortens a retained queue deadline',()=>{
   const guard=restartGuard(()=>now)
   guard.remember({id:'one',until:70})
   guard.remember({id:'one',until:65})
-  guard.remember({id:'two',until:100},'requested')
+  guard.remember({id:'two',until:100})
   assert.equal(guard.remaining('one'),20)
-  assert.equal(guard.remaining('two'),0)
+  assert.equal(guard.remaining('two'),50)
   now=69.9
   assert.equal(guard.remaining('one'),1)
   now=70
@@ -74,7 +74,7 @@ test('two clock positions with an incoming loss, Stop, cable removal and same-ke
   assert.equal(trials.length,16)
   assert.equal(trials.filter(r=>r.truncated).length,0)
   assert.equal(rows.filter(r=>r.control&&r.truncated).length,2)
-  assert.equal(trials.filter(r=>r.wait).length,3)
+  assert.deepEqual(trials.filter(r=>r.wait).map(r=>r.wait),[250,250,250,250,250,250,17,17,17])
   assert.equal(trials.filter(r=>r.manualRelease).length,7)
   assert.equal(trials.filter(r=>r.duplicates).length,1)
 })

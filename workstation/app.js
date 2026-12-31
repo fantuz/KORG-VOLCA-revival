@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.39'
-  document.title='Volca Revival Studio 2.39 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.40'
+  document.title='Volca Revival Studio 2.40 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){

@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.39
+# Volca Revival Studio 2.40
+
+**[Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)** · Try six patches, a ribbon and drums. The [2.40 guide](guide-2.40.md) covers keyboard and MIDI playing, multi-set rehearsals, safe reconnection and the private startup checklist.
 
 **[Rehearse the whole show](guide-2.39.md)** · Play through a set on a separate audio clock, try two passes and save the bar report. Check the previous queue before restarting MONOTRIBE MIDI.
 

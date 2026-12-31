@@ -485,7 +485,9 @@ $('grant').onclick=async()=>{
   finally{$('grant').disabled=false}
 }
 $('off').onclick=portsOff
-if(location.protocol==='https:'||location.search==='?desktop'){
+if(['https:','http:','file:'].includes(location.protocol)){
+  $('openSolo').hidden=false
+  $('openSolo').onclick=()=>window.open('solo.html','_blank','noopener,noreferrer')
   $('openLive').hidden=false
   $('openLive').onclick=()=>window.open('monotribe.html','_blank','noopener,noreferrer')
 }

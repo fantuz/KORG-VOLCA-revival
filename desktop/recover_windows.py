@@ -165,6 +165,10 @@ def copy_set(sources, destination, report):
     shutil.copytree(sources[1], profile, symlinks=True, copy_function=new_file)
     if upgrade.profile_digest(profile, exclude_session=False) != report["profile"]:
         raise ValueError("Staged profile changed")
+    # The two music copies may have taken several seconds. A reader that
+    # arrived since inspection must not be given another two-second window.
+    # Leave both verified music copies in .partial if the app is busy.
+    available(sources[0])
     shutil.copytree(sources[0], app, symlinks=True, copy_function=new_file)
     verify(stage, expected)
     if inspect(*sources)["sha256"] != expected:
