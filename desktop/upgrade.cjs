@@ -77,7 +77,8 @@ async function exercise(page,work,phase,version){
     assert.equal(before.title,draftTitle)
     assert.equal(before.checkpointName,draftTitle)
     assert.equal(before.samples,3)
-    const earlier={project:digest(Buffer.from(bytes)),draft:digest(before.draft),checkpoint:before.pin}
+    const earlier={project:digest(Buffer.from(bytes)),draft:digest(before.draft),checkpoint:before.pin,
+      sampleDigest:sampleHash(before.draft)}
     fs.writeFileSync(file,Buffer.from(bytes),{flag:'wx'})
     fs.writeFileSync(state,JSON.stringify(earlier),{flag:'wx'})
     return
@@ -89,6 +90,7 @@ async function exercise(page,work,phase,version){
   assert.equal(before.pin,earlier.checkpoint)
   assert.equal(before.checkpointName,draftTitle)
   assert.equal(before.samples,3)
+  assert.equal(sampleHash(before.draft),earlier.sampleDigest)
   if(phase==='open'||phase==='rollback'||reopenProfiles.has(phase)){
     assert.equal(before.title,draftTitle)
     assert.equal(digest(before.draft),earlier.draft)
@@ -111,15 +113,23 @@ async function exercise(page,work,phase,version){
       await new Promise(resolve=>setTimeout(resolve,25))
     }
     assert.deepEqual(await inspect(),opened)
-    if(launchOnly)return {draft:digest(opened.draft),checkpoint:opened.pin,samples:opened.samples}
+    if(launchOnly)return {draft:digest(opened.draft),checkpoint:opened.pin,samples:opened.samples,
+      sampleDigest:sampleHash(opened.draft)}
   }
   const result=await inspect()
   assert.equal(result.title,songTitle)
   assert.equal(result.samples,3)
+  assert.equal(sampleHash(result.draft),earlier.sampleDigest)
   assert.equal(result.pin,earlier.checkpoint)
   const saved=await page.evaluate(()=>Array.from(MidiFile.encode(p,{embed:true})))
   assert.equal(digest(Buffer.from(saved)),earlier.project)
   return {...earlier,samples:result.samples}
+}
+
+// Compare the slot and the full sample object even when a project title
+// or tempo differs from the draft. No sound data leaves the test profile.
+function sampleHash(draft){
+  return digest(JSON.stringify(JSON.parse(draft).mix.map(track=>track.sample??null)))
 }
 
 async function main(){

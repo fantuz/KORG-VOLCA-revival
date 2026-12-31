@@ -1,10 +1,12 @@
 """Hosted Windows rehearsal for the prior ZIP and per-user Setup releases."""
 
 from contextlib import ExitStack, contextmanager
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 from tempfile import TemporaryDirectory
 import time
 from unittest.mock import patch
@@ -12,6 +14,59 @@ from zipfile import ZipFile
 
 from . import guard, install_check, pack, recover_windows as recovery, upgrade
 from .install_check import running_copy
+
+
+def reader_exits(driver, work, earlier):
+    """Hold one independent reader through two exits on disposable Setup profiles."""
+    exe = driver.executable
+    original = pack.checksum(exe)
+    paths = {"executable": exe}
+    if not guard.released(guard.observe(exe, "executable")):
+        raise ValueError("Test executable already in use")
+    # The child only opens the test executable for reading. EOF on the
+    # private pipe ends the hold even if the test driver fails.
+    child = ("import sys\nwith open(sys.argv[1], 'rb') as reader:\n"
+             " print('ready', flush=True)\n sys.stdin.buffer.read(1)")
+    visits = []
+    with subprocess.Popen([sys.executable, "-c", child, str(exe)],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as reader:
+        try:
+            if reader.stdout.readline().strip() != b"ready" or guard.exclusive_error(exe) != 32:
+                raise ValueError("Independent reader failed to open")
+            for stage, folder in (("launch-only", "launched-only"), ("reopen-only", "reopened-only")):
+                upgrade.copy_profile(work / "profile", work / folder)
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    visit = pool.submit(driver.drive, stage, upgrade.PREVIOUS)
+                    try:
+                        deadline = time.monotonic() + 90
+                        while not (work / (stage + "-ready")).is_file():
+                            if visit.done() or time.monotonic() > deadline:
+                                raise ValueError("Missing profile control")
+                            time.sleep(.025)
+                    finally:
+                        (work / (stage + "-finished")).touch(exist_ok=False)
+                    visit.result()
+                start = time.monotonic()
+                gate, = guard.observe_roles(paths, start=start)
+                expected = dict(earlier, samples=3)
+                if stage == "launch-only":
+                    del expected["project"]
+                if (reader.poll() is not None or gate["result"] != "still-busy"
+                        or set(gate["codes"]) != {32}
+                        or json.loads((work / (stage + ".json")).read_bytes()) != expected):
+                    raise ValueError("Reader gate or project comparison failed")
+                visits.append(dict(stage=stage, refused=gate))
+                print(json.dumps(dict(fixture="held-exit", **visits[-1])), flush=True)
+        finally:
+            reader.stdin.close()
+        if reader.wait(timeout=10):
+            raise ValueError("Reader did not exit cleanly")
+    # A fresh check is independent. Never convert either refusal to success.
+    later = after_exit(exe.parent, "setup", "reader-closed")
+    if pack.checksum(exe) != original or pack.checksum(work / "Performance.mid") != earlier["project"]:
+        raise ValueError("Reader control changed installed files")
+    print(json.dumps(dict(fixture="two-reader-exits", version=upgrade.PREVIOUS,
+                          visits=visits, later=later, preserved=earlier)), flush=True)
 
 
 def after_exit(app, edition, stage):
@@ -213,6 +268,8 @@ def trial(work, archive, app, edition, unavailable, backup_root):
     driver.drive("seed", upgrade.PREVIOUS)
     observed = [after_exit(app, edition, "seed")]
     earlier = json.loads((work / "earlier.json").read_bytes())
+    if edition == "setup":
+        reader_exits(driver, work, earlier)
     profile, song, snapshot = work / "profile", work / "Performance.mid", backup_root / "snapshot"
     exit_reads = []
     before = recovery.save(app, profile, song, snapshot, installed=edition == "setup", exit_reads=exit_reads)

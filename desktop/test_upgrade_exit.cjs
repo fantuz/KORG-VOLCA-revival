@@ -47,8 +47,8 @@ for(const stage of ['launch-only','reopen-only','reopen-repeat','launch-repeat']
     })
     const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
     const bytes=Buffer.from('synthetic song')
-    const draft={name:'Earlier rehearsal',samples:3}
-    const previous={draft:digest(JSON.stringify(draft)),checkpoint:'saved',project:digest(bytes)}
+    const draft={name:'Earlier rehearsal',samples:3,mix:[1,2,3].map(sample=>({sample}))}
+    const previous={draft:digest(JSON.stringify(draft)),checkpoint:'saved',project:digest(bytes),sampleDigest:digest('[1,2,3]')}
     fs.writeFileSync(file('earlier.json'),JSON.stringify(previous))
     fs.writeFileSync(file(stage+'-finished'),'')
     // No Project MIDI exists on disk for either launch. Any attempted read fails.
@@ -74,14 +74,14 @@ for(const stage of ['launch-only','reopen-only','reopen-repeat','launch-repeat']
         assert.equal(selector,'#file')
         assert.equal(source,file('Performance.mid'))
         imported++
-        context.p={name:'Saved performance',samples:3}
+        context.p={...draft,name:'Saved performance'}
       }
     }
     const result=await exercise(page,work,stage,'1.2.0')
     assert.ok(fs.existsSync(file(stage+'-ready')))
     if(launch){
       assert.deepEqual([imported,exported,checks],[0,0,3])
-      assert.deepEqual(result,{draft:previous.draft,checkpoint:previous.checkpoint,samples:3})
+      assert.deepEqual(result,{draft:previous.draft,checkpoint:previous.checkpoint,samples:3,sampleDigest:previous.sampleDigest})
     }else{
       assert.deepEqual([imported,exported,checks],[1,1,4])
       assert.deepEqual(result,{...previous,samples:3})

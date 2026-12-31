@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.35</title>
+<title>Volca Revival Studio 2.36</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1413,7 +1413,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.35</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.36</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -1620,7 +1620,7 @@ dialog .actions,#files{display:flex;flex-wrap:wrap;gap:6px}
    <p>Use the same recording name and segment only for uninterrupted footage. Change the segment after a cut or a time reset. Blank means continuity unknown.</p>
    <details id="trEvents">
     <summary>Save, power and startup observations</summary>
-    <p>Mark only what this clip shows. A power cycle or a startup choice alone cannot confirm a save. Use Still saving only during a visible save. REC also blinks when ready to record. If observations differ, check the times of both clips.</p>
+    <p>Use Record ready only for a visible arming action and Still saving for a save in progress. A blinking REC light alone is ambiguous. Leave the save unknown if a cut hides the action. Record readiness requires timeline version 5. Older clips keep their format.</p>
     <div class="trMarks">
      <label>A · Save<select id="trAsave"></select></label>
      <label>A · Power<select id="trApower"></select></label>
@@ -8818,6 +8818,9 @@ globalThis.TakeRecorder = (() => {
 // Shared real-time / offline stereo graph. No microphone or hardware access.
 'use strict'
 globalThis.StudioMix = class StudioMix {
+  // Identical for every sample rate. Keep the 2,049 curve evaluations
+  // outside the path between a cold Play and the first scheduled note.
+  static driveShape=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*3)*.64)
   constructor(ctx,p,offline=false,maxDelay=2){
     this.ctx=ctx
     this.offline=offline
@@ -8830,7 +8833,7 @@ globalThis.StudioMix = class StudioMix {
     this.drive=ctx.createGain()
     this.clean=ctx.createGain()
     this.sum=ctx.createGain()
-    this.saturate.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*3)*.64)
+    this.saturate.curve=StudioMix.driveShape
     this.sum.connect(this.clean).connect(this.master)
     this.sum.connect(this.saturate).connect(this.drive).connect(this.master)
     this.delay.connect(this.feedback).connect(this.delay)
@@ -9582,6 +9585,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
+    this.openingReads=this.fourthReads=this.rollReads=0
+    this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -10070,6 +10075,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
     this.warningDepth=this.spareStep=false
@@ -10109,12 +10115,42 @@ globalThis.StudioTiming=class StudioTiming {
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
       next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // Cover one sparse opening step after consecutive delayed wakes.
+    // Preserve the regular window for a calm start and for subsequent bars.
+    if(safe&&this.mode==='balanced'&&window===.075&&this.steps===3&&this.sinceRestart===3&&
+       next.position===3&&this.futureSteps.length===1&&this.wakeGapMs>=32&&
+       this.recentWakes.at(-2)?.gapMs>=32&&due<now+.208&&!this.openingReads){
+      this.openingReads++
+      return true
+    }
+    // A deep queue at a busy roll can finish just outside 400 ms. Use
+    // one extra poll of room only when that poll has already taken twice
+    // its normal time. Recheck the cursor in case a launch replaced it.
+    const roll=this.rollCandidate
+    if(!safe)this.rollCandidate=false
+    if(safe&&roll&&roll.scene===next.scene&&roll.position===next.position&&
+       window===.400&&this.futureSteps.length>=3&&this.wakeGapMs>=40&&
+       this.wakeGapMs<80&&due<now+.432){
+      this.rollCandidate=false
+      this.rollReads++
+      return true
+    }
     // During a sparse Balanced opening the scheduler can still be
     // settling when it reaches the second half of the first phrase.
     if(safe&&this.steps>=8&&this.steps<16&&this.sinceRestart===this.steps&&
        this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&
        this.futureSteps.length===0&&due<now+.112)return true
     if(!safe)this.sceneLead=false
+    // A busy fourth step after an automatic change can exhaust a 75 ms
+    // window inside a single callback. Do not extend sparse steps or Live.
+    if(safe&&this.sceneLead&&next.position===3&&next.scene===this.sceneEntry&&
+       this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&due<now+.144){
+      this.sceneLead=false
+      this.sceneCommit=true
+      this.fourthReads++
+      this.sceneReads++
+      return true
+    }
     const live=this.mode==='live'&&next?.position===2&&window>=.208
     const deep=this.mode==='balanced'&&next?.position===2&&window===.512&&
       this.futureSteps.length>=4&&this.wakeGapMs>=40&&this.wakeGapMs<112
@@ -10221,6 +10257,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.rollCandidate=false
     this.afterPair=this.fillPreview=false
     this.earlyChord=false
     this.pairStart=this.pairPreview=false
@@ -10248,7 +10285,7 @@ globalThis.StudioTiming=class StudioTiming {
     const running=transition&&this.mode==='balanced'
     // Carry a short reserve into a busy automatic scene. Re-opening the
     // same scene, crossing a loop or requesting a launch cannot arm it.
-    if(!transition||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(!transition||next.position>3||next.scene!==this.sceneEntry)this.sceneEntry=null
     if(next.position===0)this.sceneEntry=transition&&this.previewScene!=null&&
       this.previewScene!==next.scene?next.scene:null
     this.previewScene=transition?next.scene:null
@@ -10275,7 +10312,8 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkRoll=running&&this.horizon===.400
+    const checkAudible=checkRoll||this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -10295,10 +10333,11 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkRoll||fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
+    if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
@@ -10387,6 +10426,8 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.openingReads||this.rollReads||this.fourthReads)rows.push('Early reads · opening '+this.openingReads+
+      ' · fourth scene step '+this.fourthReads+' · dense roll '+this.rollReads)
     if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')
@@ -12592,8 +12633,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.35'
-  document.title='Volca Revival Studio 2.35 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.36'
+  document.title='Volca Revival Studio 2.36 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -13453,7 +13494,9 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
       monitorBus.connect(meter)
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
-      applyMix()
+      // StudioMix already applied p synchronously. Only a different tempo
+      // source needs a second visit to the mixer before the first voice.
+      if(tempoScore()!==p)applyMix()
       if(warm)warm.connected=performance.now()
       paintFrame=requestAnimationFrame(update)
     }catch(err){suspendStudio('Cannot prepare audio.');throw err}
@@ -21840,13 +21883,14 @@ globalThis.TribeRanges=(()=>{
   const observedFormat='revival-monotribe-timeline/2'
   const units=['A','B']
   const options={
-    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving'},
+    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving',ready:'Record ready only'},
     power:{unknown:'Power unknown',cycled:'Power cycled'},
     startup:{unknown:'Choice unknown',initial:'Initial',saved:'Saved',demo:'Demo'}
   }
   const keys=Object.keys(options)
   const savingFormat='revival-monotribe-timeline/3'
-  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'segment'))?
+  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='ready'))?
+    'revival-monotribe-timeline/5':clips.some(c=>c&&Object.hasOwn(c,'segment'))?
     'revival-monotribe-timeline/4':clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
     savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
@@ -21909,11 +21953,11 @@ globalThis.TribeRanges=(()=>{
       return {view,lights,sets,position:w.units[unit].position,source:norm(source),segment,ref:norm(w.reference),start,end}
     })
     const mixed=rows.some(r=>r.position!==rows[0].position)
-    const warnings=[],comparisons=[]
+    const warnings=[],comparisons=[],continuity=[]
     // Three descriptions of one instant can each agree in pairs yet
     // have no common mask. Check every shared time span at its left edge.
     const groups=rows.flatMap(a=>[
-      rows.filter(b=>a.ref&&a.ref===b.ref&&a.segment===b.segment),
+      rows.filter(b=>a.ref&&a.ref===b.ref&&a.source===b.source&&a.segment===b.segment),
       rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&a.segment===b.segment&&
         b.start<=a.start&&a.start<b.end)
     ]).filter(g=>g.length>1)
@@ -21921,7 +21965,11 @@ globalThis.TribeRanges=(()=>{
       for(let j=i+1;j<rows.length;j++){
         const b=rows[j],same=a.source&&a.source===b.source&&a.segment===b.segment
         const overlap=same&&a.start!==null&&b.start!==null&&a.start<b.end&&b.start<a.end
-        const repeated=a.ref&&a.ref===b.ref&&a.segment===b.segment
+        const reused=a.ref&&a.ref===b.ref
+        const repeated=reused&&a.source===b.source&&a.segment===b.segment
+        // A reference label can be reused after a cut or on a second
+        // camera. Flag it separately. It cannot join the two timelines.
+        if(reused&&!repeated)continuity.push({a:i+1,b:j+1})
         const reversed=same&&a.start!==null&&b.start!==null&&a.start>b.start
         if(!(overlap||repeated||reversed))continue
         const disagree=[]
@@ -21968,7 +22016,7 @@ globalThis.TribeRanges=(()=>{
           return count?[{name,count}]:[]
         })})
     }
-    return {rows,warnings,mixed,comparisons}
+    return {rows,warnings,mixed,comparisons,continuity}
   }
 
   // A clip is an interval, not a timestamp for each individual event.
@@ -22048,7 +22096,7 @@ globalThis.TribeRanges=(()=>{
     function render(){
       for(const k of ['Grid','Rows','Note','Warning'])node(k).replaceChildren()
       if(!clips.length)return
-      const {rows,warnings,mixed,comparisons}=review(packet(clips),unit)
+      const {rows,warnings,mixed,comparisons,continuity}=review(packet(clips),unit)
       for(const u of ['A','B'])node(u).setAttribute('aria-pressed',String(u===unit))
       comparisons.forEach((r,i)=>{
         const b=add(node('Grid'),'button','',String(i+1))
@@ -22098,6 +22146,8 @@ globalThis.TribeRanges=(()=>{
           w.disagree.length?'incompatible steps '+w.disagree.join(', '):'',
           ...(w.observations||[]).map(({key,left,right})=>unit+' '+key+' differs ('+
             options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
+      for(const pair of continuity)issues.push('Clips '+pair.a+' and '+pair.b+
+        ' · same reference across sources or segments. Continuity unknown. Review separately.')
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
       const order=eventOrder(packet(clips),unit),lines=[]

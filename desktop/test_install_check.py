@@ -127,7 +127,7 @@ class InstallTests(unittest.TestCase):
             receipt = root / "install-receipt.json"
             valid = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior[old], toSha256=full[name],
                          samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
-                         project="a"*64, draft="d"*64, rolledBack=True, retried=True,
+                         project="a"*64, draft="d"*64, sampleDigest="1"*64, rolledBack=True, retried=True,
                          interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64,
                          verifiedExits=upgrade.STAGES)
             with (patch.dict(os.environ, self.github, STUDIO_INSTALL_EDITION=edition),
@@ -337,7 +337,7 @@ class InstallTests(unittest.TestCase):
                 (work / "Performance.mid").write_bytes(b"external file")
                 (work / "profile").mkdir()
                 (work / "profile/song").write_bytes(b"earlier")
-                data = dict(project=pack.checksum(work / "Performance.mid"), draft="d"*64, checkpoint="b"*64)
+                data = dict(project=pack.checksum(work / "Performance.mid"), draft="d"*64, checkpoint="b"*64, sampleDigest="1"*64)
                 (work / "earlier.json").write_text(json.dumps(data))
                 return
             label = "pending" if phase == "open" else phase
@@ -1163,7 +1163,7 @@ class InstallTests(unittest.TestCase):
         digests = {name: "f"*64}
         item = dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior, toSha256=digests[name],
                     samples=3, reopened=True, restarted=True, removed=True, checkpoint="c"*64,
-                    project="a"*64, draft="d"*64, rolledBack=True, retried=True,
+                    project="a"*64, draft="d"*64, sampleDigest="1"*64, rolledBack=True, retried=True,
                     interruptedAt=upgrade.INTERRUPTED, snapshotSha256="b"*64, restoredSha256="b"*64,
                     verifiedExits=upgrade.STAGES)
         upgrade.verify(runner, digests, {name: item})

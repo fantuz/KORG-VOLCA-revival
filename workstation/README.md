@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.35
+# Volca Revival Studio 2.36
+
+**[2.36 guide](guide-2.36.md)** · Check a dense start, review early scene reads and MIDI releases, distinguish record readiness from saves and protect a Windows upgrade.
 
 **[2.35 guide](guide-2.35.md)** · Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts.
 

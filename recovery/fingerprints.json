@@ -5,7 +5,7 @@
       "model": "bass",
       "version": "1.02",
       "released": "2019-09-10",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-28",
       "support": "https://www.korg.com/us/support/download/software/0/140/4365/",
       "member": "volcabass_sys_0102.wav",
       "observations": []
@@ -14,7 +14,7 @@
       "model": "keys",
       "version": "1.03",
       "released": "2019-09-10",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-28",
       "support": "https://www.korg.com/us/support/download/software/0/138/4366/",
       "member": "volcakeys_sys_0103.wav",
       "observations": []
@@ -23,7 +23,7 @@
       "model": "kick",
       "version": "1.05",
       "released": "2019-09-10",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-28",
       "support": "https://www.korg.com/us/support/download/software/0/726/3497/",
       "member": "volca_kick_sys_0105.wav",
       "observations": []
@@ -49,7 +49,7 @@
       "model": "fm",
       "version": "1.07",
       "released": "2019-09-10",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-28",
       "support": "https://www.korg.com/us/support/download/software/0/558/3012/",
       "member": "volca_fm_sys_1_0107.wav",
       "observations": []
@@ -58,10 +58,27 @@
       "model": "fm",
       "version": "1.07",
       "released": "2019-09-10",
-      "reviewed": "2026-12-14",
+      "reviewed": "2026-12-28",
       "support": "https://www.korg.com/us/support/download/software/0/558/3012/",
       "member": "volca_fm_sys_2_0107.wav",
       "observations": []
+    },
+    {
+      "model": "nubass",
+      "version": "1.07",
+      "released": "2021-07-12",
+      "reviewed": "2026-12-31",
+      "support": "https://www.korg.com/us/support/download/software/0/820/4364/",
+      "member": "volca_nubass_updater_0107/volca_nubass_sys_0107.wav",
+      "observations": [
+        {
+          "reviewed": "2026-12-28",
+          "source": "https://github.com/cboshuizen/volca-nubass-mod/blob/aa86c52c75f5ef0655dde3b1127d6d0b84616bc3/nubass_mod/patches_1_15.json#L3",
+          "file": "volca_nubass_updater_0107/volca_nubass_sys_0107.wav",
+          "layer": "payload",
+          "sha256": "9608d44a8a65e418f48902019144012c74add3f93fe86e3b0bce979de28598be"
+        }
+      ]
     }
   ]
 }

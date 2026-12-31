@@ -187,10 +187,10 @@ globalThis.TribePorts=(()=>{
       if(status>>4===8)releases.set(id,lastStamp)
       if(status>>4===14){wheels.add(ch);resets.add(ch)}
     }
-    function stop(){
+    function stop(detached=false){
       // Clearing the queue can remove a pending note-off. Release every key
       // whose off might still be pending, including notes from the last loop.
-      if(connected(port)){
+      if(!detached&&connected(port)){
         const time=now()
         let cleared=false
         // A due watchdog or final batch has nothing behind it. Its Note
@@ -478,6 +478,17 @@ globalThis.TribePorts=(()=>{
       }else guard(wall)
     }
     return {advance,stop,clock,history,get finishing(){return finishTime>now()},revise(plan){pending=plan},
+      // A timed send is only a request. Keep both categories when a
+      // sounding part and a queued release coexist during a disconnect.
+      releaseCounts(){
+        const time=now()
+        let pending=0,queued=0
+        for(const end of releases.values()){
+          if(end===Infinity&&guardAt===undefined)pending++
+          else if((end===Infinity?guardAt:end)>time)queued++
+        }
+        return {pending,queued}
+      },
       get releaseState(){
         if(!follower&&!replay)return ''
         if(guardAt!==undefined)return 'guarded'
@@ -676,10 +687,10 @@ globalThis.TribePorts=(()=>{
     }
     const inspect=$('readClockHistory')
     if(inspect)inspect.onclick=()=>$('clockHistory').textContent=clockSummary()
-    function silence(){
+    function silence(detached=false){
       if(playback?.clock)lastClock=playback.history()
       input.release()
-      playback?.stop()
+      playback?.stop(detached)
       playback=null
     }
     function clockChanged(){
@@ -739,9 +750,11 @@ globalThis.TribePorts=(()=>{
           if(jitter.active)jitter.receive(e,now())
           input.receive(e,lanes)
         }:null,
-        detach(lost){
+        detach(lost,port,queue){
           jitter?.select(false,[])
-          silence()
+          const disconnected=lost&&type==='output'
+          const risk=disconnected&&playback?.releaseCounts()
+          silence(disconnected)
           calibration.select(null,lost)
           if(type==='input'){
             inCC.checked=false
@@ -752,7 +765,9 @@ globalThis.TribePorts=(()=>{
           }
           if(lost){
             stop('disconnect')
-            status('MIDI '+type+' disconnected. Reconnect and select it again.'+(type==='output'?' Releases unconfirmed. Check held notes before playing.':''))
+            const detail=risk?' '+risk.pending+' pending · '+risk.queued+' queued · queue cancellation '+queue+'.':''
+            status('MIDI '+type+' disconnected. Reconnect and select it again.'+
+              (disconnected?' Releases unconfirmed.'+detail+' Check held notes before playing.':''))
           }
         }
       },browser)

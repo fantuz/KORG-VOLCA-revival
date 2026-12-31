@@ -3,15 +3,19 @@
 // Count absent inputs separately from present blocks below threshold.
 module.exports=function signal235(){
   class Signal extends AudioWorkletProcessor{
-    constructor(){
+    constructor(options){
       super()
+      this.reportFirst=options?.processorOptions?.reportFirst
       this.stages=Array.from({length:4},()=>({frame:null,missing:0,quiet:0,afterDryMissing:0,afterDryQuiet:0}))
       this.first=null
       this.deltas={blocks:0,count:0,afterDry:0,max:0,first:[]}
     }
     process(inputs,outputs){
       const stages=this.stages,afterDry=stages[1].frame!==null
-      this.origin??=currentFrame
+      if(this.origin===undefined){
+        this.origin=currentFrame
+        if(this.reportFirst)this.port.postMessage({firstBlockFrame:currentFrame})
+      }
       const size=outputs[0][0].length,d=this.deltas
       d.blocks++
       if(this.next!==undefined&&currentFrame!==this.next){

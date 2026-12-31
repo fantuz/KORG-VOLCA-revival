@@ -2,6 +2,10 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.36
+
+Use the [release checklist](desktop/RELEASE.md). Run `node --test workstation/test_scene236.cjs monotribe/test_disconnect236.cjs`, `node workstation/test_ranges231_ui.cjs studio.html`, `node monotribe/test_reconnect235_ui.cjs` and `node workstation/compare_clock232.cjs --edits` with the rebuilt pages. For paired measurements run `node workstation/browser_pair236.cjs path/to/2.35/studio.html studio.html` on a quiet host. The [Mac study](.github/workflows/studio-mac-236.yml) uses both packaged editions. Keep inconclusive trials and lock refusals. The [source review](recovery/research.md) separates synthetic cases from optional checks on the private catalog.
+
 ## Studio 2.30
 
 Build the editors with `python -m workstation.bundle`, `python -m monotribe.page` and `python -m recovery.restore_page`. Use `python -m desktop.release --update` after changing versions. The [release process](desktop/RELEASE.md) covers staging, linked notes and integrity checks.

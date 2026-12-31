@@ -182,12 +182,18 @@ globalThis.TribeClock = (() => {
       unsubscribe?.()
       unsubscribe=null
       if (!port) return
+      let queue
       if(lost){
         lostRoute={id:port.id,name:port.name,manufacturer:port.manufacturer}
         // Pending output can return with timed messages still waiting.
-        if(type==='output')try{port.clear?.()}catch{}
+        if(type==='output'){
+          queue='unavailable'
+          try{
+            if(typeof port.clear==='function'){port.clear();queue='requested'}
+          }catch{queue='failed'}
+        }
       }
-      notify(lost,port)
+      notify(lost,port,queue)
       const remaining=owners.get(port)-1
       if (remaining) owners.set(port,remaining)
       else {

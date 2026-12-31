@@ -23,6 +23,16 @@ class FingerprintTests(unittest.TestCase):
         rows = fp.report(self.catalog, self.register)
         self.assertEqual(next(r for r in rows if r["model"] == "beats")["published"], "unresolved")
 
+    def test_nubass_member_and_bass_component_are_different_scopes(self):
+        rows = fp.report(self.catalog, self.register)
+        self.assertEqual({r["model"] for r in rows if r["published"] == "published_match"},
+                         {"nubass", "beats"})
+        self.assertEqual(next(r["published"] for r in rows if r["model"] == "bass"), "unresolved")
+        nu = next(r for r in self.register["reviews"] if r["model"] == "nubass")
+        nu["observations"][0]["file"] = nu["member"].split("/")[-1]
+        with self.assertRaises(ValueError):
+            fp.report(self.catalog, self.register)
+
     def test_conflict_does_not_erase_other_source(self):
         self.entry["observations"].append(dict(self.ref, source="https://example.net/other",
                                               sha256="1"*64))

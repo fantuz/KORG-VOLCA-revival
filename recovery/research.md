@@ -1,5 +1,22 @@
 # Independent firmware research
 
+## 31 December 2026 · Following up on [issue #80](https://github.com/fantuz/KORG-VOLCA-revival/issues/80#issuecomment-8143899429)
+
+**Bass 1.02.** The two local readers agreed on the 65,536-byte image and trailer from the cataloged transfer. The final 8,192 bytes (offsets 57,344 through 65,535 inclusive) match the [REWORKD reference](https://github.com/labestiaroot/vbassreworkd/blob/f3d935b3a074ea1ee72d2fa00ac182d84ef025ea/scripts/build-reworkd.mjs#L17-L25) and [comparison scope](https://github.com/labestiaroot/vbassreworkd/blob/f3d935b3a074ea1ee72d2fa00ac182d84ef025ea/scripts/build-reworkd.mjs#L182-L193). The author identifies this section as PSoC data. It cannot establish panel identity, installed contents, settings, or a route back without SYNC. The two readers share one input. Keep the full WAV open in the [register](fingerprints.md).
+
+**NuBass 1.07.** The independently published stock WAV value agrees with the local catalog. The archived ZIP and its named member passed their digest checks again. The two local readers agreed on all 114,688 decoded bytes and the trailer. The unofficial 1.15 output has a different scope. The two acquisition histories remain unknown.
+
+With the original privately stored archives, run `python -m recovery.source_review bass` and `python -m recovery.second_reader nubass`. Both commands compare in memory and export no image. Without those archives use `python -m recovery.fingerprints report` and `python -m recovery.source_review demo`. The latter uses invented observations and compares only listed records from one unit.
+
+| Replay question | Evidence and next check |
+| --- | --- |
+| Would an audible ribbon prove restoration on MONOTRIBE? | [acidtribe v37](https://github.com/rikardrapp-art/acidtribe/blob/3dc460c1a2a54611a24d5eb9b259e05300cceddb/MANUAL.md#L89-L110) describes default calibration and losing extension pages during recalibration. The synthetic check flags the fallback and all seven missing pages even when the song and page 1 agree. Apply only to that modification. Keep A and B separate. |
+| Can the editor fill missing replies on FM2? | The [STROMBOLI 1.31.9 test](https://github.com/mongio/stromboli-fm2/blob/536f56ef25eaa25018acee844d3fe64ebe89f41a/docs/en/TROUBLESHOOTING.md#L33) reports defaulted fields. The demo rejects two unobserved extensions even when their digests happen to match. Original FM 1.07 remains a separate two-stage investigation. |
+| Does a blinking step 10 mean Modular 1.10? | Preserve the [reported LED sequence and transfer failure](https://github.com/timandtheocean/volca-modular/issues/1) separately. Leave the installed version unknown. [KORG publishes 1.08](https://www.korg.com/us/support/download/software/0/808/4198/). |
+| Should Drum POLY2 disable choke between parts 5 and 6? | [The report](https://github.com/hj-oja/vdcf/issues/16) lacks a tested version and conflicts with the [author’s notes](https://github.com/hj-oja/vdcf/blob/3a302eca6543febaa8db9bce133413cfcf6d006c/README.md#L121). Compare the same two hits with POLY2 on and off once a versioned observation exists. Keep both interpretations open. |
+
+[Recording timelines](../workstation/guide-2.36.md#save-evidence) now retain an observed REC arming action independently of completed saves. None of these checks demonstrates physical recovery.
+
 ## 27 December 2026 · A blinking REC lamp has two explanations
 
 [KORG's recording instructions, page 15](https://cdn.korg.com/us/support/download/files/b31960163ea90723ac54fcc13305f9d7.pdf#page=15) describe a stopped tap that arms recording. REC blinks and another tap can make it go dark. That gives a concrete alternative explanation even for a blink followed by darkness.

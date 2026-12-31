@@ -17,6 +17,8 @@
 
 **[Check both original FM stages](https://fantuz.github.io/KORG-VOLCA-revival/fm.html)** · [Two-reader results](recovery/fm_reader.md) · [FM recovery and sound banks](recovery/fm_evidence.md) · [Keys Glide](firmware/keys_variant.md)
 
+**[Studio 2.36](workstation/guide-2.36.md)** · Review cold starts and early scene reads, inspect interrupted MIDI releases and compare saved work after a blocked Windows upgrade. [Recovery findings](recovery/research.md) · [Release tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
+
 **[Studio 2.35](workstation/guide-2.35.md)** · [Measurements and limitations](workstation/results-2.35.md) · Compare cold starts, check edits during scene changes, reconnect MONOTRIBE MIDI and separate camera cuts.
 
 **[Studio 2.34](workstation/guide-2.34.md)** · Compare dense starts and late chords, check MIDI release risks before replay and put recorded MONOTRIBE events in order. [2.34 measurements](workstation/results-2.34.md) · [Release checks](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
@@ -57,19 +59,23 @@ Arrange a set, rehearse a loop and record a WAV in your browser. Start with the 
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio%20Web-365aa2?style=for-the-badge" alt="Play Studio in your browser"></a>
   <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/badge/Download-Releases-16794b?style=for-the-badge&amp;logo=github" alt="Download from GitHub Releases"></a>
   <br>
-  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.35.0">Studio 2.35</a>
+  <a href="workstation/README.md">Handbook</a> · <a href="workstation/distribution.md">Installation and checksums</a> · <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0">Studio 2.36</a>
 </p>
 
-| Studio 2.35 | Choose your download |
+| Studio 2.36 | Choose your download |
 | --- | --- |
-| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.35.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-windows-x64.zip) |
-| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-macos-x64.dmg) |
-| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/volca-revival-studio_2.35.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-linux-amd64.tar.gz) |
+| [Stable web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64.zip) |
+| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-x64.dmg) |
+| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/volca-revival-studio_2.36.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-linux-amd64.tar.gz) |
 
-Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/SHA256SUMS.txt) for all seven downloads. Desktop packages lack publisher signatures and Apple notarization. Keep system protections enabled. [Older versions and synthetic checks](workstation/history-2.7.md)
+Use the [same SHA-256 list](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/SHA256SUMS.txt) for all seven downloads. Desktop packages lack publisher signatures and Apple notarization. Keep system protections enabled. [Older versions and synthetic checks](workstation/history-2.7.md)
 
-## Try Studio 2.35
+## Try Studio 2.36
+
+* [Check early reads during scene changes](workstation/guide-2.36.md#scene-changes).
+* [Understand a disconnected output](workstation/guide-2.36.md#midi-releases).
+* [Distinguish an armed recorder from a confirmed save](workstation/guide-2.36.md#save-evidence).
 
 * [Check a cold start and scene edits](workstation/guide-2.35.md#starting-a-set).
 * [Reconnect a MIDI device](workstation/guide-2.35.md#reconnect-midi) and check both routes.
