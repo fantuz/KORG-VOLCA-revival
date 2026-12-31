@@ -26,6 +26,8 @@ node workstation/test_projects240_ui.cjs
 node workstation/test_set239_ui.cjs studio.html
 node workstation/test_edge240_ui.cjs
 node workstation/test_edge240_ui.cjs --headed
+node workstation/test_benchmark.cjs studio.html --browser=msedge --runs=2 --require-audio
+node workstation/test_benchmark.cjs studio.html --browser=firefox --runs=2 --require-audio
 node workstation/test_show239_ui.cjs studio.html
 node workstation/test_show239_ui.cjs studio.html --browser=firefox
 ```

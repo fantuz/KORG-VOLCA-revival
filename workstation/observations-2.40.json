@@ -6115,5 +6115,175 @@
       }
     }
   },
-  "archive": "c2be1baaae0a4e30c6d9df2985d7a94919e611d8c872aee40204353a7707b618"
+  "archive": "c2be1baaae0a4e30c6d9df2985d7a94919e611d8c872aee40204353a7707b618",
+  "windowsReference": [
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "run": 1,
+      "mode": "balanced",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 429,
+      "leadMs": 35,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 36,
+      "maxResidualMs": 0.418,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 8,
+        "marginMs": 136.333
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "run": 1,
+      "mode": "live",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 102,
+      "leadMs": 24,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 10,
+      "maxResidualMs": 0.356,
+      "longestWake": {
+        "windowMs": 36,
+        "nextStep": 2,
+        "marginMs": 161.5
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "run": 2,
+      "mode": "live",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 348,
+      "leadMs": 24,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 11,
+      "maxResidualMs": 0.356,
+      "longestWake": {
+        "windowMs": 36,
+        "nextStep": 12,
+        "marginMs": 33.333
+      }
+    },
+    {
+      "browser": "firefox",
+      "version": "153.0",
+      "run": 2,
+      "mode": "balanced",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 171,
+      "leadMs": 35,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 22,
+      "maxResidualMs": 0.418,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 11,
+        "marginMs": 151.333
+      }
+    },
+    {
+      "browser": "msedge",
+      "version": "159.0.4402.78",
+      "run": 1,
+      "mode": "balanced",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 330.1,
+      "leadMs": 35,
+      "lateVoices": 0,
+      "late": 1,
+      "restarts": 1,
+      "maxGapMs": 626.2,
+      "maxResidualMs": 462.091,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": 3,
+        "marginMs": -426.833
+      }
+    },
+    {
+      "browser": "msedge",
+      "version": "159.0.4402.78",
+      "run": 1,
+      "mode": "live",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 124.7,
+      "leadMs": 24,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 9.2,
+      "maxResidualMs": 0.056,
+      "longestWake": {
+        "windowMs": 36,
+        "nextStep": null,
+        "marginMs": null
+      }
+    },
+    {
+      "browser": "msedge",
+      "version": "159.0.4402.78",
+      "run": 2,
+      "mode": "live",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 125.5,
+      "leadMs": 24,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 9.8,
+      "maxResidualMs": 0.056,
+      "longestWake": {
+        "windowMs": 36,
+        "nextStep": 4,
+        "marginMs": 32.167
+      }
+    },
+    {
+      "browser": "msedge",
+      "version": "159.0.4402.78",
+      "run": 2,
+      "mode": "balanced",
+      "status": "ok",
+      "rate": 48000,
+      "attacks": 6,
+      "startupMs": 165.9,
+      "leadMs": 35,
+      "lateVoices": 0,
+      "late": 0,
+      "restarts": 0,
+      "maxGapMs": 21.1,
+      "maxResidualMs": 0.276,
+      "longestWake": {
+        "windowMs": 75,
+        "nextStep": null,
+        "marginMs": null
+      }
+    }
+  ]
 }
