@@ -94,6 +94,18 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.35 results](workstation/results-2.35.md)** · Both builds delivered 2,880 markers. A release reference minute restarted. The independent Intel run had five late voices. Three Windows Setup attempts were refused after exit. Preserve those cases alongside the passing receipts.
 
+**[Studio 2.36 results](workstation/results-2.36.md)** · Across three builds, all 8,640 markers arrived. A restart and 25 late voices in short Intel runs remain visible in the traces. Three installations of the same Windows Setup package completed 108 file checks without a denied read. The separate held-reader test refused both exits.
+
+### Proposed Studio 2.37 priorities
+
+1. [Recording evidence](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Compare conflicting events in overlapping MONOTRIBE recordings. Keep independent A/B evidence, camera cuts and unknown times. Exercise reordered, older and mixed timelines. Track the [unmatched Bass WAV](recovery/research.md) separately from the component digest.
+2. [Intel starts](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Move the drum between early and late positions in the same chord. Repeat the long eleventh call and the prepared browser misses with the same 44 ms lead. Keep first-signal latency and last-voice margin separate.
+3. [Clock progress](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) · Capture consecutive poll intervals around flat audio readings and callbacks with advancing audio. [Replay Live steps 3, 47 and 53](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) and the Stage opening while checking how late an edit can still land.
+4. [MONOTRIBE MIDI](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Sweep a 65 ms stall across the pulse cycle. Compare queue depth, preserved edits and received Note Off times. Keep receiver loss distinct from sender cancellation.
+5. [Windows](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Reacquire a file between a clear exit and the replacement check. Preserve the original files, refuse the replacement and verify a fresh retry. Keep the existing two-second acceptance window.
+
+### Previous milestones
+
 **[Studio 2.36](workstation/guide-2.36.md) priorities**
 
 1. [Windows recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Prioritize the first restart and final retry. Follow an independent reader across both exits and compare an idle profile with an imported project. Retain refusal and recovery as separate outcomes. Verify rollback, retry and the saved project on the original path and across drives.

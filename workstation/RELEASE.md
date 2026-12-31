@@ -1,4 +1,4 @@
-# Studio 2.36 · Early scene reads and interrupted MIDI releases
+# Early scene reads and interrupted MIDI releases
 
 **[Studio 2.36 guide](../workstation/guide-2.36.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 

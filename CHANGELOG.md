@@ -2,7 +2,7 @@
 
 ## [Studio 2.36 · Early scene reads and interrupted MIDI releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.36.0)
 
-[Field guide](workstation/guide-2.36.md) · [Mac study](.github/workflows/studio-mac-236.yml) · [Source review](recovery/research.md) · [Tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
+[Field guide](workstation/guide-2.36.md) · [Timing and installation results](workstation/results-2.36.md) · [Mac study](.github/workflows/studio-mac-236.yml) · [Source review](recovery/research.md) · [Tracking](https://github.com/fantuz/KORG-VOLCA-revival/issues/283)
 
 Moves drive curve setup out of Play, measures voice preparation and protects three delayed Balanced passages. MONOTRIBE reports release requests on disconnect and distinguishes REC readiness from saving. Windows rehearsals compare sample digests and follow a controlled reader across two exits.
 

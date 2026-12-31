@@ -17,6 +17,7 @@ class ReleaseTests(unittest.TestCase):
         files[package.NAME + ".zip"] = 535_321
         files["SHA256SUMS.txt"] = 808
         title, body = release.render(files)
+        self.assertEqual(title.count(f"Studio {package.PUBLIC}"), 1)
         self.assertNotIn("Preview", title)
         self.assertNotIn("-beta.", title)
         self.assertNotIn("](../", body)
