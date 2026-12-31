@@ -44,6 +44,16 @@ class SourceReviewTests(unittest.TestCase):
             self.assertEqual(len(review.compare_records(model, dict(unit="A", records={}), before)
                                  ["exceptions"]), len(roles))
 
+    def test_partial_delivery_and_startup_do_not_establish_preservation_or_stock_return(self):
+        model = "acidtribe-v43-audio"
+        rows = {r: dict(digest="a"*64, observed=True) for r in review.SCOPES[model]}
+        copy = {r: rows[r] for r in ("second-stage", "startup")}
+        for unit in ("A", "B"):
+            result = review.compare_records(model, dict(unit=unit, records=rows), dict(unit=unit, records=copy))
+            self.assertEqual(result["exceptions"], dict.fromkeys(("first-stage", "song", "ribbon", "stock-return"), "missing"))
+            self.assertFalse(result["listed_records_match"])
+            self.assertEqual(result["physical_restore"], "unverified")
+
     def test_visible_page_and_all_eight_page_digests_cannot_establish_clock_or_edit_choice(self):
         model = "acidtribe-v43"
         records = {role: dict(digest="a"*64, observed=True) for role in review.SCOPES[model]}

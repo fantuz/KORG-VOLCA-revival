@@ -75,15 +75,20 @@ globalThis.RecoveryTransaction=(()=>{
     const expected=await R.open(data,pin,refs)
     return write({},expected,pin,interrupt)
   }
-  async function rehearse({data,pin},refs){
+  async function rehearse({data,pin},refs,baseline=null){
     const expected=await R.open(data,pin,refs)
-    // Use a distinct, known-good prior workspace even if the target is the demo.
-    const previous=R.fixture(refs)
-    previous.format='revival-virtual-rig/2'
-    previous.preservation=Preservation.empty()
-    previous.preservation.manual.bass.note='Before rehearsal'
-    previous.units.bass.config.clock=expected.units.bass.config.clock==='internal'?'external':'internal'
-    const original=await R.backup(previous,refs)
+    // A selection rehearsal starts from a checked, disposable copy of the
+    // current workspace. The existing full-file drill uses a synthetic set.
+    let original=baseline
+    if(!original){
+      const prior=R.fixture(refs)
+      prior.format='revival-virtual-rig/2'
+      prior.preservation=Preservation.empty()
+      prior.preservation.manual.bass.note='Before rehearsal'
+      prior.units.bass.config.clock=expected.units.bass.config.clock==='internal'?'external':'internal'
+      original=await R.backup(prior,refs)
+    }
+    const previous=await R.open(original.data,original.pin,refs)
     const slot={active:await stage(original,refs),pending:null}
     let rollbacks=0
     for(const point of boundaries){

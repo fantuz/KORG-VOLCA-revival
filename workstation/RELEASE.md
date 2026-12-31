@@ -1,4 +1,6 @@
-# Delayed chords, MIDI Stop and overlapping recordings
+# Selective restore rehearsals and MIDI clock loss
+
+**[Studio 2.38 guide](../workstation/guide-2.38.md)** · [Open Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · Windows and Linux validation builds only. The download table still points to 2.36 while both Mac builds are on hold.
 
 **[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measured results](../workstation/results-2.37.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
@@ -24,6 +26,8 @@
 
 | Feature | Try it |
 | --- | --- |
+| [Rehearse a restore](../workstation/guide-2.38.md#seven-instruments) | Verify a selective restore, ten rollbacks and a clean retry without changing the workspace. |
+| [Incoming clock](../workstation/guide-2.38.md#incoming-clock-loss) | Check pending and queued releases at the last pulse. |
 | [Live timing](../workstation/guide-2.37.md#timing-activity) | Check the last opening voice, delayed chords and progress of the audio clock across a stall. |
 | [MIDI Stop](../workstation/guide-2.37.md#stopping-monotribe-live) | Review releases at a clock restart and test Stop with positive output trim. |
 | [Recording overlaps](../workstation/guide-2.37.md#recording-overlaps) | Select a conflicting save or startup label to inspect its clip on A or B. |

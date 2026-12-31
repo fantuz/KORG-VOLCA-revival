@@ -1,5 +1,12 @@
 # Release notes
 
+## [Studio 2.38](workstation/guide-2.38.md) · Web and validation builds
+
+* Rehearse selective restores and export a coverage report for seven independent virtual instruments.
+* Inspect the last external MIDI clock pulse and its outstanding releases separately from Stop.
+* Replay three archived Intel wake sequences in muted audio and check drum edits around 6 ms.
+* Measure late Windows sharing transitions with closer spacing and preserve the original refusal. The complete release stays on 2.36 during the Mac hold.
+
 ## [Studio 2.37 · Web editor and validation builds](workstation/guide-2.37.md)
 
 [Paired results](workstation/results-2.37.md) · [Four-clip example](workstation/overlap-2.37.md) · [Recorded observations](workstation/observations-2.37.json)

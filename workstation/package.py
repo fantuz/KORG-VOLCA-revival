@@ -12,7 +12,7 @@ from . import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.37.0"
+VERSION = "2.38.0"
 PUBLIC = VERSION.removesuffix(".0")
 DEST = ROOT / f"build/releases/studio-{PUBLIC}"
 NAME = f"Volca-Revival-Studio-{PUBLIC}-portable"
@@ -28,6 +28,7 @@ DOCS = {
     "monotribe/scenes.md": "monotribe-scenes.md",
     "recovery/monotribe_original.md": "monotribe-original.md",
     "workstation/mac-timing-2.31.md": "mac-timing-2.31.md",
+    "workstation/guide-2.38.md": "guide-2.38.md",
     "workstation/guide-2.37.md": "guide-2.37.md",
     "workstation/guide-2.36.md": "guide-2.36.md",
     "workstation/guide-2.35.md": "guide-2.35.md",
@@ -270,7 +271,7 @@ Open monotribe.html for MONOTRIBE Live. In Studio choose Try Ribbon Relay,
 then Monotribes and Live original to audition the source or export its WAV.
 Open monotribe.html and choose Try scene take, then Replay take.
 For recording and recovery, see guide-2.28.md and monotribe-recovery.md.
-See guide-2.37.md for overlapping recordings, MIDI Stop and timing activity. See guide-2.36.md for clock and release diagnostics, Windows rollback and preservation. See guide-2.35.md for scene changes and reconnecting MIDI. See guide-2.34.md for the output monitor, scene deadlines and MIDI releases. See guide-2.33.md for warm starts, sync and timeline comparisons. See guide-2.32.md for Play, clock history and save evidence. See guide-2.31.md for recording timelines and mac-timing-2.31.md for startup and clock checks.
+See guide-2.38.md for selective rehearsal and clock loss. See guide-2.37.md for overlapping recordings, MIDI Stop and timing activity. See guide-2.36.md for clock and release diagnostics, Windows rollback and preservation. See guide-2.35.md for scene changes and reconnecting MIDI. See guide-2.34.md for the output monitor, scene deadlines and MIDI releases. See guide-2.33.md for warm starts, sync and timeline comparisons. See guide-2.32.md for Play, clock history and save evidence. See guide-2.31.md for recording timelines and mac-timing-2.31.md for startup and clock checks.
 Open restore.html for a virtual rehearsal, fm.html to check stock file
 identities, keys.html to compare motion and replay.html to inspect timing.
 These separate examples work offline. No instrument is accessed.

@@ -7,7 +7,8 @@ const path=require('node:path')
 const {instrument}=require('../monotribe/test_rehearsal_ui.cjs')
 const model=require('../monotribe/performance.js')
 const source=fs.readFileSync(path.resolve(__dirname,'../docs/monotribe.html'),'utf8')
-const sweep=process.argv.includes('--sweep')
+const repeat=process.argv.includes('--repeat')
+const sweep=repeat||process.argv.includes('--sweep')
 const edits=sweep||process.argv.includes('--edits')
 const {receive}=require('../monotribe/scene_receiver_ui.cjs')
 const token='liveClock&&overdub&&cancellable?50:25'
@@ -102,7 +103,7 @@ async function trial(browser,lead,pause,pair){
         }
       }
       rehearse.begin({tempos:[192,192],mode:'master',load:false})
-    },{gap:pause,edits,phase:sweep?[0,3,6,9,12][pair]:0,src:sweep?'('+receive.toString()+')()':null})
+    },{gap:pause,edits,phase:sweep?[0,3,6,9,12][pair%5]:0,src:sweep?'('+receive.toString()+')()':null})
     await page.waitForFunction(()=>rehearse.done,null,{timeout:14000})
     const report=await page.evaluate(()=>{
       const data=rehearse.finish()
@@ -133,7 +134,7 @@ async function trial(browser,lead,pause,pair){
 async function main(){
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
-    for(const [pair,delay] of (sweep?Array(5).fill(65):edits?[55,55,65,65,75,75,85,85]:[52,52,45,45,85,85]).entries())
+    for(const [pair,delay] of (sweep?Array(repeat?15:5).fill(65):edits?[55,55,65,65,75,75,85,85]:[52,52,45,45,85,85]).entries())
       for(const lead of pair%2?[50,25]:[25,50])await trial(browser,lead,delay,pair)
   }finally{await browser.close()}
 }

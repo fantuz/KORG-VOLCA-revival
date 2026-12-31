@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.37.0'
+const releaseVersion = '2.38.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -195,6 +195,15 @@ app.whenReady().then(async () => {
     const rollbacks=Number.parseInt(control('prDrillResult').textContent,10)
     if(rollbacks!==10 || JSON.stringify(p)!==beforeLibrary || ports.access)
       throw Error('Interrupted restore rehearsal failed')
+    control('prPractice').open=true
+    await libraryAction('prPracticeDemo')
+    control('prOnlySong').click()
+    await libraryAction('prPracticeSelection')
+    if(!control('prPracticeStatus').textContent.includes('Selection · 1 section · 10 of 10') ||
+       control('prPracticeRows').querySelectorAll('.prBox').length!==7 ||
+       JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Selective restore rehearsal failed')
+    control('prAll').click()
+    control('prPractice').open=false
     control('prTabFM').click()
     if(!control('prTakes').querySelector('details summary'))throw Error('Missing FM performance editor')
     await StudioCheckpoints.drill()
@@ -247,7 +256,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.37 synthetic rehearsal failed')
+      throw Error('Studio 2.38 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -262,7 +271,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.37 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.38 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

@@ -2,6 +2,28 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.38
+
+Keep Apple jobs paused. These commands use the current local checkout and muted Chromium with Playwright installed. No MIDI equipment, firmware or Mac runner is involved.
+
+```sh
+python -m recovery.restore_page
+python -m monotribe.page
+python -m workstation.bundle
+python -m workstation.package
+python -m unittest desktop.test_locks238 recovery.test_source_review recovery.test_fingerprints
+python -m recovery.source_review demo
+node --test workstation/test_preservation238.cjs monotribe/test_loss238.cjs
+node workstation/test_practice238_ui.cjs studio.html
+node workstation/render_stalls238.cjs studio.html
+node monotribe/scene_receiver_ui.cjs docs/monotribe.html --loss238
+node workstation/compare_clock232.cjs --repeat
+```
+
+For the paired local study, extract the **unaltered** 2.37 editor from commit `df706121eaa1a666c7e23b1304ae724731469d55`. In a fresh checkout run `node workstation/browser_pair237.cjs path/to/previous.html studio.html --studio238`. Both files are pinned by digest. The fixed 44 ms cases reverse drum order and version order. Two extra pairs retain the normal prepared lead. Use the final two dense pairs to inspect surrounding audio-clock readings. The historical output prefix `mac-238-local-pair` refers to the shared probe code. Record the actual platform separately.
+
+The Windows test fixture uses an independent reader through launch, reopen, reopen and launch on disposable profiles. Only error 32 after a failed gate qualifies for closer observation. Record both ends of a release interval and retain the failed result.
+
 ## Studio 2.37
 
 Read the [results](workstation/results-2.37.md) and run `node workstation/check_release237.cjs` at this checkpoint. It checks the retained measurements, both HTML digests, prior package digests, refusals and completed installation receipts. The versioned report covers Windows and Linux. A later editor changes its digest, so use the 2.37 evidence commit to replay this check.

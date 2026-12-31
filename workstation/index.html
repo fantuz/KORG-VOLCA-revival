@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.37</title>
+<title>Volca Revival Studio 2.38</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -168,7 +168,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.37</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.38</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -221,6 +221,20 @@
   <p>Create a backup, then save it encrypted or plain. Keep your passphrase and file digest separately. Local checkpoints are unencrypted.</p>
   <div class="prLine"><label class="prWide">Original SHA-256<input id="prDigest" autocomplete="off" spellcheck="false" maxlength="64" placeholder="Required for plain files · optional for encrypted"></label><button id="prInspect" class="prPrimary">Inspect file</button><button id="prOpen">Open backup</button></div>
   <p>Inspect a file to check its contents without opening it in your five recent backups.</p>
+  <details id="prPractice">
+   <summary>Rehearse a restore · seven instruments</summary>
+   <div class="prLedgerBody">
+    <p>Try the example, or run all 13 trials on a backup and choose sections below. Studio restores into a temporary copy, interrupts it ten times, then retries. Your workspace and undo point stay intact.</p>
+    <div class="actions">
+     <button id="prPracticeDemo">Try seven instruments</button>
+     <button id="prPracticeSelection" disabled>Rehearse selection</button>
+     <button id="prPracticeExport" disabled>Save rehearsal report</button>
+    </div>
+    <p id="prPracticeStatus" role="status">Virtual records only. No device access.</p>
+    <div id="prPracticeRows"></div>
+    <p>The report contains section choices and coverage counts. Save your backup and recording timelines separately. A musical record cannot verify device memory, firmware or calibration.</p>
+   </div>
+  </details>
   <details id="prCompareBackups">
    <summary>Compare two backups</summary>
    <div class="prLedgerBody">
@@ -903,6 +917,7 @@
 <script src="archive_compare.js"></script>
 <script src="tribe_ranges.js"></script>
 <script src="tribe_sync.js"></script>
+<script src="preservation_drill.js"></script>
 <script src="preserve.js"></script>
 </body>
 </html>

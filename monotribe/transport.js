@@ -502,6 +502,7 @@ globalThis.TribeTransport=(()=>{
         }
         const skipped=armed&&e.type==='continue'
         const release=e.type==='loss'&&replay&&io.releaseState
+        if(e.type==='loss'&&replay)io.rememberLoss?.(pulseTime)
         halt(['loss','disconnect'].includes(e.type)?e.type:'stop',e.type==='start')
         if(skipped)notice('Scene take cancelled. Arm again and send MIDI Start to begin at step 1.')
         if(['start','disconnect','locate'].includes(e.type))phase=0
