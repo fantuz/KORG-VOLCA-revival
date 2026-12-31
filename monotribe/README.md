@@ -1,5 +1,7 @@
 # Monotribe · Two virtual instruments
 
+**[Play MONOTRIBE Solo](https://fantuz.github.io/KORG-VOLCA-revival/solo.html)** · Open a standalone instrument with six patches, MIDI input and three drums. [Compare the signal path and filter measurements](solo.md).
+
 **[Play Ribbon Relay in Studio](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Original Flux and drums](../workstation/native.md) · [Overdub while playing](overdub.md) · [Calibrate each MIDI output](calibration.md)
 
 Choose **Load**, confirm, then press **Play**. Studio follows the exact gestures, including tied pitch changes, and keeps the intermediate drum hits. Try editing a row and using Undo.
