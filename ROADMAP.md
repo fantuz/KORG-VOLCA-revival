@@ -98,7 +98,19 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.37 results](workstation/results-2.37.md)** · The web and offline editors share the new timing display, early reads and recording evidence review. Mac builds are paused. Keep the complete [2.36 downloads](workstation/distribution.md) available. The [overlap example](workstation/overlap-2.37.md) demonstrates independent A and B review across a camera cut.
 
-**[Studio 2.38 results](workstation/results-2.38.md)** · Rehearse seven instruments on disposable copies, check the last MIDI pulse, review the muted Intel replays and compare four Windows exits under a reader with the normal upgrade. Both Mac runner types stay paused.
+**[Studio 2.39 results](workstation/results-2.39.md)** · [Rehearse a whole set](workstation/guide-2.39.md), inspect the previous MIDI queue and compare old and replacement drum hits across delayed scene changes. The complete release stays at 2.36 while both Apple runner types remain on hold.
+
+### Proposed Studio 2.40 priorities
+
+1. [Readiness review](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · Compare the same older projects in 2.32, 2.39 and the candidate on the same machine in both orders. Check import, edit, save and reopen, then extend the show across several sets with a pause during a scene transition. Count every missing marker, late voice and timing reset.
+2. [MIDI](https://github.com/fantuz/KORG-VOLCA-revival/issues/289) · Interrupt the clock with a sustained gate pending, a release already queued and a same-key retrigger. Test a returning device with a changed port ID and a driver that accepts cancellation but retains an event. Keep restart deliberate and report unknown receiver state.
+3. [Playback](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) · Recheck the [Edge opening delay](workstation/results-2.39.md#edge-startup) in a visible window and on a second host. Compare immediate and prepared starts, including scene and song boundary edits. Measure physical output separately when available. Keep both Apple runner types paused pending explicit clearance.
+4. [Windows recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Follow the two lock windows around 6.75 seconds. Compare anonymous console counts on ordinary and controlled reopens. Test a second reader appearing between the final check and the copy on a disposable target. Preserve the refusal, partial files and independent rollback records.
+5. [Preservation](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) · Reopen the set and all seven private record collections together. Flag missing or conflicting working, saved and startup observations for each unit. Continue the [source review](https://github.com/fantuz/KORG-VOLCA-revival/issues/80) without instrument writes.
+
+The [full distribution review](workstation/roadmap-2.40.md) still needs seven matching packages plus checksums and installation and rollback evidence for all six desktop packages. A web milestone can ship separately while the Mac hold continues.
+
+**[Studio 2.38 results](workstation/results-2.38.md)** · Rehearse seven instruments on disposable copies, check the last MIDI pulse, review the muted Intel replays and compare four Windows exits under a reader with the normal upgrade.
 
 ### Proposed Studio 2.39 priorities
 
