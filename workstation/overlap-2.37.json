@@ -1,0 +1,669 @@
+{
+  "format": "revival-monotribe-timeline/5",
+  "clips": [
+    {
+      "source": "Set camera",
+      "start": 3000,
+      "end": 4750,
+      "worksheet": {
+        "format": "revival-monotribe-sync/3",
+        "example": true,
+        "reference": "Clip 1 · opening, 00:03",
+        "units": {
+          "A": {
+            "position": "1",
+            "present": true,
+            "handoff": "First",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          },
+          "B": {
+            "position": "1",
+            "present": true,
+            "handoff": "Following",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          }
+        },
+        "transitions": {
+          "AB": {
+            "last": 875,
+            "next": 1000,
+            "expected": 125
+          },
+          "BA": {
+            "last": 1875,
+            "next": 2003,
+            "expected": 125
+          }
+        },
+        "cycles": [],
+        "panel": {
+          "A": {
+            "lights": [
+              "Lit",
+              "Blinking",
+              "Blinking",
+              "Dark",
+              "Unknown",
+              "Lit",
+              "Dark",
+              "Blinking"
+            ],
+            "lanes": [
+              [
+                true,
+                true,
+                true,
+                false,
+                null,
+                true,
+                false,
+                true
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                null,
+                true
+              ],
+              [
+                true,
+                null,
+                null,
+                false,
+                null,
+                null,
+                false,
+                null
+              ]
+            ]
+          },
+          "B": {
+            "lights": [
+              "Blinking",
+              "Dark",
+              "Lit",
+              "Unknown",
+              "Lit",
+              "Blinking",
+              "Unknown",
+              "Lit"
+            ],
+            "lanes": [
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        }
+      },
+      "segment": "Take 1",
+      "observations": {
+        "A": {
+          "save": "saving",
+          "startup": "unknown",
+          "power": "unknown"
+        },
+        "B": {
+          "startup": "unknown",
+          "save": "unknown",
+          "power": "unknown"
+        }
+      }
+    },
+    {
+      "source": "Set camera",
+      "start": 4500,
+      "end": 5000,
+      "worksheet": {
+        "format": "revival-monotribe-sync/3",
+        "example": true,
+        "reference": "Clip 1 · opening, 00:03",
+        "units": {
+          "A": {
+            "position": "1",
+            "present": true,
+            "handoff": "First",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          },
+          "B": {
+            "position": "1",
+            "present": true,
+            "handoff": "Following",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          }
+        },
+        "transitions": {
+          "AB": {
+            "last": 875,
+            "next": 1000,
+            "expected": 125
+          },
+          "BA": {
+            "last": 1875,
+            "next": 2003,
+            "expected": 125
+          }
+        },
+        "cycles": [],
+        "panel": {
+          "A": {
+            "lights": [
+              "Lit",
+              "Blinking",
+              "Blinking",
+              "Dark",
+              "Unknown",
+              "Lit",
+              "Dark",
+              "Blinking"
+            ],
+            "lanes": [
+              [
+                true,
+                true,
+                true,
+                false,
+                null,
+                true,
+                false,
+                true
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                null,
+                true
+              ],
+              [
+                true,
+                null,
+                null,
+                false,
+                null,
+                null,
+                false,
+                null
+              ]
+            ]
+          },
+          "B": {
+            "lights": [
+              "Blinking",
+              "Dark",
+              "Lit",
+              "Unknown",
+              "Lit",
+              "Blinking",
+              "Unknown",
+              "Lit"
+            ],
+            "lanes": [
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        }
+      },
+      "segment": "Take 1",
+      "observations": {
+        "A": {
+          "save": "confirmed",
+          "startup": "unknown",
+          "power": "unknown"
+        },
+        "B": {
+          "startup": "saved",
+          "save": "unknown",
+          "power": "unknown"
+        }
+      }
+    },
+    {
+      "source": "Set camera",
+      "start": 4800,
+      "end": 5400,
+      "worksheet": {
+        "format": "revival-monotribe-sync/3",
+        "example": true,
+        "reference": "Clip 1 · opening, 00:03",
+        "units": {
+          "A": {
+            "position": "1",
+            "present": true,
+            "handoff": "First",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          },
+          "B": {
+            "position": "1",
+            "present": true,
+            "handoff": "Following",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          }
+        },
+        "transitions": {
+          "AB": {
+            "last": 875,
+            "next": 1000,
+            "expected": 125
+          },
+          "BA": {
+            "last": 1875,
+            "next": 2003,
+            "expected": 125
+          }
+        },
+        "cycles": [],
+        "panel": {
+          "A": {
+            "lights": [
+              "Lit",
+              "Blinking",
+              "Blinking",
+              "Dark",
+              "Unknown",
+              "Lit",
+              "Dark",
+              "Blinking"
+            ],
+            "lanes": [
+              [
+                true,
+                true,
+                true,
+                false,
+                null,
+                true,
+                false,
+                true
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                null,
+                true
+              ],
+              [
+                true,
+                null,
+                null,
+                false,
+                null,
+                null,
+                false,
+                null
+              ]
+            ]
+          },
+          "B": {
+            "lights": [
+              "Blinking",
+              "Dark",
+              "Lit",
+              "Unknown",
+              "Lit",
+              "Blinking",
+              "Unknown",
+              "Lit"
+            ],
+            "lanes": [
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        }
+      },
+      "segment": "Take 1",
+      "observations": {
+        "A": {
+          "save": "unknown",
+          "startup": "unknown",
+          "power": "unknown"
+        },
+        "B": {
+          "startup": "demo",
+          "save": "unknown",
+          "power": "unknown"
+        }
+      }
+    },
+    {
+      "source": "Set camera",
+      "start": 3000,
+      "end": 5000,
+      "worksheet": {
+        "format": "revival-monotribe-sync/3",
+        "example": true,
+        "reference": "Clip 1 · opening, 00:03",
+        "units": {
+          "A": {
+            "position": "1",
+            "present": true,
+            "handoff": "First",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          },
+          "B": {
+            "position": "1",
+            "present": true,
+            "handoff": "Following",
+            "syncIn": "Rising",
+            "syncOut": "Rising",
+            "startup": "Saved",
+            "half": "Off"
+          }
+        },
+        "transitions": {
+          "AB": {
+            "last": 875,
+            "next": 1000,
+            "expected": 125
+          },
+          "BA": {
+            "last": 1875,
+            "next": 2003,
+            "expected": 125
+          }
+        },
+        "cycles": [],
+        "panel": {
+          "A": {
+            "lights": [
+              "Lit",
+              "Blinking",
+              "Blinking",
+              "Dark",
+              "Unknown",
+              "Lit",
+              "Dark",
+              "Blinking"
+            ],
+            "lanes": [
+              [
+                true,
+                true,
+                true,
+                false,
+                null,
+                true,
+                false,
+                true
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                false,
+                false
+              ],
+              [
+                true,
+                null,
+                true,
+                false,
+                null,
+                true,
+                null,
+                true
+              ],
+              [
+                true,
+                null,
+                null,
+                false,
+                null,
+                null,
+                false,
+                null
+              ]
+            ]
+          },
+          "B": {
+            "lights": [
+              "Blinking",
+              "Dark",
+              "Lit",
+              "Unknown",
+              "Lit",
+              "Blinking",
+              "Unknown",
+              "Lit"
+            ],
+            "lanes": [
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        }
+      },
+      "segment": "Take 2",
+      "observations": {
+        "A": {
+          "save": "ready",
+          "startup": "unknown",
+          "power": "unknown"
+        },
+        "B": {
+          "startup": "initial",
+          "save": "unknown",
+          "power": "unknown"
+        }
+      }
+    }
+  ]
+}

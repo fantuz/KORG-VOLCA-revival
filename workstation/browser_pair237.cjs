@@ -10,7 +10,7 @@ const {observe}=require('../desktop/order236.cjs')
 // fixed lead are confined to the browser study, never the shipped editor.
 const trials=['late','early','early','late'].flatMap((drum,i)=>[false,true].map(warm=>({drum,warm,reverse:!!(i%2)!==warm})))
 const versions=['2.36','2.37']
-const hashes=['b3d40f44af7bff846a5c13807a2ee7a4fe657e52148c3cf939ead4f2236e73ac', 'fb74164a2d511d24ebd5d298344daffe89ba41a9c718f39d620f9a9c1602ff65']
+const hashes=['b3d40f44af7bff846a5c13807a2ee7a4fe657e52148c3cf939ead4f2236e73ac', '47a8723982b5b639462979f69dfb792f18561f27c247b346a9a8604e749e6c20']
 async function one(){
   const {start,launch,record}=require('../desktop/mac231.cjs').probes('2.37',true,true,true,true)
   const [file,version,kind,n,index]=process.argv.slice(3)
@@ -42,10 +42,7 @@ function main(){
       [__filename,'local-pair',i?newPage:oldPage,versions[i],kind,String(n),String(index)],{stdio:'inherit'})
   }
   for(let i=0;i<trials.length;i++)pair('start',i,trials[i].reverse)
-  for(const pass of [0,1]){
-    pair('dense',pass,pass)
-
-  }
+  for(const pass of [0,1])pair('dense',pass,pass)
 }
 if(process.argv[2]==='local-pair')one().catch(e=>{console.error(e);process.exitCode=1})
 else main()
