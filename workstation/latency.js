@@ -48,6 +48,8 @@ globalThis.StudioTiming=class StudioTiming {
     this.restCoverSteps=this.earlyChordSteps=0
     this.warningDepth=this.spareStep=false
     this.extraReads=this.sceneReads=this.liveSceneReads=this.deepSceneReads=this.sceneDeferrals=0
+    this.openingReads=this.fourthReads=this.rollReads=0
+    this.rollCandidate=false
     this.sceneCommit=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
@@ -536,6 +538,7 @@ globalThis.StudioTiming=class StudioTiming {
     return recent[Math.ceil(.95*recent.length)-1]??null
   }
   cancelRollPair(){
+    this.rollCandidate=false
     this.previewScene=this.sceneEntry=null
     this.sceneLead=false
     this.warningDepth=this.spareStep=false
@@ -575,12 +578,42 @@ globalThis.StudioTiming=class StudioTiming {
     if(due<now+window)return true
     const safe=!blocked&&next?.queued==null&&!next?.resumeBars?.length&&next?.position>0&&
       next.step!==0&&this.local(ports,writing)&&!ports?.notes&&score?.master
+    // Cover one sparse opening step after consecutive delayed wakes.
+    // Preserve the regular window for a calm start and for subsequent bars.
+    if(safe&&this.mode==='balanced'&&window===.075&&this.steps===3&&this.sinceRestart===3&&
+       next.position===3&&this.futureSteps.length===1&&this.wakeGapMs>=32&&
+       this.recentWakes.at(-2)?.gapMs>=32&&due<now+.208&&!this.openingReads){
+      this.openingReads++
+      return true
+    }
+    // A deep queue at a busy roll can finish just outside 400 ms. Use
+    // one extra poll of room only when that poll has already taken twice
+    // its normal time. Recheck the cursor in case a launch replaced it.
+    const roll=this.rollCandidate
+    if(!safe)this.rollCandidate=false
+    if(safe&&roll&&roll.scene===next.scene&&roll.position===next.position&&
+       window===.400&&this.futureSteps.length>=3&&this.wakeGapMs>=40&&
+       this.wakeGapMs<80&&due<now+.432){
+      this.rollCandidate=false
+      this.rollReads++
+      return true
+    }
     // During a sparse Balanced opening the scheduler can still be
     // settling when it reaches the second half of the first phrase.
     if(safe&&this.steps>=8&&this.steps<16&&this.sinceRestart===this.steps&&
        this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&
        this.futureSteps.length===0&&due<now+.112)return true
     if(!safe)this.sceneLead=false
+    // A busy fourth step after an automatic change can exhaust a 75 ms
+    // window inside a single callback. Do not extend sparse steps or Live.
+    if(safe&&this.sceneLead&&next.position===3&&next.scene===this.sceneEntry&&
+       this.mode==='balanced'&&window===.075&&this.wakeGapMs>=16&&due<now+.144){
+      this.sceneLead=false
+      this.sceneCommit=true
+      this.fourthReads++
+      this.sceneReads++
+      return true
+    }
     const live=this.mode==='live'&&next?.position===2&&window>=.208
     const deep=this.mode==='balanced'&&next?.position===2&&window===.512&&
       this.futureSteps.length>=4&&this.wakeGapMs>=40&&this.wakeGapMs<112
@@ -687,6 +720,7 @@ globalThis.StudioTiming=class StudioTiming {
   // has a chance to react. Count the next local step once without queueing
   // any sounds. Actual scheduling still reads the current score and mixer.
   previewNext(score,next,ports=null,writing=false){
+    this.rollCandidate=false
     this.afterPair=this.fillPreview=false
     this.earlyChord=false
     this.pairStart=this.pairPreview=false
@@ -714,7 +748,7 @@ globalThis.StudioTiming=class StudioTiming {
     const running=transition&&this.mode==='balanced'
     // Carry a short reserve into a busy automatic scene. Re-opening the
     // same scene, crossing a loop or requesting a launch cannot arm it.
-    if(!transition||next.position>2||next.scene!==this.sceneEntry)this.sceneEntry=null
+    if(!transition||next.position>3||next.scene!==this.sceneEntry)this.sceneEntry=null
     if(next.position===0)this.sceneEntry=transition&&this.previewScene!=null&&
       this.previewScene!==next.scene?next.scene:null
     this.previewScene=transition?next.scene:null
@@ -741,7 +775,8 @@ globalThis.StudioTiming=class StudioTiming {
     // the same scheduler call, before wake() can observe any delay. Cover
     // one following chord, or one audible step after a full 75 ms setup.
     const costly=this.mode!=='stage'&&score.master>0&&this.stepVoices>=8&&this.setupSeconds>=.024
-    const checkAudible=this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
+    const checkRoll=running&&this.horizon===.400
+    const checkAudible=checkRoll||this.sceneEntry!=null||fill||uneven||stressed||watch||costly||checkPair||checkChord||this.earlyScene!=null
     const ordinary=this.horizon<.208
     if(!ordinary&&!checkAudible)return
     const parts=score.scenes[next.scene]
@@ -761,10 +796,11 @@ globalThis.StudioTiming=class StudioTiming {
         audible+=events.length
         if(checkChord)for(const hit of events)if(hit.offset<12)early++
       }
-      if((!ordinary||count>=16)&&(!checkAudible||audible>=(fill||checkPair||this.recentRoll?.again?16:8))&&
+      if((!ordinary||count>=16)&&(!checkAudible||audible>=(checkRoll||fill||checkPair||this.recentRoll?.again?16:8))&&
           (!checkChord||early>=9))break
     }
     this.sceneLead=this.sceneEntry!=null&&next.position>0&&audible>=6
+    if(running&&audible>=16)this.rollCandidate={scene:next.scene,position:next.position}
     this.pairStart=checkPair&&audible>=16
     this.fillPreview=fill&&audible>=16
     // Live keeps its 288 ms preview for the pair and the next two steps.
@@ -853,6 +889,8 @@ globalThis.StudioTiming=class StudioTiming {
     else rows.push('Start playback for audio estimates')
     if(this.startLead!==null)rows.push(ms(this.startLead)+' start lead')
     if(this.quickChord)rows.push('Prepared chord · steady audio clock')
+    if(this.openingReads||this.rollReads||this.fourthReads)rows.push('Early reads · opening '+this.openingReads+
+      ' · fourth scene step '+this.fourthReads+' · dense roll '+this.rollReads)
     if(this.sceneReads)rows.push(this.sceneReads+' busy steps protected after scene changes · '+this.sceneDeferrals+' edits deferred on those steps')
     if(this.extraReads)rows.push(this.extraReads+' extra steps after long callbacks')
     if(this.lastStartup)rows.push('Clock wait '+this.lastStartup.waitMs+' ms ('+this.lastStartup.policy+')')

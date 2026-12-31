@@ -1,6 +1,9 @@
 // Shared real-time / offline stereo graph. No microphone or hardware access.
 'use strict'
 globalThis.StudioMix = class StudioMix {
+  // Identical for every sample rate. Keep the 2,049 curve evaluations
+  // outside the path between a cold Play and the first scheduled note.
+  static driveShape=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*3)*.64)
   constructor(ctx,p,offline=false,maxDelay=2){
     this.ctx=ctx
     this.offline=offline
@@ -13,7 +16,7 @@ globalThis.StudioMix = class StudioMix {
     this.drive=ctx.createGain()
     this.clean=ctx.createGain()
     this.sum=ctx.createGain()
-    this.saturate.curve=Float32Array.from({length:2049},(_,i)=>Math.tanh((i/1024-1)*3)*.64)
+    this.saturate.curve=StudioMix.driveShape
     this.sum.connect(this.clean).connect(this.master)
     this.sum.connect(this.saturate).connect(this.drive).connect(this.master)
     this.delay.connect(this.feedback).connect(this.delay)

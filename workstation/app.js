@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.35'
-  document.title='Volca Revival Studio 2.35 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.36'
+  document.title='Volca Revival Studio 2.36 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -923,7 +923,9 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
       monitorBus.connect(meter)
       voices=graph.voices
       if(!coldPlay&&timing.opening(owner,p,clock??S.cursor(p),ports,write))voices.prepareOpening()
-      applyMix()
+      // StudioMix already applied p synchronously. Only a different tempo
+      // source needs a second visit to the mixer before the first voice.
+      if(tempoScore()!==p)applyMix()
       if(warm)warm.connected=performance.now()
       paintFrame=requestAnimationFrame(update)
     }catch(err){suspendStudio('Cannot prepare audio.');throw err}

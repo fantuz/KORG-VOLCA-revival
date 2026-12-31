@@ -19,7 +19,7 @@ test('event order is local to each source, including untimed and overlapping obs
   assert.equal(JSON.stringify(packet.clips),before)
   assert.throws(()=>T.eventOrder(packet,'C'))
 })
-test('a blinking REC is evidence in progress, independent of step, startup and unit',()=>{
+test('a visible save in progress is distinct from REC readiness, independent of step, startup and unit',()=>{
   const [a,b]=data.clips
   const observations={A:{save:'saving',power:'unknown',startup:'demo'},
     B:{save:'unknown',power:'unknown',startup:'unknown'}}
@@ -36,8 +36,9 @@ test('a blinking REC is evidence in progress, independent of step, startup and u
   assert.equal(review(next,'B')[0].observations,undefined)
   assert.deepEqual(review({...next,start:300}),[])
   assert.deepEqual(review({...next,source:'Independent'}),[])
-  assert.deepEqual(review({...next,source:'Independent',worksheet:a.worksheet})[0].observations,
-    review(next)[0].observations)
+  const different={...next,source:'Independent',worksheet:a.worksheet}
+  assert.deepEqual(review(different),[])
+  assert.deepEqual(T.review(T.build([first,different]),'A').continuity,[{a:1,b:2}])
   assert.deepEqual(archive.clips.map(c=>c.worksheet),[a.worksheet,b.worksheet])
 })
 test('save, power and startup are independent per clip and unit, with no inferred settings',()=>{

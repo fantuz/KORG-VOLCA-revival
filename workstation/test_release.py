@@ -67,7 +67,7 @@ class ReleaseTests(unittest.TestCase):
                 data["upgrades"] = {
                     n: dict(fromVersion=upgrade.PREVIOUS, fromSha256=prior[n.replace(release.VERSION, upgrade.PREVIOUS)],
                             toSha256=data["digests"][n], samples=3, reopened=True, restarted=True, removed=True,
-                            draft="a"*64, checkpoint="b"*64, project="c"*64,
+                            draft="a"*64, checkpoint="b"*64, project="c"*64, sampleDigest="f"*64,
                             snapshotSha256="d"*64, restoredSha256="d"*64,
                             interruptedAt=upgrade.INTERRUPTED, verifiedExits=upgrade.STAGES,
                             rolledBack=True, retried=True) for n in names}

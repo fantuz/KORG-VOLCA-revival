@@ -11,11 +11,11 @@ import sys
 from . import pack, release
 from .progress import phase
 
-PREVIOUS = "2.34.0"
+PREVIOUS = "2.35.0"
 # Pin the published packages. The independent rebuild has different hashes.
-HISTORY = pack.ROOT / "workstation/installations-2.34.json"
-HISTORY_SHA = "32fdb5f527a5f01a662503ebe4354d0a82939e1c38a34a7d87d5ece4ce8f9fb1"
-EDITOR_SHA = "4776acd9bffc19b8854dd518bf649028dc15540a35fbf77671ddaed916284c47"
+HISTORY = pack.ROOT / "workstation/installations-2.35.json"
+HISTORY_SHA = "00192df305c67e64e7072d65c8db751ff38f8a7213d8b6e6042b857e98b18efa"
+EDITOR_SHA = "3f2e91dbe3b108aa1da9398680805002155897f8689152539e7e9c0d628c0302"
 WINDOWS = "Windows-X64"
 EDITIONS = {"setup": "-setup.exe", "portable": ".zip"}
 DRIVER = Path(__file__).with_suffix(".cjs")
@@ -86,7 +86,7 @@ def verify(runner, digests, upgrades):
                 or item.get("snapshotSha256") != item.get("restoredSha256")
                 or any(item.get(k) is not True for k in ("reopened", "restarted", "rolledBack", "retried", "removed"))
                 or any(not isinstance(item.get(k), str) or not re.fullmatch("[0-9a-f]{64}", item[k])
-                       for k in ("draft", "checkpoint", "project", "snapshotSha256"))):
+                       for k in ("draft", "checkpoint", "project", "sampleDigest", "snapshotSha256"))):
             raise ValueError("Unverified installation upgrade on " + runner)
 
 

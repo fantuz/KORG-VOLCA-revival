@@ -5,13 +5,14 @@ globalThis.TribeRanges=(()=>{
   const observedFormat='revival-monotribe-timeline/2'
   const units=['A','B']
   const options={
-    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving'},
+    save:{unknown:'Save unknown',confirmed:'Save confirmed',saving:'Still saving',ready:'Record ready only'},
     power:{unknown:'Power unknown',cycled:'Power cycled'},
     startup:{unknown:'Choice unknown',initial:'Initial',saved:'Saved',demo:'Demo'}
   }
   const keys=Object.keys(options)
   const savingFormat='revival-monotribe-timeline/3'
-  const packet=clips=>({format:clips.some(c=>c&&Object.hasOwn(c,'segment'))?
+  const packet=clips=>({format:clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='ready'))?
+    'revival-monotribe-timeline/5':clips.some(c=>c&&Object.hasOwn(c,'segment'))?
     'revival-monotribe-timeline/4':clips.some(c=>units.some(u=>c?.observations?.[u]?.save==='saving'))?
     savingFormat:clips.some(c=>c&&Object.hasOwn(c,'observations'))?observedFormat:format,clips})
   const parts=['Synth','Kick','Snare','Hat']
@@ -74,11 +75,11 @@ globalThis.TribeRanges=(()=>{
       return {view,lights,sets,position:w.units[unit].position,source:norm(source),segment,ref:norm(w.reference),start,end}
     })
     const mixed=rows.some(r=>r.position!==rows[0].position)
-    const warnings=[],comparisons=[]
+    const warnings=[],comparisons=[],continuity=[]
     // Three descriptions of one instant can each agree in pairs yet
     // have no common mask. Check every shared time span at its left edge.
     const groups=rows.flatMap(a=>[
-      rows.filter(b=>a.ref&&a.ref===b.ref&&a.segment===b.segment),
+      rows.filter(b=>a.ref&&a.ref===b.ref&&a.source===b.source&&a.segment===b.segment),
       rows.filter(b=>a.start!==null&&b.start!==null&&a.source===b.source&&a.segment===b.segment&&
         b.start<=a.start&&a.start<b.end)
     ]).filter(g=>g.length>1)
@@ -86,7 +87,11 @@ globalThis.TribeRanges=(()=>{
       for(let j=i+1;j<rows.length;j++){
         const b=rows[j],same=a.source&&a.source===b.source&&a.segment===b.segment
         const overlap=same&&a.start!==null&&b.start!==null&&a.start<b.end&&b.start<a.end
-        const repeated=a.ref&&a.ref===b.ref&&a.segment===b.segment
+        const reused=a.ref&&a.ref===b.ref
+        const repeated=reused&&a.source===b.source&&a.segment===b.segment
+        // A reference label can be reused after a cut or on a second
+        // camera. Flag it separately. It cannot join the two timelines.
+        if(reused&&!repeated)continuity.push({a:i+1,b:j+1})
         const reversed=same&&a.start!==null&&b.start!==null&&a.start>b.start
         if(!(overlap||repeated||reversed))continue
         const disagree=[]
@@ -133,7 +138,7 @@ globalThis.TribeRanges=(()=>{
           return count?[{name,count}]:[]
         })})
     }
-    return {rows,warnings,mixed,comparisons}
+    return {rows,warnings,mixed,comparisons,continuity}
   }
 
   // A clip is an interval, not a timestamp for each individual event.
@@ -213,7 +218,7 @@ globalThis.TribeRanges=(()=>{
     function render(){
       for(const k of ['Grid','Rows','Note','Warning'])node(k).replaceChildren()
       if(!clips.length)return
-      const {rows,warnings,mixed,comparisons}=review(packet(clips),unit)
+      const {rows,warnings,mixed,comparisons,continuity}=review(packet(clips),unit)
       for(const u of ['A','B'])node(u).setAttribute('aria-pressed',String(u===unit))
       comparisons.forEach((r,i)=>{
         const b=add(node('Grid'),'button','',String(i+1))
@@ -263,6 +268,8 @@ globalThis.TribeRanges=(()=>{
           w.disagree.length?'incompatible steps '+w.disagree.join(', '):'',
           ...(w.observations||[]).map(({key,left,right})=>unit+' '+key+' differs ('+
             options[key][left]+' / '+options[key][right]+'). Check the event order.')].filter(Boolean).join(' · '))
+      for(const pair of continuity)issues.push('Clips '+pair.a+' and '+pair.b+
+        ' · same reference across sources or segments. Continuity unknown. Review separately.')
       node('Warning').textContent=issues.join('\n')
       node('Warning').hidden=!issues.length
       const order=eventOrder(packet(clips),unit),lines=[]

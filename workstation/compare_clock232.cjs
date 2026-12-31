@@ -7,6 +7,7 @@ const path=require('node:path')
 const {instrument}=require('../monotribe/test_rehearsal_ui.cjs')
 const model=require('../monotribe/performance.js')
 const source=fs.readFileSync(path.resolve(__dirname,'../docs/monotribe.html'),'utf8')
+const edits=process.argv.includes('--edits')
 const token='liveClock&&overdub&&cancellable?50:25'
 assert.equal(source.split(token).length,2)
 async function trial(browser,lead,pause,pair){
@@ -35,7 +36,7 @@ async function trial(browser,lead,pause,pair){
     await click('outConnect')
     await page.selectOption('#notesOutput','rehearsal-out')
     await page.check('#outClock')
-    await page.evaluate(async gap=>{
+    await page.evaluate(async ({gap,edits})=>{
       const grant=await navigator.requestMIDIAccess()
       const port=grant.outputs.get('rehearsal-out'),send=port.send.bind(port)
       let count=0,queued=0
@@ -49,7 +50,18 @@ async function trial(browser,lead,pause,pair){
           queued=at
         }
         // Block *after* a clock scheduling pass, once per trial.
-        if(data[0]===248&&++count===113)queueMicrotask(()=>{
+        if(data[0]===248&&++count===(edits?31:113))queueMicrotask(()=>{
+          if(edits){
+            const input=grant.inputs.get('rehearsal-in')
+            const play=data=>{
+              const event=new Event('midimessage')
+              event.data=Uint8Array.from(data)
+              input.dispatchEvent(event)
+            }
+            if(document.getElementById('dub').getAttribute('aria-pressed')!=='true')throw Error('No overdub')
+            play([148,67,105])
+            setTimeout(()=>play([132,67,0]),8)
+          }
           const start=performance.now()
           window.pauseTrace={at:start,queuedMs:+(queued-start).toFixed(3),nextClockMs:null,intervalMs:null}
           while(performance.now()-start<gap){}
@@ -57,7 +69,7 @@ async function trial(browser,lead,pause,pair){
         })
       }
       rehearse.begin({tempos:[192,192],mode:'master',load:false})
-    },pause)
+    },{gap:pause,edits})
     await page.waitForFunction(()=>rehearse.done,null,{timeout:14000})
     const report=await page.evaluate(()=>{
       const data=rehearse.finish()
@@ -67,17 +79,24 @@ async function trial(browser,lead,pause,pair){
         transport:data.transport,clocks:data.clock.length,missedSamples:data.missed,
         maxIntervalMs:+Math.max(...data.clock.slice(1).map((e,i)=>e.when-data.clock[i].when)).toFixed(3)}
     })
+    if(edits){
+      const [file]=await Promise.all([page.waitForEvent('download'),click('save')])
+      const recorded=JSON.parse(fs.readFileSync(await file.path(),'utf8'))
+      const notes=recorded.patterns[0].flux.a.events.filter(e=>e.pitch===6700)
+      assert.ok(notes.some(e=>e.at<160),'The edit must survive the stall and export before the original tick 180')
+      report.editTicks=notes.map(e=>e.at)
+    }
     assert.deepEqual(errors,[])
     assert.ok(report.elapsedMs>=pause&&report.history.startsWith(lead+' ms queue target'))
     assert.equal(report.transport[0],250)
     assert.equal(report.transport.at(-1),252)
-    console.log(JSON.stringify({pair,version:browser.version(),lead,pause,...report}))
+    console.log(JSON.stringify({pair,edits,version:browser.version(),lead,pause,...report}))
   }finally{await page.close()}
 }
 async function main(){
   const browser=await chromium.launch({args:['--mute-audio']})
   try{
-    for(const [pair,delay] of [52,52,45,45,85,85].entries())
+    for(const [pair,delay] of (edits?[55,55,65,65,75,75,85,85]:[52,52,45,45,85,85]).entries())
       for(const lead of pair%2?[50,25]:[25,50])await trial(browser,lead,delay,pair)
   }finally{await browser.close()}
 }

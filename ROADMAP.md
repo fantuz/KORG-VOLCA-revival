@@ -94,7 +94,7 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.35 results](workstation/results-2.35.md)** · Both builds delivered 2,880 markers. A release reference minute restarted. The independent Intel run had five late voices. Three Windows Setup attempts were refused after exit. Preserve those cases alongside the passing receipts.
 
-**Studio 2.36 priorities**
+**[Studio 2.36](workstation/guide-2.36.md) priorities**
 
 1. [Windows recovery](https://github.com/fantuz/KORG-VOLCA-revival/issues/171) · Prioritize the first restart and final retry. Follow an independent reader across both exits and compare an idle profile with an imported project. Retain refusal and recovery as separate outcomes. Verify rollback, retry and the saved project on the original path and across drives.
 2. [Intel startup](https://github.com/fantuz/KORG-VOLCA-revival/issues/286) · Compare cold launches in both orders. Isolate time before the observer's first block and the cost of the twelfth voice. Include failed onsets, frame jumps and the minimum preparation margin. Repeat the two Chromium launches above 770 ms and split the work before the graph and during the clock wait.

@@ -1,6 +1,6 @@
-# Cold starts, scene timing and MONOTRIBE reconnection
+# Studio 2.36 · Early scene reads and interrupted MIDI releases
 
-**[Studio 2.35 guide](../workstation/guide-2.35.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
+**[Studio 2.36 guide](../workstation/guide-2.36.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
 **[Compare three or more clips](../workstation/guide-2.31.md)** · **[Warm up Play](../workstation/mac-timing-2.31.md)** · **[Try a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · [Scene guide](../workstation/guide-2.28.md) · [Check ACTIVE STEP lights](../workstation/guide-2.29.md) · **[Open Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Studio handbook](../workstation/README.md)
 
@@ -9,21 +9,27 @@
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/volca-revival-studio_2.35.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/Volca-Revival-Studio-2.35.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/volca-revival-studio_2.36.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/Volca-Revival-Studio-2.36.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.35.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.35.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.36.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.36.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
+| [Intel starts](../workstation/guide-2.36.md#starting-a-set) | Compare a fresh Play with Warm up and check how much time remained for the last voice. |
+| [Balanced timing](../workstation/guide-2.36.md#scene-changes) | Check early reads on the opening, fourth scene step and busy rolls after a delay. |
+| [MONOTRIBE MIDI](../workstation/guide-2.36.md#midi-releases) | Review queued and pending releases when a port disappears. Verify the returning route before restarting. |
+| [Recording timeline](../workstation/guide-2.36.md#save-evidence) | Mark record readiness separately from a visible save. Inspect repeated references across cuts. |
+| [Windows rollback](../workstation/guide-2.36.md#windows-file-locks) | Keep the failed exit check separate from later access. Compare samples, draft, checkpoint and Project MIDI. |
+| [Source research](../recovery/research.md) | Review the new NuBass WAV and Bass component matches and their limits. |
 | [Cold starts](../workstation/guide-2.35.md#starting-a-set) | Compare a dense first chord with and without warm-up. Check the time available for the earliest voice. |
 | [Scene timing](../workstation/guide-2.35.md#scene-changes) | Change a busy third step. Check how many edits were deferred after an early read. |
 | [Reconnect MIDI](../workstation/guide-2.35.md#reconnect-midi) | Verify the returning device, select each route and restart explicitly. |
@@ -70,7 +76,7 @@
 
 </details>
 
-The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) builds four native targets. Five additional jobs check clean installation, upgrades from 2.31, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) builds four native targets. Five additional jobs check clean installation, upgrades from 2.35, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
 
 Keep the scene take as well as the Live project. A take preserves landed jumps and final patterns. It omits the live tempo history and timing of overdub edits. In a [local rehearsal](../monotribe/scenes.md), one heavily loaded replay missed three of 32 simulated MIDI attacks and the sampler missed audio. A repeat completed 128 turns. Rehearse on the intended system before a show.
 
