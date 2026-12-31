@@ -72,6 +72,12 @@ The [paired trial](test_edge240_ui.cjs) opened a fresh Edge process per take, al
 
 One local headless control also had a 128-frame marker discrepancy. The benefit varied by machine. This test measures scheduling after startup, so it cannot establish faster physical response to a key press. See [#57](https://github.com/fantuz/KORG-VOLCA-revival/issues/57) and [#170](https://github.com/fantuz/KORG-VOLCA-revival/issues/170).
 
+### Standard transport still needs work
+
+The separate [recording benchmark](test_benchmark.cjs) bypasses the whole-show queue. On Windows, each of Firefox and Edge recorded 24/24 attacks across Balanced → Live and Live → Balanced. Firefox had no restart. The **first Edge Balanced take restarted once** after a 626.2 ms timer gap before step three. The largest timing residual was 462.091 ms. The remaining three Edge takes had no restart. Use the full-show results only for fixed rehearsals.
+
+The [earlier hosted Firefox recorder](https://github.com/fantuz/KORG-VOLCA-revival/actions/runs/53051702770/job/164275419352) stopped while waiting for audio to resume, before either mode had measured a probe. That optional result was unavailable even though the web interface suite passed. The workflow now runs the recorder with Solo's isolated silent output and requires captured attacks in both orders.
+
 ## MONOTRIBE reconnection
 
 The [simulated receiver](../monotribe/restart239.cjs) tested an outstanding gate or queued release, with and without cancellation, retained or discarded events and a returning output under either the original or a new ID. A successful cancellation request leaves delivery uncertain. The last known deadline follows a lost port even if its replacement has a new name.

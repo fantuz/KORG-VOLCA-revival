@@ -84,6 +84,18 @@ for(const [name,rows] of Object.entries(d.edge)){
   }
 }
 
+// Standard transport has its own short queue. Keep the Edge restart visible
+// alongside the separate fixed-score rehearsal results.
+eq(d.windowsReference.length,8)
+for(const browser of ['firefox','msedge']){
+  const rows=d.windowsReference.filter(r=>r.browser===browser)
+  eq(rows.map(t=>t.mode),['balanced','live','live','balanced'])
+  eq(rows.map(t=>t.restarts),[browser==='msedge'?1:0,0,0,0])
+  for(const r of rows)eq([r.status,r.attacks,r.lateVoices,r.late],['ok',6,0,r.restarts])
+}
+const stall=d.windowsReference.find(r=>r.restarts)
+eq([stall.maxGapMs,stall.longestWake.nextStep,stall.maxResidualMs],[626.2,3,462.091])
+
 // The taps use the running context clock, never a hardware latency estimate.
 eq(d.solo.filter,require('../monotribe/measure_voice240.cjs').measure())
 eq(d.solo.expression,require('../monotribe/measure_expression240.cjs').measure())
