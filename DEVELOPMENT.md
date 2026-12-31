@@ -4,6 +4,8 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 ## Studio 2.37
 
+Read the [results](workstation/results-2.37.md) and run `node workstation/check_release237.cjs` at this checkpoint. It checks the retained measurements, both HTML digests, prior package digests, refusals and completed installation receipts. The versioned report covers Windows and Linux. A later editor changes its digest, so use the 2.37 evidence commit to replay this check.
+
 Build both offline editors with `python -m workstation.bundle` and `python -m monotribe.page`. Run `node --test workstation/test_studio237.cjs monotribe/test_release237.cjs`, then `node workstation/test_ranges231_ui.cjs` and `node workstation/compare_clock232.cjs --sweep` with the workflow version of Chromium. The simulated receiver runs separately from the blocked page. Its measurements include timer resolution. Reproduce the Windows Chromium pair with `node workstation/browser_pair237.cjs path/to/2.36/studio.html studio.html` from a fresh build directory. Both editors must match the pinned hashes. This test uses unmodified files and an in-memory order hook with a 44 ms start lead.
 
 [Builds and release policy](desktop/RELEASE.md) keep Windows and Linux checks independent of Mac availability. Use `python -m unittest recovery.test_source_review` for the offline evidence checks.

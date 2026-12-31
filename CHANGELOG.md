@@ -2,6 +2,8 @@
 
 ## [Studio 2.37 · Web editor and validation builds](workstation/guide-2.37.md)
 
+[Paired results](workstation/results-2.37.md) · [Four-clip example](workstation/overlap-2.37.md) · [Recorded observations](workstation/observations-2.37.json)
+
 - Live can read one local chord early after delayed callbacks. Stage prepares fresh dense starts with the same lead. Timing activity shows elapsed and audio time before and after the longest flat and advancing intervals.
 - MONOTRIBE Live pairs a pending future attack with a release when cancellation fails. Clock history records the pending and queued release counts at a restart.
 - Select an overlapping save or startup observation to review its source clip. Both units, unknown times and separate segments retain their own evidence.

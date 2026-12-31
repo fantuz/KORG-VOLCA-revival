@@ -1,6 +1,6 @@
 # Delayed chords, MIDI Stop and overlapping recordings
 
-**[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measurements and follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
+**[Studio 2.37 guide](../workstation/guide-2.37.md)** · [Measured results](../workstation/results-2.37.md) · [Follow-up](https://github.com/fantuz/KORG-VOLCA-revival/issues/283) · [Roadmap to 2.40](../workstation/roadmap-2.40.md)
 
 **[Compare three or more clips](../workstation/guide-2.31.md)** · **[Warm up Play](../workstation/mac-timing-2.31.md)** · **[Try a scene take](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html#scenes)** · [Scene guide](../workstation/guide-2.28.md) · [Check ACTIVE STEP lights](../workstation/guide-2.29.md) · **[Open Ribbon Relay](https://fantuz.github.io/KORG-VOLCA-revival/#ribbon)** · [Open MONOTRIBE Live](https://fantuz.github.io/KORG-VOLCA-revival/monotribe.html) · [Studio handbook](../workstation/README.md)
 
@@ -80,7 +80,7 @@
 
 </details>
 
-The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) builds four native targets. Five additional jobs check clean installation, upgrades from 2.35, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [release workflow](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/studio.yml) defaults to Windows and Linux checks. A complete release requires explicitly enabling both Mac architectures. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.36, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
 
 Keep the scene take as well as the Live project. A take preserves landed jumps and final patterns. It omits the live tempo history and timing of overdub edits. In a [local rehearsal](../monotribe/scenes.md), one heavily loaded replay missed three of 32 simulated MIDI attacks and the sampler missed audio. A repeat completed 128 turns. Rehearse on the intended system before a show.
 
