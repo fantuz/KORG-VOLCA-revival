@@ -4,6 +4,10 @@ This is an offline research project. Use a local checkout. The musical models ne
 
 ## Studio 2.39
 
+At the evidence revision run `node workstation/check_release239.cjs` to verify the [stored observations](workstation/observations-2.39.json) against the checked-in editors. See the [results and limits](workstation/results-2.39.md).
+
+To verify the five validation files, put them in one folder after extracting just the outer Actions artifacts. Pass the folder as the final argument, for example `node workstation/check_release239.cjs build/Studio-2.39-checks`. The script matches the [checksums](workstation/SHA256SUMS-2.39.txt) to the build and installation records and reads each package without executing it.
+
 Use the same local tools as 2.38. Run from the repository root with Playwright Chromium installed. Run the long study separately on an idle host.
 
 ```sh
@@ -17,10 +21,14 @@ node monotribe/restart239.cjs
 node monotribe/test_reconnect235_ui.cjs
 node workstation/transport239.cjs studio.html
 node workstation/test_set239_ui.cjs studio.html
+node workstation/test_set239_ui.cjs studio.html --browser=firefox
 node workstation/test_show239_ui.cjs studio.html
+node workstation/test_open239_ui.cjs studio.html
 ```
 
-Repeat the last two commands with the extracted file or Pages URL. The browser study and Windows ZIP and Linux tar smoke checks share a two-pass fixture. Keep timing observations and failed counts. The three-channel scene test uses archived wake times and a simulated audio clock. It runs without Apple hardware. Keep both Mac jobs and release drafts disabled during the hold.
+Repeat the set-list and full show checks with the extracted file or Pages URL. For the long study, append `--browser=firefox` or `--browser=msedge` to compare local engines in isolation. The final command uses a local file. It starts eight fresh Edge processes in sequence and alternates immediate playback with 1.5 seconds of settling time. Use `--chromium` for a separate Chromium comparison.
+
+The browser study and Windows ZIP and Linux tar smoke checks share a two-pass fixture. Keep timing observations and failed counts. The three-channel scene test uses archived wake times and a simulated audio clock. It runs without Apple hardware. Keep both Mac jobs and release drafts disabled during the hold.
 
 ## Studio 2.38
 
