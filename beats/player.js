@@ -102,7 +102,7 @@
   document.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
     if(e.code==='Escape')return panic()
-    if(e.target.closest?.('.take-tools label'))return
+    if(e.target.closest?.('.take-tools label,.controlDesk'))return
     const i=e.code==='Semicolon'?9:letters.indexOf(e.code.startsWith('Key')?e.code.slice(3):'!')
     if(i>=0){e.preventDefault();hit(i,e.shiftKey?127:106)}
   })
@@ -144,7 +144,7 @@
   }
   for(const id in kit){paint(id);$(id).oninput=()=>update(id,+$(id).value)}
   function load(next,name){
-    panic();kit=next;node?.port.postMessage({kit});preset.value=name
+    desk.rearm();panic();kit=next;node?.port.postMessage({kit});preset.value=name
     for(const id in kit)paint(id)
   }
   preset.onchange=()=>load({...V.defaults,...V.kits[preset.value]},preset.value)
@@ -166,15 +166,21 @@
   for(let i=1;i<=16;i++)channel.add(new Option(String(i),i))
   const watch=MidiWatch($('midiWatch'),{...Object.fromEntries(V.controls.map((id,i)=>[40+i,
     i<10?V.names[i]+' level':id==='depth'?'Stutter depth':id==='time'?'Stutter time':id])),120:'panic',123:'panic'},channel)
-  channel.value='10';channel.onchange=()=>{watch.reset();panic()}
+  const desk=MidiDesk.mount($('midiWatch'),{model:'beats',V,port:input,channel,
+    read:id=>kit[id],write:update,locked:()=>!!capture?.armed,
+    change:ch=>{channel.value=ch;channel.onchange()}})
+  channel.value='10';channel.onchange=()=>{desk.reset();watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
       input.value=link.pending?.id||''
     },
-    detach:lost=>{watch.reset();panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
+    detach:lost=>{desk.reset();watch.reset();panic();if(lost)say('MIDI disconnected. Select the returning input manually.')},
     receive:e=>{
-      watch.receive(e.data,live&&context.state==='running')
+      const ready=live&&context.state==='running'
+      const action=desk.process(e.data,ready)
+      watch.receive(e.data,ready,action?.label)
+      if(action)return
       if(!live||context.state!=='running')return
       const event=V.midi(e.data,+channel.value)
       if(event?.panic)panic()

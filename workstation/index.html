@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.48</title>
+<title>Volca Revival Studio 2.49</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="rehearsal.css">
 <link rel="stylesheet" href="setlist.css">
@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="timing_compare.css">
 <link rel="stylesheet" href="automation.css">
 <link rel="stylesheet" href="fm_timeline.css">
+<link rel="stylesheet" href="../monotribe/controllers.css">
+<link rel="stylesheet" href="rack_player.css">
 </head>
 <body>
 <main>
@@ -84,6 +86,8 @@
   <button hidden id="timeBadge" title="Edit tempo and meter in Arrange"></button>
   <button id="placeSolo" title="Import a Keys or BEATS take into the current song">Add Solo…</button>
   <button id="playFM">FM Solo</button>
+  <button id="playKick">Kick Solo</button>
+  <button id="openRack">MIDI Rack</button>
   <button hidden class="light" id="compareTake">Compare take</button>
   <button hidden id="takeOriginal" title="Download the original Solo take"></button>
   <button hidden id="takePatch" title="Download the original Solo patch or kit">Keys patch ↓</button>
@@ -173,7 +177,7 @@
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.48</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.49</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -506,6 +510,7 @@
     <button id="fmArm" aria-pressed="false">● Record</button>
     <label>BPM <input id="fmBpm" type="number" min="40" max="240" step="1" value="120"></label>
     <label>Bars <select id="fmBars"></select></label>
+    <label>Backing <select id="fmBacking"><option value="">Off</option></select></label>
     <output id="fmCount" aria-live="polite">Start on first note</output>
     <button id="fmReview">Takes…</button>
   </div>
@@ -522,9 +527,11 @@
       <label>Start <select id="fmScene"></select></label>
       <label><input type="checkbox" checked id="fmAppend"> Append missing scenes</label>
     </div>
+    <details class="cueList"><summary>Original notes and grid · Start, release and end in ms</summary><div id="fmEvents"></div></details>
+    <details class="cueList"><summary>Current scenes · Take / bar</summary><div id="fmOverview"></div></details>
     <p id="fmPlan"></p>
     <div class="actions">
-      <button id="fmPlace" class="light">Add to project</button><button id="fmRemove">Remove take</button>
+      <button id="fmHear">Hear destination</button><button id="fmPlace" class="light">Add to project</button><button id="fmRemove">Remove take</button>
       <button id="fmReadTake">Read patch</button>
     </div>
     <small id="fmReport" role="status"></small>
@@ -932,6 +939,7 @@
     <input type="file" hidden id="soloFile" accept=".json,application/json">
     <button id="soloUndo">Undo</button><button id="soloRedo">Redo</button>
   </div>
+  <details class="cueList"><summary>Current scenes · Take / bar</summary><div id="soloOverview"></div></details>
   <div id="soloImport" hidden>
     <strong id="soloImportName"></strong>
     <div class="actions soloRange">
@@ -945,7 +953,7 @@
     <p id="soloImportSummary"></p>
     <label><input type="checkbox" id="soloBoth" checked> Use Solo sound for both instruments</label>
     <label><input type="checkbox" id="soloExtend"> Append missing scenes to the arrangement</label>
-    <div class="actions"><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
+    <div class="actions"><button id="soloHear">Hear destination</button><button id="soloCommit" class="light">Add take</button><button id="soloCancel">Cancel</button></div>
   </div>
   <div id="soloSelected">
   <div class="soloRoute">
@@ -1004,6 +1012,9 @@
 <script src="../monotribe/panel.js"></script>
 <script src="../monotribe/performance.js"></script>
 <script src="../monotribe/audio.js"></script>
+<script src="../monotribe/solo_keys.js"></script>
+<script src="../monotribe/voice.js"></script>
+<script src="../bass/voice.js"></script>
 <script src="../keys/voice.js"></script>
 <script src="../keys/capture.js"></script>
 <script src="../beats/voice.js"></script>
@@ -1036,7 +1047,10 @@
 <script src="app.js"></script>
 <script src="solo_panel.js"></script>
 <script src="../monotribe/midi_watch.js"></script>
+<script src="../monotribe/controllers.js"></script>
 <script src="fm_solo.js"></script>
+<script src="../kick/voice.js"></script>
+<script src="rack_player.js"></script>
 <script src="panel.js"></script>
 <script src="tribe_motion.js"></script>
 <script src="tribe_original.js"></script>

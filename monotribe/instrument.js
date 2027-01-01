@@ -307,7 +307,7 @@
   const custom=new Option('Custom','')
   custom.disabled=true
   $('preset').add(custom)
-  $('preset').onchange=()=>{panic();compareDry(false);if(poly)listen(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
+  $('preset').onchange=()=>{desk.rearm();panic();compareDry(false);if(poly)listen(false);patch={...V.defaults,...V.patches[$('preset').value]};refresh()}
   $('savePatch').onclick=()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(V.patchFile(patch))],{type:'application/json'}))
@@ -321,7 +321,7 @@
     try{
       if(f.size>16384)throw Error()
       const next=V.read(JSON.parse(await f.text()))
-      panic();compareDry(false);if(poly)listen(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
+      desk.rearm();panic();compareDry(false);if(poly)listen(false);patch=next;$('preset').selectedIndex=-1;refresh();status('Solo patch opened.')
     }catch{status('Invalid patch. The current sound is unchanged.')}
   }
   const strip=$('keys')
@@ -363,7 +363,7 @@
   for(const part of pads)$(part).onclick=()=>hit(part)
   document.addEventListener('keydown',e=>{
     if(e.code==='Escape')return panic()
-    if(e.target.closest?.('.take-tools label'))return
+    if(e.target.closest?.('.take-tools label,.controlDesk'))return
     if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
     const i=codes.indexOf(e.code)
     if(i!==-1){e.preventDefault();press(i)}
@@ -379,7 +379,13 @@
   let connecting=false,attempt=0
   for(let c=1;c<=16;c++)if(!tribe||c!==10)channel.add(new Option(String(c),c))
   const watch=MidiWatch($('midiWatch'),{...V.mapping,64:'sustain',120:'panic',121:'reset',123:'panic'},channel,tribe)
-  channel.onchange=()=>{watch.reset();panic()}
+  const desk=MidiDesk.mount($('midiWatch'),{
+    model:poly?'keys':bass?'bass':'monotribe',V,port:input,channel,read:id=>patch[id],
+    write:(id,v)=>{capture?.control(id,v);cc(id,v);if(id==='octave')inputKeys.retune()},
+    locked:()=>!!capture?.armed,
+    change:ch=>{channel.value=ch;channel.onchange()}
+  })
+  channel.onchange=()=>{desk.reset();watch.reset();panic()}
   const link=TribeClock.device('input',{
     ports:list=>{
       input.replaceChildren(new Option('Choose an input',''),...list.map(p=>new Option(p.name,p.id)))
@@ -392,14 +398,16 @@
       // A controller can send notes while the output device is asleep.
       // The state change clears held notes once. Drop traffic until the clock advances.
       const ready=node&&ctx.state==='running'&&$('power').textContent==='AUDIO ON'
-      watch.receive(e.data,ready)
+      const action=desk.process(e.data,ready)
+      watch.receive(e.data,ready,action?.label)
+      if(action)return
       if(!ready){
         if(node&&active)panic()
         return
       }
       keys.midi(e.data,+channel.value)
     },
-    detach:lost=>{watch.reset();panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
+    detach:lost=>{desk.reset();watch.reset();panic();if(lost)status('MIDI disconnected. Select the returning input manually.')}
   })
   function close(){
     ++attempt

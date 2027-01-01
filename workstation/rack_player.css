@@ -1,0 +1,73 @@
+#rackPlayer{--accent:#ffa76f;--aqua:#8ae9d0;color:#f6f4ee;background:linear-gradient(130deg,#252831,#16191e 80%);width:1080px;max-width:calc(100% - 14px);max-height:96dvh;border:1px solid #64646a;padding:19px 22px;border-radius:14px;font:14px/1.4 system-ui,sans-serif}
+#rackPlayer.single{width:856px}
+#rackPlayer::backdrop{background:#080912db;backdrop-filter:blur(3px)}
+#rackPlayer .rackHead,.rackTools,.rackRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#rackPlayer .rackHead{margin-bottom:14px}
+#rackPlayer .rackHead>div{margin-right:auto}
+.rackHead small{font:600 11px var(--mono);color:var(--accent);letter-spacing:.13em}
+#rackName{font-size:26px;letter-spacing:-.025em;margin:1px 0 0;line-height:1.15}
+#rackPlayer button,#rackPlayer select{font-size:13px}
+#rackPlayer #rackMidi{background:var(--accent);color:#201812;border:0}
+#rackPlayer #rackPanic{color:#ffa298}
+.rackMain{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px}
+#rackPlayer.single .rackMain{display:block}
+.rackRow{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:5px;border:1px solid #424851;border-radius:8px;padding:6px;margin:6px 0;background:#17191e}
+.rackRow>*{min-width:0}
+.rackRow .rackTab{text-align:left;border:none;letter-spacing:.03em}
+.rackRow .rackTab[aria-pressed=true]{background:#4a392f;color:#ffb98c}
+.rackRow:has(.rackTab[aria-pressed=true]){border-color:#d99974}
+.rackRow .rackMute[aria-pressed=true]{color:#ff8d7c}
+#rackPlayer.single .rackRow{margin-bottom:12px}
+#rackPlayer.single .rackTab{display:none}
+#rackPlayer.single .rackRow{grid-template-columns:82px minmax(0,1fr) 90px}
+.rackTools b{margin-right:auto;font-size:17px;letter-spacing:.04em}
+.rackTools select{max-width:100%}
+#rackFiles{margin-top:10px;gap:4px}
+#rackPlayer #rackFiles button{font-size:12px;padding:5px}
+.rackScreen{display:flex;align-items:center;gap:14px;padding:0 14px;margin:12px 0;border:1px solid #3a5253;border-radius:8px;background-color:#0d171b;background-image:linear-gradient(#68a9a319 1px,transparent 1px),linear-gradient(90deg,#68a9a319 1px,transparent 1px);background-size:20px 20px}
+.rackScreen canvas{display:block;height:72px;width:100%;min-width:0}
+.rackScreen output{white-space:nowrap;color:var(--aqua);font:600 17px var(--mono);letter-spacing:.06em}
+.rackDials{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px}
+.rackDials label{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px;padding:8px;background:#30343b;border-radius:6px;align-items:center;min-width:0}
+.rackDials label>span+span{color:var(--accent);font:13px var(--mono)}
+#rackPlayer .rackDials :is(input,select){width:100%;grid-column:1/-1;min-width:0;accent-color:var(--accent)}
+.rackPanel[data-model=kick] .rackDials{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.rackPanel[data-model=kick] .rackDials label{border-top:2px solid var(--accent);padding:9px 12px}
+.rackPanel[data-model=kick] .rackDials label:nth-child(n+6){border-color:var(--aqua)}
+.rackDials i{position:relative;justify-self:center;grid-column:1/-1;width:53px;height:53px;margin:5px 0;cursor:ns-resize;touch-action:none;user-select:none;border-radius:50%;background:radial-gradient(at 45% 24%,#5c616a,#232529 67%);box-shadow:0 3px 5px #07070894,inset 0 1px #98999d,0 0 0 3px #0d0f13;transform:rotate(calc(var(--angle) - 140deg))}
+.rackDials i:before{content:"";position:absolute;top:2px;left:calc(50% - 2px);height:16px;width:4px;background:#ffc391;border-radius:4px}
+.rackPads{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:14px}
+.rackPanel[data-model=beats] .rackPads{grid-template-columns:repeat(5,minmax(0,1fr))}
+#rackPlayer .rackPads button{touch-action:none;padding:15px 0 7px;color:#161b1f;border:0;border-bottom:4px solid #969da4;background:#e7e6dd;font:600 14px var(--mono)}
+#rackPlayer .rackPads button:is(:nth-child(2),:nth-child(4),:nth-child(7),:nth-child(9),:nth-child(11)){background:#353b44;color:#eee;border-color:#101116}
+#rackPlayer .rackPads button.lit{background:var(--accent);border-color:#c27b46;color:#161b1f}
+.rackPads small{display:block;margin-top:8px;font:11px var(--mono);color:inherit;opacity:.7}
+.rackWatch{color:var(--aqua);font:14px var(--mono);margin:12px 0}
+#rackStatus,.rackFoot{margin:8px 0 0;overflow-wrap:anywhere}
+#rackStatus{color:var(--aqua);font-size:13px}
+.rackFoot{font-size:12px;color:#abb7c6}
+@media(max-width:850px){
+  #rackPlayer{padding:14px}
+  .rackMain{grid-template-columns:minmax(0,1fr)}
+  #rackPlayer:not(.single) #rackSlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:4px}
+  .rackRow{margin:2px 0}
+  .rackPanel[data-model=kick] .rackDials{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+  #rackPlayer .rackPads{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:500px){
+  #rackPlayer .rackHead{gap:5px}
+  #rackPlayer .rackHead>div{width:100%}
+  #rackPlayer .rackHead button{padding:5px 8px}
+  .rackPanel[data-model=kick] .rackDials label{padding:6px}
+  .rackDials i{height:36px;width:36px}
+  .rackDials i:before{height:12px}
+  #rackPlayer.single .rackRow{grid-template-columns:66px minmax(0,1fr) 74px}
+  .rackScreen canvas{height:48px}
+}
+
+.cueList{margin:8px 0;font-size:13px}
+.cueList summary{cursor:pointer;color:var(--mint)}
+.cueList>div{overflow:auto;max-height:180px}
+.cueList table{width:100%;border-collapse:collapse;font:13px var(--mono);white-space:nowrap}
+.cueList td{padding:5px 9px;border-bottom:1px solid #393d49}
+.cueList tr:first-child{position:sticky;top:0;background:#242734;color:var(--on)}

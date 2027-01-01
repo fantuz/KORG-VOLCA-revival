@@ -1,5 +1,22 @@
 # Reproducing this checkpoint
 
+## Studio 2.49
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+node --test workstation/test_controllers249.cjs workstation/test_solo248.cjs
+node workstation/test_controllers249_ui.cjs docs/
+node workstation/test_controllers249_ui.cjs docs/ --firefox
+node workstation/test_controllers249_ui.cjs docs/ --edge
+python -m unittest workstation.test_package workstation.test_release desktop.test_install_check recovery.test_fingerprints
+python -m desktop.release
+python -m workstation.package
+```
+
+Use installed Playwright browsers. The UI test supplies two fake input ports and mutes audio after the analyser. For the extracted ZIP, pass the directory containing studio.html with a trailing slash and add `--offline`. See [checks and limitations](workstation/results-2.49.md).
+
 ## Studio 2.48
 
 Run from the repository root with the [browser prerequisites](workstation/README.md). The input fixtures are synthetic.

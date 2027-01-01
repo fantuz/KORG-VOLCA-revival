@@ -42,6 +42,8 @@ def instrument(kind="monotribe"):
                           + '  <div class="playing">')
     for name in ("instrument.css", "clock.js", "midi_watch.js", "solo_keys.js", "instrument.js"):
         parts[name] = (HERE / name).read_text(encoding="utf-8")
+    parts["instrument.css"] += (HERE / "controllers.css").read_text(encoding="utf-8")
+    parts["midi_watch.js"] += "\n;" + (HERE / "controllers.js").read_text(encoding="utf-8")
     for name in ("voice.js", "rack.html", "playing.html", "pads.html"):
         parts[name] = (root / name).read_text(encoding="utf-8")
     if kind == "beats":

@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.48.0'
+const releaseVersion = '2.49.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -220,6 +220,18 @@ app.whenReady().then(async () => {
         Score.motionTake(relay,0,4)?.points.length!==24 ||
         JSON.stringify(MidiFile.decode(MidiFile.encode(relay)).project)!==JSON.stringify(relay) ||
         (await StudioMix.render(relay,2,1,1)).size<=44)throw Error('Native Monotribe motion failed')
+    // Exercise the same Kick DSP and controller gate as the interactive rack.
+    {
+      const kit={...KickVoice.defaults},output=new Float32Array(4096)
+      const ctl=MidiDesk.create(MidiDesk.spec('kick',KickVoice),k=>kit[k],(k,v)=>kit[k]=v)
+      ctl.configure({},true);ctl.arm('pitch')
+      ctl.process([178,90,3],3);ctl.process([178,90,4],3)
+      if(kit.pitch!==50)throw Error('Unexpected pickup')
+      ctl.process([178,90,100],3)
+      const drum=new KickVoice.Engine(48000,kit)
+      drum.command({note:36,velocity:110});drum.render(output)
+      if(kit.pitch!==79||!output.some(v=>Math.abs(v)>.08))throw Error('Kick Solo failed')
+    }
     // Exercise two independent Solo strips using only generated input.
     {
       let ms=0,keys,beats
@@ -330,7 +342,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.48 synthetic rehearsal failed')
+      throw Error('Studio 2.49 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -345,7 +357,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.48 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.49 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

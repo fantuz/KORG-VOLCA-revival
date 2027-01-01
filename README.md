@@ -11,6 +11,8 @@
 
 <p align="center">
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/">Studio</a> ·
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack">MIDI Rack</a> ·
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo">Kick Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo">VOLCA FM Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/beats.html">VOLCA BEATS Solo</a> ·
   <a href="https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html">VOLCA Keys Solo</a> ·
@@ -25,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.48-2457C5?style=for-the-badge" alt="Play Studio 2.48 in your browser"></a>
+  <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/Play-Studio_2.49-2457C5?style=for-the-badge" alt="Play Studio 2.49 in your browser"></a>
   <a href="#get-it"><img src="https://img.shields.io/badge/Download-macOS_%C2%B7_Windows_%C2%B7_Linux-2e7d32?style=for-the-badge&amp;logo=github" alt="Download for macOS, Windows and Linux"></a>
   <a href="#documentation"><img src="https://img.shields.io/badge/Read-the_guides-3F4551?style=for-the-badge" alt="Read the guides"></a>
 </p>
@@ -34,8 +36,8 @@
 
 | What | State |
 | --- | --- |
-| **Checks** | <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml?query=branch%3Amain"><img src="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml/badge.svg?branch=main" alt="Combined release and preservation workflow" height="20"></a> <a href="workstation/results-2.48.md"><img src="https://img.shields.io/badge/tests-Studio_2.48-365AA2" alt="Studio 2.48 measurements" height="20"></a> |
-| **Release** | <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/latest"><img src="https://img.shields.io/github/v/release/fantuz/KORG-VOLCA-revival?sort=date&amp;label=release&amp;logo=github" alt="Latest complete release" height="20"></a> <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/github/downloads/fantuz/KORG-VOLCA-revival/total?label=downloads&amp;logo=github" alt="GitHub release downloads" height="20"></a> <a href="workstation/results-2.48.md"><img src="https://img.shields.io/badge/timing-2.48-365AA2" alt="Studio 2.48 measurements" height="20"></a> <a href="workstation/distribution.md#check-the-download-before-opening-it"><img src="https://img.shields.io/badge/checksums-SHA256SUMS-507269" alt="Verify SHA-256" height="20"></a> |
+| **Checks** | <a href="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml?query=branch%3Amain"><img src="https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml/badge.svg?branch=main" alt="Combined release and preservation workflow" height="20"></a> <a href="workstation/results-2.49.md"><img src="https://img.shields.io/badge/tests-Studio_2.49-365AA2" alt="Studio 2.49 measurements" height="20"></a> |
+| **Release** | <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases/latest"><img src="https://img.shields.io/github/v/release/fantuz/KORG-VOLCA-revival?sort=date&amp;label=release&amp;logo=github" alt="Latest complete release" height="20"></a> <a href="https://github.com/fantuz/KORG-VOLCA-revival/releases"><img src="https://img.shields.io/github/downloads/fantuz/KORG-VOLCA-revival/total?label=downloads&amp;logo=github" alt="GitHub release downloads" height="20"></a> <a href="workstation/results-2.49.md"><img src="https://img.shields.io/badge/timing-2.49-365AA2" alt="Studio 2.49 measurements" height="20"></a> <a href="workstation/distribution.md#check-the-download-before-opening-it"><img src="https://img.shields.io/badge/checksums-SHA256SUMS-507269" alt="Verify SHA-256" height="20"></a> |
 | **Runs on** | <a href="https://fantuz.github.io/KORG-VOLCA-revival/"><img src="https://img.shields.io/badge/web-desktop_browsers-507269" alt="Browser studio" height="20"></a> <a href="workstation/distribution.md"><img src="https://img.shields.io/badge/x86__64-Windows_%7C_macOS_%7C_Linux-507269" alt="Windows, macOS and Linux on x64" height="20"></a> <a href="workstation/distribution.md"><img src="https://img.shields.io/badge/arm64-macOS-507269" alt="macOS on Apple silicon" height="20"></a> |
 | **Packages** | <a href="#get-it"><img src="https://img.shields.io/badge/installers-Windows_Setup_%7C_macOS_DMG-507269" alt="Windows Setup and macOS disk images" height="20"></a> <a href="#get-it"><img src="https://img.shields.io/badge/portable-ZIP_%7C_TAR.GZ-507269" alt="Portable archives" height="20"></a> <a href="#get-it"><img src="https://img.shields.io/badge/Debian-DEB-507269" alt="Debian package" height="20"></a> |
 | **Works with** | <a href="workstation/devices.md"><img src="https://img.shields.io/badge/devices-Web_MIDI-365AA2" alt="Web MIDI inputs and outputs" height="20"></a> <a href="workstation/rendering.md"><img src="https://img.shields.io/badge/sessions-REAPER_%7C_LMMS-365AA2" alt="REAPER and LMMS sessions" height="20"></a> <a href="workstation/midi.md"><img src="https://img.shields.io/badge/files-MIDI_%7C_WAV-365AA2" alt="MIDI and WAV files" height="20"></a> |
@@ -53,6 +55,8 @@
 
 ## Highlights
 
+- **[Play seven instruments](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack).** Choose an input and channel per instrument. Turn a real knob, [learn its CC](workstation/guide-2.49.md#learn-a-knob) and save a profile. Try [Kick Solo](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) with a keyboard or twelve tuned pads.
+
 - **[Play VOLCA FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo).** Record a chord with sustain. Keep the patch, compare takes and place the performance in your song. [Keyboard and MIDI guide](workstation/guide-2.48.md#record-fm-solo).
 
 - **[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html).** Play ten pads from the home row or MIDI. Save a kit with individual levels, sample speeds and stutter.
@@ -68,17 +72,26 @@
 
 ## What you can do with it
 
+### [Connect a hardware panel](workstation/guide-2.49.md#start-with-one-cable)
+
+| [MIDI Rack](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack) | [VOLCA Kick Solo](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) |
+| --- | --- |
+| [![Seven routed instruments and MIDI Learn on Keys](workstation/rack-2.49.png)](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack) | [![Kick Solo with its tuned pads and resonator controls](workstation/kick-solo-2.49.png)](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) |
+| Use separate inputs or split by channel. **Soft takeover** waits for the physical knob to reach the saved setting. | Drag a dial to change the attack or sweep. Open **Show rack** to add the other six instruments. |
+
+A MIDI OUT kit can expose different controls on each unit. [Observe one movement](workstation/guide-2.49.md#fingerprint-a-kit) before assigning it. The screenshots use simulated inputs.
+
 ### [Play the FM keyboard](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo)
 
 [![VOLCA FM Solo with C, E and G held, a live waveform and two stacks of three operators](workstation/fm-solo-2.48.png)](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo)
 
-Choose **Record**, then hold **A + D + G**. The first note starts the take. Review the orange keys and mint pedal holds, audition the sound and choose a destination. [Connect your hardware](workstation/guide-2.48.md#connect-your-hardware) to see each incoming CC and its assignment.
+Choose **Record**, then hold **A + D + G**. The first note starts the take. Review the orange keys and mint pedal holds, audition the sound and choose a destination. [Connect your hardware](workstation/guide-2.49.md#start-with-one-cable) to see each incoming CC and its assignment.
 
 ### Build a track with Keys and BEATS
 
 Record in [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) and [BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html). Choose **Add Solo…** to place selected bars in your song. Preview the scene letters and repeat count before replacing any rows.
 
-| [Inside the editor](workstation/guide-2.48.md) | What to try |
+| [Inside the editor](workstation/guide-2.49.md) | What to try |
 | --- | --- |
 | <a href="workstation/solo-2.46.png"><img src="workstation/solo-2.46.png" width="325" alt="Keys and BEATS tabs with an eight-bar cutoff curve, editable points and four preview buttons"></a> | **Combine** · Hear the captured patch and kit on separate mixer strips. Review the affected scenes before replacing either take. <br><br> **[Shape a filter sweep](workstation/guide-2.47.md#edit-a-range)** · Move or copy a range of points and preview beat snapping. Loop the original, edited and frozen versions. <br><br> **[Save a session](workstation/guide-2.47.md#keep-or-export-the-result)** · Reopen both sources and their edits from Project MIDI. Send the mix or aligned dry stems to a DAW. |
 
@@ -154,16 +167,16 @@ Choose **Beats + Kick**. Tap a step to toggle it, or Shift-click to edit it. Try
 
 ## Get it
 
-**[Studio 2.48 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes [FM, BEATS, Keys, Bass and MONOTRIBE Solo](workstation/guide-2.48.md), multi-set rehearsals and MIDI input recovery. For Web MIDI, start with current desktop Chrome. On Edge, leave **Prepare opening** on for full shows. Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
+**[Studio 2.49 on the web](https://fantuz.github.io/KORG-VOLCA-revival/)** includes [Kick, FM, BEATS, Keys, Bass and MONOTRIBE Solo](workstation/guide-2.49.md), multi-set rehearsals and MIDI input recovery. For Web MIDI, start with current desktop Chrome. On Edge, leave **Prepare opening** on for full shows. Device access is off by default. [Check your routes](workstation/preflight.md) before connecting outputs.
 
-[Complete releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) include both Mac architectures, Windows, Linux and an offline edition. [Read the 2.48 test notes](workstation/results-2.48.md) and [Windows upgrade precautions](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
+[Complete releases](https://github.com/fantuz/KORG-VOLCA-revival/releases/latest) include both Mac architectures, Windows, Linux and an offline edition. [Read the 2.49 test notes](workstation/results-2.49.md) and [Windows upgrade precautions](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
 
-| Platform | Studio 2.48 downloads |
+| Platform | Studio 2.49 downloads |
 | --- | --- |
-| [Offline web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.48.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
-| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-windows-x64.zip) |
-| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-macos-x64.dmg) |
-| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/volca-revival-studio_2.48.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.48.0/Volca-Revival-Studio-2.48.0-linux-amd64.tar.gz) |
+| [Offline web edition](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.49.0) | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49-portable.zip) · [SHA-256](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/SHA256SUMS.txt). Extract the ZIP and open `studio.html`. |
+| Windows · x64 | [Installer](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49.0-windows-x64-setup.exe) · [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49.0-windows-x64.zip) |
+| macOS | [Apple silicon DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49.0-macos-arm64.dmg) · [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49.0-macos-x64.dmg) |
+| Linux · amd64 | [Debian package](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/volca-revival-studio_2.49.0_amd64.deb) · [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.49.0/Volca-Revival-Studio-2.49.0-linux-amd64.tar.gz) |
 
 [Verify the SHA-256 checksums](workstation/distribution.md#check-the-download-before-opening-it) before opening a package. Desktop builds lack publisher signatures and Apple notarization. Keep system protections enabled.
 
@@ -173,12 +186,12 @@ These software tests used muted audio and simulated MIDI ports. Physical audio l
 
 | Test | Result |
 | --- | --- |
-| [FM and multiple takes](workstation/results-2.48.md#playing) | Eight FM placements and four sources each for Keys and BEATS. MIDI metadata reopened with the original controls and curve edits. |
-| [Render lead-in](workstation/results-2.48.md#render-lead-in) | In Chromium, Edge and Firefox the selected bar matched the full Keys render sample for sample in WAV and dry stems. |
-| [Timing](workstation/results-2.48.md#timing) | All 16 local startup trials passed. [Hosted measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) track the Mac clocks. |
-| [Preservation](workstation/results-2.48.md#recovery) | A review distinguished a 40 ms gap between logged passes from a measured MIDI clock interval. |
+| [MIDI Rack](workstation/results-2.49.md#controllers) | Seven simultaneous routes with two simulated inputs. Ambiguous names stayed disconnected and an invalid last strip left the whole rack unchanged. |
+| [Kick and FM](workstation/results-2.49.md#sound-and-placement) | A cold tap produced a signal. Two FM notes sharing one cell survived a backing rehearsal. Placement previews left the song unchanged. |
+| [Timing](workstation/results-2.49.md#timing) | All 16 local startup trials passed. [Mac measurements](https://github.com/fantuz/KORG-VOLCA-revival/issues/170) track the reversed buffer order. |
+| [Preservation](workstation/results-2.49.md#recovery) | A synthetic input separated clock, transport and song position. Independent file evidence remains open for Kick 1.05. |
 
-[All results and limits](workstation/results-2.48.md) · [Timing charts](https://fantuz.github.io/KORG-VOLCA-revival/timing.html) · [Release notes](CHANGELOG.md)
+[All results and limits](workstation/results-2.49.md) · [Timing charts](https://fantuz.github.io/KORG-VOLCA-revival/timing.html) · [Release notes](CHANGELOG.md)
 
 ## Instruments and preservation
 
@@ -206,12 +219,12 @@ Open [Studio](http://127.0.0.1:8000/), [VOLCA BEATS Solo](http://127.0.0.1:8000/
 <details>
 <summary><b>Run the offline checks</b> · Python 3.12 and Node.js 24</summary>
 
-These commands run synthetic tests for Studio 2.48. They need no MIDI access, vendor files or connected instruments.
+These commands run synthetic tests for Studio 2.49. They need no MIDI access, vendor files or connected instruments.
 
 ```sh
 python -m unittest recovery.test_source_review recovery.test_fingerprints desktop.test_locks238 desktop.test_locks239
 node --test workstation/test_show241.cjs workstation/test_show240.cjs workstation/test_show239.cjs
-node --test workstation/test_keys242.cjs workstation/test_solo243.cjs workstation/test_solo244.cjs workstation/test_solo245.cjs workstation/test_solo246.cjs workstation/test_solo247.cjs workstation/test_solo248.cjs
+node --test workstation/test_keys242.cjs workstation/test_solo243.cjs workstation/test_solo244.cjs workstation/test_solo245.cjs workstation/test_solo246.cjs workstation/test_solo247.cjs workstation/test_solo248.cjs workstation/test_controllers249.cjs
 node keys/measure242.cjs
 ```
 
@@ -223,7 +236,7 @@ node keys/measure242.cjs
 
 | For | Guides |
 | --- | --- |
-| Musicians | [Studio handbook](workstation/README.md) · [BEATS and Keys capture](workstation/guide-2.48.md) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [MONOTRIBE Live](monotribe/studio.md) · [Set lists](workstation/setlist.md) · [DAW compatibility](workstation/hosts.md) |
+| Musicians | [Studio handbook](workstation/README.md) · [BEATS and Keys capture](workstation/guide-2.49.md) · [VOLCA Keys Solo](workstation/guide-2.42.md) · [VOLCA Bass Solo](workstation/guide-2.41.md#volca-bass-solo) · [MONOTRIBE Solo](monotribe/solo.md) · [MONOTRIBE Live](monotribe/studio.md) · [Set lists](workstation/setlist.md) · [DAW compatibility](workstation/hosts.md) |
 | Instrument owners | [Virtual restore](https://fantuz.github.io/KORG-VOLCA-revival/restore.html) · [Recovery guide](recovery/README.md) · [Instrument experiments](INSTRUMENTS.md) · [Source reviews](recovery/research.md) |
 | Contributors | [Roadmap](ROADMAP.md) · [Studio guide archive](STUDIO-INDEX.md) · [Related projects](PRESERVATION.md) · [Open issues](https://github.com/fantuz/KORG-VOLCA-revival/issues) |
 

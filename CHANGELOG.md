@@ -1,5 +1,14 @@
 # Release notes
 
+## [Studio 2.49](workstation/guide-2.49.md) · MIDI Rack and Kick Solo
+
+[Play the Rack](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack) · [Try Kick](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) · [Checks](workstation/results-2.49.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.49.0)
+
+- Play seven instruments by input and channel. Learn absolute controllers, use optional pickup and save controller profiles or whole racks.
+- Observe messages from modified MIDI OUT kits before remapping. Export counts and ranges locally. No physical device is required for rehearsal.
+- Shape a tuned kick with ten controls. Compare FM events to the grid, record over a backing scene and hear proposed take placements.
+- Repeat the Apple silicon buffer measurements in reverse order and check upgrades from 2.48. [Preservation notes](recovery/research.md) separate Kick 1.05 file evidence from panel observations.
+
 ## [Studio 2.48](workstation/guide-2.48.md) · FM recording, multiple takes and render lead-in
 
 [Play FM](https://fantuz.github.io/KORG-VOLCA-revival/?fm-solo) · [Checks](workstation/results-2.48.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.48.0)
