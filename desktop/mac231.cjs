@@ -247,8 +247,8 @@ async function start(engine,pass,ordinal,warm,dense,version=currentVersion,trace
       assert.equal(row.setup.firstBlockFrame,row.origin)
       assert.ok(row.setup.firstBlockReceivedMs>=row.setup.tapAtMs)
     }
-    const extended=dense&&warm&&['2.32','2.33','2.34','2.35','2.36','2.37','2.38','2.39','2.40','2.41','2.42','2.43','2.44'].includes(version)
-    if(row.quickChord)assert.ok(extended&&['2.33','2.34','2.35','2.36','2.37','2.38','2.39','2.40','2.41','2.42','2.43','2.44'].includes(version))
+    const extended=dense&&warm&&['2.32','2.33','2.34','2.35','2.36','2.37','2.38','2.39','2.40','2.41','2.42','2.43','2.44','2.45'].includes(version)
+    if(row.quickChord)assert.ok(extended&&['2.33','2.34','2.35','2.36','2.37','2.38','2.39','2.40','2.41','2.42','2.43','2.44','2.45'].includes(version))
     assert.equal(row.leadMs,row.quickChord?36:extended||dense&&!warm?44:24)
     if(row.clock.policy==='prepared')assert.ok(!warm&&dense&&row.clock.clockAgeMs>=24&&row.clock.steady>=2)
     else assert.ok(row.clock.clockAgeMs+.001>=row.clock.targetMs)

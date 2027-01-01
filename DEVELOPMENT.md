@@ -2,6 +2,24 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.45
+
+Follow the [2.43 setup](#studio-243). Rebuild the standalone instruments and editor together. The frame comparison uses the same tick-to-time mapping as Play. The browser test also opens an actual saved file, plays the worklet and checks rendered PCM separately from the synthetic port fixture.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+node --test workstation/test_solo245.cjs
+node workstation/test_solo245_ui.cjs docs/
+node workstation/test_solo245_ui.cjs docs/ --firefox
+node workstation/test_set239_ui.cjs studio.html
+node workstation/test_reserve245_ui.cjs studio.html
+python -m unittest desktop.test_locks238 desktop.test_install_check
+```
+
+The reserve test deliberately blocks the main thread twice for 45 ms, then for 675 ms. For the two continuous Balanced pairs, retain all four receipts and the order. A test with no extra read cannot measure its benefit. See [2.45 observations](workstation/results-2.45.md).
+
 ## Studio 2.44
 
 Use the [2.43 setup](#studio-243) and rebuild the pages after changing either instrument. Check captured sources through the native worklet, editable grid and Project MIDI. The [test notes](workstation/results-2.44.md) describe the two Mac conditions and the [playing guide](workstation/guide-2.44.md) explains the limits.

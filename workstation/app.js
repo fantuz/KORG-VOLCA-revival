@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.44'
-  document.title='Volca Revival Studio 2.44 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.45'
+  document.title='Volca Revival Studio 2.45 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed)halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&p.soloNative!==src.at(-1).soloNative)halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -217,15 +217,15 @@ $('file').onchange=async e=>{
         return
       }
       if(file.size>4194304)throw Error('Project or library exceeds 4 MiB.')
-      if(data?.format===BeatsCapture.format){
+      if(BeatsCapture.accepts(data)){
         const draft=BeatsCapture.project(data,S)
         const warnings=['BEATS Solo · '+data.bars+' bar(s). Studio plays audible hits at 96 PPQ. Use Compare take to hear the original kit, stutter and mutes. Editing a row switches it to the simpler grid.']
-        if(data.expression||data.trimmed)warnings.push('Input was trimmed or kit settings changed. Only the opening kit is stored.')
+        if(data.expression||data.trimmed)warnings.push('Input trimmed or some gestures omitted. Check the original take.')
         project(draft,warnings)
       }else if(KeysCapture.accepts(data)){
         const draft=KeysCapture.project(data,S)
         const warnings=['Keys Solo · '+data.notes.length+' notes. Studio uses its own sound at 96 PPQ and rearticulates holds across scenes. Compare take plays the original patch. Editing notes switches that row to the grid.']
-        if(data.expression||data.trimmed)warnings.push('Changes of tone or bend are not replayed. Held notes end at the recording boundary.')
+        if(data.expression||data.trimmed)warnings.push('Some gestures may be missing. Held notes end at the recording boundary.')
         if(data.notes.some(n=>n.pitch%100||n.pitch>12700))warnings.push('Studio rounds pitches to MIDI notes. The take retains the original pitches.')
         project(draft,warnings)
       }else if(['revival-library/1','revival-library/2'].includes(data?.format)){
@@ -627,7 +627,7 @@ function render(){
     const keys=!!p.keysTake
     $('takeOriginal').textContent=(keys?'Keys':'BEATS')+' take ↓'
     $('takePatch').textContent=keys?'Keys patch ↓':'BEATS kit ↓'
-    $('compareTake').textContent='Compare take · '+SoloPlayback.mode(p)
+    $('compareTake').textContent=(p.soloNative?'Solo sound · ':'Compare take · ')+SoloPlayback.mode(p)
   }
   const clips=S.sampleCount(p)
   $('kitCount').hidden=!clips
@@ -956,6 +956,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
     if(ctx.state!=='running')await monitor.wait(ctx.resume())
     if(monitor!==health)throw Error('Audio was interrupted.')
     monitor.watch()
+    if(p.soloNative)await SoloTransport.prepare(ctx)
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err
@@ -1049,7 +1050,7 @@ $('restoreAudio').onclick=async()=>{
 }
 function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin,opening){
   const current=tempoScore()
-  graph.hit(current,i,event,start,mix,elapsed,origin,opening)
+  if(!elapsed||!p.soloNative||!SoloTransport.owns(p,i))graph.hit(current,i,event,start,mix,elapsed,origin,opening)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -1100,6 +1101,7 @@ function schedule(firstStamp){
   for(let queued=0;queued<4&&playing&&timing.canRead(when,now,p,clock,ports,write,
       chaseFlux||globalThis.StudioRehearsal?.clickEnabled||sceneLaunch&&sceneLaunch.state!=='Reached');queued++){
     if(timing.observeStep(when,now)){
+      if(graph.solo){graph.solo.close();graph.solo=null}
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
       ports.silence(false);frames=[];chaseFlux=true
@@ -1170,6 +1172,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
+    if(p.soloNative)SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
     if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)
@@ -1320,6 +1323,7 @@ function halt(reset,interrupted=false){
   }
   frames=[];playing=false
   if(ctx){
+    if(graph?.solo){graph.solo.close();graph.solo=null}
     voices?.stop(ctx.currentTime)
     graph?.delay.delayTime.cancelScheduledValues(ctx.currentTime)
   }

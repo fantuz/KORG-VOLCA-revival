@@ -202,6 +202,7 @@ if(typeof document!=='undefined'){
         add(line,'span',null,'Working '+row.working+' · Saved '+row.saved+' · '+row.missing+' unknown · '+row.partial+' partial · '+row.conflicts+' conflicts')
       }
       review.context=PreservationDrill.observationSheet(review)
+      review.cycles=PreservationDrill.cycleSheet(review)
       review.panel=PreservationDrill.panelSheet(review)
       const panel=$('panelObservations')
       panel.replaceChildren()
@@ -233,6 +234,21 @@ if(typeof document!=='undefined'){
             field.oninput=()=>{context[key]=key==='firmware'?field.value.trim():
               field.validity.badInput?NaN:field.value===''?null:field.valueAsNumber}
           }
+          const cycle=review.cycles[id][+position.value]
+          add(controls,'p',null,'Use the same recording offsets for one observed cycle. Leave uncertain boundaries blank. A channel describes the monitored notes and controls. MIDI clock is shared.')
+          for(const [key,title] of [['channel','Monitored channel'],['startMs','Cycle start ms'],['endMs','Cycle end ms']]){
+            const field=add(add(controls,'label',null,title+' '),'input')
+            field.type='number'
+            field.min=key==='channel'?1:0;field.max=key==='channel'?16:86400000
+            field.placeholder='Unknown';field.value=cycle[key]??''
+            field.oninput=()=>{cycle[key]=field.validity.badInput?NaN:field.value===''?null:field.valueAsNumber}
+          }
+          for(const [key,title,options] of [['clock','Clock source',['internal','MIDI','SYNC']],['division','Tempo division',['1/1','1/2','1/4']]]){
+            if(key==='division'&&id!=='keys')continue
+            const menu=add(add(controls,'label',null,title+' '),'select')
+            for(const value of ['unknown',...options])menu.add(new Option(value,value))
+            menu.value=cycle[key];menu.onchange=()=>{cycle[key]=menu.value}
+          }
           const traffic=add(add(controls,'label',null,'Incoming MIDI '),'select')
           for(const state of ['unknown','quiet','active'])traffic.add(new Option(state,state))
           traffic.value=context.input
@@ -253,7 +269,7 @@ if(typeof document!=='undefined'){
     try{
       const dated=PreservationDrill.dated(inventory,$('reviewDate').value)
       download('review-'+dated.date+'.private.json',dated)
-    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours.'}
+    }catch{$('inventoryNote').textContent='Check the date, distinct aliases and firmware (e.g. 1.04). Known traffic requires start and end times in ms, within 24 hours. Check both cycle boundaries and channel 1–16.'}
   }
   $('openReviews').onclick=()=>{if(!busy)$('datedReviews').click()}
   $('datedReviews').onchange=async e=>{

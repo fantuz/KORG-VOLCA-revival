@@ -207,12 +207,15 @@ globalThis.StudioStems = (() => {
         const item=stem(mode,i)
         await zip.file(item.file,44+4*frames,async write=>{
           await write(wav(frames))
+          // Persist oscillator, delay and drum state across dry render blocks.
+          const solo=p.soloNative&&item.tracks.some(i=>SoloTransport.owns(p,i))?
+            new SoloTransport.Track(rate,p,true):null
           let carry=[]
           for(let first=0;first<steps.length;first+=block){
             check(signal)
             const end=Math.min(first+block,steps.length)
             const length=(end===steps.length?frames:frame(end))-frame(first)
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,map.secondsAt)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,map.secondsAt,solo)
             check(signal)
             const joined=join(audio,carry,length,item)
             carry=joined.tail

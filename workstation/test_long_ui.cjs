@@ -171,7 +171,8 @@ async function main(){
     assert.equal(await snapshot(),before,'Project, storage, MIDI or playback changed during rehearsal.')
     assert.deepEqual(errors,[])
     if(flag('json'))fs.writeFileSync(flag('json'),file,{flag:'wx'})
-    console.log(JSON.stringify(args.includes('--no-extra-read')?{format:'studio-no-extra-read/1',receipt}:receipt))
+    console.log(JSON.stringify(args.includes('--repeat-pair')?
+      {format:'studio-repeat-pair/1',enabled:!args.includes('--no-extra-read'),receipt}:args.includes('--no-extra-read')?{format:'studio-no-extra-read/1',receipt}:receipt))
     if(!args.includes('--observe'))assert.equal(receipt.status,'ok','Incomplete rehearsal, see result above.')
   }finally{await browser.close()}
 }

@@ -7,6 +7,43 @@ from . import guard
 
 
 class LateLock(unittest.TestCase):
+    def test_recheck_after_failed_retry_preserves_original_reason(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock
+        from . import setup_steps as setup
+        with TemporaryDirectory() as folder, patch.object(setup, "event") as event:
+            work = Path(folder)
+            song = work / "Performance.mid"
+            launch = Mock()
+            for stage, code, preserved in [("install", 0, False), ("before-launch", 32, True),
+                                           ("before-launch", 5, True), ("launch", 0, None)]:
+                song.write_bytes(b"original")
+                before = dict(project=setup.pack.checksum(song))
+                (work / "rollback.json").write_text(json.dumps(dict(before, samples=3)))
+                original = OSError("initial refusal")
+
+                def install():
+                    if stage == "install":
+                        song.write_bytes(b"changed")
+                        raise original
+
+                def start():
+                    song.unlink()
+                    raise original
+
+                with patch.object(guard, "exclusive_error", return_value=code):
+                    with self.assertRaises((OSError, RuntimeError)) as caught:
+                        setup.retry_install(work, before, None, install, start if stage == "launch" else launch)
+                if code:
+                    self.assertIn(str(code), str(caught.exception))
+                else:
+                    self.assertIs(caught.exception, original)
+                self.assertEqual(event.call_args.kwargs["stage"], stage)
+                self.assertIs(event.call_args.kwargs["projectPreserved"], preserved)
+            launch.assert_not_called()
+
     def test_later_observations_never_hide_a_returning_lock(self):
         for codes, status in [([0, 32, 0], "busy again"), ([33, 0, 33], "busy again"),
                               ([0, 5, 0], "unknown"), ([0, 0, 0], "clear at three later observations")]:

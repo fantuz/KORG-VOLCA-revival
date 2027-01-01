@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.44
+# Volca Revival Studio 2.45
+
+**[Use a Solo instrument in the sequencer](guide-2.45.md)** · Capture a Keys or BEATS take, open it and choose **Compare take → Solo sound**. Listen to the original movements or freeze the controls. Export a stereo mix, instrument WAV or dry stems. Existing projects keep Studio sound.
 
 **[Play VOLCA BEATS Solo](https://fantuz.github.io/KORG-VOLCA-revival/beats.html)** · Play ten drum parts, save a kit or use a MIDI controller. In [Keys Solo](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html), capture up to eight bars with a count-in. Open either take in Studio and compare your edits with the original Solo sound. See the [2.44 playing guide](guide-2.44.md).
 

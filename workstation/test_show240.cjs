@@ -101,3 +101,28 @@ test('audio kernel has bounded output across rates and presets, releases, and si
     assert.ok(out.every(x=>x===0))
   }
 })
+
+test('Cycle observations distinguish partial coverage, unmonitored intervals and different divisions',()=>{
+  const D=PreservationDrill
+  const review=D.review([StudioSetlist.evening(),D.fixture().preservation])
+  review.panel=D.panelSheet(review)
+  review.context=D.observationSheet(review)
+  review.cycles=D.cycleSheet(review)
+  const log=review.context.keys[0],cycle=review.cycles.keys[0]
+  Object.assign(log,{fromMs:0,toMs:1000,input:'quiet'})
+  const legacy=D.dated(review,'2026-10-30')
+  assert.equal(legacy.format,'revival-review/4')
+  Object.assign(cycle,{startMs:100,endMs:1100,clock:'MIDI',channel:3,division:'1/2'})
+  const a=D.dated(review,'2026-11-01')
+  log.toMs=1200;cycle.division='1/4'
+  const b=D.dated(review,'2026-11-02')
+  const rows=(a,b)=>D.compareDates(a,b).rows.flatMap(r=>r.panel).join(' ')
+  assert.ok(rows(a,b).includes('Division 1/2 → 1/4'))
+  assert.ok(rows(b,a).includes('100 ms unresolved → monitored throughout'))
+  assert.ok(rows(legacy,b).includes('Input coverage unknown → monitored throughout'))
+  for(const invalid of [{channel:0},{channel:17},{channel:2.5},{endMs:99},{division:'1/3'},{clock:'auto'}]){
+    const bad=structuredClone(b)
+    Object.assign(bad.cycles.keys[0],invalid)
+    assert.throws(()=>D.compareDates(a,bad))
+  }
+})

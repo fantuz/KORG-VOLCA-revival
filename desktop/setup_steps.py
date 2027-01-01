@@ -334,6 +334,33 @@ def verify_rollback(work, before):
         raise ValueError("Rollback or Project MIDI changed before retry")
 
 
+def retry_install(work, before, executable, install, launch):
+    """Preserve the original failure even if subsequent evidence cannot be read."""
+    verify_rollback(work, before)
+    stage = "install"
+    try:
+        install()
+        stage = "before-launch"
+        verify_rollback(work, before)
+        code = guard.exclusive_error(executable)
+        event("retry-reader", "refused" if code else "available", winerror=code)
+        if code:
+            raise RuntimeError(f"Exclusive access unavailable before retry launch ({code})")
+        stage = "launch"
+        return launch()
+    except Exception as error:
+        try:
+            preserved = pack.checksum(work / "Performance.mid") == before["project"]
+        except OSError:
+            preserved = None
+        try:
+            event("retry-evidence", "failed", stage=stage, original=type(error).__name__,
+                  projectPreserved=preserved)
+        except OSError:
+            pass  # A journal write failure must not mask the initial refusal.
+        raise
+
+
 def visit(step, state, setup, old, work):
     """Resume the verified installation in place. Never recreate an interrupted visit."""
     app = checks.WindowsInstall()
@@ -372,9 +399,7 @@ def visit(step, state, setup, old, work):
     observe_transition(app, step, state.get("lastRead"))
     if step in ("seed", "rollback"):
         app.install(old, upgrade.PREVIOUS)
-    if step == "retry":
-        verify_rollback(work, trial.before)
-    if step in ("update", "retry"):
+    if step == "update":
         app.install(setup, pack.VERSION)
     if step == "rollback":
         return
@@ -384,7 +409,14 @@ def visit(step, state, setup, old, work):
         trial.split_retry = True
         trial.restored = state["restored"]
     version = upgrade.PREVIOUS if trial.step in (0, 2) else pack.VERSION
-    result = checks.launch(app.executable, app.resources, version, trial)
+    def launch():
+        return checks.launch(app.executable, app.resources, version, trial)
+
+    if step == "retry":
+        result = retry_install(work, trial.before, app.executable,
+                               lambda: app.install(setup, pack.VERSION), launch)
+    else:
+        result = launch()
     state["lastRead"] = getattr(trial, "last_read", None)
     state.update(before=trial.before, snapshot=trial.saved, exits=trial.exits,
                  executable=str(trial.executable))

@@ -139,7 +139,7 @@
   }
   function update(id,v){
     if(kit[id]===v)return
-    capture.expression()
+    capture.control(id,v)
     kit[id]=v;node?.port.postMessage({kit});paint(id);preset.value=''
   }
   for(const id in kit){paint(id);$(id).oninput=()=>update(id,+$(id).value)}

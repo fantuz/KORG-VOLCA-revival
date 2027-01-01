@@ -1,5 +1,19 @@
 # Independent firmware research
 
+## Studio 2.45 · Did the recording cover the cycle?
+
+Record the same alias and memory on two different dates. Use a single origin for the monitor log and panel recording on each date. Mark an actual return to the starting step on video. A fixed four-second window alone cannot tell you whether the cycle ended.
+
+| Model | Observation to keep | Why it matters |
+| --- | --- | --- |
+| [Bass manual](https://cdn.korg.com/us/support/download/files/c8dc45a2465c108921a3bfbcf71e6386.pdf#page=1) | Active step lights and the return to the starting step | Disabled steps are skipped during recording and playback. Sixteen elapsed clock steps need not equal one cycle. |
+| [Keys manual](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1) | Clock source, 1/1, 1/2 or 1/4 division and which knob moved | Division applies to the internal tempo, MIDI IN and SYNC IN. The hardware motion recorder excludes PEAK and TEMPO. A Solo control curve cannot establish what hardware saved. |
+| [BEATS manual](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) | First movement of the recorded knob and the return to its step | The motion cycle begins where the knob moved. A bar-aligned clip can miss the end. |
+
+Studio's optional dated review v5 stores two pairs of offsets in milliseconds. Intersect the observed cycle with the documented input interval. If the cycle spans 500–6,000 and the monitor covers 0–5,500, 500 ms remain unresolved. Unknown input or unknown cycle bounds prevent a full coverage claim. An active interval may include traffic outside the cycle. Check the raw recording before attributing an individual event. Match the channel used for notes and controllers separately from the clock source. A single channel cannot establish silence across the other channels.
+
+Earlier files remain readable. Only observations with cycle, channel or clock data require v5. These are private annotations. The software does not poll a port, infer flash contents, prove a complete backup or authorize writes. A next useful observation would include timestamped cycle markers and an independently identified unit and firmware revision.
+
 ## Studio 2.44 · Match the interval as well as the memory number
 
 The [BEATS manual](https://cdn.korg.com/us/support/download/files/a8a87f14c9e3aef6f0e4429d15c92c36.pdf#page=1) describes recording a cycle of stutter or sample-speed motion starting with the first knob movement. Align panel video, sound and incoming messages to that movement. Starting a clip at the first downbeat can exclude the end of the cycle. Keep the firmware observation separate. The [1.04 release notes](https://www.korg.com/us/support/download/software/0/141/1474/) make 1.03 especially relevant when speed motion appears absent.

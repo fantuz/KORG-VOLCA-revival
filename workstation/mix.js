@@ -71,6 +71,7 @@ globalThis.StudioMix = class StudioMix {
   }
   editQueued(p,frames,scene,i,n,add,origin,{replace=false,blocked=false,onRead,onFirst}={}){
     const lane=p.scenes[scene][i]
+    if(p.soloNative&&SoloTransport.owns(p,i))return 'unchanged'
     if(n>=lane.length)return 'outside'
     if(replace&&(origin==null||!add||i!==3&&i<12))blocked=true
     // A tie or slide depends on an adjacent voice whose envelope may have
@@ -177,7 +178,7 @@ globalThis.StudioMix = class StudioMix {
 
   // Render the attacks in just one block. Effects, compressor and master are
   // deliberately absent, so stereo tails from different blocks can be added.
-  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt){
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt,solo=null){
     const pending=[]
     // Align the offline render quantum to the full song. A fresh context
     // otherwise samples filter automation at a different phase after a cut.
@@ -187,7 +188,7 @@ globalThis.StudioMix = class StudioMix {
     for(let j=begin;j<end;j++){
       const {scene,position,cut}=steps[j]
       for(const i of tracks){
-        if(!Score.audible(p,i)||!p.mix[i].level)continue
+        if(!Score.audible(p,i)||!p.mix[i].level||solo&&SoloTransport.owns(p,i))continue
         const n=Score.timeAt(p,i,position)
         if(n===null)continue
         const part=p.scenes[scene][i]
@@ -207,7 +208,8 @@ globalThis.StudioMix = class StudioMix {
         }
       }
     }
-    if(!pending.length)return null
+    if(solo)length=Math.max(length,frame(end)-origin+(end===steps.length?rate:0))
+    if(!length)return null
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
     const ctx=new OfflineAudioContext(2,length,rate)
     const voices=new Voices(ctx), inputs=new Map()
@@ -228,6 +230,19 @@ globalThis.StudioMix = class StudioMix {
       voices.hit(inputs.get(i),Math.max(0,start-1e-5)/rate,gate,e.note,e.velocity,Score.tracks[i].type,
         {...mix,cutoff:e.cutoff??mix.cutoff,slideFrom:e.slideFrom??undefined,retune,motion})
       if(stop!==null && stop!==pending[k+1]?.stop)voices.stop(stop/rate)
+    }
+    if(solo){
+      for(const i of tracks)if(SoloTransport.owns(p,i)&&Score.audible(p,i)&&p.mix[i].level){
+        const input=ctx.createGain(),pan=ctx.createStereoPanner()
+        input.gain.value=p.mix[i].level/100;pan.pan.value=p.mix[i].pan/100
+        input.connect(pan).connect(ctx.destination);inputs.set(i,input)
+      }
+      for(let j=begin;j<end;j++){
+        if(signal?.aborted)throw new DOMException('Stem export cancelled.','AbortError')
+        if(j%8===0)await (globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0)))
+        const base=secondsAt(j*24)
+        solo.offline(ctx,p,steps[j],base-origin/rate,t=>secondsAt(j*24+t)-base,i=>inputs.get(i),j===steps.length-1)
+      }
     }
     const audio=await ctx.startRendering()
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
@@ -251,7 +266,12 @@ globalThis.StudioMix = class StudioMix {
         const elapsed=t=>secondsAt(j*24+t)-base
         if(barScene!==undefined && barScene!==c.scene)graph.voices.stop(when)
         barScene=c.scene
+        if(p.soloNative){
+          SoloTransport.step(graph,p,c,when,elapsed,j===0,group,j===steps.length-1)
+          if(j%8===7)await (globalThis.scheduler?.yield?.()??new Promise(r=>setTimeout(r,0)))
+        }
         for(const [i,l] of p.scenes[c.scene].entries()){
+          if(p.soloNative&&SoloTransport.owns(p,i))continue
           if((group!==-1&&Score.tracks[i].group!==group)||!Score.audible(p,i))continue
           const pos=Score.timeAt(p,i,c.position)
           if(pos===null)continue

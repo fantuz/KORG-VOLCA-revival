@@ -479,6 +479,36 @@ def source_change(snapshot, digest, destination):
     return dict(snapshotPreserved=True, partialVerified=True, changed=True, promoted=False)
 
 
+def before_launch(work, executable, earlier):
+    """Exercise the retry guard on a disposable verified copy without opening the app."""
+    from . import setup_steps
+
+    with TemporaryDirectory(dir=work) as folder, ExitStack() as holds:
+        probe = Path(folder)
+        (probe / "Performance.mid").write_bytes((work / "Performance.mid").read_bytes())
+        (probe / "rollback.json").write_text(json.dumps(dict(earlier, samples=3)), encoding="utf8")
+
+        def reader():
+            holds.enter_context(executable.open("rb"))
+
+        def unexpected():
+            raise AssertionError("Late reader passed the pre-launch guard")
+
+        with patch.object(setup_steps, "event") as report:
+            try:
+                setup_steps.retry_install(probe, earlier, executable, reader, unexpected)
+            except RuntimeError:
+                refusal, evidence = report.call_args_list
+                code = refusal.kwargs["winerror"]
+                if (code not in (32, 33) or evidence.kwargs["stage"] != "before-launch"
+                        or evidence.kwargs["projectPreserved"] is not True):
+                    raise
+            else:
+                raise ValueError("Expected a late reader refusal")
+        setup_steps.verify_rollback(probe, earlier)
+    return dict(winerror=code, launched=False, projectPreserved=True)
+
+
 def trial(work, archive, app, edition, unavailable, backup_root):
     separate_volumes(backup_root, work)
     role = "editor" if edition == "portable" else "metadata"
@@ -501,6 +531,8 @@ def trial(work, archive, app, edition, unavailable, backup_root):
             or recovery.verify(snapshot, digest) != before):
         raise ValueError("Unverified application or music")
 
+    late_launch = before_launch(work, driver.executable, earlier)
+    print(json.dumps(dict(fixture="retry-reader", edition=edition, **late_launch)), flush=True)
     refusal = before_copy(snapshot, digest, work / "new-reader")
     print(json.dumps(dict(fixture="before-copy", edition=edition, **refusal)), flush=True)
     during = during_copy(snapshot, digest, work / "during-copy")
