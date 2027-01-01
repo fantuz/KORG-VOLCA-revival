@@ -155,13 +155,13 @@ async function check(browser,url){
   await $('#note').selectOption('1')
   await $('#half').selectOption('1')
   await $('details').evaluateAll(nodes=>nodes.forEach(d=>d.open=true))
-  const widths=[320,360,390,414,650,651,768,881,1001,1280]
+  const widths=[320,360,390,391,414,480,481,520,650,651,768,881,1001,1280]
   for(const width of widths){
     await page.setViewportSize({width,height:800})
     eq(await page.evaluate(()=>document.documentElement.scrollWidth),width)
-    const clipped=await page.locator('button').evaluateAll(nodes=>
-      nodes.filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id||b.title))
-    eq(clipped,[],'Clipped buttons at '+width+' px: '+clipped.join(', '))
+    const clipped=await page.locator('button,nav a').evaluateAll(nodes=>
+      nodes.filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id||b.title||b.textContent))
+    eq(clipped,[],'Clipped controls at '+width+' px: '+clipped.join(', '))
   }
   await click('#export')
   await page.setViewportSize({width:320,height:600})
@@ -170,7 +170,7 @@ async function check(browser,url){
   eq(await page.evaluate(()=>window.ports),[])
   eq(requests,[])
   eq(errors,[])
-  console.log('Monotribe panel passed playback, handoff, edits, undo, save and restore, invalid imports, MIDI, WAV, JSON, ten widths and offline isolation.')
+  console.log('Monotribe panel passed playback, handoff, edits, undo, save and restore, invalid imports, MIDI, WAV, JSON, fourteen widths and offline isolation.')
 }
 
 ;(async()=>{
