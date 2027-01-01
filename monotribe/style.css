@@ -14,6 +14,8 @@ a{color:var(--mint)}
 header,.strip,.steps,.transport,.foot,.actions,.brand,.tools,#playControls,nav,.transportGroup,.readout{display:flex;align-items:center;gap:8px}
 header,.strip,.transport,.foot,.actions{justify-content:space-between}
 header{padding:19px 2px}
+nav{flex-wrap:wrap;justify-content:flex-end}
+nav>*{flex:none;white-space:nowrap}
 .brand{font-weight:800;letter-spacing:1.6px;font-size:13px}
 .brand svg{color:var(--orange);margin-right:4px}
 .brand span{font-size:13px;letter-spacing:.2px;font-weight:500;color:var(--muted)}
@@ -300,7 +302,11 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
  .brand{font-size:10px;letter-spacing:.55px;gap:2px}
  .brand svg{width:22px}
  nav,.tools{gap:4px}
+ nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1;max-width:330px}
+ nav a{grid-column:span 3;text-align:center;padding:6px 0}
+ nav button{grid-column:span 2}
  nav button,.tools button,.switch button{padding:6px 8px;font-size:12px}
+ nav button{padding-inline:2px}
  #export span{display:none}
  h1{font-size:35px}
  .caption{font-size:9px;letter-spacing:1.5px}
@@ -327,11 +333,13 @@ dialog small{float:right;color:var(--mint);font:13px var(--mono)}
  .tools #mask:before{display:none}
  #hint,.foot{font-size:12px}
 }
+@media(max-width:480px){
+ .brand{font-size:0}
+ .brand svg{width:27px}
+}
 @media(max-width:390px){
  .ribbonHead .cluster:last-child{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .ribbonHead #speed{max-width:none;width:100%}
- .brand{font-size:0}
- .brand svg{width:27px}
  #grid{grid-template-columns:34px repeat(8,minmax(0,1fr))}
  .pad{font-size:10px;padding:2px}
  .tools button,.switch button{padding:5px;font-size:11px}
