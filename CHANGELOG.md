@@ -1,5 +1,15 @@
 # Release notes
 
+## [Studio 2.46](workstation/guide-2.46.md) · Keys and BEATS together
+
+[Play Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Checks](workstation/results-2.46.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.46.0)
+
+- Add or replace a Solo take after reviewing affected scenes. Play a Keys patch and a BEATS kit together with independent sound, timing and movement settings.
+- Drag points or enter times and values. Compare Original, Edited, Frozen and Grid on a loop. Undo, reset or reopen both sources with edits in Project MIDI.
+- Render both instruments in the mix and separate dry groups. Check long exports across block boundaries.
+- Give short Keys gestures a render block on wake. Compare the first signal, worklet loads and audio-thread replies in desktop and Chromium on both Mac architectures.
+- Check for a returning Windows reader just before retry and measure time to the launch signal. Log repeated observed cycles in private preservation reviews.
+
 ## [Studio 2.45](workstation/guide-2.45.md) · Solo playback and movement
 
 [Play Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Checks](workstation/results-2.45.md) · [Downloads](https://github.com/fantuz/KORG-VOLCA-revival/releases/tag/studio-v2.45.0)

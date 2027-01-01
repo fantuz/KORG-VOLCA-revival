@@ -141,6 +141,22 @@ async function main(){
       await page.setInputFiles('#datedReviews',[file('fifth.json',fifth),file('first.json',first)])
       await wait('dateRows','500 ms unresolved')
       await wait('dateRows','Traffic outside the observed interval remains unknown')
+      await beats.locator('select').last().selectOption('active')
+      const passes=beats.locator('.cyclePasses')
+      for(let n=0;n<2;n++){
+        await passes.getByText('Add observed cycle').click()
+        const box=passes.locator('fieldset').nth(n)
+        await box.locator('input').first().fill(String(n*2000))
+        await box.locator('input').last().fill(String(n*2000+2000))
+        await box.locator('select').first().selectOption('quiet')
+        await box.locator('select').nth(1).selectOption('active')
+      }
+      const sixth=JSON.parse(await download('saveReview'))
+      assert.equal(sixth.format,'revival-review/6')
+      assert.equal(sixth.passes.beats[0].length,2)
+      await page.setInputFiles('#datedReviews',[file('sixth.json',sixth),file('first.json',first)])
+      await wait('dateRows','Pass 2 · unknown → 2000–4000 ms')
+      await wait('dateRows','MIDI clock unknown → active')
       second.units['monotribe-a'].alias='replaced'
       await page.setInputFiles('#datedReviews',[file('first.json',first),file('second.json',second)])
       await wait('dateNote','Previous comparison unchanged')

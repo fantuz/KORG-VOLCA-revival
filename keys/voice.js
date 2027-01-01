@@ -202,9 +202,29 @@ globalThis.KeysVoice=(()=>{
         constructor(opts){
           super()
           this.engine=new Compare(sampleRate,opts.processorOptions)
-          this.port.onmessage=e=>this.engine.command(e.data)
+          this.port.onmessage=({data})=>{
+            if(data.checkClock!==undefined){
+              this.check=data.checkClock;this.wait=2
+              return
+            }
+            // A sleeping audio thread can deliver a complete gesture before
+            // its next render. Give the attack one block before releasing it.
+            // Panic and a subsequent chord always supersede this short hold.
+            if(data.panic||data.notes){
+              this.pendingOff=false
+              this.unheard=!data.panic&&(this.unheard||data.trigger||!this.engine.live.gate)
+            }
+            if(data.off&&this.unheard){this.pendingOff=true;return}
+            this.engine.command(data)
+          }
         }
-        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+        process(inputs,outputs){
+          this.engine.render(outputs[0][0])
+          this.unheard=false
+          if(this.pendingOff){this.engine.command({off:true});this.pendingOff=false}
+          if(this.wait&&!--this.wait)this.port.postMessage({rendered:this.check,frame:currentFrame})
+          return true
+        }
       }
       registerProcessor('keys-voice',Keys)`
   }

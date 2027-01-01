@@ -1,35 +1,35 @@
-# Solo instruments in the sequencer and WAV exports
+# Keys and BEATS together with editable Solo automation
 
-[Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.45.md) · [Handbook](../workstation/README.md)
+[Play BEATS](https://fantuz.github.io/KORG-VOLCA-revival/beats.html) · [Play Keys](https://fantuz.github.io/KORG-VOLCA-revival/keys-solo.html) · [Play Bass](https://fantuz.github.io/KORG-VOLCA-revival/bass.html) · [Play MONOTRIBE](https://fantuz.github.io/KORG-VOLCA-revival/solo.html) · [Studio](https://fantuz.github.io/KORG-VOLCA-revival/) · [Playing guide](../workstation/guide-2.46.md) · [Handbook](../workstation/README.md)
 
-Play the saved Keys patch or BEATS kit in your Studio arrangement. Record knob movements from the panel or mapped MIDI controllers, check the curve and export the same sound in WAVs and dry stems. Existing projects keep Studio sound by default.
+Open a Keys take and add BEATS, or start from the drums. Each instrument keeps its own sound and controls. Drag points on a copy, loop the difference and save both original performances with your edits in Project MIDI.
 
 ### Choose a download
 
 <!-- studio-downloads -->
 | Platform | Download | Getting started |
 | --- | --- | --- |
-| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45-portable.zip) | Extract and open **studio.html** |
-| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45.0-windows-x64-setup.exe) | Install for your account |
-| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45.0-windows-x64.zip) | Extract and run the app |
-| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45.0-macos-arm64.dmg) | Drag Studio to Applications |
-| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45.0-macos-x64.dmg) | Drag Studio to Applications |
-| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/volca-revival-studio_2.45.0_amd64.deb) | Install on Debian or Ubuntu |
-| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/Volca-Revival-Studio-2.45.0-linux-amd64.tar.gz) | Extract and run the app |
+| Desktop browser | [Offline ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46-portable.zip) | Extract and open **studio.html** |
+| Windows x64 | [Installer (EXE)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46.0-windows-x64-setup.exe) | Install for your account |
+| Windows x64 | [Portable ZIP](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46.0-windows-x64.zip) | Extract and run the app |
+| macOS · Apple silicon | [ARM64 DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46.0-macos-arm64.dmg) | Drag Studio to Applications |
+| macOS · Intel | [Intel DMG](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46.0-macos-x64.dmg) | Drag Studio to Applications |
+| Linux amd64 | [Debian package (DEB)](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/volca-revival-studio_2.46.0_amd64.deb) | Install on Debian or Ubuntu |
+| Linux amd64 | [Portable tar.gz](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/Volca-Revival-Studio-2.46.0-linux-amd64.tar.gz) | Extract and run the app |
 
-[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.45.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.45.0/workstation/distribution.md#check-the-download-before-opening-it)
+[SHA-256 checksums](https://github.com/fantuz/KORG-VOLCA-revival/releases/download/studio-v2.46.0/SHA256SUMS.txt) · [How to verify a download](https://github.com/fantuz/KORG-VOLCA-revival/blob/studio-v2.46.0/workstation/distribution.md#check-the-download-before-opening-it)
 <!-- /studio-downloads -->
 
 ### What to try
 
 | Feature | Try it |
 | --- | --- |
-| [Solo playback](../workstation/guide-2.45.md#play-a-take) | Choose Compare take → Solo sound and play the patch or kit with the band. |
-| [Parameter automation](../workstation/guide-2.45.md#follow-a-parameter) | Move Keys cutoff or BEATS stutter depth. Inspect the curve and freeze it at the opening value without deleting the take. |
-| [Offline audio](../workstation/guide-2.45.md#render-audio) | Save a stereo mix, an instrument WAV or dry stems. Drum strips keep separate levels and pan. |
-| [Intel timing](../workstation/results-2.45.md#timing) | Test the next dense group after two slower setups and compare paired runs in both orders. |
-| [Preservation](../recovery/research.md) | Compare monitored channels, clock settings and observed cycles. See how much time remains undocumented. |
-| [Windows](../desktop/install_check.md) | Check for a returning reader before relaunch and recheck the saved project if retry fails. |
+| [Two instruments](../workstation/guide-2.46.md#combine-two-takes) | Open the first take, then choose **Compare take → Add take…**. Review the affected scenes before importing. |
+| [Edit a curve](../workstation/guide-2.46.md#edit-a-curve) | Drag a cutoff point or type an exact time and value. Undo, redo or restore the recorded lane. |
+| [Loop and export](../workstation/guide-2.46.md#compare-a-loop) | Audition Original, Edited, Frozen and Grid. Render both instruments to a mix or separate stems. |
+| [Mac wake](../workstation/results-2.46.md#timing) | Compare the first Keys signal with audio-thread progress and worklet loading in Chromium and desktop. |
+| [Preservation](../recovery/research.md) | Log separate evidence for channel events, clock and transport across repeated cycles. |
+| [Windows](../desktop/install_check.md) | Recheck executable access before relaunch and time the wait for the first launch signal. |
 
 ### Verification and limits
 
@@ -46,7 +46,7 @@ Play the saved Keys patch or BEATS kit in your Studio arrangement. Record knob m
 
 </details>
 
-The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.44, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
+The [combined checks](https://github.com/fantuz/KORG-VOLCA-revival/actions/workflows/recovery.yml) include both Mac architectures for this release. The full matrix has four native targets and five additional jobs to check clean installation, upgrades from 2.45, an interrupted test driver, rollback and retry. Synthetic tests exercise native timing, project MIDI, audio rendering and offline recovery. The Windows setup program and portable ZIP are checked separately. These checks do not simulate a power failure during a disk write.
 
 Use Solo sound for native Keys and BEATS synthesis. A seek restarts the voice and drops earlier echoes. Grid edits can simplify a row. Continuous bend trajectories are omitted. Keep an original take for comparison.
 

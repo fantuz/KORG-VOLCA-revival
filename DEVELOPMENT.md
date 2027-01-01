@@ -2,6 +2,26 @@
 
 This is an offline research project. Use a local checkout. The musical models need no credentials, hardware, audio playback, programmer or vendor files. Keep secrets, real unit records, logic traces, firmware and service images out of commits and issues.
 
+## Studio 2.46
+
+Use the [2.43 setup](#studio-243). The editor, Solo instruments and desktop checks share the generated pages. Rebuild them before running the probes.
+
+```sh
+python -m monotribe.page
+python -m workstation.bundle
+python -m recovery.restore_page
+node --test workstation/test_solo245.cjs workstation/test_solo246.cjs workstation/test_show240.cjs
+node workstation/test_solo246_ui.cjs docs/
+node workstation/test_solo246_ui.cjs docs/ --firefox
+node workstation/test_solo245_ui.cjs docs/
+node workstation/test_set239_ui.cjs studio.html
+node monotribe/test_solo_timing_ui.cjs docs/keys-solo.html chromium --wake --observe
+node workstation/test_long_ui.cjs studio.html --full --mode=balanced --observe
+python -m unittest desktop.test_locks238 desktop.test_locks239 desktop.test_install_check workstation.test_package
+```
+
+On Windows add `--edge` to the dual test for installed Edge. Use `--offline` with the extracted directory containing studio.html to block networking. Check both `first` and `final` in every wake observation. Keep failed detections and the module load measurements separate. See [2.46 observations](workstation/results-2.46.md).
+
 ## Studio 2.45
 
 Follow the [2.43 setup](#studio-243). Rebuild the standalone instruments and editor together. The frame comparison uses the same tick-to-time mapping as Play. The browser test also opens an actual saved file, plays the worklet and checks rendered PCM separately from the synthetic port fixture.

@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.45.0'
+const releaseVersion = '2.46.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -220,6 +220,24 @@ app.whenReady().then(async () => {
         Score.motionTake(relay,0,4)?.points.length!==24 ||
         JSON.stringify(MidiFile.decode(MidiFile.encode(relay)).project)!==JSON.stringify(relay) ||
         (await StudioMix.render(relay,2,1,1)).size<=44)throw Error('Native Monotribe motion failed')
+    // Exercise two independent Solo strips using only generated input.
+    {
+      let ms=0,keys,beats
+      const k=KeysCapture.recorder(()=>KeysVoice.defaults,t=>keys=t,()=>ms)
+      k.arm(160);k.down('a',61,99);ms=550;k.control('cutoff',26);ms=850;k.stop()
+      ms=0
+      const b=BeatsCapture.recorder(()=>BeatsVoice.defaults,Array(10).fill(false),t=>beats=t,()=>ms)
+      b.arm(120);b.hit(0,97);ms=210;b.hit(1,64);b.stop()
+      const paired=SoloParts.merge(KeysCapture.project(keys,Score),beats,{native:true}).project
+      SoloParts.setLane(paired,'beats','depth',[{at:10,value:72}])
+      const restored=MidiFile.decode(MidiFile.encode(paired)).project
+      if(JSON.stringify(restored)!==JSON.stringify(paired))throw Error('Solo MIDI mismatch')
+      for(const group of [1,4]){
+        const blob=await StudioMix.render(restored,group,1,1)
+        if(!new Int16Array(await blob.arrayBuffer(),44).some(v=>Math.abs(v)>100))
+          throw Error('Silent Solo group '+group)
+      }
+    }
     const beforeLibrary = JSON.stringify(p)
     const control = id => document.getElementById(id)
     const libraryAction = async id => {
@@ -306,7 +324,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.45 synthetic rehearsal failed')
+      throw Error('Studio 2.46 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -321,7 +339,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.45 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.46 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)

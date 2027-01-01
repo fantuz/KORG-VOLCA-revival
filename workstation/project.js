@@ -2,6 +2,7 @@
 'use strict'
 // CLI readers need the same patch and audio validation as the browser bundle.
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./solo_parts.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -250,6 +251,8 @@ globalThis.Score = (() => {
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
+    const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
     const soloStatic=!legacy && p && Object.hasOwn(p,'soloStatic')
@@ -258,10 +261,11 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
-    check(!beatsTake||!keysTake)
+    check(!beatsTake||!keysTake||pair)
     if(soloNative)check((beatsTake||keysTake)&&p.soloNative===true)
     if(soloStatic)check((beatsTake||keysTake)&&p.soloStatic===true)
     if(soloGrid)check((beatsTake||keysTake)&&p.soloGrid===true)
@@ -271,6 +275,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
+    if(pair||curves)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}

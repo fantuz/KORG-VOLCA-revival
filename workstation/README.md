@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.45
+# Volca Revival Studio 2.46
+
+**[Play Keys and BEATS together](guide-2.46.md)** · Open a take and choose **Compare take → Add take…**. Review the scenes, edit each instrument’s curves and loop the original, edited or frozen performance. Save Project MIDI to keep both sources and your edits.
 
 **[Use a Solo instrument in the sequencer](guide-2.45.md)** · Capture a Keys or BEATS take, open it and choose **Compare take → Solo sound**. Listen to the original movements or freeze the controls. Export a stereo mix, instrument WAV or dry stems. Existing projects keep Studio sound.
 

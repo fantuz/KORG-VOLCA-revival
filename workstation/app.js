@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.45'
-  document.title='Volca Revival Studio 2.45 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.46'
+  document.title='Volca Revival Studio 2.46 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&p.soloNative!==src.at(-1).soloNative)halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -624,10 +624,10 @@ function render(){
   const take=p.keysTake||p.beatsTake
   $('takeOriginal').hidden=$('takePatch').hidden=$('compareTake').hidden=!take
   if(take){
-    const keys=!!p.keysTake
+    const keys=p.soloPair?globalThis.StudioSolo?.selected!=='beats':!!p.keysTake
     $('takeOriginal').textContent=(keys?'Keys':'BEATS')+' take ↓'
     $('takePatch').textContent=keys?'Keys patch ↓':'BEATS kit ↓'
-    $('compareTake').textContent=(p.soloNative?'Solo sound · ':'Compare take · ')+SoloPlayback.mode(p)
+    $('compareTake').textContent=p.soloPair?'Keys + BEATS · Compare':(SoloParts.enabled(p)?'Solo sound · ':'Compare take · ')+SoloPlayback.mode(p)
   }
   const clips=S.sampleCount(p)
   $('kitCount').hidden=!clips
@@ -956,7 +956,7 @@ async function audio(rebuild=false,coldPlay=false,coldRecord=false,warm=null){
     if(ctx.state!=='running')await monitor.wait(ctx.resume())
     if(monitor!==health)throw Error('Audio was interrupted.')
     monitor.watch()
-    if(p.soloNative)await SoloTransport.prepare(ctx)
+    if(SoloParts.enabled(p))await SoloTransport.prepare(ctx)
   }catch(err){
     if(health===monitor)suspendStudio('Audio could not start.')
     throw err
@@ -1050,7 +1050,7 @@ $('restoreAudio').onclick=async()=>{
 }
 function trigger(i,event,start,mix=p.mix[i],transmit=true,elapsed,stamp,origin,opening){
   const current=tempoScore()
-  if(!elapsed||!p.soloNative||!SoloTransport.owns(p,i))graph.hit(current,i,event,start,mix,elapsed,origin,opening)
+  if(!elapsed||!SoloParts.enabled(p)||!SoloTransport.owns(p,i))graph.hit(current,i,event,start,mix,elapsed,origin,opening)
   if(transmit&&S.audible(p,i)&&ports.notes)
     ports.hit(i,event,mix,stamp??performance.now()+Math.max(0,start-ctx.currentTime)*1000,
       elapsed?t=>elapsed(t)*1000:S.duration(current)*1000/24)
@@ -1172,7 +1172,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
-    if(p.soloNative)SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
+    if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
     if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
       const n=S.timeAt(p,i,c.position)

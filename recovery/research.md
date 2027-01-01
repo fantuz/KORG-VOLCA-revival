@@ -1,5 +1,23 @@
 # Independent firmware research
 
+## Studio 2.46 · What happened on each pass?
+
+A running clock can accompany a silent channel. A transport message can change the observed position. For each return to the same step in Bass, Keys or BEATS, line up the video and private monitor log on one time axis. Record the device alias, slot, observed firmware version and monitoring settings separately.
+
+| Observation | What to mark | Limit |
+| --- | --- | --- |
+| Notes and controls | Channel number and evidence of Note or CC traffic in each cycle | A quiet channel says nothing about the other channels or System messages. |
+| Timing Clock | Whether timing pulses crossed the monitored input | MIDI specifies 24 clocks per quarter note. Clock activity alone cannot identify a pattern start. |
+| Transport or position | Retain the message and timestamp in your private log. Distinguish Start, Continue, Stop and Song Position Pointer there. | Song Position counts units of six MIDI clocks. A position of 16 would mean 96 clocks from the song origin. It does not identify the sixteenth active step. |
+
+See the MIDI Association's [message types](https://midi.org/about-midi-part-3midi-messages) and [MIDI 1.0 reference](https://midi.org/summary-of-midi-1-0-messages). Start, Continue and Stop are System Real Time messages. Song Position is System Common. The review groups these for observation only. It does not reconstruct the sequence of messages.
+
+[KORG's 2019 update notes](https://www.korg.com/us/news/2019/0910/) list both global sync-unit support and a Song Position fix for Bass 1.02, Keys 1.03 and BEATS 1.03. Keep those settings distinct from the [Keys tempo division](https://cdn.korg.com/us/support/download/files/93f9f953416733d196f8d817bb3bc668.pdf#page=1). Record actual returns to the same step rather than deriving them from clock counts. If the second pass follows a Continue, preserve that fact before comparing cycle lengths.
+
+The optional private `revival-review/6` log holds up to sixteen ordered, non-overlapping cycles per slot. Set each category to active, quiet or unknown. A known category requires coverage of the whole pass, and Notes/CC needs a monitored channel. A quiet interval cannot contain active messages. When evidence is incomplete, leave the category unknown. Keep the raw log private for checking the annotations. Earlier reviews remain readable.
+
+The new checks use generated records. They establish no new firmware fingerprint, memory coverage or physical restore path. No device connection or write is involved.
+
 ## Studio 2.45 · Did the recording cover the cycle?
 
 Record the same alias and memory on two different dates. Use a single origin for the monitor log and panel recording on each date. Mark an actual return to the starting step on video. A fixed four-second window alone cannot tell you whether the cycle ended.

@@ -13,7 +13,7 @@ async function fixture(root){
   try{
     console.log('Browser',channel,browser.version())
     const page=await browser.newPage()
-    for(const name of ['project','midi','sound','mix','lmms','session','stems'])
+    for(const name of ['solo_parts','project','midi','sound','mix','lmms','session','stems'])
       await page.addScriptTag({path:path.join(__dirname,name+'.js')})
     await page.evaluate(async()=>{
       const p=Score.make(true)

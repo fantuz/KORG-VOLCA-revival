@@ -4,13 +4,15 @@
 globalThis.SoloTransport=(()=>{
   const P=globalThis.SoloPlayback,K=globalThis.KeysVoice,B=globalThis.BeatsVoice
   const cache=new WeakMap(),modules=new WeakMap()
-  const owns=(p,i)=>!!p.soloNative&&(p.keysTake?i===3:i>=12&&i<=21)
+  const owns=(p,i)=>i===3?!!p.keysTake&&SoloParts.route(p,'keys').native:
+    i>=12&&i<=21&&!!p.beatsTake&&SoloParts.route(p,'beats').native
   // Take timestamps are microseconds. Cache only immutable source events.
   // At a seek chase state, never a prior drum transient or delay buffer.
   function index(p){
     const t=p.keysTake||p.beatsTake
-    if(cache.has(t))return cache.get(t)
-    const {events,frames,bars,patch}=P.plan(p,1e6)
+    const edits=p.soloCurves?.[SoloParts.kind(p)]
+    if(cache.get(t)?.edits===edits&&cache.has(t))return cache.get(t).steps
+    const {events,frames,bars,patch}=P.plan(p,1e6,false,false,true)
     const steps=Array.from({length:bars*16},()=>({events:[]}))
     const held=new Map()
     let sound=patch,muted=Array(10).fill(false)
@@ -29,7 +31,7 @@ globalThis.SoloTransport=(()=>{
         else if(e.note!==undefined)held.set(e.id,e)
       }
     }
-    cache.set(t,steps)
+    cache.set(t,{steps,edits})
     return steps
   }
   class Sequence{
@@ -40,7 +42,8 @@ globalThis.SoloTransport=(()=>{
       const detail=keys?!!KeysCapture.source(p,scene):false
       const lanes=keys?[]:B.notes.map((_,i)=>!!BeatsCapture.source(p,scene,12+i))
       const start=Math.round(when*this.rate),end=Math.round((when+elapsed(24))*this.rate)
-      const reset=chase||this.take!==t||this.pos+1!==pos||this.detail!==detail||
+      const edits=p.soloCurves?.[SoloParts.kind(p)]
+      const reset=chase||this.edits!==edits||this.take!==t||this.pos+1!==pos||this.detail!==detail||
         this.freeze!==!!p.soloStatic
       const packet={start,end,events:[]},emit=(tick,e)=>{
         const at=Math.min(end-1,Math.max(start,Math.round((when+elapsed(tick))*this.rate)))
@@ -54,7 +57,7 @@ globalThis.SoloTransport=(()=>{
       }
       if(!keys&&(reset||lanes.some((x,i)=>x!==this.lanes?.[i])))
         emit(0,{muted:mask(source?.muted??Array(10).fill(false))})
-      this.take=t;this.pos=pos;this.detail=detail;this.lanes=lanes;this.freeze=!!p.soloStatic
+      this.edits=edits;this.take=t;this.pos=pos;this.detail=detail;this.lanes=lanes;this.freeze=!!p.soloStatic
       for(const e of source?.events??[]){
         if(e.control!==undefined){if(!p.soloStatic)emit(e.tick,e)}
         else if(keys){if(detail)emit(e.tick,e)}
@@ -142,7 +145,9 @@ globalThis.SoloTransport=(()=>{
     return modules.get(ctx)
   }
   class Track{
-    constructor(rate,p,offline){
+    constructor(rate,p,offline,k=SoloParts.kind(p)){
+      this.kind=k
+      p=SoloParts.select(p,k)
       this.sequence=new Sequence(rate)
       const keys=!!p.keysTake
       this.tracks=keys?[3]:B.notes.map((_,i)=>12+i)
@@ -162,6 +167,7 @@ globalThis.SoloTransport=(()=>{
       this.node.port.postMessage(null);this.node.port.close();this.node.disconnect();this.node=null
     }
     offline(ctx,p,c,when,elapsed,connect,tail=false){
+      p=SoloParts.select(p,this.kind)
       const packet=this.sequence.step(p,c,when,elapsed)
       if(tail){
         if(p.keysTake)packet.events.push({frame:packet.end,release:true})
@@ -181,11 +187,20 @@ globalThis.SoloTransport=(()=>{
     }
   }
   function step(graph,p,c,when,elapsed,chase=false,group=-1,tail=false){
-    if(!p.soloNative)return
-    const track=graph.solo??=new Track(graph.ctx.sampleRate,p,graph.offline)
-    if(graph.offline)track.offline(graph.ctx,p,c,when,elapsed,
-      i=>group===-1||Score.tracks[i].group===group?graph.parts[i].input:null,tail)
-    else track.live(graph,p,c,when,elapsed,chase)
+    if(!SoloParts.enabled(p))return
+    const bus=graph.solo??={
+      tracks:new Map(),
+      get node(){return this.tracks.values().next().value?.node},
+      close(){for(const t of this.tracks.values())t.close();this.tracks.clear()}
+    }
+    for(const k of SoloParts.kinds){
+      if(!owns(p,k==='keys'?3:12))continue
+      if(group!==-1&&group!==(k==='keys'?1:4))continue
+      if(!bus.tracks.has(k))bus.tracks.set(k,new Track(graph.ctx.sampleRate,p,graph.offline,k))
+      const track=bus.tracks.get(k)
+      if(graph.offline)track.offline(graph.ctx,p,c,when,elapsed,i=>graph.parts[i].input,tail)
+      else track.live(graph,SoloParts.select(p,k),c,when,elapsed,chase)
+    }
   }
   return {owns,Sequence,Kernel,Track,step,prepare,code}
 })()

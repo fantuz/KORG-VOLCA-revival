@@ -996,9 +996,29 @@ globalThis.KeysVoice=(()=>{
         constructor(opts){
           super()
           this.engine=new Compare(sampleRate,opts.processorOptions)
-          this.port.onmessage=e=>this.engine.command(e.data)
+          this.port.onmessage=({data})=>{
+            if(data.checkClock!==undefined){
+              this.check=data.checkClock;this.wait=2
+              return
+            }
+            // A sleeping audio thread can deliver a complete gesture before
+            // its next render. Give the attack one block before releasing it.
+            // Panic and a subsequent chord always supersede this short hold.
+            if(data.panic||data.notes){
+              this.pendingOff=false
+              this.unheard=!data.panic&&(this.unheard||data.trigger||!this.engine.live.gate)
+            }
+            if(data.off&&this.unheard){this.pendingOff=true;return}
+            this.engine.command(data)
+          }
         }
-        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+        process(inputs,outputs){
+          this.engine.render(outputs[0][0])
+          this.unheard=false
+          if(this.pendingOff){this.engine.command({off:true});this.pendingOff=false}
+          if(this.wait&&!--this.wait)this.port.postMessage({rendered:this.check,frame:currentFrame})
+          return true
+        }
       }
       registerProcessor('keys-voice',Keys)`
   }
@@ -1171,7 +1191,7 @@ globalThis.KeysCapture=(()=>{
   }
   function source(p,scene=0){
     const t=p.keysTake
-    if(!t||p.soloGrid||scene>=(t.bars||1))return null
+    if(!t||p.soloGrid||p.soloPair?.keys.grid||scene>=(t.bars||1))return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
     const {row,hits}=cache.get(t)[scene],part=p.scenes[scene][3]
     return part.length===16&&row.steps.every((s,i)=>s.note===part.steps[i].note&&s.gate===part.steps[i].gate&&
@@ -1430,7 +1450,7 @@ globalThis.BeatsCapture=(()=>{
   }
   function source(p,scene,i){
     const t=p.beatsTake
-    if(!t||p.soloGrid||scene>=t.bars||i<12||i>21)return null
+    if(!t||p.soloGrid||p.soloPair?.beats.grid||scene>=t.bars||i<12||i>21)return null
     if(!cache.has(t))cache.set(t,prepare(t,globalThis.Score))
     const {row,hits}=cache.get(t)[scene][i-12],part=p.scenes[scene][i]
     return part.length===16&&row.steps.every((s,n)=>['velocity','condition','depth','stutter'].every(
@@ -1452,6 +1472,7 @@ if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCaptu
 'use strict'
 // CLI readers need the same patch and audio validation as the browser bundle.
 if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='object'){
+  require('./solo_parts.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
   require('./samples.js')
@@ -1700,6 +1721,8 @@ globalThis.Score = (() => {
     const flux=!legacy && p && Object.hasOwn(p,'monotribeFlux')
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
+    const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const curves=!legacy&&p&&Object.hasOwn(p,'soloCurves')
     const beatsTake=!legacy && p && Object.hasOwn(p,'beatsTake')
     const soloNative=!legacy && p && Object.hasOwn(p,'soloNative')
     const soloStatic=!legacy && p && Object.hasOwn(p,'soloStatic')
@@ -1708,10 +1731,11 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
+      ...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
       ...(keysTake?{keysTake:null}:{}),...(motion?{monotribeMotion:[]}:{}),...(original?{monotribeOriginal:null}:{})})
-    check(!beatsTake||!keysTake)
+    check(!beatsTake||!keysTake||pair)
     if(soloNative)check((beatsTake||keysTake)&&p.soloNative===true)
     if(soloStatic)check((beatsTake||keysTake)&&p.soloStatic===true)
     if(soloGrid)check((beatsTake||keysTake)&&p.soloGrid===true)
@@ -1721,6 +1745,7 @@ globalThis.Score = (() => {
     if(keysTake){
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
+    if(pair||curves)SoloParts.validate(p,check)
     if(original){
       try{globalThis.TribePerformance.validate(p.monotribeOriginal)}
       catch{check(false)}

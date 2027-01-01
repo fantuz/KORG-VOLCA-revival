@@ -126,3 +126,25 @@ test('Cycle observations distinguish partial coverage, unmonitored intervals and
     assert.throws(()=>D.compareDates(a,bad))
   }
 })
+
+test('Per-cycle logs keep clocks separate from channel traffic and preserve missing passes',()=>{
+  const D=PreservationDrill,r=D.review([StudioSetlist.evening(),D.fixture().preservation])
+  r.panel=D.panelSheet(r);r.context=D.observationSheet(r);r.cycles=D.cycleSheet(r);r.passes=D.passSheet(r)
+  Object.assign(r.context.keys[0],{fromMs:0,toMs:4000,input:'active'})
+  r.cycles.keys[0].channel=4
+  const list=r.passes.keys[0]
+  list.push({startMs:0,endMs:2000,notes:'quiet',pulse:'active',transport:'active'})
+  const a=D.dated(r,'2026-11-01')
+  assert.equal(a.format,'revival-review/6')
+  list.push({...list[0],startMs:2000,endMs:4000,transport:'quiet'})
+  const b=D.dated(r,'2026-11-02')
+  assert.equal(a.passes.keys[0].length,1)
+  const text=D.compareDates(a,b).rows.flatMap(row=>row.panel).join(' ')
+  assert.ok(text.includes('Notes/CC quiet · MIDI clock active'))
+  assert.ok(text.includes('Pass 2 · unknown → 2000–4000 ms'))
+  for(const bad of [v=>v[1].startMs=1000,v=>v[1].endMs=5000,v=>v[1].pulse='silent',v=>v.push(...Array(16).fill(v[1]))]){
+    const c=structuredClone(b);bad(c.passes.keys[0]);assert.throws(()=>D.compareDates(a,c))
+  }
+  r.cycles.keys[0].channel=null;assert.throws(()=>D.dated(r,'2026-11-02'))
+  r.cycles.keys[0].channel=4;r.context.keys[0].input='quiet';assert.throws(()=>D.dated(r,'2026-11-02'))
+})

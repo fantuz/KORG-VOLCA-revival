@@ -7,6 +7,26 @@ from . import guard
 
 
 class LateLock(unittest.TestCase):
+    def test_reader_arrives_after_clear_read_and_stops_before_process_start(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from . import recovery_fixture, setup_steps
+        with TemporaryDirectory() as folder:
+            work = Path(folder)
+            exe = work / "program"
+            exe.write_bytes(b"test")
+            song = work / "Performance.mid"
+            song.write_bytes(b"intact")
+            before = dict(project=setup_steps.pack.checksum(song))
+            for stage, codes in [(False, [32]), (True, [0, 33])]:
+                with patch.object(guard, "exclusive_error", side_effect=codes) as reads:
+                    row = recovery_fixture.before_launch(work, exe, before, after_read=stage)
+                self.assertEqual(reads.call_count, len(codes))
+                self.assertEqual(row, dict(winerror=codes[-1], launched=False, projectPreserved=True))
+            with patch.object(guard, "exclusive_error", return_value=5):
+                with self.assertRaisesRegex(RuntimeError, "verification"):
+                    setup_steps.final_launch_read(exe)
+
     def test_recheck_after_failed_retry_preserves_original_reason(self):
         import json
         from pathlib import Path

@@ -128,11 +128,12 @@ globalThis.PreservationDrill=(()=>{
   function validateReview(file){
     const fields=(o,keys)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&
       Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-    const cycles=file?.format==='revival-review/5'
+    const multi=file?.format==='revival-review/6'
+    const cycles=multi||file?.format==='revival-review/5'
     const timed=cycles||file?.format==='revival-review/4'
     const extended=timed||file?.format==='revival-review/3'
     const panel=extended||file?.format==='revival-review/2'
-    if(!fields(file,cycles?['format','date','units','panel','context','cycles']:timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
+    if(!fields(file,multi?['format','date','units','panel','context','cycles','passes']:cycles?['format','date','units','panel','context','cycles']:timed?['format','date','units','panel','context']:panel?['format','date','units','panel']:['format','date','units'])||
        (!panel&&file.format!=='revival-review/1')||
        typeof file.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(file.date)||
        !Number.isFinite(Date.parse(file.date))||new Date(file.date).toISOString().slice(0,10)!==file.date||
@@ -187,6 +188,32 @@ globalThis.PreservationDrill=(()=>{
         }
       }
     }
+    if(multi){
+      if(!fields(file.passes,panels))throw Error('Missing cycle log.')
+      for(const id of panels){
+        const slots=file.passes[id]
+        if(!Array.isArray(slots)||slots.length!==file.units[id].slots.length)throw Error('Invalid cycle log.')
+        for(let i=0;i<slots.length;i++){
+          const list=slots[i],log=file.context[id][i],settings=file.cycles[id][i]
+          if(!Array.isArray(list)||list.length>16)throw Error('Keep up to sixteen cycles per slot.')
+          let end=0
+          for(const r of list){
+            const states=['notes','pulse','transport']
+            if(!fields(r,['startMs','endMs',...states])||
+               !Number.isSafeInteger(r.startMs)||!Number.isSafeInteger(r.endMs)||
+               r.startMs<end||r.startMs>=r.endMs||r.endMs>86400000||
+               states.some(k=>!['unknown','active','quiet'].includes(r[k])))
+              throw Error('Enter ordered, non-overlapping cycles.')
+            if(r.notes!=='unknown'&&settings.channel===null)throw Error('Specify the monitored channel.')
+            if(states.some(k=>r[k]!=='unknown')&&(log.fromMs===null||log.fromMs>r.startMs||log.toMs<r.endMs))
+              throw Error('Traffic requires coverage of the whole cycle.')
+            if(log.input==='quiet'&&states.some(k=>r[k]==='active'))
+              throw Error('Active events conflict with a quiet interval.')
+            end=r.endMs
+          }
+        }
+      }
+    }
     if(file.units['monotribe-a'].alias===file.units['monotribe-b'].alias)
       throw Error('Use distinct MONOTRIBE aliases.')
     return file
@@ -203,10 +230,14 @@ globalThis.PreservationDrill=(()=>{
     return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,
       r.slots.map(()=>({channel:null,clock:'unknown',division:'unknown',startMs:null,endMs:null}))]))
   }
+  function passSheet({units}){
+    return Object.fromEntries(units.filter(r=>panels.includes(r.id)).map(r=>[r.id,r.slots.map(()=>[])]))
+  }
   const marked=r=>r&&Object.values(r).some(x=>x!==null&&x!=='unknown')
   function recorded(r){return r&&(r.firmware||r.input!=='unknown'||r.fromMs!==null||r.toMs!==null)}
-  function dated({units,panel,context,cycles},date){
-    const measured=cycles&&Object.values(cycles).some(rows=>rows.some(marked))
+  function dated({units,panel,context,cycles,passes},date){
+    const multi=passes&&Object.values(passes).some(slots=>slots.some(rows=>rows.length))
+    const measured=multi||cycles&&Object.values(cycles).some(rows=>rows.some(marked))
     const timed=measured||context&&Object.values(context).some(rows=>rows.some(recorded))
     const detailed=panel&&Object.values(panel).some(positions=>positions.some(r=>Object.values(r).some(v=>v!=='unknown')))
     const extended=detailed&&Object.entries(panel).some(([id,rows])=>rows.some(row=>
@@ -215,7 +246,8 @@ globalThis.PreservationDrill=(()=>{
       [id,panel[id].map(r=>Object.fromEntries(aspects.map(k=>[k,r[k]])))]))}
 
     if(measured)extra.cycles=structuredClone(cycles)
-    return validateReview({format:measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
+    if(multi)extra.passes=structuredClone(passes)
+    return validateReview({format:multi?'revival-review/6':measured?'revival-review/5':timed?'revival-review/4':extended?'revival-review/3':detailed?'revival-review/2':'revival-review/1',...extra,date,units:Object.fromEntries(
       units.map(({id,alias,working,startup,slots})=>[id,{alias,working,startup,slots:[...slots]}]))})
   }
   function compareDates(a,b){
@@ -254,6 +286,13 @@ globalThis.PreservationDrill=(()=>{
             if([coverage(left,x),coverage(right,y)].some(v=>v!=='monitored throughout'))
               panel.push('M'+(i+1)+' · Traffic outside the observed interval remains unknown')
           }
+          const before=a.passes?.[id]?.[i]??[],after=b.passes?.[id]?.[i]??[]
+          for(let n=0;n<Math.max(before.length,after.length);n++){
+            const bounds=r=>r?r.startMs+'–'+r.endMs+' ms':'unknown'
+            const compare=k=>pair(before[n]?.[k]??'unknown',after[n]?.[k]??'unknown')
+            panel.push('M'+(i+1)+' · Pass '+(n+1)+' · '+pair(bounds(before[n]),bounds(after[n]))+
+              ' · Notes/CC '+compare('notes')+' · MIDI clock '+compare('pulse')+' · Transport/position '+compare('transport'))
+          }
           if(!recorded(x)&&!recorded(y))continue
           const span=r=>r?.fromMs==null?'unknown':r.fromMs+'–'+r.toMs+' ms'
           const input=r=>r?.input??'unknown'
@@ -277,5 +316,5 @@ globalThis.PreservationDrill=(()=>{
     })
     return {from:a.date,to:b.date,rows}
   }
-  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,cycleSheet,aspects,fieldsFor})
+  return Object.freeze({run,example,fixture,evidence,review,checklist,dated,compareDates,panelSheet,observationSheet,cycleSheet,passSheet,aspects,fieldsFor})
 })()
