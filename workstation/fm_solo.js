@@ -37,7 +37,7 @@ if(typeof document!=='undefined')(()=>{
   const selectedIndex=()=>list.value==='new'?-1:Number(list.value)
   const fmPart=$('fmPart'),fmScene=$('fmScene')
   const lock=on=>{
-    for(const id of ['fmPreset','fmAlgo','fmLoad','fmRecall','fmApply','fmBars','fmBpm','fmExpressive','fmReview','fmChannel','fmOctave'])
+    for(const id of ['fmPreset','fmAlgo','fmLoad','fmRecall','fmApply','fmBars','fmBpm','fmExpressive','fmReview','fmChannel','fmOctave','fmBacking'])
       $(id).disabled=on
     for(const level of $('fmOperators').querySelectorAll('input'))level.disabled=on
     pressed($('fmArm'),on);$('fmArm').textContent=on?'■ Stop':'● Record'
@@ -49,7 +49,51 @@ if(typeof document!=='undefined')(()=>{
     on.bus.disconnect();on.voice.stop()
     $('fmListen').textContent='Play take';pressed($('fmListen'),false)
   }
+  const backing=$('fmBacking')
+  let backingClip,backingNode,preparing=false,prepId=0,sceneNode,sceneId=0
+  function stopBacking(){
+    prepId++;preparing=false;backingClip=null
+    backingNode?.stop();backingNode?.disconnect();backingNode=null
+    lock(false)
+  }
+  function stopScene(){
+    sceneId++
+    sceneNode?.stop();sceneNode?.disconnect();sceneNode=null
+    $('fmHear').textContent='Hear destination'
+  }
+  $('fmHear').onclick=async()=>{
+    if(sceneNode)return stopScene()
+    const t=selectedTake()
+    if(!t||record.armed)return
+    try{
+      panic();wake()
+      const song=FMCapture.place(p,t,+fmPart.value,+fmScene.value,$('fmAppend').checked,selectedIndex())
+      const ticket=++sceneId
+      $('fmHear').textContent='Preparing…'
+      const clip=await SceneCue.prepare(owner,song,+fmScene.value)
+      if(ticket!==sceneId||!dlg.open)return
+      sceneNode=SceneCue.source(owner,analyser,clip)
+      sceneNode.onended=()=>{if(ticket===sceneId)stopScene()}
+      $('fmHear').textContent='Stop destination'
+    }catch{stopScene();feedback('Unable to preview this placement. Check the destination.')}
+  }
+  for(let i=0;i<8;i++)backing.add(new Option('Scene '+S.letters[i],i))
   function drawTake(t){
+    SceneCue.overview($('fmOverview'),p)
+    $('fmEvents').replaceChildren()
+    if(t){
+      const table=document.createElement('table')
+      const line=values=>{const tr=table.insertRow();for(const v of values)tr.insertCell().textContent=v}
+      line(['Note','Start','Up','End','Vel','Bar · step','Grid'])
+      const seen=new Set(),ms=v=>(v/1000).toFixed(1)
+      for(const n of t.notes){
+        const cell=Math.floor(Math.min(384*t.bars-1,Math.round(n.at*t.bpm*96/60000000))/24)
+        line([name(n.note),ms(n.at),ms(n.up??n.end),ms(n.end),n.velocity,
+          (1+Math.floor(cell/16))+' · '+(1+cell%16),seen.has(cell)?'Shared':'First'])
+        seen.add(cell)
+      }
+      $('fmEvents').append(table)
+    }
     const c=$('fmRoll'),g=c.getContext('2d')
     g.clearRect(0,0,c.width,c.height)
     if(!t)return
@@ -68,6 +112,8 @@ if(typeof document!=='undefined')(()=>{
     }
   }
   function plan(){
+    stopScene()
+    $('fmHear').disabled=true
     const t=selectedTake(),index=selectedIndex()
     $('fmPlace').textContent=index===-1?'Add to project':'Move take'
     $('fmRemove').hidden=!t||index===-1
@@ -81,6 +127,7 @@ if(typeof document!=='undefined')(()=>{
         label.textContent='Placed on '+nameOf(i)+' · '+S.letters.slice(a,a+t.bars)+'. Choose another destination to move.'
       }else{
         FMCapture.place(p,t,i,a,$('fmAppend').checked,index)
+        $('fmHear').disabled=false
         label.textContent='Replace '+nameOf(i)+' rows and locks in '+S.letters.slice(a,a+t.bars)+
           (index===-1?'.':'. Old unedited FM rows will clear.')+' Project tempo stays at '+p.bpm+' BPM. Undo is available.'
       }
@@ -107,7 +154,7 @@ if(typeof document!=='undefined')(()=>{
     choose()
   }
   const record=FMCapture.recorder(t=>{
-    clearInterval(recordTimer);lock(false)
+    clearInterval(recordTimer);stopBacking()
     $('fmCount').textContent=t?t.notes.length+' notes · unsaved':'Start on first note'
     if(!t)return
     loose=t;dirty=true;bank.hidden=false;refreshBank('new')
@@ -116,19 +163,30 @@ if(typeof document!=='undefined')(()=>{
   for(let n=1;n<=8;n++)$('fmBars').add(new Option(n,n))
   for(let i=0;i<3;i++)fmPart.add(new Option(nameOf(i),i))
   for(let i=0;i<8;i++)fmScene.add(new Option(S.letters[i],i))
-  $('fmArm').onclick=()=>{
+  $('fmArm').onclick=async()=>{
+    const request=prepId
+    if(preparing){stopBacking();$('fmCount').textContent='Cancelled';return}
     if(record.armed){record.stop();panic();return}
     if(dirty&&!confirm('Replace the unsaved recording on the first new note? Download it first to keep a copy.'))return
     try{
       panic();wake();importId++;loadId++
-      record.arm(+$('fmBpm').value,+$('fmBars').value,patch,$('fmExpressive').checked)
+      const bpm=+$('fmBpm').value
+      if(!Number.isInteger(bpm)||bpm<40||bpm>240)throw Error()
+      if(backing.value!==''){
+        const id=++prepId
+        preparing=true;lock(true);$('fmCount').textContent='Preparing backing…'
+        const clip=await SceneCue.prepare(owner,p,+backing.value,bpm)
+        if(id!==prepId||!dlg.open)return
+        backingClip=clip;preparing=false
+      }
+      record.arm(bpm,+$('fmBars').value,patch,$('fmExpressive').checked)
       lock(true);bank.hidden=true
       $('fmCount').textContent='Armed · play a note'
       recordTimer=setInterval(()=>{
         const r=record.poll()
         if(r)$('fmCount').textContent='Beat '+r.beat+' · '+r.count+' notes'
       },60)
-    }catch{feedback('Choose 40–240 BPM and an available audio device.')}
+    }catch{if(prepId>request+1)return;stopBacking();feedback('Choose 40–240 BPM and an available audio device.')}
   }
   $('fmReview').onclick=()=>{
     stopPreview();bank.hidden=!bank.hidden
@@ -245,14 +303,16 @@ if(typeof document!=='undefined')(()=>{
     down.delete(id)
   }
   function panic(){
-    stopPreview();pedal.clear()
+    stopScene();stopPreview();pedal.clear()
     for(const id of down.keys())drop(id)
     paint()
   }
   function hit(id,n,velocity=96,ch=0){
     if(!dlg.open||n<0||n>127)return
     try{
-      stopPreview();wake();drop(id)
+      if(preparing)return
+      stopScene();stopPreview();wake();drop(id)
+      if(record.armed&&backingClip&&!backingNode)backingNode=SceneCue.source(owner,analyser,backingClip,true)
       if(down.size>=3)drop(down.keys().next().value)
       const voice=new Voices(owner,null,noise)
       const level=ch&&$('fmExpressive').checked?velocity:+$('fmStrike').value
@@ -301,11 +361,11 @@ if(typeof document!=='undefined')(()=>{
   for(let i=1;i<=6;i++)octave.add(new Option('C'+i,i));octave.value='3'
   for(let i=0;i<=16;i++)channel.add(new Option(i||'All',i))
   S.tracks.forEach((t,i)=>{if(S.voices(i).includes('fm'))$('fmTarget').add(new Option(nameOf(i),i))})
-  choice.onchange=()=>{loadId++;patch=FMSolo.preset(+choice.value);draw()}
+  choice.onchange=()=>{desk.rearm();loadId++;patch=FMSolo.preset(+choice.value);draw()}
   $('fmAlgo').onchange=()=>{loadId++;patch.algorithm=$('fmAlgo').value;choice.value='';draw()}
   octave.onchange=keyboard;channel.onchange=panic
   $('fmStrike').oninput=()=>{record.control(0,41,+$('fmStrike').value);$('fmLevel').textContent=$('fmStrike').value}
-  $('fmPanic').onclick=panic
+  $('fmPanic').onclick=()=>{if(preparing)stopBacking();if(backingNode)record.stop();panic()}
   $('fmSave').onclick=()=>download('FM-Solo.voice.json',{format:'studio-fm-solo/1',patch})
   $('fmLoad').onclick=()=>$('fmPatchFile').click()
   $('fmPatchFile').onchange=async e=>{
@@ -316,22 +376,35 @@ if(typeof document!=='undefined')(()=>{
       if(f.size>8192)throw Error()
       const loaded=FMSolo.read(JSON.parse(await f.text()))
       if(ticket!==loadId||!dlg.open)return
-      patch=loaded;choice.value='';draw();feedback('Patch loaded. Play a key to hear it.')
+      desk.rearm();patch=loaded;choice.value='';draw();feedback('Patch loaded. Play a key to hear it.')
     }catch{if(ticket===loadId)feedback('Invalid Studio FM Solo patch. Sound unchanged.')}
   }
   const watch=MidiWatch($('fmWatch'),{41:'velocity',64:'sustain',120:'panic',123:'panic'},channel)
-  channel.addEventListener('change',watch.reset)
+  const desk=MidiDesk.mount($('fmWatch'),{model:'fm',port,channel,
+    read:id=>id==='velocity'?+$('fmStrike').value:patch.operators[+id.slice(2)-1].level,
+    write:(id,v,ch,raw)=>{
+      if(id==='velocity'){
+        record.control(ch,41,raw);$('fmStrike').value=v;$('fmLevel').textContent=v
+      }else{
+        if(record.armed)return false
+        const f=$('fmOperators').querySelectorAll('input')[+id.slice(2)-1]
+        f.value=v;f.oninput()
+      }
+    },
+    locked:()=>record.armed,change:ch=>{channel.value=ch;channel.dispatchEvent(new Event('change'))}})
+  channel.addEventListener('change',()=>{desk.reset();watch.reset()})
   function midi(e){
     if(!dlg.open||!input||e.currentTarget!==input||input.state!=='connected')return
-    watch.receive(e.data)
+    const action=desk.process(e.data)
+    watch.receive(e.data,true,action?.label)
+    if(action)return
     const [status,n,value]=e.data,ch=(status&15)+1,op=status&240,id='m'+ch+'/'+n
     if(+channel.value&&ch!==+channel.value)return
     if(op===144&&value)hit(id,n,value,ch)
     else if(op===128||op===144)release(id)
     else if(op===176){
-      if(n===41||n===64)record.control(ch,n,value)
-      if(n===41){$('fmStrike').value=Math.max(1,value);$('fmLevel').textContent=$('fmStrike').value}
       if(n===64){
+        record.control(ch,n,value)
         if(value>=64)pedal.add(ch)
         else{pedal.delete(ch);for(const [k,v] of down)if(v.channel===ch&&v.released)release(k)}
       }
@@ -339,7 +412,7 @@ if(typeof document!=='undefined')(()=>{
     }
   }
   function detach(){
-    watch.reset()
+    desk.reset();watch.reset()
     if(input)record.stop('input')
     const previous=input
     input=null
@@ -385,7 +458,7 @@ if(typeof document!=='undefined')(()=>{
   $('fmRecall').onclick=()=>{
     const track=p.mix[+$('fmTarget').value]
     if(track.patch?.operators?.length!==6){feedback('Choose a track with a six-operator patch.');return}
-    loadId++;patch=S.clone(track.patch);choice.value='';draw();feedback('Loaded the track’s six operators.')
+    desk.rearm();loadId++;patch=S.clone(track.patch);choice.value='';draw();feedback('Loaded the track’s six operators.')
   }
   $('fmApply').onclick=()=>{
     const i=+$('fmTarget').value
@@ -401,8 +474,9 @@ if(typeof document!=='undefined')(()=>{
     if(i>=0&&e.key.length===1){e.preventDefault();hit('k'+e.code,base()+i)}
   })
   window.addEventListener('keyup',e=>{if(dlg.open)release('k'+e.code)})
-  window.addEventListener('blur',()=>{record.stop('audio');panic()})
+  window.addEventListener('blur',()=>{if(preparing)stopBacking();record.stop('audio');panic()})
   function shutdown(){
+    if(preparing)stopBacking()
     record.stop('audio');disconnect();loadId++;importId++
     cancelAnimationFrame(raf);analyser=noise=null
     owner?.close().catch(()=>{});owner=null

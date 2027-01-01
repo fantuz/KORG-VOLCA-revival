@@ -15,7 +15,7 @@ globalThis.MidiWatch=function(output,targets,channel,tribe=false){
   }
   return {
     reset(){note=cc='';clock=false;draw()},
-    receive(data,ready=true){
+    receive(data,ready=true,action){
       const [status,key,value]=data,ch=(status&15)+1,op=status&240
       if(status===248&&!clock){clock=true;draw();return}
       if(data.length!==3||![128,144,176].includes(op)||key>127||value>127)return
@@ -25,7 +25,7 @@ globalThis.MidiWatch=function(output,targets,channel,tribe=false){
       if(op===176){
         const id=targets[key]
         const text=id?(names[id]||id[0].toUpperCase()+id.slice(1)):'unmapped'
-        cc=prefix+'CC '+key+' = '+value+(suffix||' → '+text)
+        cc=prefix+'CC '+key+' = '+value+(suffix||' → '+(action||text))
       }else note=prefix+'Note '+key+(op===144&&value?' on':' off')+suffix
       draw()
     }

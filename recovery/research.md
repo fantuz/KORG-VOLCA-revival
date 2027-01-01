@@ -1,5 +1,15 @@
 # Independent firmware research
 
+## Studio 2.49 · Three distinct checks for Kick 1.05
+
+| Question | Evidence | Remaining uncertainty |
+| --- | --- | --- |
+| Which file? | [KORG](https://www.korg.com/us/support/download/software/0/726/3497/) lists `volca_kick_firmware_updater_105.zip`. The [archived instructions](https://uglyduck.vajn.icu/Korg_Volca_FM/fw/docs/volca_kick_firmware%20update_EN_0105.pdf#page=1) name `volca_kick_sys_0105.wav`. | Matching names do not establish identical bytes. |
+| Which bytes? | The [catalog](catalog.json) records a 1,940,876-byte ZIP and a 5,059,916-byte WAV. A new exact-name and full-digest search found no independent published match for either. The [two stereo readers](kick_reader.md) share an input. | Seek a separately documented stock source with an exact digest. The [BEATS 1.04 corroboration](fingerprints.md) applies only to that WAV. |
+| Which messages? | KORG lists a Song Position Pointer fix in 1.05. The [receive chart](https://cdn.korg.com/us/support/download/files/6ccaa99d5343b89209b19c07f47e3b0f.pdf) assigns CC 40–49. The [software observation tool](../workstation/guide-2.49.md#fingerprint-a-kit) counts positions separately from timing clocks and transport. | Receive behaviour cannot establish what an OUT kit transmits. Clock ticks without positions are possible. |
+
+Label a quiet pass, a single knob sweep, a played note and a sequenced note separately for each physical unit. Save short dry recordings and private timing logs alongside the aggregate reports. Compare like gestures with like gestures. The position summary cannot reveal ordering or prove the receive-side fix. Preserve MONOTRIBE A and B separately. No physical observations have been made here. No updater, service connection or write was attempted. The independent backup, boot and restore questions remain open in [#9](https://github.com/fantuz/KORG-VOLCA-revival/issues/9), [#15](https://github.com/fantuz/KORG-VOLCA-revival/issues/15) and [#80](https://github.com/fantuz/KORG-VOLCA-revival/issues/80).
+
 ## Studio 2.48 · Can a modified panel serve as a reference?
 
 Record the exact model, kit, observed version and input port. Keep notes, CCs, clock and the instrument's own audio on separate evidence lines. A [Keys owner](https://www.marcushamblett.co.uk/volca-keys-midi-out-mod-step-by-step/2015/04/04/) measured cutoff on CC 44. A [Bass owner](https://www.sequencer.de/synthesizer/threads/korg-volca-keys-bass-midi-out-mod.88546/) measured oscillator 2 pitch on the same number and no cutoff CC. The [MONOTRIBE kit guide](https://amazingmachines.com.br/manuals/MIDITRIBE%20IO%20Manual%2020120218.pdf#page=17) lists incoming LFO rate on CC 16. Check outgoing messages on each unit separately. A working receive assignment alone cannot establish what a kit sends.

@@ -14,7 +14,7 @@ const factors=process.argv.includes('--factors')
 const cueSeries=process.argv.includes('--cue-series')
 // Use the same flag for the expected edition and positional file parsing.
 // Historical comparisons before 2.25 have their own reference editions.
-const latestEdition='--studio248'
+const latestEdition='--studio249'
 const editions=process.argv.slice(2).filter(f=>f.startsWith('--studio'))
 assert.ok(editions.length<=1,'Choose one Studio version')
 const [editionFlag]=editions

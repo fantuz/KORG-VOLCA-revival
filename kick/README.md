@@ -1,5 +1,9 @@
 # Volca Kick · Fourth-pass roll
 
+**[Play Kick Solo](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo)** · [Knobs and MIDI assignments](../workstation/guide-2.49.md#play-kick-solo) · [Original voice code](voice.js) · [Hardware checklist](https://github.com/fantuz/KORG-VOLCA-revival/issues/331)
+
+Kick Solo runs in the browser and Studio desktop. The firmware simulator below is a separate experiment.
+
 The offline demo keeps the downbeat accented and leaves the last hit single for three passes. On the fourth pass, the last hit uses the selected Roll timing. Run `python -m kick.rolls` from the project root with Python 3.10+. It prints 20 note events across 64 positions.
 
 | Pass | Steps 1, 5, 9, 13 | Step 16 |

@@ -116,7 +116,17 @@ The [dual simulator](monotribe/simulator.md) runs original Thumb programs for th
 
 **[Studio 2.48 checks](workstation/results-2.48.md)** · [FM recording, multiple sources, MIDI inputs and render lead-in](workstation/guide-2.48.md).
 
-### Proposed Studio 2.49 priorities
+**[Studio 2.49 checks](workstation/results-2.49.md)** · [MIDI Rack, pickup, profiles, Kick Solo and scene auditions](workstation/guide-2.49.md).
+
+### Proposed Studio 2.50 priorities
+
+1. **Hardware** · Compare opt-in reports from the Roland inputs with the actual OUT kits. Flag changes in observed range, channel, note and transport behaviour across runs.
+2. **Kick** · Capture strikes and knob movement in Studio, preserve velocity separately from accent and compare the pitch sweep with dry recordings.
+3. **Rack** · Record selected strips on a shared timeline and preview the arrangement against the song meter and tempo map.
+4. **Timing** · Compare short and long trials in alternate orders on the same Mac host. Retain the separate cold and warm startup measurements.
+5. **Recovery** · Follow independent updater evidence and identify delayed lock reacquisition on Windows. Keep physical verification separate from synthetic rehearsals.
+
+### Original Studio 2.49 priorities
 
 1. **MIDI controllers** · Compare real MIDI OUT kits per model. Save local remapping profiles for nonstandard CCs and make pickup optional.
 2. **FM Solo** · Show the original polyphonic events beside the grid and support recording a second performance while a backing scene plays.

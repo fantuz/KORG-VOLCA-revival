@@ -1,4 +1,45 @@
 'use strict'
+// Hear a single 4/4 destination without committing a change, advancing the
+// transport or opening a MIDI output. Each audition owns its audio source.
+globalThis.SceneCue=(()=>{
+  async function prepare(ctx,p,scene,bpm=p.bpm){
+    const q=Score.snapshot(p)
+    q.scene=scene;q.chaining=false;q.bpm=bpm;delete q.timing
+    const blob=await StudioMix.render(q,-1,1,1)
+    const buffer=await ctx.decodeAudioData(await blob.arrayBuffer())
+    return {buffer,seconds:240/bpm}
+  }
+  function source(ctx,output,clip,repeat=false){
+    const node=ctx.createBufferSource()
+    node.buffer=clip.buffer;node.loop=repeat;node.loopEnd=clip.seconds
+    const gain=ctx.createGain();gain.gain.value=repeat?.55:.85
+    node.connect(gain).connect(output)
+    node.start()
+    return node
+  }
+  function overview(target,p){
+    const table=document.createElement('table')
+    const row=(name,values)=>{
+      const line=table.insertRow()
+      for(const t of [name,...values])line.insertCell().textContent=t
+    }
+    const scenes=Array.from(Score.letters.slice(0,8))
+    row('Source',scenes)
+    for(const k of ['keys','beats']){
+      const maps=SoloParts.slots(p,k).map(entry=>entry?.map??SoloParts.mapping(p,k))
+      row(k==='keys'?'Keys':'BEATS',scenes.map((_,i)=>{
+        const id=maps.findIndex(m=>m[i]>=0)
+        return id<0?'–':(id+1)+'/'+(maps[id][i]+1)
+      }))
+    }
+    for(let i=0;i<3;i++)row('FM '+(i+1),scenes.map((_,j)=>{
+      const r=FMCapture.slot(p,j,i)
+      return r?(p.fmTakes.indexOf(r)+1)+'/'+(j-r.at+1):'–'
+    }))
+    target.replaceChildren(table)
+  }
+  return {prepare,source,overview}
+})()
 ;(()=>{
   const dialog=$('soloReview'),status=$('soloStatus'),stop=$('soloStop')
   let node,bus,watched,epoch=0,registered=new WeakMap()
@@ -10,9 +51,36 @@
   $('takeOriginal').onclick=()=>download((current()==='keys'?'Keys':'Beats')+'-Solo.take.json',take())
   $('takePatch').onclick=()=>current()==='keys'?download('Keys-Solo.voice.json',KeysVoice.patchFile(p.keysTake.patch)):
     download('Volca-Beats.kit.json',{format:'volca-beats-kit/1',kit:p.beatsTake.kit})
+  let sceneNode,sceneId=0
+  function stopScene(){
+    sceneId++;sceneNode?.stop();sceneNode?.disconnect();sceneNode=null
+    $('soloHear').textContent='Hear destination'
+  }
+  function proposed(){
+    return R.merge(p,pending.input,{place:settings(),reuse:pending.reuse,
+      keep:$('soloKeep').checked,native:$('soloBoth').checked,extend:$('soloExtend').checked})
+  }
+  $('soloHear').onclick=async()=>{
+    if(sceneNode){stopScene();return}
+    if(!pending||busy()||pending.owner!==p)return
+    cancel()
+    const id=sceneId
+    $('soloHear').textContent='Preparing…'
+    try{
+      const {project}=proposed(),scene=settings().at
+      await audio()
+      if(id!==sceneId)return
+      const owner=ctx,clip=await SceneCue.prepare(owner,project,scene)
+      if(id!==sceneId||!dialog.open||busy()||owner!==ctx)return
+      sceneNode=SceneCue.source(owner,monitorBus,clip)
+      $('soloHear').textContent='Stop destination'
+      sceneNode.onended=()=>{if(sceneId===id)stopScene()}
+      status.textContent='Proposed scene '+S.letters[scene]+' · one 4/4 bar with tail. Project unchanged.'
+    }catch{if(id===sceneId){stopScene();status.textContent='Could not preview this destination.'}}
+  }
   function interrupted(){if(watched&&watched.state!=='running')cancel()}
   function cancel(){
-    epoch++
+    stopScene();epoch++
     watched?.removeEventListener('statechange',interrupted);watched=null
     if(node){node.port.postMessage('stop');node.port.close();node.disconnect();node=null}
     bus?.disconnect();bus=null;stop.disabled=true
@@ -232,6 +300,7 @@
   $('soloSound').onchange=()=>setting('native',$('soloSound').value==='native')
   $('soloMotion').onchange=()=>setting('frozen',!$('soloMotion').checked)
   function refresh(keep=false){
+    SceneCue.overview($('soloOverview'),p)
     if(!R.take(p,selected))selected=R.kind(p)
     if(!take()){dialog.close();return}
     $('soloSelected').hidden=$('soloPlace').hidden=false
@@ -267,6 +336,7 @@
     status.textContent='Studio timing · '+SoloPlayback.mode(song)+'. Previewing leaves your project unchanged.'
   }
   function dismiss(){
+    stopScene()
     pending=null;importId++;$('soloImport').hidden=true
   }
   $('compareTake').onclick=()=>{
@@ -302,6 +372,7 @@
   }
   function previewPlacement(){
     if(!pending)return
+    stopScene();SceneCue.overview($('soloOverview'),p)
     const {input,k,reuse}=pending,bars=input.bars||1,box=$('soloPlan')
     const {at,first,size,times}=settings()
     options('soloSize',Math.min(bars-first,8-at),size-1)
@@ -311,7 +382,7 @@
     const list=R.slots(p,k),active=list.indexOf(null)
     const label=keep?'Add independent take':reuse?'Place bars':replaced?'Replace selected take':'Add take'
     $('soloCommit').textContent=label
-    $('soloCommit').disabled=keep&&list.length>=4
+    $('soloHear').disabled=$('soloCommit').disabled=keep&&list.length>=4
     box.replaceChildren()
     for(let i=0;i<8;i++){
       const target=plan.find(x=>x.scene===i)
@@ -329,7 +400,7 @@
        reuse?' All copies share this take and its curves. Other scenes keep their rows.':'')+
       ' Tempo and mixer stay unchanged. Undo is available.'
   }
-  $('soloKeep').onchange=previewPlacement
+  $('soloBoth').onchange=$('soloExtend').onchange=$('soloKeep').onchange=previewPlacement
   for(const id of ['soloDest','soloFirst','soloSize','soloTimes'])$(id).onchange=previewPlacement
   function review(input,reuse=false){
     const {k,bars,replacing}=R.merge(p,input)
@@ -382,8 +453,7 @@
   $('soloCommit').onclick=()=>{
     if(!pending||busy()||pending.owner!==p){dismiss();return}
     try{
-      const {project:next,k}=R.merge(p,pending.input,{place:settings(),reuse:pending.reuse,
-        keep:$('soloKeep').checked,native:$('soloBoth').checked,extend:$('soloExtend').checked})
+      const {project:next,k}=proposed()
       cancel();dismiss();halt(true);globalThis.StudioRehearsal?.reset()
       selected=k;change(()=>{p=next})
       refresh()

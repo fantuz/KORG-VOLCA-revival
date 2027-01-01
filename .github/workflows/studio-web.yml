@@ -171,6 +171,7 @@ jobs:
           node workstation/test_solo246_ui.cjs docs/
           node workstation/test_solo247_ui.cjs docs/
           node workstation/test_solo248_ui.cjs docs/
+          node workstation/test_controllers249_ui.cjs docs/
           node keys/measure242.cjs
           node workstation/transport239.cjs studio.html
           node monotribe/test_reconnect235_ui.cjs
@@ -273,6 +274,7 @@ jobs:
           node workstation/test_solo246_ui.cjs docs/ --firefox
           node workstation/test_solo247_ui.cjs docs/ --firefox
           node workstation/test_solo248_ui.cjs docs/ --firefox
+          node workstation/test_controllers249_ui.cjs docs/ --firefox
       - name: Rehearse controlled Firefox stalls with both rolling queues
         run: node workstation/test_shifts242_ui.cjs firefox --varied
       - name: Require recorded attacks in Firefox with both transport orders

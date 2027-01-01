@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.48
+# Volca Revival Studio 2.49
+
+**[Open the MIDI Rack](https://fantuz.github.io/KORG-VOLCA-revival/?midi-rack)** · [Kick Solo](https://fantuz.github.io/KORG-VOLCA-revival/?kick-solo) · [Learn controls and save a profile](guide-2.49.md) · [Checks and limits](results-2.49.md)
 
 **[Record FM Solo](guide-2.48.md#record-fm-solo)** · [Connect an instrument with MIDI OUT](guide-2.48.md#connect-your-hardware) · [Keep multiple takes](guide-2.48.md#arrange-several-takes) · [Render with lead-in](guide-2.48.md#render-with-lead-in) · [Checks](results-2.48.md)
 

@@ -1,5 +1,9 @@
 # Desktop installation and upgrade checks
 
+## Studio 2.49 · Compare with 2.48
+
+The prior package inventory is [pinned to six downloads](../workstation/installations-2.48.json). Match all six receipts to the same source commit. For Windows Setup, compare the control reader's three open results with the later retry and restart samples. A clear sample immediately after releasing the handle cannot exclude another reader later. Preserve the stage, timestamp and code for each observation. [Lock investigation](https://github.com/fantuz/KORG-VOLCA-revival/issues/171).
+
 ## Studio 2.48 · Windows reader during recovery
 
 A disposable Setup retry now pauses after the installed UI appears. The observer records an exclusive open result, holds a read-only handle to the installed studio.html, verifies a sharing violation and lets the driver check the project while the reader is present. After verification it releases the handle and samples again. The driver's project duration includes this handshake. No installer lock policy changes.
