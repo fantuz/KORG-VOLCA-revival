@@ -17,7 +17,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build" / "desktop"
-VERSION = "2.50.0"
+VERSION = "2.51.0"
 TITLE = "Volca Revival Studio"
 SLUG = "volca-revival-studio"
 STEM = f"Volca-Revival-Studio-{VERSION}"
@@ -57,7 +57,7 @@ def install_app(resources, runtime):
     app = resources / "app"
     app.mkdir()
     for path in (ROOT / "desktop/main.cjs", ROOT / "desktop/solo_wake.cjs", ROOT / "desktop/package.json",
-                 ROOT / "studio.html", ROOT / "docs/monotribe.html", ROOT / "docs/solo.html", ROOT / "docs/bass.html", ROOT / "docs/keys-solo.html", ROOT / "docs/beats.html", ROOT / "docs/kick-solo.html", ROOT / "docs/nubass.html", ROOT / "docs/drum.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
+                 ROOT / "studio.html", ROOT / "docs/monotribe.html", ROOT / "docs/solo.html", ROOT / "docs/bass.html", ROOT / "docs/keys-solo.html", ROOT / "docs/beats.html", ROOT / "docs/kick-solo.html", ROOT / "docs/nubass.html", ROOT / "docs/drum.html", ROOT / "docs/fm-solo.html", ROOT / "LICENSE", ROOT / "NOTICE.md"):
         shutil.copyfile(path, app / path.name)
     shutil.copyfile(runtime / "LICENSE", resources / "ELECTRON-LICENSE.txt")
     shutil.copyfile(runtime / "LICENSES.chromium.html", resources / "LICENSES.chromium.html")
@@ -93,11 +93,18 @@ def smoke(executable, *, install_only=False, legacy_live=False, show=False):
                 print("Studio short pair", json.dumps(pair, separators=(",", ":")), flush=True)
                 if len(pair) != 2:
                     raise ValueError("Expected two short Mac probes")
-                for hint, sample in zip(("interactive", "playback"), pair):
+                for hint, sample in zip(("playback", "interactive"), pair):
                     if (sample.get("mode") != long_mode or sample.get("buffer") != hint
                             or sample.get("format") != "studio-rehearsal/1" or sample.get("cycles") != 1
                             or sample.get("voices") != 688 or len(sample.get("clocks", [])) != 1):
                         raise ValueError("Incomplete short Mac probe")
+            if os.environ.get("STUDIO_INTEL_REPEAT") == "1":
+                repeat = result.pop("intelRepeat")
+                print("Studio Intel repeat", json.dumps(repeat, separators=(",", ":")), flush=True)
+                if (repeat.get("mode") != long_mode or repeat.get("format") != "studio-rehearsal/1"
+                        or repeat.get("buffer") != "interactive" or repeat.get("voices") != 5504
+                        or len(repeat.get("clocks", [])) != 8):
+                    raise ValueError("Incomplete Intel repeat")
             if os.environ.get("STUDIO_BUFFER_CONTROL") in ("before", "after"):
                 control = result.pop("bufferRehearsal")
                 print("Studio playback buffer", json.dumps(control, separators=(",", ":")), flush=True)

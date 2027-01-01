@@ -44,7 +44,8 @@ async function launch(platform='darwin',mode='normal',files={}){
   }
   const env=mode==='install'?{STUDIO_INSTALL_CHECK:'1'}:{STUDIO_LONG_MODE:'balanced'}
   if(['before','after'].includes(mode))env.STUDIO_BUFFER_CONTROL=mode
-  if(mode==='short'){env.STUDIO_BUFFER_CONTROL='before';env.STUDIO_SHORT_PAIR='1'}
+  if(mode==='intel')env.STUDIO_INTEL_REPEAT='1'
+  if(mode==='short'){env.STUDIO_BUFFER_CONTROL='after';env.STUDIO_SHORT_PAIR='1'}
   const readFileSync=(path,encoding)=>{
     assert.equal(encoding,'utf8')
     const file=require('node:path').basename(path)
@@ -150,7 +151,10 @@ test('Mac packaging checks hold during muted measurements and skip installation-
   assert.deepEqual((await launch('darwin','install')).history,[])
   const both=await launch('darwin','short')
   assert.deepEqual(both.history.filter(x=>x[0]==='probe'&&x[2]).map(x=>x.slice(2)),
-    [['interactive',1],['playback',1],['playback',8],['interactive',8]])
+    [['playback',1],['interactive',1],['interactive',8],['playback',8]])
+  const intel=await launch('darwin','intel')
+  assert.deepEqual(intel.history.filter(x=>x[0]==='probe'&&x[2]).map(x=>x.slice(2)),[['interactive',8],['interactive',8]])
+  assert.equal(intel.held.size,0)
   for(const order of ['before','after']){
     const paired=await launch('darwin',order)
     const long=paired.history.filter(x=>x[0]==='probe'&&x[2])

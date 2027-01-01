@@ -1,5 +1,9 @@
 # Desktop installation and upgrade checks
 
+## Studio 2.51 · Prior version and new player
+
+Use the [2.50 published receipts](../workstation/installations-2.50.json) to select both Windows editions, both DMGs and both Linux packages. Verify FM Solo alongside the existing installed companion pages. Keep blocked read evidence separate from controlled reader trials and clean upgrade results.
+
 ## Studio 2.50 · Delayed Windows readers
 
 The [previous inventory](../workstation/installations-2.49.json) covers the six 2.49 packages. During the four Windows restart controls the fixture now distinguishes a denied read **before** the deliberate reader from one **after** its close. The first unexpected decision is printed immediately. A 32 or 33 code captures a fresh aggregate file-user snapshot and three further read observations before stopping. Those later observations never turn a refusal into a pass. Code 5 and other errors fail without reader attribution. A snapshot taken after a denial may already have missed the reader.

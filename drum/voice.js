@@ -20,6 +20,21 @@ globalThis.DrumVoice=(()=>{
   Object.assign(mapping,{116:'model',117:'decay',118:'body',119:'tune'})
   Object.assign(defaults,{model:'Tube',decay:49,body:55,tune:40})
   menus.model=['Tube','String']
+  // Optional split profile. Six channels select parts, note number is
+  // immaterial. Translate combined-layer CCs to the internal single-CC desk.
+  function split(data,channel){
+    const [status,n,v]=data,part=status&15,op=status>>4
+    if(status>=240)return data
+    if(part>=6||data.length!==3)return null
+    let target=n
+    if(op===9||op===8)target=notes[part]
+    else if(op===11){
+      const i=[16,19,31,48,28,22,25,103].indexOf(n)
+      if(i>=0)target=codes[part][i]
+      else if(n<116||n===122)return null
+    }else return null
+    return [(op<<4)|(channel-1),target,v]
+  }
   const patches={'Black glass':{},'Spring tank':{model:'String',decay:75,tune:57,send1:43,send2:64,send3:73,send4:90},
     'Soft clay':{source3:'Sine',amount1:33,attack2:8,level5:28,release6:26,body:30,tune:22},
     'Short steel':{source2:'Metal',source4:'Saw',release1:28,release2:25,release5:11,send4:71}}
@@ -100,7 +115,7 @@ globalThis.DrumVoice=(()=>{
       process(inputs,outputs){this.voice.render(outputs[0][0]);return true}
     }
     registerProcessor('drum-voice',Drum)`
-  return {Engine,worklet,defaults,patches,labels,mapping,menus,notes,names,read,validate,
+  return {split,Engine,worklet,defaults,patches,labels,mapping,menus,notes,names,read,validate,
     pad:n=>notes.findIndex(k=>n%12===k%12)}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.DrumVoice

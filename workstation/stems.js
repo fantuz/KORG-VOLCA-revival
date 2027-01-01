@@ -201,6 +201,7 @@ globalThis.StudioStems = (() => {
       if(!writable&&stats.requiresStream)
         throw Error('Use direct saving, fewer bars or groups for this ZIP.')
       const p=Score.clone(project)
+      const rack=p.rackClips?await RackClips.prepare(new OfflineAudioContext(1,1,rate),p,{cancel:()=>signal?.aborted}):null
       const zip=new Archive(writable,signal)
       const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:range.frame(0,e.tick)}))
       const bpm=Math.round(60000000/timing[0].us)
@@ -222,7 +223,7 @@ globalThis.StudioStems = (() => {
             const end=Math.min(first+block,steps.length)
             const length=(end===steps.length?skip+frames:frame(end))-frame(first)
             const trim=Math.min(length,Math.max(0,skip-frame(first)))
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,warm.map.secondsAt,solo)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,warm.map.secondsAt,solo,rack,start)
             check(signal)
             const joined=join(audio,carry,length,item,trim)
             carry=joined.tail

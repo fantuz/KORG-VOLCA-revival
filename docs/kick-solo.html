@@ -721,6 +721,12 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
 #rackPlayer #rackRecord{color:#ff9888;border-color:#c56450}
 #rackPlayer #rackRecord[aria-pressed=true]{background:#e6443e;color:white}
 #kickDetach{margin-top:8px}
+#rackArrange{border-top:1px solid #3e4751;margin-top:10px;padding:0 0 8px}
+#rackLanes{display:flex;flex-wrap:wrap;gap:5px 8px;margin:8px 0}
+#rackLanes label,#rackPlaced .rackTools{border:1px solid #4c555c;padding:5px 8px;border-radius:4px}
+#rackLanes label:has(:checked){color:var(--aqua);border-color:var(--aqua)}
+#rackPlaced .rackTools button:first-of-type{margin-left:auto}
+#rackPlace{color:var(--aqua)}
 #tapeNote{font-size:13px;margin:7px 0;color:#afe1d7}
 #rackPlayer [hidden]{display:none!important}
 .partTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0 13px}
@@ -769,13 +775,77 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
  #rackPlayer .rackTools b{font-size:14px}
  #rackPlayer.single .rackScreen output{font-size:14px}
  #rackPlayer .rackPanel{min-width:0}
-}</style></head>
+}
+
+/* Stage view keeps every control in the tab order, even without the Fullscreen API. */
+#rackPlayer.stageView,body[data-player] #rackPlayer.stageView{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;z-index:50;border:0;border-radius:0;padding:clamp(10px,2vw,32px)}
+#rackPlayer.stageView .rackPads button{min-height:clamp(68px,15vh,180px)}
+#rackPlayer.stageView .rackHead{position:sticky;top:0;z-index:8;background:#1d2028;padding:10px;border-radius:6px}
+#rackPlayer .rackPanel{min-width:0}
+#rackPlayer :is(button,select,input,summary):focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+#rackPlayer[data-face=keys]{--accent:#ffdb8e;--aqua:#f7e3bb;--rim:#ae8748}
+#rackPlayer[data-face=bass]{--accent:#ff9473;--aqua:#c4e8ff;--rim:#a6b2bd}
+#rackPlayer[data-face=beats]{--accent:#ff896a;--aqua:#fff2de;--rim:#c04739}
+#rackPlayer[data-face=monotribe]{--rim:#c06933}
+#rackPlayer .rackPanel:is([data-model=keys],[data-model=bass]) .rackDials label{background:linear-gradient(160deg,#dce0df,#959da6);color:#14161c;--accent:#8e230a}
+#rackPlayer .rackPanel[data-model=keys] .rackDials label{background:linear-gradient(140deg,#ffe2a1,#bc9056)}
+#rackPlayer .rackPanel[data-model=bass] label[data-parameter^=pitch] i{background:radial-gradient(at 32% 22%,#ee7460,#991d0f)}
+#rackPlayer .rackPanel[data-model=beats] .rackPads button:not(.lit){background:#282628;color:#fff3dc;border-radius:3px;border-top:3px solid #fe5933}
+#rackPlayer .rackPanel[data-model=monotribe] .rackDials label:is([data-parameter=cutoff],[data-parameter=peak]){background:#dad4c3;color:#19191b;--accent:#aa2c06}
+#rackPlayer[data-face=fm]{--accent:#ff815c;--aqua:#8fddfa;--rim:#ba4d3d}
+#rackPlayer[data-face=fm] .rackPanel{background:repeating-linear-gradient(#ffffff04 0 1px,transparent 1px 3px),linear-gradient(135deg,#33383f,#191c21 58%,#24262b);border:1px solid #56585d;border-radius:6px;padding:clamp(9px,1.3vw,18px);box-shadow:inset 0 -5px 0 #0a0c0f}
+.fmPlate{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-block:1px solid #b0523b;margin-top:10px;padding:9px 0;font:600 12px var(--mono)}
+.fmPlate strong{font:italic 900 28px/1 system-ui,sans-serif;letter-spacing:-.08em;color:#fff5df}
+.fmPlate em{color:var(--accent)}
+.fmPlate>span:first-of-type{color:var(--aqua);letter-spacing:.06em;text-transform:uppercase}
+.fmDiagram{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 0 auto;max-width:100%}
+.fmDiagram span{border-radius:3px;background:#161a20;padding:4px 7px;color:var(--accent)}
+#rackPlayer[data-face=fm] .rackScreen{background-color:#180f11;border:1px solid #c8553d;background-image:radial-gradient(#ff6a4544 1px,transparent 1px);background-size:6px 6px}
+#rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(7,minmax(0,1fr))}
+#rackPlayer[data-face=fm] .rackDials label{border-top:3px solid #e55536;border-bottom:1px solid #68696c;--accent:#ff805a}
+#rackPlayer[data-face=fm] .rackDials label[data-role="OUT"]{border-top-color:#83d6ed;--accent:#83d6ed}
+#rackPlayer[data-face=fm] .rackDials label:after{content:attr(data-role);height:14px;text-align:center;grid-column:1/-1;color:var(--accent);font:600 11px var(--mono)}
+#rackPlayer[data-face=fm] .rackDials label:first-child:after{content:'VELOCITY'}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child{font-size:0}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child:before{font-size:12px;content:'VEL'}
+#rackPlayer[data-face=fm] .rackDials i{height:42px;width:42px;margin:11px 0}
+#rackPlayer[data-face=fm] .rackDials label:first-child i{background:radial-gradient(at 30% 20%,#ff8d6b,#bd3718 70%)}
+#rackPlayer[data-face=fm] .rackDials label:first-child i:before{background:#241822}
+.fmEditor{margin:10px 0 4px;font:13px var(--mono)}
+.fmEditor summary{cursor:pointer;color:var(--aqua)}
+.fmEditor>div{display:grid;margin:7px 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.fmEditor fieldset{margin:0;min-width:0;border:1px solid #60636d;border-radius:4px}
+.fmEditor legend{color:var(--accent)}
+.fmEditor input{width:100%;min-width:0;margin:4px 0}
+#rackPlayer[data-face=fm] .rackPads{padding:6px;gap:2px;border:1px solid #53565a;border-radius:4px;background:#121519}
+#rackPlayer[data-face=fm] .rackPads button{border-radius:1px;border-top:3px solid #de5939;min-height:86px}
+#rackPlayer[data-face=fm] .rackPads button.lit{box-shadow:inset 0 5px 20px #ffce7d}
+@media(max-width:920px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rackPlayer[data-face=fm] .rackDials label:first-child{grid-column:1/-1;grid-template-columns:42px 36px 1fr}
+ #rackPlayer[data-face=fm] .rackDials label:first-child input{grid-column:3}
+ #rackPlayer[data-face=fm] .rackDials label:first-child :is(i),#rackPlayer[data-face=fm] .rackDials label:first-child:after{display:none}
+ #rackPlayer[data-face=fm] .rackDials i{height:34px;width:34px}
+ #rackPlayer[data-face=fm] .rackPads button{min-height:58px}
+ #rackPlayer[data-face=fm] .rackDials label{padding:5px;grid-template-columns:minmax(0,1fr) auto}
+ #rackPlayer .rackDials label>span{overflow-wrap:anywhere}
+ .fmDiagram{flex-basis:100%}
+}
+
+#songLayers{margin:10px 0;color:#acbbca;max-height:210px;overflow:auto}
+#songLayers .layerRow{display:grid;grid-template-columns:minmax(112px,35%) 1fr;gap:10px;text-align:left;width:100%;align-items:center;background:#14191f;margin:5px 0;border:1px solid #414752;padding:7px 10px;color:#eff4ee;font:12px/1.4 var(--mono)}
+.layerLine{background:#282f39;border-radius:2px;overflow:hidden}
+.layerLine span{display:block;min-width:2px;height:16px;background:repeating-linear-gradient(90deg,#69cfb8 0 6px,#8ae5d4 6px 7px);border-radius:2px}</style></head>
 <body data-player="kick"><nav class="playerLinks" aria-label="Instrument navigation">
 <a id="studioHome" href="./" target="_blank" rel="noopener">Studio</a>
 <a href="solo.html" target="_blank" rel="noopener">MONOTRIBE</a>
 <a href="bass.html" target="_blank" rel="noopener">Bass</a>
 <a href="keys-solo.html" target="_blank" rel="noopener">Keys</a>
 <a href="beats.html" target="_blank" rel="noopener">Beats</a>
+<a href="fm-solo.html" target="_blank" rel="noopener">FM</a>
 <a href="kick-solo.html" target="_blank" rel="noopener">Kick</a>
 <a href="nubass.html" target="_blank" rel="noopener">NuBass</a>
 <a href="drum.html" target="_blank" rel="noopener">Drum</a></nav>
@@ -1057,9 +1127,9 @@ if(typeof document!=='undefined'){
       stop();core.reset();render();ticket++
       hint('Choose a target and turn one knob after pressing Learn CC.')
     }
-    function process(data,ready=true){
+    function process(data,ready=true,wire=data){
       if(active){
-        observation.add(data)
+        observation.add(wire)
         if(!frame)frame=requestAnimationFrame(report)
       }
       const before=core.armed,result=core.process(data,+channel.value,ready)
@@ -1446,6 +1516,18 @@ globalThis.RackTape=(()=>{
     if(!tracks.length)throw Error('No recorded events on this strip.')
     return structuredClone({...t,tracks})
   }
+  // Interpolate a single pair into ordinary points. Existing take readers,
+  // MIDI, the Kick grid and offline engines all consume the same stepped data.
+  function ramp(t,index){
+    const q=structuredClone(t),row=q.tracks.find(r=>r.slot===3),a=row?.events[index]
+    if(a?.type!=='set')throw Error('Select the first Kick point.')
+    const b=row.events.find((e,i)=>i>index&&e.id===a.id)
+    if(!b||b.at-a.at<2||a.value===b.value)throw Error('Choose two distinct points on this control.')
+    const count=Math.min(b.at-a.at,Math.abs(b.value-a.value))
+    for(let i=1;i<count;i++)row.events.push({type:'set',id:a.id,at:Math.round(a.at+(b.at-a.at)*i/count),value:Math.round(a.value+(b.value-a.value)*i/count)})
+    row.events.sort((a,b)=>a.at-b.at||(a.type==='set'?0:1)-(b.type==='set'?0:1))
+    return validate(q)
+  }
   function edit(t,slot,index,change){
     const q=structuredClone(t),row=q.tracks.find(r=>r.slot===slot)
     if(!row||index!==-1&&row.events[index]?.type!=='set')throw Error('Choose a control point.')
@@ -1460,6 +1542,25 @@ globalThis.RackTape=(()=>{
   }
   // MIDI file export uses separate tracks, no device access. Model-specific
   // parameters without a factory CC remain in the full-resolution JSON.
+  function messages(row,end,send){
+    const i=row.slot,held=new Map(),spec=MidiDesk.spec(ids[i],voice(i))
+    const clear=at=>{
+      for(const n of held.values())send(at,128,n,0)
+      held.clear();send(at,176,64,0)
+    }
+    for(const e of row.events){
+      if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
+      if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
+      if(e.type==='clear')clear(e.at)
+      if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
+      if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
+      if(e.type==='set'){
+        const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
+        if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
+      }
+    }
+    clear(end)
+  }
   function midi(t){
     validate(t)
     const ppq=960,enc=new TextEncoder()
@@ -1470,26 +1571,12 @@ globalThis.RackTape=(()=>{
     const tempo=Math.round(60000000/t.bpm)
     const tracks=[part([0,255,81,3,tempo>>16,tempo>>8&255,tempo&255,...vlq(tick(t.duration)),255,47,0])]
     for(const row of t.tracks){
-      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i]),held=new Map()
-      const bytes=[0,255,3,title.length,...title],spec=MidiDesk.spec(ids[i],voice(i))
+      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i])
+      const bytes=[0,255,3,title.length,...title]
       let last=0
       const send=(at,op,k,v)=>{const x=tick(at);bytes.push(...vlq(x-last),op|channel,k,v);last=x}
-      const clear=at=>{
-        for(const n of held.values())send(at,128,n,0)
-        held.clear();send(at,176,64,0)
-      }
-      for(const e of row.events){
-        if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
-        if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
-        if(e.type==='clear')clear(e.at)
-        if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
-        if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
-        if(e.type==='set'){
-          const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
-          if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
-        }
-      }
-      clear(t.duration);bytes.push(0,255,47,0);tracks.push(part(bytes))
+      messages(row,t.duration,send)
+      bytes.push(0,255,47,0);tracks.push(part(bytes))
     }
     return Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,tracks.length,ppq>>8,ppq&255,...tracks.flat()])
   }
@@ -1628,7 +1715,7 @@ globalThis.RackTape=(()=>{
     for(let i=0;i<data.length;i++)view.setInt16(44+2*i,Math.round(Math.min(1,Math.max(-1,data[i]))*32767),true)
     return buf
   }
-  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,midi,renderRow,fmSpans,render,sweep,wav}
+  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,ramp,messages,midi,renderRow,fmSpans,render,sweep,wav}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.RackTape
 ;
@@ -1655,13 +1742,22 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
           <select id="kickTarget" aria-label="Kick control"></select>
           <label>ms <input id="kickTime" type="number" min="0" step="0.001" value="0"></label>
           <label>Value <input id="kickAmount" type="number" min="0" max="100" value="50"></label>
-          <button id="kickApply">Add</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
+          <button id="kickApply">Add</button><button id="kickRamp">Ramp to next</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
         <div class="rackTools"><button id="kickReference">Compare dry hit</button><input id="kickAudio" hidden type="file" accept="audio/wav,.wav">
           <small id="kickSweep">Choose one dry WAV strike · first Kick hit, no playback</small></div>
         <div class="rackTools" id="kickPlace"><select id="kickDestination" aria-label="Kick destination"></select>
           <button id="kickWrite">Replace Kick row</button>
           <small>First bar only · stores entire take · Undo in Studio</small></div>
       </div>
+    </div>
+    <div id="rackArrange">
+      <div class="rackTools"><strong>Song layers</strong>
+        <select id="rackBar" aria-label="Start placement at bar"></select>
+        <button id="rackPlace">Place selected parts</button>
+        <small id="rackLength"></small></div>
+      <div id="rackLanes"></div>
+      <small>Layers play with the grid. Each uses the mixer strip shown. Extend Chain to hear past the last bar.</small>
+      <div id="rackPlaced"></div>
     </div>
     <button id="kickDetach">Return Kick to grid sound</button>
     <p id="tapeNote" role="status"></p>`
@@ -1687,9 +1783,10 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   function stop(reason){stopPreview();rec.stop(reason)}
   function locks(){
     const on=rec.armed
-    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
+    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,#splitDrum,.fmEditor input,.fmRouting,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
     for(const s of active())s.port.disabled=on||$('rackMidi').textContent!=='Disable MIDI'
     $('tapeResult').hidden=on||!take
+    $('rackArrange').hidden=page||on||!take&&!p.rackClips
     $('tapeRecall').hidden=page||on||!p.rackRecording
     $('kickDetach').hidden=page||on||!p.kickSolo
     $('rackRecord').textContent=on?'■ Stop':'● Record'
@@ -1702,11 +1799,67 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     $('kickTarget').value=e?.id??'pitch'
     $('kickApply').textContent=e?'Update':'Add'
     $('kickDelete').disabled=!e
+    $('kickRamp').disabled=!e||!kick().events.some((b,j)=>j>i&&b.id===e.id)
   }
   $('kickPoint').onchange=point
+  function arrangement(){
+    if(page)return
+    const count=p.chaining?p.chain.length:1,dest=$('rackBar'),old=+dest.value
+    dest.replaceChildren(...Array.from({length:count},(_,i)=>new Option('Bar '+(i+1)+' · '+(p.chaining?p.chain[i]:Score.letters[p.scene]),i+1)))
+    dest.value=old<=count&&old?old:1
+    const selected=new Set(Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value))
+    $('rackLanes').replaceChildren()
+    for(const row of take?.tracks||[]){
+      const label=document.createElement('label'),box=document.createElement('input')
+      box.type='checkbox';box.value=row.slot;box.checked=!selected.size||selected.has(row.slot)
+      label.append(box,T.names[row.slot]+' → '+RackClips.busNames[row.slot])
+      $('rackLanes').append(label)
+    }
+    $('rackPlaced').replaceChildren()
+    ;(p.rackClips||[]).forEach((clip,i)=>{
+      const row=document.createElement('div')
+      row.className='rackTools'
+      const tracks=clip.take.tracks.map(r=>T.names[r.slot])
+      const button=(label,fn)=>{
+        const b=document.createElement('button')
+        b.textContent=label;b.onclick=fn
+        b.setAttribute('aria-label',label+' clip '+(i+1));return b
+      }
+      row.append('Clip '+(i+1)+' · Bar '+clip.bar+' · '+tracks.join(' + ')+(clip.bar>count?' · outside chain':''),
+        button('Recall',()=>replace(clip.take)),button('Move here',()=>{
+          stopPreview()
+          change(()=>{p.rackClips[i].bar=+dest.value});arrangement()
+          note('Moved clip '+(i+1)+' to bar '+dest.value+'. Musical offsets kept.')
+        }),button('Remove',()=>{
+          stopPreview()
+          change(()=>RackClips.remove(p,i));arrangement()
+          note('Layer removed. Undo in Studio restores it.')
+        }))
+      $('rackPlaced').append(row)
+    })
+    $('rackPlace').disabled=!take
+    dest.onchange()
+  }
+  $('rackBar').onchange=()=>{
+    const map=Score.timeline(p,+$('rackBar').value)
+    $('rackLength').textContent=map.bars[0].meter+' · '+map.seconds.toFixed(3)+' s left'+
+      (take&&take.duration>map.seconds*1e6?' · ends at song boundary':'')
+  }
+  $('rackPlace').onclick=()=>{
+    try{
+      const slots=Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value)
+      const q=Score.snapshot(p),bar=+$('rackBar').value
+      const truncated=RackClips.place(q,take,slots,bar)
+      Score.validate(q)
+      stopPreview();change(()=>{p=q});arrangement();locks()
+      note('Placed '+slots.length+' parts at bar '+bar+'. Full take saved in project.'+(truncated?' Playback stops at the song boundary.':''))
+    }catch(e){note(e.message)}
+  }
   function refresh(keep=false){
     locks()
     $('tapeSummary').textContent=take?take.tracks.length+' tracks · '+pretty(take.duration)+' · '+take.bpm+' BPM':'• up to 2 minutes'
+    if(!keep)$('rackLanes').replaceChildren()
+    arrangement()
     if(!take)return
     const value=lane()
     $('tapeTrack').replaceChildren(new Option('Full mix',-1),...take.tracks.map(r=>new Option(T.names[r.slot]+' · Ch '+r.channel,r.slot)))
@@ -1861,6 +2014,13 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   }
   $('kickApply').onclick=()=>edit(false)
   $('kickDelete').onclick=()=>edit(true)
+  $('kickRamp').onclick=()=>{
+    try{
+      const next=T.ramp(take,+$('kickPoint').value)
+      stopPreview();previous=take;take=next;refresh(true)
+      note('Linear ramp added. Existing song layers are unchanged.')
+    }catch(e){note(e.message)}
+  }
   $('kickUndo').onclick=()=>{stopPreview();take=previous;previous=null;refresh(true);note('Edit undone.')}
   $('tapeRecall').onclick=()=>replace(p.rackRecording)
   function commit(mode){
@@ -1896,7 +2056,9 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       const synth=new KickVoice.Engine(44100,patch)
       synth.command(first);synth.render(local)
       const hz=a=>T.sweep(a,44100).map(n=>n??'–').join(' / ')
-      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+hz(buffer.getChannelData(0))
+      const base=T.sweep(local,44100),measured=T.sweep(buffer.getChannelData(0),buffer.sampleRate)
+      const delta=base.map((v,i)=>v&&measured[i]?Math.round(1200*Math.log2(measured[i]/v)):'–')
+      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+measured.map(n=>n??'–').join(' / ')+' · Δ cents '+delta.join(' / ')
     }catch{result.textContent='Choose one clean, dry WAV attack ≤ 4 MiB, ≤ 10 s and a take with a Kick hit.'}
   }
   function event(slot,e){
@@ -1927,7 +2089,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   dlg.innerHTML=`
     <section class="rackHead">
       <div><small>VOLCA STUDIO &nbsp; / &nbsp; PERFORMANCE</small><h2 id="rackName">MIDI Rack</h2></div>
-      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
+      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackStage" aria-pressed="false" title="Enlarge the playing surface. Escape returns to the panel.">Full screen</button><button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
       <button id="rackPanic">Panic</button><button id="rackClose" aria-label="Close player">Close</button>
     </section>
     <div class="rackMain">
@@ -1966,7 +2128,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   }
   function strip([model,label,V,processor,channel],index){
     const fm=model==='fm',beats=model==='beats',kick=model==='kick',drum=model==='drum'
-    const pitched=kick||drum||model==='nubass',hit=beats||drum
+    const pitched=kick||drum||fm||model==='nubass',hit=beats||drum
     const names=fm?V.names:Object.keys(V.patches||V.kits)
     const preset=i=>fm?V.preset(i):{...V.defaults,...(V.patches||V.kits)[names[i]]}
     const row=document.createElement('div'),panel=document.createElement('section')
@@ -1990,7 +2152,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     ch.value=channel
     const choice=field('rackPreset'),custom=new Option('Custom','');custom.disabled=true
     names.forEach((name,i)=>choice.add(new Option(name,i)));choice.add(custom)
-    panel.querySelector('b').textContent=label
+    panel.querySelector('b').textContent=fm?'PATCH':label
     const display=panel.querySelector('output'),canvas=panel.querySelector('canvas')
     const s={index,row,tab,panel,canvas,model,V,processor,label,ch,port,patch:preset(0),velocity:100,muted:false,
       hint:'',pedal:false,voices:new Map(),pads:new Map(),node:null,gain:null,input:null}
@@ -2057,14 +2219,14 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       post(beats?{kit:s.patch}:{patch:s.patch})
       if(id==='octave')s.keys?.retune()
     }
-    s.paint=()=>controls.forEach(draw=>draw())
+    s.paint=()=>{controls.forEach(draw=>draw());s.paintFM?.()}
     s.replace=(patch,presetId='')=>{
       s.panic();s.desk.rearm();s.patch=patch;choice.value=presetId;s.paint()
       if(!fm)post(beats?{kit:patch}:{patch})
     }
     choice.onchange=()=>s.replace(preset(+choice.value),choice.value)
     for(const b of panel.querySelectorAll('.kickSave,.kickLoad'))b.hidden=!pitched
-    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:'volca-'+model+'-voice/1',patch:s.patch})
+    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:fm?'studio-fm-solo/1':'volca-'+model+'-voice/1',patch:s.patch})
     field('kickLoad').onclick=()=>field('kickFile').click()
     field('kickFile').onchange=async e=>{
       const file=e.target.files[0],id=++load;e.target.value=''
@@ -2085,6 +2247,20 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     const spec=s.desk.spec
     s.initial={profile:s.desk.profile(),patch:preset(0),muted:false,velocity:100}
     if(drum){
+      const label=document.createElement('label'),split=document.createElement('input')
+      split.type='checkbox';split.id='splitDrum'
+      label.append(split,' Split input · Ch 1–6')
+      label.title='Each channel selects a part. Save the Rack to keep this mode.'
+      field('rackPreset').after(label)
+      s.split=split
+      split.onchange=()=>{
+        if(conflict(s,s.input,+ch.value)){
+          split.checked=!split.checked
+          say('Split requires channels 1–6 on one free input. Choose another port.');return
+        }
+        s.panic();s.desk.reset();s.monitor.reset()
+        say(split.checked?'Drum · channels 1–6 select parts. Channel menu sets the export channel.':'Drum · single channel')
+      }
       const tabs=document.createElement('div')
       tabs.className='partTabs';field('rackDials').before(tabs)
       V.names.forEach((name,i)=>tabs.append(button((i+1)+' · '+name,()=>{
@@ -2096,6 +2272,8 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
       if(drum)tag.dataset.part=id.match(/[1-6]$/)?.[0]||''
+      tag.dataset.parameter=id
+      if(fm&&id!=='velocity')name.textContent='OP '+id.slice(2)
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
       if(options)options.forEach((v,i)=>ctrl.add(new Option(v,i)))
       else{
@@ -2109,37 +2287,109 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
         const value=read(id)
         ctrl.value=options?options.indexOf(value):value
         num.textContent=options?'':value
-        if(pitched&&!options)tag.style.setProperty('--angle',2.8*value+'deg')
+        if(!options)tag.style.setProperty('--angle',280*(value-Number(ctrl.min))/(ctrl.max-ctrl.min)+'deg')
       })
       tag.append(name,num,ctrl)
-      if(pitched&&!options){
+      if(!options){
         const dial=document.createElement('i')
         tag.insertBefore(dial,ctrl)
         let drag
         dial.onpointerdown=e=>{drag={id:e.pointerId,y:e.clientY,v:read(id)};dial.setPointerCapture(e.pointerId)}
         dial.onpointermove=e=>{
-          if(drag?.id===e.pointerId)write(id,Math.max(0,Math.min(100,Math.round(drag.v+drag.y-e.clientY))))
+          if(drag?.id===e.pointerId)write(id,Math.max(+ctrl.min,Math.min(+ctrl.max,Math.round(drag.v+(drag.y-e.clientY)*(ctrl.max-ctrl.min)/100))))
         }
         dial.onlostpointercapture=()=>{drag=null}
-        dial.ondblclick=()=>write(id,V.defaults[id])
+        dial.ondblclick=()=>write(id,fm?(id==='velocity'?100:preset(0).operators[+id.slice(2)-1].level):V.defaults[id])
       }
       field('rackDials').append(tag)
+    }
+    if(fm){
+      const route=document.createElement('select'),board=document.createElement('div')
+      board.className='fmPlate'
+      board.innerHTML='<strong>volca <em>fm</em></strong><span>6 operators · 3 voices</span><span class="fmDiagram" aria-label="Operator routing"></span>'
+      route.className='fmRouting';route.setAttribute('aria-label','Algorithm')
+      for(const [id,label] of Object.entries(StudioSynth.sixNames))route.add(new Option(label,id))
+      board.append(route)
+      field('rackScreen').before(board)
+      const fine=document.createElement('details')
+      fine.className='fmEditor'
+      fine.innerHTML='<summary>Operator tuning &amp; envelopes</summary><div></div>'
+      field('rackDials').after(fine)
+      const knobs=[]
+      for(let i=0;i<6;i++){
+        const group=document.createElement('fieldset')
+        group.innerHTML='<legend>OP '+(i+1)+'</legend>'
+        for(const [key,title,min,max,step] of [['ratio','Ratio',.25,12,.01],['attack','Attack ms',1,250,1],['decay','Decay ms',20,2000,1]]){
+          const label=document.createElement('label'),input=document.createElement('input')
+          label.append(title,input);group.append(label)
+          input.type='number';input.setAttribute('aria-label','OP '+(i+1)+' '+title)
+          Object.assign(input,{min,max,step})
+          knobs.push(()=>input.value=s.patch.operators[i][key])
+          input.onchange=()=>{
+            if(!tape.armed&&input.value&&input.checkValidity()){
+              s.patch.operators[i][key]=+input.value;choice.value=''
+            }
+            input.value=s.patch.operators[i][key]
+          }
+        }
+        fine.lastChild.append(group)
+      }
+      const diagram=field('fmDiagram')
+      s.paintFM=()=>{
+        knobs.forEach(f=>f())
+        const links=StudioSynth.graph(s.patch.algorithm)
+        route.value=s.patch.algorithm
+        diagram.replaceChildren()
+        const stack=(op)=>{
+          const from=links.flatMap((n,i)=>n===op?[stack(i)]:[])
+          return (from.length?(from.length===1?from[0]:'('+from.join('+')+')')+' → ':'')+(op+1)
+        }
+        for(const [i,target] of links.entries()){
+          if(target<0){
+            const line=document.createElement('span')
+            line.textContent=stack(i);diagram.append(line)
+          }
+          const label=field('rackDials').querySelector('[data-control="op'+(i+1)+'"]').parentElement
+          label.dataset.role=target<0?'OUT':'→ OP '+(target+1)
+        }
+      }
+      route.onchange=()=>{
+        if(!tape.armed){s.patch.algorithm=route.value;choice.value=''}
+        s.paintFM()
+      }
     }
     if(drum)field('partTabs').firstChild.click()
     s.notes=hit?V.notes:Array.from({length:12},(_,i)=>(kick?36:48)+i)
     s.notes.forEach((n,i)=>{
-      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,n)})
+      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,s.notes[i])})
       const cap=document.createElement('small');cap.textContent=letters[i].toUpperCase();b.append(cap)
-      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,n)}
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,s.notes[i])}
       b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release('p'+e.pointerId)
       field('rackPads').append(b);s.pads.set(n,b)
     })
-    s.receive=data=>{
+    if(fm){
+      const range=document.createElement('select')
+      range.setAttribute('aria-label','Keyboard octave')
+      for(let i=1;i<=6;i++)range.add(new Option('Octave '+i,i))
+      range.value=3
+      range.onchange=()=>{
+        s.panic();s.pads.clear()
+        s.notes=Array.from({length:12},(_,i)=>(+range.value+1)*12+i)
+        s.notes.forEach((n,i)=>{
+          const b=field('rackPads').children[i],cap=b.querySelector('small')
+          b.replaceChildren(pitch(n),cap);s.pads.set(n,b)
+        })
+      }
+      field('rackPreset').after(range)
+    }
+    s.receive=wire=>{
       const ready=owner?.state==='running'&&!!s.gain&&!s.muted
-      const action=s.desk.process(data,ready)
+      const data=s.split?.checked?V.split(wire,+ch.value):wire
+      const action=s.desk.process(data||wire,ready&&!!data,wire)
+      if(!data)return
       const [status,n,v]=data,chNo=(status&15)+1,op=status>>4
       if(status<240&&chNo!==+ch.value)return
-      s.monitor.receive(data,ready,action?.label)
+      s.monitor.receive(wire,ready,action?.label)
       if(!ready||action)return
       if(status===255||op===11&&(n===120||n>=123))return s.panic()
       if(data.length!==3)return
@@ -2226,7 +2476,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     // A pointer click inside one worklet block must still sound. MIDI
     // releases bypass this gesture-only minimum and retain their timing.
     const left=40-(performance.now()-item.began)
-    if(left>0&&item.slot.keys){
+    if(left>0&&(item.slot.keys||item.slot.model==='fm')){
       if(!item.timer)item.timer=setTimeout(()=>{if(held.get(id)===item){held.delete(id);item.slot.lift(id,item.n)}},left)
       return
     }
@@ -2249,14 +2499,15 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       g.clearRect(0,0,800,100)
       if(scope)scope.getFloatTimeDomainData(buf)
       else buf.fill(0)
-      g.beginPath();g.strokeStyle='#83ebcd';g.lineWidth=2
+      g.beginPath();g.strokeStyle=focus.model==='fm'?'#ff7452':'#83ebcd';g.lineWidth=2
       for(let i=0;i<800;i++)g.lineTo(i,50-105*buf[i])
       g.stroke()
     }
     animation=requestAnimationFrame(draw)
   }
   function conflict(s,input,n){
-    return !!input&&slots.some(t=>t!==s&&t.input===input&&+t.ch.value===n)
+    return !!input&&slots.some(t=>t!==s&&t.input===input&&
+      (s.split?.checked?+t.ch.value<=6:t.split?.checked?n<=6:+t.ch.value===n))
   }
   function unroute(s){
     const old=s.input
@@ -2337,9 +2588,9 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     }
     say(matches+' matched · '+skips+' unavailable, ambiguous or conflicting. Choose remaining inputs manually.')
   }
-  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:'studio-midi-rack/2',slots:slots.map(s=>({
+  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:slots.some(s=>s.split?.checked)?'studio-midi-rack/3':'studio-midi-rack/2',slots:slots.map(s=>({
     profile:{...s.desk.profile(),port:(s.input?.name||s.hint||s.desk.profile().port).slice(0,120)},
-    patch:s.patch,muted:s.muted,velocity:s.velocity
+    patch:s.patch,muted:s.muted,velocity:s.velocity,...(s.split?.checked?{split:true}:{})
   }))})
   $('rackLoad').onclick=()=>$('rackFile').click()
   $('rackFile').onchange=async e=>{
@@ -2348,14 +2599,15 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     try{
       if(f.size>262144)throw Error()
       const data=JSON.parse(await f.text())
-      const legacy=data?.format==='studio-midi-rack/1'
-      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&data.format!=='studio-midi-rack/2'||
+      const legacy=data?.format==='studio-midi-rack/1',split=data?.format==='studio-midi-rack/3'
+      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&!split&&data.format!=='studio-midi-rack/2'||
         !Array.isArray(data.slots)||data.slots.length!==(legacy?7:slots.length))throw Error()
       if(legacy)data.slots.push(...slots.slice(7).map(s=>s.initial))
       // Validate every slot before disturbing a live route or sounding note.
       const rows=data.slots.map((r,i)=>{
         const s=slots[i]
-        if(!MidiDesk.shape(r,['profile','patch','velocity','muted'])||!Number.isInteger(r.velocity)||
+        if(split&&s.split&&r?.split!==true)throw Error()
+        if(!MidiDesk.shape(r,['profile','patch','velocity','muted',...(split&&s.split?['split']:[])])||!Number.isInteger(r.velocity)||
           r.velocity<1||r.velocity>127||typeof r.muted!=='boolean')throw Error()
         const patch=s.model==='fm'?s.V.read({format:'studio-fm-solo/1',patch:r.patch}):
           s.model==='beats'?s.V.read({format:'volca-beats-kit/1',kit:r.patch}):s.V.validate(r.patch)
@@ -2366,6 +2618,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       if(id!==load||!dlg.open||solo||tape.armed)return
       for(const [i,r] of rows.entries()){
         const s=slots[i];unroute(s);s.hint=r.profile.port;s.ch.value=r.profile.channel
+        if(s.split)s.split.checked=split
         s.desk.apply(r.profile,true);s.velocity=r.velocity;s.replace(r.patch);s.mute(r.muted)
       }
       say('Nine sounds restored. Review channel assignments, then match ports or select inputs manually.')
@@ -2390,6 +2643,45 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     if(page)dlg.show();else dlg.showModal()
     waveform()
   }
+  function stage(enabled){
+    dlg.classList.toggle('stageView',enabled)
+    $('rackStage').setAttribute('aria-pressed',String(enabled))
+    $('rackStage').textContent=enabled?'Exit full screen':'Full screen'
+    if(enabled)dlg.scrollTop=0
+  }
+  let ownsScreen=false
+  async function setScreen(enabled){
+    const button=$('rackStage')
+    if(button.disabled)return
+    button.disabled=true
+    try{
+      if(enabled){
+        // The viewport layout also works when the host declines fullscreen.
+        stage(true)
+        if(!document.fullscreenElement){
+          try{
+            await document.documentElement.requestFullscreen()
+            ownsScreen=document.fullscreenElement===document.documentElement
+          }catch{}
+        }
+      }
+      if(!enabled||!dlg.open){
+        if(ownsScreen&&document.fullscreenElement===document.documentElement)
+          await document.exitFullscreen().catch(()=>{})
+        ownsScreen=false;stage(false)
+      }
+    }finally{button.disabled=false}
+  }
+  $('rackStage').onclick=()=>setScreen(!dlg.classList.contains('stageView'))
+  document.addEventListener('fullscreenchange',()=>{
+    if(ownsScreen&&!document.fullscreenElement){ownsScreen=false;stage(false)}
+  })
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&dlg.classList.contains('stageView')){
+      e.preventDefault();setScreen(false)
+    }
+  })
+  dlg.addEventListener('close',()=>setScreen(false))
   $('rackPanic').onclick=()=>{tape.stop('stop');panic();say('All voices released.')}
   $('rackExpand').onclick=()=>{
     // A single-player context has no other processors. Replace it before opening

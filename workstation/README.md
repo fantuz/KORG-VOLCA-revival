@@ -1,4 +1,6 @@
-# Volca Revival Studio 2.50
+# Volca Revival Studio 2.51
+
+[Place Rack parts in a song](guide-2.51.md#place-parts) · [Independent FM Solo](https://fantuz.github.io/KORG-VOLCA-revival/fm-solo.html) · [Split Drum input](guide-2.51.md#use-split-drum-input) · [Mac timing checks](guide-2.51.md#check-mac-timing) · [Results](results-2.51.md)
 
 [Record nine Rack parts](guide-2.50.md) · [Place Kick motion](guide-2.50.md#place-kick) · [Compare hardware reports](guide-2.50.md#compare-hardware-observations) · [V2 Yellow](guide-2.50.md#switch-the-monotribe-finish) · [NuBass Solo](https://fantuz.github.io/KORG-VOLCA-revival/nubass.html) · [Drum Solo](https://fantuz.github.io/KORG-VOLCA-revival/drum.html)
 

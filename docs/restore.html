@@ -798,6 +798,575 @@ globalThis.StudioSynth=(()=>{
   return api
 })()
 ;
+// Absolute seven-bit controller bindings. Shared by the Solo pages and each
+// Rack strip. No device access, MIDI output, storage or network in this core.
+'use strict'
+globalThis.MidiDesk=(()=>{
+  const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  const shape=(o,keys)=>plain(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+  const seven=x=>Number.isInteger(x)&&x>=0&&x<=127
+  const usable=k=>seven(k)&&k<120&&k!==64
+  const short=x=>typeof x==='string'&&x.length<=120
+  const fmLevels=Array.from({length:6},(_,i)=>'op'+(i+1))
+  function spec(model,V){
+    const beats=model==='beats',fm=model==='fm'
+    const mapping=fm?{41:'velocity'}:beats?Object.fromEntries(V.controls.map((id,i)=>[40+i,id])):V.mapping
+    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon'&&k!=='drums')
+    const names={glide:'Portamento',rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',vcoEG:'VCO EG',
+      amount:'VCF EG',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3',...V?.labels}
+    if(beats){
+      names.time='Stutter time';names.depth='Stutter depth'
+      V.levels.forEach((id,i)=>names[id]=V.names[i]+' level')
+    }
+    if(fm)fmLevels.forEach((id,i)=>names[id]='Operator '+(i+1))
+    const name=k=>names[k]||k[0].toUpperCase()+k.slice(1)
+    const convert=(k,x)=>{
+      if(k==='velocity')return Math.max(1,x)
+      const items=V?.menus?.[k]
+      if(items)return items[Math.floor(items.length*x/128)]
+      return V?.convert?V.convert(k,x):Math.round(x*100/127)
+    }
+    // Map the actual patch value back to the nearest physical position.
+    // Pitch is nonlinear on Bass. Switches use the whole selected interval.
+    function position(k,value){
+      const menu=V?.menus?.[k]
+      if(menu)return Math.round((menu.indexOf(value)+.5)*128/menu.length-.5)
+      let best=0,diff=Infinity
+      for(let i=0;i<=127;i++){
+        const d=Math.abs(convert(k,i)-value)
+        if(d<diff){diff=d;best=i}
+      }
+      return best
+    }
+    function validate(p){
+      if(!shape(p,['format','model','name','channel','port','pickup','bindings','unit','firmware','kit'])||
+        p.format!=='studio-controller/1'||p.model!==model||![p.name,p.port,p.unit,p.firmware,p.kit].every(short)||
+        typeof p.pickup!=='boolean'||!Number.isInteger(p.channel)||p.channel<(fm?0:1)||p.channel>16||
+        (model==='monotribe'&&p.channel===10)||!plain(p.bindings)||
+        Object.entries(p.bindings).some(([k,v])=>!usable(+k)||String(+k)!==k||!targets.includes(v)))
+        throw Error('Invalid profile for '+model+'.')
+      return {...p,bindings:{...p.bindings}}
+    }
+    return {mapping,targets,convert,position,name,validate}
+  }
+  function create(spec,read,write){
+    let bindings={},pickup=false,armed=''
+    const gates=new Map()
+    function reset(){armed='';gates.clear()}
+    function configure(next,soft){bindings={...next};pickup=soft;reset()}
+    function arm(id){armed=spec.targets.includes(id)?id:''}
+    function process(data,channel,ready=true){
+      const [status,k,v]=data,ch=(status&15)+1
+      if(data.length!==3||status>>4!==11||!seven(v)||(channel&&ch!==channel)||!ready)return
+      if(k===121||k===120||k>=123){reset();return}
+      if(!usable(k))return
+      if(armed){
+        const id=armed
+        bindings[k]=id;reset()
+        return {learned:k,label:'Learned '+spec.name(id)+' · move again'}
+      }
+      const id=bindings[k]||spec.mapping[k]
+      if(!id)return
+      const value=spec.convert(id,v)
+      if(pickup){
+        const key=ch*128+k,current=read(id)
+        let gate=gates.get(key)
+        if(!gate||current!==gate.value){
+          gate={value:current,target:spec.position(id,current),open:false}
+          gates.set(key,gate)
+        }
+        if(!gate.open){
+          const delta=v-gate.target
+          gate.open=value===current||Math.abs(delta)<=1||gate.last*delta<=0
+          gate.last=delta
+          if(!gate.open)return {label:spec.name(id)+' · pickup '+(delta<0?'↑ ':'↓ ')+gate.target}
+        }
+        gate.value=value
+      }
+      return {label:write(id,value,ch,v)===false?'Locked during recording':spec.name(id)}
+    }
+    return {reset,process,configure,arm,get armed(){return armed},get bindings(){return {...bindings}},get pickup(){return pickup}}
+  }
+  // Aggregate observations only. Never retain SysEx, MIDI IDs, event order,
+  // wall-clock timestamps or a performance that could be replayed.
+  function fingerprint(meta){
+    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,activeSense:0,position:{count:0}}
+    function add(data){
+      const [s,k,v]=data
+      if(data.length===1){
+        const key={248:'clock',250:'start',251:'continue',252:'stop',254:'activeSense'}[s]
+        if(key)report[key]++
+        return
+      }
+      if(data.length===3&&s===242&&seven(k)&&seven(v)){
+        const x=k+128*v,p=report.position
+        p.count++;p.min=Math.min(p.min??x,x);p.max=Math.max(p.max??x,x)
+        return
+      }
+      if(data.length!==3||!Number.isInteger(s)||![8,9,11,14].includes(s>>4)||!seven(k)||!seven(v))return
+      const ch=(s&15)+1,row=report.channels[ch]??={notes:0,releases:0,bends:0,cc:{}}
+      if(s>>4===11){
+        const range=row.cc[k]??={count:0,min:v,max:v}
+        range.count++;range.min=Math.min(range.min,v);range.max=Math.max(range.max,v)
+      }else if(s>>4===14)row.bends++
+      else if(s>>4===8||!v)row.releases++
+      else{
+        row.notes++;row.low=Math.min(row.low??127,k);row.high=Math.max(row.high??0,k)
+      }
+    }
+    return {report,add}
+  }
+  function observation(r){
+    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295
+    const keys=['format','model','port','unit','firmware','kit','channels','clock','start','continue','stop']
+    if(!shape(r,keys.concat(Object.hasOwn(r??{},'activeSense')?['activeSense']:[],Object.hasOwn(r??{},'position')?['position']:[]))||
+       r.format!=='studio-midi-observation/1'||!['keys','beats','fm','monotribe','kick','bass','nubass','drum'].includes(r.model)||
+       ![r.port,r.unit,r.firmware,r.kit].every(short)||![r.clock,r.start,r.continue,r.stop].every(count)||!plain(r.channels))
+      throw Error('Choose an exported hardware observation.')
+    const valid=(n,min,max)=>String(+n)===n&&Number.isInteger(+n)&&+n>=min&&+n<=max
+    const range=(row,n)=>shape(row,['min','max','count'])&&count(row.count)&&row.count>0&&
+      count(row.min)&&count(row.max)&&row.min<=row.max&&row.max<=n
+    if(r.activeSense!==undefined&&!count(r.activeSense))throw Error('Invalid sensing count.')
+    if(r.position!==undefined&&!(shape(r.position,['count'])&&r.position.count===0)&&!range(r.position,16383))
+      throw Error('Invalid position summary.')
+    for(const [ch,x] of Object.entries(r.channels)){
+      if(!valid(ch,1,16)||!plain(x)||!shape(x,['notes','releases','bends','cc',...(x.notes?['low','high']:[])])||
+         ![x.notes,x.releases,x.bends].every(count)||x.notes&&(!seven(x.low)||!seven(x.high)||x.low>x.high)||
+         !plain(x.cc)||Object.entries(x.cc).some(([cc,v])=>!valid(cc,0,127)||!range(v,127)))
+        throw Error('Invalid observed channel.')
+    }
+    return r
+  }
+  function compare(a,b){
+    function fields(raw){
+      const r=observation(raw),m=new Map()
+      for(const k of ['model','unit','firmware','kit','port','clock','start','continue','stop'])m.set(k,String(r[k]??'–'))
+      const describe=x=>x.count?x.min+'–'+x.max+' ×'+x.count:'0'
+      m.set('activeSense',String(r.activeSense??'unreported'))
+      m.set('position',r.position?describe(r.position):'unreported')
+      for(const [ch,row] of Object.entries(r.channels)){
+        const prefix='Ch '+ch+' '
+        m.set(prefix+'notes',row.notes?row.low+'–'+row.high+' ×'+row.notes:'0')
+        m.set(prefix+'releases',String(row.releases));m.set(prefix+'bends',String(row.bends))
+        for(const [cc,v] of Object.entries(row.cc))m.set(prefix+'CC '+cc,describe(v))
+      }
+      return m
+    }
+    const left=fields(a),right=fields(b),changes=[]
+    for(const key of new Set([...left.keys(),...right.keys()])){
+      const before=left.get(key)??'unseen',after=right.get(key)??'unseen'
+      if(before!==after)changes.push({key,before,after})
+    }
+    return {format:'studio-observation-comparison/1',changes}
+  }
+  return {spec,create,fingerprint,shape,observation,compare}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.MidiDesk
+
+;
+// Shared key ownership for the standalone instruments.
+'use strict'
+globalThis.SoloKeys=(()=>{
+  // Most recently pressed wins. Moving a ribbon or releasing to a held key
+  // preserves the envelope. Note-off and damper messages own only MIDI keys.
+  function keys(emit,hit,control,{mapping,drums=true,poly=false,transpose=()=>0,convert=(id,v)=>Math.round(v*100/127)}={}){
+    const stack=new Map()
+    let pedal=false,bend=0
+    const current=()=>Array.from(stack.values()).at(-1)
+    const shifted=row=>row.pitch+(row.midi?bend+transpose():0)
+    const sound=(trigger=false)=>{
+      const row=current()
+      if(!row)return emit({off:true})
+      const event={note:shifted(row),velocity:row.velocity,trigger}
+      if(poly)event.notes=Array.from(stack).slice(-3).map(([id,n])=>({id,note:shifted(n),velocity:n.velocity}))
+      emit(event)
+    }
+    function down(id,pitch,velocity=100,midi=false){
+      const previous=stack.get(id)
+      const count=poly&&midi&&previous?.pressed?previous.count+1:1
+      stack.delete(id)
+      stack.set(id,{pitch,velocity,midi,pressed:true,count})
+      sound(true)
+    }
+    function up(id){
+      const old=stack.get(id)
+      if(!old)return
+      if(old.count>1){old.count--;return}
+      if(pedal&&old.midi){old.pressed=false;return}
+      const active=old===current()
+      stack.delete(id)
+      if(active||poly)sound()
+    }
+    function move(id,pitch){
+      const item=stack.get(id)
+      if(item){item.pitch=pitch;if(poly||item===current())sound()}
+    }
+    function clear(){
+      stack.clear();pedal=false;bend=0;emit({panic:true})
+    }
+    function midi(data,channel){
+      if(data.length===1&&data[0]===255)return clear()
+      if(data.length!==3)return
+      const [status,key,value]=data,ch=(status&15)+1,type=status>>4,id='m'+key
+      if(![key,value].every(n=>Number.isInteger(n)&&n>=0&&n<=127))return
+      if(drums&&ch===10){
+        const part={36:'kick',38:'snare',42:'hat'}[key]
+        if(part&&type===9&&value)hit(part,value)
+        if(type===11&&[120,123].includes(key))clear()
+        return
+      }
+      if(ch!==channel)return
+      if(type===9&&value)down(id,key,value,true)
+      else if(type===8||type===9)up(id)
+      else if(type===14){bend=2*((value*128+key)-8192)/8192;if(poly||current()?.midi)sound()}
+      else if(type===11){
+        if(key===120||(key>=123&&key<=127))return clear()
+        if(key===64||key===121){
+          pedal=key===64&&value>=64
+          if(key===121)bend=0
+          if(!pedal){
+            for(const [k,n] of stack)if(!n.pressed)stack.delete(k)
+            sound()
+          }
+        }else if(mapping[key]){
+          control(mapping[key],convert(mapping[key],value))
+          if(mapping[key]==='octave'&&(poly||current()?.midi))sound()
+        }
+      }
+    }
+    return {down,move,up,midi,clear,retune:()=>{if(current())sound()}}
+  }
+  return keys
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloKeys
+
+;
+// Independent monophonic voice. No sequencer, project, firmware or MIDI port dependency.
+'use strict'
+globalThis.TribeVoice=(()=>{
+  const defaults={wave:'saw',octave:16,noise:0,cutoff:66,peak:38,drive:22,env:'gate',
+    mod:'triangle',mode:'slow',target:'filter',rate:39,depth:16,glide:0,level:57,drums:55,ribbon:'key',warmth:0}
+  const menus={wave:['saw','triangle','square'],octave:[64,32,16,8,4,2],env:['decay','gate','attack'],
+    mod:['saw','triangle','square','hold'],mode:['slow','fast','1shot'],target:['pitch','filter','both'],
+    ribbon:['key','narrow','wide']}
+  const patches={
+    'Amber bass':{warmth:47},
+    'Rubber lead':{warmth:64,wave:'square',octave:8,cutoff:54,peak:68,glide:36,target:'pitch',depth:5,rate:65},
+    'Glass pluck':{warmth:25,wave:'triangle',env:'decay',octave:4,mode:'1shot',mod:'saw',depth:67,rate:53,peak:54},
+    'Sample & hold':{warmth:35,mod:'hold',rate:81,depth:65,cutoff:53,peak:80,noise:14},
+    'Slow drift':{warmth:57,wave:'triangle',env:'attack',noise:24,target:'both',glide:50,depth:15,rate:20,ribbon:'narrow'},
+    'Metal sweep':{warmth:72,wave:'square',mode:'fast',rate:60,depth:56,target:'both',env:'decay',ribbon:'wide'}
+  }
+  const mapping={1:'depth',5:'glide',7:'level',11:'level',16:'rate',71:'peak',74:'cutoff',76:'rate'}
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+        Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):
+          !Number.isInteger(p[k])||p[k]<0||p[k]>100)))throw Error('Invalid voice patch.')
+    return {...p}
+  }
+  function read(data){
+    if(data?.format==='monotribe-voice/1'&&Object.keys(data).length===2&&data.patch&&
+        !Object.hasOwn(data.patch,'warmth'))return validate({...data.patch,warmth:0})
+    if(data?.format!=='monotribe-voice/2'||Object.keys(data).length!==2)throw Error('Choose a MONOTRIBE voice patch.')
+    return validate(data.patch)
+  }
+  function pitchAt(x,p){
+    x=Math.max(0,Math.min(1,x))
+    if(p.ribbon==='wide')return 12+102*x
+    const n=21+12*Math.log2(64/p.octave)+17*x
+    return p.ribbon==='key'?Math.round(n):n
+  }
+  const keyFactory=typeof module==='object'?require('./solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control)=>keyFactory(emit,hit,control,{mapping})
+  const patchFile=p=>({format:'monotribe-voice/2',patch:p})
+  // This class is also the exact DSP used in the AudioWorklet. The two-pole
+  // state-variable filter models the response, not the component circuit.
+  class Engine{
+    constructor(rate,p){
+      this.rate=rate;this.p=p;this.seed=193
+      this.phase=this.lfo=this.held=this.band=this.low=this.amp=this.velocity=this.gate=0
+      this.pitch=this.target=48;this.age=0;this.cut=p.cutoff;this.vol=p.level
+      this.color=p.warmth/100
+      this.driftPhase=0;this.dc=this.outputMean=0
+    }
+    command(e){
+      if(e.patch)this.p=e.patch
+      else if(e.panic){this.gate=this.amp=this.band=this.low=this.dc=this.outputMean=0;this.velocity=0}
+      else if(e.off)this.gate=0
+      else if(Number.isFinite(e.note)){
+        this.target=e.note
+        if(!this.gate)this.pitch=e.note
+        this.velocity=e.velocity/127
+        this.gate=1
+        if(e.trigger){
+          this.age=0
+          if(this.p.mode!=='slow'){this.lfo=0;this.held=this.random()}
+        }
+      }
+    }
+    random(){
+      this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0
+      return this.seed/2147483648-1
+    }
+    blep(t,dt){
+      if(t<dt){const x=t/dt;return 2*x-x*x-1}
+      if(t>1-dt){const x=(t-1)/dt;return x*x+2*x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,sr=this.rate
+      const speed=(p.mode==='fast'?5000**(p.rate/100):.05*360**(p.rate/100))/sr
+      const glide=1-Math.exp(-1/(sr*(.0004+.32*(p.glide/100)**2)))
+      const smooth=1-Math.exp(-1/(sr*.006)),edge=1-Math.exp(-1/(sr*.0018))
+      const dcRate=1-Math.exp(-2*Math.PI*12/sr)
+      const damp=2-.1-1.855*(p.peak/100)**.65,depth=(p.depth/100)**1.5
+      if(!this.gate&&this.amp<1e-6&&p.mode!=='slow'){out.fill(0);return}
+      for(let i=0;i<out.length;i++){
+        const u=this.lfo
+        const l=p.mode==='1shot'&&u>=.5?0:p.mod==='hold'?this.held:
+          p.mod==='triangle'?1-4*Math.abs(u-.5):p.mod==='square'?(u<.5?1:-1):1-2*u
+        this.lfo+=speed
+        if(this.lfo>=1){
+          if(p.mode==='1shot')this.lfo=1
+          else {this.lfo-=1;this.held=this.random()}
+        }
+        if(!this.gate&&this.amp<1e-6){out[i]=0;continue}
+        this.pitch+=glide*(this.target-this.pitch)
+        // Bounded, slow beating under two cents. Use a separate phase so
+        // changing the tone never changes the noise or sample-and-hold seed.
+        this.color+=smooth*(p.warmth/100-this.color)
+        const color=this.color
+        this.driftPhase=(this.driftPhase+1/sr)%100
+        const drift=color*(.012*Math.sin(2*Math.PI*.37*this.driftPhase)+
+          .006*Math.sin(2*Math.PI*.91*this.driftPhase))
+        const pitch=this.pitch+(p.target==='filter'?0:l*12*depth)+drift
+        const dt=Math.min(.45,440*2**((pitch-69)/12)/sr),t=this.phase
+        const osc=p.wave==='triangle'?1-4*Math.abs(t-.5):p.wave==='saw'?2*t-1-this.blep(t,dt):
+          (t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
+        this.phase=(t+dt)%1
+        // Asymmetric input saturation adds even harmonics. Keep the old
+        // signal path exactly at zero. A slow DC servo removes the bias.
+        const signal=(osc+this.random()*p.noise/100)*(.78+p.drive*.028)
+        const bias=color*.24
+        const clean=Math.tanh(signal)
+        const shaped=color?Math.tanh(signal*(1+color*.46)+bias):clean
+        this.dc+=(shaped-clean-this.dc)*dcRate
+        const x=shaped-this.dc
+        this.cut+=smooth*(p.cutoff-this.cut)
+        const hz=35*2**(this.cut*.085+(p.target==='pitch'?0:l*3*depth))
+        const g=Math.tan(Math.PI*Math.min(.42,hz/sr))
+        // Extra feedback damping only at higher internal levels rounds
+        // resonant transients without clipping the signal at the output.
+        const loss=damp+color*.32*Math.min(1,this.band*this.band)
+        const v=(this.band+g*(x-this.low))/(1+g*(g+loss))
+        const low=this.low+g*v
+        this.band=2*v-this.band
+        this.low=2*low-this.low
+        const age=this.age++/sr
+        const env=p.env==='gate'?1:p.env==='attack'?1-Math.exp(-age*6):Math.exp(-age*4.2)
+        this.amp+=(this.gate*this.velocity*env-this.amp)*(this.gate?edge:smooth)
+        this.vol+=smooth*(p.level-this.vol)
+        // The final saturator can reintroduce a small offset. Remove
+        // it before the VCA. Preserve the exact dry response at zero.
+        const saturated=Math.tanh(low*1.6)
+        this.outputMean+=(saturated-this.outputMean)*dcRate
+        const coupled=saturated-Math.min(1,color*20)*this.outputMean
+        out[i]=Math.min(1,Math.max(-1,coupled))*this.amp*this.vol*.006
+      }
+    }
+  }
+  // Keep a dry twin in phase. Estimate loudness over the same blocks, then
+  // crossfade to a bounded RMS match. The comparison never edits the patch.
+  class MatchedVoice{
+    constructor(rate,p){
+      this.warm=new Engine(rate,p)
+      this.dry=new Engine(rate,{...p,warmth:0})
+      this.buf=new Float32Array(128)
+      this.rate=rate;this.target=this.mix=this.a=this.b=0;this.gain=1
+    }
+    command(e){
+      if(typeof e.bypass==='boolean'){this.target=+e.bypass;return}
+      this.warm.command(e)
+      this.dry.command(e.patch?{patch:{...e.patch,warmth:0}}:e)
+      if(e.panic){this.a=this.b=0;this.gain=1}
+    }
+    render(out){
+      if(this.buf.length!==out.length)this.buf=new Float32Array(out.length)
+      const dry=this.buf
+      this.warm.render(out);this.dry.render(dry)
+      let a=0,b=0
+      for(let i=0;i<out.length;i++){a+=out[i]*out[i];b+=dry[i]*dry[i]}
+      const smooth=1-Math.exp(-out.length/(this.rate*.2))
+      this.a+=smooth*(a/out.length-this.a);this.b+=smooth*(b/out.length-this.b)
+      const gain=this.b>1e-7&&this.a>1e-7?Math.min(2,Math.max(.5,Math.sqrt(this.a/this.b))):1
+      const ramp=1/(this.rate*.015),trim=1/(this.rate*.03)
+      for(let i=0;i<out.length;i++){
+        this.mix+=Math.max(-ramp,Math.min(ramp,this.target-this.mix))
+        this.gain+=trim*(gain-this.gain)
+        if(this.mix)out[i]+=this.mix*(Math.max(-.95,Math.min(.95,dry[i]*this.gain))-out[i])
+      }
+    }
+  }
+  function worklet(){
+    return Engine.toString()+'\n'+MatchedVoice.toString()+`
+      class Voice extends AudioWorkletProcessor {
+        constructor(options){
+          super()
+          this.engine=new MatchedVoice(sampleRate,options.processorOptions)
+          this.port.onmessage=e=>this.engine.command(e.data)
+        }
+        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+      }
+      registerProcessor('tribe-voice',Voice)`
+  }
+  return {defaults,menus,patches,mapping,validate,read,pitchAt,keys,Engine,MatchedVoice,worklet,patchFile}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.TribeVoice
+
+;
+// Original, monophonic three-oscillator instrument. No sequencer or device I/O.
+'use strict'
+globalThis.BassVoice=(()=>{
+  const defaults={wave1:'saw',wave2:'saw',wave3:'square',pitch1:0,pitch2:7,pitch3:-1200,
+    octave:16,glide:24,cutoff:56,peak:42,amount:45,drive:25,attack:3,decay:43,
+    sustain:'off',amp:'gate',mod:'triangle',target:'filter',rate:35,depth:0,level:58,ribbon:'key'}
+  const waves=['saw','square','off']
+  const menus={wave1:waves,wave2:waves,wave3:waves,octave:[64,32,16,8,4,2],
+    sustain:['off','on'],amp:['gate','eg'],mod:['triangle','square'],
+    target:['filter','pitch','amp','filter + pitch','filter + amp','pitch + amp','all'],
+    ribbon:['key','narrow','wide']}
+  const labels={level:'Volume',amount:'EG int',attack:'Attack',decay:'Decay / rel',glide:'Slide'}
+  const bounds={pitch1:[-1200,1200],pitch2:[-1200,1200],pitch3:[-1200,1200]}
+  const patches={
+    'Copper stack':{},
+    'Round sub':{wave1:'square',wave2:'off',pitch3:0,cutoff:39,peak:15,amp:'eg',sustain:'on',amount:12},
+    'Acid slide':{wave2:'off',wave3:'off',cutoff:37,peak:86,amount:72,drive:59,glide:46,decay:37},
+    'Open fifth':{pitch2:702,pitch3:-1200,cutoff:64,peak:24,attack:11,amp:'eg',sustain:'on'},
+    'Pulse motor':{wave1:'square',wave2:'square',pitch2:-9,mod:'square',depth:58,rate:64,target:'filter + amp',peak:54},
+    'Glass wire':{pitch2:1200,pitch3:4,amp:'eg',cutoff:46,attack:6,decay:38,peak:65,amount:62}
+  }
+  // CC49 is a sequencer gate length. Solo gates follow Note Off.
+  const mapping={5:'glide',11:'level',40:'octave',41:'rate',42:'depth',43:'pitch1',44:'pitch2',45:'pitch3',
+    46:'attack',47:'decay',48:'amount',1:'depth',7:'level',71:'peak',74:'cutoff'}
+  function convert(key,v){
+    if(key==='octave')return menus.octave[Math.floor(v*menus.octave.length/128)]
+    if(Object.hasOwn(bounds,key)){
+      const x=(v-64)/(v<64?64:63)
+      return Math.round(1200*x*Math.abs(x))
+    }
+    return Math.round(v*100/127)
+  }
+  const keyFactory=typeof module==='object'?require('../monotribe/solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control,patch=()=>defaults)=>keyFactory(emit,hit,control,{mapping,convert,drums:false,
+    transpose:()=>12*Math.log2(16/patch().octave)})
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+      Object.keys(defaults).some(k=>{
+        const v=p[k],[min,max]=bounds[k]??[0,100]
+        return !Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(v):!Number.isInteger(v)||v<min||v>max)
+      }))throw Error('Invalid VOLCA Bass patch.')
+    return {...p}
+  }
+  function read(data){
+    if(data?.format!=='volca-bass-voice/1'||Object.keys(data).length!==2)throw Error('Choose a VOLCA Bass patch.')
+    return validate(data.patch)
+  }
+  const patchFile=patch=>({format:'volca-bass-voice/1',patch})
+  // The common controller displays absolute keyboard pitch. MIDI notes
+  // enter at concert pitch and are transposed by the panel octave relative to 16'.
+  function pitchAt(x,p){
+    x=Math.max(0,Math.min(1,x))
+    const n=(p.ribbon==='wide'?12+102*x:21+12*Math.log2(64/p.octave)+17*x)
+    return p.ribbon==='key'?Math.round(n):n
+  }
+  class Engine{
+    constructor(rate,p){
+      this.rate=rate;this.p=p
+      this.phase=[0,.19,.43];this.tune=[p.pitch1,p.pitch2,p.pitch3]
+      this.low=this.band=this.lfo=this.env=this.gate=this.amp=this.velocity=0
+      this.cut=p.cutoff;this.vol=p.level;this.pitch=this.target=48;this.rising=false
+      this.waves=[p.wave1,p.wave2,p.wave3]
+      this.pitches=[...this.tune]
+    }
+    command(e){
+      if(e.patch){
+        this.p=e.patch
+        this.waves=[this.p.wave1,this.p.wave2,this.p.wave3]
+        this.pitches=[this.p.pitch1,this.p.pitch2,this.p.pitch3]
+      }else if(e.panic){
+        this.low=this.band=this.env=this.gate=this.amp=this.velocity=0
+        this.rising=false
+      }else if(e.off){this.gate=0;this.rising=false}
+      else if(Number.isFinite(e.note)){
+        const slide=this.gate&&this.p.glide>0
+        if(!this.gate)this.pitch=e.note
+        if(!this.gate||e.trigger&&!slide){this.lfo=0;this.rising=true}
+        this.target=e.note;this.gate=1;this.velocity=e.velocity/127
+      }
+    }
+    blep(t,dt){
+      if(t<dt){const x=t/dt;return x+x-x*x-1}
+      if(t>1-dt){const x=(t-1)/dt;return x*x+2*x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,sr=this.rate
+      if(!this.gate&&this.amp<1e-6&&this.env<1e-6){out.fill(0);return}
+      const modPitch=p.target==='all'||p.target.includes('pitch')
+      const modCut=p.target==='all'||p.target.includes('filter')
+      const modAmp=p.target==='all'||p.target.includes('amp')
+      const speed=.05*800**(p.rate/100)/sr,depth=(p.depth/100)**1.6
+      const slew=t=>1-Math.exp(-1/(sr*t))
+      const glide=slew(.00035+.26*(p.glide/100)**2),edge=slew(.0016),smooth=slew(.005)
+      const attack=1/(sr*(.001+1.45*(p.attack/100)**2)),fall=slew(.012+1.8*(p.decay/100)**2)
+      const damping=1.92-1.84*(p.peak/100)**.7
+      for(let i=0;i<out.length;i++){
+        const l=(p.mod==='triangle'?1-4*Math.abs(this.lfo-.5):this.lfo<.5?1:-1)*depth
+        this.lfo=(this.lfo+speed)%1
+        this.pitch+=glide*(this.target-this.pitch)
+        const hz=440*2**((this.pitch-69+(modPitch?l*12:0))/12)
+        let sum=0
+        for(let j=0;j<3;j++){
+          this.tune[j]+=smooth*(this.pitches[j]-this.tune[j])
+          const dt=Math.min(.44,hz*2**(this.tune[j]/1200)/sr),t=this.phase[j]
+          this.phase[j]=(t+dt)%1
+          if(this.waves[j]==='saw')sum+=2*t-1-this.blep(t,dt)
+          if(this.waves[j]==='square')sum+=(t<.5?1:-1)+this.blep(t,dt)-this.blep((t+.5)%1,dt)
+        }
+        if(this.rising){
+          this.env=Math.min(1,this.env+attack)
+          if(this.env>=1)this.rising=false
+        }else if(!this.gate||p.sustain==='off')this.env*=1-fall
+        this.cut+=smooth*(p.cutoff-this.cut)
+        const freq=35*2**(this.cut*.085+this.env*p.amount*.043+(modCut?l*3:0))
+        const g=Math.tan(Math.PI*Math.min(.42,freq/sr)),x=Math.tanh(sum*(.31+p.drive*.006))
+        const v=(this.band+g*(x-this.low))/(1+g*(g+damping))
+        const low=this.low+g*v
+        this.band=2*v-this.band;this.low=2*low-this.low
+        const gain=(p.amp==='eg'?this.env:this.gate)*this.velocity*(modAmp?1+(l-depth)*.5:1)
+        this.amp+=edge*(gain-this.amp)
+        this.vol+=smooth*(p.level-this.vol)
+        out[i]=Math.tanh(low*1.45)*this.amp*this.vol*.006
+      }
+    }
+  }
+  function worklet(){
+    return Engine.toString()+`
+      class Bass extends AudioWorkletProcessor{
+        constructor(opts){
+          super()
+          this.engine=new Engine(sampleRate,opts.processorOptions)
+          this.port.onmessage=e=>this.engine.command(e.data)
+        }
+        process(inputs,outputs){this.engine.render(outputs[0][0]);return true}
+      }
+      registerProcessor('bass-voice',Bass)`
+  }
+  return {defaults,menus,labels,bounds,patches,mapping,convert,validate,read,pitchAt,keys,Engine,worklet,patchFile}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.BassVoice
+
+;
 // VOLCA Keys Solo. Three oscillators share one low-pass filter and envelope.
 'use strict'
 globalThis.KeysVoice=(()=>{
@@ -1476,6 +2045,1271 @@ globalThis.BeatsCapture=(()=>{
 if(typeof module==='object'&&module.exports)module.exports=globalThis.BeatsCapture
 
 ;
+// Original tuned percussion voice. A decaying pitch sweep excites a sine body.
+// The independent, short high-pass pulse goes through the same drive and tone.
+'use strict'
+globalThis.KickVoice=(()=>{
+  const defaults={colour:52,pulse:44,attack:0,decay:52,drive:32,tone:68,pitch:50,bend:55,time:33,accent:38}
+  const labels={colour:'Pulse colour',pulse:'Pulse level',attack:'Amp attack',decay:'Amp decay',drive:'Drive',tone:'Tone',
+    pitch:'Res. pitch',bend:'Res. bend',time:'Res. time',accent:'Accent'}
+  const mapping=Object.fromEntries(Object.keys(defaults).map((id,i)=>[40+i,id]))
+  const patches={'Midnight':{},'Short circuit':{time:11,bend:78,pulse:74,decay:22,drive:54},
+    'Long shadow':{time:18,bend:29,pulse:13,tone:47,decay:89,pitch:39},
+    'Pitched wood':{pitch:86,attack:4,time:21,bend:42,decay:35,colour:82,pulse:65},
+    'Low current':{pitch:44,attack:9,decay:75,drive:76,bend:15,pulse:4,tone:26}}
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==10||
+      Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||!Number.isInteger(p[k])||p[k]<0||p[k]>100))
+      throw Error('Invalid Kick controls.')
+    return {...p}
+  }
+  function read(file){
+    if(file?.format!=='volca-kick-voice/1'||Object.keys(file).length!==2)throw Error('Choose a Kick Solo patch.')
+    return validate(file.patch)
+  }
+  class Engine{
+    constructor(rate,p=defaults){
+      this.rate=rate;this.seed=127;this.command({patch:p,panic:true})
+    }
+    command(m){
+      if(m.panic){this.active=false;this.low=0;this.noise=0;this.phase=0}
+      if(m.patch){
+        const p=m.patch,r=this.rate
+        this.tune=2**((p.pitch-50)/25)
+        this.bend=4*p.bend/100
+        this.sweep=Math.exp(-1/(r*(.002+.22*(p.time/100)**2)))
+        this.attack=1/(r*(.0006+.15*(p.attack/100)**2))
+        this.decay=Math.exp(-1/(r*(.018+.68*(p.decay/100)**2)))
+        this.click=Math.exp(-1/(r*(.002+.012*(1-p.colour/100))))
+        this.colour=1-Math.exp(-6.283*(350+6700*(p.colour/100)**2)/r)
+        this.amount=p.pulse*.017
+        this.drive=1+9*(p.drive/100)**2
+        this.tone=1-Math.exp(-6.283*(90+12000*(p.tone/100)**3)/r)
+        this.accent=p.accent/100
+      }
+      if(Number.isInteger(m.note)&&m.note>=0&&m.note<=127&&m.velocity>0){
+        this.frequency=440*2**((m.note-69)/12)
+        this.active=true;this.env=1;this.step=1;this.pulse=1;this.rise=0;this.phase=0
+        this.level=.5*Math.min(1,m.velocity/127)*(.68+.65*this.accent)
+      }
+    }
+    render(out){
+      if(!this.active){out.fill(0);return}
+      for(let i=0;i<out.length;i++){
+        const hz=Math.min(this.rate*.38,this.frequency*this.tune*2**(this.bend*this.step))
+        this.phase=(this.phase+hz/this.rate)%1
+        this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0
+        const n=this.seed/2147483648-1
+        this.noise+=(n-this.noise)*this.colour
+        this.rise=Math.min(1,this.rise+this.attack)
+        const source=Math.sin(this.phase*6.28318530718)+(n-this.noise)*this.pulse*this.amount
+        this.low+=(Math.tanh(source*this.drive)*this.env*this.level*this.rise-this.low)*this.tone
+        out[i]=this.low
+        this.step*=this.sweep;this.pulse*=this.click
+        if(this.rise===1)this.env*=this.decay
+      }
+      if(this.env<.00001)this.active=false
+    }
+  }
+  const worklet=()=>`
+    ${Engine}
+    class Kick extends AudioWorkletProcessor{
+      constructor(o){super();this.voice=new Engine(sampleRate,o.processorOptions);this.port.onmessage=e=>this.voice.command(e.data)}
+      process(inputs,outputs){this.voice.render(outputs[0][0]);return true}
+    }
+    registerProcessor('kick-voice',Kick)`
+  return {Engine,worklet,defaults,patches,labels,mapping,validate,read}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.KickVoice
+
+;
+// Original bass model. Band-limited main oscillator, saturated sub-octave,
+// resonant low-pass filter and independent filter and level envelopes.
+'use strict'
+globalThis.NuVoice=(()=>{
+  const defaults={pitch:50,saturation:42,sub:54,cutoff:38,peak:47,attack:1,decay:42,amount:48,
+    accent:54,rate:36,depth:0,wave:'Saw',glide:8,drive:24,level:68}
+  const labels={pitch:'VTO pitch',saturation:'Saturation',sub:'Sub level',amount:'EG intensity',glide:'Slide',level:'Volume'}
+  const menus={wave:['Saw','Square']}
+  const mapping=Object.fromEntries(Object.keys(defaults).slice(0,11).map((key,i)=>[40+i,key]))
+  const patches={'Warm circuit':{},'Velvet square':{wave:'Square',sub:74,drive:14,amount:21,cutoff:29,decay:78},
+    'Green acid':{peak:81,cutoff:26,glide:19,amount:65,decay:29,saturation:64,drive:47},
+    'Slow bloom':{depth:22,rate:30,attack:47,decay:78,sub:82,drive:34}}
+  function validate(p){
+    if(!p||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+      Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):
+      !Number.isInteger(p[k])||p[k]<0||p[k]>100)))throw Error('Invalid NuBass patch.')
+    return {...p}
+  }
+  function read(file){
+    if(file?.format!=='volca-nubass-voice/1'||Object.keys(file).length!==2)throw Error('Choose a NuBass Solo patch.')
+    return validate(file.patch)
+  }
+  const factory=typeof module==='object'?require('../monotribe/solo_keys'):globalThis.SoloKeys
+  const keys=(emit,hit,control)=>factory(emit,hit,control,{mapping,drums:false})
+  class Engine{
+    constructor(rate,p=defaults){this.r=rate;this.command({patch:p,panic:true})}
+    command(m){
+      if(m.patch){
+        const p=this.p=m.patch
+        this.ratio=2**((p.pitch-50)/50)
+        this.lfo=.06*350**(p.rate/100)/this.r
+        this.slide=1-Math.exp(-1/(this.r*(.0001+.25*(p.glide/100)**2)))
+        this.up=1/(this.r*(.0007+.38*(p.attack/100)**2))
+        this.down=Math.exp(-1/(this.r*(.015+.82*(p.decay/100)**2)))
+      }
+      if(m.panic){
+        this.a=this.b=this.l=this.band=this.lp=this.amp=this.env=this.velocity=0
+        this.freq=this.to=55;this.gate=this.rising=false
+      }
+      if(m.off)this.gate=false
+      if(Number.isFinite(m.note)){
+        this.to=440*2**((m.note-69)/12)
+        if(!this.gate)this.freq=this.to
+        if(m.trigger||!this.gate){this.rising=true;this.env=0}
+        this.gate=true;this.velocity=m.velocity/127
+      }
+    }
+    edge(t,d){
+      if(t<d){const x=t/d;return x+x-x*x-1}
+      if(t>1-d){const x=(t-1)/d;return x*x+x+x+1}
+      return 0
+    }
+    render(out){
+      const p=this.p,r=this.r
+      if(!this.gate&&this.amp<.00001){out.fill(0);return}
+      for(let i=0;i<out.length;i++){
+        this.freq+=(this.to-this.freq)*this.slide
+        const d=Math.min(.38,this.freq*this.ratio/r)
+        this.a=(this.a+d)%1;this.b=(this.b+d*.5)%1;this.l=(this.l+this.lfo)%1
+        const saw=2*this.a-1-this.edge(this.a,d)
+        const wave=p.wave==='Saw'?saw:(this.a<.5?1:-1)+this.edge(this.a,d)-this.edge((this.a+.5)%1,d)
+        const sub=Math.tanh(Math.sin(6.2831853*this.b)*(1+p.saturation*.075))
+        this.amp+=((this.gate?1:0)-this.amp)*(this.gate?440:70)/r
+        if(this.rising){this.env=Math.min(1,this.env+this.up);if(this.env>=1)this.rising=false}
+        else this.env*=this.down
+        const accent=p.accent*.01*this.velocity
+        const oct=p.cutoff*.076+this.env*.056*p.amount+Math.sin(6.2831853*this.l)*p.depth*.034+accent*.55
+        const g=Math.tan(Math.PI*Math.min(.36,34*2**oct/r)),q=1.82-p.peak*.017
+        const x=Math.tanh(.72*wave+sub*p.sub*.009)
+        const bp=(this.band+g*(x-this.lp))/(1+g*(q+g)),lp=this.lp+g*bp
+        this.band=2*bp-this.band;this.lp=2*lp-this.lp
+        out[i]=Math.tanh(lp*(1+p.drive*.05))*this.amp*(.55+.45*accent)*p.level*.005
+      }
+    }
+  }
+  const worklet=()=>`
+    ${Engine}
+    class Nu extends AudioWorkletProcessor{
+      constructor(o){super();this.voice=new Engine(sampleRate,o.processorOptions);this.port.onmessage=e=>this.voice.command(e.data)}
+      process(inputs,outputs){this.voice.render(outputs[0][0]);return true}
+    }
+    registerProcessor('nubass-voice',Nu)`
+  return {Engine,worklet,defaults,patches,labels,menus,mapping,keys,read,validate}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.NuVoice
+
+;
+// Independent digital percussion model. Each part stacks two oscillators
+// into a shared short, damped delay line. No ROM, samples or preset dumps.
+'use strict'
+globalThis.DrumVoice=(()=>{
+  const names=['Body','Snap','Tom','Rim','Metal','Air'],notes=[48,50,52,53,55,57]
+  const base=['source','level','amount','rate','pitch','attack','release','send']
+  const defaults={},labels={},mapping={},menus={},families=['Sine','Saw','Noise','Metal','Impact']
+  const codes=[[14,15,16,17,18,19,20,103],[23,24,25,26,27,28,29,104],
+    [46,47,48,49,50,51,52,105],[55,56,57,58,59,60,61,106],[80,81,82,83,84,85,86,107],
+    [89,90,96,97,98,99,100,108]]
+  const settings=[['Sine',88,72,83,12,0,56,6],['Impact',77,28,50,37,0,42,20],
+    ['Saw',50,37,62,26,1,52,14],['Sine',73,9,95,55,0,19,30],
+    ['Metal',39,12,93,71,0,24,20],['Noise',52,0,15,84,4,66,34]]
+  for(let i=0;i<6;i++)base.forEach((k,j)=>{
+    const id=k+(i+1)
+    mapping[codes[i][j]]=id;defaults[id]=settings[i][j]
+    labels[id]=names[i]+' '+k
+    if(!j)menus[id]=families
+  })
+  Object.assign(mapping,{116:'model',117:'decay',118:'body',119:'tune'})
+  Object.assign(defaults,{model:'Tube',decay:49,body:55,tune:40})
+  menus.model=['Tube','String']
+  // Optional split profile. Six channels select parts, note number is
+  // immaterial. Translate combined-layer CCs to the internal single-CC desk.
+  function split(data,channel){
+    const [status,n,v]=data,part=status&15,op=status>>4
+    if(status>=240)return data
+    if(part>=6||data.length!==3)return null
+    let target=n
+    if(op===9||op===8)target=notes[part]
+    else if(op===11){
+      const i=[16,19,31,48,28,22,25,103].indexOf(n)
+      if(i>=0)target=codes[part][i]
+      else if(n<116||n===122)return null
+    }else return null
+    return [(op<<4)|(channel-1),target,v]
+  }
+  const patches={'Black glass':{},'Spring tank':{model:'String',decay:75,tune:57,send1:43,send2:64,send3:73,send4:90},
+    'Soft clay':{source3:'Sine',amount1:33,attack2:8,level5:28,release6:26,body:30,tune:22},
+    'Short steel':{source2:'Metal',source4:'Saw',release1:28,release2:25,release5:11,send4:71}}
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==Object.keys(defaults).length||
+      Object.keys(defaults).some(k=>!Object.hasOwn(p,k)||(menus[k]?!menus[k].includes(p[k]):
+        !Number.isInteger(p[k])||p[k]<0||p[k]>100)))throw Error('Invalid percussion kit.')
+    return {...p}
+  }
+  function read(file){
+    if(file?.format!=='volca-drum-voice/1'||Object.keys(file).length!==2)throw Error('Choose a Drum Solo patch.')
+    return validate(file.patch)
+  }
+  class Engine{
+    constructor(rate,p=defaults){
+      this.r=rate;this.delay=new Float32Array(Math.ceil(rate*.05));this.seed=8007
+      this.command({patch:p,panic:true})
+    }
+    command(m){
+      if(m.panic){
+        this.hits=Array(6).fill(null);this.at=0;this.damp=0;this.delay.fill(0)
+      }
+      if(m.patch){
+        const p=this.p=m.patch
+        this.size=Math.max(1,Math.round(this.r/(32*2**(p.tune/20))))
+        this.feedback=.12+.84*p.decay/100
+        this.tone=.04+.91*p.body/100
+        this.sign=p.model==='Tube'?-1:1
+        this.parts=Array.from({length:6},(_,i)=>{
+          const get=k=>p[k+(i+1)]
+          return {source:get('source'),level:get('level')*.0035,send:get('send')/100,
+            attack:1/(this.r*(.0003+.18*(get('attack')/100)**2)),
+            decay:Math.exp(-1/(this.r*(.006+.44*(get('release')/100)**2))),
+            freq:29*2**(get('pitch')/15)/this.r,amount:get('amount')*.035,
+            mod:Math.exp(-1/(this.r*(.002+.21*(1-get('rate')/100)**2)))}
+        })
+      }
+      if(Number.isInteger(m.pad)&&m.pad>=0&&m.pad<6&&m.velocity>0)
+        this.hits[m.pad]={a:0,b:0,rise:0,level:m.velocity/127,sweep:1,prev:0}
+    }
+    render(out){
+      const d=this.delay
+      for(let i=0;i<out.length;i++){
+        let sum=0,send=0
+        for(let j=0;j<6;j++){
+          const h=this.hits[j]
+          if(!h)continue
+          const p=this.parts[j],freq=Math.min(.32,p.freq*2**(h.sweep*p.amount))
+          h.a=(h.a+freq)%1;h.b=(h.b+freq*(p.source==='Metal'?2.71:1.507))%1
+          this.seed=(Math.imul(1664525,this.seed)+1013904223)>>>0
+          const n=this.seed/2147483648-1,hi=n-h.prev
+          h.prev=n
+          const a=Math.sin(h.a*6.2831853),b=Math.sin(h.b*6.2831853)
+          let x
+          switch(p.source){
+            case 'Noise':x=hi*.5+n*.15;break
+            case 'Metal':x=(a*b+hi*.32);break
+            case 'Impact':x=a*.53+n*.68;break
+            case 'Saw':x=(h.a*2-1)*.7+b*.3;break
+            default:x=a*.85+b*.15
+          }
+          h.sweep*=p.mod;h.rise=Math.min(1,h.rise+p.attack)
+          x*=h.level*p.level*h.rise
+          if(h.rise===1)h.level*=p.decay
+          if(h.level<.00002)this.hits[j]=null
+          sum+=x;send+=x*p.send
+        }
+        this.damp+=(d[(this.at+d.length-this.size)%d.length]-this.damp)*this.tone
+        d[this.at]=Math.tanh(send+this.sign*this.feedback*this.damp);this.at=(this.at+1)%d.length
+        out[i]=Math.tanh(sum+this.damp*.56)
+      }
+    }
+  }
+  const worklet=()=>`
+    ${Engine}
+    class Drum extends AudioWorkletProcessor{
+      constructor(o){super();this.voice=new Engine(sampleRate,o.processorOptions);this.port.onmessage=e=>this.voice.command(e.data)}
+      process(inputs,outputs){this.voice.render(outputs[0][0]);return true}
+    }
+    registerProcessor('drum-voice',Drum)`
+  return {split,Engine,worklet,defaults,patches,labels,mapping,menus,notes,names,read,validate,
+    pad:n=>notes.findIndex(k=>n%12===k%12)}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.DrumVoice
+
+;
+// Source files stay intact. Routes and replacement control lanes belong to the song.
+'use strict'
+globalThis.SoloParts=(()=>{
+  const kinds=['keys','beats']
+  const kind=p=>p.keysTake?'keys':'beats'
+  const take=(p,k=kind(p))=>p[k+'Take']
+  const length=t=>Math.round((t.bars||1)*240000000/t.bpm)
+  const enabled=p=>!!(p.kickSolo||p.soloNative||p.soloPair?.keys.native||p.soloPair?.beats.native)
+  function route(p,k){
+    return p.soloPair?.[k]??{native:!!p.soloNative,grid:!!p.soloGrid,frozen:!!p.soloStatic}
+  }
+  function setting(p,k,name,value){
+    if(p.soloPair)p.soloPair[k][name]=value
+    else{
+      const key={native:'soloNative',grid:'soloGrid',frozen:'soloStatic'}[name]
+      if(value)p[key]=true
+      else delete p[key]
+    }
+  }
+  function select(p,k){
+    if(!p.soloPair)return p
+    const {keysTake,beatsTake,soloPair,...rest}=p,r=soloPair[k]
+    return {...rest,[k+'Take']:take(p,k),soloNative:r.native,soloGrid:r.grid,soloStatic:r.frozen}
+  }
+  const points=t=>t.controls||t.events?.filter(e=>e.id!==undefined)||[]
+  function lane(p,k,id){
+    return p.soloCurves?.[k]?.[id]??points(take(p,k)).filter(e=>e.id===id).map(({at,value})=>({at,value}))
+  }
+  // Preserve unchanged events in capture order, including simultaneous mutes.
+  // Prefer the original slot at an existing time. Added points precede new
+  // attacks at the same time so that their settings apply to that attack.
+  function events(p,k){
+    const t=take(p,k),base=t.events||t.controls||[],curves=p.soloCurves?.[k]
+    if(!curves)return base
+    const added=[],remaining=[],positions=new Map()
+    for(const [id,rows] of Object.entries(curves)){
+      for(const e of rows){
+        const key=id+'-'+e.at
+        if(!positions.has(key))positions.set(key,[])
+        const item={at:e.at,value:e.value,id}
+        positions.get(key).push(item);added.push(item)
+      }
+    }
+    const claimed=new Set()
+    for(const e of base){
+      if(!e.id||!Object.hasOwn(curves,e.id)){remaining.push(e);continue}
+      const same=positions.get(e.id+'-'+e.at)?.shift()
+      if(same){claimed.add(same);remaining.push(same)}
+    }
+    return added.filter(x=>!claimed.has(x)).concat(remaining).sort((a,b)=>a.at-b.at)
+  }
+  function setLane(p,k,id,rows){
+    // Copy on write. The sequencer caches the event index by curve identity.
+    const part={...p.soloCurves?.[k]},next={...p.soloCurves}
+    if(rows===null)delete part[id]
+    else part[id]=rows.map(r=>({...r})).sort((a,b)=>a.at-b.at)
+    if(Object.keys(part).length)next[k]=part
+    else delete next[k]
+    if(Object.keys(next).length)p.soloCurves=next
+    else delete p.soloCurves
+  }
+  const object=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  // A null slot is the source currently in the ordinary take editor.
+  // Each other slot owns its own original, movement overrides and bar map.
+  const slots=(p,k)=>p.soloBank?.[k]??[null]
+  function entry(p,k){
+    const {grid,frozen}=route(p,k)
+    return {take:take(p,k),map:mapping(p,k).slice(),curves:p.soloCurves?.[k]??null,grid,frozen}
+  }
+  function forScene(p,k,scene){
+    if(!p.soloBank?.[k])return p
+    const source=slots(p,k).find(x=>x&&x.map[scene]>=0)
+    if(!source)return p
+    const {grid,frozen}=source
+    const view={...p,[k+'Take']:source.take,soloPlacement:{...p.soloPlacement,[k]:source.map},
+      soloCurves:{...p.soloCurves,[k]:source.curves??undefined}}
+    if(p.soloPair)view.soloPair={...p.soloPair,[k]:{...p.soloPair[k],grid,frozen}}
+    else {view.soloGrid=grid;view.soloStatic=frozen}
+    return view
+  }
+  function switchTake(song,k,n,remove=false){
+    const p=Score.snapshot(song),list=slots(p,k),active=list.indexOf(null),other=list[n]
+    if(!other||!Number.isInteger(n))throw Error('Select another take.')
+    list[active]=entry(p,k);list[n]=null
+    p[k+'Take']=other.take
+    p.soloPlacement={...p.soloPlacement,[k]:other.map}
+    setting(p,k,'grid',other.grid);setting(p,k,'frozen',other.frozen)
+    if(other.curves)p.soloCurves={...p.soloCurves,[k]:other.curves}
+    else if(p.soloCurves){
+      delete p.soloCurves[k]
+      if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+    }
+    if(remove){
+      list.splice(active,1)
+      if(list.length===1){
+        delete p.soloBank[k]
+        if(!Object.keys(p.soloBank).length)delete p.soloBank
+      }
+      if(!other.map.some(i=>i>=0)&&!list.some(x=>x?.map.some(i=>i>=0)))
+        throw Error('Place a different take before removing the only scheduled take.')
+    }
+    return Score.validate(p)
+  }
+  function validateBank(p,check){
+    check(object(p.soloBank)&&Object.keys(p.soloBank).length>0)
+    for(const [k,list] of Object.entries(p.soloBank)){
+      check(kinds.includes(k)&&take(p,k)&&Array.isArray(list)&&list.length>=2&&list.length<=4)
+      check(list.filter(x=>x===null).length===1)
+      const used=mapping(p,k).map(i=>i>=0)
+      for(const x of list){
+        if(x===null)continue
+        check(object(x)&&Object.keys(x).length===5&&typeof x.grid==='boolean'&&typeof x.frozen==='boolean')
+        try{(k==='keys'?KeysCapture:BeatsCapture).validate(x.take)}catch{check(false)}
+        check(Array.isArray(x.map)&&x.map.length===8)
+        for(let i=0;i<8;i++){
+          const b=x.map[i]
+          check(Number.isInteger(b)&&b>=-1&&b<(x.take.bars||1))
+          if(b>=0){check(!used[i]);used[i]=true}
+        }
+        if(x.curves!==null)validate({[k+'Take']:x.take,soloCurves:{[k]:x.curves}},check)
+      }
+      check(used.some(Boolean))
+    }
+  }
+  function validate(p,check){
+    if(Object.hasOwn(p,'soloPair')){
+      check(p.keysTake&&p.beatsTake&&object(p.soloPair)&&Object.keys(p.soloPair).length===2)
+      for(const k of kinds){
+        const r=p.soloPair[k]
+        check(object(r)&&Object.keys(r).length===3&&['grid','native','frozen'].every(x=>typeof r[x]==='boolean'))
+      }
+      check(!p.soloGrid&&!p.soloNative&&!p.soloStatic)
+    }
+    if(Object.hasOwn(p,'soloPlacement')){
+      check(object(p.soloPlacement)&&Object.keys(p.soloPlacement).length)
+      for(const [k,map] of Object.entries(p.soloPlacement)){
+        check(kinds.includes(k)&&take(p,k)&&Array.isArray(map)&&map.length===8&&(p.soloBank?.[k]||map.some(i=>i>=0)))
+        check(Array.from(map).every(i=>Number.isInteger(i)&&i>=-1&&i<(take(p,k).bars||1)))
+      }
+    }
+    if(Object.hasOwn(p,'soloBank'))validateBank(p,check)
+    if(!Object.hasOwn(p,'soloCurves'))return
+    check(object(p.soloCurves)&&Object.keys(p.soloCurves).length)
+    for(const [k,curves] of Object.entries(p.soloCurves)){
+      check(kinds.includes(k)&&take(p,k)&&object(curves)&&Object.keys(curves).length)
+      const t=take(p,k),patch=t.patch||t.kit,limit=length(t)
+      let total=points(t).filter(e=>!Object.hasOwn(curves,e.id)).length
+      for(const [id,rows] of Object.entries(curves)){
+        check(Object.hasOwn(patch,id)&&Array.isArray(rows)&&(total+=rows.length)<=2048)
+        let last=0
+        const menu=k==='keys'&&KeysVoice.menus[id]
+        for(const e of rows){
+          check(object(e)&&Object.keys(e).length===2&&Number.isInteger(e.at)&&e.at>=last&&e.at<limit)
+          check(menu?menu.includes(e.value):Number.isInteger(e.value)&&e.value>=0&&e.value<=100)
+          last=e.at
+        }
+      }
+    }
+  }
+  function mapping(p,k){
+    const t=take(p,k)
+    return p.soloPlacement?.[k]??Array.from({length:8},(_,i)=>i<(t?.bars??(t?1:0))?i:-1)
+  }
+  function bar(p,k,scene){
+    const map=p.soloPlacement?.[k]
+    return map?map[scene]:scene<(take(p,k)?.bars??1)?scene:-1
+  }
+  function placement(t,{at=0,first=0,size=(t.bars||1)-first,times=1}={}){
+    if(![at,first,size,times].every(Number.isInteger)||at<0||first<0||times<1||size<1||
+        first+size>(t.bars||1)||at+size*times>8)
+      throw Error('Choose whole source bars and a destination that ends by scene H.')
+    return Array.from({length:size*times},(_,i)=>({scene:at+i,bar:first+i%size}))
+  }
+  // Move or duplicate a range in capture time. Never quantize unselected
+  // points or overwrite them just because two targets share a timestamp.
+  function range(t,rows,{from,to,beats=0,copy=false,snap=0}){
+    if(![from,to].every(Number.isInteger)||from<0||to<from||to>=rows.length||
+        !Number.isFinite(beats)||Math.abs(beats)>32||![0,1,2,4,8].includes(snap))
+      throw Error('Check the first and last point and the beat offset.')
+    const beat=60000000/t.bpm,keep=rows.filter((_,i)=>copy||i<from||i>to)
+    const used=new Set(keep.map(x=>x.at))
+    const moved=rows.slice(from,to+1).map(({at,value})=>{
+      const target=at+beats*beat
+      at=Math.round(snap?Math.round(target*snap/beat)*beat/snap:target)
+      if(at<0||at>=length(t))throw Error('The selection would fall outside the take.')
+      if(used.has(at))throw Error('Two points would overlap. Choose another shift or a finer grid.')
+      used.add(at)
+      return {at,value}
+    })
+    return {list:keep.concat(moved).sort((a,b)=>a.at-b.at),moved}
+  }
+  // Copying a selection reuses its original take and curve edits. Importing
+  // a new source replaces only the projected rows shown in the review.
+  function merge(song,t,{native=false,extend=false,place=null,reuse=false,keep=false}={}){
+    const S=Score,k=KeysCapture.accepts(t)?'keys':'beats',other=k==='keys'?'beats':'keys'
+    if(reuse&&t!==take(song,k))throw Error('Take changed. Reopen the review.')
+    const incoming=(k==='keys'?KeysCapture:BeatsCapture).project(t,S)
+    const p=S.snapshot(song),previous=take(p,k),bars=t.bars||1
+    const plan=placement(t,place||{})
+    const tracks=k==='keys'?[3]:Array.from({length:10},(_,i)=>12+i)
+    if(previous&&keep){
+      const list=slots(p,k)
+      if(list.length>=4)throw Error('Four takes already stored. Remove one or replace the selected take.')
+      list[list.indexOf(null)]=S.clone(entry(p,k))
+      list.push(null)
+      p.soloBank={...p.soloBank,[k]:list}
+    }
+    const map=reuse&&!keep?mapping(p,k).slice():Array(8).fill(-1)
+    for(const {scene,bar} of plan){
+      for(const other of p.soloBank?.[k]??[])if(other)other.map[scene]=-1
+      map[scene]=bar
+      for(const i of tracks)p.scenes[scene][i]=S.clone(incoming.scenes[bar][i])
+    }
+    // Older direct imports replaced all preceding source rows. Explicit
+    // placement instead protects every row outside the selected scenes.
+    const count=place?plan.length:Math.max(bars,previous?(previous.bars||1):0)
+    if(!place&&!p.soloBank?.[k])for(let j=bars;j<count;j++)for(const i of tracks)p.scenes[j][i]=S.empty(i)
+    if(!reuse){
+      if(p.soloCurves?.[k]){
+        delete p.soloCurves[k]
+        if(!Object.keys(p.soloCurves).length)delete p.soloCurves
+      }
+      if(take(p,other)&&!p.soloPair){
+        p.soloPair={[other]:route(p,other),[k]:{native:false,grid:false,frozen:false}}
+        delete p.soloNative;delete p.soloGrid;delete p.soloStatic
+      }
+      p[k+'Take']=take(incoming,k)
+      setting(p,k,'grid',false);setting(p,k,'frozen',false)
+    }
+    if(map.some((b,i)=>b!==(i<bars?i:-1)))p.soloPlacement={...p.soloPlacement,[k]:map}
+    else if(p.soloPlacement){
+      delete p.soloPlacement[k]
+      if(!Object.keys(p.soloPlacement).length)delete p.soloPlacement
+    }
+    if(native)for(const id of kinds)if(take(p,id))setting(p,id,'native',true)
+    if(extend){
+      const chain=p.chaining?p.chain:S.letters[p.scene]
+      const extra=plan.map(x=>S.letters[x.scene]).filter(x=>!chain.includes(x)).join('')
+      if(extra){p.chain=chain+extra;p.chaining=true}
+    }
+    return {project:S.validate(p),k,tracks,count,bars,replacing:!!previous,plan}
+  }
+  return {slots,entry,switchTake,forScene,bar,mapping,placement,range,kinds,kind,take,length,enabled,route,setting,select,points,lane,events,setLane,validate,merge}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.SoloParts
+
+;
+// Timings are integer microseconds relative to the first accepted note.
+// The resulting gates include pedal holds and voice stealing. Keep the
+// physical release, raw velocity and CC log separately for comparison.
+'use strict'
+globalThis.FMCapture=(()=>{
+  const format='studio-fm-take/1',cache=new WeakMap()
+  const length=t=>Math.round(t.bars*240000000/t.bpm)
+  const int=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
+  const shape=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&
+    Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k))
+  function check(ok){if(!ok)throw Error('Invalid FM Solo take.')}
+  function validate(t){
+    check(shape(t,['format','bpm','bars','patch','follow','notes','controls','reason'])&&t.format===format)
+    check(int(t.bpm,40,240)&&int(t.bars,1,8)&&typeof t.follow==='boolean'&&
+      ['stop','limit','input','audio','capacity'].includes(t.reason))
+    check(StudioSynth.validate('fm',t.patch)&&t.patch.operators.length===6)
+    check(Array.isArray(t.notes)&&int(t.notes.length,1,1024)&&Array.isArray(t.controls)&&t.controls.length<=2048)
+    const max=length(t)
+    let last=0
+    const active=[]
+    for(const n of t.notes){
+      check(shape(n,['at','up','end','note','raw','velocity','channel'])&&int(n.at,last,max-1)&&
+        int(n.end,n.at+1,max)&&(n.up===null||int(n.up,n.at,n.end))&&int(n.note,0,127)&&
+        int(n.raw,1,127)&&int(n.velocity,1,127)&&int(n.channel,0,16))
+      while(active.length&&active[0]<=n.at)active.shift()
+      check(active.length<3)
+      active.push(n.end);active.sort((a,b)=>a-b);last=n.at
+    }
+    check(t.notes[0].at===0)
+    last=0
+    for(const c of t.controls){
+      check(shape(c,['at','channel','cc','value'])&&int(c.at,last,max-1)&&int(c.channel,0,16)&&
+        [41,64].includes(c.cc)&&int(c.value,0,127))
+      last=c.at
+    }
+    return t
+  }
+  function recorder(save,now=()=>performance.now()){
+    let t,start,last=0,grid
+    // With scene backing convert the bar's tempo segments to the portable
+    // sixteen-step FM format. Each backing loop occupies one take bar.
+    const time=()=>{
+      const ms=now()-start
+      const us=grid?grid.tickAt(ms/1000)/grid.ticks*240000000/t.bpm:ms*1000
+      return Math.max(last,Math.round(us))
+    }
+    function arm(bpm,bars,patch,follow,map=null){
+      grid=map
+      check(!t&&int(bpm,40,240)&&int(bars,1,8)&&StudioSynth.validate('fm',patch)&&patch.operators.length===6)
+      start=null;last=0
+      t={format,bpm,bars,patch:structuredClone(patch),follow,notes:[],controls:[],reason:'stop'}
+    }
+    function stop(reason='stop'){
+      if(!t)return
+      const done=t,end=start===null?0:Math.min(length(t),time())
+      t=null;start=null
+      if(!done.notes.length){save(null);return}
+      for(const n of done.notes)if(n.end===null)n.end=Math.max(n.at+1,end)
+      done.reason=end===length(done)?'limit':reason
+      save(validate(done))
+    }
+    function down(note,raw,velocity,channel){
+      if(!t)return null
+      // A new strike can immediately follow a stolen voice on a coarse clock.
+      const at=start===null?0:time()
+      if(start===null)start=now()
+      if(at>=length(t)||t.notes.length>=1024){stop('capacity');return null}
+      const n={at,up:null,end:null,note,raw,velocity,channel}
+      t.notes.push(n);last=at
+      return n
+    }
+    function up(n){
+      if(t&&n&&n.end===null&&n.up===null)n.up=Math.min(length(t),time())
+    }
+    function end(n){
+      if(t&&n&&n.end===null)last=n.end=Math.min(length(t),Math.max(time(),n.at+1))
+    }
+    function control(channel,cc,value){
+      if(!t)return
+      const at=start===null?0:time()
+      if(at>=length(t)||t.controls.length>=2048){stop('capacity');return}
+      t.controls.push({at,channel,cc,value});last=at
+    }
+    function poll(){
+      if(!t||start===null)return null
+      const at=time()
+      if(at>=length(t)){stop('limit');return null}
+      return {count:t.notes.length,beat:1+Math.floor(at*4*t.bars/length(t))}
+    }
+    return {arm,stop,down,up,end,control,poll,get armed(){return !!t}}
+  }
+  function validateBank(p){
+    check(Array.isArray(p.fmTakes)&&int(p.fmTakes.length,1,8))
+    const used=new Set()
+    for(const slot of p.fmTakes){
+      check(shape(slot,['take','track','at'])&&int(slot.track,0,2))
+      const t=validate(slot.take)
+      check(int(slot.at,0,8-t.bars))
+      for(let j=0;j<t.bars;j++){
+        const key=slot.track*8+slot.at+j
+        check(!used.has(key));used.add(key)
+      }
+    }
+  }
+  function slot(p,scene,i){
+    return p.fmTakes?.find(e=>e.track===i&&e.at<=scene&&scene<e.at+e.take.bars)
+  }
+  function prepare(t){
+    if(cache.has(t))return cache.get(t)
+    const scale=t.bpm*96/60000000,parts=Array.from({length:t.bars},()=>({row:Score.empty(0),hits:[]}))
+    for(const n of t.notes){
+      const begin=Math.min(384*t.bars-1,Math.round(n.at*scale)),end=Math.max(begin+1,Math.round(n.end*scale))
+      for(let bar=Math.floor(begin/384);bar<t.bars&&bar*384<end;bar++){
+        const {row,hits}=parts[bar],at=Math.max(0,begin-384*bar),gate=Math.min(end-384*bar,384)-at
+        hits.push({at,gate,note:n.note,velocity:n.velocity})
+        const cell=row.steps[Math.floor(at/24)]
+        if(cell.note===null)Object.assign(cell,{note:n.note,velocity:n.velocity,gate:Math.max(1,Math.min(6,Math.round(gate/4)))})
+      }
+    }
+    cache.set(t,parts)
+    return parts
+  }
+  function matches(row,reference){
+    return row.length===16&&reference.steps.every((s,j)=>['note','velocity','gate','slide'].every(k=>s[k]===row.steps[j][k]))
+  }
+  function events(p,scene,i,n,limit,chase){
+    const source=slot(p,scene,i)
+    if(!source)return null
+    const {row,hits}=prepare(source.take)[scene-source.at]
+    if(!matches(p.scenes[scene][i],row))return null
+    const result=[],tick=n%16*24
+    for(const h of hits){
+      if(h.at>=tick+24||h.at<tick&&(!chase||h.at+h.gate<=tick))continue
+      const offset=Math.max(0,h.at-tick),gate=Math.min(h.at+h.gate-tick,(limit-n)*24)-offset
+      if(gate>0)result.push({offset,gate,note:h.note,velocity:h.velocity})
+    }
+    return result
+  }
+  function place(song,t,track,at,extend=true,index=-1){
+    validate(t)
+    if(!int(track,0,2)||!int(at,0,8-t.bars))throw Error('Choose a Bass VCO and a scene range ending by H.')
+    const p=Score.snapshot(song),list=p.fmTakes??=[]
+    if(index!==-1&&!int(index,0,list.length-1))throw Error('Choose a stored take.')
+    if(index===-1&&list.length>=8)throw Error('Eight FM takes stored. Remove one first.')
+    if(list.some((s,j)=>j!==index&&s.track===track&&s.at<at+t.bars&&s.at+s.take.bars>at))
+      throw Error('Another FM take occupies these scenes. Choose another VCO or start scene.')
+    if(index!==-1)clearRows(p,list[index])
+    list[index===-1?list.length:index]={take:Score.clone(t),track,at}
+    const rows=prepare(t)
+    for(let i=0;i<t.bars;i++)p.scenes[at+i][track]=Score.clone(rows[i].row)
+    if(extend){
+      const chain=p.chaining?p.chain:Score.letters[p.scene]
+      const extra=Score.letters.slice(at,at+t.bars).split('').filter(s=>!chain.includes(s)).join('')
+      if(extra){p.chain=chain+extra;p.chaining=true}
+    }
+    return Score.validate(p)
+  }
+  function clearRows(p,s){
+    for(const [i,part] of prepare(s.take).entries()){
+      const rows=p.scenes[s.at+i],row=rows[s.track]
+      if(matches(row,part.row)&&row.locks.every(x=>x===null))rows[s.track]=Score.empty(s.track)
+    }
+  }
+  function remove(song,index){
+    const p=Score.snapshot(song)
+    check(int(index,0,(p.fmTakes?.length??0)-1))
+    clearRows(p,p.fmTakes[index])
+    p.fmTakes.splice(index,1)
+    if(!p.fmTakes.length)delete p.fmTakes
+    return Score.validate(p)
+  }
+  return {format,validate,validateBank,length,recorder,slot,events,place,remove}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.FMCapture
+
+;
+// Original six-operator Studio programs. Only the numeric operator patch
+// crosses into a project. The local input is never forwarded to an output.
+'use strict'
+globalThis.FMSolo=(()=>{
+  const programs=[
+    ['Arc light','trios6',[1,87,2,620],[2,57,2,340],[3,31,1,125],[2.01,60,4,520],[5,42,1,265],[1,14,9,620]],
+    ['Felt piano','pairs6',[1,85,3,765],[1,40,1,310],[2,45,8,610],[2,35,3,216],[4.01,33,1,190],[6,22,2,144]],
+    ['Glass tide','fan6',[1,85,48,1300],[1.99,23,30,1250],[3.01,18,124,925],[2.5,14,28,645],[4,5,165,810],[1,25,40,620]],
+    ['Low current','cascade6',[1,92,3,460],[1,61,4,490],[.5,42,2,315],[2,26,1,230],[3,31,2,90],[1,19,1,154]]
+  ]
+  const names=programs.map(row=>row[0])
+  function preset(index){
+    const [,algorithm,...ops]=programs[index]
+    return {algorithm,operators:ops.map(([ratio,level,attack,decay])=>({ratio,level,attack,decay}))}
+  }
+  function read(file){
+    if(!file||file.format!=='studio-fm-solo/1'||Object.keys(file).length!==2||
+      !StudioSynth.validate('fm',file.patch)||file.patch.operators.length!==6)
+      throw Error('Open a six-operator Studio FM Solo patch.')
+    return structuredClone(file.patch)
+  }
+  return {preset,names,read}
+})()
+if(typeof module==='object')module.exports=globalThis.FMSolo
+
+;
+// One microsecond timeline for the Rack. Routes, device labels and learned
+// CC numbers stay in the controller profile, separate from performance data.
+'use strict'
+if(typeof module==='object'&&module.exports){
+  require('../monotribe/controllers')
+  require('../keys/voice');require('../bass/voice');require('../beats/voice')
+  require('../monotribe/voice');require('../kick/voice');require('../drum/voice');require('../nubass/voice')
+  require('./synth');require('./fm_solo')
+}
+globalThis.RackTape=(()=>{
+  const ids=['keys','bass','beats','kick','fm','monotribe','monotribe','nubass','drum']
+  const names=['Keys','Bass','Beats','Kick','FM','Monotribe A','Monotribe B','NuBass','Drum']
+  const voice=i=>[globalThis.KeysVoice,globalThis.BassVoice,globalThis.BeatsVoice,globalThis.KickVoice,globalThis.FMSolo,
+    globalThis.TribeVoice,globalThis.TribeVoice,globalThis.NuVoice,globalThis.DrumVoice][i]
+  const format='studio-rack-take/1',limit=120000000,maxEvents=16384
+  const shape=(o,fields)=>MidiDesk.shape(o,fields.split(' '))
+  const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi
+  const check=ok=>{if(!ok)throw Error('Invalid Rack take. Check tracks, times and parameter values.')}
+  function readPatch(i,patch){
+    const V=voice(i)
+    if(i===4)return V.read({format:'studio-fm-solo/1',patch})
+    if(i===2)return V.read({format:'volca-beats-kit/1',kit:patch})
+    return V.validate(patch)
+  }
+  function validControl(i,id,value){
+    if(typeof id!=='string')return false
+    if(i===4)return id==='velocity'?int(value,1,127):/^op[1-6]$/.test(id)&&int(value,0,100)
+    const V=voice(i)
+    if(!Object.hasOwn(V.defaults,id)||id==='ribbon'||id==='drums')return false
+    const menu=V.menus?.[id]
+    return menu?menu.includes(value):int(value,...(V.bounds?.[id]??[0,100]))
+  }
+  function validate(t){
+    check(shape(t,'format bpm duration tracks reason')&&t.format===format&&int(t.bpm,40,240)&&int(t.duration,1,limit)&&
+      ['stop','limit','input','audio','capacity'].includes(t.reason)&&Array.isArray(t.tracks)&&int(t.tracks.length,1,9))
+    let count=0
+    const seen=new Set()
+    for(const row of t.tracks){
+      const i=row.slot
+      check(shape(row,'slot channel patch velocity events')&&int(i,0,8)&&!seen.has(i)&&int(row.channel,1,16)&&
+        int(row.velocity,1,127)&&Array.isArray(row.events)&&(count+=row.events.length)<=maxEvents)
+      seen.add(i);readPatch(i,row.patch)
+      let last=0
+      const active=new Map()
+      for(const e of row.events){
+        check(e&&int(e.at,last,t.duration));last=e.at
+        if(e.type==='set')check(shape(e,'at type id value')&&validControl(i,e.id,e.value))
+        else if(e.type==='on'){
+          check(shape(e,'at type key note velocity midi')&&int(e.note,0,127)&&int(e.velocity,1,127)&&typeof e.midi==='boolean'&&
+            int(e.key,0,maxEvents)&&!active.has(e.key)&&(i!==2||BeatsVoice.notes.includes(e.note))&&(i!==8||DrumVoice.pad(e.note)>=0))
+          active.set(e.key,e.note)
+        }else if(e.type==='off'){
+          check(shape(e,'at type key')&&active.has(e.key));active.delete(e.key)
+        }else if(e.type==='clear'){check(shape(e,'at type'));active.clear()}
+        else check(['pedal','bend','reset'].includes(e.type)&&shape(e,'at type value')&&int(e.value,0,e.type==='bend'?16383:127))
+      }
+    }
+    check(count>0)
+    return t
+  }
+  function recorder(done,now=()=>performance.now()){
+    let take,start,rows,serial,total,last
+    function arm(input,bpm){
+      if(take||!input.length||!int(bpm,40,240))throw Error('Choose at least one track and 40–240 BPM.')
+      const tracks=input.map(({slot,channel,patch,velocity})=>({slot,channel,patch:readPatch(slot,patch),velocity,events:[]}))
+      rows=new Map(tracks.map(row=>[row.slot,{row,held:new Map()}]))
+      take={format,bpm,tracks};start=null;serial=total=last=0
+    }
+    const elapsed=()=>start===null?0:Math.min(limit,Math.max(last,Math.round((now()-start)*1000)))
+    function stop(reason='stop'){
+      if(!take)return
+      const result=total?{...take,duration:Math.max(1,elapsed()),reason}:null
+      take=null;rows=null;start=null
+      done(result&&validate(result))
+    }
+    function event(slot,e){
+      const entry=rows?.get(slot)
+      if(!entry)return
+      const {row,held}=entry
+      if(e.type==='off'&&!held.has(e.key))return
+      if((e.type==='clear'||e.type==='reset')&&start===null)return
+      if(start===null)start=now()
+      const at=elapsed()
+      if(at>=limit)return stop('limit')
+      if(total>=maxEvents)return stop('capacity')
+      if(e.type==='on'){
+        if(held.has(e.key)){
+          row.events.push({type:'off',key:held.get(e.key),at});held.delete(e.key)
+          if(++total>=maxEvents)return stop('capacity')
+        }
+        held.set(e.key,serial);e={...e,key:serial++}
+      }else if(e.type==='off'){
+        const key=held.get(e.key);held.delete(e.key);e={type:'off',key}
+      }else if(e.type==='clear')held.clear()
+      row.events.push({...e,at});last=at;total++
+      if(total===maxEvents)stop('capacity')
+    }
+    function poll(){
+      if(!take)return
+      const at=elapsed()
+      if(at>=limit)return stop('limit')
+      return {at,total,tracks:rows.size}
+    }
+    return {arm,event,stop,poll,get armed(){return !!take},has:slot=>!!rows?.has(slot)}
+  }
+  function extract(t,slot){
+    validate(t)
+    const tracks=t.tracks.filter(r=>(slot===-1||r.slot===slot)&&r.events.length)
+    if(!tracks.length)throw Error('No recorded events on this strip.')
+    return structuredClone({...t,tracks})
+  }
+  // Interpolate a single pair into ordinary points. Existing take readers,
+  // MIDI, the Kick grid and offline engines all consume the same stepped data.
+  function ramp(t,index){
+    const q=structuredClone(t),row=q.tracks.find(r=>r.slot===3),a=row?.events[index]
+    if(a?.type!=='set')throw Error('Select the first Kick point.')
+    const b=row.events.find((e,i)=>i>index&&e.id===a.id)
+    if(!b||b.at-a.at<2||a.value===b.value)throw Error('Choose two distinct points on this control.')
+    const count=Math.min(b.at-a.at,Math.abs(b.value-a.value))
+    for(let i=1;i<count;i++)row.events.push({type:'set',id:a.id,at:Math.round(a.at+(b.at-a.at)*i/count),value:Math.round(a.value+(b.value-a.value)*i/count)})
+    row.events.sort((a,b)=>a.at-b.at||(a.type==='set'?0:1)-(b.type==='set'?0:1))
+    return validate(q)
+  }
+  function edit(t,slot,index,change){
+    const q=structuredClone(t),row=q.tracks.find(r=>r.slot===slot)
+    if(!row||index!==-1&&row.events[index]?.type!=='set')throw Error('Choose a control point.')
+    if(change===null){check(index>=0);row.events.splice(index,1)}
+    else{
+      const e={...change,type:'set'}
+      if(index<0)row.events.push(e)
+      else row.events[index]=e
+      row.events.sort((a,b)=>a.at-b.at||(a.type==='set'?0:1)-(b.type==='set'?0:1))
+    }
+    return validate(q)
+  }
+  // MIDI file export uses separate tracks, no device access. Model-specific
+  // parameters without a factory CC remain in the full-resolution JSON.
+  function messages(row,end,send){
+    const i=row.slot,held=new Map(),spec=MidiDesk.spec(ids[i],voice(i))
+    const clear=at=>{
+      for(const n of held.values())send(at,128,n,0)
+      held.clear();send(at,176,64,0)
+    }
+    for(const e of row.events){
+      if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
+      if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
+      if(e.type==='clear')clear(e.at)
+      if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
+      if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
+      if(e.type==='set'){
+        const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
+        if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
+      }
+    }
+    clear(end)
+  }
+  function midi(t){
+    validate(t)
+    const ppq=960,enc=new TextEncoder()
+    const n32=x=>[x>>>24,x>>>16&255,x>>>8&255,x&255]
+    const vlq=x=>{const a=[x&127];while(x>>>=7)a.unshift(128|x&127);return a}
+    const tick=at=>Math.round(at*ppq*t.bpm/60000000)
+    const part=a=>[77,84,114,107,...n32(a.length),...a]
+    const tempo=Math.round(60000000/t.bpm)
+    const tracks=[part([0,255,81,3,tempo>>16,tempo>>8&255,tempo&255,...vlq(tick(t.duration)),255,47,0])]
+    for(const row of t.tracks){
+      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i])
+      const bytes=[0,255,3,title.length,...title]
+      let last=0
+      const send=(at,op,k,v)=>{const x=tick(at);bytes.push(...vlq(x-last),op|channel,k,v);last=x}
+      messages(row,t.duration,send)
+      bytes.push(0,255,47,0);tracks.push(part(bytes))
+    }
+    return Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,tracks.length,ppq>>8,ppq&255,...tracks.flat()])
+  }
+  function commands(row){
+    const V=voice(row.slot),kit=row.slot===2
+    let patch={...row.patch},active=[]
+    const keys=V.keys?.(e=>active.push(e),()=>{},()=>{},()=>patch)
+    return e=>{
+      active=[]
+      switch(e.type){
+        case 'set':
+          patch={...patch,[e.id]:e.value}
+          active.push(kit?{kit:patch}:{patch})
+          if(e.id==='octave')keys?.retune()
+          break
+        case 'on':
+          if(keys)keys.down(e.key,e.note,e.velocity,e.midi)
+          else if(kit||row.slot===8)active.push({pad:kit?V.notes.indexOf(e.note):V.pad(e.note),velocity:e.velocity})
+          else active.push({note:e.note,velocity:e.velocity})
+          break
+        case 'off':keys?.up(e.key);break
+        case 'clear':if(keys)keys.clear();else active.push({panic:true});break
+        case 'bend':keys?.midi([224,e.value&127,e.value>>7],1);break
+        case 'pedal':case 'reset':keys?.midi([176,e.type==='pedal'?64:121,e.value],1);break
+        case 'end':if(keys)active.push({off:true});break
+      }
+      return active
+    }
+  }
+  async function renderRow(row,rate,out,until,cancel=()=>false){
+    const V=voice(row.slot),engine=new V.Engine(rate,row.patch),translate=commands(row)
+    let pos=0,index=0,stopped=false
+    // Yield even when one long held note is the only captured event.
+    while(pos<out.length){
+      const end=Math.min(pos+32768,out.length)
+      const to=n=>{if(n>pos){engine.render(out.subarray(pos,n));pos=n}}
+      while(index<row.events.length){
+        const e=row.events[index],frame=Math.round(e.at*rate/1e6)
+        if(frame>=end)break
+        to(frame)
+        for(const m of translate(e))engine.command(m)
+        index++
+      }
+      if(!stopped&&until<end){
+        to(until);stopped=true
+        for(const m of translate({type:'end'}))engine.command(m)
+      }
+      to(end)
+      if(end<out.length){
+        await new Promise(r=>setTimeout(r,0))
+        if(cancel())return
+      }
+    }
+  }
+  // Reuse the FM oscillator graph. Compute voice stealing and pedal-held
+  // releases before scheduling so only three voices can overlap.
+  function fmSpans(row,end){
+    const held=new Map(),notes=[]
+    let patch=structuredClone(row.patch),velocity=row.velocity,pedal=false
+    const drop=(key,at)=>{
+      const note=held.get(key)
+      if(note){note.end=at;held.delete(key)}
+    }
+    const clear=at=>{for(const key of held.keys())drop(key,at);pedal=false}
+    for(const e of row.events){
+      if(e.type==='set'){
+        if(e.id==='velocity')velocity=e.value
+        else{patch=structuredClone(patch);patch.operators[+e.id.slice(2)-1].level=e.value}
+      }else if(e.type==='on'){
+        if(held.size>=3)drop(held.keys().next().value,e.at)
+        const note={...e,patch,velocity}
+        held.set(e.key,note);notes.push(note)
+      }else if(e.type==='off'){
+        if(pedal&&held.get(e.key)?.midi)held.get(e.key).released=true
+        else drop(e.key,e.at)
+      }else if(e.type==='pedal'||e.type==='reset'){
+        pedal=e.type==='pedal'&&e.value>=64
+        if(!pedal)for(const [id,n] of held)if(n.released)drop(id,e.at)
+      }else if(e.type==='clear')clear(e.at)
+    }
+    clear(end)
+    return notes
+  }
+  async function render(t,rate=44100,cancel=()=>false){
+    validate(t)
+    const until=Math.ceil(t.duration*rate/1e6),length=until+Math.ceil(1.5*rate),out=new Float32Array(length)
+    for(const row of t.tracks){
+      if(!row.events.length)continue
+      await new Promise(r=>setTimeout(r,0))
+      if(cancel())return
+      let data
+      if(row.slot===4){
+        const ctx=new OfflineAudioContext(1,length,rate)
+        const v=new Voices(ctx,null,ctx.createBuffer(1,1,rate))
+        for(const n of fmSpans(row,t.duration))
+          v.hit(ctx.destination,n.at/1e6,Math.max(.004,(n.end-n.at)/1e6),n.note,n.velocity,'keys',
+            {voice:'fm',patch:n.patch,cutoff:106,decay:63,color:64})
+        data=(await ctx.startRendering()).getChannelData(0)
+      }else{
+        data=new Float32Array(length)
+        await renderRow(row,rate,data,until,cancel)
+        if(cancel())return
+      }
+      for(let i=0;i<length;i++)out[i]+=data[i]
+    }
+    for(let i=0;i<length;i++)out[i]=Math.tanh(out[i]*.8)
+    return out
+  }
+  // A dry strike comparison is local and silent. Rising crossings provide
+  // a deliberately rough fundamental for a single decaying resonator.
+  function sweep(data,rate){
+    let peak=0
+    for(const sample of data)peak=Math.max(peak,Math.abs(sample))
+    if(!(peak>.0001))throw Error('No measurable strike.')
+    const first=data.findIndex(x=>Math.abs(x)>peak*.08)
+    return [[12,68],[68,155],[155,300]].map(([a,b])=>{
+      const start=first+Math.round(rate*a/1000),end=Math.min(data.length,first+Math.round(rate*b/1000))
+      const points=[]
+      let low=false
+      for(let i=start;i<end;i++){
+        if(data[i]<-peak*.012)low=true
+        if(low&&data[i]>=0){points.push(i);low=false}
+      }
+      if(points.length<3)return null
+      const period=(points.at(-1)-points[0])/(points.length-1)
+      if(period<rate/650||period>rate/25||points.slice(1).some((v,i)=>Math.abs(v-points[i]-period)>period*.6))return null
+      return Math.round(rate/period*10)/10
+    })
+  }
+  function wav(data,rate=44100){
+    const buf=new ArrayBuffer(44+2*data.length),view=new DataView(buf)
+    const n=(i,v)=>view.setUint32(i,v,true),s=(i,v)=>view.setUint16(i,v,true)
+    const word=(i,t)=>new Uint8Array(buf,i,4).set(new TextEncoder().encode(t))
+    word(0,'RIFF');n(4,buf.byteLength-8);word(8,'WAVE');word(12,'fmt ');n(16,16);s(20,1);s(22,1)
+    n(24,rate);n(28,rate*2);s(32,2);s(34,16);word(36,'data');n(40,data.length*2)
+    for(let i=0;i<data.length;i++)view.setInt16(44+2*i,Math.round(Math.min(1,Math.max(-1,data[i]))*32767),true)
+    return buf
+  }
+  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,ramp,messages,midi,renderRow,fmSpans,render,sweep,wav}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.RackTape
+
+;
+// Rack takes are immutable. A clip stores its placement clock, so later
+// tempo edits move the original events without stretching a rendered wave.
+'use strict'
+globalThis.RackClips=(()=>{
+  const T=RackTape, buses=[3,0,12,22,1,4,8,2,13]
+  const busNames=['Keys','Bass 1','Beats kick','Kick','Bass 2','Tribe A','Tribe B','Bass 3','Beats snare']
+  const requireThat=ok=>{if(!ok)throw Error('Check Rack placements. Use up to 32 clips and 32,768 events.')}
+  function validate(clips){
+    requireThat(Array.isArray(clips)&&clips.length&&clips.length<=32)
+    let events=0,parts=0
+    for(const c of clips){
+      requireThat(MidiDesk.shape(c,['bar','take','clock'])&&Number.isInteger(c.bar)&&c.bar>=1&&c.bar<=256&&
+        Array.isArray(c.clock)&&c.clock.length&&c.clock.length<=8192)
+      T.validate(c.take)
+      for(const row of c.take.tracks)requireThat(++parts<=224&&row.events.length&&(events+=row.events.length)<=32768)
+      let last=-1
+      for(const point of c.clock){
+        requireThat(Array.isArray(point)&&point.length===2)
+        const [at,us]=point
+        requireThat(Number.isInteger(at)&&at>last&&at<=256*32*24&&(last>=0||at===0)&&Number.isFinite(us)&&us>=250000&&us<=1500000)
+        last=at
+      }
+    }
+    return clips
+  }
+  function place(p,take,slots,bar){
+    const copy=T.extract(take,-1)
+    copy.tracks=copy.tracks.filter(r=>slots.includes(r.slot))
+    if(!copy.tracks.length)throw Error('Select at least one recorded part.')
+    const map=Score.timeline(p,bar),clock=map.events.filter(e=>e.us&&map.secondsAt(e.tick)<take.duration/1e6).map(e=>[e.tick,e.us])
+    const clips=validate([...(p.rackClips||[]),{bar,take:copy,clock}])
+    const next={...p,rackClips:clips,rackRecording:T.extract(take,-1)}
+    if(new TextEncoder().encode(JSON.stringify(next)).length>4194304)throw Error('Project exceeds 4 MiB. Place fewer tracks or remove a clip.')
+    // Keep the entire take for recall even when only some lanes are placed.
+    p.rackClips=clips;p.rackRecording=next.rackRecording
+    return map.seconds+1e-6<take.duration/1e6
+  }
+  function remove(p,index){
+    if(!p.rackClips?.[index])throw Error('Choose a clip.')
+    p.rackClips=p.rackClips.filter((_,i)=>i!==index)
+    if(!p.rackClips.length)delete p.rackClips
+  }
+  function lanes(p,map){
+    const result=[]
+    for(const [id,c] of (p.rackClips||[]).entries()){
+      const begin=map.bars[c.bar-1]?.tick
+      if(begin===undefined)continue // dormant while the chain is shortened
+      const {clock,take}=c
+      for(const row of take.tracks){
+        let pos=0,elapsed=0
+        function tick(at){
+          while(pos+1<clock.length){
+            const delta=(clock[pos+1][0]-clock[pos][0])*clock[pos][1]
+            if(elapsed+delta>at*96)break
+            elapsed+=delta;pos++
+          }
+          return begin+clock[pos][0]+(at*96-elapsed)/clock[pos][1]
+        }
+        const events=[]
+        for(const e of row.events){
+          const t=tick(e.at)
+          if(t>=map.ticks)break
+          events.push({...e,at:t})
+        }
+        if(events.length)result.push({id,begin,end:Math.min(tick(take.duration),map.ticks),bus:buses[row.slot],row:{...row,events}})
+      }
+    }
+    return result
+  }
+  // Render one dry mono lane at a time. Source time remains in microseconds.
+  // The current project clock is applied before synthesis, including A/B speed.
+  async function prepare(ctx,p,{speed=100,cancel=()=>false,group=-1,budget={left:1120}}={}){
+    if(!p.rackClips)return null
+    const map=Score.timeline(p),clips=[],sources=new Set(),scale=100/speed
+    const seconds=t=>map.secondsAt(t)*scale
+    const jobs=lanes(p,map).filter(l=>group===-1||Score.tracks[l.bus].group===group)
+    for(const l of jobs){
+      l.from=seconds(l.begin)
+      l.length=seconds(l.end)-l.from
+      budget.left-=l.length+1.5
+      if(l.length>120.000001||budget.left<0)throw Error('Shorten Rack placements to 120 seconds each and 1,120 seconds total across parts, including tails.')
+    }
+    for(const {row,from,length,bus} of jobs){
+      if(cancel())throw new DOMException('Cancelled','AbortError')
+      const duration=Math.max(1,Math.min(T.limit,Math.round(length*1e6)))
+      const events=row.events.map(e=>({...e,at:Math.min(duration,Math.round((seconds(e.at)-from)*1e6))}))
+      const samples=await T.render({format:'studio-rack-take/1',bpm:p.bpm,duration,reason:'stop',tracks:[{...row,events}]},44100,cancel)
+      if(!samples||cancel())throw new DOMException('Cancelled','AbortError')
+      const buffer=ctx.createBuffer(1,samples.length,44100)
+      buffer.copyToChannel(samples,0)
+      clips.push({bus,buffer,from})
+    }
+    // A slice begins at the absolute song position, including after seeks,
+    // A/B repeats, clock stalls and range exports. One shared mixer per bus.
+    function slice(context,input,start,end,when,duration){
+      const ratio=(end-start)/duration
+      if(!(ratio>0))return
+      for(const {bus,buffer,from} of clips){
+        const at=Math.max(start,from),until=Math.min(end,from+buffer.duration)
+        if(until<=at)continue
+        const dest=input(bus)
+        if(!dest)continue
+        const source=context.createBufferSource()
+        source.buffer=buffer;source.playbackRate.value=ratio
+        source.connect(dest)
+        sources.add(source)
+        source.onended=()=>{sources.delete(source);source.disconnect()}
+        source.start(when+(at-start)/ratio,at-from,until-at)
+      }
+    }
+    function step(graph,tick,when,duration){
+      if(tick>=map.ticks)return
+      slice(graph.ctx,i=>graph.parts[i].input,seconds(tick),seconds(tick+24),when,duration)
+    }
+    function range(context,input,bar,offset,duration,when){
+      const start=seconds(map.bars[bar-1].tick)+offset
+      slice(context,input,start,start+duration,when,duration)
+    }
+    function stop(){
+      for(const s of sources){s.stop();s.disconnect()}
+      sources.clear()
+    }
+    return {step,range,stop,map,buses:new Set(clips.map(c=>c.bus))}
+  }
+  return {validate,place,remove,lanes,prepare,buses,busNames}
+})()
+if(typeof module==='object')module.exports=RackClips
+
+;
+// Reuse the arrangement's clock. An unplaced scene uses bar one's map.
+'use strict'
+globalThis.KickCapture=(()=>{
+  function range(p,scene,bpm=p.bpm,occurrence=0){
+    const q=Score.snapshot(p)
+    if(!Number.isInteger(scene)||scene<0||scene>=Score.letters.length)throw Error('Choose a scene.')
+    if(!q.timing?.length)q.bpm=bpm
+    let bar=q.chaining?q.chain.indexOf(Score.letters[scene])+1:0
+    if(occurrence&&q.chaining&&q.chain[occurrence-1]===Score.letters[scene])bar=occurrence
+    if(!bar){bar=1;q.scene=scene;q.chaining=false}
+    const time=Score.timeline(q,bar,bar)
+    return {q,bar,time,seconds:time.seconds,meter:time.bars[0].meter}
+  }
+  // Store sub-tick offsets separately from the editable first-hit grid.
+  const index=new WeakMap()
+  function plan(t){
+    if(index.has(t))return index.get(t)
+    const row=Score.empty(22),steps=Array.from({length:t.steps},()=>({hits:[],moves:[]}))
+    row.length=Math.min(t.steps,row.length)
+    for(const e of t.events){
+      const i=Math.floor(e.at/24000),offset=e.at%24000/1000
+      if(e.id)steps[i].moves.push({offset,id:e.id,value:e.value})
+      else{
+        const {note,velocity}=e
+        steps[i].hits.push({offset,note,velocity,gate:12})
+        if(row.steps[i]?.note===null)Object.assign(row.steps[i],{note,velocity})
+      }
+    }
+    let patch=t.patch
+    for(const cell of steps){
+      cell.patch=patch
+      for(const e of cell.moves){
+        patch={...patch,[e.id]:e.value}
+        e.patch=patch
+      }
+    }
+    const data={row,steps};index.set(t,data)
+    return data
+  }
+  function validate(t){
+    const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max
+    const bad=()=>{throw Error('Invalid Kick placement.')}
+    if(!MidiDesk.shape(t,['scene','patch','events','steps'])||!int(t.scene,0,7)||!int(t.steps,1,32)||
+       !Array.isArray(t.events)||!int(t.events.length,1,16384))bad()
+    KickVoice.validate(t.patch)
+    let last=0
+    for(const e of t.events){
+      if(!e||!int(e.at,last,t.steps*24000-1))bad()
+      last=e.at
+      if(e.id){
+        if(!MidiDesk.shape(e,['at','id','value'])||!RackTape.validControl(3,e.id,e.value))bad()
+      }else if(!MidiDesk.shape(e,['at','note','velocity'])||!int(e.note,0,127)||!int(e.velocity,1,127))bad()
+    }
+    return t
+  }
+  function place(p,t,scene){
+    const {time}=range(p,scene),[row]=RackTape.extract(t,3).tracks
+    const events=[]
+    for(const e of row.events){
+      if(e.at>=time.seconds*1e6)break
+      const at=Math.min(time.ticks*1000-1,Math.round(time.tickAt(e.at/1e6)*1000))
+      if(e.type==='set')events.push({at,id:e.id,value:e.value})
+      if(e.type==='on')events.push({at,note:e.note,velocity:e.velocity})
+    }
+    if(!events.some(e=>e.note!==undefined))throw Error('First destination bar has no Kick attacks. Full take unchanged.')
+    p.kickSolo=validate({scene,patch:row.patch,steps:time.steps.length,events})
+    p.scenes[scene][22]=structuredClone(plan(p.kickSolo).row)
+  }
+  function events(p,scene,n,midi=false){
+    const t=p.kickSolo
+    if(!t||scene!==t.scene)return null
+    const {row,steps}=plan(t),current=p.scenes[scene][22]
+    // Editing a single cell takes precedence there. In long meters two
+    // positions can share a grid cell, but each keeps its own original hits.
+    const j=n%steps.length,i=j%row.length
+    const cell=current.steps[i]
+    if(current.length!==row.length||Object.keys(row.steps[i]).some(k=>cell[k]!==row.steps[i][k]))return null
+    return steps[j].hits.map(e=>({...e,offset:midi?Math.min(23,Math.round(e.offset)):e.offset}))
+  }
+  return {range,plan,place,validate,events}
+})()
+if(typeof module==='object')module.exports=KickCapture
+
+;
 // Musical data and clock arithmetic. Shared by the browser and the offline tests.
 'use strict'
 // CLI readers need the same patch and audio validation as the browser bundle.
@@ -1483,6 +3317,7 @@ if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='
   require('./solo_parts.js')
   require('./fm_capture.js')
   require('./rack_tape.js')
+  require('./rack_clips.js')
   require('./kick_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
@@ -1733,6 +3568,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const clips=!legacy&&p&&Object.hasOwn(p,'rackClips')
     const tape=!legacy&&p&&Object.hasOwn(p,'rackRecording')
     const kick=!legacy&&p&&Object.hasOwn(p,'kickSolo')
     const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
@@ -1747,7 +3583,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
+      ...(clips?{rackClips:null}:{}),...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
       ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
@@ -1763,6 +3599,7 @@ globalThis.Score = (() => {
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
     try{
+      if(clips)RackClips.validate(p.rackClips)
       if(tape)RackTape.validate(p.rackRecording)
       if(kick)KickCapture.validate(p.kickSolo)
     }catch{check(false)}

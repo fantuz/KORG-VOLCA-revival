@@ -109,6 +109,18 @@ globalThis.RackTape=(()=>{
     if(!tracks.length)throw Error('No recorded events on this strip.')
     return structuredClone({...t,tracks})
   }
+  // Interpolate a single pair into ordinary points. Existing take readers,
+  // MIDI, the Kick grid and offline engines all consume the same stepped data.
+  function ramp(t,index){
+    const q=structuredClone(t),row=q.tracks.find(r=>r.slot===3),a=row?.events[index]
+    if(a?.type!=='set')throw Error('Select the first Kick point.')
+    const b=row.events.find((e,i)=>i>index&&e.id===a.id)
+    if(!b||b.at-a.at<2||a.value===b.value)throw Error('Choose two distinct points on this control.')
+    const count=Math.min(b.at-a.at,Math.abs(b.value-a.value))
+    for(let i=1;i<count;i++)row.events.push({type:'set',id:a.id,at:Math.round(a.at+(b.at-a.at)*i/count),value:Math.round(a.value+(b.value-a.value)*i/count)})
+    row.events.sort((a,b)=>a.at-b.at||(a.type==='set'?0:1)-(b.type==='set'?0:1))
+    return validate(q)
+  }
   function edit(t,slot,index,change){
     const q=structuredClone(t),row=q.tracks.find(r=>r.slot===slot)
     if(!row||index!==-1&&row.events[index]?.type!=='set')throw Error('Choose a control point.')
@@ -123,6 +135,25 @@ globalThis.RackTape=(()=>{
   }
   // MIDI file export uses separate tracks, no device access. Model-specific
   // parameters without a factory CC remain in the full-resolution JSON.
+  function messages(row,end,send){
+    const i=row.slot,held=new Map(),spec=MidiDesk.spec(ids[i],voice(i))
+    const clear=at=>{
+      for(const n of held.values())send(at,128,n,0)
+      held.clear();send(at,176,64,0)
+    }
+    for(const e of row.events){
+      if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
+      if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
+      if(e.type==='clear')clear(e.at)
+      if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
+      if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
+      if(e.type==='set'){
+        const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
+        if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
+      }
+    }
+    clear(end)
+  }
   function midi(t){
     validate(t)
     const ppq=960,enc=new TextEncoder()
@@ -133,26 +164,12 @@ globalThis.RackTape=(()=>{
     const tempo=Math.round(60000000/t.bpm)
     const tracks=[part([0,255,81,3,tempo>>16,tempo>>8&255,tempo&255,...vlq(tick(t.duration)),255,47,0])]
     for(const row of t.tracks){
-      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i]),held=new Map()
-      const bytes=[0,255,3,title.length,...title],spec=MidiDesk.spec(ids[i],voice(i))
+      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i])
+      const bytes=[0,255,3,title.length,...title]
       let last=0
       const send=(at,op,k,v)=>{const x=tick(at);bytes.push(...vlq(x-last),op|channel,k,v);last=x}
-      const clear=at=>{
-        for(const n of held.values())send(at,128,n,0)
-        held.clear();send(at,176,64,0)
-      }
-      for(const e of row.events){
-        if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
-        if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
-        if(e.type==='clear')clear(e.at)
-        if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
-        if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
-        if(e.type==='set'){
-          const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
-          if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
-        }
-      }
-      clear(t.duration);bytes.push(0,255,47,0);tracks.push(part(bytes))
+      messages(row,t.duration,send)
+      bytes.push(0,255,47,0);tracks.push(part(bytes))
     }
     return Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,tracks.length,ppq>>8,ppq&255,...tracks.flat()])
   }
@@ -291,6 +308,6 @@ globalThis.RackTape=(()=>{
     for(let i=0;i<data.length;i++)view.setInt16(44+2*i,Math.round(Math.min(1,Math.max(-1,data[i]))*32767),true)
     return buf
   }
-  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,midi,renderRow,fmSpans,render,sweep,wav}
+  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,ramp,messages,midi,renderRow,fmSpans,render,sweep,wav}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.RackTape

@@ -19,7 +19,7 @@
   dlg.innerHTML=`
     <section class="rackHead">
       <div><small>VOLCA STUDIO &nbsp; / &nbsp; PERFORMANCE</small><h2 id="rackName">MIDI Rack</h2></div>
-      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
+      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackStage" aria-pressed="false" title="Enlarge the playing surface. Escape returns to the panel.">Full screen</button><button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
       <button id="rackPanic">Panic</button><button id="rackClose" aria-label="Close player">Close</button>
     </section>
     <div class="rackMain">
@@ -58,7 +58,7 @@
   }
   function strip([model,label,V,processor,channel],index){
     const fm=model==='fm',beats=model==='beats',kick=model==='kick',drum=model==='drum'
-    const pitched=kick||drum||model==='nubass',hit=beats||drum
+    const pitched=kick||drum||fm||model==='nubass',hit=beats||drum
     const names=fm?V.names:Object.keys(V.patches||V.kits)
     const preset=i=>fm?V.preset(i):{...V.defaults,...(V.patches||V.kits)[names[i]]}
     const row=document.createElement('div'),panel=document.createElement('section')
@@ -82,7 +82,7 @@
     ch.value=channel
     const choice=field('rackPreset'),custom=new Option('Custom','');custom.disabled=true
     names.forEach((name,i)=>choice.add(new Option(name,i)));choice.add(custom)
-    panel.querySelector('b').textContent=label
+    panel.querySelector('b').textContent=fm?'PATCH':label
     const display=panel.querySelector('output'),canvas=panel.querySelector('canvas')
     const s={index,row,tab,panel,canvas,model,V,processor,label,ch,port,patch:preset(0),velocity:100,muted:false,
       hint:'',pedal:false,voices:new Map(),pads:new Map(),node:null,gain:null,input:null}
@@ -149,14 +149,14 @@
       post(beats?{kit:s.patch}:{patch:s.patch})
       if(id==='octave')s.keys?.retune()
     }
-    s.paint=()=>controls.forEach(draw=>draw())
+    s.paint=()=>{controls.forEach(draw=>draw());s.paintFM?.()}
     s.replace=(patch,presetId='')=>{
       s.panic();s.desk.rearm();s.patch=patch;choice.value=presetId;s.paint()
       if(!fm)post(beats?{kit:patch}:{patch})
     }
     choice.onchange=()=>s.replace(preset(+choice.value),choice.value)
     for(const b of panel.querySelectorAll('.kickSave,.kickLoad'))b.hidden=!pitched
-    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:'volca-'+model+'-voice/1',patch:s.patch})
+    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:fm?'studio-fm-solo/1':'volca-'+model+'-voice/1',patch:s.patch})
     field('kickLoad').onclick=()=>field('kickFile').click()
     field('kickFile').onchange=async e=>{
       const file=e.target.files[0],id=++load;e.target.value=''
@@ -177,6 +177,20 @@
     const spec=s.desk.spec
     s.initial={profile:s.desk.profile(),patch:preset(0),muted:false,velocity:100}
     if(drum){
+      const label=document.createElement('label'),split=document.createElement('input')
+      split.type='checkbox';split.id='splitDrum'
+      label.append(split,' Split input · Ch 1–6')
+      label.title='Each channel selects a part. Save the Rack to keep this mode.'
+      field('rackPreset').after(label)
+      s.split=split
+      split.onchange=()=>{
+        if(conflict(s,s.input,+ch.value)){
+          split.checked=!split.checked
+          say('Split requires channels 1–6 on one free input. Choose another port.');return
+        }
+        s.panic();s.desk.reset();s.monitor.reset()
+        say(split.checked?'Drum · channels 1–6 select parts. Channel menu sets the export channel.':'Drum · single channel')
+      }
       const tabs=document.createElement('div')
       tabs.className='partTabs';field('rackDials').before(tabs)
       V.names.forEach((name,i)=>tabs.append(button((i+1)+' · '+name,()=>{
@@ -188,6 +202,8 @@
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
       if(drum)tag.dataset.part=id.match(/[1-6]$/)?.[0]||''
+      tag.dataset.parameter=id
+      if(fm&&id!=='velocity')name.textContent='OP '+id.slice(2)
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
       if(options)options.forEach((v,i)=>ctrl.add(new Option(v,i)))
       else{
@@ -201,37 +217,109 @@
         const value=read(id)
         ctrl.value=options?options.indexOf(value):value
         num.textContent=options?'':value
-        if(pitched&&!options)tag.style.setProperty('--angle',2.8*value+'deg')
+        if(!options)tag.style.setProperty('--angle',280*(value-Number(ctrl.min))/(ctrl.max-ctrl.min)+'deg')
       })
       tag.append(name,num,ctrl)
-      if(pitched&&!options){
+      if(!options){
         const dial=document.createElement('i')
         tag.insertBefore(dial,ctrl)
         let drag
         dial.onpointerdown=e=>{drag={id:e.pointerId,y:e.clientY,v:read(id)};dial.setPointerCapture(e.pointerId)}
         dial.onpointermove=e=>{
-          if(drag?.id===e.pointerId)write(id,Math.max(0,Math.min(100,Math.round(drag.v+drag.y-e.clientY))))
+          if(drag?.id===e.pointerId)write(id,Math.max(+ctrl.min,Math.min(+ctrl.max,Math.round(drag.v+(drag.y-e.clientY)*(ctrl.max-ctrl.min)/100))))
         }
         dial.onlostpointercapture=()=>{drag=null}
-        dial.ondblclick=()=>write(id,V.defaults[id])
+        dial.ondblclick=()=>write(id,fm?(id==='velocity'?100:preset(0).operators[+id.slice(2)-1].level):V.defaults[id])
       }
       field('rackDials').append(tag)
+    }
+    if(fm){
+      const route=document.createElement('select'),board=document.createElement('div')
+      board.className='fmPlate'
+      board.innerHTML='<strong>volca <em>fm</em></strong><span>6 operators · 3 voices</span><span class="fmDiagram" aria-label="Operator routing"></span>'
+      route.className='fmRouting';route.setAttribute('aria-label','Algorithm')
+      for(const [id,label] of Object.entries(StudioSynth.sixNames))route.add(new Option(label,id))
+      board.append(route)
+      field('rackScreen').before(board)
+      const fine=document.createElement('details')
+      fine.className='fmEditor'
+      fine.innerHTML='<summary>Operator tuning &amp; envelopes</summary><div></div>'
+      field('rackDials').after(fine)
+      const knobs=[]
+      for(let i=0;i<6;i++){
+        const group=document.createElement('fieldset')
+        group.innerHTML='<legend>OP '+(i+1)+'</legend>'
+        for(const [key,title,min,max,step] of [['ratio','Ratio',.25,12,.01],['attack','Attack ms',1,250,1],['decay','Decay ms',20,2000,1]]){
+          const label=document.createElement('label'),input=document.createElement('input')
+          label.append(title,input);group.append(label)
+          input.type='number';input.setAttribute('aria-label','OP '+(i+1)+' '+title)
+          Object.assign(input,{min,max,step})
+          knobs.push(()=>input.value=s.patch.operators[i][key])
+          input.onchange=()=>{
+            if(!tape.armed&&input.value&&input.checkValidity()){
+              s.patch.operators[i][key]=+input.value;choice.value=''
+            }
+            input.value=s.patch.operators[i][key]
+          }
+        }
+        fine.lastChild.append(group)
+      }
+      const diagram=field('fmDiagram')
+      s.paintFM=()=>{
+        knobs.forEach(f=>f())
+        const links=StudioSynth.graph(s.patch.algorithm)
+        route.value=s.patch.algorithm
+        diagram.replaceChildren()
+        const stack=(op)=>{
+          const from=links.flatMap((n,i)=>n===op?[stack(i)]:[])
+          return (from.length?(from.length===1?from[0]:'('+from.join('+')+')')+' → ':'')+(op+1)
+        }
+        for(const [i,target] of links.entries()){
+          if(target<0){
+            const line=document.createElement('span')
+            line.textContent=stack(i);diagram.append(line)
+          }
+          const label=field('rackDials').querySelector('[data-control="op'+(i+1)+'"]').parentElement
+          label.dataset.role=target<0?'OUT':'→ OP '+(target+1)
+        }
+      }
+      route.onchange=()=>{
+        if(!tape.armed){s.patch.algorithm=route.value;choice.value=''}
+        s.paintFM()
+      }
     }
     if(drum)field('partTabs').firstChild.click()
     s.notes=hit?V.notes:Array.from({length:12},(_,i)=>(kick?36:48)+i)
     s.notes.forEach((n,i)=>{
-      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,n)})
+      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,s.notes[i])})
       const cap=document.createElement('small');cap.textContent=letters[i].toUpperCase();b.append(cap)
-      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,n)}
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,s.notes[i])}
       b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release('p'+e.pointerId)
       field('rackPads').append(b);s.pads.set(n,b)
     })
-    s.receive=data=>{
+    if(fm){
+      const range=document.createElement('select')
+      range.setAttribute('aria-label','Keyboard octave')
+      for(let i=1;i<=6;i++)range.add(new Option('Octave '+i,i))
+      range.value=3
+      range.onchange=()=>{
+        s.panic();s.pads.clear()
+        s.notes=Array.from({length:12},(_,i)=>(+range.value+1)*12+i)
+        s.notes.forEach((n,i)=>{
+          const b=field('rackPads').children[i],cap=b.querySelector('small')
+          b.replaceChildren(pitch(n),cap);s.pads.set(n,b)
+        })
+      }
+      field('rackPreset').after(range)
+    }
+    s.receive=wire=>{
       const ready=owner?.state==='running'&&!!s.gain&&!s.muted
-      const action=s.desk.process(data,ready)
+      const data=s.split?.checked?V.split(wire,+ch.value):wire
+      const action=s.desk.process(data||wire,ready&&!!data,wire)
+      if(!data)return
       const [status,n,v]=data,chNo=(status&15)+1,op=status>>4
       if(status<240&&chNo!==+ch.value)return
-      s.monitor.receive(data,ready,action?.label)
+      s.monitor.receive(wire,ready,action?.label)
       if(!ready||action)return
       if(status===255||op===11&&(n===120||n>=123))return s.panic()
       if(data.length!==3)return
@@ -318,7 +406,7 @@
     // A pointer click inside one worklet block must still sound. MIDI
     // releases bypass this gesture-only minimum and retain their timing.
     const left=40-(performance.now()-item.began)
-    if(left>0&&item.slot.keys){
+    if(left>0&&(item.slot.keys||item.slot.model==='fm')){
       if(!item.timer)item.timer=setTimeout(()=>{if(held.get(id)===item){held.delete(id);item.slot.lift(id,item.n)}},left)
       return
     }
@@ -341,14 +429,15 @@
       g.clearRect(0,0,800,100)
       if(scope)scope.getFloatTimeDomainData(buf)
       else buf.fill(0)
-      g.beginPath();g.strokeStyle='#83ebcd';g.lineWidth=2
+      g.beginPath();g.strokeStyle=focus.model==='fm'?'#ff7452':'#83ebcd';g.lineWidth=2
       for(let i=0;i<800;i++)g.lineTo(i,50-105*buf[i])
       g.stroke()
     }
     animation=requestAnimationFrame(draw)
   }
   function conflict(s,input,n){
-    return !!input&&slots.some(t=>t!==s&&t.input===input&&+t.ch.value===n)
+    return !!input&&slots.some(t=>t!==s&&t.input===input&&
+      (s.split?.checked?+t.ch.value<=6:t.split?.checked?n<=6:+t.ch.value===n))
   }
   function unroute(s){
     const old=s.input
@@ -429,9 +518,9 @@
     }
     say(matches+' matched · '+skips+' unavailable, ambiguous or conflicting. Choose remaining inputs manually.')
   }
-  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:'studio-midi-rack/2',slots:slots.map(s=>({
+  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:slots.some(s=>s.split?.checked)?'studio-midi-rack/3':'studio-midi-rack/2',slots:slots.map(s=>({
     profile:{...s.desk.profile(),port:(s.input?.name||s.hint||s.desk.profile().port).slice(0,120)},
-    patch:s.patch,muted:s.muted,velocity:s.velocity
+    patch:s.patch,muted:s.muted,velocity:s.velocity,...(s.split?.checked?{split:true}:{})
   }))})
   $('rackLoad').onclick=()=>$('rackFile').click()
   $('rackFile').onchange=async e=>{
@@ -440,14 +529,15 @@
     try{
       if(f.size>262144)throw Error()
       const data=JSON.parse(await f.text())
-      const legacy=data?.format==='studio-midi-rack/1'
-      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&data.format!=='studio-midi-rack/2'||
+      const legacy=data?.format==='studio-midi-rack/1',split=data?.format==='studio-midi-rack/3'
+      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&!split&&data.format!=='studio-midi-rack/2'||
         !Array.isArray(data.slots)||data.slots.length!==(legacy?7:slots.length))throw Error()
       if(legacy)data.slots.push(...slots.slice(7).map(s=>s.initial))
       // Validate every slot before disturbing a live route or sounding note.
       const rows=data.slots.map((r,i)=>{
         const s=slots[i]
-        if(!MidiDesk.shape(r,['profile','patch','velocity','muted'])||!Number.isInteger(r.velocity)||
+        if(split&&s.split&&r?.split!==true)throw Error()
+        if(!MidiDesk.shape(r,['profile','patch','velocity','muted',...(split&&s.split?['split']:[])])||!Number.isInteger(r.velocity)||
           r.velocity<1||r.velocity>127||typeof r.muted!=='boolean')throw Error()
         const patch=s.model==='fm'?s.V.read({format:'studio-fm-solo/1',patch:r.patch}):
           s.model==='beats'?s.V.read({format:'volca-beats-kit/1',kit:r.patch}):s.V.validate(r.patch)
@@ -458,6 +548,7 @@
       if(id!==load||!dlg.open||solo||tape.armed)return
       for(const [i,r] of rows.entries()){
         const s=slots[i];unroute(s);s.hint=r.profile.port;s.ch.value=r.profile.channel
+        if(s.split)s.split.checked=split
         s.desk.apply(r.profile,true);s.velocity=r.velocity;s.replace(r.patch);s.mute(r.muted)
       }
       say('Nine sounds restored. Review channel assignments, then match ports or select inputs manually.')
@@ -482,6 +573,45 @@
     if(page)dlg.show();else dlg.showModal()
     waveform()
   }
+  function stage(enabled){
+    dlg.classList.toggle('stageView',enabled)
+    $('rackStage').setAttribute('aria-pressed',String(enabled))
+    $('rackStage').textContent=enabled?'Exit full screen':'Full screen'
+    if(enabled)dlg.scrollTop=0
+  }
+  let ownsScreen=false
+  async function setScreen(enabled){
+    const button=$('rackStage')
+    if(button.disabled)return
+    button.disabled=true
+    try{
+      if(enabled){
+        // The viewport layout also works when the host declines fullscreen.
+        stage(true)
+        if(!document.fullscreenElement){
+          try{
+            await document.documentElement.requestFullscreen()
+            ownsScreen=document.fullscreenElement===document.documentElement
+          }catch{}
+        }
+      }
+      if(!enabled||!dlg.open){
+        if(ownsScreen&&document.fullscreenElement===document.documentElement)
+          await document.exitFullscreen().catch(()=>{})
+        ownsScreen=false;stage(false)
+      }
+    }finally{button.disabled=false}
+  }
+  $('rackStage').onclick=()=>setScreen(!dlg.classList.contains('stageView'))
+  document.addEventListener('fullscreenchange',()=>{
+    if(ownsScreen&&!document.fullscreenElement){ownsScreen=false;stage(false)}
+  })
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&dlg.classList.contains('stageView')){
+      e.preventDefault();setScreen(false)
+    }
+  })
+  dlg.addEventListener('close',()=>setScreen(false))
   $('rackPanic').onclick=()=>{tape.stop('stop');panic();say('All voices released.')}
   $('rackExpand').onclick=()=>{
     // A single-player context has no other processors. Replace it before opening

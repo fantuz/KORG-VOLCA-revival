@@ -891,14 +891,42 @@ globalThis.StudioLongRehearsal=(()=>{
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
+  // Keep just the displayed metrics. Reversing the buffer order for the
+  // second duration must not discard either of the two shorter trials.
+  function bufferComparison(){
+    const sessions=new Map()
+    return r=>{
+      const key=[r.mode,r.workload,r.rate].join('/')
+      if(!sessions.has(key))sessions.set(key,new Map())
+      const series=sessions.get(key)
+      const gap=Math.round((r.playbackMs-r.audioClockMs)*10)/10
+      const stats=r.buffer+' · wall minus audio '+gap+' ms · '+r.lateVoices+' late voices · '+
+        r.restarts+' restarts · '+r.attacks+'/'+(r.cycles*20)+' probes'
+      const id=r.cycles+'/'+r.buffer
+      series.delete(id)
+      const previous=[...series.values()].reverse().find(x=>x.cycles===r.cycles)
+      series.set(id,{cycles:r.cycles,buffer:r.buffer,gap,stats})
+      let text=previous?'Previous '+previous.stats+' / Current '+stats+'. Test live response before changing Output.':
+        'Repeat with a different test buffer to compare. Your output setting stays unchanged.'
+      const pairs=[]
+      for(const quick of series.values()){
+        if(quick.cycles!==1)continue
+        const full=series.get('8/'+quick.buffer)
+        if(full)pairs.push(quick.buffer+' '+quick.gap+' / '+full.gap+' ms')
+      }
+      if(pairs.length)text+=' Wall minus audio over 7.5 s / 60 s · '+pairs.join(' · ')+'. Check the full run for stalls.'
+      return text
+    }
+  }
+
   function mount(root){
     const panel=document.createElement('details')
     panel.className='benchPanel'
     panel.id='tcLong'
     panel.innerHTML=`
-      <summary>One-minute rehearsal</summary>
+      <summary>Clock rehearsal · 7.5 s or one minute</summary>
       <fieldset id="tcLongControls">
-        <p>Check 32 continuous bars in 7/8 with 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <p>Check 4 or 32 continuous bars in 7/8 with 20 or 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
         <div class="actions">
           <label>Mode <select id="tcLongMode">
             <option value="balanced">Balanced</option>
@@ -912,6 +940,9 @@ globalThis.StudioLongRehearsal=(()=>{
           <label>Test buffer <select id="tcLongBuffer">
             <option value="">Current output</option><option value="interactive">Interactive</option>
             <option value="balanced">Balanced</option><option value="playback">Playback</option>
+          </select></label>
+          <label>Duration <select id="tcLongCycles">
+            <option value="8">60 s · 32 bars</option><option value="1">7.5 s · 4 bars</option>
           </select></label>
           <button id="tcLongRun">Run 60 s</button>
           <button id="tcLongCancel" hidden>Cancel rehearsal</button>
@@ -1014,18 +1045,12 @@ globalThis.StudioLongRehearsal=(()=>{
         (e.shiftMs!=null?' · start shift '+e.shiftMs+' ms':'')+
         (e.wakeMs!=null?' · wake gap '+e.wakeMs+' ms':''):''
     }
-    let prior
+    const rememberBuffer=bufferComparison()
+    el('Cycles').onchange=()=>el('Run').textContent='Run '+(+el('Cycles').value*7.5)+' s'
     function compareBuffer(r){
-      const line=el('Compare'),prev=prior
-      prior=r
+      const line=el('Compare')
+      line.textContent=rememberBuffer(r)
       line.hidden=false
-      if(!prev||[ 'mode','workload','cycles' ].some(k=>prev[k]!==r[k])||prev.buffer===r.buffer){
-        line.textContent='Repeat with a different test buffer to compare. Your output setting stays unchanged.'
-        return
-      }
-      const stats=q=>q.buffer+' · wall minus audio '+Math.round(q.playbackMs-q.audioClockMs)+' ms · '+
-        q.lateVoices+' late voices · '+q.restarts+' restarts · '+q.attacks+'/'+(q.cycles*20)+' probes'
-      line.textContent='Previous '+stats(prev)+' / Current '+stats(r)+'. Test live response before changing Output.'
     }
     function render(r){
       el('Compare').hidden=true
@@ -1146,7 +1171,7 @@ globalThis.StudioLongRehearsal=(()=>{
       revision++
       job=new AbortController()
       const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
-        'tcLongMode','tcLongLoad','tcLongBuffer','tcLongRun','tcLongOpen'].map($)
+        'tcLongMode','tcLongLoad','tcLongBuffer','tcLongCycles','tcLongRun','tcLongOpen'].map($)
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
@@ -1156,7 +1181,7 @@ globalThis.StudioLongRehearsal=(()=>{
       const running='Running silently. Keep Studio in the foreground…'
       status(running)
       try{
-        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,buffer:el('Buffer').value||undefined,
+        const report=await StudioBenchmark.rehearse({signal:job.signal,cycles:+el('Cycles').value,mode:el('Mode').value,workload:el('Load').value,buffer:el('Buffer').value||undefined,
           onRetry:ms=>status(ms?'Waiting '+(Math.ceil(ms/100)/10).toFixed(1)+' s before reopening Mac audio. You can cancel.':running),
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
           onRestart:r=>{
@@ -1194,5 +1219,5 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
+  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,bufferComparison,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()

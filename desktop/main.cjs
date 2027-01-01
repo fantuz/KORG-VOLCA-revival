@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os')
 
 // Keep this expectation in the launcher, independent of the two files that
 // a Windows replacement may have left from another edition.
-const releaseVersion = '2.50.0'
+const releaseVersion = '2.51.0'
 const edition = releaseVersion.replace(/\.0$/, '')
 function matchingEditor() {
   try {
@@ -39,7 +39,7 @@ const beatsURL = pathToFileURL(join(__dirname, 'beats.html')).href
 const keysURL = pathToFileURL(join(__dirname, 'keys-solo.html')).href
 const bassURL = pathToFileURL(join(__dirname, 'bass.html')).href
 const players = new Set([liveURL, soloURL, beatsURL, keysURL, bassURL,
-  ...['kick-solo.html','nubass.html','drum.html'].map(name=>pathToFileURL(join(__dirname,name)).href)])
+  ...['kick-solo.html','nubass.html','drum.html','fm-solo.html'].map(name=>pathToFileURL(join(__dirname,name)).href)])
 async function openLive(target=liveURL) {
   if (!players.has(target)) return
   const companion=companions.get(target)
@@ -361,7 +361,7 @@ app.whenReady().then(async () => {
     if(!control('rigPlan') || !control('ccThin') || !control('tcMatchMetric') ||
         typeof StudioTimingCompare.rollMatches!=='function' || !recalledPlan || lighter.removed!==1 ||
         repeatedSync[0].missing!==1 || archivePair26.instruments().length)
-      throw Error('Studio 2.50 synthetic rehearsal failed')
+      throw Error('Studio 2.51 synthetic rehearsal failed')
     const historyIndex=StudioArchiveHistory.encode(StudioArchiveHistory.append([],inspected))
     const historyRows=await StudioArchiveHistory.load(historyIndex,await RecoveryRig.hash(historyIndex))
     const historyMatch=await StudioArchiveHistory.verify(historyRows,[new Blob([sealed.data])])
@@ -376,7 +376,7 @@ app.whenReady().then(async () => {
         throw Error('Missing record comparison')
     }
     if(!control('tcOpenA') || !control('tcOpenB') || typeof StudioTimingCompare.review!=='function' ||
-        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.50 isolation check failed')
+        JSON.stringify(p)!==beforeLibrary || ports.access)throw Error('Studio 2.51 isolation check failed')
     control('prClose').click()
     const fmUnit=RecoveryRig.fixture(RigReferences).units.fm
     const bank=await RecoveryRig.inventory(fmUnit)
@@ -518,10 +518,11 @@ app.whenReady().then(async () => {
     if (process.env.STUDIO_SHORT_PAIR === '1') {
       // Match the short Chromium pair on this host. Reverse the buffer
       // order for the long pair to expose start-order effects.
-      receipt.shortPair = [await run('interactive',1),await run('playback',1)]
+      receipt.shortPair = [await run('playback',1),await run('interactive',1)]
     }
     if (control === 'before') receipt.bufferRehearsal = await run('playback')
     receipt.longRehearsal = await run('interactive')
+    if (process.env.STUDIO_INTEL_REPEAT === '1') receipt.intelRepeat = await run('interactive')
     if (control === 'after') receipt.bufferRehearsal = await run('playback')
   }
   holdAudio(false)

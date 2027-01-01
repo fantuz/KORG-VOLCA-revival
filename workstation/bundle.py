@@ -16,8 +16,8 @@ def render():
     for name in ("style", "rehearsal", "setlist", "pad", "maps", "rig", "samples", "synth", "preserve", "record_compare", "timing_compare", "automation", "fm_timeline", "../monotribe/controllers", "rack_player", "rack_recorder", "../monotribe/finish"):
         page = page.replace(f'<link rel="stylesheet" href="{name}.css">',
                             "<style>\n" + source(name + ".css") + "\n</style>")
-    for name in ("samples", "synth", "automation", "../monotribe/panel", "../monotribe/performance", "../monotribe/audio", "../monotribe/solo_keys", "../monotribe/voice", "../bass/voice", "../keys/voice", "../keys/capture", "../beats/voice", "../beats/capture", "solo_parts", "fm_capture", "rack_tape", "kick_capture", "project", "../monotribe/studio", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
-                 "recorder", "mix", "lmms", "session", "stems", "latency", "audio_health", "output_clock", "benchmark", "long_rehearsal", "solo_playback", "solo_transport", "app", "solo_panel", "../monotribe/midi_watch", "../monotribe/controllers", "fm_solo", "../kick/voice", "../nubass/voice", "../drum/voice", "rack_recorder", "rack_player", "../monotribe/finish", "panel", "tribe_motion", "tribe_original", "live", "maps", "automation_ui", "timing_compare", "rig", "output_ui", "arrange", "beatgrid", "exchange",
+    for name in ("samples", "synth", "automation", "../monotribe/panel", "../monotribe/performance", "../monotribe/audio", "../monotribe/solo_keys", "../monotribe/voice", "../bass/voice", "../keys/voice", "../keys/capture", "../beats/voice", "../beats/capture", "solo_parts", "fm_capture", "rack_tape", "rack_clips", "kick_capture", "project", "../monotribe/studio", "library", "import", "midi", "devices", "perform", "ports", "preflight", "loopback", "sound",
+                 "recorder", "mix", "lmms", "session", "stems", "latency", "audio_health", "output_clock", "benchmark", "long_rehearsal", "solo_playback", "solo_transport", "app", "solo_panel", "../monotribe/midi_watch", "../monotribe/controllers", "fm_solo", "fm_panel", "../kick/voice", "../nubass/voice", "../drum/voice", "rack_recorder", "rack_player", "../monotribe/finish", "panel", "tribe_motion", "tribe_original", "live", "maps", "automation_ui", "timing_compare", "rig", "output_ui", "arrange", "beatgrid", "exchange",
                  "rehearsal", "show", "setlist", "pad", "../recovery/rig_refs", "../recovery/preservation", "../recovery/rig", "../recovery/preview", "../recovery/transaction",
                  "fm_timeline", "fm_takes", "instrument_records", "checkpoints", "archive", "inspection", "archive_history", "archive_compare", "tribe_ranges", "tribe_sync",
                  "preservation_drill", "preserve"):
@@ -38,9 +38,10 @@ def player(kind, title):
 
     css = "\n".join(source(name + ".css") for name in
                     ("style", "../monotribe/controllers", "rack_player", "rack_recorder"))
+    voice = ("synth", "sound", "fm_solo") if kind == "fm" else (f"../{kind}/voice",)
     js = "\n;\n".join(source(name + ".js") for name in
                      ("../monotribe/midi_watch", "../monotribe/controllers", "../monotribe/solo_keys",
-                      f"../{kind}/voice", "rack_tape", "rack_recorder", "rack_player"))
+                      *voice, "rack_tape", "rack_recorder", "rack_player"))
     if "</script" in js.lower():
         raise ValueError("Unexpected script in player")
     return f"""<!doctype html>
@@ -55,6 +56,7 @@ def player(kind, title):
 <a href="bass.html" target="_blank" rel="noopener">Bass</a>
 <a href="keys-solo.html" target="_blank" rel="noopener">Keys</a>
 <a href="beats.html" target="_blank" rel="noopener">Beats</a>
+<a href="fm-solo.html" target="_blank" rel="noopener">FM</a>
 <a href="kick-solo.html" target="_blank" rel="noopener">Kick</a>
 <a href="nubass.html" target="_blank" rel="noopener">NuBass</a>
 <a href="drum.html" target="_blank" rel="noopener">Drum</a></nav>
@@ -69,8 +71,8 @@ const $=id=>document.getElementById(id)
 if __name__ == "__main__":
     page = render()
     SITE.parent.mkdir(exist_ok=True)
-    for kind, title in (("kick", "Kick"), ("nubass", "NuBass"), ("drum", "Drum")):
-        path = SITE.with_name("kick-solo.html" if kind == "kick" else kind + ".html")
+    for kind, title in (("fm", "FM"), ("kick", "Kick"), ("nubass", "NuBass"), ("drum", "Drum")):
+        path = SITE.with_name(kind + ("-solo" if kind in ("kick", "fm") else "") + ".html")
         path.write_text(player(kind, title), encoding="utf-8", newline="\n")
     for path in (PAGE, SITE):
         path.write_text(page, encoding="utf-8", newline="\n")

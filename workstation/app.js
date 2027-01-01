@@ -24,7 +24,7 @@ function button(parent,cls,label,title,action){
   return b
 }
 function download(filename,object){
-  const url=URL.createObjectURL(object instanceof Blob?object:new Blob([JSON.stringify(object,null,2)+'\n'],{type:'application/json'}))
+  const url=URL.createObjectURL(object instanceof Blob?object:new Blob([JSON.stringify(object,null,object?.rackClips?0:2)+'\n'],{type:'application/json'}))
   const a=document.createElement('a')
   a.download=filename;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -62,8 +62,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.50'
-  document.title='Volca Revival Studio 2.50 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.51'
+  document.title='Volca Revival Studio 2.51 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -160,7 +160,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.kickSolo||src.at(-1).kickSolo||p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.rackClips||src.at(-1).rackClips||p.kickSolo||src.at(-1).kickSolo||p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -1108,6 +1108,7 @@ function schedule(firstStamp){
       chaseFlux||globalThis.StudioRehearsal?.clickEnabled||sceneLaunch&&sceneLaunch.state!=='Reached');queued++){
     if(timing.observeStep(when,now)){
       if(graph.solo){graph.solo.close();graph.solo=null}
+      graph.rack?.stop()
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
       ports.silence(false);frames=[];chaseFlux=true
@@ -1178,6 +1179,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
+    graph.rack?.step(graph,tick,when,elapsed(24))
     if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
     if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
@@ -1235,6 +1237,16 @@ async function readyToPlay(generation,record=false,preview=null){
   const coldRecord=!ctx&&record
   await audio(false,coldPlay||coldRecord,coldRecord)
   if(generation!==transportGeneration)return false
+  if(!playing&&(p.rackClips||graph.rack)){
+    const owner=graph,cancel=()=>generation!==transportGeneration||graph!==owner
+    owner.rack?.stop();owner.rack=null
+    if(p.rackClips){
+      message('Preparing Rack parts…')
+      const rack=await RackClips.prepare(ctx,p,{cancel})
+      if(cancel())return false
+      owner.rack=rack
+    }
+  }
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
@@ -1330,6 +1342,7 @@ function halt(reset,interrupted=false){
   frames=[];playing=false
   if(ctx){
     if(graph?.solo){graph.solo.close();graph.solo=null}
+    graph?.rack?.stop()
     voices?.stop(ctx.currentTime)
     graph?.delay.delayTime.cancelScheduledValues(ctx.currentTime)
   }

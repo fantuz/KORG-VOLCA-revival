@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' data:; worker-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
-<title>Volca Revival Studio 2.50</title>
+<title>Volca Revival Studio 2.51</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#15171b;--card:#202329;--line:#383d46;--sub:#a8b1bd;--text:#f5f4f1;--on:#ff8554;--ink:#171a1e;--red:#ff626f;--mint:#79dec3;--mono:ui-monospace,Consolas,monospace}
@@ -1508,6 +1508,12 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
 #rackPlayer #rackRecord{color:#ff9888;border-color:#c56450}
 #rackPlayer #rackRecord[aria-pressed=true]{background:#e6443e;color:white}
 #kickDetach{margin-top:8px}
+#rackArrange{border-top:1px solid #3e4751;margin-top:10px;padding:0 0 8px}
+#rackLanes{display:flex;flex-wrap:wrap;gap:5px 8px;margin:8px 0}
+#rackLanes label,#rackPlaced .rackTools{border:1px solid #4c555c;padding:5px 8px;border-radius:4px}
+#rackLanes label:has(:checked){color:var(--aqua);border-color:var(--aqua)}
+#rackPlaced .rackTools button:first-of-type{margin-left:auto}
+#rackPlace{color:var(--aqua)}
 #tapeNote{font-size:13px;margin:7px 0;color:#afe1d7}
 #rackPlayer [hidden]{display:none!important}
 .partTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:6px 0 13px}
@@ -1557,6 +1563,69 @@ body[data-player] #rackPlayer{position:relative;inset:auto;margin:auto;max-heigh
  #rackPlayer.single .rackScreen output{font-size:14px}
  #rackPlayer .rackPanel{min-width:0}
 }
+
+/* Stage view keeps every control in the tab order, even without the Fullscreen API. */
+#rackPlayer.stageView,body[data-player] #rackPlayer.stageView{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;z-index:50;border:0;border-radius:0;padding:clamp(10px,2vw,32px)}
+#rackPlayer.stageView .rackPads button{min-height:clamp(68px,15vh,180px)}
+#rackPlayer.stageView .rackHead{position:sticky;top:0;z-index:8;background:#1d2028;padding:10px;border-radius:6px}
+#rackPlayer .rackPanel{min-width:0}
+#rackPlayer :is(button,select,input,summary):focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+#rackPlayer[data-face=keys]{--accent:#ffdb8e;--aqua:#f7e3bb;--rim:#ae8748}
+#rackPlayer[data-face=bass]{--accent:#ff9473;--aqua:#c4e8ff;--rim:#a6b2bd}
+#rackPlayer[data-face=beats]{--accent:#ff896a;--aqua:#fff2de;--rim:#c04739}
+#rackPlayer[data-face=monotribe]{--rim:#c06933}
+#rackPlayer .rackPanel:is([data-model=keys],[data-model=bass]) .rackDials label{background:linear-gradient(160deg,#dce0df,#959da6);color:#14161c;--accent:#8e230a}
+#rackPlayer .rackPanel[data-model=keys] .rackDials label{background:linear-gradient(140deg,#ffe2a1,#bc9056)}
+#rackPlayer .rackPanel[data-model=bass] label[data-parameter^=pitch] i{background:radial-gradient(at 32% 22%,#ee7460,#991d0f)}
+#rackPlayer .rackPanel[data-model=beats] .rackPads button:not(.lit){background:#282628;color:#fff3dc;border-radius:3px;border-top:3px solid #fe5933}
+#rackPlayer .rackPanel[data-model=monotribe] .rackDials label:is([data-parameter=cutoff],[data-parameter=peak]){background:#dad4c3;color:#19191b;--accent:#aa2c06}
+#rackPlayer[data-face=fm]{--accent:#ff815c;--aqua:#8fddfa;--rim:#ba4d3d}
+#rackPlayer[data-face=fm] .rackPanel{background:repeating-linear-gradient(#ffffff04 0 1px,transparent 1px 3px),linear-gradient(135deg,#33383f,#191c21 58%,#24262b);border:1px solid #56585d;border-radius:6px;padding:clamp(9px,1.3vw,18px);box-shadow:inset 0 -5px 0 #0a0c0f}
+.fmPlate{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-block:1px solid #b0523b;margin-top:10px;padding:9px 0;font:600 12px var(--mono)}
+.fmPlate strong{font:italic 900 28px/1 system-ui,sans-serif;letter-spacing:-.08em;color:#fff5df}
+.fmPlate em{color:var(--accent)}
+.fmPlate>span:first-of-type{color:var(--aqua);letter-spacing:.06em;text-transform:uppercase}
+.fmDiagram{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:1 0 auto;max-width:100%}
+.fmDiagram span{border-radius:3px;background:#161a20;padding:4px 7px;color:var(--accent)}
+#rackPlayer[data-face=fm] .rackScreen{background-color:#180f11;border:1px solid #c8553d;background-image:radial-gradient(#ff6a4544 1px,transparent 1px);background-size:6px 6px}
+#rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(7,minmax(0,1fr))}
+#rackPlayer[data-face=fm] .rackDials label{border-top:3px solid #e55536;border-bottom:1px solid #68696c;--accent:#ff805a}
+#rackPlayer[data-face=fm] .rackDials label[data-role="OUT"]{border-top-color:#83d6ed;--accent:#83d6ed}
+#rackPlayer[data-face=fm] .rackDials label:after{content:attr(data-role);height:14px;text-align:center;grid-column:1/-1;color:var(--accent);font:600 11px var(--mono)}
+#rackPlayer[data-face=fm] .rackDials label:first-child:after{content:'VELOCITY'}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child{font-size:0}
+#rackPlayer[data-face=fm] .rackDials label:first-child>span:first-child:before{font-size:12px;content:'VEL'}
+#rackPlayer[data-face=fm] .rackDials i{height:42px;width:42px;margin:11px 0}
+#rackPlayer[data-face=fm] .rackDials label:first-child i{background:radial-gradient(at 30% 20%,#ff8d6b,#bd3718 70%)}
+#rackPlayer[data-face=fm] .rackDials label:first-child i:before{background:#241822}
+.fmEditor{margin:10px 0 4px;font:13px var(--mono)}
+.fmEditor summary{cursor:pointer;color:var(--aqua)}
+.fmEditor>div{display:grid;margin:7px 0;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+.fmEditor fieldset{margin:0;min-width:0;border:1px solid #60636d;border-radius:4px}
+.fmEditor legend{color:var(--accent)}
+.fmEditor input{width:100%;min-width:0;margin:4px 0}
+#rackPlayer[data-face=fm] .rackPads{padding:6px;gap:2px;border:1px solid #53565a;border-radius:4px;background:#121519}
+#rackPlayer[data-face=fm] .rackPads button{border-radius:1px;border-top:3px solid #de5939;min-height:86px}
+#rackPlayer[data-face=fm] .rackPads button.lit{box-shadow:inset 0 5px 20px #ffce7d}
+@media(max-width:920px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ #rackPlayer[data-face=fm] .rackDials{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rackPlayer[data-face=fm] .rackDials label:first-child{grid-column:1/-1;grid-template-columns:42px 36px 1fr}
+ #rackPlayer[data-face=fm] .rackDials label:first-child input{grid-column:3}
+ #rackPlayer[data-face=fm] .rackDials label:first-child :is(i),#rackPlayer[data-face=fm] .rackDials label:first-child:after{display:none}
+ #rackPlayer[data-face=fm] .rackDials i{height:34px;width:34px}
+ #rackPlayer[data-face=fm] .rackPads button{min-height:58px}
+ #rackPlayer[data-face=fm] .rackDials label{padding:5px;grid-template-columns:minmax(0,1fr) auto}
+ #rackPlayer .rackDials label>span{overflow-wrap:anywhere}
+ .fmDiagram{flex-basis:100%}
+}
+
+#songLayers{margin:10px 0;color:#acbbca;max-height:210px;overflow:auto}
+#songLayers .layerRow{display:grid;grid-template-columns:minmax(112px,35%) 1fr;gap:10px;text-align:left;width:100%;align-items:center;background:#14191f;margin:5px 0;border:1px solid #414752;padding:7px 10px;color:#eff4ee;font:12px/1.4 var(--mono)}
+.layerLine{background:#282f39;border-radius:2px;overflow:hidden}
+.layerLine span{display:block;min-width:2px;height:16px;background:repeating-linear-gradient(90deg,#69cfb8 0 6px,#8ae5d4 6px 7px);border-radius:2px}
 </style>
 <style>
 /* A screen-print inspired by the yellow MONOTRIBE V2 overlay. */
@@ -1755,7 +1824,7 @@ body[data-tribe-finish=yellow]{--yellow-panel:repeating-linear-gradient(0deg,#ff
     <li><h3>Move the mix into REAPER or LMMS</h3><p>Export six instruments or 23 individual parts as aligned stereo WAVs. The ZIP includes project files for both applications.</p></li>
   </ul>
 </section>
-<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.50</span><span id="connections">Local software instruments · MIDI off</span>
+<footer><span id="edition">VOLCA REVIVAL &nbsp; / &nbsp; Web 2.51</span><span id="connections">Local software instruments · MIDI off</span>
  <nav hidden id="projectLinks" aria-label="Project links">
   <a id="projectHub" target="_blank" rel="noopener noreferrer" aria-label="Star on GitHub" title="Open this project on GitHub to star it">
    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.5l-5.7 3.1 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg>
@@ -2253,6 +2322,7 @@ body[data-tribe-finish=yellow]{--yellow-panel:repeating-linear-gradient(0deg,#ff
  <div class="actions" id="songButtons"></div>
  <div class="mapHead"><strong>Tempo &amp; meter</strong><small id="bars"></small></div>
  <div id="mapStrip" aria-label="Choose a bar"></div>
+ <div id="songLayers" hidden aria-label="Placed Rack parts"></div>
  <details id="cuePanel">
   <summary>Start on a step <small id="cueTime"></small></summary>
   <div id="cueLanes"><div id="cueLabels" aria-hidden="true"></div><div id="cueSteps" role="group" aria-label="Choose the playback start step"></div></div>
@@ -6441,6 +6511,399 @@ globalThis.FMCapture=(()=>{
 if(typeof module==='object'&&module.exports)module.exports=globalThis.FMCapture
 </script>
 <script>
+// Absolute seven-bit controller bindings. Shared by the Solo pages and each
+// Rack strip. No device access, MIDI output, storage or network in this core.
+'use strict'
+globalThis.MidiDesk=(()=>{
+  const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
+  const shape=(o,keys)=>plain(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
+  const seven=x=>Number.isInteger(x)&&x>=0&&x<=127
+  const usable=k=>seven(k)&&k<120&&k!==64
+  const short=x=>typeof x==='string'&&x.length<=120
+  const fmLevels=Array.from({length:6},(_,i)=>'op'+(i+1))
+  function spec(model,V){
+    const beats=model==='beats',fm=model==='fm'
+    const mapping=fm?{41:'velocity'}:beats?Object.fromEntries(V.controls.map((id,i)=>[40+i,id])):V.mapping
+    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon'&&k!=='drums')
+    const names={glide:'Portamento',rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',vcoEG:'VCO EG',
+      amount:'VCF EG',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3',...V?.labels}
+    if(beats){
+      names.time='Stutter time';names.depth='Stutter depth'
+      V.levels.forEach((id,i)=>names[id]=V.names[i]+' level')
+    }
+    if(fm)fmLevels.forEach((id,i)=>names[id]='Operator '+(i+1))
+    const name=k=>names[k]||k[0].toUpperCase()+k.slice(1)
+    const convert=(k,x)=>{
+      if(k==='velocity')return Math.max(1,x)
+      const items=V?.menus?.[k]
+      if(items)return items[Math.floor(items.length*x/128)]
+      return V?.convert?V.convert(k,x):Math.round(x*100/127)
+    }
+    // Map the actual patch value back to the nearest physical position.
+    // Pitch is nonlinear on Bass. Switches use the whole selected interval.
+    function position(k,value){
+      const menu=V?.menus?.[k]
+      if(menu)return Math.round((menu.indexOf(value)+.5)*128/menu.length-.5)
+      let best=0,diff=Infinity
+      for(let i=0;i<=127;i++){
+        const d=Math.abs(convert(k,i)-value)
+        if(d<diff){diff=d;best=i}
+      }
+      return best
+    }
+    function validate(p){
+      if(!shape(p,['format','model','name','channel','port','pickup','bindings','unit','firmware','kit'])||
+        p.format!=='studio-controller/1'||p.model!==model||![p.name,p.port,p.unit,p.firmware,p.kit].every(short)||
+        typeof p.pickup!=='boolean'||!Number.isInteger(p.channel)||p.channel<(fm?0:1)||p.channel>16||
+        (model==='monotribe'&&p.channel===10)||!plain(p.bindings)||
+        Object.entries(p.bindings).some(([k,v])=>!usable(+k)||String(+k)!==k||!targets.includes(v)))
+        throw Error('Invalid profile for '+model+'.')
+      return {...p,bindings:{...p.bindings}}
+    }
+    return {mapping,targets,convert,position,name,validate}
+  }
+  function create(spec,read,write){
+    let bindings={},pickup=false,armed=''
+    const gates=new Map()
+    function reset(){armed='';gates.clear()}
+    function configure(next,soft){bindings={...next};pickup=soft;reset()}
+    function arm(id){armed=spec.targets.includes(id)?id:''}
+    function process(data,channel,ready=true){
+      const [status,k,v]=data,ch=(status&15)+1
+      if(data.length!==3||status>>4!==11||!seven(v)||(channel&&ch!==channel)||!ready)return
+      if(k===121||k===120||k>=123){reset();return}
+      if(!usable(k))return
+      if(armed){
+        const id=armed
+        bindings[k]=id;reset()
+        return {learned:k,label:'Learned '+spec.name(id)+' · move again'}
+      }
+      const id=bindings[k]||spec.mapping[k]
+      if(!id)return
+      const value=spec.convert(id,v)
+      if(pickup){
+        const key=ch*128+k,current=read(id)
+        let gate=gates.get(key)
+        if(!gate||current!==gate.value){
+          gate={value:current,target:spec.position(id,current),open:false}
+          gates.set(key,gate)
+        }
+        if(!gate.open){
+          const delta=v-gate.target
+          gate.open=value===current||Math.abs(delta)<=1||gate.last*delta<=0
+          gate.last=delta
+          if(!gate.open)return {label:spec.name(id)+' · pickup '+(delta<0?'↑ ':'↓ ')+gate.target}
+        }
+        gate.value=value
+      }
+      return {label:write(id,value,ch,v)===false?'Locked during recording':spec.name(id)}
+    }
+    return {reset,process,configure,arm,get armed(){return armed},get bindings(){return {...bindings}},get pickup(){return pickup}}
+  }
+  // Aggregate observations only. Never retain SysEx, MIDI IDs, event order,
+  // wall-clock timestamps or a performance that could be replayed.
+  function fingerprint(meta){
+    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,activeSense:0,position:{count:0}}
+    function add(data){
+      const [s,k,v]=data
+      if(data.length===1){
+        const key={248:'clock',250:'start',251:'continue',252:'stop',254:'activeSense'}[s]
+        if(key)report[key]++
+        return
+      }
+      if(data.length===3&&s===242&&seven(k)&&seven(v)){
+        const x=k+128*v,p=report.position
+        p.count++;p.min=Math.min(p.min??x,x);p.max=Math.max(p.max??x,x)
+        return
+      }
+      if(data.length!==3||!Number.isInteger(s)||![8,9,11,14].includes(s>>4)||!seven(k)||!seven(v))return
+      const ch=(s&15)+1,row=report.channels[ch]??={notes:0,releases:0,bends:0,cc:{}}
+      if(s>>4===11){
+        const range=row.cc[k]??={count:0,min:v,max:v}
+        range.count++;range.min=Math.min(range.min,v);range.max=Math.max(range.max,v)
+      }else if(s>>4===14)row.bends++
+      else if(s>>4===8||!v)row.releases++
+      else{
+        row.notes++;row.low=Math.min(row.low??127,k);row.high=Math.max(row.high??0,k)
+      }
+    }
+    return {report,add}
+  }
+  function observation(r){
+    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295
+    const keys=['format','model','port','unit','firmware','kit','channels','clock','start','continue','stop']
+    if(!shape(r,keys.concat(Object.hasOwn(r??{},'activeSense')?['activeSense']:[],Object.hasOwn(r??{},'position')?['position']:[]))||
+       r.format!=='studio-midi-observation/1'||!['keys','beats','fm','monotribe','kick','bass','nubass','drum'].includes(r.model)||
+       ![r.port,r.unit,r.firmware,r.kit].every(short)||![r.clock,r.start,r.continue,r.stop].every(count)||!plain(r.channels))
+      throw Error('Choose an exported hardware observation.')
+    const valid=(n,min,max)=>String(+n)===n&&Number.isInteger(+n)&&+n>=min&&+n<=max
+    const range=(row,n)=>shape(row,['min','max','count'])&&count(row.count)&&row.count>0&&
+      count(row.min)&&count(row.max)&&row.min<=row.max&&row.max<=n
+    if(r.activeSense!==undefined&&!count(r.activeSense))throw Error('Invalid sensing count.')
+    if(r.position!==undefined&&!(shape(r.position,['count'])&&r.position.count===0)&&!range(r.position,16383))
+      throw Error('Invalid position summary.')
+    for(const [ch,x] of Object.entries(r.channels)){
+      if(!valid(ch,1,16)||!plain(x)||!shape(x,['notes','releases','bends','cc',...(x.notes?['low','high']:[])])||
+         ![x.notes,x.releases,x.bends].every(count)||x.notes&&(!seven(x.low)||!seven(x.high)||x.low>x.high)||
+         !plain(x.cc)||Object.entries(x.cc).some(([cc,v])=>!valid(cc,0,127)||!range(v,127)))
+        throw Error('Invalid observed channel.')
+    }
+    return r
+  }
+  function compare(a,b){
+    function fields(raw){
+      const r=observation(raw),m=new Map()
+      for(const k of ['model','unit','firmware','kit','port','clock','start','continue','stop'])m.set(k,String(r[k]??'–'))
+      const describe=x=>x.count?x.min+'–'+x.max+' ×'+x.count:'0'
+      m.set('activeSense',String(r.activeSense??'unreported'))
+      m.set('position',r.position?describe(r.position):'unreported')
+      for(const [ch,row] of Object.entries(r.channels)){
+        const prefix='Ch '+ch+' '
+        m.set(prefix+'notes',row.notes?row.low+'–'+row.high+' ×'+row.notes:'0')
+        m.set(prefix+'releases',String(row.releases));m.set(prefix+'bends',String(row.bends))
+        for(const [cc,v] of Object.entries(row.cc))m.set(prefix+'CC '+cc,describe(v))
+      }
+      return m
+    }
+    const left=fields(a),right=fields(b),changes=[]
+    for(const key of new Set([...left.keys(),...right.keys()])){
+      const before=left.get(key)??'unseen',after=right.get(key)??'unseen'
+      if(before!==after)changes.push({key,before,after})
+    }
+    return {format:'studio-observation-comparison/1',changes}
+  }
+  return {spec,create,fingerprint,shape,observation,compare}
+})()
+if(typeof module==='object'&&module.exports)module.exports=globalThis.MidiDesk
+if(typeof document!=='undefined'){
+  MidiDesk.save=(name,data)=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}))
+    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+  }
+  MidiDesk.mount=(watch,{model,V,port,channel,read,write,change,locked=()=>false})=>{
+    const spec=MidiDesk.spec(model,V),core=MidiDesk.create(spec,read,write)
+    const ui=document.createElement('details')
+    ui.className='controlDesk'
+    ui.innerHTML=`<summary>MIDI Learn · Profiles · Hardware fingerprint</summary>
+      <div class="deskLine">
+        <label>Target <select data-target></select></label>
+        <button data-learn>Learn CC</button>
+        <label><input type="checkbox" data-pickup> Soft takeover</label>
+        <select data-list aria-label="Learned controllers"></select>
+        <button data-remove>Forget CC</button>
+      </div>
+      <div data-hint role="status">Choose a target, press Learn CC and turn one knob. Pickup waits until the knob reaches the current value.</div>
+      <div class="deskLine">
+        <label>Name <input data-name maxlength="60" placeholder="My instrument"></label>
+        <button data-store>Save locally</button><select data-local aria-label="Local profiles"></select>
+        <button data-recall>Recall</button><button data-delete>Delete</button>
+        <button data-export>Export profile</button><button data-import>Import profile</button>
+        <input data-file hidden type="file" accept=".json">
+      </div>
+      <details class="deskEvidence"><summary>Hardware fingerprint · Observe this input</summary>
+        <p>Optional labels go in your files. Listen to all channels on this port before mapping. No notes are replayed. A silent knob may send no MIDI.</p>
+        <div class="deskLine">
+          <label>Unit <input data-unit maxlength="60" placeholder="Unit A"></label>
+          <label>Firmware <input data-firmware maxlength="60" placeholder="Unknown"></label>
+          <label>OUT kit <input data-kit maxlength="60" placeholder="Unknown"></label>
+          <button data-scan>Start observation</button><button data-report disabled>Export observations</button>
+        </div>
+        <div data-observed>No observations yet.</div>
+        <div class="deskLine"><button data-load-a>Open reference A</button><input type="file" hidden data-obs-a accept=".json">
+          <button data-load-b disabled>Compare file B</button><input type="file" hidden data-obs-b accept=".json">
+          <button data-compare-current>Compare stopped observation</button><button data-diff disabled>Save differences</button></div>
+        <div data-compared role="status">Compare two local reports. Unseen means absent from this observation.</div>
+      </details>`
+    watch.after(ui)
+    const el=k=>ui.querySelector('[data-'+k+']'),hint=s=>el('hint').textContent=s
+    const fields=['name','unit','firmware','kit']
+    const meta=()=>Object.fromEntries(fields.map(k=>[k,el(k).value.trim()]))
+    let lastPort='',observation,active=false,frame=0,ticket=0
+    const selected=()=>port.value?port.selectedOptions[0]?.textContent.slice(0,120)||'':''
+    const profile=()=>({format:'studio-controller/1',model,...meta(),channel:+channel.value,port:selected()||lastPort,
+      pickup:core.pickup,bindings:core.bindings})
+    function render(){
+      el('learn').textContent=core.armed?'Cancel Learn':'Learn CC'
+      el('learn').setAttribute('aria-pressed',String(!!core.armed))
+      el('pickup').checked=core.pickup
+      const list=Object.entries(core.bindings)
+      el('list').replaceChildren(...(list.length?list.map(([k,id])=>new Option('CC '+k+' → '+spec.name(id),k)):[new Option('No overrides','')]))
+      el('remove').disabled=!list.length
+    }
+    function report(){
+      frame=0
+      const r=observation.report,lines=[]
+      for(const [ch,row] of Object.entries(r.channels)){
+        const counts=Object.entries(row.cc).map(([k,v])=>'CC '+k+' ['+v.min+'–'+v.max+'] ×'+v.count)
+        lines.push('Ch '+ch+' · '+row.notes+' on / '+row.releases+' off · '+row.bends+' bends'+(counts.length?' · '+counts.join(' · '):''))
+      }
+      if(r.clock||r.start||r.stop||r.continue)lines.push('Clock '+r.clock+' · Start '+r.start+' · Continue '+r.continue+' · Stop '+r.stop)
+      if(r.activeSense)lines.push('Active Sensing ×'+r.activeSense)
+      if(r.position.count)lines.push('Song position ['+r.position.min+'–'+r.position.max+'] ×'+r.position.count)
+      el('observed').textContent=r.port+' · '+(active?'Listening':'Stopped')+'\n'+(lines.join('\n')||'No supported messages observed.')
+    }
+    function stop(){
+      if(!active)return
+      active=false;el('scan').textContent='Start observation';el('report').disabled=false
+      cancelAnimationFrame(frame);report()
+    }
+    function reset(){
+      stop();core.reset();render();ticket++
+      hint('Choose a target and turn one knob after pressing Learn CC.')
+    }
+    function process(data,ready=true,wire=data){
+      if(active){
+        observation.add(wire)
+        if(!frame)frame=requestAnimationFrame(report)
+      }
+      const before=core.armed,result=core.process(data,+channel.value,ready)
+      if(before&&!core.armed){
+        render()
+        if(result?.learned!==undefined){
+          el('list').value=String(result.learned)
+          hint('CC '+result.learned+' → '+spec.name(before)+'. Save your profile to keep this assignment.')
+        }else hint('Learn cancelled.')
+      }
+      return result
+    }
+    function apply(raw,group=false){
+      const p=spec.validate(raw)
+      if(!group){
+        if(locked())throw Error('Finish recording first.')
+        if(port.value&&p.port&&selected()!==p.port)throw Error('Choose '+p.port+' or disconnect this input before recall.')
+        if(+channel.value!==p.channel)change(p.channel)
+      }
+      reset()
+      for(const k of fields)el(k).value=p[k]
+      lastPort=p.port
+      core.configure(p.bindings,p.pickup);render()
+      hint('Profile loaded. Channel '+(p.channel||'All')+(p.port?' · '+p.port:'')+(port.value?'':' · Select an input to play.'))
+    }
+    for(const k of spec.targets)el('target').add(new Option(spec.name(k),k))
+    if(spec.targets.includes('cutoff'))el('target').value='cutoff'
+    el('target').onchange=()=>{core.arm('');render();hint('Press Learn CC, then move a knob.')}
+    el('learn').onclick=()=>{
+      if(!port.value){hint('Enable MIDI and select an input first.');return}
+      core.arm(core.armed?'':el('target').value);render()
+      hint(core.armed?'Move one absolute knob on the selected channel. Sustain and channel commands are reserved.':'Learn cancelled.')
+    }
+    el('pickup').onchange=()=>{core.configure(core.bindings,el('pickup').checked);render();hint(core.pickup?'Pickup enabled. Follow the arrow in the monitor.':'Knobs now apply immediately.')}
+    el('remove').onclick=()=>{
+      const map=core.bindings
+      delete map[el('list').value];core.configure(map,core.pickup);render();hint('Factory assignment restored for that CC.')
+    }
+    const key='studio.controller.1.'+model
+    function stored(){
+      const bank=JSON.parse(localStorage.getItem(key)||'[]')
+      if(!Array.isArray(bank))throw Error('Invalid local profiles.')
+      return bank.map(spec.validate)
+    }
+    function refresh(bank,name){
+      el('local').replaceChildren(...(bank.length?bank.map(p=>new Option(p.name,p.name)):[new Option('No profiles','')]))
+      if(name)el('local').value=name
+      el('recall').disabled=el('delete').disabled=!bank.length
+    }
+    function loadBank(){try{refresh(stored())}catch{refresh([]);hint('Local storage unavailable. Use profile files.')}}
+    el('local').onpointerdown=()=>{
+      const name=el('local').value
+      try{const rows=stored();refresh(rows,rows.some(p=>p.name===name)?name:'')}catch{}
+    }
+    for(const action of ['store','recall','delete'])el(action).onclick=()=>{
+      try{
+        const bank=stored(),saving=action==='store',name=saving?meta().name:el('local').value
+        if(!name)return hint('Enter a profile name first.')
+        if(action==='recall')return apply(bank.find(p=>p.name===name))
+        const rows=bank.filter(p=>p.name!==name)
+        if(rows.length<bank.length&&!confirm((saving?'Replace ':'Delete ')+name+'?'))return
+        if(saving)rows.push(spec.validate(profile()))
+        localStorage.setItem(key,JSON.stringify(rows));refresh(rows,saving?name:'')
+        hint(saving?'Saved on this device.':'Local profile deleted.')
+      }catch(e){hint(e.message||'Use profile files instead.')}
+    }
+    el('export').onclick=()=>MidiDesk.save(model+'-controller.json',profile())
+    el('import').onclick=()=>el('file').click()
+    el('file').onchange=async e=>{
+      const file=e.target.files[0],id=++ticket;e.target.value=''
+      if(!file)return
+      try{
+        if(file.size>32768)throw Error('Profile too large.')
+        const p=JSON.parse(await file.text())
+        if(id===ticket)apply(p)
+      }catch(err){if(id===ticket)hint(err.message)}
+    }
+    el('scan').onclick=()=>{
+      if(active)return stop()
+      if(!port.value)return hint('Select an input before observing it.')
+      const {unit,firmware,kit}=meta()
+      observation=MidiDesk.fingerprint({unit,firmware,kit,model,port:selected()})
+      active=true;el('scan').textContent='Stop observation';el('report').disabled=true;report()
+    }
+    el('report').onclick=()=>MidiDesk.save(model+'-observed-midi.json',observation.report)
+    let baseline,second,diff,reading=0
+    function compareWith(next){
+      if(!baseline)throw Error('Open a reference observation first.')
+      const result=MidiDesk.compare(baseline,next)
+      second=next;diff=result
+      el('compared').textContent=result.changes.length?result.changes.map(x=>x.key+' · '+x.before+' → '+x.after).join('\n'):
+        'Same reported counts, labels and ranges. Device identity is unknown.'
+      el('diff').disabled=false
+    }
+    for(const side of ['a','b']){
+      el('load-'+side).onclick=()=>el('obs-'+side).click()
+      el('obs-'+side).onchange=async e=>{
+        const f=e.target.files[0],id=++reading;e.target.value=''
+        if(!f)return
+        try{
+          if(f.size>262144)throw Error('Observation file too large.')
+          const r=MidiDesk.observation(JSON.parse(await f.text()))
+          if(id!==reading)return
+          if(side==='a'){
+            baseline=r;second=diff=null
+            el('diff').disabled=true;el('load-b').disabled=false
+            el('compared').textContent='Reference · '+r.model+' '+(r.unit||r.port)+' · Open B or use the stopped observation.'
+          }else compareWith(r)
+        }catch(err){if(id===reading)el('compared').textContent=err instanceof SyntaxError?'Invalid observation file.':err.message}
+      }
+    }
+    el('compare-current').onclick=()=>{
+      reading++
+      if(active||!observation){el('compared').textContent='Capture and stop an observation first.';return}
+      try{compareWith(observation.report)}catch(e){el('compared').textContent=e.message}
+    }
+    el('diff').onclick=()=>{if(diff&&second)MidiDesk.save(model+'-comparison.json',diff)}
+    render();loadBank()
+    return {process,reset,profile,apply,spec,ui,rearm:()=>{core.reset();render()},forgetPort:()=>{lastPort=''},get armed(){return core.armed}}
+  }
+}
+</script>
+<script>
+// Original six-operator Studio programs. Only the numeric operator patch
+// crosses into a project. The local input is never forwarded to an output.
+'use strict'
+globalThis.FMSolo=(()=>{
+  const programs=[
+    ['Arc light','trios6',[1,87,2,620],[2,57,2,340],[3,31,1,125],[2.01,60,4,520],[5,42,1,265],[1,14,9,620]],
+    ['Felt piano','pairs6',[1,85,3,765],[1,40,1,310],[2,45,8,610],[2,35,3,216],[4.01,33,1,190],[6,22,2,144]],
+    ['Glass tide','fan6',[1,85,48,1300],[1.99,23,30,1250],[3.01,18,124,925],[2.5,14,28,645],[4,5,165,810],[1,25,40,620]],
+    ['Low current','cascade6',[1,92,3,460],[1,61,4,490],[.5,42,2,315],[2,26,1,230],[3,31,2,90],[1,19,1,154]]
+  ]
+  const names=programs.map(row=>row[0])
+  function preset(index){
+    const [,algorithm,...ops]=programs[index]
+    return {algorithm,operators:ops.map(([ratio,level,attack,decay])=>({ratio,level,attack,decay}))}
+  }
+  function read(file){
+    if(!file||file.format!=='studio-fm-solo/1'||Object.keys(file).length!==2||
+      !StudioSynth.validate('fm',file.patch)||file.patch.operators.length!==6)
+      throw Error('Open a six-operator Studio FM Solo patch.')
+    return structuredClone(file.patch)
+  }
+  return {preset,names,read}
+})()
+if(typeof module==='object')module.exports=globalThis.FMSolo
+</script>
+<script>
 // One microsecond timeline for the Rack. Routes, device labels and learned
 // CC numbers stay in the controller profile, separate from performance data.
 'use strict'
@@ -6552,6 +7015,18 @@ globalThis.RackTape=(()=>{
     if(!tracks.length)throw Error('No recorded events on this strip.')
     return structuredClone({...t,tracks})
   }
+  // Interpolate a single pair into ordinary points. Existing take readers,
+  // MIDI, the Kick grid and offline engines all consume the same stepped data.
+  function ramp(t,index){
+    const q=structuredClone(t),row=q.tracks.find(r=>r.slot===3),a=row?.events[index]
+    if(a?.type!=='set')throw Error('Select the first Kick point.')
+    const b=row.events.find((e,i)=>i>index&&e.id===a.id)
+    if(!b||b.at-a.at<2||a.value===b.value)throw Error('Choose two distinct points on this control.')
+    const count=Math.min(b.at-a.at,Math.abs(b.value-a.value))
+    for(let i=1;i<count;i++)row.events.push({type:'set',id:a.id,at:Math.round(a.at+(b.at-a.at)*i/count),value:Math.round(a.value+(b.value-a.value)*i/count)})
+    row.events.sort((a,b)=>a.at-b.at||(a.type==='set'?0:1)-(b.type==='set'?0:1))
+    return validate(q)
+  }
   function edit(t,slot,index,change){
     const q=structuredClone(t),row=q.tracks.find(r=>r.slot===slot)
     if(!row||index!==-1&&row.events[index]?.type!=='set')throw Error('Choose a control point.')
@@ -6566,6 +7041,25 @@ globalThis.RackTape=(()=>{
   }
   // MIDI file export uses separate tracks, no device access. Model-specific
   // parameters without a factory CC remain in the full-resolution JSON.
+  function messages(row,end,send){
+    const i=row.slot,held=new Map(),spec=MidiDesk.spec(ids[i],voice(i))
+    const clear=at=>{
+      for(const n of held.values())send(at,128,n,0)
+      held.clear();send(at,176,64,0)
+    }
+    for(const e of row.events){
+      if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
+      if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
+      if(e.type==='clear')clear(e.at)
+      if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
+      if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
+      if(e.type==='set'){
+        const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
+        if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
+      }
+    }
+    clear(end)
+  }
   function midi(t){
     validate(t)
     const ppq=960,enc=new TextEncoder()
@@ -6576,26 +7070,12 @@ globalThis.RackTape=(()=>{
     const tempo=Math.round(60000000/t.bpm)
     const tracks=[part([0,255,81,3,tempo>>16,tempo>>8&255,tempo&255,...vlq(tick(t.duration)),255,47,0])]
     for(const row of t.tracks){
-      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i]),held=new Map()
-      const bytes=[0,255,3,title.length,...title],spec=MidiDesk.spec(ids[i],voice(i))
+      const i=row.slot,channel=row.channel-1,title=enc.encode(names[i])
+      const bytes=[0,255,3,title.length,...title]
       let last=0
       const send=(at,op,k,v)=>{const x=tick(at);bytes.push(...vlq(x-last),op|channel,k,v);last=x}
-      const clear=at=>{
-        for(const n of held.values())send(at,128,n,0)
-        held.clear();send(at,176,64,0)
-      }
-      for(const e of row.events){
-        if(e.type==='on'){send(e.at,144,e.note,e.velocity);held.set(e.key,e.note)}
-        if(e.type==='off'){send(e.at,128,held.get(e.key),0);held.delete(e.key)}
-        if(e.type==='clear')clear(e.at)
-        if(e.type==='pedal'||e.type==='reset')send(e.at,176,e.type==='pedal'?64:121,e.value)
-        if(e.type==='bend')send(e.at,224,e.value&127,e.value>>7)
-        if(e.type==='set'){
-          const cc=Object.keys(spec.mapping).find(k=>spec.mapping[k]===e.id)
-          if(cc!==undefined)send(e.at,176,+cc,spec.position(e.id,e.value))
-        }
-      }
-      clear(t.duration);bytes.push(0,255,47,0);tracks.push(part(bytes))
+      messages(row,t.duration,send)
+      bytes.push(0,255,47,0);tracks.push(part(bytes))
     }
     return Uint8Array.from([77,84,104,100,0,0,0,6,0,1,0,tracks.length,ppq>>8,ppq&255,...tracks.flat()])
   }
@@ -6734,9 +7214,138 @@ globalThis.RackTape=(()=>{
     for(let i=0;i<data.length;i++)view.setInt16(44+2*i,Math.round(Math.min(1,Math.max(-1,data[i]))*32767),true)
     return buf
   }
-  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,midi,renderRow,fmSpans,render,sweep,wav}
+  return {names,ids,voice,limit,validate,readPatch,validControl,recorder,extract,edit,ramp,messages,midi,renderRow,fmSpans,render,sweep,wav}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.RackTape
+</script>
+<script>
+// Rack takes are immutable. A clip stores its placement clock, so later
+// tempo edits move the original events without stretching a rendered wave.
+'use strict'
+globalThis.RackClips=(()=>{
+  const T=RackTape, buses=[3,0,12,22,1,4,8,2,13]
+  const busNames=['Keys','Bass 1','Beats kick','Kick','Bass 2','Tribe A','Tribe B','Bass 3','Beats snare']
+  const requireThat=ok=>{if(!ok)throw Error('Check Rack placements. Use up to 32 clips and 32,768 events.')}
+  function validate(clips){
+    requireThat(Array.isArray(clips)&&clips.length&&clips.length<=32)
+    let events=0,parts=0
+    for(const c of clips){
+      requireThat(MidiDesk.shape(c,['bar','take','clock'])&&Number.isInteger(c.bar)&&c.bar>=1&&c.bar<=256&&
+        Array.isArray(c.clock)&&c.clock.length&&c.clock.length<=8192)
+      T.validate(c.take)
+      for(const row of c.take.tracks)requireThat(++parts<=224&&row.events.length&&(events+=row.events.length)<=32768)
+      let last=-1
+      for(const point of c.clock){
+        requireThat(Array.isArray(point)&&point.length===2)
+        const [at,us]=point
+        requireThat(Number.isInteger(at)&&at>last&&at<=256*32*24&&(last>=0||at===0)&&Number.isFinite(us)&&us>=250000&&us<=1500000)
+        last=at
+      }
+    }
+    return clips
+  }
+  function place(p,take,slots,bar){
+    const copy=T.extract(take,-1)
+    copy.tracks=copy.tracks.filter(r=>slots.includes(r.slot))
+    if(!copy.tracks.length)throw Error('Select at least one recorded part.')
+    const map=Score.timeline(p,bar),clock=map.events.filter(e=>e.us&&map.secondsAt(e.tick)<take.duration/1e6).map(e=>[e.tick,e.us])
+    const clips=validate([...(p.rackClips||[]),{bar,take:copy,clock}])
+    const next={...p,rackClips:clips,rackRecording:T.extract(take,-1)}
+    if(new TextEncoder().encode(JSON.stringify(next)).length>4194304)throw Error('Project exceeds 4 MiB. Place fewer tracks or remove a clip.')
+    // Keep the entire take for recall even when only some lanes are placed.
+    p.rackClips=clips;p.rackRecording=next.rackRecording
+    return map.seconds+1e-6<take.duration/1e6
+  }
+  function remove(p,index){
+    if(!p.rackClips?.[index])throw Error('Choose a clip.')
+    p.rackClips=p.rackClips.filter((_,i)=>i!==index)
+    if(!p.rackClips.length)delete p.rackClips
+  }
+  function lanes(p,map){
+    const result=[]
+    for(const [id,c] of (p.rackClips||[]).entries()){
+      const begin=map.bars[c.bar-1]?.tick
+      if(begin===undefined)continue // dormant while the chain is shortened
+      const {clock,take}=c
+      for(const row of take.tracks){
+        let pos=0,elapsed=0
+        function tick(at){
+          while(pos+1<clock.length){
+            const delta=(clock[pos+1][0]-clock[pos][0])*clock[pos][1]
+            if(elapsed+delta>at*96)break
+            elapsed+=delta;pos++
+          }
+          return begin+clock[pos][0]+(at*96-elapsed)/clock[pos][1]
+        }
+        const events=[]
+        for(const e of row.events){
+          const t=tick(e.at)
+          if(t>=map.ticks)break
+          events.push({...e,at:t})
+        }
+        if(events.length)result.push({id,begin,end:Math.min(tick(take.duration),map.ticks),bus:buses[row.slot],row:{...row,events}})
+      }
+    }
+    return result
+  }
+  // Render one dry mono lane at a time. Source time remains in microseconds.
+  // The current project clock is applied before synthesis, including A/B speed.
+  async function prepare(ctx,p,{speed=100,cancel=()=>false,group=-1,budget={left:1120}}={}){
+    if(!p.rackClips)return null
+    const map=Score.timeline(p),clips=[],sources=new Set(),scale=100/speed
+    const seconds=t=>map.secondsAt(t)*scale
+    const jobs=lanes(p,map).filter(l=>group===-1||Score.tracks[l.bus].group===group)
+    for(const l of jobs){
+      l.from=seconds(l.begin)
+      l.length=seconds(l.end)-l.from
+      budget.left-=l.length+1.5
+      if(l.length>120.000001||budget.left<0)throw Error('Shorten Rack placements to 120 seconds each and 1,120 seconds total across parts, including tails.')
+    }
+    for(const {row,from,length,bus} of jobs){
+      if(cancel())throw new DOMException('Cancelled','AbortError')
+      const duration=Math.max(1,Math.min(T.limit,Math.round(length*1e6)))
+      const events=row.events.map(e=>({...e,at:Math.min(duration,Math.round((seconds(e.at)-from)*1e6))}))
+      const samples=await T.render({format:'studio-rack-take/1',bpm:p.bpm,duration,reason:'stop',tracks:[{...row,events}]},44100,cancel)
+      if(!samples||cancel())throw new DOMException('Cancelled','AbortError')
+      const buffer=ctx.createBuffer(1,samples.length,44100)
+      buffer.copyToChannel(samples,0)
+      clips.push({bus,buffer,from})
+    }
+    // A slice begins at the absolute song position, including after seeks,
+    // A/B repeats, clock stalls and range exports. One shared mixer per bus.
+    function slice(context,input,start,end,when,duration){
+      const ratio=(end-start)/duration
+      if(!(ratio>0))return
+      for(const {bus,buffer,from} of clips){
+        const at=Math.max(start,from),until=Math.min(end,from+buffer.duration)
+        if(until<=at)continue
+        const dest=input(bus)
+        if(!dest)continue
+        const source=context.createBufferSource()
+        source.buffer=buffer;source.playbackRate.value=ratio
+        source.connect(dest)
+        sources.add(source)
+        source.onended=()=>{sources.delete(source);source.disconnect()}
+        source.start(when+(at-start)/ratio,at-from,until-at)
+      }
+    }
+    function step(graph,tick,when,duration){
+      if(tick>=map.ticks)return
+      slice(graph.ctx,i=>graph.parts[i].input,seconds(tick),seconds(tick+24),when,duration)
+    }
+    function range(context,input,bar,offset,duration,when){
+      const start=seconds(map.bars[bar-1].tick)+offset
+      slice(context,input,start,start+duration,when,duration)
+    }
+    function stop(){
+      for(const s of sources){s.stop();s.disconnect()}
+      sources.clear()
+    }
+    return {step,range,stop,map,buses:new Set(clips.map(c=>c.bus))}
+  }
+  return {validate,place,remove,lanes,prepare,buses,busNames}
+})()
+if(typeof module==='object')module.exports=RackClips
 </script>
 <script>
 // Reuse the arrangement's clock. An unplaced scene uses bar one's map.
@@ -6830,6 +7439,7 @@ if(typeof document==='undefined'&&typeof require==='function'&&typeof module==='
   require('./solo_parts.js')
   require('./fm_capture.js')
   require('./rack_tape.js')
+  require('./rack_clips.js')
   require('./kick_capture.js')
   require('../keys/capture.js')
   require('../beats/capture.js')
@@ -7080,6 +7690,7 @@ globalThis.Score = (() => {
     const drums=!legacy && p && Object.hasOwn(p,'monotribeDrums')
     const original=!legacy && p && Object.hasOwn(p,'monotribeOriginal')
     const pair=!legacy&&p&&Object.hasOwn(p,'soloPair')
+    const clips=!legacy&&p&&Object.hasOwn(p,'rackClips')
     const tape=!legacy&&p&&Object.hasOwn(p,'rackRecording')
     const kick=!legacy&&p&&Object.hasOwn(p,'kickSolo')
     const fm=!legacy&&p&&Object.hasOwn(p,'fmTakes')
@@ -7094,7 +7705,7 @@ globalThis.Score = (() => {
     const motion=!legacy && p && Object.hasOwn(p,'monotribeMotion')
     shape(p,legacy?oldProject:{...ref,...(timed?{timing:[]}:{}),...(automated?{automation:[]}:{}),
       ...(flux?{monotribeFlux:[]}:{}),...(drums?{monotribeDrums:[]}:{}),
-      ...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
+      ...(clips?{rackClips:null}:{}),...(tape?{rackRecording:null}:{}),...(kick?{kickSolo:null}:{}),
       ...(fm?{fmTakes:null}:{}),...(bank?{soloBank:null}:{}),...(placement?{soloPlacement:null}:{}),...(pair?{soloPair:null}:{}),...(curves?{soloCurves:null}:{}),
       ...(soloNative?{soloNative:false}:{}),...(soloStatic?{soloStatic:false}:{}),
       ...(beatsTake?{beatsTake:null}:{}),...(soloGrid?{soloGrid:false}:{}),
@@ -7110,6 +7721,7 @@ globalThis.Score = (() => {
       try{globalThis.KeysCapture.validate(p.keysTake)}catch{check(false)}
     }
     try{
+      if(clips)RackClips.validate(p.rackClips)
       if(tape)RackTape.validate(p.rackRecording)
       if(kick)KickCapture.validate(p.kickSolo)
     }catch{check(false)}
@@ -8648,7 +9260,71 @@ globalThis.MidiFile = (() => {
       meta(out,88,[beats,Math.log2(denominator),24,8],delta)
     }
   }
-  function track(p,map,scale,parts,conductor,lanes,start) {
+  // Preserve independent Rack channels and sub-step offsets. Carry held
+  // notes and controller state across an excerpt's left edge.
+  function rackLines(p,from,length,scale){
+    if(!p.rackClips)return []
+    const full=S.timeline(p),start=full.bars[from-1].tick,stop=start+length
+    const lines=[]
+    for(const {row,id,bus,begin,end} of RackClips.lanes(p,full)){
+      if(!S.audible(p,bus)||end<=start||begin>=stop)continue
+      const items=[],state=new Map(),held=[],sustained=[]
+      const channel=row.channel-1
+      let chased=false
+      const push=(tick,op,k,v)=>items.push({tick,raw:[op|channel,k,v]})
+      function chase(){
+        if(chased)return
+        chased=true
+        for(const args of state.values())push(0,...args)
+        // The key came up before the selection but the pedal still owns
+        // the sound. Replay a key press and release under the chased CC64.
+        for(const [n,v] of sustained){push(0,144,n,v);push(0,128,n,0)}
+        for(const [n,v] of held)push(0,144,n,v)
+      }
+      RackTape.messages(row,end,(at,op,k,v)=>{
+        const release=op===128
+        if(at<start){
+          if(op===144)held.push([k,v])
+          else if(release){
+            const i=held.findIndex(([n])=>n===k)
+            if(i>=0){
+              const [note]=held.splice(i,1)
+              if(state.get(64)?.[2]>=64)sustained.push(note)
+            }
+          }else{
+            if(op===176&&(k===121||k===64&&v<64))sustained.length=0
+            if(op===176&&k===121)state.clear()
+            state.set(op===224?'bend':k,[op,k,v])
+          }
+          return
+        }
+        chase()
+        if(at>stop||at===stop&&!release)return
+        const tick=Math.min(length*scale-(at>=stop?0:1),Math.round((at-start)*scale))
+        push(tick,op,k,v)
+      })
+      const playing=[]
+      for(const {raw:[op,k]} of items){
+        if((op>>4)===9)playing.push(k)
+        if((op>>4)===8&&playing.includes(k))playing.splice(playing.indexOf(k),1)
+      }
+      for(const k of playing)push(length*scale,128,k,0)
+      if(items.length){
+        if(end>=stop)push(length*scale,176,64,0)
+        lines.push({name:'Rack '+(id+1)+' '+RackTape.names[row.slot],items})
+      }
+    }
+    return lines
+  }
+  function rackTrack(line,length){
+    const data=[]
+    meta(data,3,utf.encode(line.name))
+    let prior=0
+    for(const {tick,raw} of line.items){data.push(...vlq(tick-prior),...raw);prior=tick}
+    meta(data,47,[],length-prior)
+    return chunk(data)
+  }
+  function track(p,map,scale,parts,conductor,lanes,start,extra=[]) {
     const data=conductor??[]
     if (!conductor) {
       const i=parts[0], t=S.tracks[i]
@@ -8659,7 +9335,7 @@ globalThis.MidiFile = (() => {
     for (const i of parts) channelEvents(p,i,map.steps,buckets,lanes)
     // Keep sub-tick timing up to the selected export PPQ. Write shared Beats
     // CCs just once and chase the last earlier value into an excerpt.
-    const changes=[]
+    const changes=extra.flatMap(line=>line.items)
     for (const {channel,cc,points} of lanes) {
       if(!parts.includes(channels.indexOf(channel-1)))continue
       let prior
@@ -8682,8 +9358,8 @@ globalThis.MidiFile = (() => {
     }
     function writeCC(end){
       while(point<changes.length&&changes[point].tick<=end){
-        const {tick,channel,cc,value}=changes[point++]
-        data.push(...vlq(tick-previous),0xb0|(channel-1),cc,value)
+        const {tick,channel,cc,value,raw}=changes[point++]
+        data.push(...vlq(tick-previous),...(raw||[0xb0|(channel-1),cc,value]))
         previous=tick
       }
     }
@@ -8742,8 +9418,10 @@ globalThis.MidiFile = (() => {
     let start=0
     if(p.automation?.length)for(let i=0;i<from-1;i++)start+=S.barSteps(p,i)*STEP*1000
     const lanes=audibleLanes(p,start/1000+map.ticks)
-    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start)]
+    const rack=rackLines(p,from,map.ticks,scale)
+    const tracks=[track(p,map,scale,format ? [] : ids,conductor,lanes,start,format?[]:rack)]
     if (format) for (const i of ids) tracks.push(track(p,map,scale,[i],null,lanes,start))
+    if(format)for(const line of rack)tracks.push(rackTrack(line,map.ticks*scale))
     const bytes = new Uint8Array(14+tracks.reduce((sum,t) => sum+t.length,0))
     bytes.set([77,84,104,100,0,0,0,6,0,format,0,tracks.length,ppq>>>8,ppq&255])
     let at=14
@@ -11450,7 +12128,7 @@ globalThis.StudioMix = class StudioMix {
 
   // Render the attacks in just one block. Effects, compressor and master are
   // deliberately absent, so stereo tails from different blocks can be added.
-  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt,solo=null){
+  static async dryBlock(p,steps,tracks,begin,end,frame,rate,signal,secondsAt,solo=null,rack=null,bar=1){
     const pending=[]
     // Align the offline render quantum to the full song. A fresh context
     // otherwise samples filter automation at a different phase after a cut.
@@ -11480,6 +12158,8 @@ globalThis.StudioMix = class StudioMix {
         }
       }
     }
+    const layers=rack&&tracks.filter(i=>rack.buses.has(i)&&Score.audible(p,i)&&p.mix[i].level)
+    if(layers?.length)length=Math.max(length,frame(end)-origin)
     if(solo)length=Math.max(length,frame(end)-origin+(end===steps.length?rate:0))
     if(!length)return null
     if(typeof OfflineAudioContext==='undefined')throw Error('Stem export needs offline Web Audio support.')
@@ -11516,6 +12196,14 @@ globalThis.StudioMix = class StudioMix {
         solo.offline(ctx,p,steps[j],base-origin/rate,t=>secondsAt(j*24+t)-base,i=>inputs.get(i),j===steps.length-1)
       }
     }
+    if(layers?.length){
+      for(const i of layers)if(!inputs.has(i)){
+        const input=ctx.createGain(),pan=ctx.createStereoPanner()
+        input.gain.value=p.mix[i].level/100;pan.pan.value=p.mix[i].pan/100
+        input.connect(pan).connect(ctx.destination);inputs.set(i,input)
+      }
+      rack.range(ctx,i=>inputs.get(i),bar,frame(begin)/rate,(frame(end)-frame(begin))/rate,pad/rate)
+    }
     const audio=await ctx.startRendering()
     return {getChannelData:ch=>audio.getChannelData(ch).subarray(pad)}
   }
@@ -11543,6 +12231,10 @@ globalThis.StudioMix = class StudioMix {
     graph.output.connect(ctx.destination)
     for(const e of events)if(e.us)
       graph.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+secondsAt(e.tick))
+    if(p.rackClips){
+      const rack=await RackClips.prepare(ctx,p,{group})
+      rack.range(ctx,i=>graph.parts[i].input,start,0,duration,lead/rate)
+    }
     let barScene,attacks=0
     for(const [j,c] of steps.entries()){
         const base=secondsAt(j*24),when=lead/rate+base
@@ -11975,6 +12667,7 @@ globalThis.StudioStems = (() => {
       if(!writable&&stats.requiresStream)
         throw Error('Use direct saving, fewer bars or groups for this ZIP.')
       const p=Score.clone(project)
+      const rack=p.rackClips?await RackClips.prepare(new OfflineAudioContext(1,1,rate),p,{cancel:()=>signal?.aborted}):null
       const zip=new Archive(writable,signal)
       const timing=map.events.map(e=>({...e,seconds:map.secondsAt(e.tick),sample:range.frame(0,e.tick)}))
       const bpm=Math.round(60000000/timing[0].us)
@@ -11996,7 +12689,7 @@ globalThis.StudioStems = (() => {
             const end=Math.min(first+block,steps.length)
             const length=(end===steps.length?skip+frames:frame(end))-frame(first)
             const trim=Math.min(length,Math.max(0,skip-frame(first)))
-            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,warm.map.secondsAt,solo)
+            const audio=await StudioMix.dryBlock(p,steps,item.tracks,first,end,frame,rate,signal,warm.map.secondsAt,solo,rack,start)
             check(signal)
             const joined=join(audio,carry,length,item,trim)
             carry=joined.tail
@@ -14927,14 +15620,42 @@ globalThis.StudioLongRehearsal=(()=>{
     return rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
   }
 
+  // Keep just the displayed metrics. Reversing the buffer order for the
+  // second duration must not discard either of the two shorter trials.
+  function bufferComparison(){
+    const sessions=new Map()
+    return r=>{
+      const key=[r.mode,r.workload,r.rate].join('/')
+      if(!sessions.has(key))sessions.set(key,new Map())
+      const series=sessions.get(key)
+      const gap=Math.round((r.playbackMs-r.audioClockMs)*10)/10
+      const stats=r.buffer+' · wall minus audio '+gap+' ms · '+r.lateVoices+' late voices · '+
+        r.restarts+' restarts · '+r.attacks+'/'+(r.cycles*20)+' probes'
+      const id=r.cycles+'/'+r.buffer
+      series.delete(id)
+      const previous=[...series.values()].reverse().find(x=>x.cycles===r.cycles)
+      series.set(id,{cycles:r.cycles,buffer:r.buffer,gap,stats})
+      let text=previous?'Previous '+previous.stats+' / Current '+stats+'. Test live response before changing Output.':
+        'Repeat with a different test buffer to compare. Your output setting stays unchanged.'
+      const pairs=[]
+      for(const quick of series.values()){
+        if(quick.cycles!==1)continue
+        const full=series.get('8/'+quick.buffer)
+        if(full)pairs.push(quick.buffer+' '+quick.gap+' / '+full.gap+' ms')
+      }
+      if(pairs.length)text+=' Wall minus audio over 7.5 s / 60 s · '+pairs.join(' · ')+'. Check the full run for stalls.'
+      return text
+    }
+  }
+
   function mount(root){
     const panel=document.createElement('details')
     panel.className='benchPanel'
     panel.id='tcLong'
     panel.innerHTML=`
-      <summary>One-minute rehearsal</summary>
+      <summary>Clock rehearsal · 7.5 s or one minute</summary>
       <fieldset id="tcLongControls">
-        <p>Check 32 continuous bars in 7/8 with 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
+        <p>Check 4 or 32 continuous bars in 7/8 with 20 or 160 timing probes. Compare 23 parts with probes alone. Silent, local and independent of your project. Keep Studio in the foreground.</p>
         <div class="actions">
           <label>Mode <select id="tcLongMode">
             <option value="balanced">Balanced</option>
@@ -14948,6 +15669,9 @@ globalThis.StudioLongRehearsal=(()=>{
           <label>Test buffer <select id="tcLongBuffer">
             <option value="">Current output</option><option value="interactive">Interactive</option>
             <option value="balanced">Balanced</option><option value="playback">Playback</option>
+          </select></label>
+          <label>Duration <select id="tcLongCycles">
+            <option value="8">60 s · 32 bars</option><option value="1">7.5 s · 4 bars</option>
           </select></label>
           <button id="tcLongRun">Run 60 s</button>
           <button id="tcLongCancel" hidden>Cancel rehearsal</button>
@@ -15050,18 +15774,12 @@ globalThis.StudioLongRehearsal=(()=>{
         (e.shiftMs!=null?' · start shift '+e.shiftMs+' ms':'')+
         (e.wakeMs!=null?' · wake gap '+e.wakeMs+' ms':''):''
     }
-    let prior
+    const rememberBuffer=bufferComparison()
+    el('Cycles').onchange=()=>el('Run').textContent='Run '+(+el('Cycles').value*7.5)+' s'
     function compareBuffer(r){
-      const line=el('Compare'),prev=prior
-      prior=r
+      const line=el('Compare')
+      line.textContent=rememberBuffer(r)
       line.hidden=false
-      if(!prev||[ 'mode','workload','cycles' ].some(k=>prev[k]!==r[k])||prev.buffer===r.buffer){
-        line.textContent='Repeat with a different test buffer to compare. Your output setting stays unchanged.'
-        return
-      }
-      const stats=q=>q.buffer+' · wall minus audio '+Math.round(q.playbackMs-q.audioClockMs)+' ms · '+
-        q.lateVoices+' late voices · '+q.restarts+' restarts · '+q.attacks+'/'+(q.cycles*20)+' probes'
-      line.textContent='Previous '+stats(prev)+' / Current '+stats(r)+'. Test live response before changing Output.'
     }
     function render(r){
       el('Compare').hidden=true
@@ -15182,7 +15900,7 @@ globalThis.StudioLongRehearsal=(()=>{
       revision++
       job=new AbortController()
       const locks=['grant','connect','probe','runTiming','checkSong','checkSet','tcControls',
-        'tcLongMode','tcLongLoad','tcLongBuffer','tcLongRun','tcLongOpen'].map($)
+        'tcLongMode','tcLongLoad','tcLongBuffer','tcLongCycles','tcLongRun','tcLongOpen'].map($)
       const before=locks.map(x=>x.disabled)
       for(const x of locks)x.disabled=true
       level.value=0
@@ -15192,7 +15910,7 @@ globalThis.StudioLongRehearsal=(()=>{
       const running='Running silently. Keep Studio in the foreground…'
       status(running)
       try{
-        const report=await StudioBenchmark.rehearse({signal:job.signal,mode:el('Mode').value,workload:el('Load').value,buffer:el('Buffer').value||undefined,
+        const report=await StudioBenchmark.rehearse({signal:job.signal,cycles:+el('Cycles').value,mode:el('Mode').value,workload:el('Load').value,buffer:el('Buffer').value||undefined,
           onRetry:ms=>status(ms?'Waiting '+(Math.ceil(ms/100)/10).toFixed(1)+' s before reopening Mac audio. You can cancel.':running),
           onProgress:(bar,count)=>{level.max=count;level.value=bar},
           onRestart:r=>{
@@ -15230,7 +15948,7 @@ globalThis.StudioLongRehearsal=(()=>{
       el('Controls').disabled=value
     }}
   }
-  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
+  return Object.freeze({format,session,setupTrace,parse,review:review225,reviewPartial:partial225,schedulingStall,stallText,csv,mount,bufferComparison,clockState,clockWindows,clockCsv,liveClockText,clockRecovery,recoveryText,restartGate,restartText,retryDelay,waitForRetry,slowClock,earlySlowdown,lateSlowdown})
 })()
 </script>
 <script>
@@ -15551,6 +16269,21 @@ globalThis.DrumVoice=(()=>{
   Object.assign(mapping,{116:'model',117:'decay',118:'body',119:'tune'})
   Object.assign(defaults,{model:'Tube',decay:49,body:55,tune:40})
   menus.model=['Tube','String']
+  // Optional split profile. Six channels select parts, note number is
+  // immaterial. Translate combined-layer CCs to the internal single-CC desk.
+  function split(data,channel){
+    const [status,n,v]=data,part=status&15,op=status>>4
+    if(status>=240)return data
+    if(part>=6||data.length!==3)return null
+    let target=n
+    if(op===9||op===8)target=notes[part]
+    else if(op===11){
+      const i=[16,19,31,48,28,22,25,103].indexOf(n)
+      if(i>=0)target=codes[part][i]
+      else if(n<116||n===122)return null
+    }else return null
+    return [(op<<4)|(channel-1),target,v]
+  }
   const patches={'Black glass':{},'Spring tank':{model:'String',decay:75,tune:57,send1:43,send2:64,send3:73,send4:90},
     'Soft clay':{source3:'Sine',amount1:33,attack2:8,level5:28,release6:26,body:30,tune:22},
     'Short steel':{source2:'Metal',source4:'Saw',release1:28,release2:25,release5:11,send4:71}}
@@ -15631,7 +16364,7 @@ globalThis.DrumVoice=(()=>{
       process(inputs,outputs){this.voice.render(outputs[0][0]);return true}
     }
     registerProcessor('drum-voice',Drum)`
-  return {Engine,worklet,defaults,patches,labels,mapping,menus,notes,names,read,validate,
+  return {split,Engine,worklet,defaults,patches,labels,mapping,menus,notes,names,read,validate,
     pad:n=>notes.findIndex(k=>n%12===k%12)}
 })()
 if(typeof module==='object'&&module.exports)module.exports=globalThis.DrumVoice
@@ -15903,7 +16636,7 @@ function button(parent,cls,label,title,action){
   return b
 }
 function download(filename,object){
-  const url=URL.createObjectURL(object instanceof Blob?object:new Blob([JSON.stringify(object,null,2)+'\n'],{type:'application/json'}))
+  const url=URL.createObjectURL(object instanceof Blob?object:new Blob([JSON.stringify(object,null,object?.rackClips?0:2)+'\n'],{type:'application/json'}))
   const a=document.createElement('a')
   a.download=filename;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
@@ -15941,8 +16674,8 @@ if(missingAudio.length){
 }
 const desktopApp=location.protocol==='file:'&&location.search==='?desktop'
 if(desktopApp){
-  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.50'
-  document.title='Volca Revival Studio 2.50 · Desktop'
+  $('edition').textContent='VOLCA REVIVAL  /  Desktop 2.51'
+  document.title='Volca Revival Studio 2.51 · Desktop'
 }
 let draftText=null,draftPaused=false,draftOffered,unsavedProject=false,unsavedTake=false
 function pauseDraft(reason,stored){
@@ -16039,7 +16772,7 @@ function change(fn){
 }
 function historyMove(src,dest){
   if(!src.length)return
-  if(globalThis.StudioAutomation?.armed||playing&&(p.kickSolo||src.at(-1).kickSolo||p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
+  if(globalThis.StudioAutomation?.armed||playing&&(p.rackClips||src.at(-1).rackClips||p.kickSolo||src.at(-1).kickSolo||p.fmTakes||src.at(-1).fmTakes||p.soloBank||src.at(-1).soloBank||p.soloPlacement||src.at(-1).soloPlacement||p.soloPair||src.at(-1).soloPair||p.soloCurves||src.at(-1).soloCurves||p.soloNative!==src.at(-1).soloNative))halt(false)
   if(clock&&JSON.stringify(p.timing)!==JSON.stringify(src.at(-1).timing)){
     if(recorder?.active){message('Finish recording before changing the timing map.');return}
     halt(true)
@@ -16987,6 +17720,7 @@ function schedule(firstStamp){
       chaseFlux||globalThis.StudioRehearsal?.clickEnabled||sceneLaunch&&sceneLaunch.state!=='Reached');queued++){
     if(timing.observeStep(when,now)){
       if(graph.solo){graph.solo.close();graph.solo=null}
+      graph.rack?.stop()
       timing.stopForRestart(voices,now,p,clock,ports,write)
       when=timing.restartAt(when,now,ports,write)
       ports.silence(false);frames=[];chaseFlux=true
@@ -17057,6 +17791,7 @@ function scheduleOne(when,stamp=timing.stamp(when,ctx.currentTime)){
     // boundary when a newly lit cell catches up with the queue.
     const edit=!ports.notes&&timing.local(ports,write)
       ? StudioMix.editWindow(p,parts,elapsed,remaining):null
+    graph.rack?.step(graph,tick,when,elapsed(24))
     if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,when,elapsed,chaseFlux)
     if(liveEdits.pending.size)liveEdits.enterScene(c.scene)
     parts.forEach((l,i)=>{
@@ -17114,6 +17849,16 @@ async function readyToPlay(generation,record=false,preview=null){
   const coldRecord=!ctx&&record
   await audio(false,coldPlay||coldRecord,coldRecord)
   if(generation!==transportGeneration)return false
+  if(!playing&&(p.rackClips||graph.rack)){
+    const owner=graph,cancel=()=>generation!==transportGeneration||graph!==owner
+    owner.rack?.stop();owner.rack=null
+    if(p.rackClips){
+      message('Preparing Rack parts…')
+      const rack=await RackClips.prepare(ctx,p,{cancel})
+      if(cancel())return false
+      owner.rack=rack
+    }
+  }
   if(record)recorder.prepare()
   for(const {sample} of p.mix)if(sample)StudioSamples.prepare(ctx,sample)
   if(playing||ports.mode==='follow'){timing.lastStartup=null;return true}
@@ -17209,6 +17954,7 @@ function halt(reset,interrupted=false){
   frames=[];playing=false
   if(ctx){
     if(graph?.solo){graph.solo.close();graph.solo=null}
+    graph?.rack?.stop()
     voices?.stop(ctx.currentTime)
     graph?.delay.delayTime.cancelScheduledValues(ctx.currentTime)
   }
@@ -17923,398 +18669,9 @@ globalThis.MidiWatch=function(output,targets,channel,tribe=false){
 }
 </script>
 <script>
-// Absolute seven-bit controller bindings. Shared by the Solo pages and each
-// Rack strip. No device access, MIDI output, storage or network in this core.
+// Sequencer editor. FM patch validation also runs before local draft recovery.
 'use strict'
-globalThis.MidiDesk=(()=>{
-  const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o)
-  const shape=(o,keys)=>plain(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))
-  const seven=x=>Number.isInteger(x)&&x>=0&&x<=127
-  const usable=k=>seven(k)&&k<120&&k!==64
-  const short=x=>typeof x==='string'&&x.length<=120
-  const fmLevels=Array.from({length:6},(_,i)=>'op'+(i+1))
-  function spec(model,V){
-    const beats=model==='beats',fm=model==='fm'
-    const mapping=fm?{41:'velocity'}:beats?Object.fromEntries(V.controls.map((id,i)=>[40+i,id])):V.mapping
-    const targets=fm?['velocity',...fmLevels]:Object.keys(V.defaults).filter(k=>k!=='ribbon'&&k!=='drums')
-    const names={glide:'Portamento',rate:'LFO rate',depth:'LFO depth',filterLfo:'LFO cutoff',vcoEG:'VCO EG',
-      amount:'VCF EG',pitch1:'Pitch 1',pitch2:'Pitch 2',pitch3:'Pitch 3',...V?.labels}
-    if(beats){
-      names.time='Stutter time';names.depth='Stutter depth'
-      V.levels.forEach((id,i)=>names[id]=V.names[i]+' level')
-    }
-    if(fm)fmLevels.forEach((id,i)=>names[id]='Operator '+(i+1))
-    const name=k=>names[k]||k[0].toUpperCase()+k.slice(1)
-    const convert=(k,x)=>{
-      if(k==='velocity')return Math.max(1,x)
-      const items=V?.menus?.[k]
-      if(items)return items[Math.floor(items.length*x/128)]
-      return V?.convert?V.convert(k,x):Math.round(x*100/127)
-    }
-    // Map the actual patch value back to the nearest physical position.
-    // Pitch is nonlinear on Bass. Switches use the whole selected interval.
-    function position(k,value){
-      const menu=V?.menus?.[k]
-      if(menu)return Math.round((menu.indexOf(value)+.5)*128/menu.length-.5)
-      let best=0,diff=Infinity
-      for(let i=0;i<=127;i++){
-        const d=Math.abs(convert(k,i)-value)
-        if(d<diff){diff=d;best=i}
-      }
-      return best
-    }
-    function validate(p){
-      if(!shape(p,['format','model','name','channel','port','pickup','bindings','unit','firmware','kit'])||
-        p.format!=='studio-controller/1'||p.model!==model||![p.name,p.port,p.unit,p.firmware,p.kit].every(short)||
-        typeof p.pickup!=='boolean'||!Number.isInteger(p.channel)||p.channel<(fm?0:1)||p.channel>16||
-        (model==='monotribe'&&p.channel===10)||!plain(p.bindings)||
-        Object.entries(p.bindings).some(([k,v])=>!usable(+k)||String(+k)!==k||!targets.includes(v)))
-        throw Error('Invalid profile for '+model+'.')
-      return {...p,bindings:{...p.bindings}}
-    }
-    return {mapping,targets,convert,position,name,validate}
-  }
-  function create(spec,read,write){
-    let bindings={},pickup=false,armed=''
-    const gates=new Map()
-    function reset(){armed='';gates.clear()}
-    function configure(next,soft){bindings={...next};pickup=soft;reset()}
-    function arm(id){armed=spec.targets.includes(id)?id:''}
-    function process(data,channel,ready=true){
-      const [status,k,v]=data,ch=(status&15)+1
-      if(data.length!==3||status>>4!==11||!seven(v)||(channel&&ch!==channel)||!ready)return
-      if(k===121||k===120||k>=123){reset();return}
-      if(!usable(k))return
-      if(armed){
-        const id=armed
-        bindings[k]=id;reset()
-        return {learned:k,label:'Learned '+spec.name(id)+' · move again'}
-      }
-      const id=bindings[k]||spec.mapping[k]
-      if(!id)return
-      const value=spec.convert(id,v)
-      if(pickup){
-        const key=ch*128+k,current=read(id)
-        let gate=gates.get(key)
-        if(!gate||current!==gate.value){
-          gate={value:current,target:spec.position(id,current),open:false}
-          gates.set(key,gate)
-        }
-        if(!gate.open){
-          const delta=v-gate.target
-          gate.open=value===current||Math.abs(delta)<=1||gate.last*delta<=0
-          gate.last=delta
-          if(!gate.open)return {label:spec.name(id)+' · pickup '+(delta<0?'↑ ':'↓ ')+gate.target}
-        }
-        gate.value=value
-      }
-      return {label:write(id,value,ch,v)===false?'Locked during recording':spec.name(id)}
-    }
-    return {reset,process,configure,arm,get armed(){return armed},get bindings(){return {...bindings}},get pickup(){return pickup}}
-  }
-  // Aggregate observations only. Never retain SysEx, MIDI IDs, event order,
-  // wall-clock timestamps or a performance that could be replayed.
-  function fingerprint(meta){
-    const report={format:'studio-midi-observation/1',...meta,channels:{},clock:0,start:0,stop:0,continue:0,activeSense:0,position:{count:0}}
-    function add(data){
-      const [s,k,v]=data
-      if(data.length===1){
-        const key={248:'clock',250:'start',251:'continue',252:'stop',254:'activeSense'}[s]
-        if(key)report[key]++
-        return
-      }
-      if(data.length===3&&s===242&&seven(k)&&seven(v)){
-        const x=k+128*v,p=report.position
-        p.count++;p.min=Math.min(p.min??x,x);p.max=Math.max(p.max??x,x)
-        return
-      }
-      if(data.length!==3||!Number.isInteger(s)||![8,9,11,14].includes(s>>4)||!seven(k)||!seven(v))return
-      const ch=(s&15)+1,row=report.channels[ch]??={notes:0,releases:0,bends:0,cc:{}}
-      if(s>>4===11){
-        const range=row.cc[k]??={count:0,min:v,max:v}
-        range.count++;range.min=Math.min(range.min,v);range.max=Math.max(range.max,v)
-      }else if(s>>4===14)row.bends++
-      else if(s>>4===8||!v)row.releases++
-      else{
-        row.notes++;row.low=Math.min(row.low??127,k);row.high=Math.max(row.high??0,k)
-      }
-    }
-    return {report,add}
-  }
-  function observation(r){
-    const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=4294967295
-    const keys=['format','model','port','unit','firmware','kit','channels','clock','start','continue','stop']
-    if(!shape(r,keys.concat(Object.hasOwn(r??{},'activeSense')?['activeSense']:[],Object.hasOwn(r??{},'position')?['position']:[]))||
-       r.format!=='studio-midi-observation/1'||!['keys','beats','fm','monotribe','kick','bass','nubass','drum'].includes(r.model)||
-       ![r.port,r.unit,r.firmware,r.kit].every(short)||![r.clock,r.start,r.continue,r.stop].every(count)||!plain(r.channels))
-      throw Error('Choose an exported hardware observation.')
-    const valid=(n,min,max)=>String(+n)===n&&Number.isInteger(+n)&&+n>=min&&+n<=max
-    const range=(row,n)=>shape(row,['min','max','count'])&&count(row.count)&&row.count>0&&
-      count(row.min)&&count(row.max)&&row.min<=row.max&&row.max<=n
-    if(r.activeSense!==undefined&&!count(r.activeSense))throw Error('Invalid sensing count.')
-    if(r.position!==undefined&&!(shape(r.position,['count'])&&r.position.count===0)&&!range(r.position,16383))
-      throw Error('Invalid position summary.')
-    for(const [ch,x] of Object.entries(r.channels)){
-      if(!valid(ch,1,16)||!plain(x)||!shape(x,['notes','releases','bends','cc',...(x.notes?['low','high']:[])])||
-         ![x.notes,x.releases,x.bends].every(count)||x.notes&&(!seven(x.low)||!seven(x.high)||x.low>x.high)||
-         !plain(x.cc)||Object.entries(x.cc).some(([cc,v])=>!valid(cc,0,127)||!range(v,127)))
-        throw Error('Invalid observed channel.')
-    }
-    return r
-  }
-  function compare(a,b){
-    function fields(raw){
-      const r=observation(raw),m=new Map()
-      for(const k of ['model','unit','firmware','kit','port','clock','start','continue','stop'])m.set(k,String(r[k]??'–'))
-      const describe=x=>x.count?x.min+'–'+x.max+' ×'+x.count:'0'
-      m.set('activeSense',String(r.activeSense??'unreported'))
-      m.set('position',r.position?describe(r.position):'unreported')
-      for(const [ch,row] of Object.entries(r.channels)){
-        const prefix='Ch '+ch+' '
-        m.set(prefix+'notes',row.notes?row.low+'–'+row.high+' ×'+row.notes:'0')
-        m.set(prefix+'releases',String(row.releases));m.set(prefix+'bends',String(row.bends))
-        for(const [cc,v] of Object.entries(row.cc))m.set(prefix+'CC '+cc,describe(v))
-      }
-      return m
-    }
-    const left=fields(a),right=fields(b),changes=[]
-    for(const key of new Set([...left.keys(),...right.keys()])){
-      const before=left.get(key)??'unseen',after=right.get(key)??'unseen'
-      if(before!==after)changes.push({key,before,after})
-    }
-    return {format:'studio-observation-comparison/1',changes}
-  }
-  return {spec,create,fingerprint,shape,observation,compare}
-})()
-if(typeof module==='object'&&module.exports)module.exports=globalThis.MidiDesk
-if(typeof document!=='undefined'){
-  MidiDesk.save=(name,data)=>{
-    const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}))
-    a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
-  }
-  MidiDesk.mount=(watch,{model,V,port,channel,read,write,change,locked=()=>false})=>{
-    const spec=MidiDesk.spec(model,V),core=MidiDesk.create(spec,read,write)
-    const ui=document.createElement('details')
-    ui.className='controlDesk'
-    ui.innerHTML=`<summary>MIDI Learn · Profiles · Hardware fingerprint</summary>
-      <div class="deskLine">
-        <label>Target <select data-target></select></label>
-        <button data-learn>Learn CC</button>
-        <label><input type="checkbox" data-pickup> Soft takeover</label>
-        <select data-list aria-label="Learned controllers"></select>
-        <button data-remove>Forget CC</button>
-      </div>
-      <div data-hint role="status">Choose a target, press Learn CC and turn one knob. Pickup waits until the knob reaches the current value.</div>
-      <div class="deskLine">
-        <label>Name <input data-name maxlength="60" placeholder="My instrument"></label>
-        <button data-store>Save locally</button><select data-local aria-label="Local profiles"></select>
-        <button data-recall>Recall</button><button data-delete>Delete</button>
-        <button data-export>Export profile</button><button data-import>Import profile</button>
-        <input data-file hidden type="file" accept=".json">
-      </div>
-      <details class="deskEvidence"><summary>Hardware fingerprint · Observe this input</summary>
-        <p>Optional labels go in your files. Listen to all channels on this port before mapping. No notes are replayed. A silent knob may send no MIDI.</p>
-        <div class="deskLine">
-          <label>Unit <input data-unit maxlength="60" placeholder="Unit A"></label>
-          <label>Firmware <input data-firmware maxlength="60" placeholder="Unknown"></label>
-          <label>OUT kit <input data-kit maxlength="60" placeholder="Unknown"></label>
-          <button data-scan>Start observation</button><button data-report disabled>Export observations</button>
-        </div>
-        <div data-observed>No observations yet.</div>
-        <div class="deskLine"><button data-load-a>Open reference A</button><input type="file" hidden data-obs-a accept=".json">
-          <button data-load-b disabled>Compare file B</button><input type="file" hidden data-obs-b accept=".json">
-          <button data-compare-current>Compare stopped observation</button><button data-diff disabled>Save differences</button></div>
-        <div data-compared role="status">Compare two local reports. Unseen means absent from this observation.</div>
-      </details>`
-    watch.after(ui)
-    const el=k=>ui.querySelector('[data-'+k+']'),hint=s=>el('hint').textContent=s
-    const fields=['name','unit','firmware','kit']
-    const meta=()=>Object.fromEntries(fields.map(k=>[k,el(k).value.trim()]))
-    let lastPort='',observation,active=false,frame=0,ticket=0
-    const selected=()=>port.value?port.selectedOptions[0]?.textContent.slice(0,120)||'':''
-    const profile=()=>({format:'studio-controller/1',model,...meta(),channel:+channel.value,port:selected()||lastPort,
-      pickup:core.pickup,bindings:core.bindings})
-    function render(){
-      el('learn').textContent=core.armed?'Cancel Learn':'Learn CC'
-      el('learn').setAttribute('aria-pressed',String(!!core.armed))
-      el('pickup').checked=core.pickup
-      const list=Object.entries(core.bindings)
-      el('list').replaceChildren(...(list.length?list.map(([k,id])=>new Option('CC '+k+' → '+spec.name(id),k)):[new Option('No overrides','')]))
-      el('remove').disabled=!list.length
-    }
-    function report(){
-      frame=0
-      const r=observation.report,lines=[]
-      for(const [ch,row] of Object.entries(r.channels)){
-        const counts=Object.entries(row.cc).map(([k,v])=>'CC '+k+' ['+v.min+'–'+v.max+'] ×'+v.count)
-        lines.push('Ch '+ch+' · '+row.notes+' on / '+row.releases+' off · '+row.bends+' bends'+(counts.length?' · '+counts.join(' · '):''))
-      }
-      if(r.clock||r.start||r.stop||r.continue)lines.push('Clock '+r.clock+' · Start '+r.start+' · Continue '+r.continue+' · Stop '+r.stop)
-      if(r.activeSense)lines.push('Active Sensing ×'+r.activeSense)
-      if(r.position.count)lines.push('Song position ['+r.position.min+'–'+r.position.max+'] ×'+r.position.count)
-      el('observed').textContent=r.port+' · '+(active?'Listening':'Stopped')+'\n'+(lines.join('\n')||'No supported messages observed.')
-    }
-    function stop(){
-      if(!active)return
-      active=false;el('scan').textContent='Start observation';el('report').disabled=false
-      cancelAnimationFrame(frame);report()
-    }
-    function reset(){
-      stop();core.reset();render();ticket++
-      hint('Choose a target and turn one knob after pressing Learn CC.')
-    }
-    function process(data,ready=true){
-      if(active){
-        observation.add(data)
-        if(!frame)frame=requestAnimationFrame(report)
-      }
-      const before=core.armed,result=core.process(data,+channel.value,ready)
-      if(before&&!core.armed){
-        render()
-        if(result?.learned!==undefined){
-          el('list').value=String(result.learned)
-          hint('CC '+result.learned+' → '+spec.name(before)+'. Save your profile to keep this assignment.')
-        }else hint('Learn cancelled.')
-      }
-      return result
-    }
-    function apply(raw,group=false){
-      const p=spec.validate(raw)
-      if(!group){
-        if(locked())throw Error('Finish recording first.')
-        if(port.value&&p.port&&selected()!==p.port)throw Error('Choose '+p.port+' or disconnect this input before recall.')
-        if(+channel.value!==p.channel)change(p.channel)
-      }
-      reset()
-      for(const k of fields)el(k).value=p[k]
-      lastPort=p.port
-      core.configure(p.bindings,p.pickup);render()
-      hint('Profile loaded. Channel '+(p.channel||'All')+(p.port?' · '+p.port:'')+(port.value?'':' · Select an input to play.'))
-    }
-    for(const k of spec.targets)el('target').add(new Option(spec.name(k),k))
-    if(spec.targets.includes('cutoff'))el('target').value='cutoff'
-    el('target').onchange=()=>{core.arm('');render();hint('Press Learn CC, then move a knob.')}
-    el('learn').onclick=()=>{
-      if(!port.value){hint('Enable MIDI and select an input first.');return}
-      core.arm(core.armed?'':el('target').value);render()
-      hint(core.armed?'Move one absolute knob on the selected channel. Sustain and channel commands are reserved.':'Learn cancelled.')
-    }
-    el('pickup').onchange=()=>{core.configure(core.bindings,el('pickup').checked);render();hint(core.pickup?'Pickup enabled. Follow the arrow in the monitor.':'Knobs now apply immediately.')}
-    el('remove').onclick=()=>{
-      const map=core.bindings
-      delete map[el('list').value];core.configure(map,core.pickup);render();hint('Factory assignment restored for that CC.')
-    }
-    const key='studio.controller.1.'+model
-    function stored(){
-      const bank=JSON.parse(localStorage.getItem(key)||'[]')
-      if(!Array.isArray(bank))throw Error('Invalid local profiles.')
-      return bank.map(spec.validate)
-    }
-    function refresh(bank,name){
-      el('local').replaceChildren(...(bank.length?bank.map(p=>new Option(p.name,p.name)):[new Option('No profiles','')]))
-      if(name)el('local').value=name
-      el('recall').disabled=el('delete').disabled=!bank.length
-    }
-    function loadBank(){try{refresh(stored())}catch{refresh([]);hint('Local storage unavailable. Use profile files.')}}
-    el('local').onpointerdown=()=>{
-      const name=el('local').value
-      try{const rows=stored();refresh(rows,rows.some(p=>p.name===name)?name:'')}catch{}
-    }
-    for(const action of ['store','recall','delete'])el(action).onclick=()=>{
-      try{
-        const bank=stored(),saving=action==='store',name=saving?meta().name:el('local').value
-        if(!name)return hint('Enter a profile name first.')
-        if(action==='recall')return apply(bank.find(p=>p.name===name))
-        const rows=bank.filter(p=>p.name!==name)
-        if(rows.length<bank.length&&!confirm((saving?'Replace ':'Delete ')+name+'?'))return
-        if(saving)rows.push(spec.validate(profile()))
-        localStorage.setItem(key,JSON.stringify(rows));refresh(rows,saving?name:'')
-        hint(saving?'Saved on this device.':'Local profile deleted.')
-      }catch(e){hint(e.message||'Use profile files instead.')}
-    }
-    el('export').onclick=()=>MidiDesk.save(model+'-controller.json',profile())
-    el('import').onclick=()=>el('file').click()
-    el('file').onchange=async e=>{
-      const file=e.target.files[0],id=++ticket;e.target.value=''
-      if(!file)return
-      try{
-        if(file.size>32768)throw Error('Profile too large.')
-        const p=JSON.parse(await file.text())
-        if(id===ticket)apply(p)
-      }catch(err){if(id===ticket)hint(err.message)}
-    }
-    el('scan').onclick=()=>{
-      if(active)return stop()
-      if(!port.value)return hint('Select an input before observing it.')
-      const {unit,firmware,kit}=meta()
-      observation=MidiDesk.fingerprint({unit,firmware,kit,model,port:selected()})
-      active=true;el('scan').textContent='Stop observation';el('report').disabled=true;report()
-    }
-    el('report').onclick=()=>MidiDesk.save(model+'-observed-midi.json',observation.report)
-    let baseline,second,diff,reading=0
-    function compareWith(next){
-      if(!baseline)throw Error('Open a reference observation first.')
-      const result=MidiDesk.compare(baseline,next)
-      second=next;diff=result
-      el('compared').textContent=result.changes.length?result.changes.map(x=>x.key+' · '+x.before+' → '+x.after).join('\n'):
-        'Same reported counts, labels and ranges. Device identity is unknown.'
-      el('diff').disabled=false
-    }
-    for(const side of ['a','b']){
-      el('load-'+side).onclick=()=>el('obs-'+side).click()
-      el('obs-'+side).onchange=async e=>{
-        const f=e.target.files[0],id=++reading;e.target.value=''
-        if(!f)return
-        try{
-          if(f.size>262144)throw Error('Observation file too large.')
-          const r=MidiDesk.observation(JSON.parse(await f.text()))
-          if(id!==reading)return
-          if(side==='a'){
-            baseline=r;second=diff=null
-            el('diff').disabled=true;el('load-b').disabled=false
-            el('compared').textContent='Reference · '+r.model+' '+(r.unit||r.port)+' · Open B or use the stopped observation.'
-          }else compareWith(r)
-        }catch(err){if(id===reading)el('compared').textContent=err instanceof SyntaxError?'Invalid observation file.':err.message}
-      }
-    }
-    el('compare-current').onclick=()=>{
-      reading++
-      if(active||!observation){el('compared').textContent='Capture and stop an observation first.';return}
-      try{compareWith(observation.report)}catch(e){el('compared').textContent=e.message}
-    }
-    el('diff').onclick=()=>{if(diff&&second)MidiDesk.save(model+'-comparison.json',diff)}
-    render();loadBank()
-    return {process,reset,profile,apply,spec,ui,rearm:()=>{core.reset();render()},forgetPort:()=>{lastPort=''},get armed(){return core.armed}}
-  }
-}
-</script>
-<script>
-// Original six-operator Studio programs. Only the numeric operator patch
-// crosses into a project. The local input is never forwarded to an output.
-'use strict'
-globalThis.FMSolo=(()=>{
-  const programs=[
-    ['Arc light','trios6',[1,87,2,620],[2,57,2,340],[3,31,1,125],[2.01,60,4,520],[5,42,1,265],[1,14,9,620]],
-    ['Felt piano','pairs6',[1,85,3,765],[1,40,1,310],[2,45,8,610],[2,35,3,216],[4.01,33,1,190],[6,22,2,144]],
-    ['Glass tide','fan6',[1,85,48,1300],[1.99,23,30,1250],[3.01,18,124,925],[2.5,14,28,645],[4,5,165,810],[1,25,40,620]],
-    ['Low current','cascade6',[1,92,3,460],[1,61,4,490],[.5,42,2,315],[2,26,1,230],[3,31,2,90],[1,19,1,154]]
-  ]
-  const names=programs.map(row=>row[0])
-  function preset(index){
-    const [,algorithm,...ops]=programs[index]
-    return {algorithm,operators:ops.map(([ratio,level,attack,decay])=>({ratio,level,attack,decay}))}
-  }
-  function read(file){
-    if(!file||file.format!=='studio-fm-solo/1'||Object.keys(file).length!==2||
-      !StudioSynth.validate('fm',file.patch)||file.patch.operators.length!==6)
-      throw Error('Open a six-operator Studio FM Solo patch.')
-    return structuredClone(file.patch)
-  }
-  return {preset,names,read}
-})()
-if(typeof module==='object')module.exports=globalThis.FMSolo
-if(typeof document!=='undefined')(()=>{
+if(typeof document!=='undefined'&&document.getElementById('fmPlayer'))(()=>{
   const dlg=$('fmPlayer'),piano=$('fmPiano'),keys='awsedftgyhujkolp;\''
   const tones=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']
   const name=n=>tones[n%12]+(Math.floor(n/12)-1)
@@ -18828,13 +19185,22 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
           <select id="kickTarget" aria-label="Kick control"></select>
           <label>ms <input id="kickTime" type="number" min="0" step="0.001" value="0"></label>
           <label>Value <input id="kickAmount" type="number" min="0" max="100" value="50"></label>
-          <button id="kickApply">Add</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
+          <button id="kickApply">Add</button><button id="kickRamp">Ramp to next</button><button id="kickDelete">Delete</button><button id="kickUndo">Undo edit</button></div>
         <div class="rackTools"><button id="kickReference">Compare dry hit</button><input id="kickAudio" hidden type="file" accept="audio/wav,.wav">
           <small id="kickSweep">Choose one dry WAV strike · first Kick hit, no playback</small></div>
         <div class="rackTools" id="kickPlace"><select id="kickDestination" aria-label="Kick destination"></select>
           <button id="kickWrite">Replace Kick row</button>
           <small>First bar only · stores entire take · Undo in Studio</small></div>
       </div>
+    </div>
+    <div id="rackArrange">
+      <div class="rackTools"><strong>Song layers</strong>
+        <select id="rackBar" aria-label="Start placement at bar"></select>
+        <button id="rackPlace">Place selected parts</button>
+        <small id="rackLength"></small></div>
+      <div id="rackLanes"></div>
+      <small>Layers play with the grid. Each uses the mixer strip shown. Extend Chain to hear past the last bar.</small>
+      <div id="rackPlaced"></div>
     </div>
     <button id="kickDetach">Return Kick to grid sound</button>
     <p id="tapeNote" role="status"></p>`
@@ -18860,9 +19226,10 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   function stop(reason){stopPreview();rec.stop(reason)}
   function locks(){
     const on=rec.armed
-    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
+    for(const el of dlg.querySelectorAll('.rackPreset,.kickLoad,#splitDrum,.fmEditor input,.fmRouting,.rackChannel,#rackMatch,#rackLoad,#rackExpand,#tapeArms input,#tapeBacking,#tapeBpm,#tapeOpen'))el.disabled=on
     for(const s of active())s.port.disabled=on||$('rackMidi').textContent!=='Disable MIDI'
     $('tapeResult').hidden=on||!take
+    $('rackArrange').hidden=page||on||!take&&!p.rackClips
     $('tapeRecall').hidden=page||on||!p.rackRecording
     $('kickDetach').hidden=page||on||!p.kickSolo
     $('rackRecord').textContent=on?'■ Stop':'● Record'
@@ -18875,11 +19242,67 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     $('kickTarget').value=e?.id??'pitch'
     $('kickApply').textContent=e?'Update':'Add'
     $('kickDelete').disabled=!e
+    $('kickRamp').disabled=!e||!kick().events.some((b,j)=>j>i&&b.id===e.id)
   }
   $('kickPoint').onchange=point
+  function arrangement(){
+    if(page)return
+    const count=p.chaining?p.chain.length:1,dest=$('rackBar'),old=+dest.value
+    dest.replaceChildren(...Array.from({length:count},(_,i)=>new Option('Bar '+(i+1)+' · '+(p.chaining?p.chain[i]:Score.letters[p.scene]),i+1)))
+    dest.value=old<=count&&old?old:1
+    const selected=new Set(Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value))
+    $('rackLanes').replaceChildren()
+    for(const row of take?.tracks||[]){
+      const label=document.createElement('label'),box=document.createElement('input')
+      box.type='checkbox';box.value=row.slot;box.checked=!selected.size||selected.has(row.slot)
+      label.append(box,T.names[row.slot]+' → '+RackClips.busNames[row.slot])
+      $('rackLanes').append(label)
+    }
+    $('rackPlaced').replaceChildren()
+    ;(p.rackClips||[]).forEach((clip,i)=>{
+      const row=document.createElement('div')
+      row.className='rackTools'
+      const tracks=clip.take.tracks.map(r=>T.names[r.slot])
+      const button=(label,fn)=>{
+        const b=document.createElement('button')
+        b.textContent=label;b.onclick=fn
+        b.setAttribute('aria-label',label+' clip '+(i+1));return b
+      }
+      row.append('Clip '+(i+1)+' · Bar '+clip.bar+' · '+tracks.join(' + ')+(clip.bar>count?' · outside chain':''),
+        button('Recall',()=>replace(clip.take)),button('Move here',()=>{
+          stopPreview()
+          change(()=>{p.rackClips[i].bar=+dest.value});arrangement()
+          note('Moved clip '+(i+1)+' to bar '+dest.value+'. Musical offsets kept.')
+        }),button('Remove',()=>{
+          stopPreview()
+          change(()=>RackClips.remove(p,i));arrangement()
+          note('Layer removed. Undo in Studio restores it.')
+        }))
+      $('rackPlaced').append(row)
+    })
+    $('rackPlace').disabled=!take
+    dest.onchange()
+  }
+  $('rackBar').onchange=()=>{
+    const map=Score.timeline(p,+$('rackBar').value)
+    $('rackLength').textContent=map.bars[0].meter+' · '+map.seconds.toFixed(3)+' s left'+
+      (take&&take.duration>map.seconds*1e6?' · ends at song boundary':'')
+  }
+  $('rackPlace').onclick=()=>{
+    try{
+      const slots=Array.from($('rackLanes').querySelectorAll(':checked'),e=>+e.value)
+      const q=Score.snapshot(p),bar=+$('rackBar').value
+      const truncated=RackClips.place(q,take,slots,bar)
+      Score.validate(q)
+      stopPreview();change(()=>{p=q});arrangement();locks()
+      note('Placed '+slots.length+' parts at bar '+bar+'. Full take saved in project.'+(truncated?' Playback stops at the song boundary.':''))
+    }catch(e){note(e.message)}
+  }
   function refresh(keep=false){
     locks()
     $('tapeSummary').textContent=take?take.tracks.length+' tracks · '+pretty(take.duration)+' · '+take.bpm+' BPM':'• up to 2 minutes'
+    if(!keep)$('rackLanes').replaceChildren()
+    arrangement()
     if(!take)return
     const value=lane()
     $('tapeTrack').replaceChildren(new Option('Full mix',-1),...take.tracks.map(r=>new Option(T.names[r.slot]+' · Ch '+r.channel,r.slot)))
@@ -19034,6 +19457,13 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   }
   $('kickApply').onclick=()=>edit(false)
   $('kickDelete').onclick=()=>edit(true)
+  $('kickRamp').onclick=()=>{
+    try{
+      const next=T.ramp(take,+$('kickPoint').value)
+      stopPreview();previous=take;take=next;refresh(true)
+      note('Linear ramp added. Existing song layers are unchanged.')
+    }catch(e){note(e.message)}
+  }
   $('kickUndo').onclick=()=>{stopPreview();take=previous;previous=null;refresh(true);note('Edit undone.')}
   $('tapeRecall').onclick=()=>replace(p.rackRecording)
   function commit(mode){
@@ -19069,7 +19499,9 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       const synth=new KickVoice.Engine(44100,patch)
       synth.command(first);synth.render(local)
       const hz=a=>T.sweep(a,44100).map(n=>n??'–').join(' / ')
-      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+hz(buffer.getChannelData(0))
+      const base=T.sweep(local,44100),measured=T.sweep(buffer.getChannelData(0),buffer.sampleRate)
+      const delta=base.map((v,i)=>v&&measured[i]?Math.round(1200*Math.log2(measured[i]/v)):'–')
+      result.textContent='Approx. Hz · 12–68 / 68–155 / 155–300 ms · Solo '+hz(local)+' · WAV left '+measured.map(n=>n??'–').join(' / ')+' · Δ cents '+delta.join(' / ')
     }catch{result.textContent='Choose one clean, dry WAV attack ≤ 4 MiB, ≤ 10 s and a take with a Kick hit.'}
   }
   function event(slot,e){
@@ -19101,7 +19533,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   dlg.innerHTML=`
     <section class="rackHead">
       <div><small>VOLCA STUDIO &nbsp; / &nbsp; PERFORMANCE</small><h2 id="rackName">MIDI Rack</h2></div>
-      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
+      ${page?'':'<button type="button" id="tribeYellow" aria-pressed="false">V2 Yellow</button>'}<button id="rackStage" aria-pressed="false" title="Enlarge the playing surface. Escape returns to the panel.">Full screen</button><button id="rackExpand">Show rack</button><button id="rackMidi">Enable MIDI</button>
       <button id="rackPanic">Panic</button><button id="rackClose" aria-label="Close player">Close</button>
     </section>
     <div class="rackMain">
@@ -19140,7 +19572,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
   }
   function strip([model,label,V,processor,channel],index){
     const fm=model==='fm',beats=model==='beats',kick=model==='kick',drum=model==='drum'
-    const pitched=kick||drum||model==='nubass',hit=beats||drum
+    const pitched=kick||drum||fm||model==='nubass',hit=beats||drum
     const names=fm?V.names:Object.keys(V.patches||V.kits)
     const preset=i=>fm?V.preset(i):{...V.defaults,...(V.patches||V.kits)[names[i]]}
     const row=document.createElement('div'),panel=document.createElement('section')
@@ -19164,7 +19596,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     ch.value=channel
     const choice=field('rackPreset'),custom=new Option('Custom','');custom.disabled=true
     names.forEach((name,i)=>choice.add(new Option(name,i)));choice.add(custom)
-    panel.querySelector('b').textContent=label
+    panel.querySelector('b').textContent=fm?'PATCH':label
     const display=panel.querySelector('output'),canvas=panel.querySelector('canvas')
     const s={index,row,tab,panel,canvas,model,V,processor,label,ch,port,patch:preset(0),velocity:100,muted:false,
       hint:'',pedal:false,voices:new Map(),pads:new Map(),node:null,gain:null,input:null}
@@ -19231,14 +19663,14 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       post(beats?{kit:s.patch}:{patch:s.patch})
       if(id==='octave')s.keys?.retune()
     }
-    s.paint=()=>controls.forEach(draw=>draw())
+    s.paint=()=>{controls.forEach(draw=>draw());s.paintFM?.()}
     s.replace=(patch,presetId='')=>{
       s.panic();s.desk.rearm();s.patch=patch;choice.value=presetId;s.paint()
       if(!fm)post(beats?{kit:patch}:{patch})
     }
     choice.onchange=()=>s.replace(preset(+choice.value),choice.value)
     for(const b of panel.querySelectorAll('.kickSave,.kickLoad'))b.hidden=!pitched
-    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:'volca-'+model+'-voice/1',patch:s.patch})
+    field('kickSave').onclick=()=>MidiDesk.save(model+'-Solo.voice.json',{format:fm?'studio-fm-solo/1':'volca-'+model+'-voice/1',patch:s.patch})
     field('kickLoad').onclick=()=>field('kickFile').click()
     field('kickFile').onchange=async e=>{
       const file=e.target.files[0],id=++load;e.target.value=''
@@ -19259,6 +19691,20 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     const spec=s.desk.spec
     s.initial={profile:s.desk.profile(),patch:preset(0),muted:false,velocity:100}
     if(drum){
+      const label=document.createElement('label'),split=document.createElement('input')
+      split.type='checkbox';split.id='splitDrum'
+      label.append(split,' Split input · Ch 1–6')
+      label.title='Each channel selects a part. Save the Rack to keep this mode.'
+      field('rackPreset').after(label)
+      s.split=split
+      split.onchange=()=>{
+        if(conflict(s,s.input,+ch.value)){
+          split.checked=!split.checked
+          say('Split requires channels 1–6 on one free input. Choose another port.');return
+        }
+        s.panic();s.desk.reset();s.monitor.reset()
+        say(split.checked?'Drum · channels 1–6 select parts. Channel menu sets the export channel.':'Drum · single channel')
+      }
       const tabs=document.createElement('div')
       tabs.className='partTabs';field('rackDials').before(tabs)
       V.names.forEach((name,i)=>tabs.append(button((i+1)+' · '+name,()=>{
@@ -19270,6 +19716,8 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       const tag=document.createElement('label'),name=document.createElement('span')
       name.textContent=spec.name(id)
       if(drum)tag.dataset.part=id.match(/[1-6]$/)?.[0]||''
+      tag.dataset.parameter=id
+      if(fm&&id!=='velocity')name.textContent='OP '+id.slice(2)
       const options=V.menus?.[id],ctrl=document.createElement(options?'select':'input'),num=document.createElement('span')
       if(options)options.forEach((v,i)=>ctrl.add(new Option(v,i)))
       else{
@@ -19283,37 +19731,109 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
         const value=read(id)
         ctrl.value=options?options.indexOf(value):value
         num.textContent=options?'':value
-        if(pitched&&!options)tag.style.setProperty('--angle',2.8*value+'deg')
+        if(!options)tag.style.setProperty('--angle',280*(value-Number(ctrl.min))/(ctrl.max-ctrl.min)+'deg')
       })
       tag.append(name,num,ctrl)
-      if(pitched&&!options){
+      if(!options){
         const dial=document.createElement('i')
         tag.insertBefore(dial,ctrl)
         let drag
         dial.onpointerdown=e=>{drag={id:e.pointerId,y:e.clientY,v:read(id)};dial.setPointerCapture(e.pointerId)}
         dial.onpointermove=e=>{
-          if(drag?.id===e.pointerId)write(id,Math.max(0,Math.min(100,Math.round(drag.v+drag.y-e.clientY))))
+          if(drag?.id===e.pointerId)write(id,Math.max(+ctrl.min,Math.min(+ctrl.max,Math.round(drag.v+(drag.y-e.clientY)*(ctrl.max-ctrl.min)/100))))
         }
         dial.onlostpointercapture=()=>{drag=null}
-        dial.ondblclick=()=>write(id,V.defaults[id])
+        dial.ondblclick=()=>write(id,fm?(id==='velocity'?100:preset(0).operators[+id.slice(2)-1].level):V.defaults[id])
       }
       field('rackDials').append(tag)
+    }
+    if(fm){
+      const route=document.createElement('select'),board=document.createElement('div')
+      board.className='fmPlate'
+      board.innerHTML='<strong>volca <em>fm</em></strong><span>6 operators · 3 voices</span><span class="fmDiagram" aria-label="Operator routing"></span>'
+      route.className='fmRouting';route.setAttribute('aria-label','Algorithm')
+      for(const [id,label] of Object.entries(StudioSynth.sixNames))route.add(new Option(label,id))
+      board.append(route)
+      field('rackScreen').before(board)
+      const fine=document.createElement('details')
+      fine.className='fmEditor'
+      fine.innerHTML='<summary>Operator tuning &amp; envelopes</summary><div></div>'
+      field('rackDials').after(fine)
+      const knobs=[]
+      for(let i=0;i<6;i++){
+        const group=document.createElement('fieldset')
+        group.innerHTML='<legend>OP '+(i+1)+'</legend>'
+        for(const [key,title,min,max,step] of [['ratio','Ratio',.25,12,.01],['attack','Attack ms',1,250,1],['decay','Decay ms',20,2000,1]]){
+          const label=document.createElement('label'),input=document.createElement('input')
+          label.append(title,input);group.append(label)
+          input.type='number';input.setAttribute('aria-label','OP '+(i+1)+' '+title)
+          Object.assign(input,{min,max,step})
+          knobs.push(()=>input.value=s.patch.operators[i][key])
+          input.onchange=()=>{
+            if(!tape.armed&&input.value&&input.checkValidity()){
+              s.patch.operators[i][key]=+input.value;choice.value=''
+            }
+            input.value=s.patch.operators[i][key]
+          }
+        }
+        fine.lastChild.append(group)
+      }
+      const diagram=field('fmDiagram')
+      s.paintFM=()=>{
+        knobs.forEach(f=>f())
+        const links=StudioSynth.graph(s.patch.algorithm)
+        route.value=s.patch.algorithm
+        diagram.replaceChildren()
+        const stack=(op)=>{
+          const from=links.flatMap((n,i)=>n===op?[stack(i)]:[])
+          return (from.length?(from.length===1?from[0]:'('+from.join('+')+')')+' → ':'')+(op+1)
+        }
+        for(const [i,target] of links.entries()){
+          if(target<0){
+            const line=document.createElement('span')
+            line.textContent=stack(i);diagram.append(line)
+          }
+          const label=field('rackDials').querySelector('[data-control="op'+(i+1)+'"]').parentElement
+          label.dataset.role=target<0?'OUT':'→ OP '+(target+1)
+        }
+      }
+      route.onchange=()=>{
+        if(!tape.armed){s.patch.algorithm=route.value;choice.value=''}
+        s.paintFM()
+      }
     }
     if(drum)field('partTabs').firstChild.click()
     s.notes=hit?V.notes:Array.from({length:12},(_,i)=>(kick?36:48)+i)
     s.notes.forEach((n,i)=>{
-      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,n)})
+      const b=button(hit?V.names[i]:pitch(n),e=>{if(e.detail===0)tap(s,s.notes[i])})
       const cap=document.createElement('small');cap.textContent=letters[i].toUpperCase();b.append(cap)
-      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,n)}
+      b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(s,'p'+e.pointerId,s.notes[i])}
       b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>release('p'+e.pointerId)
       field('rackPads').append(b);s.pads.set(n,b)
     })
-    s.receive=data=>{
+    if(fm){
+      const range=document.createElement('select')
+      range.setAttribute('aria-label','Keyboard octave')
+      for(let i=1;i<=6;i++)range.add(new Option('Octave '+i,i))
+      range.value=3
+      range.onchange=()=>{
+        s.panic();s.pads.clear()
+        s.notes=Array.from({length:12},(_,i)=>(+range.value+1)*12+i)
+        s.notes.forEach((n,i)=>{
+          const b=field('rackPads').children[i],cap=b.querySelector('small')
+          b.replaceChildren(pitch(n),cap);s.pads.set(n,b)
+        })
+      }
+      field('rackPreset').after(range)
+    }
+    s.receive=wire=>{
       const ready=owner?.state==='running'&&!!s.gain&&!s.muted
-      const action=s.desk.process(data,ready)
+      const data=s.split?.checked?V.split(wire,+ch.value):wire
+      const action=s.desk.process(data||wire,ready&&!!data,wire)
+      if(!data)return
       const [status,n,v]=data,chNo=(status&15)+1,op=status>>4
       if(status<240&&chNo!==+ch.value)return
-      s.monitor.receive(data,ready,action?.label)
+      s.monitor.receive(wire,ready,action?.label)
       if(!ready||action)return
       if(status===255||op===11&&(n===120||n>=123))return s.panic()
       if(data.length!==3)return
@@ -19400,7 +19920,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     // A pointer click inside one worklet block must still sound. MIDI
     // releases bypass this gesture-only minimum and retain their timing.
     const left=40-(performance.now()-item.began)
-    if(left>0&&item.slot.keys){
+    if(left>0&&(item.slot.keys||item.slot.model==='fm')){
       if(!item.timer)item.timer=setTimeout(()=>{if(held.get(id)===item){held.delete(id);item.slot.lift(id,item.n)}},left)
       return
     }
@@ -19423,14 +19943,15 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       g.clearRect(0,0,800,100)
       if(scope)scope.getFloatTimeDomainData(buf)
       else buf.fill(0)
-      g.beginPath();g.strokeStyle='#83ebcd';g.lineWidth=2
+      g.beginPath();g.strokeStyle=focus.model==='fm'?'#ff7452':'#83ebcd';g.lineWidth=2
       for(let i=0;i<800;i++)g.lineTo(i,50-105*buf[i])
       g.stroke()
     }
     animation=requestAnimationFrame(draw)
   }
   function conflict(s,input,n){
-    return !!input&&slots.some(t=>t!==s&&t.input===input&&+t.ch.value===n)
+    return !!input&&slots.some(t=>t!==s&&t.input===input&&
+      (s.split?.checked?+t.ch.value<=6:t.split?.checked?n<=6:+t.ch.value===n))
   }
   function unroute(s){
     const old=s.input
@@ -19511,9 +20032,9 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     }
     say(matches+' matched · '+skips+' unavailable, ambiguous or conflicting. Choose remaining inputs manually.')
   }
-  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:'studio-midi-rack/2',slots:slots.map(s=>({
+  $('rackSave').onclick=()=>MidiDesk.save('Studio-MIDI-Rack.json',{format:slots.some(s=>s.split?.checked)?'studio-midi-rack/3':'studio-midi-rack/2',slots:slots.map(s=>({
     profile:{...s.desk.profile(),port:(s.input?.name||s.hint||s.desk.profile().port).slice(0,120)},
-    patch:s.patch,muted:s.muted,velocity:s.velocity
+    patch:s.patch,muted:s.muted,velocity:s.velocity,...(s.split?.checked?{split:true}:{})
   }))})
   $('rackLoad').onclick=()=>$('rackFile').click()
   $('rackFile').onchange=async e=>{
@@ -19522,14 +20043,15 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     try{
       if(f.size>262144)throw Error()
       const data=JSON.parse(await f.text())
-      const legacy=data?.format==='studio-midi-rack/1'
-      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&data.format!=='studio-midi-rack/2'||
+      const legacy=data?.format==='studio-midi-rack/1',split=data?.format==='studio-midi-rack/3'
+      if(!MidiDesk.shape(data,['format','slots'])||!legacy&&!split&&data.format!=='studio-midi-rack/2'||
         !Array.isArray(data.slots)||data.slots.length!==(legacy?7:slots.length))throw Error()
       if(legacy)data.slots.push(...slots.slice(7).map(s=>s.initial))
       // Validate every slot before disturbing a live route or sounding note.
       const rows=data.slots.map((r,i)=>{
         const s=slots[i]
-        if(!MidiDesk.shape(r,['profile','patch','velocity','muted'])||!Number.isInteger(r.velocity)||
+        if(split&&s.split&&r?.split!==true)throw Error()
+        if(!MidiDesk.shape(r,['profile','patch','velocity','muted',...(split&&s.split?['split']:[])])||!Number.isInteger(r.velocity)||
           r.velocity<1||r.velocity>127||typeof r.muted!=='boolean')throw Error()
         const patch=s.model==='fm'?s.V.read({format:'studio-fm-solo/1',patch:r.patch}):
           s.model==='beats'?s.V.read({format:'volca-beats-kit/1',kit:r.patch}):s.V.validate(r.patch)
@@ -19540,6 +20062,7 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
       if(id!==load||!dlg.open||solo||tape.armed)return
       for(const [i,r] of rows.entries()){
         const s=slots[i];unroute(s);s.hint=r.profile.port;s.ch.value=r.profile.channel
+        if(s.split)s.split.checked=split
         s.desk.apply(r.profile,true);s.velocity=r.velocity;s.replace(r.patch);s.mute(r.muted)
       }
       say('Nine sounds restored. Review channel assignments, then match ports or select inputs manually.')
@@ -19564,6 +20087,45 @@ globalThis.RackRecorder=(dlg,slots,solo,wake,context,panic)=>{
     if(page)dlg.show();else dlg.showModal()
     waveform()
   }
+  function stage(enabled){
+    dlg.classList.toggle('stageView',enabled)
+    $('rackStage').setAttribute('aria-pressed',String(enabled))
+    $('rackStage').textContent=enabled?'Exit full screen':'Full screen'
+    if(enabled)dlg.scrollTop=0
+  }
+  let ownsScreen=false
+  async function setScreen(enabled){
+    const button=$('rackStage')
+    if(button.disabled)return
+    button.disabled=true
+    try{
+      if(enabled){
+        // The viewport layout also works when the host declines fullscreen.
+        stage(true)
+        if(!document.fullscreenElement){
+          try{
+            await document.documentElement.requestFullscreen()
+            ownsScreen=document.fullscreenElement===document.documentElement
+          }catch{}
+        }
+      }
+      if(!enabled||!dlg.open){
+        if(ownsScreen&&document.fullscreenElement===document.documentElement)
+          await document.exitFullscreen().catch(()=>{})
+        ownsScreen=false;stage(false)
+      }
+    }finally{button.disabled=false}
+  }
+  $('rackStage').onclick=()=>setScreen(!dlg.classList.contains('stageView'))
+  document.addEventListener('fullscreenchange',()=>{
+    if(ownsScreen&&!document.fullscreenElement){ownsScreen=false;stage(false)}
+  })
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&dlg.classList.contains('stageView')){
+      e.preventDefault();setScreen(false)
+    }
+  })
+  dlg.addEventListener('close',()=>setScreen(false))
   $('rackPanic').onclick=()=>{tape.stop('stop');panic();say('All voices released.')}
   $('rackExpand').onclick=()=>{
     // A single-player context has no other processors. Replace it before opening
@@ -23911,6 +24473,27 @@ globalThis.StudioRig=(()=>{
       add(item,'small','',seconds(map.secondsAt(b.tick)))
     }
     strip.scrollLeft=scroll
+    const layers=$('songLayers')
+    layers.replaceChildren()
+    layers.hidden=!map||!p.rackClips
+    if(!layers.hidden){
+      add(layers,'small','','RACK LAYERS · Select a start bar. Move or remove clips in MIDI Rack.')
+      const lanes=RackClips.lanes(p,map)
+      for(const [i,clip] of p.rackClips.entries()){
+        const lane=lanes.find(l=>l.id===i)
+        const parts=clip.take.tracks.map(r=>RackTape.names[r.slot]).join(' + ')
+        const title='Bar '+clip.bar+' · '+parts
+        const item=button(layers,'layerRow','',title,()=>select(clip.bar))
+        add(item,'span','',title)
+        item.disabled=!lane
+        const line=add(item,'span','layerLine',lane?'':'Outside current range')
+        if(lane){
+          const marker=add(line,'span','','')
+          marker.style.marginLeft=(lane.begin/map.ticks*100)+'%'
+          marker.style.width=((lane.end-lane.begin)/map.ticks*100)+'%'
+        }
+      }
+    }
     points.replaceChildren()
     for(const r of rows){
       const label=['Bar '+r.bar+(r.tick?' +'+r.tick:''),r.us?rate(r.us)+' BPM':'',r.meter,
@@ -23948,7 +24531,7 @@ globalThis.StudioRig=(()=>{
     if(recorder?.active||recordPending||playing&&play)return info('Stop the transport before applying changes.')
     if(play&&(!map.bars[+bar.value-1]||ports.mode!=='internal'))return info('Select a bar with internal clock enabled.')
     const newMap=JSON.stringify(p.timing??[])!==JSON.stringify(rows)
-    if(clock&&(play||newMap))halt(true)
+    if(clock&&(play||newMap||p.rackClips))halt(true)
     change(()=>{
       p.chain=chain();p.chaining=true
       if(newMap){
@@ -24238,6 +24821,7 @@ globalThis.StudioRehearsal=(()=>{
     const context=new OfflineAudioContext(2,lead+frames,rate)
     // At 40 BPM and half speed, a dotted eighth takes 2.25 seconds.
     const mix=new StudioMix(context,song,true,2.25)
+    const rack=song.rackClips?await RackClips.prepare(context,song,{speed:plan.speed}):null
     mix.output.connect(context.destination)
     for(const e of plan.changes)
       mix.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+plan.time(e.t))
@@ -24245,6 +24829,7 @@ globalThis.StudioRehearsal=(()=>{
       const when=lead/rate+s.at
       if(j&&plan.steps[j-1].scene!==s.scene)mix.voices.stop(when)
       const elapsed=t=>plan.time(j*24+t)-s.at
+      if(rack)rack.step(mix,rack.map.bars[s.bar-1].tick+24*(s.step-1),when,elapsed(24))
       if(SoloParts.enabled(song))SoloTransport.step(mix,song,s,when,elapsed,!j)
       for(const [i,row] of song.scenes[s.scene].entries()){
         if(SoloParts.enabled(song)&&SoloTransport.owns(song,i))continue
@@ -24721,6 +25306,7 @@ globalThis.StudioShow=(()=>{
         report.edits++
       }
       automation.step(p,ports,tick,at*1000,elapsed,map.ticks,c)
+      current.rack?.step(graph,tick,at,elapsed(24))
       if(SoloParts.enabled(p))SoloTransport.step(graph,p,c,at,elapsed,!step)
       if(expectedEdit)throw Error('Missing controller edit at transition.')
       for(let i=0;i<p.mix.length;i++){
@@ -24761,6 +25347,13 @@ globalThis.StudioShow=(()=>{
         if(scores.some(p=>SoloParts.enabled(p)))await Promise.race([SoloTransport.prepare(ctx),cancelled,timeout])
         clearTimeout(startDeadline)
         if(stopped)return null
+        if(scores.some(p=>p.rackClips)){
+          const ready=new Map(),budget={left:1120}
+          for(const item of show.order)if(item.score.rackClips){
+            if(!ready.has(item.score))ready.set(item.score,await RackClips.prepare(ctx,item.score,{budget,cancel:()=>stopped}))
+            item.rack=ready.get(item.score)
+          }
+        }
         meter=new AudioWorkletNode(ctx,'studio-show-meter',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[1]})
         mix.connect(meter,0,1)
         meter.connect(ctx.destination)

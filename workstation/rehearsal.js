@@ -61,6 +61,7 @@ globalThis.StudioRehearsal=(()=>{
     const context=new OfflineAudioContext(2,lead+frames,rate)
     // At 40 BPM and half speed, a dotted eighth takes 2.25 seconds.
     const mix=new StudioMix(context,song,true,2.25)
+    const rack=song.rackClips?await RackClips.prepare(context,song,{speed:plan.speed}):null
     mix.output.connect(context.destination)
     for(const e of plan.changes)
       mix.delay.delayTime.setValueAtTime(e.us*3/4000000,lead/rate+plan.time(e.t))
@@ -68,6 +69,7 @@ globalThis.StudioRehearsal=(()=>{
       const when=lead/rate+s.at
       if(j&&plan.steps[j-1].scene!==s.scene)mix.voices.stop(when)
       const elapsed=t=>plan.time(j*24+t)-s.at
+      if(rack)rack.step(mix,rack.map.bars[s.bar-1].tick+24*(s.step-1),when,elapsed(24))
       if(SoloParts.enabled(song))SoloTransport.step(mix,song,s,when,elapsed,!j)
       for(const [i,row] of song.scenes[s.scene].entries()){
         if(SoloParts.enabled(song)&&SoloTransport.owns(song,i))continue
